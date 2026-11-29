@@ -1,0 +1,1656 @@
+{
+  "schema_version": "nadoc.corner-lookup-sources.v1",
+  "tables": [
+    {
+      "id": "table-6hb",
+      "manifest": {
+        "path": "workspace/Shared Designs/Corner Studies/HC Lookup/table-6hb/scan.json",
+        "sha256": "001cd9dbd4dbee3ad94966b259e35ee1ff69f787474cf311390a450972100c58"
+      },
+      "coordinates": {
+        "path": "workspace/Shared Designs/Corner Studies/HC Lookup/table-6hb/numeric-clouds.npz",
+        "sha256": "59168197f96190f79ab04e3de31d1af8dafc19b14c81df74c263c00c73cfec3d"
+      },
+      "placements": [
+        {
+          "template_id": "template-0000-0",
+          "subject_sha256": "4fd4df256b3c0f19ea3df982da21c1f704332a8caad3c7e2cde944591e78b030",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "a59c0b6e97b371651c9fb357132530dbe28abb46cd30654d6af6c13ac8b0a8f7",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a45-d0-bp84.json.gz",
+            "sha256": "641dfbe14bc27e19bc01e481b7960b71fe10973e8e62650dc88671c17fb5866d"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0001-0",
+          "subject_sha256": "58f1420bc1e712913c14f0d9bd6fbda98f90ae654cfae057aba0b734ca05e806",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "a59c0b6e97b371651c9fb357132530dbe28abb46cd30654d6af6c13ac8b0a8f7",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a45-d0-bp84.json.gz",
+            "sha256": "641dfbe14bc27e19bc01e481b7960b71fe10973e8e62650dc88671c17fb5866d"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0002-0",
+          "subject_sha256": "542f0cf1edfce52c94e51f6181f436b35e04117a96b309942c37b7e056ef2940",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "a59c0b6e97b371651c9fb357132530dbe28abb46cd30654d6af6c13ac8b0a8f7",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a45-d0-bp84.json.gz",
+            "sha256": "641dfbe14bc27e19bc01e481b7960b71fe10973e8e62650dc88671c17fb5866d"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0003-0",
+          "subject_sha256": "f37be9e41ce2158c18d28f2badcd1d061ba203ece2b71987a2c110ed278ab3e5",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "a59c0b6e97b371651c9fb357132530dbe28abb46cd30654d6af6c13ac8b0a8f7",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a45-d0-bp84.json.gz",
+            "sha256": "641dfbe14bc27e19bc01e481b7960b71fe10973e8e62650dc88671c17fb5866d"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0004-0",
+          "subject_sha256": "0bf4eca177b1833ab6176f2d95de4a1959ea6234e3b51747480fd19049b61fc5",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "a59c0b6e97b371651c9fb357132530dbe28abb46cd30654d6af6c13ac8b0a8f7",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a45-d0-bp84.json.gz",
+            "sha256": "641dfbe14bc27e19bc01e481b7960b71fe10973e8e62650dc88671c17fb5866d"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0005-0",
+          "subject_sha256": "f67a061dcf80432bf3dd78fffad8533827fe143b4482a9763271bc7d5683cdba",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "a59c0b6e97b371651c9fb357132530dbe28abb46cd30654d6af6c13ac8b0a8f7",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a45-d0-bp84.json.gz",
+            "sha256": "641dfbe14bc27e19bc01e481b7960b71fe10973e8e62650dc88671c17fb5866d"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0006-0",
+          "subject_sha256": "a12c8bc1eafe33edea23f36d18f6f42d62869b6fc252f183a8562a44df74074c",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "bfa2e18f050d9f0017cc442d8b0d6e8664c4dcce057ca858436159bd36b2ae71",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a45-d30-bp84.json.gz",
+            "sha256": "de80da074eac575f0eedd73013b499d53739ed290b37cfd9844df123cb7976f9"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0007-0",
+          "subject_sha256": "2788d850851d92325b49f3bf1f06d99b6f7e0530334bace9254205cf79bfd805",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "bfa2e18f050d9f0017cc442d8b0d6e8664c4dcce057ca858436159bd36b2ae71",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a45-d30-bp84.json.gz",
+            "sha256": "de80da074eac575f0eedd73013b499d53739ed290b37cfd9844df123cb7976f9"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0008-0",
+          "subject_sha256": "f28f65189775c7fa128a339da4d8bb5c1dc92b8a4f2b27a0d4a6cfe0e3582a22",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "bfa2e18f050d9f0017cc442d8b0d6e8664c4dcce057ca858436159bd36b2ae71",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a45-d30-bp84.json.gz",
+            "sha256": "de80da074eac575f0eedd73013b499d53739ed290b37cfd9844df123cb7976f9"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0009-0",
+          "subject_sha256": "906a87685585c26d298dbe17bfe4541ac052fa3954ba19edfd15dc0a867cb279",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "bfa2e18f050d9f0017cc442d8b0d6e8664c4dcce057ca858436159bd36b2ae71",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a45-d30-bp84.json.gz",
+            "sha256": "de80da074eac575f0eedd73013b499d53739ed290b37cfd9844df123cb7976f9"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0010-0",
+          "subject_sha256": "6902dcdb183d321342dde077b848cd5ac685dde9170a058bc30f59a572b526de",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "bfa2e18f050d9f0017cc442d8b0d6e8664c4dcce057ca858436159bd36b2ae71",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a45-d30-bp84.json.gz",
+            "sha256": "de80da074eac575f0eedd73013b499d53739ed290b37cfd9844df123cb7976f9"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0011-0",
+          "subject_sha256": "caff896518791fe8157dab11755764d2d8a39231cdc5b3afc688772e0b6c7c54",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "bfa2e18f050d9f0017cc442d8b0d6e8664c4dcce057ca858436159bd36b2ae71",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a45-d30-bp84.json.gz",
+            "sha256": "de80da074eac575f0eedd73013b499d53739ed290b37cfd9844df123cb7976f9"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0012-0",
+          "subject_sha256": "05be0e1615956f631f4d82c90aec099df258b1cce1c26a8ae1aa23bff446b002",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "9eb17086f34b155fcb89db24904ea3daa49264b0b4df627f60f59cccad4ec704",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a50-d0-bp84.json.gz",
+            "sha256": "198069504599a69551c1cd840c584827050f213c15559a0d6441f06bb5997f0b"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0013-0",
+          "subject_sha256": "471d5fc16f3ccfb74fff127b8927b4c4899982280168877ae45551754b5fcd9a",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "9eb17086f34b155fcb89db24904ea3daa49264b0b4df627f60f59cccad4ec704",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a50-d0-bp84.json.gz",
+            "sha256": "198069504599a69551c1cd840c584827050f213c15559a0d6441f06bb5997f0b"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0014-0",
+          "subject_sha256": "1fa5c09bcce65ff8518ac61f0a7f6396d12fb166260ab9b685344ac667a2ce91",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "9eb17086f34b155fcb89db24904ea3daa49264b0b4df627f60f59cccad4ec704",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a50-d0-bp84.json.gz",
+            "sha256": "198069504599a69551c1cd840c584827050f213c15559a0d6441f06bb5997f0b"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0015-0",
+          "subject_sha256": "a6b9792f31f9580a8a613958749b3b9604e725c5b96acd9faa5e33fe4b619649",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "9eb17086f34b155fcb89db24904ea3daa49264b0b4df627f60f59cccad4ec704",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a50-d0-bp84.json.gz",
+            "sha256": "198069504599a69551c1cd840c584827050f213c15559a0d6441f06bb5997f0b"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0016-0",
+          "subject_sha256": "e8620158b9889656b53570fbd79bf678fb207065de5116c59863a34d89a21b81",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "9eb17086f34b155fcb89db24904ea3daa49264b0b4df627f60f59cccad4ec704",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a50-d0-bp84.json.gz",
+            "sha256": "198069504599a69551c1cd840c584827050f213c15559a0d6441f06bb5997f0b"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0017-0",
+          "subject_sha256": "bc2b2945d12646814a3b7b0efaf1d7ec41a4bf653765a27a027882641ee95126",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "9eb17086f34b155fcb89db24904ea3daa49264b0b4df627f60f59cccad4ec704",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a50-d0-bp84.json.gz",
+            "sha256": "198069504599a69551c1cd840c584827050f213c15559a0d6441f06bb5997f0b"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0018-0",
+          "subject_sha256": "ed54aa98f2adae69b58991fde4bf958c7769c54cc5b99fe37f322f55e5700c75",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "d660227f96c7e086b8c1eebcd0871026ca4b2df00b148cd51eec684fce84ea44",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a50-d30-bp84.json.gz",
+            "sha256": "b66af0aef058fa63b0e07c2f71ecd0670d420704d0f1c335f23c9754e83d9109"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0019-0",
+          "subject_sha256": "2dd311b98324e6407b189c394cebf1edf8c904ac03dbca1bb62b89748f8dd8ed",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "d660227f96c7e086b8c1eebcd0871026ca4b2df00b148cd51eec684fce84ea44",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a50-d30-bp84.json.gz",
+            "sha256": "b66af0aef058fa63b0e07c2f71ecd0670d420704d0f1c335f23c9754e83d9109"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0020-0",
+          "subject_sha256": "67761e9c3264d425f708fb1da57cd2771e407a5f26adf053993b1e51bbb15eb9",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "d660227f96c7e086b8c1eebcd0871026ca4b2df00b148cd51eec684fce84ea44",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a50-d30-bp84.json.gz",
+            "sha256": "b66af0aef058fa63b0e07c2f71ecd0670d420704d0f1c335f23c9754e83d9109"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0021-0",
+          "subject_sha256": "7a84c098e95ba805bb46f7bb781bc0cff321c43dc1be8a898070c210ba267e0e",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "d660227f96c7e086b8c1eebcd0871026ca4b2df00b148cd51eec684fce84ea44",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a50-d30-bp84.json.gz",
+            "sha256": "b66af0aef058fa63b0e07c2f71ecd0670d420704d0f1c335f23c9754e83d9109"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0022-0",
+          "subject_sha256": "cdb7eeff854c0f94c1379a7e61d9f733e8e82c646e0640775aa67505b4a845cd",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "d660227f96c7e086b8c1eebcd0871026ca4b2df00b148cd51eec684fce84ea44",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a50-d30-bp84.json.gz",
+            "sha256": "b66af0aef058fa63b0e07c2f71ecd0670d420704d0f1c335f23c9754e83d9109"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0023-0",
+          "subject_sha256": "348fc051d3d17e0af9d71b679ca2d913f9ca905839b91f7c25893abe65d99bb1",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "d660227f96c7e086b8c1eebcd0871026ca4b2df00b148cd51eec684fce84ea44",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a50-d30-bp84.json.gz",
+            "sha256": "b66af0aef058fa63b0e07c2f71ecd0670d420704d0f1c335f23c9754e83d9109"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0024-0",
+          "subject_sha256": "98d2be5736ff4217f025e87644885ced6307b6b8012bfcdc32f9d74e93a3803e",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "180085a513310074dc419fdc2baf659652a401c1db4a08bdf9c712764a034e7a",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a55-d0-bp84.json.gz",
+            "sha256": "b7387ffcd3e98977cba5f5d0667164f7dcb23f57560f9d6320287eb1badd15c9"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0025-0",
+          "subject_sha256": "40024c7ec4e4192506ee62d1b0b5132b5764bda28eacaf2f113796f7d539182e",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "180085a513310074dc419fdc2baf659652a401c1db4a08bdf9c712764a034e7a",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a55-d0-bp84.json.gz",
+            "sha256": "b7387ffcd3e98977cba5f5d0667164f7dcb23f57560f9d6320287eb1badd15c9"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0026-0",
+          "subject_sha256": "11b4922f32152e8a0ea3f85a401e0c4314548e81fa5087bc27db3e01af5d51d4",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "180085a513310074dc419fdc2baf659652a401c1db4a08bdf9c712764a034e7a",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a55-d0-bp84.json.gz",
+            "sha256": "b7387ffcd3e98977cba5f5d0667164f7dcb23f57560f9d6320287eb1badd15c9"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0027-0",
+          "subject_sha256": "fdcc5502427fac6e5ef6393bbd6b7439d3744f549b2b2af0bead93f2fe95b43c",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "180085a513310074dc419fdc2baf659652a401c1db4a08bdf9c712764a034e7a",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a55-d0-bp84.json.gz",
+            "sha256": "b7387ffcd3e98977cba5f5d0667164f7dcb23f57560f9d6320287eb1badd15c9"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0028-0",
+          "subject_sha256": "490b06e7d1ce139a1efec58e2c9d499d396ba4f67195023cd6e7eabd7a857e1a",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "180085a513310074dc419fdc2baf659652a401c1db4a08bdf9c712764a034e7a",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a55-d0-bp84.json.gz",
+            "sha256": "b7387ffcd3e98977cba5f5d0667164f7dcb23f57560f9d6320287eb1badd15c9"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0029-0",
+          "subject_sha256": "b8c6d60ff1dc644359553d5d19323cd40f62233dfaad5f7f527039d8d5acecb9",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "180085a513310074dc419fdc2baf659652a401c1db4a08bdf9c712764a034e7a",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a55-d0-bp84.json.gz",
+            "sha256": "b7387ffcd3e98977cba5f5d0667164f7dcb23f57560f9d6320287eb1badd15c9"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0030-0",
+          "subject_sha256": "8a56734400fa42dc6f087d6895659c5993ec9543ffd7bca4a9e0172bdf0cac08",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "6df29ff2db1a98f9798676aa0883659336f948ecb25f6483a8702d52b2b508b6",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a55-d30-bp84.json.gz",
+            "sha256": "45cc1bd73954c0fd74d69133b80f11b3bfe683ea88f530889122dde3f3042778"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0031-0",
+          "subject_sha256": "c47e4a9b2421a1ab6a7567a00f06308f9f1bfa39b09134112ea49e65221d024a",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "6df29ff2db1a98f9798676aa0883659336f948ecb25f6483a8702d52b2b508b6",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a55-d30-bp84.json.gz",
+            "sha256": "45cc1bd73954c0fd74d69133b80f11b3bfe683ea88f530889122dde3f3042778"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0032-0",
+          "subject_sha256": "6b195909dbdb2f68d711e7459acbb6b613cc7c3c166bed9ad31cf91882609066",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "6df29ff2db1a98f9798676aa0883659336f948ecb25f6483a8702d52b2b508b6",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a55-d30-bp84.json.gz",
+            "sha256": "45cc1bd73954c0fd74d69133b80f11b3bfe683ea88f530889122dde3f3042778"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0033-0",
+          "subject_sha256": "15b62b24b16e204f33fc5fdc648b73e5195e0db38dede68cab6449a89db905c2",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "6df29ff2db1a98f9798676aa0883659336f948ecb25f6483a8702d52b2b508b6",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a55-d30-bp84.json.gz",
+            "sha256": "45cc1bd73954c0fd74d69133b80f11b3bfe683ea88f530889122dde3f3042778"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0034-0",
+          "subject_sha256": "ba2d11c48f8ca484fc35220fdcb8cca136838f1cb24e276ccb08380691cf4696",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "6df29ff2db1a98f9798676aa0883659336f948ecb25f6483a8702d52b2b508b6",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a55-d30-bp84.json.gz",
+            "sha256": "45cc1bd73954c0fd74d69133b80f11b3bfe683ea88f530889122dde3f3042778"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0035-0",
+          "subject_sha256": "56cf12477f0c05d8ff80d15b5563e2575712f3b4c16ab39b78e05c6e98b8200f",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "6df29ff2db1a98f9798676aa0883659336f948ecb25f6483a8702d52b2b508b6",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a55-d30-bp84.json.gz",
+            "sha256": "45cc1bd73954c0fd74d69133b80f11b3bfe683ea88f530889122dde3f3042778"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0036-0",
+          "subject_sha256": "b4a80cc070904941bafe87348974cadfa235d2b9ad48191af8adeacae64fa9c5",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "72306b403396656f3a1cbaebcd056e9fb184f1389ee225d643c74bbcd3022b78",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a60-d0-bp84.json.gz",
+            "sha256": "b912be6d1715f4537dc6a51be0ec331b08dd6721907cc1f65bf74b9be32362d8"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0037-0",
+          "subject_sha256": "040e1c6dbc06a01e8d14f7995898c59096bf1a5226f7ab07e810e1da0337944c",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "72306b403396656f3a1cbaebcd056e9fb184f1389ee225d643c74bbcd3022b78",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a60-d0-bp84.json.gz",
+            "sha256": "b912be6d1715f4537dc6a51be0ec331b08dd6721907cc1f65bf74b9be32362d8"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0038-0",
+          "subject_sha256": "5e5e5da0588f0d3f304199667b4ff979494cf1259fc863d6553b6419f53625e2",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "72306b403396656f3a1cbaebcd056e9fb184f1389ee225d643c74bbcd3022b78",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a60-d0-bp84.json.gz",
+            "sha256": "b912be6d1715f4537dc6a51be0ec331b08dd6721907cc1f65bf74b9be32362d8"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0039-0",
+          "subject_sha256": "37dc5489f117cf4336823afcdb43863eacd5fb8267dc1be71fb29ebbde5ad20d",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "72306b403396656f3a1cbaebcd056e9fb184f1389ee225d643c74bbcd3022b78",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a60-d0-bp84.json.gz",
+            "sha256": "b912be6d1715f4537dc6a51be0ec331b08dd6721907cc1f65bf74b9be32362d8"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0040-0",
+          "subject_sha256": "56ac1c6974b35a2501e467ca966dd57a892764b111cf37aeecefe4342bd64e3a",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "72306b403396656f3a1cbaebcd056e9fb184f1389ee225d643c74bbcd3022b78",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a60-d0-bp84.json.gz",
+            "sha256": "b912be6d1715f4537dc6a51be0ec331b08dd6721907cc1f65bf74b9be32362d8"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0041-0",
+          "subject_sha256": "8bea28858f224732c135cafb298d859d5d88131051b054519ec2a6c56fd3a4ec",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "72306b403396656f3a1cbaebcd056e9fb184f1389ee225d643c74bbcd3022b78",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a60-d0-bp84.json.gz",
+            "sha256": "b912be6d1715f4537dc6a51be0ec331b08dd6721907cc1f65bf74b9be32362d8"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0042-0",
+          "subject_sha256": "13c0a930994120e649525efd0706ebff5562a9b695e3de7a17e3cf739ee2e0f1",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "eb2b1f1108b773e2b36a6802fed7affa905b9a3fda29b6273d68294068c625ae",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a60-d30-bp84.json.gz",
+            "sha256": "0379c2f44037ff4ce4305926eb002f0ff91e32992ea2ece64299f49cf50b66de"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0043-0",
+          "subject_sha256": "13bf49e1c78e4bf4b4efcd79ab7f9f48244762e31e234afbaaa7e13200624b43",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "eb2b1f1108b773e2b36a6802fed7affa905b9a3fda29b6273d68294068c625ae",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a60-d30-bp84.json.gz",
+            "sha256": "0379c2f44037ff4ce4305926eb002f0ff91e32992ea2ece64299f49cf50b66de"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0044-0",
+          "subject_sha256": "2db6ba88844d61ce01f56e51b4327a73b8d5039da0200dd81af9985e52be500d",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "eb2b1f1108b773e2b36a6802fed7affa905b9a3fda29b6273d68294068c625ae",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a60-d30-bp84.json.gz",
+            "sha256": "0379c2f44037ff4ce4305926eb002f0ff91e32992ea2ece64299f49cf50b66de"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0045-0",
+          "subject_sha256": "6380ac3513744ed91fd3a5dc6e099b8ae8fef5ddc73e3901153204f02096717a",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "eb2b1f1108b773e2b36a6802fed7affa905b9a3fda29b6273d68294068c625ae",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a60-d30-bp84.json.gz",
+            "sha256": "0379c2f44037ff4ce4305926eb002f0ff91e32992ea2ece64299f49cf50b66de"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0046-0",
+          "subject_sha256": "e918ae29ce145353760b833bae3111c81eec2dc985a4637d6c8018cb64455484",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "eb2b1f1108b773e2b36a6802fed7affa905b9a3fda29b6273d68294068c625ae",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a60-d30-bp84.json.gz",
+            "sha256": "0379c2f44037ff4ce4305926eb002f0ff91e32992ea2ece64299f49cf50b66de"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0047-0",
+          "subject_sha256": "320ad2c067148139e9c1aa7d9e141d9a30d49bd038848c56bcbb07d74b606d44",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "eb2b1f1108b773e2b36a6802fed7affa905b9a3fda29b6273d68294068c625ae",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a60-d30-bp84.json.gz",
+            "sha256": "0379c2f44037ff4ce4305926eb002f0ff91e32992ea2ece64299f49cf50b66de"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0048-0",
+          "subject_sha256": "cfd42da16303235db75ad1a19d20ed4e12f919c48fc8d3da95be960bf50348a4",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "9fb7190cde4d08ed7021a0d9d41e61906e80bdf4787fc44fab26745759b00420",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a60-d90-bp70.json.gz",
+            "sha256": "748e21b7f8e51de9197e40c93bade914f9c12ba8c5c8c2eb99fa06e5e5acb489"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0049-0",
+          "subject_sha256": "98127b134604506ba70f6b1d324c9d4bdd238411ecbd20ab0a53c219a44033f8",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "9fb7190cde4d08ed7021a0d9d41e61906e80bdf4787fc44fab26745759b00420",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a60-d90-bp70.json.gz",
+            "sha256": "748e21b7f8e51de9197e40c93bade914f9c12ba8c5c8c2eb99fa06e5e5acb489"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0050-0",
+          "subject_sha256": "da21c871185fe3e39d7032e0f5a78b8c86a9c7cb23ed8ad7eec26180d3365fd0",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "9fb7190cde4d08ed7021a0d9d41e61906e80bdf4787fc44fab26745759b00420",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a60-d90-bp70.json.gz",
+            "sha256": "748e21b7f8e51de9197e40c93bade914f9c12ba8c5c8c2eb99fa06e5e5acb489"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0051-0",
+          "subject_sha256": "e12dc36b9db4be5f683fe479e0c78f84ae18323cd783476cbe14ef9d2ed32e5b",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "9fb7190cde4d08ed7021a0d9d41e61906e80bdf4787fc44fab26745759b00420",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a60-d90-bp70.json.gz",
+            "sha256": "748e21b7f8e51de9197e40c93bade914f9c12ba8c5c8c2eb99fa06e5e5acb489"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0052-0",
+          "subject_sha256": "cd32ee241c8171dd5c3fa5a5aba1e20f412ee3ca9ed38378ccdaaa76adf8eb17",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "9fb7190cde4d08ed7021a0d9d41e61906e80bdf4787fc44fab26745759b00420",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a60-d90-bp70.json.gz",
+            "sha256": "748e21b7f8e51de9197e40c93bade914f9c12ba8c5c8c2eb99fa06e5e5acb489"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0053-0",
+          "subject_sha256": "cf9c6f58a73791376ee46aebdbc80906997052ccfdd6078aaa44e4adde5ccc32",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "9fb7190cde4d08ed7021a0d9d41e61906e80bdf4787fc44fab26745759b00420",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a60-d90-bp70.json.gz",
+            "sha256": "748e21b7f8e51de9197e40c93bade914f9c12ba8c5c8c2eb99fa06e5e5acb489"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0054-0",
+          "subject_sha256": "c6199051b7c34fb1d2a2c8e2782b9f8aee3e944ed116c7af51aa9cd6c9d4f42c",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "0974f40be054a1805b1455512ecee0c1905620770a426b098deeb06af53854b4",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a65-d0-bp84.json.gz",
+            "sha256": "d0c7366589d8fe47c79ad0c55631f4f68aeb23c8dbe940deeb01b033bb40dc3c"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0055-0",
+          "subject_sha256": "d668eebe4cf47c42db6c31b2d909582abddbb99c88b4cda2fe2ebe79a03e329d",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "0974f40be054a1805b1455512ecee0c1905620770a426b098deeb06af53854b4",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a65-d0-bp84.json.gz",
+            "sha256": "d0c7366589d8fe47c79ad0c55631f4f68aeb23c8dbe940deeb01b033bb40dc3c"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0056-0",
+          "subject_sha256": "76a5b6973be5cd186174a6fd9912b20bc1b66b634839204f7866c52c6ca8148d",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "0974f40be054a1805b1455512ecee0c1905620770a426b098deeb06af53854b4",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a65-d0-bp84.json.gz",
+            "sha256": "d0c7366589d8fe47c79ad0c55631f4f68aeb23c8dbe940deeb01b033bb40dc3c"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0057-0",
+          "subject_sha256": "4e4d864651e39ba056cd2d9ef36a74dff761a8aeaf3fb44ea938a8f74c4f9b9a",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "0974f40be054a1805b1455512ecee0c1905620770a426b098deeb06af53854b4",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a65-d0-bp84.json.gz",
+            "sha256": "d0c7366589d8fe47c79ad0c55631f4f68aeb23c8dbe940deeb01b033bb40dc3c"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0058-0",
+          "subject_sha256": "429a3c5e544ee6cb3ae6ad215480a9dbb9f40fe3cce1acfa64af30b1a8cf1dba",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "0974f40be054a1805b1455512ecee0c1905620770a426b098deeb06af53854b4",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a65-d0-bp84.json.gz",
+            "sha256": "d0c7366589d8fe47c79ad0c55631f4f68aeb23c8dbe940deeb01b033bb40dc3c"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0059-0",
+          "subject_sha256": "ceb735f987c1a2de09a9abfe1503359fec628deea44df5c669c3b017081896c3",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "0974f40be054a1805b1455512ecee0c1905620770a426b098deeb06af53854b4",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a65-d0-bp84.json.gz",
+            "sha256": "d0c7366589d8fe47c79ad0c55631f4f68aeb23c8dbe940deeb01b033bb40dc3c"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0060-0",
+          "subject_sha256": "ae6e0f274d3c96f01aceaf26c35a336f505caecd85904e319542b2ef6e0f6abb",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "de04972631e92ce94f1c92df7eac7971fd80aa5e1f17797f32adc0effbc1f7f4",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a65-d30-bp84.json.gz",
+            "sha256": "5189c9d93c074b7f0050b6ff37ac2558ba3c543cf8613f5f1f2409605b0b0e62"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0061-0",
+          "subject_sha256": "23b0af62eea11ac9822155c983147cab123456aa7bb5acfba20c06eb523d48a7",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "de04972631e92ce94f1c92df7eac7971fd80aa5e1f17797f32adc0effbc1f7f4",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a65-d30-bp84.json.gz",
+            "sha256": "5189c9d93c074b7f0050b6ff37ac2558ba3c543cf8613f5f1f2409605b0b0e62"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0062-0",
+          "subject_sha256": "d8e8f691d7d1ae900941ef875b56e4bc23f776eb7b0ded438bc90ec87fdc28a0",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "de04972631e92ce94f1c92df7eac7971fd80aa5e1f17797f32adc0effbc1f7f4",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a65-d30-bp84.json.gz",
+            "sha256": "5189c9d93c074b7f0050b6ff37ac2558ba3c543cf8613f5f1f2409605b0b0e62"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0063-0",
+          "subject_sha256": "29991ad0c727bc225c6a12882135794e8225b768c978e956e7891185eaf8af2e",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "de04972631e92ce94f1c92df7eac7971fd80aa5e1f17797f32adc0effbc1f7f4",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a65-d30-bp84.json.gz",
+            "sha256": "5189c9d93c074b7f0050b6ff37ac2558ba3c543cf8613f5f1f2409605b0b0e62"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0064-0",
+          "subject_sha256": "a505318a53726899a158ac51704e4339cf570c3f89350c3b6e94393d99fdf05d",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "de04972631e92ce94f1c92df7eac7971fd80aa5e1f17797f32adc0effbc1f7f4",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a65-d30-bp84.json.gz",
+            "sha256": "5189c9d93c074b7f0050b6ff37ac2558ba3c543cf8613f5f1f2409605b0b0e62"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0065-0",
+          "subject_sha256": "f626a1b864eac7d12ee04b315853609c50e55d07a8fb9b304c429f508e49a188",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "de04972631e92ce94f1c92df7eac7971fd80aa5e1f17797f32adc0effbc1f7f4",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a65-d30-bp84.json.gz",
+            "sha256": "5189c9d93c074b7f0050b6ff37ac2558ba3c543cf8613f5f1f2409605b0b0e62"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0066-0",
+          "subject_sha256": "a6b1fb60db128090522de3964ae62c40b882076c287e336d3905fac780969bef",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "10ce0e9ef9f77ea9424f04934c874cae760f2ffa8f26d1493514224cbf9b8bca",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a70-d0-bp84.json.gz",
+            "sha256": "93f033709e7617d19c33415ab9880e591659de6d792f3b0b640543c8269a75e3"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0067-0",
+          "subject_sha256": "b3fc3bf70a3b8d19b848a5d70506742416b7d48f9b3ea244def379e23aaa4073",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "10ce0e9ef9f77ea9424f04934c874cae760f2ffa8f26d1493514224cbf9b8bca",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a70-d0-bp84.json.gz",
+            "sha256": "93f033709e7617d19c33415ab9880e591659de6d792f3b0b640543c8269a75e3"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0068-0",
+          "subject_sha256": "b8827be98367d275679aeeb47a15e3f32705805f5d5a360df6a1d21cbf031f7a",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "10ce0e9ef9f77ea9424f04934c874cae760f2ffa8f26d1493514224cbf9b8bca",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a70-d0-bp84.json.gz",
+            "sha256": "93f033709e7617d19c33415ab9880e591659de6d792f3b0b640543c8269a75e3"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0069-0",
+          "subject_sha256": "b595ff85d5d9872ad034a214c589d770ecac70c348776baca9e8a03056492d4e",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "10ce0e9ef9f77ea9424f04934c874cae760f2ffa8f26d1493514224cbf9b8bca",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a70-d0-bp84.json.gz",
+            "sha256": "93f033709e7617d19c33415ab9880e591659de6d792f3b0b640543c8269a75e3"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0070-0",
+          "subject_sha256": "42d73d4a87579cd8cec56bc20c95b27fa29563467d00ae4f7f957833af4c2948",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "10ce0e9ef9f77ea9424f04934c874cae760f2ffa8f26d1493514224cbf9b8bca",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a70-d0-bp84.json.gz",
+            "sha256": "93f033709e7617d19c33415ab9880e591659de6d792f3b0b640543c8269a75e3"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0071-0",
+          "subject_sha256": "4b690eccacfe64abce20ef7e2213bae1004f6babd05f399c5109be42f7e6528b",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "10ce0e9ef9f77ea9424f04934c874cae760f2ffa8f26d1493514224cbf9b8bca",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a70-d0-bp84.json.gz",
+            "sha256": "93f033709e7617d19c33415ab9880e591659de6d792f3b0b640543c8269a75e3"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0072-0",
+          "subject_sha256": "f797b238b33d305ede2a2f4ace243db57e7a9416d0f2e35314675e6e7dc2df2b",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "df9fba7bad09e97d6ded6da75a02bf4f96919a271b0a64f6da7d774173e26cba",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a70-d30-bp84.json.gz",
+            "sha256": "23a081eb9f249435ec9254e2e20d46613355620cf28f82c0290b6476539faee2"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0073-0",
+          "subject_sha256": "6962206e33d5f7ffb658ef76036a997ce7b77a14e7850e12ad4cb263f3ea86df",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "df9fba7bad09e97d6ded6da75a02bf4f96919a271b0a64f6da7d774173e26cba",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a70-d30-bp84.json.gz",
+            "sha256": "23a081eb9f249435ec9254e2e20d46613355620cf28f82c0290b6476539faee2"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0074-0",
+          "subject_sha256": "853142196b6590142dbfb3f021c0f5ae4bcf038978904e7caadb06b8f118d73f",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "df9fba7bad09e97d6ded6da75a02bf4f96919a271b0a64f6da7d774173e26cba",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a70-d30-bp84.json.gz",
+            "sha256": "23a081eb9f249435ec9254e2e20d46613355620cf28f82c0290b6476539faee2"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0075-0",
+          "subject_sha256": "9252884215d596db126af9168b033d1a1dcc8a73a1c59b6510105a15d1e0f91f",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "df9fba7bad09e97d6ded6da75a02bf4f96919a271b0a64f6da7d774173e26cba",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a70-d30-bp84.json.gz",
+            "sha256": "23a081eb9f249435ec9254e2e20d46613355620cf28f82c0290b6476539faee2"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0076-0",
+          "subject_sha256": "a271904ca1e1b659a54c2d8e42d77cff2c45dd42eb40e2fbaf8adbe7c6484723",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "df9fba7bad09e97d6ded6da75a02bf4f96919a271b0a64f6da7d774173e26cba",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a70-d30-bp84.json.gz",
+            "sha256": "23a081eb9f249435ec9254e2e20d46613355620cf28f82c0290b6476539faee2"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0077-0",
+          "subject_sha256": "46eaa38485cebe972b10fa5dbdd0b09696fe6a75ea919d397ef51bc0f42f0895",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "df9fba7bad09e97d6ded6da75a02bf4f96919a271b0a64f6da7d774173e26cba",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a70-d30-bp84.json.gz",
+            "sha256": "23a081eb9f249435ec9254e2e20d46613355620cf28f82c0290b6476539faee2"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0078-0",
+          "subject_sha256": "75e963c165254c047e289a92a2843fad5ca79bc7b080c443cde645986c41073b",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "bf2a4dbd55e1e289fe106294440bb12213eb836e68d26f3f4a3a05ff611ddcd3",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a75-d0-bp84.json.gz",
+            "sha256": "ac148a4929e5dad23bea150696473481206549f8bf669d0f24e2cd72ef06acbe"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0079-0",
+          "subject_sha256": "05a6880d24c3cbb92d7b255a06ada109d678d492e4d8bcbb8cda96b368b6416e",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "bf2a4dbd55e1e289fe106294440bb12213eb836e68d26f3f4a3a05ff611ddcd3",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a75-d0-bp84.json.gz",
+            "sha256": "ac148a4929e5dad23bea150696473481206549f8bf669d0f24e2cd72ef06acbe"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0080-0",
+          "subject_sha256": "4de8e089d2a4ec4e4281c160f05b9ce83f228706fec8a732ffd5e4990e1df06c",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "bf2a4dbd55e1e289fe106294440bb12213eb836e68d26f3f4a3a05ff611ddcd3",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a75-d0-bp84.json.gz",
+            "sha256": "ac148a4929e5dad23bea150696473481206549f8bf669d0f24e2cd72ef06acbe"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0081-0",
+          "subject_sha256": "94b1b8c94cd0f3b2973e9dfafb98d8a424a2da439c63f5d33d0d501a2a91a542",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "bf2a4dbd55e1e289fe106294440bb12213eb836e68d26f3f4a3a05ff611ddcd3",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a75-d0-bp84.json.gz",
+            "sha256": "ac148a4929e5dad23bea150696473481206549f8bf669d0f24e2cd72ef06acbe"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0082-0",
+          "subject_sha256": "8f9e67d4fa155548acf91d9ec8c28f9eda0cb6ad5ae5419fe621075d24cd9e18",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "bf2a4dbd55e1e289fe106294440bb12213eb836e68d26f3f4a3a05ff611ddcd3",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a75-d0-bp84.json.gz",
+            "sha256": "ac148a4929e5dad23bea150696473481206549f8bf669d0f24e2cd72ef06acbe"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0083-0",
+          "subject_sha256": "539b47f91d56abbc6a06a616529e61099df5a7da37786275ce442fd82a18d8d0",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "bf2a4dbd55e1e289fe106294440bb12213eb836e68d26f3f4a3a05ff611ddcd3",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a75-d0-bp84.json.gz",
+            "sha256": "ac148a4929e5dad23bea150696473481206549f8bf669d0f24e2cd72ef06acbe"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0084-0",
+          "subject_sha256": "03f0fb9ebac9cd35e8405e3e0d85029e2c7dbe7407dbde0eb1828b7403f853ec",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "e52c87bf85f60ab542ef7a98102c1c171354cde26f724ab3d69a9856fced3383",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a75-d30-bp84.json.gz",
+            "sha256": "5cc78fa782e1f24061ad1f20d459c20343811a81220da35d4195b657d4e9314f"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0085-0",
+          "subject_sha256": "b7bd982b8b08adf559aa5d928a6f27717398963beacc018b6ad780ccfd5c3192",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "e52c87bf85f60ab542ef7a98102c1c171354cde26f724ab3d69a9856fced3383",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a75-d30-bp84.json.gz",
+            "sha256": "5cc78fa782e1f24061ad1f20d459c20343811a81220da35d4195b657d4e9314f"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0086-0",
+          "subject_sha256": "4443f912dc37f248455c434ff4bdbe88ca592f4ef9e8be7eb81529103e4d203c",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "e52c87bf85f60ab542ef7a98102c1c171354cde26f724ab3d69a9856fced3383",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a75-d30-bp84.json.gz",
+            "sha256": "5cc78fa782e1f24061ad1f20d459c20343811a81220da35d4195b657d4e9314f"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0087-0",
+          "subject_sha256": "f10a295cc411f90c7c9e596a5e30bfa132554e11979f1394a3aa0118820943e2",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "e52c87bf85f60ab542ef7a98102c1c171354cde26f724ab3d69a9856fced3383",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a75-d30-bp84.json.gz",
+            "sha256": "5cc78fa782e1f24061ad1f20d459c20343811a81220da35d4195b657d4e9314f"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0088-0",
+          "subject_sha256": "2e0e57fbe40e4943134cb51824ca91956f002e71c16c7b22506b3ca0a69f586d",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "e52c87bf85f60ab542ef7a98102c1c171354cde26f724ab3d69a9856fced3383",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a75-d30-bp84.json.gz",
+            "sha256": "5cc78fa782e1f24061ad1f20d459c20343811a81220da35d4195b657d4e9314f"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0089-0",
+          "subject_sha256": "f96c0925d47a17471c999de4ea4ebdea9ff7b1e506b125dfac594645bef516bf",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "e52c87bf85f60ab542ef7a98102c1c171354cde26f724ab3d69a9856fced3383",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a75-d30-bp84.json.gz",
+            "sha256": "5cc78fa782e1f24061ad1f20d459c20343811a81220da35d4195b657d4e9314f"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0090-0",
+          "subject_sha256": "d923fdbfa2e014c934e1bccca851bf88b9b24713db38cf0644e0dbb4c1210ac7",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "8c7369f39aa602c7009bdbee1c594641d90bbf13459b3c6ddad3ce215cc59b95",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a80-d0-bp84.json.gz",
+            "sha256": "f7adba7047506486ece778c26fb4f22d97154a9e198531abbe1a11f2f2351085"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0091-0",
+          "subject_sha256": "8e074bcdca7e1a1ab480860a052eb170065ed85332dc6628f9e76f0c19e05ed7",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "8c7369f39aa602c7009bdbee1c594641d90bbf13459b3c6ddad3ce215cc59b95",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a80-d0-bp84.json.gz",
+            "sha256": "f7adba7047506486ece778c26fb4f22d97154a9e198531abbe1a11f2f2351085"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0092-0",
+          "subject_sha256": "28ae7dcc32b8b7ec954403f61e1f3d1e9aed8ff6f30f1bfc9cb4fd4f1bbbe3c6",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "8c7369f39aa602c7009bdbee1c594641d90bbf13459b3c6ddad3ce215cc59b95",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a80-d0-bp84.json.gz",
+            "sha256": "f7adba7047506486ece778c26fb4f22d97154a9e198531abbe1a11f2f2351085"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0093-0",
+          "subject_sha256": "158bade4b5c53b4d4412da352954d30a338a6b38fcabbec422af5a547c9ba344",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "8c7369f39aa602c7009bdbee1c594641d90bbf13459b3c6ddad3ce215cc59b95",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a80-d0-bp84.json.gz",
+            "sha256": "f7adba7047506486ece778c26fb4f22d97154a9e198531abbe1a11f2f2351085"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0094-0",
+          "subject_sha256": "1703919a8ff205c9d058eadaee2cf0f25712197d73fa57af385616dcfc9decaa",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "8c7369f39aa602c7009bdbee1c594641d90bbf13459b3c6ddad3ce215cc59b95",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a80-d0-bp84.json.gz",
+            "sha256": "f7adba7047506486ece778c26fb4f22d97154a9e198531abbe1a11f2f2351085"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0095-0",
+          "subject_sha256": "87e05525fc91f48e7e6f6d545ea6c6a6db62aa6c8b0d4b405f0b3e558a18b2aa",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "8c7369f39aa602c7009bdbee1c594641d90bbf13459b3c6ddad3ce215cc59b95",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a80-d0-bp84.json.gz",
+            "sha256": "f7adba7047506486ece778c26fb4f22d97154a9e198531abbe1a11f2f2351085"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0096-0",
+          "subject_sha256": "0d9dc54ecd7c807c6862d5b97b7a44d940fc238db61d52e6c197f0ef4626e1bf",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "ee3f47a08428857cddddca1d894d3c6bf3cf2875ce3bb1f499e1623bbddd24dd",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a80-d30-bp84.json.gz",
+            "sha256": "6ac1436c4f3bfd837010b7d06de2b104cc51de5c82514bd205559e3453624d3b"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0097-0",
+          "subject_sha256": "0f432f8474a88cf6d528280e35db9adae2a0de07652179973a613a738fc8ac1c",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "ee3f47a08428857cddddca1d894d3c6bf3cf2875ce3bb1f499e1623bbddd24dd",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a80-d30-bp84.json.gz",
+            "sha256": "6ac1436c4f3bfd837010b7d06de2b104cc51de5c82514bd205559e3453624d3b"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0098-0",
+          "subject_sha256": "6d687d3cd0cd9bdf599b0238b6337f153037ed90737823d7de0c375097bf0287",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "ee3f47a08428857cddddca1d894d3c6bf3cf2875ce3bb1f499e1623bbddd24dd",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a80-d30-bp84.json.gz",
+            "sha256": "6ac1436c4f3bfd837010b7d06de2b104cc51de5c82514bd205559e3453624d3b"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0099-0",
+          "subject_sha256": "7567d0547178de68d8ae145bea6d10cdb6040150b94b4d9f1c9e84ba95bc580d",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "ee3f47a08428857cddddca1d894d3c6bf3cf2875ce3bb1f499e1623bbddd24dd",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a80-d30-bp84.json.gz",
+            "sha256": "6ac1436c4f3bfd837010b7d06de2b104cc51de5c82514bd205559e3453624d3b"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0100-0",
+          "subject_sha256": "e91a0b956499a555462ee7b368400cd3ba2272fa4a98782617b27d7a40c042a4",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "ee3f47a08428857cddddca1d894d3c6bf3cf2875ce3bb1f499e1623bbddd24dd",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a80-d30-bp84.json.gz",
+            "sha256": "6ac1436c4f3bfd837010b7d06de2b104cc51de5c82514bd205559e3453624d3b"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0101-0",
+          "subject_sha256": "000ed68296d24c9facee0eefab761b03ee65e85422c2a1f97bd57b0dbf06d691",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "ee3f47a08428857cddddca1d894d3c6bf3cf2875ce3bb1f499e1623bbddd24dd",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a80-d30-bp84.json.gz",
+            "sha256": "6ac1436c4f3bfd837010b7d06de2b104cc51de5c82514bd205559e3453624d3b"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0102-0",
+          "subject_sha256": "d625a382eb573f93c18e2dcc9449854dbcb6c949abe6b865e2ac4bb09b86e2f1",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "8fd4badb5146bdf0e7b8994da1961369e54f5773cb57482996d21f2c9748d0c8",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a85-d0-bp84.json.gz",
+            "sha256": "f6f3be8d77e6dbc256c533102bf7be64ad234fd466f7f1031eb7437a5100d86e"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0103-0",
+          "subject_sha256": "8687cd9ac8cabde5abee71060f0a0480d18b62b7e4b22245a3b29e617446d7a5",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "8fd4badb5146bdf0e7b8994da1961369e54f5773cb57482996d21f2c9748d0c8",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a85-d0-bp84.json.gz",
+            "sha256": "f6f3be8d77e6dbc256c533102bf7be64ad234fd466f7f1031eb7437a5100d86e"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0104-0",
+          "subject_sha256": "20514a44a1c945be9fc8b19d67c275c186909d0a32dcaa75378f2fe565a3d387",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "8fd4badb5146bdf0e7b8994da1961369e54f5773cb57482996d21f2c9748d0c8",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a85-d0-bp84.json.gz",
+            "sha256": "f6f3be8d77e6dbc256c533102bf7be64ad234fd466f7f1031eb7437a5100d86e"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0105-0",
+          "subject_sha256": "6703ba4c64eecb100504751eb69eaca053223464430334cea2bac971dac7f2a6",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "8fd4badb5146bdf0e7b8994da1961369e54f5773cb57482996d21f2c9748d0c8",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a85-d0-bp84.json.gz",
+            "sha256": "f6f3be8d77e6dbc256c533102bf7be64ad234fd466f7f1031eb7437a5100d86e"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0106-0",
+          "subject_sha256": "52cf334fc6af77204b23a02dbc44f2edbe66be59dd68230396e3ae350f1510a0",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "8fd4badb5146bdf0e7b8994da1961369e54f5773cb57482996d21f2c9748d0c8",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a85-d0-bp84.json.gz",
+            "sha256": "f6f3be8d77e6dbc256c533102bf7be64ad234fd466f7f1031eb7437a5100d86e"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0107-0",
+          "subject_sha256": "15466e164360612b5dfe74f54dcea06c1d45994ad788f14c0d77105ade8b7cd1",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "8fd4badb5146bdf0e7b8994da1961369e54f5773cb57482996d21f2c9748d0c8",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a85-d0-bp84.json.gz",
+            "sha256": "f6f3be8d77e6dbc256c533102bf7be64ad234fd466f7f1031eb7437a5100d86e"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0108-0",
+          "subject_sha256": "47780fe0a1b350a39e8c5aa0b19e06d64ea8c2f9942d531bb5f4e7c0ba952452",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "309fdb6f35327c498908780a9a5853b77624fdfb72748a140731a4d47d139187",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a85-d30-bp84.json.gz",
+            "sha256": "fe1a301f5b4a8f19d89b0e2252cff172d67a871f03c39d832e97a541e9215c2e"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0109-0",
+          "subject_sha256": "87713e6a52b8e93c1a6085315a59215fd2a37c40ceaf892a4b832c50b27c453f",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "309fdb6f35327c498908780a9a5853b77624fdfb72748a140731a4d47d139187",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a85-d30-bp84.json.gz",
+            "sha256": "fe1a301f5b4a8f19d89b0e2252cff172d67a871f03c39d832e97a541e9215c2e"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0110-0",
+          "subject_sha256": "f4d1a0275e31f202daae5e4a52dbafb9d7bcb88cf70499bb5142eceaf6925cf5",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "309fdb6f35327c498908780a9a5853b77624fdfb72748a140731a4d47d139187",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a85-d30-bp84.json.gz",
+            "sha256": "fe1a301f5b4a8f19d89b0e2252cff172d67a871f03c39d832e97a541e9215c2e"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0111-0",
+          "subject_sha256": "938e942e84ef182c861512f4572d497214458565becab9c2553abdeb59e8385a",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "309fdb6f35327c498908780a9a5853b77624fdfb72748a140731a4d47d139187",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a85-d30-bp84.json.gz",
+            "sha256": "fe1a301f5b4a8f19d89b0e2252cff172d67a871f03c39d832e97a541e9215c2e"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0112-0",
+          "subject_sha256": "85f8ceb0bc7da5fcc76054568a3ae59640dca4dc4a0da11dd71c1b932e632505",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "309fdb6f35327c498908780a9a5853b77624fdfb72748a140731a4d47d139187",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a85-d30-bp84.json.gz",
+            "sha256": "fe1a301f5b4a8f19d89b0e2252cff172d67a871f03c39d832e97a541e9215c2e"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0113-0",
+          "subject_sha256": "591e5f3d9ff25442cdb663888512d333b088f7a9d83b655e88973f016bc3c150",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "309fdb6f35327c498908780a9a5853b77624fdfb72748a140731a4d47d139187",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a85-d30-bp84.json.gz",
+            "sha256": "fe1a301f5b4a8f19d89b0e2252cff172d67a871f03c39d832e97a541e9215c2e"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0114-0",
+          "subject_sha256": "a06b770d5b610f7eb3f8bbe4e66a1981946d897ff61b3ead5301c5a7b31f906e",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "ee98d0fd4482f69ebb3eb91affab435f42ffb8fb4b19eefc46c3c6b054e0d86d",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a90-d0-bp84.json.gz",
+            "sha256": "593aa13424a6f078224c19cded97b1c0d501cef2e929701ea6648309517f7ea3"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0115-0",
+          "subject_sha256": "c092c7dde27d240c0456437490cccca13ff1a5549639f0a0a246326828c514fd",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "ee98d0fd4482f69ebb3eb91affab435f42ffb8fb4b19eefc46c3c6b054e0d86d",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a90-d0-bp84.json.gz",
+            "sha256": "593aa13424a6f078224c19cded97b1c0d501cef2e929701ea6648309517f7ea3"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0116-0",
+          "subject_sha256": "1ccd6f49941478635e2e5ed573e52cbd89d58a0f4f08eb697ae4240918e9dc9c",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "ee98d0fd4482f69ebb3eb91affab435f42ffb8fb4b19eefc46c3c6b054e0d86d",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a90-d0-bp84.json.gz",
+            "sha256": "593aa13424a6f078224c19cded97b1c0d501cef2e929701ea6648309517f7ea3"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0117-0",
+          "subject_sha256": "bf2e9aec30c7747c4ef8923861c8da3645087a6c55bcb19ba879da032cc50257",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "ee98d0fd4482f69ebb3eb91affab435f42ffb8fb4b19eefc46c3c6b054e0d86d",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a90-d0-bp84.json.gz",
+            "sha256": "593aa13424a6f078224c19cded97b1c0d501cef2e929701ea6648309517f7ea3"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0118-0",
+          "subject_sha256": "520d86e13470ca2e48c26e617a7601fe5a2a07791ba7c768f850ad57707d75f3",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "ee98d0fd4482f69ebb3eb91affab435f42ffb8fb4b19eefc46c3c6b054e0d86d",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a90-d0-bp84.json.gz",
+            "sha256": "593aa13424a6f078224c19cded97b1c0d501cef2e929701ea6648309517f7ea3"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0119-0",
+          "subject_sha256": "0e471822ee7440591915e25c2e0b4db19b5d857922b1f329727fd8b4e8904749",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "ee98d0fd4482f69ebb3eb91affab435f42ffb8fb4b19eefc46c3c6b054e0d86d",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a90-d0-bp84.json.gz",
+            "sha256": "593aa13424a6f078224c19cded97b1c0d501cef2e929701ea6648309517f7ea3"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0120-0",
+          "subject_sha256": "1362253c00567c80c47efa8a723a1675a324d86df8ab14fc2a8e4711b6eda8b1",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "6bdfee7e1c24b1836500f02c12e1d419c1cca4752214e3005e25c23ee98dab99",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a90-d30-bp84.json.gz",
+            "sha256": "2b51fba833986b9df23fc444d52cc96eb055a778ac0bea80463db563f9194a7a"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0121-0",
+          "subject_sha256": "ecfc4bad04aef852f28358b26933f7e84f99f55447edd8aeaa23e57974aeaaf5",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "6bdfee7e1c24b1836500f02c12e1d419c1cca4752214e3005e25c23ee98dab99",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a90-d30-bp84.json.gz",
+            "sha256": "2b51fba833986b9df23fc444d52cc96eb055a778ac0bea80463db563f9194a7a"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0122-0",
+          "subject_sha256": "1af9ed8381bda4a59918f94eaee0a70464cc196c44879688e832cc01e20525ac",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "6bdfee7e1c24b1836500f02c12e1d419c1cca4752214e3005e25c23ee98dab99",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a90-d30-bp84.json.gz",
+            "sha256": "2b51fba833986b9df23fc444d52cc96eb055a778ac0bea80463db563f9194a7a"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0123-0",
+          "subject_sha256": "76960efc34e74911424335d2c37110affaf1d4ced8d7b4a0a86fa899979782c3",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "6bdfee7e1c24b1836500f02c12e1d419c1cca4752214e3005e25c23ee98dab99",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a90-d30-bp84.json.gz",
+            "sha256": "2b51fba833986b9df23fc444d52cc96eb055a778ac0bea80463db563f9194a7a"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0124-0",
+          "subject_sha256": "75a4d44fcc93be17484efe385590510e09a48740985c8b070d696cd3a2a9f386",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "6bdfee7e1c24b1836500f02c12e1d419c1cca4752214e3005e25c23ee98dab99",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a90-d30-bp84.json.gz",
+            "sha256": "2b51fba833986b9df23fc444d52cc96eb055a778ac0bea80463db563f9194a7a"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0125-0",
+          "subject_sha256": "9ab5f0430de59e9fecb85e231a7fb16d3efa168220230eee8fb23a037a749fba",
+          "origin": "native-fit",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "6bdfee7e1c24b1836500f02c12e1d419c1cca4752214e3005e25c23ee98dab99",
+          "process": {
+            "path": "workspace/Shared Designs/Corner Studies/HC Lookup/reviews/a90-d30-bp84.json.gz",
+            "sha256": "2b51fba833986b9df23fc444d52cc96eb055a778ac0bea80463db563f9194a7a"
+          },
+          "conversion": null,
+          "validations": []
+        }
+      ]
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import { createCornerScore } from './corner_score.js'
 import { createToolPopup } from './tool_popup.js'
 import { el } from './primitives/dom.js'
 import { cornerParameters, cornerPositionStep, cornerPositionNm, cornerPositionBp } from './corner_parameters.js'
@@ -22,6 +23,9 @@ export function createCornerPopup({ onChange, onCancel, onApply, onSelect, onInv
   panel.style.display = 'none'
   fields.append(hint, selection, parameters, progress, status, detail)
   const popup = createToolPopup({ panel, title: 'Corner', onClose: onCancel, panelDisplay: 'flex' })
+  const score = createCornerScore()
+  popup.root.querySelector('.tool-popup__header').insertBefore(score.button, popup.root.querySelector('.tool-popup__header > button'))
+  fields.prepend(score.details)
   let setting = false, valid = false, editing = false, busy = false
 
   function anchorSteps() {
@@ -62,9 +66,10 @@ export function createCornerPopup({ onChange, onCancel, onApply, onSelect, onInv
     ] }))
   }
   return {
+    score: score.update,
     setEditing(value) { editing = !!value; selection.hidden = editing; popup.setTitle(editing ? 'Edit Corner' : 'Corner') },
     setBusy(value) { busy = value; parameters.disabled = value || !valid; selection.disabled = value || editing; cancel.disabled = value; if (value) apply.disabled = true },
-    open() { valid = false; busy = false; parameters.disabled = true; apply.disabled = true; status.textContent = ''; detail.textContent = ''; progress.hidden = true; hint.textContent = 'Select a cluster.'; popup.show() },
+    open() { score.update(); valid = false; busy = false; parameters.disabled = true; apply.disabled = true; status.textContent = ''; detail.textContent = ''; progress.hidden = true; hint.textContent = 'Select a cluster.'; popup.show() },
     selected(label, lattice, values) {
       setting = true
       const step = cornerPositionStep(lattice)

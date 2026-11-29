@@ -899,8 +899,7 @@ def save_design_to_workspace(body: SaveDesignWorkspaceRequest) -> dict:
         raise HTTPException(409, detail=f"File already exists: {body.path!r}")
     dest.parent.mkdir(parents=True, exist_ok=True)
     from backend.api.crud import _design_response
-    from backend.core.design_loadouts import decode_snapshot, encode_snapshot
-    from backend.core.design_identity import prepare_workspace_save
+    from backend.api.part_save_identity import prepare_part_save_identity
     from backend.core.validator import validate_design
 
     from backend.core.design_loadout_storage import prepare_save_loadouts
@@ -914,33 +913,7 @@ def save_design_to_workspace(body: SaveDesignWorkspaceRequest) -> dict:
     except ValueError as exc:
         raise HTTPException(422, detail=str(exc)) from exc
 
-    saved, disposition, previous = prepare_workspace_save(design, body.path)
-    if saved.id != design.id and saved.loadouts:
-        migrated_loadouts = []
-        for loadout in saved.loadouts:
-            try:
-                snapshot = decode_snapshot(
-                    loadout.design_snapshot_gz_b64
-                )
-                snapshot = snapshot.model_copy(
-                    update={"id": saved.id, "metadata": saved.metadata}
-                )
-                payload, size = encode_snapshot(snapshot)
-                loadout = loadout.model_copy(
-                    update={
-                        "design_snapshot_gz_b64": payload,
-                        "snapshot_size_bytes": size,
-                        # A Save As is a new project. Its branches start from
-                        # the copied content, never from the source project's
-                        # content-addressed ref namespace.
-                        "head_revision_id": None,
-                        "base_revision_id": None,
-                    }
-                )
-            except Exception:
-                pass
-            migrated_loadouts.append(loadout)
-        saved = saved.model_copy(update={"loadouts": migrated_loadouts})
+    saved, disposition, previous = prepare_part_save_identity(design, body.path)
     # Mirror embedded loadout snapshots into immutable project revisions before
     # publishing the compatibility .nadoc.  A stale branch pointer is a real
     # multi-server conflict and must never degrade to last-writer-wins.

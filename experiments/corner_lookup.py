@@ -20,6 +20,10 @@ ROOT=Path('.development-artifacts/corner-angle-5deg')
 COMPILED=Path('.development-artifacts/corner-lookup/table')
 
 
+class LookupNeedsNativeFit(ValueError):
+    """The whole structure includes geometry that cannot be built by lookup alone."""
+
+
 def tuples(value):
     return tuple(tuples(v) for v in value) if isinstance(value,list) else value
 
@@ -186,9 +190,9 @@ class Lookup:
             with ExitStack() as stack:
                 stack.enter_context(patch.object(placement,'place_corner_seams',self.place))
                 # Guard against accidental hidden optimization on a claimed hit.
-                stack.enter_context(patch('scipy.optimize.minimize',side_effect=AssertionError('Unexpected solve')))
-                stack.enter_context(patch.object(atomistic_minimisers,'_scipy_minimize',side_effect=AssertionError('Unexpected solve')))
-                stack.enter_context(patch.object(corner_seam_closure,'minimize',side_effect=AssertionError('Unexpected solve')))
+                stack.enter_context(patch('scipy.optimize.minimize',side_effect=LookupNeedsNativeFit('LOOKUP_NATIVE_REQUIRED: non-lookup geometry needs native fitting')))
+                stack.enter_context(patch.object(atomistic_minimisers,'_scipy_minimize',side_effect=LookupNeedsNativeFit('LOOKUP_NATIVE_REQUIRED: non-lookup geometry needs native fitting')))
+                stack.enter_context(patch.object(corner_seam_closure,'minimize',side_effect=LookupNeedsNativeFit('LOOKUP_NATIVE_REQUIRED: non-lookup geometry needs native fitting')))
                 model=atomistic.build_atomistic_model(design)
             assert design.model_dump_json()==before
             return model

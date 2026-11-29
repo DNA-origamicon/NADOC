@@ -18,6 +18,7 @@ export function initCornerTool({ store, selectionManager, scene, designRenderer,
   const popup = makePopup({ onChange: change, onInvalid: invalidate, onSelect: select,
     onCancel: cancel, onApply: apply })
   function invalidate() {
+    popup.score?.();
     generation++; ready = false; previewToken = null; lastProgress = null; clearTimeout(timer); timer = null
     controller?.abort(); controller = null; preview.clear()
   }
@@ -72,6 +73,7 @@ export function initCornerTool({ store, selectionManager, scene, designRenderer,
   function change(next) {
     invalidate(); values = next
     if (!source || !cluster) return
+    popup.score?.({ pending: true, coverage: 'Checking exact lookup coverage…', routing: 'Checking native routing…', geometry: 'Pending — full geometry validation starts after Apply.', geometry_pending: true })
     popup.calculating(null, 'Preparing cylinder preview…')
     const epoch = generation
     timer = setTimeout(async () => {
@@ -79,6 +81,7 @@ export function initCornerTool({ store, selectionManager, scene, designRenderer,
       try {
         await calculate(source, parameters(), { signal: controller.signal, onEvent: event => {
           if (epoch !== generation || !opened) return
+          if (event.type === 'score') popup.score?.(event.score)
           if (event.type === 'guide') preview.guide(event.guide)
           if (event.type === 'progress') {
             const eta = event.remaining_seconds
@@ -90,13 +93,18 @@ export function initCornerTool({ store, selectionManager, scene, designRenderer,
             // Apply will build the live scene; avoid constructing it twice.
             if (!applying) preview.full(event.candidate)
             previewToken = event.preview_token; ready = true
+            popup.score?.({ pending: true, coverage: 'Checking exact lookup coverage…',
+              routing: 'Passed native preview routing checks.', motif: 'Checking donor consistency…',
+              geometry: 'Pending — full geometry validation starts after Apply.', geometry_pending: true })
             popup.ready('Corner shape ready. Placement will be checked after Apply.')
+            // Lookup advice must never hold up an already requested Apply.
+            if (applying) void finishApply()
           }
         } })
         if (epoch === generation && opened && applying && ready) await finishApply()
       } catch (error) {
         if (epoch !== generation || error.name === 'AbortError') return
-        applying = false; ready = false; preview.clear(); popup.setBusy(false); popup.error(error.message)
+        applying = false; ready = false; preview.clear(); popup.setBusy(false); popup.error(error.message); popup.score?.({ routing: error.message, coverage: 'Unavailable for these inputs.', geometry: 'Not assessed.' })
       }
     }, debounceMs)
   }
@@ -118,6 +126,7 @@ export function initCornerTool({ store, selectionManager, scene, designRenderer,
     if (committing || !applying || !ready) return
     const epoch = generation
     committing = true
+    controller?.abort() // Lookup advice is optional once the prepared result is applied.
     popup.calculating(80, 'Applying Corner', 'Placement checking will continue in the background.')
     try {
       await commit(source, parameters(), previewToken, { onProgress: event => {
@@ -127,7 +136,7 @@ export function initCornerTool({ store, selectionManager, scene, designRenderer,
     } catch (error) {
       applying = false
       if (epoch !== generation) return
-      ready = false; preview.clear(); popup.setBusy(false); popup.error(error.message)
+      ready = false; preview.clear(); popup.setBusy(false); popup.error(error.message); popup.score?.({ routing: error.message, coverage: 'Unavailable for these inputs.', geometry: 'Not assessed.' })
     } finally { committing = false }
   }
   function open() {

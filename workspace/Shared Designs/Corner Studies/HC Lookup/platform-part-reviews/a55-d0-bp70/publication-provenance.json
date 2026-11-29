@@ -1,0 +1,19 @@
+{
+  "design_git_commit": null,
+  "design_git_status": "new task artifact; not committed",
+  "nadoc_git_commit": "0c3c6e1cc4f768fb59716b4acee6a83dd96587e5",
+  "nadoc_worktree_dirty": true,
+  "provider_sha256": "9c3635a21224e66828ea8a3c415b2906df83b3d8dd576e2134651b1cd88c217e",
+  "generator": "scripts.prepare_honeycomb_corner_lookup + native Corner commands",
+  "review": "workspace/Shared Designs/Corner Studies/HC Lookup/platform-reviews/a55-d0-bp70.json.gz",
+  "review_sha256": "c2d17a4dae8165b285e25dca1451bc2089a400c6ff8220388336fef78aa53a42",
+  "construction_input_sha256": "88357605b107c2f9b216e14ff7c0a39b33391905a5cf63d3f511fc666da5f040",
+  "corner_parameters": {
+    "cluster_id": "9d14ed50-f09e-5644-994a-9f96d5bcde7d",
+    "position_bp": 70,
+    "angle_deg": 55.0,
+    "direction_deg": 0.0,
+    "_proof_version": 3,
+    "operation_id": "9d1ea8ef7065498fb0948f56df1f1817"
+  }
+}

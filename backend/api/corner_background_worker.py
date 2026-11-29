@@ -16,7 +16,7 @@ def evaluate(design, key):
     from backend.library.corner_runtime_store import save, load
     from backend.api.corner_background_geometry import geometry
     from experiments.corner_lookup_fast import FastLookup
-    from experiments.corner_lookup import lookup_screen
+    from experiments.corner_lookup import lookup_screen, LookupNeedsNativeFit
     from experiments.corner_lookup_repair import repair
     from backend.core.atomistic import build_atomistic_model
 
@@ -32,14 +32,16 @@ def evaluate(design, key):
             "matches": lookup.events,
         }
     except ValueError as error:
-        if not str(error).startswith("LOOKUP_MISS:"):
+        if not isinstance(error, LookupNeedsNativeFit) and not str(error).startswith("LOOKUP_MISS:"):
             raise
         save(
             key,
             {
                 "status": "refining",
                 "geometry": (load(key) or {}).get("geometry"),
-                "detail": "No exact compatible lookup; fitting corner geometry.",
+                "detail": ("Additional strand geometry requires native fitting."
+                           if isinstance(error, LookupNeedsNativeFit)
+                           else "No exact compatible lookup; fitting corner geometry."),
                 "elapsed_seconds": monotonic() - start,
             },
         )

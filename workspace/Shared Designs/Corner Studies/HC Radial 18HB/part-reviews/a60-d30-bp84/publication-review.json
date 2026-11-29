@@ -1,0 +1,21 @@
+{
+  "schema": "nadoc-design-bond-review-v1",
+  "design_sha256": "2e9e2734155fafa5f59bda455ed3f563315ce06b735439e1ca9977093aaef22b",
+  "report_sha256": "0b4fa437e97da71a8ef6554611921a5a24a3cf0fcd8edf11292e60d263b4dbe4",
+  "reviewer": "Codex \u2014 inspected native radial 18HB full/seam 3D plots and complete junction census",
+  "reviewed_at": "2026-11-29T04:25:39.112638+00:00",
+  "decision": "reviewed-for-publication",
+  "rationale": "Inspected native full and seam views for a60-d30-bp84. All 36 reciprocal forced records connect visible helix pairs 0\u201318 through 17\u201335, with no unmatched records. Recorded incoming/outgoing sweep tangents differ by 60.00000000 degrees, matching the native Corner command. The forced interhelix fraction is 1.000000; the whole-backbone fraction is 0.01983860. These are intentional seams between differently oriented Corner arms, not substitutes for lattice crossovers. Complete Full geometry has zero measured edges above 1.2 nm, and the native atomistic review has no severe contacts or ring piercing. Native bundle-create, cluster and Corner construction is retained; repository/input provenance is recorded through the real metadata operation. This accepts the native part only, not arbitrary lookup transfers or simulation qualification.",
+  "evidence": [
+    {
+      "kind": "visual",
+      "path": "native-inspection.png",
+      "sha256": "8009520ecd8cad02e5d63135b635f43fa22d9dfdd49f67dca91f708469bb12b2"
+    },
+    {
+      "kind": "bond-report",
+      "path": "bond-report.json",
+      "sha256": "e978eccad4e33c097e6911bf7a31947bc9075e80045b3b285d61b5b42413e3ca"
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-"""Route around authored Join bonds instead of freezing their entire strands.
+"""Route around authored Join and Corner bonds instead of freezing their entire strands.
 
 A directed backbone graph preserves every original nucleotide and forced bond.
 Lattice end turns may extend into ssDNA; interior crossovers are reciprocal seams.
@@ -17,9 +17,37 @@ from backend.core.models import Crossover, Direction, Domain, HalfCrossover
 from backend.core.sequences import domain_bp_range
 from backend.core.topology_integrity import forced_edge, slot
 from backend.core.scaffold_safety import RoutingIntegrityError
+from backend.core.corner_scaffold_policy import corner_routing_links, corner_endpoints, crossover_clear
+
+
+class _SeamPreferenceSearchBound(RoutingIntegrityError):
+    pass
 
 
 def _route_component(design, result_type, *, seams=True):
+    from backend.core.corner_scaffold_policy import prefer_centered_corner_seams
+    centered = prefer_centered_corner_seams() and bool(corner_routing_links(design))
+    try:
+        return _route_component_impl(design, result_type, seams=seams, centered=centered)
+    except _SeamPreferenceSearchBound:
+        from backend.core.corner_scaffold_policy import corner_routing_version, retry_incomplete_seam_preference
+        process_id = ('auto_scaffold_corner_v6' if centered else
+                      'auto_scaffold_corner_v5' if retry_incomplete_seam_preference() else 'auto_scaffold_corner_v4')
+        links = [link.id for link in corner_routing_links(design)]
+        with corner_routing_version(3, links):
+            out, result = _route_component_impl(design, result_type, seams=seams, centered=centered)
+        out = out.copy_with(crossovers=[
+            xo.model_copy(update={'process_id': process_id})
+            if xo.process_id == 'auto_scaffold_corner_v3' else xo
+            for xo in out.crossovers])
+        result.warnings.append(
+            'The two-interior-crossovers-per-helix search reached its deterministic '
+            'work limit; retained complete paired-seam routing. A route meeting '
+            'the preference may still exist.')
+        return out, result
+
+
+def _route_component_impl(design, result_type, *, seams=True, centered=False):
     from backend.core.constants import HC_CROSSOVER_PERIOD, SQ_CROSSOVER_PERIOD
     from backend.core.crossover_positions import (
         crossover_allowed,
@@ -41,6 +69,21 @@ def _route_component(design, result_type, *, seams=True):
     )
     from backend.core.topology_integrity import junction_errors
 
+    from backend.core.corner_scaffold_policy import optimized_corner_routing, unpaired_interior_crossovers
+    optimized = optimized_corner_routing() and bool(corner_routing_links(design))
+    from backend.core.corner_scaffold_policy import (
+        distributed_corner_seams, minimum_seamed_crossovers, interior_scaffold_crossovers,
+    )
+    distributed = optimized and distributed_corner_seams()
+    from backend.core.corner_scaffold_policy import prefer_single_helix_seam, continuous_scaffold_tracks, retry_incomplete_seam_preference
+    single_seam = distributed and prefer_single_helix_seam()
+    retry_preference = single_seam and retry_incomplete_seam_preference()
+    process_id = ("auto_scaffold_corner_v6" if centered else
+                  "auto_scaffold_corner_v5" if retry_preference else
+                  "auto_scaffold_corner_v4" if single_seam else
+                  "auto_scaffold_corner_v3" if distributed else
+                  "auto_scaffold_corner_v2" if optimized else "auto_scaffold_join")
+    bond_label = "Corner" if corner_routing_links(design) else "Join"
     scaffolds = [s for s in design.scaffolds() if not s.is_reference]
     originals = {
         slot(d.helix_id, bp, d.direction): d
@@ -53,21 +96,33 @@ def _route_component(design, result_type, *, seams=True):
         for fl in design.forced_ligations
         if forced_edge(fl)[0] in originals
     }
-    if not any(a[0].startswith("join_") or b[0].startswith("join_") for a, b in fixed):
+    if not corner_routing_links(design) and not any(a[0].startswith("join_") or b[0].startswith("join_") for a, b in fixed):
         return None
     if any(a not in originals or b not in originals for a, b in fixed):
-        raise RoutingIntegrityError("A Join bond is missing its scaffold attachment.")
+        raise RoutingIntegrityError("An authored bond is missing its scaffold attachment.")
+    minimum_seams = minimum_seamed_crossovers(originals, fixed) if distributed else 2
+    preference_satisfied = True
+    if retry_preference and seams:
+        tracks = continuous_scaffold_tracks(originals, sorted(fixed))
+        incidence = defaultdict(int)
+        for xo in interior_scaffold_crossovers(design):
+            for half in (xo.half_a, xo.half_b):
+                incidence[tracks[half.helix_id, half.strand.value]] += 1
+        preference_satisfied = all(count <= 2 for count in incidence.values())
     if (
         len(scaffolds) == 1
+        and preference_satisfied
         and not scaffolds[0].routing_seed
-        and any(xo.process_id == "auto_scaffold_join" for xo in design.crossovers)
+        and any(xo.process_id == process_id for xo in design.crossovers)
+        and (not distributed or not seams or len(interior_scaffold_crossovers(design)) >= minimum_seams)
         and (seams or not scaffold_seam_positions(design))
+        and (not optimized or not unpaired_interior_crossovers(design))
         and not junction_errors(design)
         and not scaffold_routing_invariants(design, require_seams=seams)
     ):
         return design, result_type(
             warnings=[
-                "Existing joined scaffold route is complete; all Join bonds retained."
+                "Existing joined scaffold route is complete; all authored bonds retained."
             ]
         )
     honeycomb = design.lattice_type == LatticeType.HONEYCOMB
@@ -84,6 +139,9 @@ def _route_component(design, result_type, *, seams=True):
     ranges = defaultdict(list)
     for key in originals:
         ranges[key[0], key[2]].append(key[1])
+    protected_ends = corner_endpoints(design)
+    from backend.core.routing_identity import crossover as routing_crossover
+    make_crossover = routing_crossover if protected_ends else Crossover
     nodes = dict(originals)
     # At most one local crossover period of end extension. Disconnected sections
     # and authored connector helices are never filled or extended.
@@ -91,7 +149,9 @@ def _route_component(design, result_type, *, seams=True):
         if helices[hid].grid_pos is None:
             continue
         lo, hi = min(bps), max(bps)
-        for bp in [*range(lo - period - 3, lo), *range(hi + 1, hi + period + 4)]:
+        low_extension = [] if lo in protected_ends.get(hid, ()) else range(lo - period - 3, lo)
+        high_extension = [] if hi in protected_ends.get(hid, ()) else range(hi + 1, hi + period + 4)
+        for bp in [*low_extension, *high_extension]:
             nodes[hid, bp, direction] = Domain(
                 helix_id=hid, start_bp=bp, end_bp=bp, direction=direction
             )
@@ -127,7 +187,11 @@ def _route_component(design, result_type, *, seams=True):
 
     for a in nodes:
         edge(a, (a[0], a[1] + (1 if a[2] == "FORWARD" else -1), a[2]))
-    fixed_indices = [edge(a, b) for a, b in sorted(fixed)]
+    helix_order = {h.id: i for i, h in enumerate(design.helices)}
+    ordered_fixed = (sorted(fixed, key=lambda pair: tuple(
+        (helix_order[key[0]], key[1], key[2]) for key in pair))
+        if distributed else sorted(fixed))
+    fixed_indices = [edge(a, b) for a, b in ordered_fixed]
     pairs = {}
     grid = defaultdict(list)
     for hid, direction in ranges:
@@ -145,15 +209,22 @@ def _route_component(design, result_type, *, seams=True):
             b = (hid, a[1], direction)
             if direction == a[2] or not crossover_allowed(design, a[0], b[0], a[1]):
                 continue
+            if not all(crossover_clear(protected_ends, k[0], k[1]) for k in (a, b)):
+                continue
             clear = all(
                 _staple_clearance(k[1], staples.get(k[0], [])) >= 3 for k in (a, b)
             )
+            if optimized and any(
+                min(ranges[k[0], k[2]]) < k[1] < max(ranges[k[0], k[2]])
+                for k in (a, b) if (k[0], k[2]) in ranges
+            ):
+                clear = False
             if not clear and not seams:
                 continue
-            xo = Crossover(
+            xo = make_crossover(
                 half_a=HalfCrossover(helix_id=a[0], index=a[1], strand=a[2]),
                 half_b=HalfCrossover(helix_id=b[0], index=b[1], strand=b[2]),
-                process_id="auto_scaffold_join",
+                process_id=process_id,
             )
             i = edge(a, b, 10, xo)
             if i is not None:
@@ -185,6 +256,11 @@ def _route_component(design, result_type, *, seams=True):
             "No ordinary scaffold bond is available for a routing nick."
         )
     tail, head = nick
+    if optimized:
+        # Neither scaffold terminus may coincide with a crossover attachment.
+        for i in junctions:
+            if head in edges[i] or tail in edges[i]:
+                constraint({i: 1}, 0, 0)
     for node in nodes:
         ins, outs = incoming[node], outgoing[node]
         if node in originals:
@@ -197,12 +273,12 @@ def _route_component(design, result_type, *, seams=True):
         constraint({i: 1}, 1, 1)
     seam_indices = []
     for (a, b, bp), (i, clear) in pairs.items():
-        if not seams:
-            # Seamless mode must not create reciprocal double crossovers even
-            # in the unpaired end extensions.
+        if not seams or (optimized and clear):
+            # End turns remain single crossovers. Reciprocal pairs belong in
+            # the interior; seamless mode excludes them everywhere.
             for adjacent in (bp - 1, bp + 1):
                 partner = pairs.get((b, a, adjacent))
-                if partner is not None:
+                if partner is not None and (not seams or partner[1]):
                     constraint({i: 1, partner[0]: 1}, 0, 1)
         if clear:
             continue
@@ -214,7 +290,52 @@ def _route_component(design, result_type, *, seams=True):
             constraint({i: 1, partner[0]: -1}, 0, 0)
             seam_indices.append(i)
     if seams:
-        constraint(dict.fromkeys(seam_indices, 1), 2, np.inf)
+        constraint(dict.fromkeys(seam_indices, 1), minimum_seams, np.inf)
+        if distributed:
+            # Every continuous mandatory path contributes two outer ends.
+            # Reciprocal seams exchange continuations but do not cap those ends;
+            # each single end turn caps two, independent of the seam locations.
+            terminals = sum(
+                (a not in fixed_out and (a[0], a[1] + (1 if a[2] == "FORWARD" else -1), a[2]) not in originals)
+                + (a not in fixed_in and (a[0], a[1] - (1 if a[2] == "FORWARD" else -1), a[2]) not in originals)
+                for a in originals
+            )
+            end_indices = {i: 1 for i, clear in pairs.values() if clear}
+            constraint(end_indices, terminals / 2, np.inf)
+    seam_cap_rows = []
+    seam_cap_relaxed = False
+    if single_seam and seams:
+        tracks = continuous_scaffold_tracks(originals, ordered_fixed)
+        incident = defaultdict(dict)
+        for i in seam_indices:
+            for a in edges[i]:
+                track = tracks[a[0], a[2]]
+                incident[track][i] = incident[track].get(i, 0) + 1
+        for coefficients in incident.values():
+            seam_cap_rows.append(len(rows))
+            constraint(coefficients, 0, 2)
+    variable_count = len(edges)
+    flow_bound = 0
+    if optimized:
+        from backend.core.scaffold_connectivity import add_connectivity
+        variable_count, flow_bound = add_connectivity(
+            nodes, originals, edges, incoming, outgoing, head, tail, constraint,
+            all_required=distributed)
+    extension_costs = [cost - (10 if i in junctions else 0)
+                       for i, cost in enumerate(costs)]
+    # Lexicographic stages: reduce crossover count first, then shorten end
+    # extensions without adding crossovers. Work limits are deterministic for
+    # independent history replay; larger graphs get fewer branch-and-bound nodes.
+    count_phase = optimized
+    count_proven = True
+    connected_incumbent = None
+    extension_refined = True
+    objective = np.array(([int(i in junctions) for i in range(len(edges))]
+                          if optimized else costs) +
+                         [0] * (variable_count - len(edges)), dtype=float)
+    integrality = np.r_[np.ones(len(edges)), np.zeros(variable_count - len(edges))]
+    bounds = Bounds(np.zeros(variable_count),
+                    np.r_[np.ones(len(edges)), np.full(variable_count - len(edges), flow_bound)])
     deadline = time.monotonic() + 30
     while True:
         rr, cc, vv = [], [], []
@@ -223,24 +344,53 @@ def _route_component(design, result_type, *, seams=True):
                 rr.append(r)
                 cc.append(c)
                 vv.append(v)
-        matrix = coo_matrix((vv, (rr, cc)), shape=(len(rows), len(edges))).tocsc()
+        matrix = coo_matrix((vv, (rr, cc)), shape=(len(rows), variable_count)).tocsc()
         remaining = deadline - time.monotonic()
         if remaining <= 0:
             raise RoutingIntegrityError(
-                "No complete route preserving every Join bond was found within 30 seconds."
+                f"No complete route preserving every {bond_label} bond was found within 30 seconds."
             )
         solution = milp(
-            np.array(costs, dtype=float),
-            integrality=np.ones(len(edges)),
-            bounds=Bounds(0, 1),
+            objective,
+            integrality=integrality,
+            bounds=bounds,
             constraints=LinearConstraint(matrix, lower, upper),
-            options={"time_limit": remaining, "mip_rel_gap": 0.5},
+            options={"time_limit": remaining, "mip_rel_gap": (0 if count_phase else 0.05) if optimized else 0.5,
+                     **({"node_limit": (64 if len(nodes) < 2000 else 4)} if optimized else {})},
         )
+        if seam_cap_rows and not seam_cap_relaxed and getattr(solution, "status", None) == 2:
+            # Relax only after infeasibility is proved, never because a bounded
+            # search failed to find an incumbent. Coverage and pairing stay hard.
+            for row in seam_cap_rows:
+                upper[row] = np.inf
+            seam_cap_relaxed = True
+            continue
+        # Deterministic node limits may return an incumbent. Wall-clock limits
+        # are failures: accepting their incumbents would make replay load-dependent.
+        bounded = optimized and any(
+            reason in getattr(solution, "message", "").lower()
+            for reason in ("iteration limit", "solution limit")
+        )
+        if single_seam and seams and count_phase and bounded and solution.x is None:
+            raise _SeamPreferenceSearchBound('Preferred seam search reached its work limit.')
+        if connected_incumbent is not None and bounded and solution.x is None:
+            solution = connected_incumbent
+            extension_refined = False
         if solution.x is None:
             raise RoutingIntegrityError(
-                "No complete scaffold route preserving every Join bond was found."
+                f"No complete scaffold route preserving every {bond_label} bond was found."
             )
-        selected = {i for i, value in enumerate(solution.x) if value > 0.5}
+        if optimized and solution.status != 0 and not bounded:
+            raise RoutingIntegrityError(
+                f"Corner routing optimization stopped: {solution.message}; design unchanged."
+            )
+        if connected_incumbent is not None and (
+            np.dot(extension_costs, connected_incumbent.x[:len(edges)]) <
+            np.dot(extension_costs, solution.x[:len(edges)])
+        ):
+            solution = connected_incumbent
+            extension_refined = False
+        selected = {i for i, value in enumerate(solution.x[:len(edges)]) if value > 0.5}
         successor = {edges[i][0]: edges[i][1] for i in selected}
         path, visited, node = [], set(), head
         while node is not None and node not in visited:
@@ -252,7 +402,33 @@ def _route_component(design, result_type, *, seams=True):
                 "Joined scaffold routing produced an invalid open path."
             )
         unseen = set(successor) - visited
+        if distributed and connected_incumbent is not None and unseen:
+            # Refinement is optional: do not chase equivalent detached cycles
+            # after a complete route satisfying the seam minimum already exists.
+            selected = {i for i, value in enumerate(connected_incumbent.x[:len(edges)]) if value > 0.5}
+            successor = {edges[i][0]: edges[i][1] for i in selected}
+            path, visited, node = [], set(), head
+            while node is not None and node not in visited:
+                path.append(node)
+                visited.add(node)
+                node = successor.get(node)
+            unseen = set(successor) - visited
+            extension_refined = False
         if not unseen:
+            if count_phase:
+                connected_incumbent = solution
+                count_proven = solution.status == 0
+                count_phase = False
+                if distributed and len(nodes) >= 2000:
+                    # Large routes retain their complete primary solution;
+                    # extension refinement must not delay or invalidate it.
+                    extension_refined = False
+                    break
+                crossover_count = len(selected & junctions.keys())
+                constraint(dict.fromkeys(junctions, 1), crossover_count, crossover_count)
+                objective = np.array(extension_costs +
+                                     [0] * (variable_count - len(edges)), dtype=float)
+                continue
             break
         while unseen:
             cycle, node = set(), min(unseen)
@@ -281,6 +457,9 @@ def _route_component(design, result_type, *, seams=True):
         raise RoutingIntegrityError(
             "Joined routing omitted original scaffold nucleotides."
         )
+    if centered and seams:
+        from backend.core.scaffold_seam_centering import center_seams
+        selected, path = center_seams(edges, selected, seam_indices, head, tail)
     domains, locations = [], {}
     for key in path:
         dm = nodes[key]
@@ -351,13 +530,30 @@ def _route_component(design, result_type, *, seams=True):
     errors = junction_errors(out) + scaffold_routing_invariants(
         out, require_seams=seams
     )
+    if distributed and seams and len(interior_scaffold_crossovers(out)) < minimum_seams:
+        errors.append(f"Seamed routing requires at least {minimum_seams} interior crossovers.")
+    if optimized and unpaired_interior_crossovers(out):
+        errors.append("Interior scaffold crossovers must form neighboring reciprocal pairs.")
+    if single_seam and seams and not seam_cap_relaxed:
+        incidence = defaultdict(int)
+        for xo in interior_scaffold_crossovers(out):
+            for half in (xo.half_a, xo.half_b):
+                incidence[tracks[half.helix_id, half.strand.value]] += 1
+        if any(count > 2 for count in incidence.values()):
+            errors.append("Preferred route exceeds two interior crossovers per continuous helix.")
     if errors:
         raise RoutingIntegrityError("; ".join(errors[:3]))
     result = result_type(
         warnings=[
-            f"Routed one scaffold preserving all {len(fixed)} authored Join/ligation bonds."
+            f"Routed one scaffold preserving all {len(fixed)} authored corner/Join ligation bonds."
         ]
     )
+    if optimized and not extension_refined:
+        result.warnings.append("Extension refinement reached its search bound; retained the connected crossover-count solution.")
+    if optimized and not count_proven:
+        result.warnings.append("Connected paired-seam route found within the search bound; minimum crossover count is not proven.")
+    if seam_cap_relaxed:
+        result.warnings.append("No complete route with at most two interior crossovers per continuous helix exists in the candidate graph; allowed additional paired seams to preserve full coverage.")
     if hasattr(result, "seam_xovers"):
         result.seam_xovers = sum(i in selected for i in seam_indices)
         for i in selected & junctions.keys():
@@ -379,7 +575,7 @@ def route_joined_scaffold(design, result_type, runner, *, seams=True):
     from backend.core.constants import HC_CROSSOVER_PERIOD, SQ_CROSSOVER_PERIOD
     from backend.core.models import LatticeType
 
-    if not any(
+    if not corner_routing_links(design) and not any(
         fl.three_prime_helix_id.startswith("join_")
         or fl.five_prime_helix_id.startswith("join_")
         for fl in design.forced_ligations

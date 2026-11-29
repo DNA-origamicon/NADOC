@@ -23,8 +23,11 @@ def test_stream_delivers_guide_progress_and_complete_native_candidate_without_mu
             return [json.loads(row) async for row in response.body_iterator]
         events = asyncio.run(collect())
         assert events[0]['type'] == 'guide'
-        assert events[-1]['type'] == 'ready', events[-1]
-        assert len(events[-1]['candidate']['seam_inserts']) == 12
+        assert events[-1]['type'] == 'score', events[-1]
+        ready = next(row for row in events if row['type'] == 'ready')
+        assert ready['candidate']['provisional'] is True
+        assert events.index(ready) < len(events) - 1
+        assert events[-1]['score']['geometry_pending'] is True
         progress = [row['percent'] for row in events if row['type'] == 'progress']
         assert progress == sorted(progress) and progress[-1] == 100
         assert all(row['remaining_seconds'] is None for row in events

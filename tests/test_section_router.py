@@ -291,6 +291,62 @@ def test_reference_route_keeps_inter_tooth_gaps_open(ref_path):
     assert min_per_gap_clearance(ref, base) >= _MIN_GAP_CLEARANCE
 
 
+@pytest.mark.parametrize("input_path", [
+    _TEETH,
+    pytest.param(_REF1, marks=pytest.mark.xfail(strict=True, reason=(
+        "Legacy manual-route rerouting extends existing caps: minimum gap 10bp, required 15bp"
+    ))),
+    pytest.param(_REF2, marks=pytest.mark.xfail(strict=True, reason=(
+        "Legacy manual-route rerouting extends existing caps: minimum gap 10bp, required 15bp"
+    ))),
+])
+def test_current_corner_policy_preserves_teeth_seamed_routing(input_path):
+    """New operations must retain the legacy teeth route, including rerouting references."""
+    from time import perf_counter
+
+    from backend.api.part_auto_commands import scaffold
+    from backend.core.corner_scaffold_policy import native_corner_links
+    from tests.test_scaffold_idempotence import _topology
+
+    base = _load(_TEETH)
+    before = _load(input_path)
+    assert native_corner_links(before) == ()
+    legacy, _ = scaffold("auto-scaffold-seamed", before.model_copy(deep=True))
+    started = perf_counter()
+    routed, result = scaffold(
+        "auto-scaffold-seamed", before.model_copy(deep=True),
+        corner_routing=4, corner_connection_ids=[],
+        inherit_scaffold_end_deformations=1,
+    )
+    elapsed = perf_counter() - started
+    assert result.valid, result.errors
+    assert _topology(routed) == _topology(legacy)
+    assert len(_active_scaffold_strands(routed)) == 1
+    assert _full_coverage_missing(routed, base) == {}
+    assert nick_is_proper(routed) and nick_is_buried(routed, base)
+    assert min_per_gap_clearance(routed, base) >= _MIN_GAP_CLEARANCE
+    assert not intertooth_gap_extension(routed, base)[1]
+    assert seam_crossover_count(routed) > 0
+    again, _ = scaffold(
+        "auto-scaffold-seamed", routed.model_copy(deep=True),
+        corner_routing=4, corner_connection_ids=[],
+    )
+    assert _topology(again) == _topology(routed)
+    if input_path == _TEETH:
+        # Match the references' crossover budget and open-gap quality, without
+        # requiring their particular choice of equivalent neighboring pairs.
+        for ref_path in (_REF1, _REF2):
+            ref = _load(ref_path)
+            assert len(routed.crossovers) == len(ref.crossovers)
+            assert min_per_gap_clearance(routed, base) >= min_per_gap_clearance(ref, base)
+    print(
+        f"{input_path.name}: {elapsed:.3f}s, "
+        f"{len(routed.crossovers)} crossovers, "
+        f"{seam_crossover_count(routed)} seam crossovers, "
+        f"{min_per_gap_clearance(routed, base)}bp minimum gap"
+    )
+
+
 # ── The builder reproduces the committed fixture (golden-migration pin) ────────────
 
 

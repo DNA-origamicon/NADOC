@@ -91,3 +91,22 @@ strand[2x6]` + `test_multi_link_hinge_routes[triple]` now SKIP (guarded:
 route coverage (`test_build_kxn_*`) is unaffected. To restore a valid 2x6 primitive:
 `build_hinge(2, 6)` (the generator) → save to the path — ASK the user first (don't
 overwrite their .nadoc unprompted).
+
+## Current public Autoscaffold compatibility audit — 2026-11-29
+
+Version6 corner changes leave ordinary forced-ligation hinges on the dedicated
+hinge router. Public seamed command on isolated saved inputs:
+- `2x4_Hinge_autoscaff_test1.nadoc`:1 scaffold stays1,22 crossovers, all4 forced
+  bonds preserved, no lost bases, clean topology and routing invariants,0.152s
+  backend with display suppressed. No flexible marks in this source.
+- `Hinge_test.nadoc`:30 scaffolds→1,58 crossovers, all6 forced bonds preserved,
+  no lost bases (+432 end-extension sites), unchanged cluster poses/joints,
+  clean topology/routing invariants,0.037s backend with display suppressed.
+  **Failure:** all54 flexible-region marks now refer to removed strands. Same
+  defect reproduced with routing version5; not introduced by corner centering.
+  See HINGE-FLEX-MARKS-20261129 in issues_ledger.md. Do not claim full flexible
+  hinge preservation from the generic validator alone.
+Both source hashes unchanged; no part publication or production-code changes.
+Full history replay unavailable: legacy roots/proof contracts are missing.
+Evidence: `.development-artifacts/hinge-autoscaffold-check/results.json` and
+`check.py`; these are diagnostic measurements, not publishable reconstructions.

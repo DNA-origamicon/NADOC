@@ -10,4 +10,4 @@ The original square publication receipts remain in `review/`. Fresh receipts bou
 
 For an individual square part, run the publication guard with its matching `review-current/CASE/publication-review.json`. For HC, use `Honeycomb 6HB/review/ANGLE/publication-review.json`. All required visual and bond-report evidence is portable beside its receipt. A later edit requires a new review; never rewrite a receipt hash to mask a changed input.
 
-Runtime numeric lookup assets are committed separately in `backend/library/corner_tables/square-v1/`. They require fresh screening in the receiving model. None of these studies establishes oxDNA or NAMD validation, and the HC series is not yet admitted to the runtime lookup.
+Runtime numeric lookup assets are committed separately in `backend/library/corner_tables/square-v1/`. They require fresh screening in the receiving model. None of these studies establishes oxDNA or NAMD validation, and the HC series is enabled for the Score assessment only; geometry placement still requires its existing whole-model validation path.

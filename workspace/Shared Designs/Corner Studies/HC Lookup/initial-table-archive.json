@@ -1,0 +1,11 @@
+{
+  "reason": "Retain the exact 120-entry inputs used before adding the direction-90 probe. Both recovered files match the original benchmark SHA-256 byte for byte.",
+  "original_inputs": {
+    "workspace/Shared Designs/Corner Studies/HC Lookup/table-6hb/scan.json": "6d74cecb14f921b726726fada8594fce913d8f5a1b3b63b610620cd1f4607def",
+    "workspace/Shared Designs/Corner Studies/HC Lookup/table-6hb/numeric-clouds.npz": "20e263e7ae59fcff056b56299ba0204b561842a05d1532011dba8c42602d5fba"
+  },
+  "archive_paths": [
+    "workspace/Shared Designs/Corner Studies/HC Lookup/table-initial-6hb/scan.json",
+    "workspace/Shared Designs/Corner Studies/HC Lookup/table-initial-6hb/numeric-clouds.npz"
+  ]
+}

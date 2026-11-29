@@ -311,14 +311,8 @@ def _design_response(
     # persist in server-side state and .nadoc saves, but shipping every branch
     # snapshot on every UI response bloats ordinary edits. The frontend only
     # needs ids, names, and active cursor metadata for the dropdown.
-    design_dict["loadouts"] = [
-        {
-            "id": l.id,
-            "name": l.name,
-            "snapshot_size_bytes": l.snapshot_size_bytes,
-        }
-        for l in design.loadouts
-    ]
+    from backend.core.design_loadout_storage import response_loadouts
+    design_dict["loadouts"] = response_loadouts(design)
     _inject_joint_world_axes(design_dict)
     # Feature-log body blobs (design_snapshot_gz_b64 / pre_state_gz_b64 /
     # post_state_gz_b64 / per-child diff_*_b64) measured at 53-90% of gzipped

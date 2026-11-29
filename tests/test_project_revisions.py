@@ -549,3 +549,20 @@ def test_materialized_branch_does_not_decode_embedded_snapshot_on_metadata_save(
     assert result.loadouts[0].head_revision_id != previous_head
     restored = ProjectRevisionStore(tmp_path).load_design(result.id, result.loadouts[0].head_revision_id)
     assert restored.annotations[0].text == "cluster note"
+
+
+def test_copied_document_save_rebases_foreign_storage_receipts(tmp_path):
+    from backend.core.document_revision_evidence import verify
+    from backend.core.design_loadouts import decode_snapshot
+    source = refresh_active_revision(tmp_path / 'original', _design())
+    source = refresh_active_revision(tmp_path / 'original', source.model_copy(
+        update={'metadata': source.metadata.model_copy(update={'name': 'Edited'})}))
+    assert source.loadouts[0].base_revision_id
+    copied = source.model_copy(update={'id': 'copied-project'})
+    saved = refresh_active_revision(tmp_path / 'copy', copied)
+    saved = refresh_active_revision(tmp_path / 'copy', saved)
+    branch = saved.loadouts[0]
+    verify(saved, branch, decode_snapshot(branch.design_snapshot_gz_b64))
+    assert saved.feature_log == source.feature_log
+    assert saved.document_history == source.document_history
+    assert all(r['project_id'] == saved.id for r in branch.revision_records.values())

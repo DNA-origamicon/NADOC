@@ -54,13 +54,19 @@ def _run_auto_scaffold_with_feature_log(
     params = {**params, "history_seed": str(uuid4())}
     if op_kind.startswith("auto-scaffold"):
         params["inherit_scaffold_end_deformations"] = 1
+    if op_kind in {"auto-scaffold-seamed", "auto-scaffold-seamless"}:
+        from backend.core.corner_scaffold_policy import native_corner_links
+        params["corner_routing"] = 6
+        params["corner_connection_ids"] = [link.id for link in native_corner_links(design_state.get_or_404())]
     holder: dict = {}
 
     def _fn(d):
         try:
             from backend.api.part_auto_commands import scaffold
             updated, result = scaffold(op_kind, d, history_seed=params["history_seed"],
-                                       inherit_scaffold_end_deformations=params.get("inherit_scaffold_end_deformations", 0))
+                                       inherit_scaffold_end_deformations=params.get("inherit_scaffold_end_deformations", 0),
+                                       corner_routing=params.get("corner_routing", 0),
+                                       corner_connection_ids=params.get("corner_connection_ids"))
         except HTTPException:
             raise
         except Exception as exc:

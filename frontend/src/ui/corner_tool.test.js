@@ -160,7 +160,7 @@ it('Apply during preparation freezes inputs, follows stages and commits exactly 
     return new Promise(resolve => { finish = resolve })
   })
   request.onEvent({ type: 'ready', preview_token: 'complete', candidate: {} })
-  expect(d.commit).not.toHaveBeenCalled()
+  expect(d.commit).toHaveBeenCalledOnce()
   request.resolve(); await Promise.resolve()
   expect(d.commit).toHaveBeenCalledOnce()
   expect(document.querySelector('progress').value).toBe(95)
@@ -192,4 +192,24 @@ it('a failed preparation after Apply restores editable inputs and never commits'
   const field = document.getElementById('corner-angleDeg')
   field.value = '75'; field.dispatchEvent(new Event('input'))
   expect(document.querySelector('.def-btn.primary').disabled).toBe(false)
+})
+
+it('discards stale scores and applies without waiting for lookup advice to finish', async () => {
+  const d = setup(); await selected(d)
+  const stale = d.requests[0]
+  stale.onEvent({ type: 'score', score: { value: 100, coverage: '4/4 pairs' } })
+  expect(document.querySelector('.corner-score').textContent).toBe('Score: 100%')
+  const field = document.getElementById('corner-positionBp')
+  field.value = '85'; field.dispatchEvent(new Event('input'))
+  expect(document.querySelector('.corner-score').textContent).toBe('Score: —')
+  stale.onEvent({ type: 'score', score: { value: 100 } })
+  expect(document.querySelector('.corner-score').textContent).toBe('Score: —')
+  await vi.advanceTimersByTimeAsync(100)
+  document.querySelector('.def-btn.primary').click()
+  const request = d.requests[1]
+  request.onEvent({ type: 'ready', preview_token: 'ready-before-score', candidate: {} })
+  // The stream promise deliberately remains unresolved (advice still pending).
+  await Promise.resolve()
+  expect(d.commit).toHaveBeenCalledOnce()
+  expect(request.signal.aborted).toBe(true)
 })

@@ -5604,3 +5604,21 @@ Evidence: `.development-artifacts/scaffold-sequence-scope-validation.json`.
 - Browser regressions verify independent lenses/limits, saved zoom, keyframe preview,
   fullscreen hit testing and rendered export pixels. Evidence and remaining broad
   validation debt: `.development-artifacts/zoom-volume-persistence/validation.json`.
+
+## HINGE-FLEX-MARKS-20261129 — [ ] Autoscaffold leaves flexible markers on removed scaffold strands
+
+Read-only compatibility audit of `workspace/Hinge_test.nadoc`: public seamed
+Autoscaffold routes30 scaffold strands to1 with58 crossovers, preserves all6
+forced-ligation records and realized bonds, full nucleotide coverage, cluster
+poses and joint definitions. However, all54 previously valid flexible-segment
+marks retain old strand references that no longer resolve. Generic topology
+validation and scaffold routing invariants both pass, so they miss this defect.
+Reproduced with corner routing versions5 and6: predates the seam-centering change.
+The dedicated hinge router, not the native Corner optimizer, handles this input.
+Required repair: preserve each marker's original helix/bp/direction identity,
+remap it to the resulting strand/domain, and refresh derived flexible connections;
+add a regression that rejects dangling markers after a successful reroute.
+No production fix or source-file mutation in this audit. Evidence and public
+command reproducer: `.development-artifacts/hinge-autoscaffold-check/`.
+Both tested legacy files lack recipe roots/proof contracts, so full construction
+replay remains unverified and no derived part was published.
