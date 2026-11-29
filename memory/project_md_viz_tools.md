@@ -21,6 +21,21 @@ overlays, alignment, and atomistic/surface representations. Detailed incident hi
 
 ## Current state
 
+- Flex-map admission and settings (2026-11-28): interactive MD analysis advertises
+  foreground demand before waiting for the exclusive activity slot, allowing
+  unattended trajectory precomputation to yield. Previously a request could wait
+  indefinitely while its demand lease was only created inside the unstarted worker.
+  Queue status now explains the wait instead of displaying generic 0% loading.
+  The frame settings popup uses shared modal/input/button classes and design tokens.
+  Construct4_Ext[1-1]_2xT production (November 23, 13:39 MST) was observed queued
+  behind 24hb_2xT background metrics, not reading its own trajectory. Default
+  selection remains the final 200 of 10,000 frames; molecular inputs are unchanged.
+  Actual API calculation completed in 64.7 s (104 mapped bases), cached repeat
+  in 8 ms. Twenty backend and eleven frontend focused tests pass. Isolated app
+  browser review covers shared styling, centering at 1280×900 and 360×480, Apply,
+  Cancel and Escape; backend calls were blocked during the popup review. Evidence:
+  `.development-artifacts/flex-map-20261128/`.
+
 - oxDNA strain maps (2026-11-27): insertion copies now retain their actual bonds,
   coordinates and scalar values. Raw minimum-image site distances supply strain;
   covalent-only unwrapping recovers display frames torn by assumed WC edges.

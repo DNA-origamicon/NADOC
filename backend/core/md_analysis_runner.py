@@ -140,36 +140,40 @@ async def run_analysis(
     if qualname not in _BULK | _PLAYBACK | _INTERACTIVE:
         return await _run_analysis_admitted(job_id,kind,module,qualname,args,timeout_s=timeout_s)
     from backend.core.memory_budget import analysis_activity_lease,WorkloadBusy,trajectory_activity
-    key=(job_id,kind);cancelled=threading.Event();lease=analysis_activity_lease();acquired=False
-    with _lock:_pending[key]=cancelled
-    notified=False
-    try:
-        while qualname in _BULK:
-            if cancelled.is_set():raise asyncio.CancelledError()
-            try:
-                lease.__enter__();acquired=True;break
-            except WorkloadBusy as exc:
-                if not notified and qualname=='md_flex_analysis':
-                    path=Path(args[2]);temporary=path.with_suffix('.tmp')
-                    try:
-                        previous = json.loads(path.read_text())
-                    except (OSError, ValueError):
-                        previous = {}
-                    temporary.write_text(json.dumps(dict(previous, phase=str(exc),done=0,total=0,updated_at=time.time())))
-                    temporary.replace(path);notified=True
-                await asyncio.sleep(.1)
-        async with trajectory_activity('bulk' if qualname in _BULK else 'playback',cancel=cancelled):
-            if cancelled.is_set():raise asyncio.CancelledError()
-            if qualname in _BULK:
-                from backend.core.md_playback_workers import close
-                close()
+    from backend.core.trajectory_priority import foreground_work
+    # Announce demand before admission: unattended backfill holds the same
+    # activity lease and can only yield once it sees a foreground request.
+    with foreground_work():
+        key=(job_id,kind);cancelled=threading.Event();lease=analysis_activity_lease();acquired=False
+        with _lock:_pending[key]=cancelled
+        notified=False
+        try:
+            while qualname in _BULK:
+                if cancelled.is_set():raise asyncio.CancelledError()
+                try:
+                    lease.__enter__();acquired=True;break
+                except WorkloadBusy as exc:
+                    if not notified and qualname=='md_flex_analysis':
+                        path=Path(args[2]);temporary=path.with_suffix('.tmp')
+                        try:
+                            previous = json.loads(path.read_text())
+                        except (OSError, ValueError):
+                            previous = {}
+                        temporary.write_text(json.dumps(dict(previous, phase=str(exc),done=0,total=0,updated_at=time.time())))
+                        temporary.replace(path);notified=True
+                    await asyncio.sleep(.1)
+            async with trajectory_activity('bulk' if qualname in _BULK else 'playback',cancel=cancelled):
+                if cancelled.is_set():raise asyncio.CancelledError()
+                if qualname in _BULK:
+                    from backend.core.md_playback_workers import close
+                    close()
+                with _lock:
+                    if _pending.get(key) is cancelled:_pending.pop(key)
+                return await _run_analysis_admitted(job_id,kind,module,qualname,args,timeout_s=timeout_s)
+        finally:
             with _lock:
                 if _pending.get(key) is cancelled:_pending.pop(key)
-            return await _run_analysis_admitted(job_id,kind,module,qualname,args,timeout_s=timeout_s)
-    finally:
-        with _lock:
-            if _pending.get(key) is cancelled:_pending.pop(key)
-        if acquired:lease.__exit__(None,None,None)
+            if acquired:lease.__exit__(None,None,None)
 
 
 async def _run_analysis_admitted(

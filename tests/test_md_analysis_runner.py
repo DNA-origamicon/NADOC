@@ -12,6 +12,10 @@ from backend.core import md_analysis_runner as R
 @pytest.fixture(autouse=True)
 def isolated_registry(tmp_path, monkeypatch):
     monkeypatch.setenv('NADOC_MEMORY_BUDGET_DIR',str(tmp_path/'budget'))
+    from backend.core import trajectory_priority as priority
+    demand = tmp_path / 'demand'
+    demand.mkdir(exist_ok=True)
+    monkeypatch.setattr(priority, '_directory', lambda: demand)
 
 
 def test_queued_bulk_analysis_starts_after_simulation_without_spending_timeout(tmp_path,monkeypatch):
@@ -53,6 +57,27 @@ def test_runs_and_returns_result():
     out = asyncio.run(R.run_analysis("J", "rmsf", "math", "hypot", (3.0, 4.0)))
     assert out == 5.0
     assert R.active_count() == 0  # cleaned up
+
+
+def test_foreground_demand_precedes_admission_and_releases_on_cancel(monkeypatch):
+    from backend.core import memory_budget as budget, trajectory_priority as priority
+    monkeypatch.setattr(R, '_BULK', {'hypot'})
+
+    async def scenario():
+        with budget.analysis_activity_lease():
+            task = asyncio.create_task(R.run_analysis('priority', 'rmsf', 'math', 'hypot', (3., 4.)))
+            try:
+                await asyncio.sleep(.15)
+                assert not task.done()
+                assert priority.foreground_active()
+                assert R.active_count() == 0
+            finally:
+                task.cancel()
+                with pytest.raises(asyncio.CancelledError):
+                    await task
+        assert not priority.foreground_active()
+
+    asyncio.run(scenario())
 
 
 def test_timeout_kills_the_worker():
