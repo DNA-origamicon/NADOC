@@ -18,7 +18,8 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.gzip import GZipMiddleware
-from fastapi.responses import FileResponse, ORJSONResponse, RedirectResponse
+from fastapi.responses import FileResponse, RedirectResponse
+from backend.api.json_response import ORJSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from backend.api import library_events, session_cache

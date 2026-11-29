@@ -47,7 +47,8 @@ from contextlib import contextmanager
 from typing import List, Literal, Optional
 
 from fastapi import APIRouter, HTTPException, Query, Body
-from fastapi.responses import Response, ORJSONResponse
+from fastapi.responses import Response
+from backend.api.json_response import ORJSONResponse
 from pydantic import BaseModel, Field, ValidationError
 
 

@@ -32,12 +32,17 @@ COVERAGE = "all-written-frames-v2"
 _DEFER_BACKGROUND = {"draft", "preparing", "running"}
 
 
+def _coverage(directory):
+    # Upgrade only submodel analyses; ordinary completed jobs stay prepared.
+    return COVERAGE + (':submodel-scope-v2' if next(directory.rglob('submodel.json'), None) else '')
+
+
 def _prepared(directory):
     from backend.core.trajectory_cache import VERSION
 
     try:
         record = json.loads((directory / "analysis_cache" / "prepared.json").read_text())
-        if record["version"] != VERSION or record.get("coverage") != COVERAGE:
+        if record["version"] != VERSION or record.get("coverage") != _coverage(directory):
             return False
         # Compare the inventory too: a resumed job may add a new segment without
         # changing any of the trajectory files in the previous manifest.
@@ -57,7 +62,7 @@ def _unavailable(directory):
 
     try:
         record = json.loads((directory / "analysis_cache" / "unavailable.json").read_text())
-        return (record["version"] == VERSION and record.get("coverage") == COVERAGE
+        return (record["version"] == VERSION and record.get("coverage") == _coverage(directory)
                 and record.get("state") == "unavailable" and bool(record.get("reason"))
                 and record["sources"] == [list(row) for row in _source_stamp(directory)])
     except (OSError, ValueError, KeyError, TypeError):
@@ -72,7 +77,7 @@ def _record_unavailable(directory, reason, stamp):
         return  # Input changed during diagnosis; let the next pass inspect it.
     marker = directory / "analysis_cache" / "unavailable.json"
     temp = marker.with_suffix(".tmp")
-    temp.write_text(json.dumps({"version": VERSION, "coverage": COVERAGE,
+    temp.write_text(json.dumps({"version": VERSION, "coverage": _coverage(directory),
                                "state": "unavailable", "reason": reason, "sources": sources}))
     temp.replace(marker)
     _LOG.warning("Trajectory precompute skipped for %s: %s; waiting for changed inputs", directory.name, reason)
@@ -193,9 +198,14 @@ def prepare(workspace, engine, job_id):
                 return
             (cache / "unavailable.json").unlink(missing_ok=True)
             args = (psf, segments, ref, design)
-            md_rmsf(*args)
-            md_rmsf_atomistic(*args, include_model=True)
-            md_rmsf_surface(*args)
+            from backend.core.md_package_mapping import ResidueMappingError
+            try:
+                md_rmsf(*args)
+                md_rmsf_atomistic(*args, include_model=True)
+                md_rmsf_surface(*args)
+            except ResidueMappingError as exc:
+                _record_unavailable(directory, str(exc), stamp)
+                return
         else:
             from backend.api.routes_oxdna import _rmsf_average_frame
             _rmsf_average_frame(job, True)
@@ -207,7 +217,7 @@ def prepare(workspace, engine, job_id):
         if (result.get("ready") or result.get("not_applicable")) and stamp == json.dumps([VERSION, _source_stamp(directory)]):
             temp = marker.with_suffix(".tmp")
             temp.write_text(json.dumps({
-                "version": VERSION, "coverage": COVERAGE, "sources": _source_stamp(directory),
+                "version": VERSION, "coverage": _coverage(directory), "sources": _source_stamp(directory),
                 "artifacts": [p.name for p in cache.glob("*.json") if p != marker],
             }))
             temp.replace(marker)

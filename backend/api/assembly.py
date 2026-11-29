@@ -52,7 +52,8 @@ from typing import Optional
 
 import numpy as np
 from fastapi import APIRouter, HTTPException
-from fastapi.responses import ORJSONResponse, Response
+from fastapi.responses import Response
+from backend.api.json_response import ORJSONResponse
 from pydantic import BaseModel
 
 from backend.api import assembly_state

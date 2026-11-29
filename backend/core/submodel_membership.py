@@ -19,30 +19,21 @@ def membership(source, retained):
 
 
 def namd_membership(package, design):
-    from backend.core.atomistic_to_nadoc import build_namd_coarse_reference, load_segid_chain_map, md_pkey
+    from backend.core.atomistic_to_nadoc import build_namd_coarse_reference, load_segid_chain_map
     package = Path(package)
     path = package/'submodel.json'
     if not path.exists():
         return dict(ready=False, reason='Prepare this submodel to identify its simulated nucleotides.')
     if design is None:
         raise ValueError('Saved job design is unavailable')
-    receipt = json.loads(path.read_text())
-    source = [tuple(r) for r in receipt['source_residues']]
-    retained = {tuple(r) for r in receipt['retained_residues']}
-    if not retained <= set(source):
-        raise ValueError('Invalid retained NAMD residue identities')
+    from backend.core.md_package_mapping import package_chain_map
     segments = load_segid_chain_map(package)
     if not segments:
         raise ValueError('Saved NAMD residue mapping is unavailable')
     chain_map, _ = build_namd_coarse_reference(design, None, segments, mapping_only=True)
-    addresses = [(segments.get(seg),int(res)) for seg,res in source]
-    if len(chain_map) != len(source) or any(a not in chain_map for a in addresses):
-        # Synthetic inserts/extensions require the same identity mapping as playback.
-        from backend.core.atomistic import build_atomistic_model
-        chain_map = {(a.chain_id,a.seq_num):md_pkey(a) for a in build_atomistic_model(design).atoms}
-    if any(a not in chain_map for a in addresses):
-        raise ValueError('Submodel source residues do not match the saved design')
-    return membership([chain_map[a] for a in addresses], [i for i,r in enumerate(source) if r in retained])
+    retained = package_chain_map(package / 'topology.psf', chain_map, segments)
+    addresses = list(chain_map)
+    return membership(list(chain_map.values()), [i for i, a in enumerate(addresses) if a in retained])
 
 
 def oxdna_membership(directory):

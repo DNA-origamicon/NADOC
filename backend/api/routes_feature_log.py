@@ -33,7 +33,7 @@ from __future__ import annotations
 from typing import Optional
 
 from fastapi import APIRouter, HTTPException, Request
-from fastapi.responses import ORJSONResponse
+from backend.api.json_response import ORJSONResponse
 from pydantic import BaseModel
 
 from backend.api import state as design_state

@@ -5,6 +5,7 @@ archives retained. The shared EM lock excludes simultaneous snapshot/batch work.
 """
 import asyncio
 import atexit
+from contextlib import asynccontextmanager
 import json
 import os
 import orjson
@@ -93,7 +94,6 @@ def mount_trajectory_routes(router, request_type, solver_python, root, lock):
             job['done'] = True
             lock.release()
 
-    @router.on_event('shutdown')
     async def shutdown():
         for job in list(jobs.values()):
             job['cancelled'] = True
@@ -101,6 +101,18 @@ def mount_trajectory_routes(router, request_type, solver_python, root, lock):
         await asyncio.gather(*(job['task'] for job in jobs.values()), return_exceptions=True)
         cleanup()
         jobs.clear()
+
+    previous_lifespan = router.lifespan_context
+
+    @asynccontextmanager
+    async def lifespan(app):
+        async with previous_lifespan(app) as state:
+            try:
+                yield state
+            finally:
+                await shutdown()
+
+    router.lifespan_context = lifespan
 
     @router.post('/trajectories')
     async def start(payload: Batch):

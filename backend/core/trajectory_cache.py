@@ -151,7 +151,16 @@ def _signature(value, paths):
         paths.append(value)
         try:
             st = value.stat()
-            return [str(value.resolve()), st.st_size, st.st_mtime_ns]
+            identity = [str(value.resolve()), st.st_size, st.st_mtime_ns]
+            if value.suffix.lower() == '.psf':
+                # DNA identity depends on package receipts as well as atom order.
+                # Repairing a map must invalidate completed analyses too, not only
+                # the lightweight playback tables and precompute manifest.
+                identity.append([_signature(value.parent / name, paths) for name in
+                                 ('charge_audit.json', 'manifest.json', 'submodel.json')])
+                if (value.parent / 'submodel.json').exists():
+                    identity.append('submodel-scope-v2')
+            return identity
         except OSError:
             return [str(value), None]
     if hasattr(value, "to_json"):

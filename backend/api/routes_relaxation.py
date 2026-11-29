@@ -4,7 +4,7 @@ from typing import Literal, Optional
 
 import numpy as np
 from fastapi import APIRouter, HTTPException
-from fastapi.responses import ORJSONResponse
+from backend.api.json_response import ORJSONResponse
 from pydantic import BaseModel
 
 from backend.api import state as design_state

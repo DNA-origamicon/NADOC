@@ -242,3 +242,16 @@ def test_failed_cache_write_is_reported_but_result_remains_viewable(tmp_path, mo
     assert analyze(trajectory)['value'] == 42
     assert analyze.read_cached(trajectory) is None
     assert 'Could not save analysis analyze' in caplog.text
+
+
+def test_psf_analysis_identity_tracks_mapping_receipts(tmp_path):
+    from backend.core.trajectory_cache import _signature
+    psf = tmp_path / 'system.psf'
+    psf.write_text('unchanged atom order')
+    original = _signature(psf, [])
+    for name in ('submodel.json', 'charge_audit.json', 'manifest.json'):
+        (tmp_path / name).write_text('{}')
+        changed = _signature(psf, [])
+        assert changed != original
+        assert _signature(psf, []) == changed
+        original = changed

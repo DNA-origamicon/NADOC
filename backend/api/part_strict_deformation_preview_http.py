@@ -1,6 +1,6 @@
 """Closed strict adapter for existing preview paths; no compatibility fallback."""
 from fastapi import Request
-from fastapi.responses import ORJSONResponse
+from backend.api.json_response import ORJSONResponse
 
 from backend.api import state, part_strict_geometry_http as geometry
 from backend.api import part_source_bound_route as source_binding

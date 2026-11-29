@@ -132,6 +132,8 @@ def _select_p_order(u, chain_map, run_dir, coordinate_path):
     )
 
     seg2chain = load_segid_chain_map(Path(run_dir))
+    from backend.core.md_package_mapping import universe_chain_map
+    chain_map = universe_chain_map(u, chain_map, run_dir, seg2chain)
     if seg2chain:
         cand, n_unmapped = build_p_order_from_universe(u, chain_map, seg2chain)
         if n_unmapped == 0 and cand:
@@ -173,6 +175,10 @@ def _build_fast_md_metrics_ctx(
         )
         p_reference = build_active_design_reference(design)
 
+    from backend.core.md_package_mapping import package_chain_map, validate_residues
+    is_submodel = (run_dir / 'submodel.json').exists()
+    cm = package_chain_map(topology_path, cm, seg2chain)
+    residues = set()
     dna_names = set(_GRO_DNA_RESNAMES)
     p_rows: list[tuple[tuple, int, tuple[str, int]]] = []
     c1_by_residue: dict[tuple[str, int], int] = {}
@@ -196,6 +202,7 @@ def _build_fast_md_metrics_ctx(
                 fields[4],
             )
             residue = (segid, resid)
+            residues.add(residue)
             if atom_name == "C1'":
                 c1_by_residue[residue] = serial - 1
             elif atom_name == "P":
@@ -205,6 +212,8 @@ def _build_fast_md_metrics_ctx(
                     p_rows.append((tuple(key), serial - 1, residue))
             if atoms_left == 0:
                 break
+    if is_submodel:
+        validate_residues(cm, seg2chain, residues)
     if not p_rows:
         raise ValueError("no mapped DNA phosphate atoms in PSF")
     p_order = [row[0] for row in p_rows]
@@ -1918,9 +1927,11 @@ def md_metric_series(
         twist_series_stats,
     )
 
-    unavailable = bundle_metrics_unavailable(analytic_reference)
-    if unavailable is not None:
-        return unavailable
+    is_submodel = (Path(topology_path).parent / 'submodel.json').exists()
+    if not is_submodel:
+        unavailable = bundle_metrics_unavailable(analytic_reference)
+        if unavailable is not None:
+            return unavailable
 
     if on_stage is not None:
         on_stage("Preparing topology and trajectory")
@@ -1930,7 +1941,10 @@ def md_metric_series(
             topology_path, seg_paths, coordinate_path, design
         )
         fast_metrics_ctx = True
-    except (OSError, ValueError, struct.error):
+    except (OSError, ValueError, struct.error) as exc:
+        from backend.core.md_package_mapping import ResidueMappingError
+        if isinstance(exc, ResidueMappingError):
+            raise
         ctx = _build_md_nadoc_ctx(topology_path, seg_paths, coordinate_path, design)
         fast_metrics_ctx = False
     p_order = ctx["p_order"]
@@ -1939,6 +1953,18 @@ def md_metric_series(
         return {"ready": False, "n_frames": 0}
     keys = [(k[0], k[1], k[2]) for k in p_order]
     n_keys = len(keys)
+
+    if is_submodel:
+        # Differential metrics must compare the same residue scope on both sides.
+        # Omitted source helices cannot qualify a one-helix crop as a bundle.
+        retained = set(keys)
+        analytic_reference = [p for p in analytic_reference if
+                              (p['helix_id'], p['bp_index'], p['direction']) in retained]
+        unavailable = bundle_metrics_unavailable(analytic_reference)
+        if unavailable is not None:
+            if ctx.get('dcd_prefix') is not None:
+                ctx['dcd_prefix'].close()
+            return unavailable
 
     analytic_twist, analytic_curv = measure_bundle_twist_curvature(
         analytic_reference, n_slices=n_slices

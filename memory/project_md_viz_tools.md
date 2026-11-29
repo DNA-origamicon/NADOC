@@ -236,3 +236,27 @@ alignment, and overlay changes require visual comparison on a representative com
   No fake mapping or raw job edits; other exceptions still surface. 37 focused
   tests + actual affected-job double-prepare/reschedule verified. Evidence:
   `.development-artifacts/precompute-mapping-20261128/verification.json`.
+
+- 2026-11-29 startup/welcome error flood: six valid NAMD submodels repeatedly
+  failed full-design residue coverage during idle trajectory precompute. Playback
+  now restricts the residue identity map using the frozen package `submodel.json`
+  receipt, validates complete source coverage and exact retained PSF identities,
+  and keys both playback and persistent analysis caches on the mapping receipts.
+  It never uses the mutable UI selection or changes the saved design/PSF.
+  `ResidueMappingError` diagnoses incompatible inputs once via the existing
+  source-stamped unavailable marker; unrelated exceptions remain visible.
+  All six real packages passed table construction. Live welcome check reported
+  no browser errors, failed requests or mutations. Compact evidence:
+  `.development-artifacts/startup-errors/`.
+
+- 2026-11-29 follow-up audit: shared `md_package_mapping.py` now governs
+  playback, live Universe display, fast/legacy metrics and NAMD visibility.
+  Removed the membership atomistic-rebuild fallback; invalid retained topology
+  cannot fall through to PDB mapping. Live reference cache keys include segment
+  mappings. Differential metrics restrict the analytic reference to retained
+  residues and reject single-helix bundle metrics. Submodel-only cache coverage
+  revision upgrades old results without invalidating full-model preparation.
+  Six real packages (including two production children) passed exact membership,
+  playback/metrics order agreement and two-frame RMSF, with design/PSF/PDB/receipt
+  hashes unchanged; three live membership endpoints returned HTTP 200.
+  Evidence: `.development-artifacts/submodel-contract-audit/results.json`.
