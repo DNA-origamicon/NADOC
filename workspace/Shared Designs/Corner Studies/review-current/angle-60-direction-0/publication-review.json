@@ -1,0 +1,22 @@
+{
+  "schema": "nadoc-design-bond-review-v1",
+  "design_sha256": "0efa89512bb87d6bb647e7a87e4c8b9f9abeda07f8ca60f14843116080f890d9",
+  "report_sha256": "25261050fac8dbed624add20b200e4d6dd9fb929407196922cd050342b47073b",
+  "reviewer": "Codex \u2014 square Corner shared-publication recheck",
+  "reviewed_at": "2026-11-29T02:07:57.890942+00:00",
+  "decision": "reviewed-for-publication",
+  "rationale": "Fresh review of the actual saved file Square 2x8 - Corner 60deg - direction 0 - bp100.nadoc, preserving the older receipt in review/. Inspected the full native structure and seam detail in the eight-case montage, the complete current bond report, and all 32 recognized Corner links. The recorded arm tangents differ by 60.000000 degrees. All 32 forced records are intentional native Corner seam connections with zero unmatched records; junction-census.json identifies every endpoint by visible label. Native three-command construction independently replays without recovery snapshots and the physical-reference check passes. Forced seam chains contribute 115/6427 total backbone edges and 115/115 interhelix edges. All 6427 edges are measured, zero exceed 1.2 nm, and the largest Full O5 endpoint separation is 0.772642 nm. The current canonical native model passes severe-contact, ring-piercing, covalent-bond and bridge-angle checks. Intentional corner seams explain the high forced-junction fraction without relabeling bonds, changing placements or altering the saved design.",
+  "limitations": "One phase and direction for each construction. No origami routing or simulation qualification. This receipt does not retroactively validate historical candidate placements or waive their provider hashes.",
+  "evidence": [
+    {
+      "kind": "visual",
+      "path": "native-inspection.png",
+      "sha256": "16d9f20739ff9eeae4f3f969a4ec3c4f31c89b2fd18e633c6683fb9b36ad0673"
+    },
+    {
+      "kind": "bond-report",
+      "path": "bond-report.json",
+      "sha256": "8b0cf9e3fc846b3e433e2fb835ab15071bc4f710217124c0294edf233cae0a5a"
+    }
+  ]
+}

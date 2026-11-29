@@ -1,0 +1,229 @@
+{
+  "posed_angle_deg": 89.99999999999999,
+  "connections": [
+    {
+      "from_label": 0,
+      "to_label": 16,
+      "from_bp": 120,
+      "to_bp": 80,
+      "insert_length": 2
+    },
+    {
+      "from_label": 16,
+      "to_label": 0,
+      "from_bp": 80,
+      "to_bp": 120,
+      "insert_length": 4
+    },
+    {
+      "from_label": 17,
+      "to_label": 1,
+      "from_bp": 87,
+      "to_bp": 115,
+      "insert_length": 3
+    },
+    {
+      "from_label": 1,
+      "to_label": 17,
+      "from_bp": 115,
+      "to_bp": 87,
+      "insert_length": 3
+    },
+    {
+      "from_label": 2,
+      "to_label": 18,
+      "from_bp": 106,
+      "to_bp": 92,
+      "insert_length": 3
+    },
+    {
+      "from_label": 18,
+      "to_label": 2,
+      "from_bp": 92,
+      "to_bp": 106,
+      "insert_length": 3
+    },
+    {
+      "from_label": 19,
+      "to_label": 3,
+      "from_bp": 101,
+      "to_bp": 100,
+      "insert_length": 4
+    },
+    {
+      "from_label": 3,
+      "to_label": 19,
+      "from_bp": 100,
+      "to_bp": 101,
+      "insert_length": 1
+    },
+    {
+      "from_label": 4,
+      "to_label": 20,
+      "from_bp": 94,
+      "to_bp": 107,
+      "insert_length": 4
+    },
+    {
+      "from_label": 20,
+      "to_label": 4,
+      "from_bp": 107,
+      "to_bp": 94,
+      "insert_length": 2
+    },
+    {
+      "from_label": 21,
+      "to_label": 5,
+      "from_bp": 113,
+      "to_bp": 86,
+      "insert_length": 3
+    },
+    {
+      "from_label": 5,
+      "to_label": 21,
+      "from_bp": 86,
+      "to_bp": 113,
+      "insert_length": 3
+    },
+    {
+      "from_label": 6,
+      "to_label": 22,
+      "from_bp": 80,
+      "to_bp": 119,
+      "insert_length": 3
+    },
+    {
+      "from_label": 22,
+      "to_label": 6,
+      "from_bp": 119,
+      "to_bp": 80,
+      "insert_length": 3
+    },
+    {
+      "from_label": 23,
+      "to_label": 7,
+      "from_bp": 126,
+      "to_bp": 73,
+      "insert_length": 1
+    },
+    {
+      "from_label": 7,
+      "to_label": 23,
+      "from_bp": 73,
+      "to_bp": 126,
+      "insert_length": 3
+    },
+    {
+      "from_label": 24,
+      "to_label": 8,
+      "from_bp": 80,
+      "to_bp": 120,
+      "insert_length": 3
+    },
+    {
+      "from_label": 8,
+      "to_label": 24,
+      "from_bp": 120,
+      "to_bp": 80,
+      "insert_length": 2
+    },
+    {
+      "from_label": 9,
+      "to_label": 25,
+      "from_bp": 114,
+      "to_bp": 87,
+      "insert_length": 3
+    },
+    {
+      "from_label": 25,
+      "to_label": 9,
+      "from_bp": 87,
+      "to_bp": 114,
+      "insert_length": 3
+    },
+    {
+      "from_label": 26,
+      "to_label": 10,
+      "from_bp": 93,
+      "to_bp": 106,
+      "insert_length": 2
+    },
+    {
+      "from_label": 10,
+      "to_label": 26,
+      "from_bp": 106,
+      "to_bp": 93,
+      "insert_length": 3
+    },
+    {
+      "from_label": 11,
+      "to_label": 27,
+      "from_bp": 100,
+      "to_bp": 101,
+      "insert_length": 1
+    },
+    {
+      "from_label": 27,
+      "to_label": 11,
+      "from_bp": 101,
+      "to_bp": 100,
+      "insert_length": 4
+    },
+    {
+      "from_label": 28,
+      "to_label": 12,
+      "from_bp": 106,
+      "to_bp": 94,
+      "insert_length": 1
+    },
+    {
+      "from_label": 12,
+      "to_label": 28,
+      "from_bp": 94,
+      "to_bp": 106,
+      "insert_length": 3
+    },
+    {
+      "from_label": 13,
+      "to_label": 29,
+      "from_bp": 87,
+      "to_bp": 113,
+      "insert_length": 3
+    },
+    {
+      "from_label": 29,
+      "to_label": 13,
+      "from_bp": 113,
+      "to_bp": 87,
+      "insert_length": 3
+    },
+    {
+      "from_label": 30,
+      "to_label": 14,
+      "from_bp": 120,
+      "to_bp": 80,
+      "insert_length": 3
+    },
+    {
+      "from_label": 14,
+      "to_label": 30,
+      "from_bp": 80,
+      "to_bp": 120,
+      "insert_length": 2
+    },
+    {
+      "from_label": 15,
+      "to_label": 31,
+      "from_bp": 73,
+      "to_bp": 127,
+      "insert_length": 4
+    },
+    {
+      "from_label": 31,
+      "to_label": 15,
+      "from_bp": 127,
+      "to_bp": 73,
+      "insert_length": 1
+    }
+  ]
+}

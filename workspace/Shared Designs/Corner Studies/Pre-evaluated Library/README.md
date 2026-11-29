@@ -1,0 +1,9 @@
+# Pre-evaluated Corner library
+
+Byte-preserved archive of the prior Corner numerical evaluations and all three compiled lookup versions. `manifest.json` lists original paths, shared relative paths, sizes and SHA-256 digests. The archive contains 113 read-only review journals, including rejected trials and phase sweeps, plus the numerical tables, source manifests and summaries needed to interpret them. Rejected cases remain rejected.
+
+These are derived numeric results and recorded review operations, not authored `.nadoc` parts or physical validation receipts. Each review retains its native source feature history and original implementation/output hashes. The 35 lookup reviews retain their original independent replay receipts. Historical provider hashes can differ from the current code; archive integrity does not establish a fresh independent replay or current-provider qualification. Do not rewrite those hashes or promote these candidates through an atomistic reference. Existing review loading correctly rejects stale evidence.
+
+Native viewable square designs are one folder above. The newly authored HC angle series is in `../Honeycomb 6HB/`. Open those parts with the normal editor. Current runtime lookup assets are separately packaged in `backend/library/corner_tables/square-v1/` and receive a fresh whole-model screen whenever used with new geometry. No archived placement has oxDNA validation.
+
+Original `.development-artifacts/...` paths inside journals are historical provenance, not portable absolute dependencies. Resolve them through `manifest.json` to the corresponding file in this directory. Numerical tables contain their own coordinate arrays; no local simulation job, trajectory, database or runtime cache is needed. Source manifests and review history remain unmodified so their historical hashes retain their meaning.

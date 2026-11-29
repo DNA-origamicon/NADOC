@@ -1,0 +1,22 @@
+{
+  "schema": "nadoc-design-bond-review-v1",
+  "design_sha256": "08e268c50462cefd4b3276d467b446ab3ca29fcd3e8ba01ec23e1ccd7b7f3357",
+  "report_sha256": "582cd742f0b41cb6daad25036180f37fe4ffc2c89d4050a594165c5a3544da67",
+  "reviewer": "Codex \u2014 square Corner angle study",
+  "reviewed_at": "2026-11-28T20:34:35.075930+00:00",
+  "decision": "reviewed-for-publication",
+  "rationale": "Inspected native whole model, seam close-up, all 32 reciprocal Corner records and straight/75 degree rotation matrices. Four 2x2 blocks repeat along hinge. Labels 0\u201315 connect to 16\u201331, explaining all 116 interhelix edges; forced subset 100%, overall 1.818%. All 6380 backbone edges measured, maximum 0.7673 nm and none above 1.2 nm. No severe contacts below 0.08 nm or ring piercings. Different tip bp choices in the two alternating rows are retained from the native routing, not adjusted to force common solutions. Native construction and geometry retained without overrides.",
+  "limitations": "Native geometry study only; not NAMD qualification or proof of optimizer convergence.",
+  "evidence": [
+    {
+      "kind": "visual",
+      "path": "native-inspection.png",
+      "sha256": "4bb432826a4ef98b031cb00e791275f169110a10d85cbdc2f49f61284639111c"
+    },
+    {
+      "kind": "bond-report",
+      "path": "bond-report.json",
+      "sha256": "080a9cd5abe8f45a75f60752e5caf878fcd88bb44e29d8eb4fa07ea9ba6137bb"
+    }
+  ]
+}

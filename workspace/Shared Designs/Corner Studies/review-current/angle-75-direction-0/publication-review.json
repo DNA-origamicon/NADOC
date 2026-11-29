@@ -1,0 +1,22 @@
+{
+  "schema": "nadoc-design-bond-review-v1",
+  "design_sha256": "24356bd701b42a41c2203b6f529b3e618da8502218626159ce682f547672323a",
+  "report_sha256": "54bceef02d0ffaac6f00a96edb864dc18e80dc3bf18f04240274b630e765e321",
+  "reviewer": "Codex \u2014 square Corner shared-publication recheck",
+  "reviewed_at": "2026-11-29T02:07:57.901925+00:00",
+  "decision": "reviewed-for-publication",
+  "rationale": "Fresh review of the actual saved file Square 2x8 - Corner 75deg - direction 0 - bp100.nadoc, preserving the older receipt in review/. Inspected the full native structure and seam detail in the eight-case montage, the complete current bond report, and all 32 recognized Corner links. The recorded arm tangents differ by 75.000000 degrees. All 32 forced records are intentional native Corner seam connections with zero unmatched records; junction-census.json identifies every endpoint by visible label. Native three-command construction independently replays without recovery snapshots and the physical-reference check passes. Forced seam chains contribute 109/6385 total backbone edges and 109/109 interhelix edges. All 6385 edges are measured, zero exceed 1.2 nm, and the largest Full O5 endpoint separation is 0.763551 nm. The current canonical native model passes severe-contact, ring-piercing, covalent-bond and bridge-angle checks. Intentional corner seams explain the high forced-junction fraction without relabeling bonds, changing placements or altering the saved design.",
+  "limitations": "One phase and direction for each construction. No origami routing or simulation qualification. This receipt does not retroactively validate historical candidate placements or waive their provider hashes.",
+  "evidence": [
+    {
+      "kind": "visual",
+      "path": "native-inspection.png",
+      "sha256": "f1f74ec017d929d2b6451f74e1a138dfca1d4bbb96a0e78c4146504438aac887"
+    },
+    {
+      "kind": "bond-report",
+      "path": "bond-report.json",
+      "sha256": "4abf08275bc7418a68d28d9e460f9a18deb52d6eb5bbc6614071a2581344e8dc"
+    }
+  ]
+}

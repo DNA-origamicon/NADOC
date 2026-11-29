@@ -1,0 +1,22 @@
+{
+  "schema": "nadoc-design-bond-review-v1",
+  "design_sha256": "30db166525354f613e9a3d9a254a01bbb6a6742579c39e277e5aab9bdb4a584b",
+  "report_sha256": "25261050fac8dbed624add20b200e4d6dd9fb929407196922cd050342b47073b",
+  "reviewer": "Codex \u2014 square Corner angle study",
+  "reviewed_at": "2026-11-28T20:29:43.578723+00:00",
+  "decision": "reviewed-for-publication",
+  "rationale": "Inspected native whole model, distinct depth seam close-ups and all junction records. The initial rotation matrices show straight and 60 degree arms. All 32 reciprocal Corner records connect labels 0\u201315 to 16\u201331, accounting for 115 interhelix edges, 100% forced subset and 1.789% overall. All 6427 bonds measured; maximum 0.773 nm and none above 1.2 nm. No severe contacts below 0.08 nm or ring piercings. The native Corner uses varying 1\u20134 base inserts; these are intentional Corner seams, not substituted lattice crossovers. Native recorded construction unchanged.",
+  "limitations": "Native geometry study only; not NAMD qualification or proof of optimizer convergence.",
+  "evidence": [
+    {
+      "kind": "visual",
+      "path": "native-inspection.png",
+      "sha256": "b38af866e924a17211d637d9720dbdac7a28c538017c9283e315fd5d57975c07"
+    },
+    {
+      "kind": "bond-report",
+      "path": "bond-report.json",
+      "sha256": "0c4257de59fa932040034f853789f05463ee279a1c3c7e1333ed598f9d6b1566"
+    }
+  ]
+}

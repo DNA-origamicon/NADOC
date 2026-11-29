@@ -1,0 +1,22 @@
+{
+  "schema": "nadoc-design-bond-review-v1",
+  "design_sha256": "59958d0a0b5a94e63b4ccded9bd633779ff9adeb0597e0efa051247d0fb2c3eb",
+  "report_sha256": "9d74000a839bebac743f4faf0c5f54f147f2e6e36922eaa27957bc7e4edc79a0",
+  "reviewer": "Codex \u2014 square Corner shared-publication recheck",
+  "reviewed_at": "2026-11-29T02:07:57.912306+00:00",
+  "decision": "reviewed-for-publication",
+  "rationale": "Fresh review of the actual saved file Square 2x8 - Corner 90deg - direction 0 - bp100.nadoc, preserving the older receipt in review/. Inspected the full native structure and seam detail in the eight-case montage, the complete current bond report, and all 32 recognized Corner links. The recorded arm tangents differ by 90.000000 degrees. All 32 forced records are intentional native Corner seam connections with zero unmatched records; junction-census.json identifies every endpoint by visible label. Native three-command construction independently replays without recovery snapshots and the physical-reference check passes. Forced seam chains contribute 118/6374 total backbone edges and 118/118 interhelix edges. All 6374 edges are measured, zero exceed 1.2 nm, and the largest Full O5 endpoint separation is 0.791965 nm. The current canonical native model passes severe-contact, ring-piercing, covalent-bond and bridge-angle checks. Intentional corner seams explain the high forced-junction fraction without relabeling bonds, changing placements or altering the saved design.",
+  "limitations": "One phase and direction for each construction. No origami routing or simulation qualification. This receipt does not retroactively validate historical candidate placements or waive their provider hashes.",
+  "evidence": [
+    {
+      "kind": "visual",
+      "path": "native-inspection.png",
+      "sha256": "3dad41c7f657d30167c5d4021a3ef31f11d87a26a8dc6f5b6d3643a2741d0995"
+    },
+    {
+      "kind": "bond-report",
+      "path": "bond-report.json",
+      "sha256": "e95f436aa6100d555281d3602ca3663d2e676103b4dd11e1b1dd6f1a2878165b"
+    }
+  ]
+}

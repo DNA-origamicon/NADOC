@@ -9,6 +9,35 @@ metadata:
 
 # Corner tool — November 23, 2026
 
+## Shared library and HC 6HB series — November 28, 2026
+
+Corner implementation synchronized in commit `650367fc`. Shared artifacts now live
+under `workspace/Shared Designs/Corner Studies/`: eight original square native
+parts, ten native HC 6HB parts (45–90° every 5°, 168 bp, cut84, direction0), and
+128 archived files covering all 113 prior fast-fit/lookup review journals and
+three compiled lookup versions. Historical candidate/provider hashes remain
+unchanged; archived reviews are not fresh provider or physical certifications.
+The runtime square table remains separately packaged in `backend/library/`.
+
+All ten HC native models pass contact, ring, covalent-bond and bridge-angle
+screens. Full backbone review is complete with zero edges above 1.2 nm; every
+forced record maps to one of twelve intentional Corner seams. Guarded publication
+and independent reopened replay pass. Six direction-preserving endpoint motifs
+per angle have no exact within-angle matches (closest residual 0.132–0.438 nm).
+Every 5° interval changes at least two motif tip/insert combinations; 60→65°
+changes five of six. Side/polarity permutations and endpoint-retreat searches
+remain untested. Do not treat equal insert lengths as a reusable HC placement.
+Native fit timing is 2.27–3.32 s in a sequential warm study, not cold UI latency.
+See the shared HC README and analysis.json. No HC source was added to runtime
+lookup; no simulation was run. `scripts/study_honeycomb_corner_series.py` records
+native construction and pauses for actual evidence inspection before publication.
+
+Original square full-document receipts became stale after saving. Preserve them
+in `review/`; fresh exact-file reviews are in `review-current/`. All square
+construction replays and native geometry screens pass. `publication-audit.json`
+records clean-commit guard checks for all 18 shared parts. Development audit
+scratch/evidence remains local under `.development-artifacts/corner-sync-20261128`.
+
 ## Background Corner completion — November 28, 2026
 
 Apply now commits native topology/history and provisional base-level display

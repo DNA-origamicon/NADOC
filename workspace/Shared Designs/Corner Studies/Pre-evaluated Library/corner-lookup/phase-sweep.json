@@ -1,0 +1,2388 @@
+{
+  "scope": "Square, posed atom build; cold caches, warm Python/JIT; authoring and screening separate.",
+  "implementation_sha256": "3fc5ec79e527fd2a2c2a92ca171698f3cf6f7fc8d4472cb21d0332ee5615f8c5",
+  "fast_experiment_sha256": "71ca053d4cf1c3261c499f57cc64cd540c5d82fcc6a3ef662a0825e6b902d50b",
+  "library_entries": 180,
+  "library_inputs": {
+    ".development-artifacts/corner-lookup/table/scan.json": "f2232c115b28a319398487e0752eebb8749b9a6ac230c46829ff97cce24fb880",
+    ".development-artifacts/corner-lookup/table/numeric-clouds.npz": "34529917295bd1feed1b15a6a0393cebebc67372233425730d389b68fb31f856"
+  },
+  "cases": [
+    {
+      "angle": 90,
+      "rows": 1,
+      "cols": 2,
+      "position": 84,
+      "direction": 0,
+      "command": {
+        "tool": "Review Corner Placement",
+        "version": 1,
+        "profile": "exact-lookup-v1"
+      },
+      "native_display_error": "Corner environment coordinates must be finite.",
+      "authoring_seconds": 3.2507909750002,
+      "source_proof": {
+        "scope": "part",
+        "contract_version": 1,
+        "status": "verified",
+        "issues": [],
+        "verification_scope": "authoring_reproducibility",
+        "integrity_checked": false,
+        "excluded_roles": [
+          "presentation",
+          "physical",
+          "document_identity",
+          "repair_draft"
+        ],
+        "checked_commands": 3,
+        "proof_coverage": "versioned_commands",
+        "native_editable": true,
+        "dependencies": {
+          "complete": true,
+          "parents": {
+            "ca5b7265-b354-4303-8f3f-eb99f1a463c2": [],
+            "00e6dc06-dfb7-4ecc-a5b9-ab77a9642829": [
+              "ca5b7265-b354-4303-8f3f-eb99f1a463c2"
+            ],
+            "3834b650-11cd-4b37-abab-59483fa45999": [
+              "00e6dc06-dfb7-4ecc-a5b9-ab77a9642829"
+            ]
+          }
+        },
+        "recipe_fingerprint": "fca8eb14ca5ab5339425275b5a2f07967c3fe32cd0559bdc014ff068e0f0458c",
+        "authoring_fingerprint": "e79e4bde27042a7f1273afbe644705a1dae64d1fe4000bdb92415ddaba9932e0",
+        "imported_sources": [],
+        "reproducibility_status": "verified",
+        "structure": {
+          "scope": "part_structural_references",
+          "version": 1,
+          "status": "valid",
+          "complete": true,
+          "scientific_integrity_checked": false,
+          "checked_counts": {
+            "clusters": 2,
+            "frames": 3,
+            "helices": 4
+          },
+          "observed_errors": 0,
+          "issues": []
+        }
+      },
+      "source_sha256": "742f5b0c1e7d95c2234a8463e3446cc6bfee54554349c554dd8a6919eaa7a2bd",
+      "native_build_seconds": 1.0227390460004244,
+      "native_screen": {
+        "passed": true,
+        "severe_contact_found": false,
+        "ring_piercing_found": false,
+        "backbone_bonds_pass": true,
+        "min_backbone_bond_nm": 0.13491625162953524,
+        "max_backbone_bond_nm": 0.1972751419874841,
+        "bridge_angles_pass": true,
+        "max_bridge_angle_deviation_deg": 2.35460129718966
+      },
+      "error": "ValueError: LOOKUP_MISS: [[0, 2], [1, 3]]"
+    },
+    {
+      "angle": 90,
+      "rows": 1,
+      "cols": 2,
+      "position": 85,
+      "direction": 0,
+      "command": {
+        "tool": "Review Corner Placement",
+        "version": 1,
+        "profile": "exact-lookup-v1"
+      },
+      "authoring_seconds": 2.2771089509988087,
+      "source_proof": {
+        "scope": "part",
+        "contract_version": 1,
+        "status": "verified",
+        "issues": [],
+        "verification_scope": "authoring_reproducibility",
+        "integrity_checked": false,
+        "excluded_roles": [
+          "presentation",
+          "physical",
+          "document_identity",
+          "repair_draft"
+        ],
+        "checked_commands": 3,
+        "proof_coverage": "versioned_commands",
+        "native_editable": true,
+        "dependencies": {
+          "complete": true,
+          "parents": {
+            "e448d9ae-584c-4423-a0c9-3c7907073078": [],
+            "53a76107-612a-4fbc-bff2-de9968d5243c": [
+              "e448d9ae-584c-4423-a0c9-3c7907073078"
+            ],
+            "758be158-79f3-40c9-852f-ee7003d5f458": [
+              "53a76107-612a-4fbc-bff2-de9968d5243c"
+            ]
+          }
+        },
+        "recipe_fingerprint": "b642b7becd68cfb454092556d6cd35194f6e75015ea9478a3d4906e58ef1e72a",
+        "authoring_fingerprint": "a1520b8133efb08883e07b709660fb7e6781348b37d865112985fff608f13338",
+        "imported_sources": [],
+        "reproducibility_status": "verified",
+        "structure": {
+          "scope": "part_structural_references",
+          "version": 1,
+          "status": "valid",
+          "complete": true,
+          "scientific_integrity_checked": false,
+          "checked_counts": {
+            "clusters": 2,
+            "frames": 3,
+            "helices": 4
+          },
+          "observed_errors": 0,
+          "issues": []
+        }
+      },
+      "source_sha256": "8e699c10e0bdde552cba8b6fce2889562ea54571b20866a8c9b5e30b77f2d8a3",
+      "native_build_seconds": 0.9976182680002239,
+      "native_screen": {
+        "passed": true,
+        "severe_contact_found": false,
+        "ring_piercing_found": false,
+        "backbone_bonds_pass": true,
+        "min_backbone_bond_nm": 0.13491625162953516,
+        "max_backbone_bond_nm": 0.1924117711557196,
+        "bridge_angles_pass": true,
+        "max_bridge_angle_deviation_deg": 1.930499999144132
+      },
+      "error": "ValueError: LOOKUP_MISS: [[0, 2], [1, 3]]"
+    },
+    {
+      "angle": 90,
+      "rows": 1,
+      "cols": 2,
+      "position": 86,
+      "direction": 0,
+      "command": {
+        "tool": "Review Corner Placement",
+        "version": 1,
+        "profile": "exact-lookup-v1"
+      },
+      "authoring_seconds": 2.1396061630002805,
+      "source_proof": {
+        "scope": "part",
+        "contract_version": 1,
+        "status": "verified",
+        "issues": [],
+        "verification_scope": "authoring_reproducibility",
+        "integrity_checked": false,
+        "excluded_roles": [
+          "presentation",
+          "physical",
+          "document_identity",
+          "repair_draft"
+        ],
+        "checked_commands": 3,
+        "proof_coverage": "versioned_commands",
+        "native_editable": true,
+        "dependencies": {
+          "complete": true,
+          "parents": {
+            "45115ea4-4442-44b4-b2b6-5b10167f214b": [],
+            "ad49fd6a-7f15-499d-a058-ce78bd05a25d": [
+              "45115ea4-4442-44b4-b2b6-5b10167f214b"
+            ],
+            "ddb70ddf-9860-4ff8-8952-748dd8128706": [
+              "ad49fd6a-7f15-499d-a058-ce78bd05a25d"
+            ]
+          }
+        },
+        "recipe_fingerprint": "57697ab97c578034355f743ea1910324cf3c90bea54f102c5371249c7506d1de",
+        "authoring_fingerprint": "5015cacfc835cfbbe2144a34621b91c5c6894930e0ed8168f19360fcc43451e2",
+        "imported_sources": [],
+        "reproducibility_status": "verified",
+        "structure": {
+          "scope": "part_structural_references",
+          "version": 1,
+          "status": "valid",
+          "complete": true,
+          "scientific_integrity_checked": false,
+          "checked_counts": {
+            "clusters": 2,
+            "frames": 3,
+            "helices": 4
+          },
+          "observed_errors": 0,
+          "issues": []
+        }
+      },
+      "source_sha256": "2b7028f931e9255b5c4482965c1fc5454d24d41bfb80049d6c46203075acbaf3",
+      "native_build_seconds": 0.9066080819993658,
+      "native_screen": {
+        "passed": true,
+        "severe_contact_found": false,
+        "ring_piercing_found": false,
+        "backbone_bonds_pass": true,
+        "min_backbone_bond_nm": 0.13491625162953524,
+        "max_backbone_bond_nm": 0.16062697265364065,
+        "bridge_angles_pass": true,
+        "max_bridge_angle_deviation_deg": 0.07634112104969404
+      },
+      "error": "ValueError: LOOKUP_MISS: [[0, 2], [1, 3]]"
+    },
+    {
+      "angle": 90,
+      "rows": 1,
+      "cols": 2,
+      "position": 87,
+      "direction": 0,
+      "command": {
+        "tool": "Review Corner Placement",
+        "version": 1,
+        "profile": "exact-lookup-v1"
+      },
+      "native_display_error": "Corner environment coordinates must be finite.",
+      "authoring_seconds": 1.4199355890013976,
+      "source_proof": {
+        "scope": "part",
+        "contract_version": 1,
+        "status": "verified",
+        "issues": [],
+        "verification_scope": "authoring_reproducibility",
+        "integrity_checked": false,
+        "excluded_roles": [
+          "presentation",
+          "physical",
+          "document_identity",
+          "repair_draft"
+        ],
+        "checked_commands": 3,
+        "proof_coverage": "versioned_commands",
+        "native_editable": true,
+        "dependencies": {
+          "complete": true,
+          "parents": {
+            "cb6b890c-d816-4b23-9581-3ff1a5a4df37": [],
+            "556ba021-3974-49c0-9649-b0d34317188a": [
+              "cb6b890c-d816-4b23-9581-3ff1a5a4df37"
+            ],
+            "78fc2dc8-6dde-44af-8e52-a55fb7c9baca": [
+              "556ba021-3974-49c0-9649-b0d34317188a"
+            ]
+          }
+        },
+        "recipe_fingerprint": "830b2f01d896a41e553b464148fcb58a7e5bbc6d3d10e25845b1cee890ba70be",
+        "authoring_fingerprint": "660838c1f05986e7b0601bb37af4520e29a31156790b2d6f6065663836a48153",
+        "imported_sources": [],
+        "reproducibility_status": "verified",
+        "structure": {
+          "scope": "part_structural_references",
+          "version": 1,
+          "status": "valid",
+          "complete": true,
+          "scientific_integrity_checked": false,
+          "checked_counts": {
+            "clusters": 2,
+            "frames": 3,
+            "helices": 4
+          },
+          "observed_errors": 0,
+          "issues": []
+        }
+      },
+      "source_sha256": "3d4444632392e9f86b7b5c139a86434034c63425b911c0a6260f2b711226d22f",
+      "native_build_seconds": 0.7505378450005082,
+      "native_screen": {
+        "passed": true,
+        "severe_contact_found": false,
+        "ring_piercing_found": false,
+        "backbone_bonds_pass": true,
+        "min_backbone_bond_nm": 0.13491625162953524,
+        "max_backbone_bond_nm": 0.16000034337420507,
+        "bridge_angles_pass": true,
+        "max_bridge_angle_deviation_deg": 2.676335707008093e-05
+      },
+      "error": "ValueError: LOOKUP_MISS: [[0, 2], [1, 3]]"
+    },
+    {
+      "angle": 90,
+      "rows": 1,
+      "cols": 2,
+      "position": 88,
+      "direction": 0,
+      "command": {
+        "tool": "Review Corner Placement",
+        "version": 1,
+        "profile": "exact-lookup-v1"
+      },
+      "authoring_seconds": 1.6382828219993826,
+      "source_proof": {
+        "scope": "part",
+        "contract_version": 1,
+        "status": "verified",
+        "issues": [],
+        "verification_scope": "authoring_reproducibility",
+        "integrity_checked": false,
+        "excluded_roles": [
+          "presentation",
+          "physical",
+          "document_identity",
+          "repair_draft"
+        ],
+        "checked_commands": 3,
+        "proof_coverage": "versioned_commands",
+        "native_editable": true,
+        "dependencies": {
+          "complete": true,
+          "parents": {
+            "d6ca11ad-b170-48bb-8fe0-3399ef2c9e6b": [],
+            "40d170c9-d720-4596-b861-bb7a77e97229": [
+              "d6ca11ad-b170-48bb-8fe0-3399ef2c9e6b"
+            ],
+            "aac6ef8b-b949-4fab-a69c-52236734935d": [
+              "40d170c9-d720-4596-b861-bb7a77e97229"
+            ]
+          }
+        },
+        "recipe_fingerprint": "9494a1d31b97607c58b7c2f30e61ac399d467c195ee1f1d5615c4e9600f95dc5",
+        "authoring_fingerprint": "b497fc1f4430a1e49570c5a8641f13b0fff91d5bf133f36830dc1dc114fa6380",
+        "imported_sources": [],
+        "reproducibility_status": "verified",
+        "structure": {
+          "scope": "part_structural_references",
+          "version": 1,
+          "status": "valid",
+          "complete": true,
+          "scientific_integrity_checked": false,
+          "checked_counts": {
+            "clusters": 2,
+            "frames": 3,
+            "helices": 4
+          },
+          "observed_errors": 0,
+          "issues": []
+        }
+      },
+      "source_sha256": "0f1e39e18a89dd1ae8c997980ea4a74f8224bc8837adc51bfe762e0b32ab8943",
+      "native_build_seconds": 0.7266251890014246,
+      "native_screen": {
+        "passed": true,
+        "severe_contact_found": false,
+        "ring_piercing_found": false,
+        "backbone_bonds_pass": true,
+        "min_backbone_bond_nm": 0.13491625162953524,
+        "max_backbone_bond_nm": 0.1600002749635094,
+        "bridge_angles_pass": true,
+        "max_bridge_angle_deviation_deg": 3.4081335755331565e-05
+      },
+      "error": "ValueError: LOOKUP_MISS: [[0, 2], [1, 3]]"
+    },
+    {
+      "angle": 90,
+      "rows": 1,
+      "cols": 2,
+      "position": 89,
+      "direction": 0,
+      "command": {
+        "tool": "Review Corner Placement",
+        "version": 1,
+        "profile": "exact-lookup-v1"
+      },
+      "authoring_seconds": 2.378732735000085,
+      "source_proof": {
+        "scope": "part",
+        "contract_version": 1,
+        "status": "verified",
+        "issues": [],
+        "verification_scope": "authoring_reproducibility",
+        "integrity_checked": false,
+        "excluded_roles": [
+          "presentation",
+          "physical",
+          "document_identity",
+          "repair_draft"
+        ],
+        "checked_commands": 3,
+        "proof_coverage": "versioned_commands",
+        "native_editable": true,
+        "dependencies": {
+          "complete": true,
+          "parents": {
+            "56c9ccf8-b59b-43a7-98de-a6e26aa9fa5b": [],
+            "808637da-8431-4e22-a89b-930fe13ff59f": [
+              "56c9ccf8-b59b-43a7-98de-a6e26aa9fa5b"
+            ],
+            "a32cd01c-691c-4244-ac55-054c656a49f6": [
+              "808637da-8431-4e22-a89b-930fe13ff59f"
+            ]
+          }
+        },
+        "recipe_fingerprint": "97114fc07d5f80ec70486dbcf0a059425f1569d9f7872b92e6a17a6e105b8871",
+        "authoring_fingerprint": "c71d34cb90891e33b3b0358e1376b1c3ad5cd5ee8aa85d8e3414a819ea7c5cbf",
+        "imported_sources": [],
+        "reproducibility_status": "verified",
+        "structure": {
+          "scope": "part_structural_references",
+          "version": 1,
+          "status": "valid",
+          "complete": true,
+          "scientific_integrity_checked": false,
+          "checked_counts": {
+            "clusters": 2,
+            "frames": 3,
+            "helices": 4
+          },
+          "observed_errors": 0,
+          "issues": []
+        }
+      },
+      "source_sha256": "2f0f54d82cb514091a63d67b6614b43989053c455afdf550eb192f6e3d9befdc",
+      "native_build_seconds": 0.9967609970008198,
+      "native_screen": {
+        "passed": true,
+        "severe_contact_found": false,
+        "ring_piercing_found": false,
+        "backbone_bonds_pass": true,
+        "min_backbone_bond_nm": 0.13491625162953516,
+        "max_backbone_bond_nm": 0.16000023122321022,
+        "bridge_angles_pass": true,
+        "max_bridge_angle_deviation_deg": 2.6844214957577606e-05
+      },
+      "error": "ValueError: LOOKUP_MISS: [[0, 2], [1, 3]]"
+    },
+    {
+      "angle": 90,
+      "rows": 1,
+      "cols": 2,
+      "position": 90,
+      "direction": 0,
+      "command": {
+        "tool": "Review Corner Placement",
+        "version": 1,
+        "profile": "exact-lookup-v1"
+      },
+      "authoring_seconds": 2.2572759529994073,
+      "source_proof": {
+        "scope": "part",
+        "contract_version": 1,
+        "status": "verified",
+        "issues": [],
+        "verification_scope": "authoring_reproducibility",
+        "integrity_checked": false,
+        "excluded_roles": [
+          "presentation",
+          "physical",
+          "document_identity",
+          "repair_draft"
+        ],
+        "checked_commands": 3,
+        "proof_coverage": "versioned_commands",
+        "native_editable": true,
+        "dependencies": {
+          "complete": true,
+          "parents": {
+            "6e5516fb-6a06-48cd-98c1-671f5981ba68": [],
+            "fabe8f2b-8665-4b24-b32d-5410c566b2de": [
+              "6e5516fb-6a06-48cd-98c1-671f5981ba68"
+            ],
+            "db866325-e809-417b-86e3-3995bfd238e6": [
+              "fabe8f2b-8665-4b24-b32d-5410c566b2de"
+            ]
+          }
+        },
+        "recipe_fingerprint": "68eb32ef710e26e15b6ed6e09cae381ff11fc6dc1e448852457b5f973756b22f",
+        "authoring_fingerprint": "9c8591ae69ff66ba5cf0be993fef5867ca1a59c003bbb8e8ca088895fb80e7b5",
+        "imported_sources": [],
+        "reproducibility_status": "verified",
+        "structure": {
+          "scope": "part_structural_references",
+          "version": 1,
+          "status": "valid",
+          "complete": true,
+          "scientific_integrity_checked": false,
+          "checked_counts": {
+            "clusters": 2,
+            "frames": 3,
+            "helices": 4
+          },
+          "observed_errors": 0,
+          "issues": []
+        }
+      },
+      "source_sha256": "08a7b371e89b7013161d834b0b7ce7be8430227bb7d1543cab6b45a80156948b",
+      "native_build_seconds": 0.9870831410007668,
+      "native_screen": {
+        "passed": true,
+        "severe_contact_found": false,
+        "ring_piercing_found": false,
+        "backbone_bonds_pass": true,
+        "min_backbone_bond_nm": 0.13491625162953516,
+        "max_backbone_bond_nm": 0.16000005748027923,
+        "bridge_angles_pass": true,
+        "max_bridge_angle_deviation_deg": 6.440176713340406e-05
+      },
+      "error": "ValueError: LOOKUP_MISS: [[0, 2], [1, 3]]"
+    },
+    {
+      "angle": 90,
+      "rows": 1,
+      "cols": 2,
+      "position": 91,
+      "direction": 0,
+      "command": {
+        "tool": "Review Corner Placement",
+        "version": 1,
+        "profile": "exact-lookup-v1"
+      },
+      "authoring_seconds": 2.120734817999619,
+      "source_proof": {
+        "scope": "part",
+        "contract_version": 1,
+        "status": "verified",
+        "issues": [],
+        "verification_scope": "authoring_reproducibility",
+        "integrity_checked": false,
+        "excluded_roles": [
+          "presentation",
+          "physical",
+          "document_identity",
+          "repair_draft"
+        ],
+        "checked_commands": 3,
+        "proof_coverage": "versioned_commands",
+        "native_editable": true,
+        "dependencies": {
+          "complete": true,
+          "parents": {
+            "ad2c1a2e-2294-4392-a0af-ef7633f3ef2f": [],
+            "f6ffe707-5bce-44ae-ac9b-9824aaffa66a": [
+              "ad2c1a2e-2294-4392-a0af-ef7633f3ef2f"
+            ],
+            "fc08a889-cf39-40ed-9349-98621147d0ad": [
+              "f6ffe707-5bce-44ae-ac9b-9824aaffa66a"
+            ]
+          }
+        },
+        "recipe_fingerprint": "c1736eb8ac021cc78400b291c8299e3da1ef23088f4fbc2a7de36e941928f2ac",
+        "authoring_fingerprint": "0c6afeb5e43542fb4e2ed1a9d2b4e806ac4d782fa5ed049db6fbc7af5f7ee7d4",
+        "imported_sources": [],
+        "reproducibility_status": "verified",
+        "structure": {
+          "scope": "part_structural_references",
+          "version": 1,
+          "status": "valid",
+          "complete": true,
+          "scientific_integrity_checked": false,
+          "checked_counts": {
+            "clusters": 2,
+            "frames": 3,
+            "helices": 4
+          },
+          "observed_errors": 0,
+          "issues": []
+        }
+      },
+      "source_sha256": "bdeabb4778f65b2e880156c6c1658fabfbe9c35bda6d651bd6fd7b26898f44f1",
+      "native_build_seconds": 0.8953971640003147,
+      "native_screen": {
+        "passed": true,
+        "severe_contact_found": false,
+        "ring_piercing_found": false,
+        "backbone_bonds_pass": true,
+        "min_backbone_bond_nm": 0.13491625162953516,
+        "max_backbone_bond_nm": 0.1600005549067927,
+        "bridge_angles_pass": true,
+        "max_bridge_angle_deviation_deg": 2.5740760150938513e-05
+      },
+      "error": "ValueError: LOOKUP_MISS: [[0, 2], [1, 3]]"
+    },
+    {
+      "angle": 90,
+      "rows": 1,
+      "cols": 2,
+      "position": 92,
+      "direction": 0,
+      "command": {
+        "tool": "Review Corner Placement",
+        "version": 1,
+        "profile": "exact-lookup-v1"
+      },
+      "authoring_seconds": 1.9254170469994278,
+      "source_proof": {
+        "scope": "part",
+        "contract_version": 1,
+        "status": "verified",
+        "issues": [],
+        "verification_scope": "authoring_reproducibility",
+        "integrity_checked": false,
+        "excluded_roles": [
+          "presentation",
+          "physical",
+          "document_identity",
+          "repair_draft"
+        ],
+        "checked_commands": 3,
+        "proof_coverage": "versioned_commands",
+        "native_editable": true,
+        "dependencies": {
+          "complete": true,
+          "parents": {
+            "1b84c587-6ab7-4af9-976a-b6d3d0d8a7cc": [],
+            "d639f4b3-2bd3-4861-8d3a-ee12134bec6e": [
+              "1b84c587-6ab7-4af9-976a-b6d3d0d8a7cc"
+            ],
+            "8741102e-800a-4f61-8848-ef22aae222ca": [
+              "d639f4b3-2bd3-4861-8d3a-ee12134bec6e"
+            ]
+          }
+        },
+        "recipe_fingerprint": "07519fb92f0a15d4ab2bddfb1fb7b70883a526a21e38a80acf2cbe30d8d940b4",
+        "authoring_fingerprint": "df5bd301e84bdcc2b54e677b603db2ac99ae7f8e320f83aafc89f46f984a41c0",
+        "imported_sources": [],
+        "reproducibility_status": "verified",
+        "structure": {
+          "scope": "part_structural_references",
+          "version": 1,
+          "status": "valid",
+          "complete": true,
+          "scientific_integrity_checked": false,
+          "checked_counts": {
+            "clusters": 2,
+            "frames": 3,
+            "helices": 4
+          },
+          "observed_errors": 0,
+          "issues": []
+        }
+      },
+      "source_sha256": "90970a98a5e76752d0df96a2a9a514f41d82498846d75b12ad5d0b9297ffed47",
+      "native_build_seconds": 0.9167683770010626,
+      "native_screen": {
+        "passed": true,
+        "severe_contact_found": false,
+        "ring_piercing_found": false,
+        "backbone_bonds_pass": true,
+        "min_backbone_bond_nm": 0.13491625162953524,
+        "max_backbone_bond_nm": 0.16454276007410382,
+        "bridge_angles_pass": true,
+        "max_bridge_angle_deviation_deg": 0.32187864195688576
+      },
+      "error": "ValueError: LOOKUP_MISS: [[0, 2], [1, 3]]"
+    },
+    {
+      "angle": 90,
+      "rows": 1,
+      "cols": 2,
+      "position": 93,
+      "direction": 0,
+      "command": {
+        "tool": "Review Corner Placement",
+        "version": 1,
+        "profile": "exact-lookup-v1"
+      },
+      "authoring_seconds": 2.064118096001039,
+      "source_proof": {
+        "scope": "part",
+        "contract_version": 1,
+        "status": "verified",
+        "issues": [],
+        "verification_scope": "authoring_reproducibility",
+        "integrity_checked": false,
+        "excluded_roles": [
+          "presentation",
+          "physical",
+          "document_identity",
+          "repair_draft"
+        ],
+        "checked_commands": 3,
+        "proof_coverage": "versioned_commands",
+        "native_editable": true,
+        "dependencies": {
+          "complete": true,
+          "parents": {
+            "7de41b25-4498-4ac1-9b2e-0a8c1a84c8a1": [],
+            "f194d966-43a8-4fdc-aa47-e8aa8624bb0e": [
+              "7de41b25-4498-4ac1-9b2e-0a8c1a84c8a1"
+            ],
+            "d4c41b4d-c508-412a-a69d-d348431ec991": [
+              "f194d966-43a8-4fdc-aa47-e8aa8624bb0e"
+            ]
+          }
+        },
+        "recipe_fingerprint": "66c0124180a50c3facf4783bc7e93d9e6a4e1440060fea458dd198ccd7d0ac33",
+        "authoring_fingerprint": "2c02ac53da1556d0e821837dc111cfe096f310bfbe217e482ca1fcf0e81a3e68",
+        "imported_sources": [],
+        "reproducibility_status": "verified",
+        "structure": {
+          "scope": "part_structural_references",
+          "version": 1,
+          "status": "valid",
+          "complete": true,
+          "scientific_integrity_checked": false,
+          "checked_counts": {
+            "clusters": 2,
+            "frames": 3,
+            "helices": 4
+          },
+          "observed_errors": 0,
+          "issues": []
+        }
+      },
+      "source_sha256": "06165182999512a04ad6a4d3b192919afcbc7233f5759d16375fc867f81b04af",
+      "native_build_seconds": 0.8164955719985301,
+      "native_screen": {
+        "passed": true,
+        "severe_contact_found": false,
+        "ring_piercing_found": false,
+        "backbone_bonds_pass": true,
+        "min_backbone_bond_nm": 0.13491625162953544,
+        "max_backbone_bond_nm": 0.16397311436983186,
+        "bridge_angles_pass": true,
+        "max_bridge_angle_deviation_deg": 0.2661466284980065
+      },
+      "error": "ValueError: LOOKUP_MISS: [[0, 2], [1, 3]]"
+    },
+    {
+      "angle": 90,
+      "rows": 1,
+      "cols": 2,
+      "position": 94,
+      "direction": 0,
+      "command": {
+        "tool": "Review Corner Placement",
+        "version": 1,
+        "profile": "exact-lookup-v1"
+      },
+      "authoring_seconds": 2.156286649998947,
+      "source_proof": {
+        "scope": "part",
+        "contract_version": 1,
+        "status": "verified",
+        "issues": [],
+        "verification_scope": "authoring_reproducibility",
+        "integrity_checked": false,
+        "excluded_roles": [
+          "presentation",
+          "physical",
+          "document_identity",
+          "repair_draft"
+        ],
+        "checked_commands": 3,
+        "proof_coverage": "versioned_commands",
+        "native_editable": true,
+        "dependencies": {
+          "complete": true,
+          "parents": {
+            "4333cfa3-23c7-409f-b4cf-5928437e2d37": [],
+            "79bc0506-fa86-4648-9325-abf2230a6dc8": [
+              "4333cfa3-23c7-409f-b4cf-5928437e2d37"
+            ],
+            "bce44cd9-591e-4125-b7ea-2d1fd629e763": [
+              "79bc0506-fa86-4648-9325-abf2230a6dc8"
+            ]
+          }
+        },
+        "recipe_fingerprint": "fd1dd5c11096a2f7fb2bb7079b14e041f3626aa58125ced3278647d38bf7a8a9",
+        "authoring_fingerprint": "4d51c18f99c761b47abf516299fc29b55a1e7fba0789564f70e6886365971e64",
+        "imported_sources": [],
+        "reproducibility_status": "verified",
+        "structure": {
+          "scope": "part_structural_references",
+          "version": 1,
+          "status": "valid",
+          "complete": true,
+          "scientific_integrity_checked": false,
+          "checked_counts": {
+            "clusters": 2,
+            "frames": 3,
+            "helices": 4
+          },
+          "observed_errors": 0,
+          "issues": []
+        }
+      },
+      "source_sha256": "42f66aded26ebc99da22a0d7e487bddd756c4dfe18a17448b5053f593a1957ff",
+      "native_build_seconds": 1.0040985550003825,
+      "native_screen": {
+        "passed": true,
+        "severe_contact_found": false,
+        "ring_piercing_found": false,
+        "backbone_bonds_pass": true,
+        "min_backbone_bond_nm": 0.13491625162953488,
+        "max_backbone_bond_nm": 0.1655154024175996,
+        "bridge_angles_pass": true,
+        "max_bridge_angle_deviation_deg": 0.37624874549997855
+      },
+      "error": "ValueError: LOOKUP_MISS: [[0, 2], [1, 3]]"
+    },
+    {
+      "angle": 90,
+      "rows": 1,
+      "cols": 2,
+      "position": 95,
+      "direction": 0,
+      "command": {
+        "tool": "Review Corner Placement",
+        "version": 1,
+        "profile": "exact-lookup-v1"
+      },
+      "authoring_seconds": 2.20418851300019,
+      "source_proof": {
+        "scope": "part",
+        "contract_version": 1,
+        "status": "verified",
+        "issues": [],
+        "verification_scope": "authoring_reproducibility",
+        "integrity_checked": false,
+        "excluded_roles": [
+          "presentation",
+          "physical",
+          "document_identity",
+          "repair_draft"
+        ],
+        "checked_commands": 3,
+        "proof_coverage": "versioned_commands",
+        "native_editable": true,
+        "dependencies": {
+          "complete": true,
+          "parents": {
+            "a012394b-82ac-4c4a-9186-b3d91656d530": [],
+            "0bb66e82-a9c7-40a5-a98f-03eee2e98518": [
+              "a012394b-82ac-4c4a-9186-b3d91656d530"
+            ],
+            "d8d684b6-4da6-48a8-8edc-14c491f7f4c9": [
+              "0bb66e82-a9c7-40a5-a98f-03eee2e98518"
+            ]
+          }
+        },
+        "recipe_fingerprint": "9e2a8b61ebfdee53ccb3f991de6919119f47557b087ff61314b175a9189165df",
+        "authoring_fingerprint": "6d3ffa3d77192b7c6447f0b2ada69d79947426a0751e57d551d9de03770c1525",
+        "imported_sources": [],
+        "reproducibility_status": "verified",
+        "structure": {
+          "scope": "part_structural_references",
+          "version": 1,
+          "status": "valid",
+          "complete": true,
+          "scientific_integrity_checked": false,
+          "checked_counts": {
+            "clusters": 2,
+            "frames": 3,
+            "helices": 4
+          },
+          "observed_errors": 0,
+          "issues": []
+        }
+      },
+      "source_sha256": "137935f857081a8046548849691dd04bf49b878f4248faaddaf3a2b6cad0aa35",
+      "native_build_seconds": 0.9558513910014881,
+      "native_screen": {
+        "passed": true,
+        "severe_contact_found": false,
+        "ring_piercing_found": false,
+        "backbone_bonds_pass": true,
+        "min_backbone_bond_nm": 0.13491625162953544,
+        "max_backbone_bond_nm": 0.1919394874902565,
+        "bridge_angles_pass": true,
+        "max_bridge_angle_deviation_deg": 1.8950495569483365
+      },
+      "error": "ValueError: LOOKUP_MISS: [[0, 2], [1, 3]]"
+    },
+    {
+      "angle": 90,
+      "rows": 1,
+      "cols": 2,
+      "position": 96,
+      "direction": 0,
+      "command": {
+        "tool": "Review Corner Placement",
+        "version": 1,
+        "profile": "exact-lookup-v1"
+      },
+      "authoring_seconds": 2.0728935729985096,
+      "source_proof": {
+        "scope": "part",
+        "contract_version": 1,
+        "status": "verified",
+        "issues": [],
+        "verification_scope": "authoring_reproducibility",
+        "integrity_checked": false,
+        "excluded_roles": [
+          "presentation",
+          "physical",
+          "document_identity",
+          "repair_draft"
+        ],
+        "checked_commands": 3,
+        "proof_coverage": "versioned_commands",
+        "native_editable": true,
+        "dependencies": {
+          "complete": true,
+          "parents": {
+            "c85044f1-6244-4d2b-b3e1-2a319ba69e9a": [],
+            "4adb0bbc-77a8-4572-896b-c6ac302680fc": [
+              "c85044f1-6244-4d2b-b3e1-2a319ba69e9a"
+            ],
+            "13b7cb65-f9d5-42ad-bd1f-8ee4799583c0": [
+              "4adb0bbc-77a8-4572-896b-c6ac302680fc"
+            ]
+          }
+        },
+        "recipe_fingerprint": "4e83ecc6c3513a048b426d8323f79bb19fcc848e0b57d03f3abd0719f6c6c90d",
+        "authoring_fingerprint": "4d6df238982da686de482c14ecd6bd8c44ce0d24abc4610747153d9c79337104",
+        "imported_sources": [],
+        "reproducibility_status": "verified",
+        "structure": {
+          "scope": "part_structural_references",
+          "version": 1,
+          "status": "valid",
+          "complete": true,
+          "scientific_integrity_checked": false,
+          "checked_counts": {
+            "clusters": 2,
+            "frames": 3,
+            "helices": 4
+          },
+          "observed_errors": 0,
+          "issues": []
+        }
+      },
+      "source_sha256": "3d25ba4ffd342a32f6c605fedc80b39b857f36809daa421b24e4d1897c882367",
+      "native_build_seconds": 0.9971377539986861,
+      "native_screen": {
+        "passed": true,
+        "severe_contact_found": false,
+        "ring_piercing_found": false,
+        "backbone_bonds_pass": true,
+        "min_backbone_bond_nm": 0.1349162516295354,
+        "max_backbone_bond_nm": 0.16067643373799068,
+        "bridge_angles_pass": true,
+        "max_bridge_angle_deviation_deg": 0.04798979480182197
+      },
+      "error": "ValueError: LOOKUP_MISS: [[0, 2], [1, 3]]"
+    },
+    {
+      "angle": 90,
+      "rows": 1,
+      "cols": 2,
+      "position": 97,
+      "direction": 0,
+      "command": {
+        "tool": "Review Corner Placement",
+        "version": 1,
+        "profile": "exact-lookup-v1"
+      },
+      "native_display_error": "Corner environment coordinates must be finite.",
+      "authoring_seconds": 1.7206860269998288,
+      "source_proof": {
+        "scope": "part",
+        "contract_version": 1,
+        "status": "verified",
+        "issues": [],
+        "verification_scope": "authoring_reproducibility",
+        "integrity_checked": false,
+        "excluded_roles": [
+          "presentation",
+          "physical",
+          "document_identity",
+          "repair_draft"
+        ],
+        "checked_commands": 3,
+        "proof_coverage": "versioned_commands",
+        "native_editable": true,
+        "dependencies": {
+          "complete": true,
+          "parents": {
+            "583bbea6-76dc-42c0-8a59-fd63cd22d0f7": [],
+            "2b906aeb-459a-403c-810a-6e60d2462e2c": [
+              "583bbea6-76dc-42c0-8a59-fd63cd22d0f7"
+            ],
+            "ee1d66a2-3331-4ba3-8444-4c689bd68efc": [
+              "2b906aeb-459a-403c-810a-6e60d2462e2c"
+            ]
+          }
+        },
+        "recipe_fingerprint": "86585207ebf5ef7b2398f9f7799e98ee9abb34a8e1cbb7ebda34993ebd9d6a80",
+        "authoring_fingerprint": "02300f2f524ab15971c663db981b167298b3fcd29a595ffe2e8e5f4f19cc22a3",
+        "imported_sources": [],
+        "reproducibility_status": "verified",
+        "structure": {
+          "scope": "part_structural_references",
+          "version": 1,
+          "status": "valid",
+          "complete": true,
+          "scientific_integrity_checked": false,
+          "checked_counts": {
+            "clusters": 2,
+            "frames": 3,
+            "helices": 4
+          },
+          "observed_errors": 0,
+          "issues": []
+        }
+      },
+      "source_sha256": "8ac6450f48d50ef2352fd4566e8765e5939495cfe8d23647825f112304f5742d",
+      "native_build_seconds": 1.046478059999572,
+      "native_screen": {
+        "passed": true,
+        "severe_contact_found": false,
+        "ring_piercing_found": false,
+        "backbone_bonds_pass": true,
+        "min_backbone_bond_nm": 0.13491625162953544,
+        "max_backbone_bond_nm": 0.16063373438409792,
+        "bridge_angles_pass": true,
+        "max_bridge_angle_deviation_deg": 0.08227124059925472
+      },
+      "error": "ValueError: LOOKUP_MISS: [[0, 2], [1, 3]]"
+    },
+    {
+      "angle": 90,
+      "rows": 1,
+      "cols": 2,
+      "position": 98,
+      "direction": 0,
+      "command": {
+        "tool": "Review Corner Placement",
+        "version": 1,
+        "profile": "exact-lookup-v1"
+      },
+      "native_display_error": "Corner environment coordinates must be finite.",
+      "authoring_seconds": 1.41962223200062,
+      "source_proof": {
+        "scope": "part",
+        "contract_version": 1,
+        "status": "verified",
+        "issues": [],
+        "verification_scope": "authoring_reproducibility",
+        "integrity_checked": false,
+        "excluded_roles": [
+          "presentation",
+          "physical",
+          "document_identity",
+          "repair_draft"
+        ],
+        "checked_commands": 3,
+        "proof_coverage": "versioned_commands",
+        "native_editable": true,
+        "dependencies": {
+          "complete": true,
+          "parents": {
+            "ff728ddc-e5c1-452d-9e4e-e79b5c919b82": [],
+            "c65d4877-312e-4207-9308-c8050ef4e790": [
+              "ff728ddc-e5c1-452d-9e4e-e79b5c919b82"
+            ],
+            "e2ea6229-1150-45f2-a45e-ac0403f50bef": [
+              "c65d4877-312e-4207-9308-c8050ef4e790"
+            ]
+          }
+        },
+        "recipe_fingerprint": "9e76ac66ed13e47758153197c4389473732d7d02135ee56ad252861a6e721adc",
+        "authoring_fingerprint": "3c1bf75f4aaa597510d04222694b64a28d706cddb76db2d7b6efa789fbf4bba0",
+        "imported_sources": [],
+        "reproducibility_status": "verified",
+        "structure": {
+          "scope": "part_structural_references",
+          "version": 1,
+          "status": "valid",
+          "complete": true,
+          "scientific_integrity_checked": false,
+          "checked_counts": {
+            "clusters": 2,
+            "frames": 3,
+            "helices": 4
+          },
+          "observed_errors": 0,
+          "issues": []
+        }
+      },
+      "source_sha256": "5798cf8472bb75d27f6a6fd52388d569f3bfd73ad7b8c1e8e2ec5c0f9db89eb2",
+      "native_build_seconds": 0.7963517730004241,
+      "native_screen": {
+        "passed": true,
+        "severe_contact_found": false,
+        "ring_piercing_found": false,
+        "backbone_bonds_pass": true,
+        "min_backbone_bond_nm": 0.1349162516295354,
+        "max_backbone_bond_nm": 0.16000106086092827,
+        "bridge_angles_pass": true,
+        "max_bridge_angle_deviation_deg": 5.7790394805579126e-05
+      },
+      "error": "ValueError: LOOKUP_MISS: [[0, 2], [1, 3]]"
+    },
+    {
+      "angle": 90,
+      "rows": 1,
+      "cols": 2,
+      "position": 99,
+      "direction": 0,
+      "command": {
+        "tool": "Review Corner Placement",
+        "version": 1,
+        "profile": "exact-lookup-v1"
+      },
+      "authoring_seconds": 2.014692392998768,
+      "source_proof": {
+        "scope": "part",
+        "contract_version": 1,
+        "status": "verified",
+        "issues": [],
+        "verification_scope": "authoring_reproducibility",
+        "integrity_checked": false,
+        "excluded_roles": [
+          "presentation",
+          "physical",
+          "document_identity",
+          "repair_draft"
+        ],
+        "checked_commands": 3,
+        "proof_coverage": "versioned_commands",
+        "native_editable": true,
+        "dependencies": {
+          "complete": true,
+          "parents": {
+            "1d9c4f47-a7af-4ad7-b774-76223cd2979e": [],
+            "19cd2d21-eec1-4d06-9762-ff34445797a2": [
+              "1d9c4f47-a7af-4ad7-b774-76223cd2979e"
+            ],
+            "367d85be-8cec-4380-9724-e4823f54f336": [
+              "19cd2d21-eec1-4d06-9762-ff34445797a2"
+            ]
+          }
+        },
+        "recipe_fingerprint": "c41b063e89417ab786b2ae09709e565eaae35d4b96ed2958dfb1e5ebffb3956c",
+        "authoring_fingerprint": "24e9d6089889957a42854419577b48e2505d4727adacba90416008c24bfab6e6",
+        "imported_sources": [],
+        "reproducibility_status": "verified",
+        "structure": {
+          "scope": "part_structural_references",
+          "version": 1,
+          "status": "valid",
+          "complete": true,
+          "scientific_integrity_checked": false,
+          "checked_counts": {
+            "clusters": 2,
+            "frames": 3,
+            "helices": 4
+          },
+          "observed_errors": 0,
+          "issues": []
+        }
+      },
+      "source_sha256": "10fe7503fc6cef09dacd1fca11d56ae7e44abda32052e9f4f0c5956ce52852b5",
+      "native_build_seconds": 0.852364516000307,
+      "native_screen": {
+        "passed": true,
+        "severe_contact_found": false,
+        "ring_piercing_found": false,
+        "backbone_bonds_pass": true,
+        "min_backbone_bond_nm": 0.13491625162953544,
+        "max_backbone_bond_nm": 0.16000234738393612,
+        "bridge_angles_pass": true,
+        "max_bridge_angle_deviation_deg": 9.170367964372872e-05
+      },
+      "error": "ValueError: LOOKUP_MISS: [[0, 2], [1, 3]]"
+    },
+    {
+      "angle": 90,
+      "rows": 1,
+      "cols": 2,
+      "position": 100,
+      "direction": 0,
+      "command": {
+        "tool": "Review Corner Placement",
+        "version": 1,
+        "profile": "exact-lookup-v1"
+      },
+      "authoring_seconds": 1.798595510001178,
+      "source_proof": {
+        "scope": "part",
+        "contract_version": 1,
+        "status": "verified",
+        "issues": [],
+        "verification_scope": "authoring_reproducibility",
+        "integrity_checked": false,
+        "excluded_roles": [
+          "presentation",
+          "physical",
+          "document_identity",
+          "repair_draft"
+        ],
+        "checked_commands": 3,
+        "proof_coverage": "versioned_commands",
+        "native_editable": true,
+        "dependencies": {
+          "complete": true,
+          "parents": {
+            "f746d1d7-a290-44e3-9fa4-6e4e88296d31": [],
+            "10cf71f9-dc03-4715-ad12-803457574692": [
+              "f746d1d7-a290-44e3-9fa4-6e4e88296d31"
+            ],
+            "3d693f52-3c03-4a1f-aff4-502c0cd67e8c": [
+              "10cf71f9-dc03-4715-ad12-803457574692"
+            ]
+          }
+        },
+        "recipe_fingerprint": "5898eb138033285c83315af2d8a61838048e9cf9141d014e556f4cf5470ba2fc",
+        "authoring_fingerprint": "db021e2a9396bb790c020bf014609735747729f0a353ecc2a283845803c6fd04",
+        "imported_sources": [],
+        "reproducibility_status": "verified",
+        "structure": {
+          "scope": "part_structural_references",
+          "version": 1,
+          "status": "valid",
+          "complete": true,
+          "scientific_integrity_checked": false,
+          "checked_counts": {
+            "clusters": 2,
+            "frames": 3,
+            "helices": 4
+          },
+          "observed_errors": 0,
+          "issues": []
+        }
+      },
+      "source_sha256": "7e69bb0f3b3f62213d772a5d7c717da2794f1b8d957746eca577dd63575c2bc0",
+      "native_build_seconds": 0.8101415170003747,
+      "native_screen": {
+        "passed": true,
+        "severe_contact_found": false,
+        "ring_piercing_found": false,
+        "backbone_bonds_pass": true,
+        "min_backbone_bond_nm": 0.1349162516295354,
+        "max_backbone_bond_nm": 0.16000039508973565,
+        "bridge_angles_pass": true,
+        "max_bridge_angle_deviation_deg": 2.1790451157244206e-05
+      },
+      "lookup_build_seconds": 0.3902477439987706,
+      "lookup_screen": {
+        "passed": true,
+        "severe_contact_found": false,
+        "ring_piercing_found": false,
+        "backbone_bonds_pass": true,
+        "min_backbone_bond_nm": 0.1349162516295354,
+        "max_backbone_bond_nm": 0.1600002995550798,
+        "bridge_angles_pass": true,
+        "max_bridge_angle_deviation_deg": 3.881877698574954e-05
+      },
+      "screen_seconds": 0.49566461900030845,
+      "matches": [
+        {
+          "helix_labels": [
+            0,
+            2
+          ],
+          "template": "template-0175-0",
+          "alternatives": 1,
+          "residual_nm": 8.926082647349967e-15
+        },
+        {
+          "helix_labels": [
+            1,
+            3
+          ],
+          "template": "template-0176-0",
+          "alternatives": 1,
+          "residual_nm": 8.003285456013093e-15
+        }
+      ],
+      "fast_lookup_build_seconds": 0.39179825199971674,
+      "fast_identical_atoms_bonds": true
+    },
+    {
+      "angle": 90,
+      "rows": 1,
+      "cols": 2,
+      "position": 101,
+      "direction": 0,
+      "command": {
+        "tool": "Review Corner Placement",
+        "version": 1,
+        "profile": "exact-lookup-v1"
+      },
+      "native_display_error": "Corner environment coordinates must be finite.",
+      "authoring_seconds": 1.8583343489990511,
+      "source_proof": {
+        "scope": "part",
+        "contract_version": 1,
+        "status": "verified",
+        "issues": [],
+        "verification_scope": "authoring_reproducibility",
+        "integrity_checked": false,
+        "excluded_roles": [
+          "presentation",
+          "physical",
+          "document_identity",
+          "repair_draft"
+        ],
+        "checked_commands": 3,
+        "proof_coverage": "versioned_commands",
+        "native_editable": true,
+        "dependencies": {
+          "complete": true,
+          "parents": {
+            "94ee043f-721f-48d8-95a1-7879e0a68368": [],
+            "28306f5e-afce-4ba7-bda4-069445b24886": [
+              "94ee043f-721f-48d8-95a1-7879e0a68368"
+            ],
+            "5fcc1448-4b52-464e-8201-1dbe4366d469": [
+              "28306f5e-afce-4ba7-bda4-069445b24886"
+            ]
+          }
+        },
+        "recipe_fingerprint": "74ddc8d5d083464dea1b7ea6d1c6909b0c1c60b5ac6c9891c3403fffdae3c239",
+        "authoring_fingerprint": "bcc72543b99fb9846dd60304412d3745651d2ba73496e02c87af6fbf0b13b1f7",
+        "imported_sources": [],
+        "reproducibility_status": "verified",
+        "structure": {
+          "scope": "part_structural_references",
+          "version": 1,
+          "status": "valid",
+          "complete": true,
+          "scientific_integrity_checked": false,
+          "checked_counts": {
+            "clusters": 2,
+            "frames": 3,
+            "helices": 4
+          },
+          "observed_errors": 0,
+          "issues": []
+        }
+      },
+      "source_sha256": "66afdd550e50027b96169d342b455acb7acefd6eb35961af1b7ecd60c51f9655",
+      "native_build_seconds": 1.130296018000081,
+      "native_screen": {
+        "passed": true,
+        "severe_contact_found": false,
+        "ring_piercing_found": false,
+        "backbone_bonds_pass": true,
+        "min_backbone_bond_nm": 0.13491625162953544,
+        "max_backbone_bond_nm": 0.16000013616088493,
+        "bridge_angles_pass": true,
+        "max_bridge_angle_deviation_deg": 3.8068890219733476e-05
+      },
+      "error": "ValueError: LOOKUP_MISS: [[0, 2], [1, 3]]"
+    },
+    {
+      "angle": 90,
+      "rows": 1,
+      "cols": 2,
+      "position": 102,
+      "direction": 0,
+      "command": {
+        "tool": "Review Corner Placement",
+        "version": 1,
+        "profile": "exact-lookup-v1"
+      },
+      "authoring_seconds": 2.2448127970001224,
+      "source_proof": {
+        "scope": "part",
+        "contract_version": 1,
+        "status": "verified",
+        "issues": [],
+        "verification_scope": "authoring_reproducibility",
+        "integrity_checked": false,
+        "excluded_roles": [
+          "presentation",
+          "physical",
+          "document_identity",
+          "repair_draft"
+        ],
+        "checked_commands": 3,
+        "proof_coverage": "versioned_commands",
+        "native_editable": true,
+        "dependencies": {
+          "complete": true,
+          "parents": {
+            "95892401-f18d-4cf8-b629-6a809495647e": [],
+            "eb7012b0-8da9-45e5-9e62-244e8ddac87f": [
+              "95892401-f18d-4cf8-b629-6a809495647e"
+            ],
+            "50c80032-2933-4405-b9d8-a06cdebee086": [
+              "eb7012b0-8da9-45e5-9e62-244e8ddac87f"
+            ]
+          }
+        },
+        "recipe_fingerprint": "0ed2f2d554b4482d2924233dade96987abaae2a62e6bf059a1bb150ccd60b599",
+        "authoring_fingerprint": "dd16fcd66d3b314873cf962f69a6f21c0150d1e4beb12fa6490c53ae0d1560d8",
+        "imported_sources": [],
+        "reproducibility_status": "verified",
+        "structure": {
+          "scope": "part_structural_references",
+          "version": 1,
+          "status": "valid",
+          "complete": true,
+          "scientific_integrity_checked": false,
+          "checked_counts": {
+            "clusters": 2,
+            "frames": 3,
+            "helices": 4
+          },
+          "observed_errors": 0,
+          "issues": []
+        }
+      },
+      "source_sha256": "cf09a0edab5aa1eabd16798159886915b952973b9bd9ee535e8871de253bfb95",
+      "native_build_seconds": 1.0328558330002124,
+      "native_screen": {
+        "passed": true,
+        "severe_contact_found": false,
+        "ring_piercing_found": false,
+        "backbone_bonds_pass": true,
+        "min_backbone_bond_nm": 0.13491625162953544,
+        "max_backbone_bond_nm": 0.1600004008975094,
+        "bridge_angles_pass": true,
+        "max_bridge_angle_deviation_deg": 8.351674776463369e-05
+      },
+      "error": "ValueError: LOOKUP_MISS: [[0, 2], [1, 3]]"
+    },
+    {
+      "angle": 90,
+      "rows": 1,
+      "cols": 2,
+      "position": 103,
+      "direction": 0,
+      "command": {
+        "tool": "Review Corner Placement",
+        "version": 1,
+        "profile": "exact-lookup-v1"
+      },
+      "authoring_seconds": 2.3582190529996296,
+      "source_proof": {
+        "scope": "part",
+        "contract_version": 1,
+        "status": "verified",
+        "issues": [],
+        "verification_scope": "authoring_reproducibility",
+        "integrity_checked": false,
+        "excluded_roles": [
+          "presentation",
+          "physical",
+          "document_identity",
+          "repair_draft"
+        ],
+        "checked_commands": 3,
+        "proof_coverage": "versioned_commands",
+        "native_editable": true,
+        "dependencies": {
+          "complete": true,
+          "parents": {
+            "f1f4d53e-ce8a-4dcd-bd1e-663a53af7210": [],
+            "24f6ebcc-8471-45f4-9305-e35861c43852": [
+              "f1f4d53e-ce8a-4dcd-bd1e-663a53af7210"
+            ],
+            "48893ee3-7c59-4db0-9087-47d0dd93a8ab": [
+              "24f6ebcc-8471-45f4-9305-e35861c43852"
+            ]
+          }
+        },
+        "recipe_fingerprint": "36618e3c5374447b69c99f98f096ea2821bfce5303f66adcfa88d2054793d6c7",
+        "authoring_fingerprint": "98197f0e4f88b8cca74c0cb91fc9a54fe2b31610c1b7af413f22906119d5c208",
+        "imported_sources": [],
+        "reproducibility_status": "verified",
+        "structure": {
+          "scope": "part_structural_references",
+          "version": 1,
+          "status": "valid",
+          "complete": true,
+          "scientific_integrity_checked": false,
+          "checked_counts": {
+            "clusters": 2,
+            "frames": 3,
+            "helices": 4
+          },
+          "observed_errors": 0,
+          "issues": []
+        }
+      },
+      "source_sha256": "57ae3d75007ca873722e38f1cbc84ec7c882b6863a4b680250de1d6902d2f27d",
+      "native_build_seconds": 0.9438920580014383,
+      "native_screen": {
+        "passed": true,
+        "severe_contact_found": false,
+        "ring_piercing_found": false,
+        "backbone_bonds_pass": true,
+        "min_backbone_bond_nm": 0.13491625162953544,
+        "max_backbone_bond_nm": 0.17172834812926716,
+        "bridge_angles_pass": true,
+        "max_bridge_angle_deviation_deg": 0.8230135507493372
+      },
+      "error": "ValueError: LOOKUP_MISS: [[0, 2], [1, 3]]"
+    },
+    {
+      "angle": 90,
+      "rows": 1,
+      "cols": 2,
+      "position": 104,
+      "direction": 0,
+      "command": {
+        "tool": "Review Corner Placement",
+        "version": 1,
+        "profile": "exact-lookup-v1"
+      },
+      "authoring_seconds": 2.543129093999596,
+      "source_proof": {
+        "scope": "part",
+        "contract_version": 1,
+        "status": "verified",
+        "issues": [],
+        "verification_scope": "authoring_reproducibility",
+        "integrity_checked": false,
+        "excluded_roles": [
+          "presentation",
+          "physical",
+          "document_identity",
+          "repair_draft"
+        ],
+        "checked_commands": 3,
+        "proof_coverage": "versioned_commands",
+        "native_editable": true,
+        "dependencies": {
+          "complete": true,
+          "parents": {
+            "2709bc5b-fdc7-4776-afc4-26a27a615099": [],
+            "fdfa7bfc-72f0-4216-91b5-c36cf15f4636": [
+              "2709bc5b-fdc7-4776-afc4-26a27a615099"
+            ],
+            "721642a6-368d-4fc7-b930-7fdd51136009": [
+              "fdfa7bfc-72f0-4216-91b5-c36cf15f4636"
+            ]
+          }
+        },
+        "recipe_fingerprint": "654c138a67d12a282d32712221310041ff5120ed19a3fa6ef534a0bc595bac53",
+        "authoring_fingerprint": "23e2f88573c28de94700901d47a9a02cefec45411802a490c5e701e5ede657a3",
+        "imported_sources": [],
+        "reproducibility_status": "verified",
+        "structure": {
+          "scope": "part_structural_references",
+          "version": 1,
+          "status": "valid",
+          "complete": true,
+          "scientific_integrity_checked": false,
+          "checked_counts": {
+            "clusters": 2,
+            "frames": 3,
+            "helices": 4
+          },
+          "observed_errors": 0,
+          "issues": []
+        }
+      },
+      "source_sha256": "0f4809e7f24aba7209ad88d3a81ab020b5f53bd3d96feb7629a54a334d829829",
+      "native_build_seconds": 1.2178075409992744,
+      "native_screen": {
+        "passed": true,
+        "severe_contact_found": false,
+        "ring_piercing_found": false,
+        "backbone_bonds_pass": true,
+        "min_backbone_bond_nm": 0.13491625162953294,
+        "max_backbone_bond_nm": 0.16352723147284118,
+        "bridge_angles_pass": true,
+        "max_bridge_angle_deviation_deg": 0.26823502767652485
+      },
+      "error": "ValueError: LOOKUP_MISS: [[0, 2], [1, 3]]"
+    },
+    {
+      "angle": 90,
+      "rows": 1,
+      "cols": 2,
+      "position": 105,
+      "direction": 0,
+      "command": {
+        "tool": "Review Corner Placement",
+        "version": 1,
+        "profile": "exact-lookup-v1"
+      },
+      "authoring_seconds": 2.331915183000092,
+      "source_proof": {
+        "scope": "part",
+        "contract_version": 1,
+        "status": "verified",
+        "issues": [],
+        "verification_scope": "authoring_reproducibility",
+        "integrity_checked": false,
+        "excluded_roles": [
+          "presentation",
+          "physical",
+          "document_identity",
+          "repair_draft"
+        ],
+        "checked_commands": 3,
+        "proof_coverage": "versioned_commands",
+        "native_editable": true,
+        "dependencies": {
+          "complete": true,
+          "parents": {
+            "e2257062-1222-46ab-88c0-001a91604f8e": [],
+            "e820334e-b790-4dc2-8dd4-c2b5620e7771": [
+              "e2257062-1222-46ab-88c0-001a91604f8e"
+            ],
+            "274c8bd9-c908-47cd-80f5-b84bbf9410c5": [
+              "e820334e-b790-4dc2-8dd4-c2b5620e7771"
+            ]
+          }
+        },
+        "recipe_fingerprint": "2cdd325bd6396436cd7db8803978afc6e4138f5976dddfd828169be786d37e60",
+        "authoring_fingerprint": "4f97fbffde70addef9824c060074dc66be985eb934fee79e49f67a518f6c75d4",
+        "imported_sources": [],
+        "reproducibility_status": "verified",
+        "structure": {
+          "scope": "part_structural_references",
+          "version": 1,
+          "status": "valid",
+          "complete": true,
+          "scientific_integrity_checked": false,
+          "checked_counts": {
+            "clusters": 2,
+            "frames": 3,
+            "helices": 4
+          },
+          "observed_errors": 0,
+          "issues": []
+        }
+      },
+      "source_sha256": "33abe5b2a4e14111a24e558e69912759038cd1925f1dbb6f58655681504c3b6f",
+      "native_build_seconds": 0.8440145120002853,
+      "native_screen": {
+        "passed": true,
+        "severe_contact_found": false,
+        "ring_piercing_found": false,
+        "backbone_bonds_pass": true,
+        "min_backbone_bond_nm": 0.13491625162953544,
+        "max_backbone_bond_nm": 0.16878896940532484,
+        "bridge_angles_pass": true,
+        "max_bridge_angle_deviation_deg": 0.6003815447458862
+      },
+      "error": "ValueError: LOOKUP_MISS: [[0, 2], [1, 3]]"
+    },
+    {
+      "angle": 90,
+      "rows": 1,
+      "cols": 2,
+      "position": 106,
+      "direction": 0,
+      "command": {
+        "tool": "Review Corner Placement",
+        "version": 1,
+        "profile": "exact-lookup-v1"
+      },
+      "authoring_seconds": 2.219913920000181,
+      "source_proof": {
+        "scope": "part",
+        "contract_version": 1,
+        "status": "verified",
+        "issues": [],
+        "verification_scope": "authoring_reproducibility",
+        "integrity_checked": false,
+        "excluded_roles": [
+          "presentation",
+          "physical",
+          "document_identity",
+          "repair_draft"
+        ],
+        "checked_commands": 3,
+        "proof_coverage": "versioned_commands",
+        "native_editable": true,
+        "dependencies": {
+          "complete": true,
+          "parents": {
+            "c8c63124-113a-4262-b248-aa1b971405be": [],
+            "f47dd234-5bc0-48ae-bb35-0fe3dd2e19a0": [
+              "c8c63124-113a-4262-b248-aa1b971405be"
+            ],
+            "daa496bd-1802-4aa3-a6fb-61416ed2ee4b": [
+              "f47dd234-5bc0-48ae-bb35-0fe3dd2e19a0"
+            ]
+          }
+        },
+        "recipe_fingerprint": "427974eb6088fbe762f3b8bf39f93487c9eda360b50924027748720875db3aaa",
+        "authoring_fingerprint": "498c6ff4448d443a0d1d41032800c57789b63059021b514a03cbdb8b945fa22f",
+        "imported_sources": [],
+        "reproducibility_status": "verified",
+        "structure": {
+          "scope": "part_structural_references",
+          "version": 1,
+          "status": "valid",
+          "complete": true,
+          "scientific_integrity_checked": false,
+          "checked_counts": {
+            "clusters": 2,
+            "frames": 3,
+            "helices": 4
+          },
+          "observed_errors": 0,
+          "issues": []
+        }
+      },
+      "source_sha256": "e03eaa04845b53bebb71ec00d1cec42042a2969858702ab6d4c597923a9d328b",
+      "native_build_seconds": 0.9424600879992795,
+      "native_screen": {
+        "passed": true,
+        "severe_contact_found": false,
+        "ring_piercing_found": false,
+        "backbone_bonds_pass": true,
+        "min_backbone_bond_nm": 0.13491625162953544,
+        "max_backbone_bond_nm": 0.19200414253385778,
+        "bridge_angles_pass": true,
+        "max_bridge_angle_deviation_deg": 1.904646299548844
+      },
+      "error": "ValueError: LOOKUP_MISS: [[0, 2], [1, 3]]"
+    },
+    {
+      "angle": 90,
+      "rows": 1,
+      "cols": 2,
+      "position": 107,
+      "direction": 0,
+      "command": {
+        "tool": "Review Corner Placement",
+        "version": 1,
+        "profile": "exact-lookup-v1"
+      },
+      "authoring_seconds": 1.8816498939995654,
+      "source_proof": {
+        "scope": "part",
+        "contract_version": 1,
+        "status": "verified",
+        "issues": [],
+        "verification_scope": "authoring_reproducibility",
+        "integrity_checked": false,
+        "excluded_roles": [
+          "presentation",
+          "physical",
+          "document_identity",
+          "repair_draft"
+        ],
+        "checked_commands": 3,
+        "proof_coverage": "versioned_commands",
+        "native_editable": true,
+        "dependencies": {
+          "complete": true,
+          "parents": {
+            "2c7ac476-0f40-4118-9ab6-a3bfdf750fc1": [],
+            "1760cd35-71a8-47fa-85df-3208a9fbe8ea": [
+              "2c7ac476-0f40-4118-9ab6-a3bfdf750fc1"
+            ],
+            "f182aaf3-b901-4d4e-8525-5d462c123878": [
+              "1760cd35-71a8-47fa-85df-3208a9fbe8ea"
+            ]
+          }
+        },
+        "recipe_fingerprint": "c0a5ca507f4e07d917f22c4f65b214ce8c19219d4ae54135eb012b399193ebd2",
+        "authoring_fingerprint": "cdbd06986201256dfbfd8322e49796e71d017ceb2cedbede4dbd9ba154a2795f",
+        "imported_sources": [],
+        "reproducibility_status": "verified",
+        "structure": {
+          "scope": "part_structural_references",
+          "version": 1,
+          "status": "valid",
+          "complete": true,
+          "scientific_integrity_checked": false,
+          "checked_counts": {
+            "clusters": 2,
+            "frames": 3,
+            "helices": 4
+          },
+          "observed_errors": 0,
+          "issues": []
+        }
+      },
+      "source_sha256": "595815a72de5744259428f9b7c2abbce1aee956b4c88b6ee160892048e4366cf",
+      "native_build_seconds": 0.960601974000383,
+      "native_screen": {
+        "passed": true,
+        "severe_contact_found": false,
+        "ring_piercing_found": false,
+        "backbone_bonds_pass": true,
+        "min_backbone_bond_nm": 0.13491625162953544,
+        "max_backbone_bond_nm": 0.19249151666536815,
+        "bridge_angles_pass": true,
+        "max_bridge_angle_deviation_deg": 1.967629630607533
+      },
+      "error": "ValueError: LOOKUP_MISS: [[0, 2], [1, 3]]"
+    },
+    {
+      "angle": 90,
+      "rows": 1,
+      "cols": 2,
+      "position": 108,
+      "direction": 0,
+      "command": {
+        "tool": "Review Corner Placement",
+        "version": 1,
+        "profile": "exact-lookup-v1"
+      },
+      "native_display_error": "Corner environment coordinates must be finite.",
+      "authoring_seconds": 1.6368640559994674,
+      "source_proof": {
+        "scope": "part",
+        "contract_version": 1,
+        "status": "verified",
+        "issues": [],
+        "verification_scope": "authoring_reproducibility",
+        "integrity_checked": false,
+        "excluded_roles": [
+          "presentation",
+          "physical",
+          "document_identity",
+          "repair_draft"
+        ],
+        "checked_commands": 3,
+        "proof_coverage": "versioned_commands",
+        "native_editable": true,
+        "dependencies": {
+          "complete": true,
+          "parents": {
+            "04bdcabd-70e6-4ed9-bdf7-6eeab46ec8e2": [],
+            "235917f4-12a0-4e6f-b93d-1d47139754dd": [
+              "04bdcabd-70e6-4ed9-bdf7-6eeab46ec8e2"
+            ],
+            "9daa8853-c9fd-4fe9-ba0a-4e6c90e2d43a": [
+              "235917f4-12a0-4e6f-b93d-1d47139754dd"
+            ]
+          }
+        },
+        "recipe_fingerprint": "a654ff4bb13460e011bfb0bb4f7c41460e66b463a311f54380f38b4d2f64b528",
+        "authoring_fingerprint": "1d90d2cc1dfce8379e6a680e83b70ddb687cb2512f042946991104c29f5f099a",
+        "imported_sources": [],
+        "reproducibility_status": "verified",
+        "structure": {
+          "scope": "part_structural_references",
+          "version": 1,
+          "status": "valid",
+          "complete": true,
+          "scientific_integrity_checked": false,
+          "checked_counts": {
+            "clusters": 2,
+            "frames": 3,
+            "helices": 4
+          },
+          "observed_errors": 0,
+          "issues": []
+        }
+      },
+      "source_sha256": "044158df9df08b6a3ccb344fb00663a5eec2fe15315bd137eefaaae8c639b17c",
+      "native_build_seconds": 0.7559329269988666,
+      "native_screen": {
+        "passed": true,
+        "severe_contact_found": false,
+        "ring_piercing_found": false,
+        "backbone_bonds_pass": true,
+        "min_backbone_bond_nm": 0.13491625162953544,
+        "max_backbone_bond_nm": 0.16000097200766997,
+        "bridge_angles_pass": true,
+        "max_bridge_angle_deviation_deg": 6.387413135655606e-05
+      },
+      "error": "ValueError: LOOKUP_MISS: [[0, 2], [1, 3]]"
+    },
+    {
+      "angle": 90,
+      "rows": 1,
+      "cols": 2,
+      "position": 109,
+      "direction": 0,
+      "command": {
+        "tool": "Review Corner Placement",
+        "version": 1,
+        "profile": "exact-lookup-v1"
+      },
+      "native_display_error": "Corner environment coordinates must be finite.",
+      "authoring_seconds": 1.5977812990004168,
+      "source_proof": {
+        "scope": "part",
+        "contract_version": 1,
+        "status": "verified",
+        "issues": [],
+        "verification_scope": "authoring_reproducibility",
+        "integrity_checked": false,
+        "excluded_roles": [
+          "presentation",
+          "physical",
+          "document_identity",
+          "repair_draft"
+        ],
+        "checked_commands": 3,
+        "proof_coverage": "versioned_commands",
+        "native_editable": true,
+        "dependencies": {
+          "complete": true,
+          "parents": {
+            "4815622a-5822-4952-806d-8a1ac2b57f98": [],
+            "38ae8f0f-3699-4cbf-9ef0-0252006e2ded": [
+              "4815622a-5822-4952-806d-8a1ac2b57f98"
+            ],
+            "c9dcdd60-c588-4c8f-9c8e-ca27583a167d": [
+              "38ae8f0f-3699-4cbf-9ef0-0252006e2ded"
+            ]
+          }
+        },
+        "recipe_fingerprint": "8306f10a1f1871d147c375d46a12d1a8e2dff87aa88fcf724e6b78d0ad307f99",
+        "authoring_fingerprint": "2819eddfb489d057e3155a9678e14b082c65eab400657eec78d2037d748a90dd",
+        "imported_sources": [],
+        "reproducibility_status": "verified",
+        "structure": {
+          "scope": "part_structural_references",
+          "version": 1,
+          "status": "valid",
+          "complete": true,
+          "scientific_integrity_checked": false,
+          "checked_counts": {
+            "clusters": 2,
+            "frames": 3,
+            "helices": 4
+          },
+          "observed_errors": 0,
+          "issues": []
+        }
+      },
+      "source_sha256": "fcbde8cc2e016d440c4ec11ac0a96d7443369791ff625e1988ba7089a9e6469a",
+      "native_build_seconds": 0.8131620789990848,
+      "native_screen": {
+        "passed": true,
+        "severe_contact_found": false,
+        "ring_piercing_found": false,
+        "backbone_bonds_pass": true,
+        "min_backbone_bond_nm": 0.13491625162953544,
+        "max_backbone_bond_nm": 0.16000022018642804,
+        "bridge_angles_pass": true,
+        "max_bridge_angle_deviation_deg": 6.244643078900936e-05
+      },
+      "error": "ValueError: LOOKUP_MISS: [[0, 2], [1, 3]]"
+    },
+    {
+      "angle": 90,
+      "rows": 1,
+      "cols": 2,
+      "position": 110,
+      "direction": 0,
+      "command": {
+        "tool": "Review Corner Placement",
+        "version": 1,
+        "profile": "exact-lookup-v1"
+      },
+      "authoring_seconds": 2.4317842869986634,
+      "source_proof": {
+        "scope": "part",
+        "contract_version": 1,
+        "status": "verified",
+        "issues": [],
+        "verification_scope": "authoring_reproducibility",
+        "integrity_checked": false,
+        "excluded_roles": [
+          "presentation",
+          "physical",
+          "document_identity",
+          "repair_draft"
+        ],
+        "checked_commands": 3,
+        "proof_coverage": "versioned_commands",
+        "native_editable": true,
+        "dependencies": {
+          "complete": true,
+          "parents": {
+            "351d4081-4e65-47d8-b652-37d91a9c41a4": [],
+            "dfaa6f2c-e9ee-4971-bcba-48ba32f9763f": [
+              "351d4081-4e65-47d8-b652-37d91a9c41a4"
+            ],
+            "e1667a3a-964f-4f6e-849d-28d5800743a9": [
+              "dfaa6f2c-e9ee-4971-bcba-48ba32f9763f"
+            ]
+          }
+        },
+        "recipe_fingerprint": "c47c54b0dbd19a89264b9c16e96f55473534c3931cff1f5dbc468b0180ba466f",
+        "authoring_fingerprint": "634be56b79fd545fb1b510f7f3e73abf9d623fc97d440d9e6547f83763135329",
+        "imported_sources": [],
+        "reproducibility_status": "verified",
+        "structure": {
+          "scope": "part_structural_references",
+          "version": 1,
+          "status": "valid",
+          "complete": true,
+          "scientific_integrity_checked": false,
+          "checked_counts": {
+            "clusters": 2,
+            "frames": 3,
+            "helices": 4
+          },
+          "observed_errors": 0,
+          "issues": []
+        }
+      },
+      "source_sha256": "739a871fd31e619cb9cd8f5b33d824cf7748cbac398e5b688debe8c45e36f9d4",
+      "native_build_seconds": 0.9891955000002781,
+      "native_screen": {
+        "passed": true,
+        "severe_contact_found": false,
+        "ring_piercing_found": false,
+        "backbone_bonds_pass": true,
+        "min_backbone_bond_nm": 0.13491625162953544,
+        "max_backbone_bond_nm": 0.1600002601996503,
+        "bridge_angles_pass": true,
+        "max_bridge_angle_deviation_deg": 2.2744057574186627e-05
+      },
+      "error": "ValueError: LOOKUP_MISS: [[0, 2], [1, 3]]"
+    },
+    {
+      "angle": 90,
+      "rows": 1,
+      "cols": 2,
+      "position": 111,
+      "direction": 0,
+      "command": {
+        "tool": "Review Corner Placement",
+        "version": 1,
+        "profile": "exact-lookup-v1"
+      },
+      "authoring_seconds": 2.590333477999593,
+      "source_proof": {
+        "scope": "part",
+        "contract_version": 1,
+        "status": "verified",
+        "issues": [],
+        "verification_scope": "authoring_reproducibility",
+        "integrity_checked": false,
+        "excluded_roles": [
+          "presentation",
+          "physical",
+          "document_identity",
+          "repair_draft"
+        ],
+        "checked_commands": 3,
+        "proof_coverage": "versioned_commands",
+        "native_editable": true,
+        "dependencies": {
+          "complete": true,
+          "parents": {
+            "1f49b34b-6caf-4a37-ac63-a1b031ad6bee": [],
+            "afdeec29-e3c4-4025-a2d2-f60dc362cfcd": [
+              "1f49b34b-6caf-4a37-ac63-a1b031ad6bee"
+            ],
+            "6bebc374-936b-46a8-909e-9b881db1df14": [
+              "afdeec29-e3c4-4025-a2d2-f60dc362cfcd"
+            ]
+          }
+        },
+        "recipe_fingerprint": "9c22a6aedddc699274f96b907feb2966eba337374e41521a7663f0e0c08f0f93",
+        "authoring_fingerprint": "a5c5f7589f43ecfaad4a3bc2de52fad229c16a8e289dfcbdc7ebdcc7dd790fdf",
+        "imported_sources": [],
+        "reproducibility_status": "verified",
+        "structure": {
+          "scope": "part_structural_references",
+          "version": 1,
+          "status": "valid",
+          "complete": true,
+          "scientific_integrity_checked": false,
+          "checked_counts": {
+            "clusters": 2,
+            "frames": 3,
+            "helices": 4
+          },
+          "observed_errors": 0,
+          "issues": []
+        }
+      },
+      "source_sha256": "c7c10003f98620b4ee003d97fffa765488a5789bf26dd402aa3ce0f5f57914e0",
+      "native_build_seconds": 0.8890804789989488,
+      "native_screen": {
+        "passed": true,
+        "severe_contact_found": false,
+        "ring_piercing_found": false,
+        "backbone_bonds_pass": true,
+        "min_backbone_bond_nm": 0.13491625162953544,
+        "max_backbone_bond_nm": 0.16000015066457812,
+        "bridge_angles_pass": true,
+        "max_bridge_angle_deviation_deg": 3.287417418107452e-05
+      },
+      "error": "ValueError: LOOKUP_MISS: [[0, 2], [1, 3]]"
+    },
+    {
+      "angle": 90,
+      "rows": 1,
+      "cols": 2,
+      "position": 112,
+      "direction": 0,
+      "command": {
+        "tool": "Review Corner Placement",
+        "version": 1,
+        "profile": "exact-lookup-v1"
+      },
+      "authoring_seconds": 2.0483369670000684,
+      "source_proof": {
+        "scope": "part",
+        "contract_version": 1,
+        "status": "verified",
+        "issues": [],
+        "verification_scope": "authoring_reproducibility",
+        "integrity_checked": false,
+        "excluded_roles": [
+          "presentation",
+          "physical",
+          "document_identity",
+          "repair_draft"
+        ],
+        "checked_commands": 3,
+        "proof_coverage": "versioned_commands",
+        "native_editable": true,
+        "dependencies": {
+          "complete": true,
+          "parents": {
+            "cb1e5b87-3e84-4b24-a8a6-95b3dc52e46d": [],
+            "897655ad-d939-4a16-888c-d0d9535d46b9": [
+              "cb1e5b87-3e84-4b24-a8a6-95b3dc52e46d"
+            ],
+            "5886d205-50b7-4a87-936b-82a348b0c591": [
+              "897655ad-d939-4a16-888c-d0d9535d46b9"
+            ]
+          }
+        },
+        "recipe_fingerprint": "25d14580ef9849b0d7f62baa825b2461d5e1740259d1bfc8564c74d17bcab4e0",
+        "authoring_fingerprint": "8d80384df5136966aca94e3d0a404c500d4b0e9fda2181455a2f8515e9a38eed",
+        "imported_sources": [],
+        "reproducibility_status": "verified",
+        "structure": {
+          "scope": "part_structural_references",
+          "version": 1,
+          "status": "valid",
+          "complete": true,
+          "scientific_integrity_checked": false,
+          "checked_counts": {
+            "clusters": 2,
+            "frames": 3,
+            "helices": 4
+          },
+          "observed_errors": 0,
+          "issues": []
+        }
+      },
+      "source_sha256": "8787481f84c0b50be8450561405e1930537e95acd926ee421f94adcc0ff074c3",
+      "native_build_seconds": 1.127830843999618,
+      "native_screen": {
+        "passed": true,
+        "severe_contact_found": false,
+        "ring_piercing_found": false,
+        "backbone_bonds_pass": true,
+        "min_backbone_bond_nm": 0.13491625162953544,
+        "max_backbone_bond_nm": 0.16000055377741607,
+        "bridge_angles_pass": true,
+        "max_bridge_angle_deviation_deg": 2.5711258686555993e-05
+      },
+      "error": "ValueError: LOOKUP_MISS: [[0, 2], [1, 3]]"
+    },
+    {
+      "angle": 90,
+      "rows": 1,
+      "cols": 2,
+      "position": 113,
+      "direction": 0,
+      "command": {
+        "tool": "Review Corner Placement",
+        "version": 1,
+        "profile": "exact-lookup-v1"
+      },
+      "authoring_seconds": 2.0236605619993497,
+      "source_proof": {
+        "scope": "part",
+        "contract_version": 1,
+        "status": "verified",
+        "issues": [],
+        "verification_scope": "authoring_reproducibility",
+        "integrity_checked": false,
+        "excluded_roles": [
+          "presentation",
+          "physical",
+          "document_identity",
+          "repair_draft"
+        ],
+        "checked_commands": 3,
+        "proof_coverage": "versioned_commands",
+        "native_editable": true,
+        "dependencies": {
+          "complete": true,
+          "parents": {
+            "50a9dfe4-eeae-4d3b-b0d0-32aa9b6062b8": [],
+            "33216565-5917-480b-9191-84808f55d557": [
+              "50a9dfe4-eeae-4d3b-b0d0-32aa9b6062b8"
+            ],
+            "4ddffcbf-7c89-4b56-b7e8-cd27d65da277": [
+              "33216565-5917-480b-9191-84808f55d557"
+            ]
+          }
+        },
+        "recipe_fingerprint": "c1d047915b63b9bc03cd6a8fef557cb4527153c7f4ad33ade2cdb178c9985477",
+        "authoring_fingerprint": "c2ebc33c3d2b8373ff0e4392bd1f55e2b61afd1ad56a85185792abaae118d0f1",
+        "imported_sources": [],
+        "reproducibility_status": "verified",
+        "structure": {
+          "scope": "part_structural_references",
+          "version": 1,
+          "status": "valid",
+          "complete": true,
+          "scientific_integrity_checked": false,
+          "checked_counts": {
+            "clusters": 2,
+            "frames": 3,
+            "helices": 4
+          },
+          "observed_errors": 0,
+          "issues": []
+        }
+      },
+      "source_sha256": "e646278364197cb7ae50a8105bff2e2504f39a9b769aa70855ec51136670e263",
+      "native_build_seconds": 0.9761491850003949,
+      "native_screen": {
+        "passed": true,
+        "severe_contact_found": false,
+        "ring_piercing_found": false,
+        "backbone_bonds_pass": true,
+        "min_backbone_bond_nm": 0.13491625162953544,
+        "max_backbone_bond_nm": 0.1600000739006543,
+        "bridge_angles_pass": true,
+        "max_bridge_angle_deviation_deg": 2.1592676034742908e-05
+      },
+      "error": "ValueError: LOOKUP_MISS: [[0, 2], [1, 3]]"
+    },
+    {
+      "angle": 90,
+      "rows": 1,
+      "cols": 2,
+      "position": 114,
+      "direction": 0,
+      "command": {
+        "tool": "Review Corner Placement",
+        "version": 1,
+        "profile": "exact-lookup-v1"
+      },
+      "authoring_seconds": 2.3900823739986663,
+      "source_proof": {
+        "scope": "part",
+        "contract_version": 1,
+        "status": "verified",
+        "issues": [],
+        "verification_scope": "authoring_reproducibility",
+        "integrity_checked": false,
+        "excluded_roles": [
+          "presentation",
+          "physical",
+          "document_identity",
+          "repair_draft"
+        ],
+        "checked_commands": 3,
+        "proof_coverage": "versioned_commands",
+        "native_editable": true,
+        "dependencies": {
+          "complete": true,
+          "parents": {
+            "c12440aa-49eb-4328-b5a9-d701192d0382": [],
+            "cdcccf8e-03e8-45b9-a5be-9adc768e2346": [
+              "c12440aa-49eb-4328-b5a9-d701192d0382"
+            ],
+            "84ab8192-c268-4e95-bacb-3915110c3c1c": [
+              "cdcccf8e-03e8-45b9-a5be-9adc768e2346"
+            ]
+          }
+        },
+        "recipe_fingerprint": "282c0336a27d57dd3ee941e1f639c758554ad5c1d80fb884fb8ab81c263a5b22",
+        "authoring_fingerprint": "e76634c6fb10da95f71726e8a413d54a389a6385d0301de16d49c6545508dc6f",
+        "imported_sources": [],
+        "reproducibility_status": "verified",
+        "structure": {
+          "scope": "part_structural_references",
+          "version": 1,
+          "status": "valid",
+          "complete": true,
+          "scientific_integrity_checked": false,
+          "checked_counts": {
+            "clusters": 2,
+            "frames": 3,
+            "helices": 4
+          },
+          "observed_errors": 0,
+          "issues": []
+        }
+      },
+      "source_sha256": "45a45a2d100cc8c2afabfc49bcecd71fc8ff869cda6da169d1d17d315801759d",
+      "native_build_seconds": 1.0912852689998545,
+      "native_screen": {
+        "passed": false,
+        "severe_contact_found": false,
+        "ring_piercing_found": true,
+        "backbone_bonds_pass": true,
+        "min_backbone_bond_nm": 0.1349162516295354,
+        "max_backbone_bond_nm": 0.170116265302887,
+        "bridge_angles_pass": true,
+        "max_bridge_angle_deviation_deg": 0.6943834330130159
+      },
+      "error": "ValueError: LOOKUP_MISS: [[0, 2], [1, 3]]"
+    },
+    {
+      "angle": 90,
+      "rows": 1,
+      "cols": 2,
+      "position": 115,
+      "direction": 0,
+      "command": {
+        "tool": "Review Corner Placement",
+        "version": 1,
+        "profile": "exact-lookup-v1"
+      },
+      "authoring_seconds": 2.468442673000027,
+      "source_proof": {
+        "scope": "part",
+        "contract_version": 1,
+        "status": "verified",
+        "issues": [],
+        "verification_scope": "authoring_reproducibility",
+        "integrity_checked": false,
+        "excluded_roles": [
+          "presentation",
+          "physical",
+          "document_identity",
+          "repair_draft"
+        ],
+        "checked_commands": 3,
+        "proof_coverage": "versioned_commands",
+        "native_editable": true,
+        "dependencies": {
+          "complete": true,
+          "parents": {
+            "d9ba901e-2132-4494-adeb-51524147fa23": [],
+            "e5e0e155-8ed8-410f-ae6e-7eaef5b4e062": [
+              "d9ba901e-2132-4494-adeb-51524147fa23"
+            ],
+            "28860201-acfb-4c3d-9bb6-a41ca1f45de7": [
+              "e5e0e155-8ed8-410f-ae6e-7eaef5b4e062"
+            ]
+          }
+        },
+        "recipe_fingerprint": "8123921d013908d2d330f70235308aaa17581174b5f56b7e67fc694d0d4a92e8",
+        "authoring_fingerprint": "aae05570a335d61fcfee3171dd300af967973639c1ff67655a50d12b63b38de2",
+        "imported_sources": [],
+        "reproducibility_status": "verified",
+        "structure": {
+          "scope": "part_structural_references",
+          "version": 1,
+          "status": "valid",
+          "complete": true,
+          "scientific_integrity_checked": false,
+          "checked_counts": {
+            "clusters": 2,
+            "frames": 3,
+            "helices": 4
+          },
+          "observed_errors": 0,
+          "issues": []
+        }
+      },
+      "source_sha256": "8d4db344aa2b4065b19eed057084f69fb9c5103fc0391a5260eb56d8d66f740f",
+      "native_build_seconds": 1.3432517380006175,
+      "native_screen": {
+        "passed": true,
+        "severe_contact_found": false,
+        "ring_piercing_found": false,
+        "backbone_bonds_pass": true,
+        "min_backbone_bond_nm": 0.1349162516295354,
+        "max_backbone_bond_nm": 0.16394912248056598,
+        "bridge_angles_pass": true,
+        "max_bridge_angle_deviation_deg": 0.2958642202931685
+      },
+      "error": "ValueError: LOOKUP_MISS: [[0, 2], [1, 3]]"
+    }
+  ]
+}

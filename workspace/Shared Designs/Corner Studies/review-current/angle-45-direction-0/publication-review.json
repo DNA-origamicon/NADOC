@@ -1,0 +1,22 @@
+{
+  "schema": "nadoc-design-bond-review-v1",
+  "design_sha256": "243f630eefa1961d435275590b9bc21ce9fd57e1cbaa1aacf1c8534fbc2d64df",
+  "report_sha256": "1bba251309e74a4a44b1bf4823998add2e03738fa66411f2ec801e12d989837c",
+  "reviewer": "Codex \u2014 square Corner shared-publication recheck",
+  "reviewed_at": "2026-11-29T02:07:57.881211+00:00",
+  "decision": "reviewed-for-publication",
+  "rationale": "Fresh review of the actual saved file Square 2x8 - Corner 45deg - direction 0 - bp100.nadoc, preserving the older receipt in review/. Inspected the full native structure and seam detail in the eight-case montage, the complete current bond report, and all 32 recognized Corner links. The recorded arm tangents differ by 45.000000 degrees. All 32 forced records are intentional native Corner seam connections with zero unmatched records; junction-census.json identifies every endpoint by visible label. Native three-command construction independently replays without recovery snapshots and the physical-reference check passes. Forced seam chains contribute 116/6448 total backbone edges and 116/116 interhelix edges. All 6448 edges are measured, zero exceed 1.2 nm, and the largest Full O5 endpoint separation is 0.765958 nm. The current canonical native model passes severe-contact, ring-piercing, covalent-bond and bridge-angle checks. Intentional corner seams explain the high forced-junction fraction without relabeling bonds, changing placements or altering the saved design.",
+  "limitations": "One phase and direction for each construction. No origami routing or simulation qualification. This receipt does not retroactively validate historical candidate placements or waive their provider hashes.",
+  "evidence": [
+    {
+      "kind": "visual",
+      "path": "native-inspection.png",
+      "sha256": "b9d3c228d81c6bae44bbe057fd2f9a2cee0479c1e72c695540bdd37b6d598d71"
+    },
+    {
+      "kind": "bond-report",
+      "path": "bond-report.json",
+      "sha256": "9f7fe57d71c8b358db9d1e090caf390ad2752b0f5bfcc5fea698872bdebc20d2"
+    }
+  ]
+}
