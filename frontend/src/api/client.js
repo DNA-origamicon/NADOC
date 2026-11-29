@@ -42,6 +42,7 @@ import { createPatternRequests } from './pattern_requests.js'
 import { createSourceBoundRequests } from './source_bound_requests.js'
 import { createExtensionEndpoints } from './extension_endpoints.js'
 import { createRoutingFeatureAPI } from './routing_feature_endpoints.js'
+import { initCornerBackground } from '../ui/corner_background.js'
 
 const _documentRequests = createDocumentRequestScope()
 const _seekHistory = createSeekHistoryAcknowledgement()
@@ -59,6 +60,9 @@ if (import.meta.hot) import.meta.hot.dispose(() => { _documentRequests.dispose()
 
 import { parseMdAtomFrames, parseMdAtomModel } from '../scene/md_atom_frames_bin.js'
 import { store } from '../state/store.js'
+const _cornerBackground = initCornerBackground({ store, getDocId, revision: () => currentRevisionWatermark(),
+  sync: (...args) => _syncFromDesignResponse(...args), headers: docId => docHeadersFor(docId) })
+if (import.meta.hot) import.meta.hot.dispose(() => _cornerBackground.dispose())
 import { createFrameExtrusionAPI } from './frame_extrusion.js'
 import { nadocBroadcast } from '../shared/broadcast.js'
 import { recordNameEdit } from '../ui/name_edit_audit.js'
@@ -804,6 +808,7 @@ async function _applyDesignResponse(json, {
   _designSyncTransient = transient
   const updates = _partRepairResponse.summaryPatch(json)
   if (json.design)     updates.currentDesign     = json.design
+  if ('corner_background' in json) updates.cornerBackground = json.corner_background
   if (json.validation) {
     updates.validationReport = json.validation
     updates.loopStrandIds    = json.validation.loop_strand_ids ?? []

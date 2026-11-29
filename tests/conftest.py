@@ -59,7 +59,10 @@ def _isolate_workspace(tmp_path_factory, monkeypatch):
     ws = tmp_path_factory.mktemp("workspace")
     monkeypatch.setattr(assembly, "_WORKSPACE_DIR", ws)
     monkeypatch.setattr(main, "_WORKSPACE_DIR", ws)
+    monkeypatch.setenv("NADOC_DISPLAY_CACHE_DIR", str(ws / "display-cache"))
     yield
+    from backend.api.corner_background import shutdown
+    shutdown()
 
 
 def make_minimal_design(

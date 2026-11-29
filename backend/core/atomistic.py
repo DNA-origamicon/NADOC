@@ -1970,6 +1970,21 @@ def build_atomistic_model(
     from backend.core.native_full_placement import require_native_full_option
     require_native_full_option(measured_positioning)
 
+    # Background Corner results are disposable derived coordinates, never part
+    # topology or atomistic references. Only the identical canonical request may
+    # reuse the checked model; custom trajectory/export overrides retain their
+    # explicit positioning paths.
+    if (_corner_seam_placement and apply_design_geometry and not close_backbone
+            and not relaxed_oxdna_phase and measured_positioning
+            and _two_base_default and _two_base_phosphate_clearance
+            and all(value is None for value in (exclude_helix_ids,nuc_pos_override,
+                nuc_frame_override,axis_override,frame_override,xb_pos_override,
+                ext_pos_override,frame_sink,_extra_base_placement_sink))):
+        from backend.library.corner_runtime_store import validated_model
+        cached_corner = validated_model(design)
+        if cached_corner is not None:
+            return _append_protein_atoms(cached_corner, design) if include_proteins else cached_corner
+
     # frame_sink requires the full per-nucleotide loop (the cached-reference fast
     # path never computes per-nucleotide frames), so requesting one forces it.
     #

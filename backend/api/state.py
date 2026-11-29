@@ -232,6 +232,8 @@ def drop_doc(doc_id: str) -> bool:
 
     Does NOT touch the shared protein library (other open docs may use it).
     """
+    from backend.api.corner_background import cancel_document
+    cancel_document(doc_id)
     with _lock:
         return _sessions.pop(doc_id, None) is not None
 

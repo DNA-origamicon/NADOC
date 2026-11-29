@@ -207,7 +207,7 @@ def _validation_dict(report: ValidationReport, design: "Design | None" = None) -
     }
 
 
-def _design_for_export() -> Design:
+def _design_for_export(*, geometry_required=True) -> Design:
     """Active design with reference geometry stripped, for export/analysis paths.
 
     Reference strands are excluded from every export (oxDNA / PDB / PSF / NAMD /
@@ -218,9 +218,12 @@ def _design_for_export() -> Design:
     strand may share a helix with active geometry).
     """
     d = design_state.get_or_404()
-    if not any(s.is_reference for s in d.strands):
-        return d
-    return d.model_copy(update={"strands": d.active_strands()})
+    if any(s.is_reference for s in d.strands):
+        d = d.model_copy(update={"strands": d.active_strands()})
+    if geometry_required:
+        from backend.api.corner_background import require_validated
+        require_validated(d)
+    return d
 
 
 def _export_filename_stem(name: str | None, fallback: str = "design") -> str:
@@ -502,8 +505,14 @@ def _design_response_with_geometry(
             # edit into a full-design geometry transfer.
             response["deferred_geometry_helix_ids"] = list(changed_helix_ids)
         return response
-    # Mutation and GET feeds resolve the same baseline/candidate display policy.
     measured_positioning = measured_display_placement(requested_measured_positioning())
+    from backend.api.corner_background import display as corner_display
+    corner = corner_display(design)
+    if corner is not None:
+        return {**_design_response(design, report,
+                    preserve_feature_log_id=preserve_feature_log_id,
+                    full_feature_log=full_feature_log,normalize_legacy=normalize_legacy),**corner}
+    # Mutation and GET feeds resolve the same baseline/candidate display policy.
     if changed_helix_ids is not None:
         # Partial path — compute only the real helices that actually changed.
         real_ids = frozenset(
@@ -553,6 +562,14 @@ def _design_response_with_geometry(
             _apply_ovhg_rotations_to_axes(design, all_axes, nucs)
             resp["helix_axes"] = [ax for ax in all_axes if ax["helix_id"] in real_ids]
         return resp
+    from backend.api.display_result_cache import DisplayResult
+    display_cache = DisplayResult(design, route="embedded", compact=compact_deformed,
+                                  straight=embed_straight, measured=measured_positioning)
+    cached = display_cache.load()
+    if cached is not None:
+        return {**_design_response(design, report,
+                    preserve_feature_log_id=preserve_feature_log_id,
+                    full_feature_log=full_feature_log, normalize_legacy=normalize_legacy), **cached}
     # Full path — compute nucleotides first, then derive axis positions using
     # nucleotide-derived pivots so axis arrows stay consistent with backbone beads.
     from backend.core import bevel_geometry_cache
@@ -620,6 +637,7 @@ def _design_response_with_geometry(
         )
         out["straight_positions_by_helix"] = straight_positions
         out["straight_helix_axes"] = straight_axes
+    display_cache.save(out)
     return out
 
 
@@ -1726,6 +1744,21 @@ def get_geometry(
     with trace.step("get_design"):
         design = design_state.get_or_404()
     ids: frozenset[str] | None = frozenset(helix_ids.split(",")) if helix_ids else None
+    from backend.api.corner_background import display as corner_display
+    corner = corner_display(design)
+    if corner is not None:
+        if not apply_deformations:
+            from backend.api.corner_background_geometry import geometry
+            corner = geometry(design.model_copy(update={'deformations': [], 'cluster_transforms': []}))
+        if ids is not None:
+            corner['nucleotides'] = [n for n in corner['nucleotides'] if n['helix_id'] in ids]
+        return trace.attach(ORJSONResponse(corner))
+    from backend.api.display_result_cache import DisplayResult
+    display_cache = DisplayResult(design, route="geometry", deformed=apply_deformations,
+                                  measured=measured_positioning) if ids is None else None
+    cached = display_cache.load() if display_cache is not None else None
+    if cached is not None:
+        return trace.attach(ORJSONResponse(cached, headers={"X-NADOC-Display-Cache": "hit"}))
     if apply_deformations:
         if ids is None and (design.deformations or design.cluster_transforms):
             from backend.api.corner_projection_worker import prepare_corner_display_pair
@@ -1795,7 +1828,10 @@ def get_geometry(
         # than replacing the full geometry (Fix B merge path in client.js).
         out["partial_geometry"] = True
         out["changed_helix_ids"] = list(ids)
-    return trace.attach(ORJSONResponse(out))
+    if display_cache is not None:
+        display_cache.save(out)
+    return trace.attach(ORJSONResponse(out, headers={
+        "X-NADOC-Display-Cache": display_cache.status if display_cache else "partial"}))
 
 
 @router.post("/design/load")

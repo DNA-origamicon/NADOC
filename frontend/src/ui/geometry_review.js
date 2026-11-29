@@ -42,7 +42,7 @@ export function initGeometryReview({
     release()
     const mine = generation
     const entry = cases.find(row => row.id === select.value)
-    body.textContent = 'Loading prepared 3D evidence…'
+    body.textContent = entry?.id === 'corner-fast-fit' ? 'Evaluating isolated Corner placement and checking its construction history…' : 'Loading prepared 3D evidence…'
     try {
       if (!entry) throw new Error('No geometry review cases are available.')
       if (!loaded.has(entry.load)) loaded.set(entry.load, entry.load({ signal: controller.signal }))

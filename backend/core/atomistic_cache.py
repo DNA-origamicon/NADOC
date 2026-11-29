@@ -85,6 +85,11 @@ def build_atomistic_model_cached(
     from backend.core.native_full_placement import SOURCE, require_native_full_option
     require_native_full_option(measured_positioning)
 
+    from backend.library.corner_runtime_store import validated_model
+    checked_corner = validated_model(design)
+    if checked_corner is not None:
+        return checked_corner
+
     base_key = fingerprint if fingerprint is not None else atomistic_fingerprint(design)
     # Bridge construction changes coordinates, so keep exact and interpolated
     # models in distinct cache entries. The placement authority version prevents

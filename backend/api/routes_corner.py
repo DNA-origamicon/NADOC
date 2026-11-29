@@ -1,15 +1,27 @@
 """Corner authoring transaction. Preview ownership is handled separately."""
 
 import uuid
+from threading import BoundedSemaphore
 
 from fastapi import APIRouter, HTTPException
 from pydantic import Field, StrictInt
 
 from backend.api import state
+from backend.api.corner_fit_review import ReviewCommand
 from backend.api.part_corner_commands import CornerCommand, CornerRequest, build
 
 
 router = APIRouter()
+_corner_review_slot = BoundedSemaphore(1)
+
+
+@router.get('/design/corner-status')
+def corner_status(expected_design_id: str, known_version: str | None = None, retry: bool = False):
+    from backend.api.corner_background import inspect
+    source,revision=state.copy_for_persist()
+    if source is None or source.id != expected_design_id:
+        raise HTTPException(409,detail='The active design changed.')
+    return {**inspect(source,known_version,retry=retry),'design_id':source.id,'source_revision':revision}
 
 
 class CreateCornerRequest(CornerRequest):
@@ -75,3 +87,37 @@ def create_corner(body: CreateCornerRequest):
         preserve_feature_log_id=entry.id, normalize_legacy=False)
     response['corner'] = {'feature_id': entry.id, 'junction_review_required': True}
     return response
+
+
+class CornerPlacementReviewRequest(ReviewCommand):
+    expected_design_id: str = Field(min_length=1, max_length=256)
+    expected_revision: StrictInt = Field(ge=0)
+
+
+@router.post('/design/corner/placement-review')
+def review_corner_placement(body: CornerPlacementReviewRequest):
+    """Read-only evaluation; never commit a candidate to the active part."""
+    import subprocess
+    from backend.api.corner_fit_review import ReviewCommand, record_review
+    source, revision = state.copy_for_persist()
+    if source is None or source.id != body.expected_design_id or revision != body.expected_revision:
+        raise HTTPException(409, detail='The Corner source changed. Reopen its review.')
+    if not _corner_review_slot.acquire(blocking=False):
+        raise HTTPException(409, detail='A Corner placement review is already running. Try again when it finishes.')
+    try:
+        return record_review(source, ReviewCommand(profile=body.profile))
+    except subprocess.TimeoutExpired as error:
+        raise HTTPException(408, detail='Corner placement review exceeded its time budget.') from error
+    except ValueError as error:
+        raise HTTPException(422, detail=str(error)) from error
+    finally:
+        _corner_review_slot.release()
+
+
+@router.get('/corner-placement-reviews/{review_id}')
+def read_corner_placement_review(review_id: str):
+    from backend.api.corner_fit_review_files import prepared_review
+    try:
+        return prepared_review(review_id)
+    except ValueError as error:
+        raise HTTPException(422, detail=str(error)) from error

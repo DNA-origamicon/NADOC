@@ -110,6 +110,8 @@ def commit(body, feature_id=None):
         'straight_positions_by_helix', 'straight_helix_axes')})
     response['corner'] = {'feature_id': packet['feature_id'], 'junction_review_required': True,
                           'reused_preview': True}
+    from backend.api.corner_background import inspect
+    response['corner_background'] = inspect(candidate)['corner_background']
     removed = getattr(packet['_validation'], 'auto_removed_features', [])
     if removed:
         response['removed_features'] = removed

@@ -370,6 +370,8 @@ async def lifespan(app: FastAPI):
     from backend.api.vr_lifecycle import shutdown as shutdown_vr
     await asyncio.to_thread(shutdown_vr)
     await asyncio.to_thread(shutdown_tours)
+    from backend.api.corner_background import shutdown as shutdown_corners
+    await asyncio.to_thread(shutdown_corners)
     runpod_connect.cancel()
     with contextlib.suppress(asyncio.CancelledError):
         await runpod_connect

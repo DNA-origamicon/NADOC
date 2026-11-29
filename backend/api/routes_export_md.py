@@ -246,7 +246,7 @@ def start_gromacs_export(
     """
     from backend.core.gromacs_package import build_gromacs_package
 
-    design = design_state.get_or_404()
+    design = _design_for_export()
     snapshot = copy.deepcopy(design)
     name = (package_name or design.metadata.name or "design").replace(" ", "_")
     job_id = str(_uuid.uuid4())
@@ -317,7 +317,7 @@ def start_gromacs_cg_export(
         read_configuration,
     )
 
-    design = design_state.get_or_404()
+    design = _design_for_export()
     snapshot = copy.deepcopy(design)
     geometry = _geometry_for_design(design)
     name = (package_name or design.metadata.name or "design").replace(" ", "_")

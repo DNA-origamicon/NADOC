@@ -9,6 +9,42 @@ metadata:
 
 # Corner tool — November 23, 2026
 
+## Background Corner completion — November 28, 2026
+
+Apply now commits native topology/history and provisional base-level display
+before molecular lookup/fitting and screening finish. One bounded low-priority
+worker reports through a nonmodal spinner; exact-compatible table results arrive
+before full screening, misses use native fitting, and unresolved checks remain
+visible with Retry. Content/provider/table keys, frontend revision checks and
+active-preview deferral prevent stale geometry from replacing edits. The local
+cache persists checked models/display without changing part histories; native
+geometry exports and new native simulation inputs wait for a checked design.
+No oxDNA qualification is claimed. The straight/unfolded illustration is not the
+posed-model screening target.
+
+The actual 2x3 browser flow passed at 80° (lookup) and 82° (native search), including
+a metadata edit during background work. Latest Apply-to-popup-close times were
+5.14/5.05 s from the actual Apply click; checked-result-visible times were
+20.92/43.10 s. **The five-second
+cold goal is not met.** 44 focused backend and 63 frontend tests passed, including
+replay, undo/redo, cache/model identity and stale/active-preview handling. All 29
+UI smoke checks pass. ISSUE-278 (null geometry while searching) was fixed and the
+off-table app case rerun successfully. All owned scratch roots were removed. See
+[completion contract and measurements](../docs/corner_background_completion.md).
+
+## Persistent display reuse — November 28, 2026
+
+Full geometry GETs and full embedded mutation responses now automatically retain
+exact display payloads in a bounded local SQLite cache. Matching reopens survive
+server restarts without reconstructing Corner geometry. The cache includes posed
+and straight output, keys design inputs/request options/provider source, and
+never stores validation verdicts or changes `.nadoc` history. New geometry,
+provider changes and first opens on another computer still calculate normally;
+partial updates retain their existing path. Eleven focused backend tests and the
+isolated browser reopen check pass (48.53 s first open, 10.70 s cached in
+software-rendered Chromium; identical geometry/axes). This is not yet instant. See the
+[persistence contract](../docs/corner_cold_load_performance.md#persistent-display-reuse--november-28-2026).
+
 ## Cold opening investigation — November 27, 2026
 
 Opening `corner_test.nadoc` spends its time generating both posed and straight
@@ -35,11 +71,37 @@ not a relaxed atomistic seam library. No placement constants, authoring history,
 saved designs or physical simulation paths were changed. See the
 [cold-load evidence and reproduction](../docs/corner_cold_load_performance.md).
 
+## Corner-style Join — November 28, 2026
+
+The default Join panel method now matches complete open end faces, preserves
+interior routing and fuses compatible terminal staples. Inline seam topology uses
+Corner's native candidate evaluator with 0–8 nt defaults; bounded terminal edits
+rank total inserts before edit magnitude. The existing molecular providers and
+Corner-only ownership remain unchanged. Saved paired-flexible history retains its
+old method. The intended workflow is pre-autoscaffold; dedicated post-autoscaffold
+guards remain deferred. Unequal/ambiguous faces, missing paired termini and closed
+strand cycles are refused. See `docs/cluster_join.md` for limits.
+
 ## Bevel tool — November 27, 2026
 
 User scope: remove material beyond a plane, leaving mismatched/open scaffold and
 staple ends. Autoscaffold repairs are a separate session; eventual MagicDNA-style
-connections between bevel-ended bundles remain future work.
+connections between bevel-ended bundles now have an initial flexible Join path
+(November 27): occupied cut termini, current bevel normals, per-bridge nucleotide
+bounds, preserved staples and explicit face inputs for independent Join replay.
+The user authorized bounded terminal changes on November 28. The separate
+end-to-end method now trims/extends paired open scaffold/staple termini, preserves
+the requested pose and locally splices all four directed flexible bridges.
+Default trim/extension bounds are 8 bp each (0–32); missing complementary
+termini and protected topology are refused. It uses existing molecular providers,
+not Corner seam identities or MagicDNA zero-nt staple fusion.
+Validation: 21 terminal-method tests and 18 existing Join constraint/free-mode
+regressions pass; 25 focused frontend checks pass. The new method passed the
+isolated app preview/Apply flow and its terminal overlays were visually inspected.
+Backend checks include serialized/reopened independent replay and undo/redo.
+Temporary browser workspaces, revisions, credentials and reports were removed.
+No physical simulation or curved MagicDNA export qualification was performed. See `docs/cluster_join.md` and the source
+audit in `docs/magicdna_interchange.md`. Corner molecular placement is unchanged.
 
 Tools → Bevel reuses Corner's cluster picker, popup, bp/nm and angle/direction
 fields. The plane uses Bend's face-drag convention: a camera-facing drag plane
@@ -333,3 +395,208 @@ The [Corner archive](project_corner_primitive_archive.md) preserves command-v3
 sequence ownership, tip-cut and Full bond coverage details, historical review
 stages, and the original optimizer design. Earlier pending-approval statements
 there are superseded by the approval recorded above.
+
+Follow-on seamless autoscaffold currently attempts to rewrite these inline seams.
+The existing routing-integrity guard rejects that operation atomically and retains
+the joined design. A successful Join → seamless-autoscaffold workflow requires
+seam-preserving router integration; this change does not provide it. Tests cover
+that rejection and document preservation, not successful downstream autorouting.
+
+Corner-style Join validation: 7 focused whole-face/default/short-insert checks,
+21 paired-end regression checks, 14 constraint regressions and 6 bridge-option
+checks pass (48 backend total); 25 frontend checks pass. The isolated app default
+method/preview/Apply/history flow passes with native preview and applied-seam
+screenshots inspected. Tests include reopened independent replay, undo/redo, free
+pose equivalence, and safe downstream autorouting rejection. Evidence is local in
+`.development-artifacts/join-corner-20261128/`; temporary parts, project stores,
+workspace and test credentials were cleaned. No physical simulation, honeycomb
+qualification or curved export qualification. Task `main.js` LOC delta: 0.
+
+
+## Faster fitting review — November 28, 2026
+
+Production placement remains unchanged. `experiments/corner_fast_fit.py` supplies
+an isolated terminal-frame nonplanar seed, analytic bridge gradients and an
+explicit local early-stop screen. The unguarded profile introduced ring piercings
+and is rejected. `screened-closure-v1` independently vetoes whole-model contacts,
+piercings, nonfinite atoms and flexible-backbone bonds outside 0.10–0.20 nm;
+a veto retains exact Current geometry. This is not NAMD qualification.
+
+All 53 native 2HB posed phase cases independently replay (21 HC, 32 SQ; 90°,
+15° direction): zero final severe contacts/piercings, maximum checked bond
+0.199524 nm, 10 exact fallbacks. Sixteen native commands fail constructing their
+straight display; these failures are explicitly retained. The five-second
+cold-operation goal is unmet. Latest 6HB posed build: Current 3.079 s, screened
+candidate 2.131 s (baseline-first, excludes cold startup/straight/transport/render).
+HC73 fallback is slower: 2.048 s versus 1.324 s Current.
+
+Help → geometry Review exposes the public read-only Review Corner Placement
+command and prepared 6HB, 2HB fallback and rejected 2HB examples. Saved journals
+preserve native source history and record the actual versioned review command,
+source/provider/output hashes; independent replay is required. No diagnostic
+feature is inserted into a part, and candidate coordinates cannot reach part
+save/export/simulation. Prepared evidence is local under
+`.development-artifacts/corner-fast-fit/` and refused after provider changes.
+See `docs/corner_cold_load_performance.md`, CORNER-FAST-FIT-20261128 and
+MV-CORNER-FAST-FIT-20261128. Promotion requires demonstrated human authorization.
+Task main.js LOC delta: 0.
+
+Validation completed: 13 focused backend tests, 11 frontend tests, the isolated
+Corner review app flow and all 29 smoke checks pass. The three prepared examples
+were visually inspected; the browser verifies four panels, focusing,
+representation switching and unchanged open-part state. `just lint` and focused
+candidate/script Ruff checks pass. Both isolated browser scratch roots were
+verified absent after cleanup. Task main.js LOC delta: 0. Broad regression and
+physical simulation qualification are not claimed.
+
+## Endpoint-template search prototype — November 28, 2026
+
+`experiments/corner_endpoint_templates.py` now searches paired integer tip retreats
+before matching fixed endpoint atom clouds and sugar-frame phase. It is read-only:
+no changed topology, applied candidate geometry or UI option. Bounds default to
+8 bp (maximum 32), protect domain occupancy/connections/loop-skips, and exclude
+extension into the removed wedge. Experimental seed thresholds are 0.05 nm / 5°;
+exact matching uses 1e-6 nm. A 16 bp search of both native square study files found
+12/12 held-out hinge pairs and 4/16 depth pairs match existing hinge templates,
+with no additional matches after retreat—even against the pooled catalog excluding
+self. Seven focused tests pass. A richer phase catalog and a recorded public
+Corner endpoint-edit path remain necessary before applying adjusted endpoints.
+See `docs/corner_cold_load_performance.md` and the hash-bound local results under
+`.development-artifacts/corner-endpoint-templates/`. Production placement is unchanged.
+
+## Square angle catalog — November 28, 2026
+
+Eight guarded native square 2×8 parts now cover 45/60/75/90° in depth and
+along-hinge orientations at bp100, starting length 203 bp. Six new parts retain
+Extrude/Cluster/Corner, saved/reopened independent replay and exact-design bond
+review; no molecular provider change. Parts and portable receipts live under
+`workspace/Shared Designs/Corner Studies/`.
+
+Read-only complete-link comparison of 128 duplex pairs gives 64 exact endpoint
+classes, 75 strict fitted-similarity classes and 54 exploratory families. Every
+hinge case repeats four endpoint classes across four 2×2 units; each class also
+matches one depth pair at that angle. No exact/strict group crosses angles;
+seven broader families span adjacent angles. Identical endpoints do not ensure
+identical completed fits: the 60° hinge case reaches 0.392 nm flexible-atom RMSD
+between repeats (0.978 nm max atom). Native iteration caps remain common.
+These are seed candidates, not globally optimal or approved replacement atoms.
+Prioritize shared-start refinement within exact endpoint/topology classes before
+neighbor-angle transfer. Details, thresholds, native geometry review and
+reproduction are in `docs/corner_cold_load_performance.md`, with numeric evidence
+under `.development-artifacts/corner-angle-clusters/`. Nine focused tests pass;
+production lookup substitution, altered endpoints and interpolation remain absent.
+
+### Five-degree follow-up — November 28, 2026
+
+Numeric-only native scan completed all 20 square cases at 45–90° in 5° steps,
+bp100/203 bp, both orientations. No additional parts published. Depth tip/insert
+choices change in 11–15 of 16 pairs at every step, starting 45–50°. Hinge's first
+broad transition is 55–60° (12/16), then 65–70° (8), 75–80° (8), 80–85° (12).
+Smaller changes already occur 45–50° and 50–55° (4 each); 60–65° preserves tip
+and insert choices but still has native fit variability. Major hinge median
+fitted RMSDs are 0.235–0.352 nm versus 0.036–0.066 nm median same-angle repeat
+variation. Interpolation must respect phase/tip/insert topology branches; these
+transition brackets are specific to bp100 and not universal critical angles.
+
+85° depth has two native ring-piercing flags, reproduced independently and
+inspected at atom level; diagnostic only, not an accepted seed. Other cases had
+no ring flags; all finite, no contacts below 0.08 nm. Evidence and plots:
+`.development-artifacts/corner-angle-5deg/`; details and visible labels in
+`docs/corner_cold_load_performance.md`. Nine focused tests and Ruff pass. The
+scan and recheck removed their temporary native workspaces; production geometry,
+existing parts and simulation paths were not changed.
+
+### Exact lookup qualification — November 28, 2026
+
+Isolated lookup now contains 180 endpoint/topology classes from 20 fully recorded,
+saved/reopened and independently replayed public review donors (square 45–90°,
+5° increments; 2×8 depth and 2×1). Reuse unit is one cut duplex and its two
+reciprocal seams, with proper-rigid endpoint residual ≤1e-6 nm. No optimizer on
+hits. Known 85° depth donor's two ring piercings repaired in five deterministic
+multistart trials; final donor has no severe contacts or rings, bonds/angles pass.
+No new parts published and no production molecular/display provider changed.
+
+118 qualification cases: 73 valid hits, 43 misses, two invalid hits. Main ten-angle
+cross-section campaign: 59/60 valid; wider campaign: 11/18 valid, six misses.
+85° 4×4 and 4×8 acquire severe contacts despite exact endpoints and no ring flags;
+whole-model screening is mandatory. Odd-width 2×3/3×3 all miss at sampled angles;
+phase sweep only bp100/32 matches; all tested nonzero directions miss. Honeycomb
+and sequence variants remain unqualified. Native display also failed in seven
+phase and three direction cases, independently recorded in results.
+
+Reference fresh-process medians: 2HB 2.63 s wall, 16HB 10.61 s wall, excluding
+authoring/UI. Faster equivalent assembly reduces warm 16HB build to ~3 s but
+screening adds ~5.5 s; 32HB build ~6.7 s plus ~10.7 s screen. General <5 s goal
+is unmet. Public A/B reviews expose repaired 85° donor and rejected 4×4 contact
+transfer; geometry promotion still requires the demonstrated-candidate gate.
+Evidence: `.development-artifacts/corner-lookup/`; full methodology and failures
+in `docs/corner_cold_load_performance.md`. Do not treat the table as universal or
+NAMD-qualified, or omit context checks merely because local endpoints match.
+
+### Apply progress / validation-source catalog — November 28, 2026
+
+Corner Apply is available during valid preview preparation. It freezes inputs,
+follows the live work stream, and commits exactly once after the matching prepared
+result completes. Popup progress continues through commit and visualization;
+document reset discards pending application and failures restore editable fields.
+Native projection preparation reports observed exact cached placements versus
+uncached geometry/search as needed. This does NOT enable experimental lookup
+geometry in production. Commit stage percentages describe phases, not time.
+
+`backend/library/corner_lookup_sources.py` provides multi-table provenance and
+validation sidecars; `scripts.catalog_corner_lookup` creates/verifies
+`.development-artifacts/corner-lookup/sources.json` without rewriting numeric
+archives or replay journals. All 180 entries currently have NO oxDNA receipt.
+Receipts bind exact endpoint/chemistry/coordinate hashes, protocol/conditions/
+criteria and immutable evidence. oxDNA requires topology, configuration, input,
+trajectory, report and mapping artifacts; atomistic conversion must be recorded
+for oxDNA-relaxed sources. CG entries cannot supply atomistic lookup, and failed
+or incomplete evidence prevents a passing-engine filter. The isolated
+`experiments.corner_lookup_catalog.load_libraries` is the optional consumer.
+Catalog verification is evidence identity, not scientific protocol approval,
+production geometry authorization, or a waiver of full assembled screening.
+No simulations, physical-to-topological updates or geometry-provider changes.
+Apply progress uses preparation 0–80% and commit/display 80–100%; the final app
+check verifies monotonic progress and exactly one recorded Corner. Fourteen
+distinct backend tests, 20 frontend tests and 29 smoke checks pass. Popup inspected
+during uncached search; isolated browser artifacts cleaned and absence verified.
+The real catalog loader admits 180 unvalidated candidates, zero oxDNA libraries.
+
+Additional 2×3 / 3×6 holdouts (November 28): benchmark `--subunits`, all ten
+45–90° angles, cut bp100, direction 0°, 203 bp. All 20 source histories replayed.
+2×3 matches only 2/6 duplex pairs at every angle (visible labels 1↔7, 4↔10).
+3×6 matches 18/18 throughout; nine complete screens pass, but 85° has a severe
+contact despite no ring piercing and passing bonds/angles (native baseline clean).
+Native runs separately show ring piercing at 3×6 50°/60° and 2×3 80°.
+Evidence: `.development-artifacts/corner-lookup/subunits-2x3-3x6.{json,csv,log}`.
+3×6 median reference lookup 5.18 s, accelerated 3.28 s, screen 6.26 s; warm JIT,
+cold geometry caches. Accelerated/reference atoms/bonds identical in all ten.
+No production/provider/table changes; scratch removed and absence verified.
+
+Odd-depth lookup extension (November 28 follow-up): versioned
+`.development-artifacts/corner-lookup/table-subunits/` plus `sources-subunits.json`
+contains 276 placements / 220 endpoint buckets; original 180 entries retained.
+Ten 2×3 donors (45–90°, step5) and two 3×6 donors (50°/60°) all have public
+repair-piercing reviews and independent saved/reopened replay. Repairs reduce
+2×3 80° piercings 2→0 (2 trials), 3×6 50° 4→0 (4 trials), 60° 1→0 (2 trials).
+All final donors pass contact/bond/angle screens; nine 2×3 donors need no repair.
+Initial qualification: 2×3 all ten angles now 6/6 matches, but55° mixed old-center
+and new-outer selection has a contact/piercing (complete donor clean); 3×3 at50/60/80
+9/9 clean; 2×5 those angles only6/10 (outer four classes still missing).
+Preferring new 3×6 alternatives passes on both2×6 and3×6 at50/60. Preferring
+new2×3 donors at80 also passes on2×3 and3×3, including the repaired pair.
+Initial22 cases:18 complete passes,1 invalid,3 incomplete. Full atoms/bonds equal accelerated
+lookup in every complete case. `scripts.qualify_corner_subunit_extension`
+reproduces compilation/catalog/qualification; `scripts.prepare_corner_lookup_donors
+--subunits` prepares donors. No production geometry or default original-table
+change; no oxDNA receipts. Prior85°3×6 contact remains unresolved.
+
+Final recommended extension: `table-subunits-preferred/` and
+`sources-subunits-preferred.json`, same276 placements with2×3 donors preferred.
+This fixes55° mixing; fresh qualification with archive-only loading passes all
+ten2×3 angles plus3×3 at50/55/60/80 (14/14). Initial nondefault archive benchmarks
+loaded180 redundant original donors (456 entries); all selected placements came
+from compiled276. Explicit-table benchmark loading now suppresses those donors.
+Historical negative results remain intact. Original180 placement subjects and
+original table/catalog remain unchanged; extended archives preserve all donors.
+Reproduce final pass with `scripts.qualify_corner_subunit_extension --preferred`.

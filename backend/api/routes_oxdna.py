@@ -919,6 +919,8 @@ async def create_oxdna_job(body: CreateOxdnaJobRequest) -> dict:
         captured_input = oxdna_preparation_capture.capture_for_request(body)
     design = (captured_input.design if captured_input is not None
               else design_state.get_or_404().without_reference_geometry())
+    from backend.api.corner_background import require_validated
+    require_validated(design)
     from backend.core.streptavidin import require_coating_simulation_support
     try:
         from backend.physics.oxdna_mobile_gold import has_mobile_gold

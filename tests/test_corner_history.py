@@ -38,13 +38,14 @@ def test_corner_edit_previews_its_prefix_and_replays_later_corners_without_publi
         assert candidate.feature_log[-1].params == later.params
         assert len(candidate.helices) == 18 and len(candidate.forced_ligations) == 24
         assert packet['feature_id'] == selected.id
-        assert len(packet['candidate']['seam_inserts']) == 24
+        assert packet['candidate']['seam_inserts'] == []
+        assert packet['candidate']['provisional'] is True
+        assert len(packet['candidate']['display_topology']['forced_ligations']) == 24
         assert any(p['stage'] == 'Rebuilding corner seams' for p in progress)
         assert progress[0]['percent'] == 0 and progress[-1]['percent'] == 100
         assert all(p['percent'] < 100 for p in progress[:-1])
         assert [p['percent'] for p in progress] == sorted(p['percent'] for p in progress)
-        assert any(p['remaining_seconds'] is not None and p['remaining_seconds'] > 0
-                   for p in progress[:-1])
+        assert all(p['remaining_seconds'] is None for p in progress[:-1])
         proof = assess_part_history(candidate, execute=execute, dependencies=dependencies)
         assert proof['status'] == 'verified', proof
         assert source.model_dump() == original == state.get_or_404().model_dump()
