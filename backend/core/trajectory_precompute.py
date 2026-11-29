@@ -50,11 +50,39 @@ def _prepared(directory):
         return False
 
 
+
+def _unavailable(directory):
+    """A diagnosed missing prerequisite is terminal only for these exact inputs."""
+    from backend.core.trajectory_cache import VERSION
+
+    try:
+        record = json.loads((directory / "analysis_cache" / "unavailable.json").read_text())
+        return (record["version"] == VERSION and record.get("coverage") == COVERAGE
+                and record.get("state") == "unavailable" and bool(record.get("reason"))
+                and record["sources"] == [list(row) for row in _source_stamp(directory)])
+    except (OSError, ValueError, KeyError, TypeError):
+        return False
+
+
+def _record_unavailable(directory, reason, stamp):
+    from backend.core.trajectory_cache import VERSION
+
+    sources = _source_stamp(directory)
+    if stamp != json.dumps([VERSION, sources]):
+        return  # Input changed during diagnosis; let the next pass inspect it.
+    marker = directory / "analysis_cache" / "unavailable.json"
+    temp = marker.with_suffix(".tmp")
+    temp.write_text(json.dumps({"version": VERSION, "coverage": COVERAGE,
+                               "state": "unavailable", "reason": reason, "sources": sources}))
+    temp.replace(marker)
+    _LOG.warning("Trajectory precompute skipped for %s: %s; waiting for changed inputs", directory.name, reason)
+
+
 def schedule(job, workspace, engine):
     if os.environ.get("NADOC_PRECOMPUTE_WORKER") or job.status.value in _DEFER_BACKGROUND:
         return
     directory = job.job_dir(Path(workspace))
-    if not directory.is_dir() or _prepared(directory):
+    if not directory.is_dir() or _prepared(directory) or _unavailable(directory):
         return
     key = (str(Path(workspace).resolve()), engine, job.job_id)
     global _THREAD
@@ -144,7 +172,7 @@ def prepare(workspace, engine, job_id):
         cache.mkdir(exist_ok=True)
         marker = cache / "prepared.json"
         stamp = json.dumps([VERSION, _source_stamp(directory)])
-        if _prepared(directory):
+        if _prepared(directory) or _unavailable(directory):
             return
         inputs = metrics._job_inputs(job, ws)
         if inputs is None or isinstance(inputs, str):
@@ -156,6 +184,14 @@ def prepare(workspace, engine, job_id):
             from backend.api.routes_md import _md_snapshot_design
             if _md_snapshot_design(job) is None:
                 return
+            from backend.core.atomistic_to_nadoc import load_segid_chain_map
+            if not load_segid_chain_map(psf.parent):
+                _record_unavailable(directory,
+                    "DNA residue-to-design mapping is absent from the MD package "
+                    "(charge_audit.json or manifest.json); DNA flexibility analysis is unavailable",
+                    stamp)
+                return
+            (cache / "unavailable.json").unlink(missing_ok=True)
             args = (psf, segments, ref, design)
             md_rmsf(*args)
             md_rmsf_atomistic(*args, include_model=True)

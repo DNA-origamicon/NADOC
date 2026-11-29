@@ -15,7 +15,9 @@ import os
 from pathlib import Path
 import tempfile
 
-VERSION = 2
+# v3 invalidates derived positions/RMSF made with WC-assisted unwrap trees that
+# could cut covalent strands. Raw trajectories and job inputs are unchanged.
+VERSION = 4 # Includes recorded actuator-force vectors in trajectory payloads.
 _LOG = logging.getLogger(__name__)
 
 

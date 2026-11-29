@@ -440,7 +440,17 @@ export function anchorsToSelection(anchors) {
 export function dedupeAnchors(list) {
   const seen = new Set()
   const out = []
-  for (const a of list || []) {
+  for (const raw of list || []) {
+    // Relaxation manifests can retain the API's snake_case descriptors.
+    // Normalize before deduplication and before passing them to the glow picker.
+    const a = raw && { ...raw }
+    for (const [saved, ui] of [['helix_id', 'helixId'], ['strand_id', 'strandId'],
+      ['domain_index', 'domainIndex'], ['crossover_id', 'crossoverId'], ['extension_id', 'extensionId']]) {
+      if (a?.[saved] != null) {
+        a[ui] ??= a[saved]
+        delete a[saved]
+      }
+    }
     const k = anchorKey(a)
     if (k && !seen.has(k)) { seen.add(k); out.push(a) }
   }

@@ -124,6 +124,13 @@ describe('anchor descriptors', () => {
     ])
     expect(out.map(anchorKey)).toEqual(['overhang:o1', 'cluster:c1'])
   })
+  it('restores API base anchors on different helices without collapsing the grip', () => {
+    const saved = ['h1', 'h2'].map(helix_id => ({ kind: 'base', helix_id, bp: 0, direction: 'FORWARD' }))
+    const out = dedupeAnchors([...saved, { kind: 'base', helixId: 'h1', bp: 0, direction: 'FORWARD' }])
+    expect(out.map(anchorKey)).toEqual(['base:h1:0:FORWARD', 'base:h2:0:FORWARD'])
+    expect(anchorsToSelection(out).bases).toEqual([['h1', 0, 'FORWARD'], ['h2', 0, 'FORWARD']])
+    expect(saved[0].helix_id).toBe('h1')
+  })
   it('add merges without dupes; remove drops by key', () => {
     let a = addAnchors([{ kind: 'overhang', id: 'o1' }], [{ kind: 'overhang', id: 'o1' }, { kind: 'cluster', id: 'c1' }])
     expect(a.map(anchorKey)).toEqual(['overhang:o1', 'cluster:c1'])

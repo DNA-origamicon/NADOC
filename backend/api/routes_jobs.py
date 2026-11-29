@@ -57,6 +57,16 @@ def _activity_source_path(job, ws: Path) -> str | None:
     """
     source = getattr(job, "design_source_path", None)
     if source:
+        # Library rows use workspace-relative paths. API-created jobs may store
+        # absolute paths, including the physical target of a workspace symlink.
+        # Only relativize paths actually inside this workspace; basename matching
+        # would wrongly attach external jobs or same-named files in other folders.
+        path = Path(source)
+        if path.is_absolute():
+            try:
+                return path.resolve().relative_to(ws.resolve()).as_posix()
+            except (ValueError, OSError):
+                pass
         return source
     project_id = str(getattr(job, "project_id", "") or "")
     if not project_id.startswith("flat_"):

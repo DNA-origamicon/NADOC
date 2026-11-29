@@ -2,13 +2,14 @@
 // __e2e__ session cache disabled; screenshots and credentials removed by global teardown/reporters.
 import { expect, test } from '@playwright/test'
 
-test('trajectory temperature ticks show the following frame range on hover', async ({page}, info) => {
+for (const channel of ['temperature', 'torque']) test(`trajectory ${channel} annotations preserve pointer scrubbing`, async ({page}, info) => {
   test.setTimeout(120000)
   const job = {job_id:'__e2e__temperature-markers', parent_job_id:'__e2e__relax',
     design_source_path:'2hb_1xT.nadoc',design_name:'2hb_1xT',status:'completed',backend:'CPU',created_at:1,
     current_stage_idx:3,run_config:{kind:'run',thermal_ramp:{start_c:25,end_c:35,step_c:5}},
     stages:[1,2,3].map(i=>({name:`${i}_thermal`,kind:'production',status:'done',steps:1000000}))}
   const markers=[25,30,35].map((t,i)=>({frame:i*3,end_frame:i*3+2,temperature_c:t,kind:'production',label:'→ production',stage_name:`${i+1}_thermal`}))
+  if(channel==='torque')markers.forEach((m,i)=>{m.protocol={channel:'torque',segment:i,start:i*5,end:i*5,start_step:i*1000000,steps:1000000}})
   const stages=markers.map(m=>({name:m.stage_name,kind:'production',n_frames:3,temperature_c:m.temperature_c}))
   let frame=[], keys=[]
   await page.route(/\/api\/oxdna\/jobs(?:\?.*)?$/, r=>r.fulfill({json:[job]}))
@@ -50,28 +51,41 @@ test('trajectory temperature ticks show the following frame range on hover', asy
   await page.locator('.left-tab-btn[data-tab="dynamics"]').click()
   await page.locator('.engine-selector-btn[data-engine="oxdna"]').click()
   await page.locator(`#simulate-jobs-list [data-job-id="${job.job_id}"]`).click()
-  if (!await page.locator('#oxdna-jobs-traj-full-toggle').isVisible()) await page.locator('#oxdna-jobs-viz-toggle').click()
-  await page.locator('#oxdna-jobs-traj-full-toggle').check({timeout:15000})
+  if (!await page.locator('#oxdna-jobs-traj-toggle').isVisible()) await page.locator('#oxdna-jobs-viz-toggle').click()
+  await page.locator('#oxdna-jobs-traj-toggle').check({timeout:15000})
+  await page.locator('#oxdna-jobs-traj-load').click()
   const ticks=page.locator('#oxdna-jobs-traj-markers [data-temperature-c]')
   await expect(ticks).toHaveCount(3).catch(async error => {
     console.log('TRAJECTORY_STATUS', await page.locator('#oxdna-jobs-traj-status').textContent())
     throw error
   })
   const middle=ticks.nth(1)
-  await middle.hover()
+  const tickBox=await middle.boundingBox()
+  await page.mouse.move(tickBox.x+tickBox.width/2,tickBox.y-12)
   await expect(middle.getByRole('tooltip')).toBeVisible()
   expect(await middle.getByRole('tooltip').evaluate(node=>node.matches(':popover-open'))).toBe(true)
-  await expect(middle.getByRole('tooltip')).toContainText('30 °C — target temperature from frame 4 through 6')
+  await expect(middle.getByRole('tooltip')).toContainText(channel==='torque'?'Torque protocol · segment 2 · 5 pN·nm':'30 °C — target temperature from frame 4 through 6')
   await expect(page.locator('#oxdna-jobs-traj-status')).not.toContainText('incomplete')
   await middle.focus()
   await expect(middle).toBeFocused()
   if(process.env.NADOC_TEMPERATURE_VISUAL_REVIEW){
     await page.setViewportSize({width:1440,height:1000})
-    await middle.hover()
+    await page.mouse.move(tickBox.x+tickBox.width/2,tickBox.y-12)
     await page.screenshot({path:info.outputPath('temperature-marker-hover.png')})
     console.log('TEMPERATURE_VISUAL_READY',info.outputPath('temperature-marker-hover.png'))
     await page.waitForTimeout(45000)
   }
-  await page.locator('#oxdna-jobs-traj-slider').fill('5')
-  await expect(page.locator('#oxdna-jobs-traj-slider')).toHaveValue('5')
+  const slider=page.locator('#oxdna-jobs-traj-slider')
+  await slider.fill('3')
+  await middle.focus() // Keep the annotation tooltip open while grabbing the thumb.
+  await expect(middle.getByRole('tooltip')).toBeVisible()
+  const box=await slider.boundingBox(), y=box.y+box.height/2
+  const thumbX=box.x+8+(box.width-16)*3/8
+  expect(await page.evaluate(({x,y})=>document.elementFromPoint(x,y)?.id,{x:thumbX,y})).toBe('oxdna-jobs-traj-slider')
+  await page.mouse.move(thumbX,y);await page.mouse.down()
+  await page.mouse.move(box.x+8+(box.width-16)*7/8,y,{steps:16})
+  await page.mouse.up()
+  await expect(slider).toHaveValue('7')
+  await expect(page.locator('#oxdna-jobs-traj-label')).toContainText('8')
+  await page.screenshot({path:info.outputPath(`${channel}-scrubber-drag.png`)})
 })

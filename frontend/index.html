@@ -5002,6 +5002,7 @@
                          title="Average structure of this job, each base false-coloured by its local strain: blue = compressed, white = relaxed, red = stretched. Select a job with a production run to enable.">
                     <input id="oxdna-jobs-strain-toggle" name="oxdna-viz" type="radio" value="strain" disabled> Strain map (local)
                   </label>
+                  <div id="oxdna-jobs-strain-options" hidden>
                   <label style="display:flex;align-items:center;gap:6px;font-size:var(--text-xs);color:#8b949e;margin-top:3px;margin-left:18px"
                          title="Backbone: FENE bond stretch between consecutive nucleotides — crossovers, skips and forced connections. Base pairing: Watson-Crick base-site separation — melted, opening or mis-registered pairs (unpaired bases are left uncoloured).">
                     Metric:
@@ -5026,21 +5027,24 @@
                   </label>
                   <div id="oxdna-jobs-strain-status" style="font-size:var(--text-xs);color:#8b949e;margin-top:3px;min-height:14px"></div>
                   <div id="oxdna-jobs-strain-bar" style="margin-top:3px;display:none"></div>
-                  <!-- Sparse trajectory: the whole lineage, strided to ~200 frames -->
-                  <label style="display:flex;align-items:center;gap:6px;font-size:var(--text-xs);color:#c9d1d9;margin-top:8px;cursor:not-allowed;opacity:0.5"
-                         title="Play/scrub the composite trajectory: relaxation stages + every production run, with markers at each transition. Evenly strided to ~200 frames across the whole chain, so it loads quickly.">
-                    <input id="oxdna-jobs-traj-toggle" name="oxdna-viz" type="radio" value="traj" disabled> View trajectories from job chain
+                  </div>
+                  <div style="display:flex;align-items:center;gap:8px;margin-top:8px">
+                  <label style="display:flex;align-items:center;gap:6px;font-size:var(--text-xs);cursor:not-allowed;opacity:0.5"
+                         title="Choose frame interval and scope, then press Load to view saved frames.">
+                    <input id="oxdna-jobs-traj-toggle" name="oxdna-viz" type="radio" value="traj" disabled> View trajectory
                   </label>
-                  <!-- Full trajectory: THIS job only, every frame oxDNA wrote, no stride -->
-                  <label style="display:flex;align-items:center;gap:6px;font-size:var(--text-xs);color:#c9d1d9;margin-top:6px;cursor:not-allowed;opacity:0.5"
-                         title="Load saved frames from this job only, excluding ancestors. The frame interval below controls how many frames are loaded.">
-                    <input id="oxdna-jobs-traj-full-toggle" name="oxdna-viz" type="radio" value="traj-full" disabled> View trajectory (this job)
-                  </label>
+                  <button id="oxdna-jobs-traj-load" class="btn btn--sm" type="button" hidden>Load</button>
+                  </div>
+                  <div id="oxdna-jobs-traj-options" hidden>
                   <label style="display:flex;align-items:center;gap:6px;margin-top:6px;font-size:var(--text-xs)"
-                         title="Load every Nth saved frame from this job. 1 loads all saved frames; 10 loads frames 1, 11, 21, etc. Saved files are unchanged. The job-chain overview retains its automatic downsampling.">
-                    This job: frame interval
+                         title="Load every Nth saved frame. 1 loads all saved frames; 10 loads frames 1, 11, 21, etc. Saved files are unchanged.">
+                    Frame interval
                     <input id="oxdna-jobs-traj-interval" type="number" min="1" max="100000000" step="1" value="1"
                            style="width:64px;background:#161b22;border:1px solid #30363d;color:#c9d1d9;border-radius:3px;padding:2px 4px;font-size:var(--text-xs)">
+                    <span id="oxdna-jobs-traj-count" role="status" aria-live="polite" style="color:#8b949e;min-width:0;font-size:10px" hidden></span>
+                  </label>
+                  <label style="display:flex;align-items:center;gap:6px;margin-top:6px;font-size:var(--text-xs)">
+                    <input id="oxdna-jobs-traj-chain" type="checkbox"> Load job chain
                   </label>
                   <div id="oxdna-jobs-traj-status" style="font-size:var(--text-xs);color:#8b949e;margin-top:3px;min-height:14px"></div>
                   <div id="oxdna-jobs-traj-load-progress" style="display:none;margin-top:4px"></div>
@@ -5061,6 +5065,7 @@
                     <label style="display:flex;align-items:center;gap:5px;font-size:var(--text-xs);color:#c9d1d9;margin-top:4px" title="Use a cubic curve through nearby saved frames for smoother motion. Pause returns to the last saved frame. Surfaces deform approximately with nucleotide motion during playback; pause restores the exact saved-frame surface. Curves may overshoot or pass through obstacles.">
                       <input id="oxdna-jobs-traj-interpolate" type="checkbox" checked> Smooth playback
                     </label>
+                  </div>
                   </div>
                   <!-- Heavy-rep (atomistic/surface) reconstruction detail for ALL three
                        displays above. Only matters when the scene is in an atomistic or
@@ -5155,7 +5160,6 @@
                       <button data-torque-export title="Export PNG and/or CSV" disabled>Export</button>
                     </div>
                     <div class="oxdna-torsion-status" role="status"></div>
-                    <div class="oxdna-torsion-measurement" data-torque-output></div>
                   </div>
                   <!-- Twist -->
                   <div style="margin-bottom:8px">

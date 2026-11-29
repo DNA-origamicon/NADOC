@@ -151,3 +151,17 @@ class TestLibraryDeleteRoute:
         assert r.status_code == 409
         assert job.job_dir(ws).exists()  # nothing deleted
         assert (ws / "a.nadoc").exists()  # file kept too (whole op refused)
+
+
+def test_move_remaps_absolute_and_resolved_shared_sources(tmp_path):
+    from backend.core.job_cleanup import remap_design_source_paths
+    from backend.core.oxdna_job import OxdnaJob
+    ws=tmp_path/'local';shared=tmp_path/'shared';ws.mkdir();shared.mkdir()
+    (ws/'Shared Designs').symlink_to(shared,target_is_directory=True)
+    old='Shared Designs/beam.nadoc'
+    sources=[old,str(ws/old),str(shared/'beam.nadoc'),'Shared Designs/beam2.nadoc']
+    jobs=[new_oxdna_job('beam',[],design_source_path=source) for source in sources]
+    for job in jobs: job.save(ws)
+    assert remap_design_source_paths(ws,old,'torsion tests/beam.nadoc')==3
+    saved={j.job_id:j.design_source_path for j in OxdnaJob.list_jobs(ws)}
+    assert [saved[j.job_id] for j in jobs]==['torsion tests/beam.nadoc']*3+[sources[-1]]

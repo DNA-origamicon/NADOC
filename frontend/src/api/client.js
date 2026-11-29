@@ -3276,8 +3276,8 @@ export const getOxdnaTrajectoryBin = (id, opts) => {
 }
 /** Frame count + stage markers only (no coordinates) — sizes the trajectory slider fast.
  *  Pass the SAME scope as getOxdnaTrajectory or the slider length won't match the payload. */
-export const getOxdnaTrajectoryMeta = (id, scope = 'lineage', stride) =>
-  _oxdnaJSON('GET', `/oxdna/jobs/${id}/trajectory-meta?scope=${scope}${oxdnaStrideQuery(stride)}`)
+export const getOxdnaTrajectoryMeta = (id, scope = 'lineage', stride, signal) =>
+  _oxdnaJSON('GET', `/oxdna/jobs/${id}/trajectory-meta?scope=${scope}${oxdnaStrideQuery(stride)}`, undefined, { signal })
 /** Live frames-processed progress for an in-flight trajectory build ({active,done,total}). */
 export const getOxdnaTrajectoryProgress = (id)   => _oxdnaJSON('GET',  `/oxdna/jobs/${id}/trajectory-progress`)
 /** Live progress for an in-flight trajectory-RANGE export ({active,done,total,phase}). */

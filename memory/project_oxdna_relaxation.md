@@ -12,6 +12,223 @@ CG-to-atomistic handoff. Historical phases and experiments are in
 
 ## Current state
 
+- Stiffness pilots (2026-11-29): five completed normal CUDA jobs on local Castro
+  168bp design, visible as Torque2–6:481c8fc9771f/17e8d0e6398a/fe46c6b844f7/
+  abf4adf2cc4a/a708adf52e45. Brownian/Andersen-like,296K,average DNA2,0.5M,
+  dt0.003,diffusion2.5,Newtonian53; latter parameters are our choices, not
+  verified Chhabra inputs. Same frozen recovered55M-step Bussi parent a652feab02ab.
+  Three2.2M-step60pNnm pilots fail precision;6.5M±240 pilot gives5.88µm but
+  drifts.9.4M confirmation with4M signed holds gives directional Lp6.420µm,
+  EI26238pNnm²,conditional200k-block95%CI5.736–7.375µm;41/46 effective
+  loaded samples,late-window point sensitivity~6%. Old Bussi signed6.67µm.
+  Retain reversal: short unloaded baselines/recovery remain under-sampled.
+  No proven minimum/end-to-end speedup;22.5M new steps exclude55M preparation.
+  Chhabra6HB-S A1/A2=6.40/5.78µm,lb5.43µm is a different design.
+  Evidence/scripts/CSV/report/plots:6hb-stiffness-pilots-20261129/.
+
+- Partial length comparison (2026-11-28): read-only504 snapshot121.6M/240M,
+  stage5 at25.6/40M;3040frames. Early0/+half/+full apparent Lp168/336/504:
+  3.63/6.97/4.06µm; not monotonic,504 incomplete. Signed full±holds168/336:
+  6.67/6.21µm, conditional50-frame block95%CI6.06–7.46/4.79–8.99. All
+  matched length compliance contrasts include zero.504 late positive hold
+  only~7 effective samples and0.0535rad drift; no recovery/reversal yet.
+  No resolved length effect; protocol-window bias and sampling dominate.
+  Scripts, snapshot limits, CSV/JSON and plot:6hb-castro-20261128/length-review/.
+  Managed jobs/watcher untouched; independent seeds still needed.
+
+- Setup force arrows (2026-11-28, ISSUE-288): visible with the Torque axis,
+  resolved from current driven backbone sites and first nonzero active protocol
+  command. Direction previews only; recorded trajectory vectors take priority,
+  including zero loads. Axis/selection/protocol edits refresh.24 focused tests
+  and live12-arrow6HB visibility check pass; no simulation changes.
+
+- Welcome job activity (2026-11-28, ISSUE-287): shared active-job endpoint
+  normalizes absolute in-workspace source paths (including symlinks) to library
+  relative paths. Live336bp Local spinner/ETA polling verified;168bp completed,
+  504bp queued. Six focused backend tests pass. No simulation changes.
+
+- Copied torque control mode (2026-11-28, ISSUE-281): enabled protocol no longer
+  locks Control mode on unstarted copies. Switching deactivates but preserves
+  protocol/channel/units, never converts pNnm to degrees. Actual Copy menu and
+  autosave verified for Apply Torque, Maintain torque, mode change.162frontend
+  tests pass; disposable job/session removed. No force-model changes. Force
+  assessment: arbitrary distributed moments are valid engineering loads but
+  differ from tangent-to-arrow drive; should be explicit, not silently conflated
+  with maintaining a tangential torque. Evidence torque-copy-edit-20261128/.
+
+- Extreme168bp ramp investigation (2026-11-28): user job4c6e48c703ea completed
+  0→500pNnm over2M steps, Maintain torque/Bussi,12+12 grips. Read-only audit of
+  200 saved frames: independent6x3N force solve agrees; production CUDA probe on
+  21 frames max full moment error1.08e-5pNnm, matching job library hashes. Net
+  lab-axis direction does not change. Individual minimum-norm forces are NOT
+  constrained tangent to the arrow line: halfway axis-parallel norm fraction48%,
+  non-tangent about actual line86%. At1.5M prescribed375 moment projects-355
+  along local end tangent: material rotates into fixed axis, substantial axial
+  torsion. Driven extent grows~6→20nm; not a rigid grip. No periodic-image changes
+  in group/no saved-frame FENE violations; max35 seed proximity pairs lost.
+  Need explicit fixed-space moment vs tangential-line vs material-following pure
+  bending semantics; no physics changes or new runs made. Local Kabsch swing-twist
+  angle unreliable as integrated twist under large folding; do not cite as such.
+  Script/CSV/native audit/plot: `.development-artifacts/extreme-bending-20261128/`.
+
+- Short 6HB bending analysis (2026-11-28): 7cfa240dc9bd completed; all1680
+  saved frames processed read-only. No FENE violations, max backbone0.819nm,
+  peak lost seed proximity pairs10/489, final1/489, clamp excursion<=0.261nm.
+  Bussi tau1000/newtonian53/dt0.003; stage kinetic means295.4..297.2K.
+  Kabsch paired body sections bp4..12 vs72..80: +5 hold4.47deg, -5 hold3.84deg,
+  contrast0.63deg with descriptive five-block SE0.28deg. Middle/final zero holds
+  differ0.57deg, so no converged stiffness claim. Tip oscillates near200k steps;
+  final zero-hold SD2.12nm, half-period ACF-0.912. Bussi global velocity rescaling
+  is a plausible cause of weak solvent damping; causal Langevin comparison still
+  needed. Instantaneous anchor reaction SD~1000pNnm cannot establish5pNnm
+  transfer. Existing twist_deg is grip projection, not body bending. Evidence,
+  full-frame CSV, plot and recipe: `.development-artifacts/6hb-bending-20261128/analysis/`.
+  Longer c5c4985f1d2e remained running, stage4 at final check; untouched.
+
+- Bending benchmark runs (2026-11-28): user requested new sequential runs for
+  both 6HBs, treating 3bd0825c7f39 as an example only. Native Copy + Settings
+  APIs created 84-bp 7cfa240dc9bd and 168-bp c5c4985f1d2e from the completed
+  twist runs. Same frozen relaxed seeds (byte-verified), 12 anchored +12 driven
+  nucleotides, stiffness20, Maintain torque, nine-stage 16.8M-step ±5 pN nm
+  cycle; canonical axis changed to [0,90,0], aligned display verifies +X.
+  Both remain associated with local torsion tests designs and normal Jobs list.
+  Serial controller nadoc-6hb-bending-20261128 starts short then long through
+  normal Run API; manual Stop halts sequence, failure is recorded and advances,
+  no automatic retries. At launch short running/long queued; check live status.
+  Example job untouched. Receipts/controller status:
+  `.development-artifacts/6hb-bending-20261128/`.
+
+- Torque editing in relaxed coordinates (2026-11-28, ISSUE-279): empty driven
+  descriptors produce no cyan overlay (legacy all-unanchored force semantics
+  unchanged). Axis fields/gizmo use displayed checkpoint coordinates and inverse
+  registration when saving; Center on Selection uses displayed helical centerlines
+  transported via actual exported particle reference frames. Periodic image is
+  selected for the reference bead, never independently for an offset axis center.
+  User transverse-axis queued job 3bd0825c7f39 remains unchanged. Focused tests
+  189 frontend +16 backend; app copy deleted after verification. Evidence:
+  `.development-artifacts/torque-edit-frame-20261128/`. main.js delta 0.
+- Torque display and local benchmark library (2026-11-28, ISSUE-277): the two 6HB
+  specimens and their native process/audit records now live in local-only
+  `torsion tests/`, not Shared Designs. Library relocation recognizes older
+  absolute and symlink-resolved job source paths; all four user jobs now refer to
+  these local paths. Both 16.8M-step torque jobs completed sequentially.
+  View trajectory has an inline Load/Cancel button, hidden until selected;
+  selection still does no trajectory I/O. Stage markers carry recorded native
+  protocol metadata, identify torque/rotation commands and boundaries, and retain
+  thermostat setpoints only as secondary context. Temperature protocols retain
+  temperature labels. The completed-job arrow is transported from the fixed
+  native fixture through each displayed frame's rigid transform, using a clamped
+  site's periodic image reference; it does not fit the deformed beam or change
+  saved axis settings. Its visual-size slider remains active. Evidence and focused
+  verification: 51 backend + 229 frontend passed; actual app checked both jobs.
+  Evidence: `.development-artifacts/torque-display-20261128/`; main.js Δ0.
+  Additional smoke: 26 passed, 2 skipped, assembly-setup timeout (ISSUE-278);
+  no green broad-gate claim. Test artifacts cleaned with exact ownership inventory.
+
+- Maintain torque (2026-11-28): Torque card now has opt-in `redistribute` mode;
+  legacy jobs retain fixed force directions. A native CPU/CUDA controller solves
+  the instantaneous driven-group inertia tensor for minimum-norm forces with
+  zero resultant and the requested full torque vector at every force evaluation.
+  Axis direction stays fixed in the fixture frame; this is not a material-following
+  axis. Native controller is MD-only, requires at least three noncollinear sites
+  in a compact periodic group, and reports no conservative external potential.
+  Existing protocol segment restarts remain; spatial load updates do not restart MD.
+  Isolated engine build/receipt and docs: `tools/oxdna_torque/`; ordinary engine
+  `current` is unchanged. Local CPU/CUDA only, fail-closed binary/library hash
+  preflight; each job records `balanced_torque_engine.json`. Metrics reconstruct
+  instantaneous controller forces. UI saves/restores mode, including read-only jobs.
+  Native GPU kernel agrees with independent 6x3N constraint solve in 18 cases
+  (max site-force error 4.42e-7 native units). Managed 9k-step CPU and CUDA runs
+  both completed with zero sampled FENE violations, and were deleted via API.
+  Focused validation: 32 backend + 159 frontend tests; actual checkbox/save/reselect,
+  axis/gizmo and protocol editor verified on both prepared specimens; main.js Δ0.
+  ISSUE-276 fixed regeneration losing legacy `anchor_stiff`; both real fixtures
+  read back 20, with 12 anchors and 12 driven sites. Both jobs updated to Maintain
+  torque. Serial execution launched through native APIs under user systemd unit
+  `nadoc-6hb-torque-20261128`: 84-bp job `5f60bf32fd7e` first, then 168-bp
+  `3f26e8b7f5db`. Controller stops on manual Stop, continues to second on failure;
+  it never auto-retries jobs. Check live status rather than assuming completion:
+  `.development-artifacts/6hb-mechanics-20261128/sequential-status.json`.
+
+- 6HB mechanical benchmark setup (2026-11-28): user clarified exactly six scaffold
+  plus six staple nucleotides per end, excluding unpaired scaffold turns, and
+  native Seamless Autoscaffold. Local `torsion tests/` contains `6HB seamless gauge 84 bp`
+  and `6HB seamless gauge 168 bp`, each three native commands with independent
+  saved/reopened replay and clean bond review. Grip planes at bp 0 and 84/168
+  are 28.056/56.112 nm apart; body construction has 85/169 paired positions.
+  Managed relaxation jobs `e866ecf84591`/`e0b0ed66eec3` completed 1k MC + 1M
+  capped MD + 100k standard equilibration. Final geometric pair retention
+  95.9%/92.8%, no native backbone bonds over FENE. Long-specimen driven end
+  frays: one grip pair separated throughout the 100 sampled equilibration frames,
+  three others intermittent; short-specimen grip pairs all remain close. These
+  are commissioning seeds, not converged mechanical standards. Editable queued
+  torque children `5f60bf32fd7e`/`3f26e8b7f5db` contain identical 16.8M-step,
+  nine-segment ±5 pN nm protocols (2M zero holds, 200k ramps, 5M loaded holds),
+  10k-step frames and anchor stiffness 20. Initially prepared without starting;
+  subsequently updated/launched as described above. Actual app verified both
+  jobs, 12+12 selectors, visible axis/gizmo and saved editor segments. No product
+  feature was needed for setup. Evidence `.development-artifacts/6hb-mechanics-20261128/`;
+  temporary browser/API sessions removed, managed user jobs retained.
+
+- Torque protocol annotations (2026-11-28): Metrics → Generate → Display now
+  offers simulation-step or rotation axes, segment boundary/marker toggles,
+  segment labels and a separately scaled command timeline. Rotation markers are
+  the first measured sample in each editor segment, not an interpolated transition.
+  The segment key includes command patterns, exact step bounds and sample counts;
+  unsampled segments are labeled explicitly. Command plots are clipped to measured
+  time and prefer `protocol_stages` from recorded native specs. Inactive drafts
+  never become annotations. Display choices survive popup reopening within the
+  session and PNG export includes the chosen annotations plus segment key. CSV
+  adds segment labels/types/bounds and command units without mutating raw rows.
+  Module: `frontend/src/ui/torque_protocol_plot.js`; `main.js` LOC Δ: 0.
+  Validation: 16 focused frontend tests + 9 backend schedule tests passed. Actual
+  Metrics-card workflow verified on an owned three-stage, 3,000-step wheel job,
+  including both axes, toggles, reopening, annotated PNG and CSV downloads.
+  Job, isolated session and downloads removed; source design unchanged; no browser
+  errors. Evidence: `.development-artifacts/torque-annotations-20261128/`.
+
+- Executable shared protocols (2026-11-28): the user authorized execution after
+  reviewing the draft editor. Torque and thermal-wizard popups now save enabled
+  schedules to `run_config.{torsion,thermal_ramp}.protocol_draft`; old drafts stay
+  inactive until explicitly enabled/saved. The usual job Run action executes them.
+  Protocol durations own the job budget; conflicting single-target/regular-ramp
+  controls are disabled. Completed protocols remain inspectable read-only.
+  Definitions retain version 1 and add `enabled` and `update_steps` (default
+  100,000). The editor previews the actual compiled intervals and their count.
+  Limits: 101 editor segments, 2,048 native stages, 10 billion total steps.
+  `oxdna_schedule.py` compiles exact holds/linear loading ramps, piecewise-linear
+  sine loads (at least 32 intervals/cycle), and endpoint-inclusive temperature
+  staircases. The update interval controls discretization; this is **staged native
+  MD**, not a continuously steered thermostat. Coordinates and velocities carry
+  forward, but each native process reinitializes thermostat state and RNG stream.
+  Sampling-resolution studies are needed for quantitative dynamic comparisons.
+  Loading retains one frozen axis/anchor/drive reference throughout. Resume offsets
+  preserve signed loads and absolute rotation phase. Stage durations, output
+  divisors and copied schedules remain exact; geometry-only edits preserve physics.
+  Regeneration does not inherit dense output cadence from unrelated old intervals.
+  Torque metrics include all stages and archived attempts on a global step axis,
+  compute forces from executed commands, and suppress a static transfer ratio for
+  a varying late-window command. Protocol late means use the final 20% of sampled
+  time with trapezoidal weighting rather than weighting dense intervals equally.
+  Native temperature validation exposed a preexisting insertion-copy health bug:
+  the design-keyed check collapses loop copies and can invent long bonds (wheel
+  seed: 1.614 units/154 apparent violations versus native 0.925/zero; 160 collapsed
+  pairs are not exported bonds). Thermal gates now use every native particle bond
+  and periodic minimum images, keeping the existing 0.98 safety margin and rejecting
+  malformed checkpoints. No molecular coordinates/topology are changed.
+  Evidence: `.development-artifacts/protocol-execution-20261128/`. Managed wheel
+  checks completed 34 torque stages/52,000 steps with stop/resume and signed
+  reversal, three rotation stages/3,000 steps, and temperature protocols at dt
+  0.001 and 0.005; no sampled torque/rotation FENE violations. Temporary jobs are
+  deleted through the native API; source design hashes remain unchanged.
+  Validation: 60 focused backend tests and 210 frontend tests pass. Actual app
+  save/reload, normal Run, completed read-only popup (settled and hit-tested), and
+  parent-dialog preservation passed without browser errors. Native regenerated
+  loading stages also verified distinct recorded seeds and schedule-aware metrics.
+  Temporary jobs and isolated sessions removed, source hash unchanged. The early
+  context-menu timing/strict-locator failures were cleaned up before retrying.
+  `main.js` LOC Δ: 0.
+
 - Torque job selection restores the saved card settings for running and finished
   jobs as well as queued jobs. Non-editable jobs keep the values visible with
   disabled simulation controls. The saved axis arrow remains visible and its size
@@ -227,6 +444,9 @@ CG-to-atomistic handoff. Historical phases and experiments are in
   reads executed inputs; resumed attempts preserve `input.rN.txt`. Unknown legacy
   archives and the design seed remain unlabeled. Metadata and sampled payload
   boundaries are tested together; tooltips support hover and keyboard focus.
+  ISSUE-286: track ticks are pointer-transparent; hover caps above the thumb
+  expose annotations without blocking drag.75focused tests,2pointer-browser
+  cases and live168bp trajectory drag verified; evidence scrubber-markers-20261128.
 
 - Fixed-shell production startup (2026-11-10): job 52d968f5e2cc inherited an
   immutable 1.037145-unit bond (native 129–130, source 720–721) from capped relax;
@@ -473,3 +693,60 @@ passed; source snapshots independently replay. See docs/simulation_submodel.md.
   cleaned; retained compact provenance and data under gpu-umbrella/ (summary.json).
   FAST20989 passed/90skipped; focused4 passed; lint and native parity passed;
   FULL deferred because no dedicated session. Current engine symlink unchanged.
+
+
+### Tangential force law and arrows (2026-11-28)
+New/edited Torque setups use `force_law: tangential`, with the separate native
+`tangential-drive-v2` CPU/CUDA engine (see tools/oxdna_torque/README.md).
+Maintain torque preserves the axial moment only; all forces stay tangent and
+net force/transverse moments are not cancelled. Rotation uses projected springs.
+Legacy fixtures missing force_law retain their actual historical physics.
+Per-frame cyan arrows reconstruct recorded actuator forces; length ratios are
+within-frame, not across time. Synthetic records never become molecular updates.
+Evidence: .development-artifacts/tangential-drive-20261128/final-app.json and
+new-tangent-axis-view.png. New setup radial/axial fractions <2e-16; old extreme
+job4c6e48c703ea really had radial fractions0.35–0.85 halfway through its run.
+Preview camera was aimed along the axis only in the disposable test session.
+73 backend/188 frontend focused checks, CPU probe,36 native CUDA cases pass.
+No new production simulation or source structure was created; copies cleaned.
+
+Torque card follow-up: Maintain torque shares the inline checkbox style. The
+standalone scalar load/rotation input is retired; edited legacy values become
+matching active hold/ramp protocols. UI Run requires an active matching protocol;
+`target` remains backend compatibility metadata, not a visible fallback. Historical
+single-value jobs are not rewritten. Same-job autosave refresh no longer closes
+an open protocol editor. ISSUE-283,165 frontend checks and managed copy app flow.
+
+
+### 168bp tangential ramp analysis (2026-11-28)
+Completed user job b025bea72b88 (20M steps,0→500pNnm,296K,Bussi tau1000,dt.003)
+has2000 saved frames. Full-frame read-only analysis is reproducible under
+.development-artifacts/6hb-bending-20261128/{analyze.py,report.py,summary.json}.
+Anchor particles stay within0.317nm of restraints; large body rotation starts
+~380–400pNnm,90deg at391.5. Final rotation7.8 turns; end bp0–20 pairing proxy falls
+~98%→60% while interior21–147 stays98.4%. This is end-localized damage/compliance,
+not harmonic anchor restraints switching off. Fixed oxDNA topology does not sever
+covalent bonds. Pairing uses0.8nm base-site distance, not hbond-energy classification.
+Interior centerline moment–curvature response, projected in3D and excluding grip
+regions, gives apparent EI~24.1k pNnm² (25–300pNnm fit); window sensitivity19.5–24.1k.
+Equivalent persistence5.9µm at296K; Xin2022 simulations5.322/6.558µm are comparable
+in scale, not identical designs/conditions. Continuous ramp does NOT establish
+rate-independent equilibrium EI, yield strength, or elastic recovery. Need low-load
+holds/unloading, repeats/slower ramps and a multi-cross-section grip before using
+as an optimization material target. Use centerline curvature, not grip twist,
+for bending. No new simulations or authored structures created in this analysis.
+Frame-count UI now reads metadata only; per-stage ceil sampling matches lineage.
+
+### Castro comparison campaign (2026-11-28)
+- User requested longer seamless 6HB bending tests against local Downloads/Mechanical design of DNA nanostructures.pdf (Castro et al., Nanoscale 2015 DOI10.1039/c4nr07153k). Fig1b/p5914 measured bending Lp1.4µm is primary; cited6HB1.6/1.88µm context. Do not substitute torsional530nm or simulated Xin values. Prior b025 apparent5.904µm is4.22×primary, not a validated equilibrium measurement.
+- Native3-command, reopened/replayed, bond-reviewed parts `torsion tests/6HB Castro bending {168,336,504} bp.nadoc`; evidence `.development-artifacts/6hb-castro-20261128/`. 252 anchors (both strands,6helices,bp0..20),12 driven bases atfarend; anchors active inrelax andload, stiffness20. Transversepose throughmeanhelicalaxis atbp20; remember seamless routing extends helices tonegativebp, so axis_start.z isNOTbp0.
+- Relax IDs168=`9ee2d7ad407f`,336=`e10025becce0`,504=`07a9ae5b420e`; torque IDs168=`a652feab02ab`,336=`24912005264e`,504=`5dee611caa10`. Allrelaxationscompleted;168torquerunning,othersqueuedatdelivery. Controller user-service `nadoc-castro-6hb-20261128` runs relaxations then torquejobs sequentially throughnormalAPI; stops onfailure/manualstop. Existing unrelatedqueuedjobs untouched. Check status.json/servicebeforeanynewlaunch.
+- Protocol0,+half,+full,0,-full,0: peak60/28.1013/18.3471pNnm, ramps2/4/8M, loadedholds10/20/40M, zero holds5/10/20M; total55/110/220M,5500frames each. Bussi1000,296K,dt.003,salt.5M,tangential-onlyMaintainTorque. Longer holdsareinitialsamplingbudgets, NOT proofequilibration. Results pending; analysis plan inexperiment-notes.txt (actualspatialmoment,3Dcurvature,lateholds,drift/autocorrelation,recovery,pairing,excludegrip/transition/tip).
+- Browser audit exposed valid snake_case anchorrefs inrelax manifests deduping acrosshelices; efield_math.dedupeAnchors nowcanonicalizesAPIaliasesbeforekeys/glow. Focused162tests pass; appreview verified252anchorsfor allthree specimens. Do not rewrite completedscientificjobinputs fordisplayfixes.
+
+- Automatic read-only analysis service `nadoc-castro-analysis-20261128` waits for these managed jobs and writes `analysis-{bp}/frames.csv`, `summary.json`, `comparison.png`, aggregate `hold-results.json`, and normal Metrics-card results. No results yet atsetup; check `analysis-status.json`. Treat all fits as provisional and review convergence/recovery before accepting numerical closeness.
+
+- First Castro torque (`a652feab02ab`) completed and reviewed: `.development-artifacts/6hb-castro-20261128/analysis-168/review.json`/`review.png`. 5500frames; maxanchor0.277nm, rootpairproximity100%; mature interior99.2%. Initialzero curvature0.0112rad vs laterzero0.0446/0.0442rad, with early pairing change95.9→99.2%; possible ongoing annealing, not proof of cause. Mature ±60pNnm response±0.039rad around latebaseline, latezero recovery difference−0.000359rad. Maturehold apparentEI27251pNnm²,Lp6.668µm; conditional50frameblockbootstrap95%6.075–7.431µm. Previous ramp reanalyzed SAMEbp41–147 gives6.478µm (original5.904 usedbp21–147). Do not claim significant stiffening; both remain~4.8×Castro1.4µm. Holds/window sensitivity and bootstrap exclude model/fixture uncertainty.
+- User authorized assessing/updating remaining runs after first result.336bp (`24912005264e`) alreadyrunning, retained.504bp (`5dee611caa10`) queued initialzero hold extended20→40M throughnormalPUT/settings; total240M/6000frames, remainingsegments/load/thermostat unchanged. Frozenconf/design/topology SHAverified unchanged, receipt `baseline-adjustment.json`; jobs.json updated forcontroller. More unloadedsettling is conservative; load-assistedannealing remainsalternative explanation. Bothserialrun andanalysis triggersremainactive.
+
+- Literature review2026-11-28: `.development-artifacts/oxdna-comparison-research-20261128/sources.json` and`assessment.txt`. Chhabra2020 DOI10.1021/acs.jctc.0c00661 identifies idealassembly and oxDNA2duplexstretch~2700pN vs~1200pNexperimental aspossiblebundlebendingbiases. Xin2022 DOI10.1002/smll.202107393 directlyreports6HBoxDNA5.322/6.558µm vsAFM0.49–0.55µm, discussesdefects/surfaceand2D/3Dfactor2—not acompletevalidatedcorrection. Kaufhold/Pfeifer/Castro/DiMichele2022 DOI10.1021/acsnano.1c08999 obtainsgoodcompliantjointangleagreementusingMetaD andmatchedobservable. Kruegeretal2026PNAS DOI10.1073/pnas.2508255123 fitsduplexmechanicaltargetstoexperiment throughdifferentiablereweighting; doesNOTestablishuniversal6HBtransferabilityorupdatedinstalledparameters. Next:matchpassive/loadestimators,exactexperimentaldesign/assay,thencontrolleddefect/calibrationbenchmarks. Noengineparametersorscientificjobsmodifiedforthisresearch.

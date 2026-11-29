@@ -1,3 +1,4 @@
+import { torqueAxisFromFrame, torqueForcesFromFrame, emitTorqueDisplayAxis } from '../scene/torque_display_axis.js'
 import { flexDisplayProgress } from './md_flex_progress.js'
 import { initMdInsetSource } from '../scene/md_inset_source.js'
 import { mdInsetAtoms } from '../scene/md_inset_atoms.js'
@@ -56,6 +57,7 @@ export function toFemUpdates(displayResponse) {
       copy: p.copy ?? 0, backbone_position: p.backbone_position,
       nx: p.nx, ny: p.ny, nz: p.nz,
     }
+    if (Array.isArray(p.helical_axis_position)) out.helical_axis_position = p.helical_axis_position
     if (Array.isArray(p.cm_position)) out.cm_position = p.cm_position
     if (Array.isArray(p.base_position)) out.base_position = p.base_position
     if (p.exact_sites === true) out.exact_sites = true
@@ -307,7 +309,7 @@ export function framesToUpdates(keys, frame) {
   if (![6, 9, 12].includes(stride)) return []
   const updates = []
   for (let j = 0; j < keys.length; j++) {
-    if (["__gold__", "__protein_transform__"].includes(keys[j][0])) continue
+    if (["__gold__", "__protein_transform__", "__torque_axis__", "__torque_force__"].includes(keys[j][0])) continue
     const o = j * stride
     const update = {
       helix_id: keys[j][0], bp_index: keys[j][1], direction: keys[j][2],
@@ -537,6 +539,7 @@ export function initOxdnaDisplay({
     const handledByOxdna = getCurrentRepr?.() === 'oxdna' && applyOxdnaFrame?.(updates) === true
     if (!handledByOxdna) designRenderer?.applyFemPositions(updates)
     onFrame?.(updates)
+    if (!preparationOnly) emitTorqueDisplayAxis(null, updates ? (_jobId || '__pending__') : null)
     if (updates && _heavyActive && _repKind() !== 'cg') onHeavyApplied()
   }
   let _active = false
@@ -1482,6 +1485,7 @@ export function initOxdnaDisplay({
     designRenderer?.clearScalarColors?.()
     onOccupancyClear?.()
     _applyFem(null)
+    emitTorqueDisplayAxis(null)
     onSurfaceStrands?.(null)
     nanoparticleRenderer?.clearOxdnaPoses?.()
     proteinRenderer?.clearOxdnaTransforms?.()
@@ -1583,6 +1587,7 @@ export function initOxdnaDisplay({
       // from a previously-displayed job so we don't keep showing its positions.
       if (_active && _jobId !== jobId) {
         _applyFem(null)
+        emitTorqueDisplayAxis(null)
         designRenderer.clearScalarColors?.()
         nanoparticleRenderer?.clearOxdnaPoses?.()
         proteinRenderer?.clearOxdnaTransforms?.()
@@ -1598,6 +1603,7 @@ export function initOxdnaDisplay({
     onSurfaceStrands?.(resp.surface_strands || null)   // real strands replace the seed preview
     _displayCompanionByJob.set(_companionKey(jobId, align), resp)
     _applyFem(updates)
+    emitTorqueDisplayAxis(resp.torque_axis, jobId, resp.torque_edit_frame, resp.torque_forces)
     // Hybrid (protein) jobs: move each protein to its relaxed pose (design→relaxed
     // rigid 4×4 from the backend); DNA-only jobs send no proteins → clears to design.
     nanoparticleRenderer?.applyOxdnaPoses?.(resp.nanoparticles || [])
@@ -1796,6 +1802,7 @@ export function initOxdnaDisplay({
     _cancelLoad()
     designRenderer.clearScalarColors?.()
     _applyFem(null)
+    emitTorqueDisplayAxis(null)
     designRenderer.applyScalarColors(map.colorByKey)
     const ar = getAtomisticRenderer?.()
     if (ar && ar.getMode?.() !== 'off') ar.applyScalarColors?.(map.colorByKey)
@@ -2060,7 +2067,7 @@ export function initOxdnaDisplay({
     try {
       opened = streaming ? await loadProgressiveTrajectory({
         jobId, spec, downloads, signal, onProgress,
-        metadata: () => oxdnaStreaming ? api.getOxdnaTrajectoryMeta(jobId, scope, stride) : api.getTrajectoryMeta(jobId, stride),
+        metadata: () => oxdnaStreaming ? api.getOxdnaTrajectoryMeta(jobId, scope, stride, signal) : api.getTrajectoryMeta(jobId, stride),
         ...(oxdnaStreaming ? { budgetBytes: Math.min(256, (globalThis.navigator?.deviceMemory || 4) * 64) * 1024 * 1024 } : {}),
         live: () => epoch === _epoch && !signal.aborted,
         heavy: async (start, end) => {
@@ -2204,13 +2211,14 @@ export function initOxdnaDisplay({
       let row = 0
       for (let j = 0; j < _traj.keys.length; j++) {
         const kind = _traj.keys[j][0]
-        if (kind === '__gold__' || kind === '__protein_transform__') continue
+        if (kind === '__gold__' || kind === '__protein_transform__' || kind === '__torque_axis__' || kind === '__torque_force__') continue
         const u = p.updates[row++], o = j * 6
         for (let axis = 0; axis < 3; axis++) u.backbone_position[axis] = p.scratch[o + axis]
         u.nx = p.scratch[o + 3]; u.ny = p.scratch[o + 4]; u.nz = p.scratch[o + 5]
       }
     }
     _applyFem(p.updates)
+    emitTorqueDisplayAxis(torqueAxisFromFrame(_traj.keys, p.scratch), _jobId, null, torqueForcesFromFrame(_traj.keys, p.scratch))
     if (_repKind() === 'atomistic') {
       const ar = getAtomisticRenderer?.()
       _applyJobTopology(ar)
@@ -2281,6 +2289,7 @@ export function initOxdnaDisplay({
     proteinRenderer?.applyOxdnaTransforms?.(trajectoryProteinTransforms(_traj.keys, _traj.frames[idx]))
     nanoparticleRenderer?.applyOxdnaCoreFrame?.(_traj.keys, _traj.frames[idx])
     _applyFem(framesToUpdates(_traj.keys, _traj.frames[idx]))
+    emitTorqueDisplayAxis(torqueAxisFromFrame(_traj.keys, _traj.frames[idx]), _jobId, null, torqueForcesFromFrame(_traj.keys, _traj.frames[idx]))
     if (heavy) _applyHeavy()   // atomistic/surface follow the scrub (coarse=snap, fine=exact)
   }
 
@@ -2405,6 +2414,7 @@ export function initOxdnaDisplay({
     proteinRenderer?.applyOxdnaTransforms?.(interpolateProteinTransforms(_traj.keys, a, b, t))
     nanoparticleRenderer?.applyOxdnaCoreFrame?.(_traj.keys, _interpolationCg)
     _applyFem(framesToUpdates(_traj.keys, _interpolationCg))
+    emitTorqueDisplayAxis(torqueAxisFromFrame(_traj.keys, _interpolationCg), _jobId, null, torqueForcesFromFrame(_traj.keys, _interpolationCg))
     insetSource?.interpolate(_jobId, sourceFrame(from), sourceFrame(to), t,
       before == null ? null : sourceFrame(before), after == null ? null : sourceFrame(after), _trajStride)
     if (_repKind() === 'surface') {
@@ -2527,6 +2537,7 @@ export function initOxdnaDisplay({
     }
     designRenderer?.clearScalarColors?.()
     _applyFem(null)
+    emitTorqueDisplayAxis(null)
     onSurfaceStrands?.(null)   // drop the real strands → seed preview resumes
     nanoparticleRenderer?.clearOxdnaPoses?.()
     proteinRenderer?.clearOxdnaTransforms?.()   // proteins back to design pose
@@ -2611,6 +2622,7 @@ export function initOxdnaDisplay({
     mode: () => _mode,
     activeJobId: () => _jobId,
     alignment: () => _align,
+    displayPositions: () => _lastCgUpdates,
     cancelPendingLoad: _cancelLoad,
     trajectoryReadiness: () => {
       const state = trajectoryPreparationProgress()

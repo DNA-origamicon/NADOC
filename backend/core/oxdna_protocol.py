@@ -105,6 +105,7 @@ class OxdnaStageSpec:
     print_conf_interval_override: int | None = None
     print_energy_every_override: int | None = None
 
+    protocol: dict | None = None
     thermal_ramp: dict | None = None
 
     def to_status(self) -> OxdnaStageStatus:

@@ -454,9 +454,20 @@ class TorsionAxisPose(BaseModel):
     rotation_deg: tuple[FiniteFloat, FiniteFloat, FiniteFloat]
 
 
+from backend.core.simulation_protocol_draft import LoadingProtocolDraft
+
+
 class TorsionTest(BaseModel):
+    force_law: Literal["legacy", "tangential"] = "tangential"
+    redistribute: bool = Field(default=False, exclude_if=lambda value: not value)
+    @model_validator(mode="after")
+    def validate_protocol(self):
+        from backend.core.oxdna_schedule import validate_loading
+        return validate_loading(self)
+
     model_config = ConfigDict(extra="forbid")
 
+    protocol_draft: LoadingProtocolDraft | None = Field(default=None, exclude_if=lambda value: value is None)
     mode: Literal["rotation", "tangential"] = "rotation"
     target: float = Field(allow_inf_nan=False)
     axis: Literal["auto", "x", "y", "z"] | TorsionAxisSelections | TorsionAxisCoordinates | TorsionAxisPose = "auto"
@@ -470,6 +481,11 @@ class TorsionTest(BaseModel):
 
 
 class RunRequest(BaseModel):
+    @model_validator(mode="after")
+    def protocol_budget(self):
+        from backend.core.oxdna_schedule import normalize_request
+        return normalize_request(self)
+
     vmmc_melting: VmmcMelting | None = None
     dna_concentration_uM: float | None = Field(None, gt=0, allow_inf_nan=False, description="Total DNA strand concentration in micromolar; null preserves automatic/inherited box")
     backend: Literal["CPU", "CUDA"] | None = None
@@ -838,6 +854,8 @@ def _composite_inputs(job: OxdnaJob, scope: str = "lineage", stride: int | None 
     from backend.core.oxdna_temperature_markers import trajectory_temperature_c
     from backend.core.oxdna_thermal_scope import thermal_stage_names
 
+    from backend.core.oxdna_display_axis import display_fixture
+
     selected_stages = thermal_stage_names(job, scope)
 
     if stride is not None and not 1 <= stride <= 100_000_000:
@@ -853,6 +871,8 @@ def _composite_inputs(job: OxdnaJob, scope: str = "lineage", stride: int | None 
             run_no += 1
         first_of_job = True
         field = _job_field(j)
+        fixture = display_fixture(j, ws)
+        recorded_protocols = {spec.name: spec.protocol for spec in load_stage_specs(j.job_dir(ws))}
         for st in j.stages:
             if selected_stages is not None and st.name not in selected_stages:
                 continue
@@ -863,7 +883,8 @@ def _composite_inputs(job: OxdnaJob, scope: str = "lineage", stride: int | None 
                 if first_of_job and not is_root:
                     marker = f"→ {st.kind} {run_no}"
                     first_of_job = False
-                stages.append((label, st.kind, traj, marker, field, scope == "lineage", stride, trajectory_temperature_c(traj)))
+                stages.append((label, st.kind, traj, marker, field, scope == "lineage", stride, trajectory_temperature_c(traj), recorded_protocols.get(st.name),
+                               fixture))
     if not stages:
         return None, [], None
     snap = jd / "design.json"
@@ -1624,7 +1645,7 @@ def _rebuild_continuation_settings(job, updates):
             # to the new single-stage production protocol when toggling it off.
             if "thermal_ramp" not in merged and "vmmc_melting" not in merged:
                 settings.pop("stage_overrides", None)
-            settings["anchor_stiff"] = merged.get("production_anchor_stiff", DEFAULT_ANCHOR_STIFF)
+            settings["anchor_stiff"] = merged.get("production_anchor_stiff", merged.get("anchor_stiff", DEFAULT_ANCHOR_STIFF))
             settings["seed"] = seed
             request = RunRequest.model_validate(settings)
             prepare = _prepare_run_job
@@ -1642,16 +1663,8 @@ def _rebuild_continuation_settings(job, updates):
         prepared = prepare(job.parent_job_id, request, target=target, **kwargs)
         specs = load_stage_specs(Path(directory))
         if recorded.get("kind") == prepared.run_config.get("kind") and not (recorded.get("thermal_ramp") or "thermal_ramp" in updates or recorded.get("vmmc_melting") or "vmmc_melting" in updates):
-            old_specs = {s.name: s for s in load_stage_specs(jd)}
-            for index, spec in enumerate(specs):
-                previous = old_specs.get(spec.name)
-                if previous:
-                    previous.forces_file = spec.forces_file
-                    previous.forces_meta = spec.forces_meta
-                    previous.external_forces = spec.external_forces
-                    previous.absolute_forces = spec.absolute_forces
-                    previous.efield = spec.efield
-                    specs[index] = previous
+            from backend.core.oxdna_schedule import preserve_loading_physics
+            specs = preserve_loading_physics(specs, load_stage_specs(jd))
         # Preserve the selected job's execution settings, not the parent's.
         for spec in specs:
             spec.backend = "CPU" if prepared.run_config.get("vmmc_melting") else job.backend
@@ -1671,7 +1684,7 @@ def _rebuild_continuation_settings(job, updates):
         prepared.run_config["autostart"] = False
         if recorded.get("kind") == prepared.run_config.get("kind") and "stage_overrides" in recorded and "stage_overrides" not in updates:
             prepared.run_config["stage_overrides"] = deepcopy(recorded["stage_overrides"])
-        prepared.run_config["steps"] = merged.get("steps", 2_000_000)
+        prepared.run_config["steps"] = sum(s.steps for s in specs) if any(s.protocol for s in specs) else merged.get("steps", 2_000_000)
         prepared.run_config["production_anchor_stiff"] = merged.get("production_anchor_stiff", recorded.get("anchor_stiff", DEFAULT_ANCHOR_STIFF))
         if "torque_arrow_size" in merged:
             prepared.run_config["torque_arrow_size"] = merged["torque_arrow_size"]
@@ -1702,6 +1715,15 @@ async def update_oxdna_job_settings(job_id: str, updates: dict) -> dict:
             "Only prepared jobs that have not been submitted or started can be edited.",
         )
     recorded = dict(job.run_config or {})
+    from backend.core.simulation_protocol_draft import draft_only_update
+    try:
+        draft_update = draft_only_update(recorded, updates)
+    except (ValidationError, ValueError) as exc:
+        raise HTTPException(422, f"Invalid protocol draft: {exc}") from exc
+    if draft_update is not None:
+        job.run_config = draft_update
+        job.save(_workspace())
+        return job.to_dict()
     if "torque_arrow_size" in updates:
         size = updates["torque_arrow_size"]
         if type(size) is not int or not 50 <= size <= 300:
@@ -1806,6 +1828,8 @@ async def update_oxdna_job_settings(job_id: str, updates: dict) -> dict:
                     "salt_concentration": salt,
                 })
         try:
+            from backend.core.oxdna_schedule import validate_stage_edits
+            validate_stage_edits(specs, overrides)
             specs = apply_stage_overrides(specs, overrides)
         except (TypeError, ValueError) as exc:
             raise HTTPException(400, f"Invalid oxDNA stage override: {exc}") from exc
@@ -1818,7 +1842,7 @@ async def update_oxdna_job_settings(job_id: str, updates: dict) -> dict:
             if not stage.external_forces or print_conf_interval(stage) > stage.steps:
                 raise HTTPException(422, "Keep the torsion forces enabled and save at least one test frame.")
             directory = job.job_dir(_workspace())
-            fixture = replace(load_fixture(directory), steps=stage.steps)
+            fixture = replace(load_fixture(directory), steps=sum(s.steps for s in specs))
             save_fixture(directory, fixture)
         seed = job.random_seed or _fresh_oxdna_seed(updates.get("seed"))
         specs = assign_stage_seeds(specs, seed)
@@ -2094,6 +2118,11 @@ async def start_oxdna_job(job_id: str, body: ThermalResumeRequest | None = None)
         raise HTTPException(400, f"Job is {job.status.value} — cannot start")
     if find_oxdna() is None:
         raise HTTPException(400, "oxDNA binary not found.")
+    from backend.core.oxdna_balanced_torque import engine_for
+    try:
+        engine_for(job.run_config, find_oxdna(), execution_target=job.execution_target)
+    except ValueError as error:
+        raise HTTPException(422, str(error)) from error
     specs = load_stage_specs(job.job_dir(_workspace()))
     if not specs:
         raise HTTPException(500, "stages_spec.json missing; cannot resume this job.")
@@ -2484,7 +2513,8 @@ def preview_oxdna_torsion(job_id: str, body: RunRequest) -> dict:
     if not body.torsion or design is None or not _can_seed_production(parent, workspace):
         raise HTTPException(422, "Choose a completed or stopped oxDNA job and define both grips.")
     checkpoint, _ = _run_checkpoint(parent, workspace, body.torsion, body.checkpoint_stage)
-    return _resolve_torsion_fixture(parent, directory, design, checkpoint, body).summary()
+    from backend.core.oxdna_schedule import loading_summary
+    return loading_summary(_resolve_torsion_fixture(parent, directory, design, checkpoint, body), body.torsion)
 
 
 @router.get("/oxdna/jobs/{job_id}/torsion/results")
@@ -2559,6 +2589,7 @@ def _prepare_run_job(job_id: str, body: RunRequest, *, target=None, seed_checkpo
     if relaxed_conf is None:
         raise HTTPException(400, "No relaxed configuration to seed the run from.")
 
+    from backend.core.oxdna_schedule import loading_summary
     torsion = (_resolve_torsion_fixture(parent, pjd, design, relaxed_conf, body)
                if body.torsion else None)
 
@@ -2703,7 +2734,7 @@ def _prepare_run_job(job_id: str, body: RunRequest, *, target=None, seed_checkpo
             # otherwise the card echoes back the parent's toggle, not the run's.
             "surface_strands": cap["spec"],
             **({"torsion": body.torsion.model_dump(by_alias=True, exclude_none=True),
-                "torsion_fixture": torsion.summary()} if torsion else {}),
+                "torsion_fixture": loading_summary(torsion, body.torsion)} if torsion else {}),
         },
     )
 
@@ -2803,6 +2834,8 @@ def _prepare_run_job(job_id: str, body: RunRequest, *, target=None, seed_checkpo
         specs = configure_vmmc(child, stage, body.vmmc_melting)
     else:
         specs = configure_child(child, stage, body.thermal_ramp)
+        from backend.core.oxdna_schedule import configure_loading
+        specs = configure_loading(child, specs)
     (cjd / "stages_spec.json").write_text(json.dumps([asdict(s) for s in specs], indent=2))
     apply_job_concentration(child, cjd, body.dna_concentration_uM)
     child.status = OxdnaStatus.queued
@@ -4725,6 +4758,8 @@ async def get_oxdna_display(job_id: str, align: bool = True) -> dict:
     # Reconstruct BOTH physical interaction sites and carry the COMPLETE simulated
     # orientation. Using live a1 with the design's old tangent produced a hybrid frame
     # and wildly rotated slabs after deposition/bending.
+    from backend.core.oxdna_display_axis import displayed_helical_axes
+    helical_axes = displayed_helical_axes(design, _seed_geometry(design), ref_conf, full_map)
     positions = [
         {
             "helix_id": key[0],
@@ -4738,6 +4773,7 @@ async def get_oxdna_display(job_id: str, align: bool = True) -> dict:
             ).tolist(),
             "cm_position": [float(x) for x in v["backbone_position"]],
             "base_position": oxdna_base_site(v["backbone_position"], v["a1"]).tolist(),
+            **({"helical_axis_position": helical_axes[key]} if key in helical_axes else {}),
             "exact_sites": True,
             "nx": float(v["a1"][0]),
             "ny": float(v["a1"][1]),
@@ -4756,8 +4792,13 @@ async def get_oxdna_display(job_id: str, align: bool = True) -> dict:
         pose[:3, :3] = np.column_stack((v["a1"], np.cross(v["a3"], v["a1"]), v["a3"]))
         pose[:3, 3] = v["backbone_position"]
         nanoparticles.append({"id": design.nanoparticles[key[1]].id, "pose": pose.ravel().tolist()})
+    from backend.core.oxdna_force_vectors import saved_frame_forces
+    from backend.core.oxdna_display_axis import relaxed_axis, checkpoint_display_frame
     return {
         "nanoparticles": nanoparticles,
+        "torque_forces": saved_frame_forces(job, design, conf_path, full_map, _workspace()),
+        "torque_axis": relaxed_axis(job, design, conf_path, full_map, _workspace()),
+        "torque_edit_frame": checkpoint_display_frame(job, design, conf_path, full_map, _workspace()),
         "display_notes": (["Quantum dots are display-only in this oxDNA job; no QD–DNA attachment is simulated."]
                           if any(p.kind == "quantum_dot" for p in design.nanoparticles) else []),
         "job_id": job.job_id,

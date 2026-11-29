@@ -578,7 +578,7 @@ describe('initOxdnaDisplay controller', () => {
     const ctrl = initOxdnaDisplay({ designRenderer: renderer, api })
     const result = await ctrl.loadTrajectory('large-job', false, 'job', 5)
     expect(result.n_frames).toBe(100)
-    expect(api.getOxdnaTrajectoryMeta).toHaveBeenCalledWith('large-job', 'job', 5)
+    expect(api.getOxdnaTrajectoryMeta).toHaveBeenCalledWith('large-job', 'job', 5, expect.any(AbortSignal))
     expect(api.getOxdnaTrajectory.mock.calls[0][1]).toMatchObject({ stride: 5 })
     expect(api.getOxdnaTrajectory.mock.calls[0][1]).toMatchObject({ frameStart: 0, frameEnd: 7 })
     await ctrl.ensureTrajectoryFrame(90)

@@ -1,3 +1,4 @@
+import { protocolPieces } from './simulation_protocol_model.js'
 /** Presentation of a thermal job's real managed stages; no synthetic job IDs. */
 export function isThermalRun(job) {
   return (!job?.engine || job.engine === 'oxdna') && !!job?.run_config?.thermal_ramp
@@ -25,6 +26,7 @@ export function thermalRunSignature(job) {
 export function thermalRunSteps(job) {
   if (!isThermalRun(job)) return null
   const cfg = job.run_config.thermal_ramp
+  const schedule=cfg.protocol_draft?.enabled ? protocolPieces(cfg.protocol_draft) : null
   const start = Number(cfg.start_c), end = Number(cfg.end_c), increment = Number(cfg.step_c)
   return (job.stages || []).flatMap((stage, index) => {
     const match = /^(\d+)_thermal$/.exec(stage.name)
@@ -32,6 +34,7 @@ export function thermalRunSteps(job) {
     const report = job.run_config.thermal_progress?.[stage.name]
     const recorded = /^([\d.+-]+)K$/.exec(stage.temperature || report?.temperature || '')
     const celsius = recorded ? Number(recorded[1]) - 273.15
+      : schedule ? schedule[index]?.start ?? null
       : [start, end, increment].every(Number.isFinite) && increment > 0
         ? start + Math.sign(end - start) * Math.min((Number(match[1]) - 1) * increment, Math.abs(end - start)) : null
     const current = index === job.current_stage_idx

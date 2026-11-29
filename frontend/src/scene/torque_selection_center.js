@@ -20,10 +20,23 @@ function domainMidpoint(entries) {
   return points[0]
 }
 
-/** Position controls use the posed design frame, including curved helix centerlines. */
-export function torqueSelectionCenter(state, { resolveBase, resolveExternal } = {}) {
+/** Use centerlines transported from the actual exported reference particle frames. */
+export function displayedSelectionEntries(geometry, positions) {
+  if (!positions) return geometry.map(nuc => ({nuc, pos:nuc.backbone_position}))
+  const key = n => `${n.helix_id}:${n.bp_index}:${n.direction}:${n.copy ?? n.copy_k ?? 0}`
+  const byKey = new Map(positions.map(p => [key(p), p]))
+  return geometry.flatMap(nuc => {
+    const p = byKey.get(key(nuc))
+    if (!p) return [] // Never mix native coordinates into a displayed-frame selection.
+    const center = p.helical_axis_position ?? p.backbone_position
+    return [{nuc:{...nuc,helical_site:{...nuc.helical_site,axis_point:center}},pos:p.backbone_position}]
+  })
+}
+
+/** Selection and axis editing share the active viewport frame, including relaxed sites. */
+export function torqueSelectionCenter(state, { resolveBase, resolveExternal, displayPositions = null } = {}) {
   const refs = state.selection?.items || []
-  const entries = (state.currentGeometry || []).map(nuc => ({ nuc, pos: nuc.backbone_position }))
+  const entries = displayedSelectionEntries(state.currentGeometry || [], displayPositions)
   const match = createTargetEntryMatcher()
   const centers = []
   for (const ref of refs) {

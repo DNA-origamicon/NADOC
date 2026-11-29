@@ -94,7 +94,8 @@ test('loaded oxDNA trajectory confirms all frames and follows saved-frame EM map
     await page.locator('#em-analysis-panel [data-shell]').selectOption('none')
     await page.locator('#em-analysis-panel [data-resolution]').selectOption('25')
     await page.locator('#em-analysis-panel [data-close]').click()
-    await page.locator('#oxdna-jobs-traj-full-toggle').check()
+    await page.locator('#oxdna-jobs-traj-toggle').check()
+    await page.locator('#oxdna-jobs-traj-load').click()
     await expect(card.locator('[data-em-trajectory]')).toBeVisible({timeout:30000})
     // Loading forces Full and restores DNA visibility; hide only that dense mesh
     // again. Gold, its simulated poses and the EM overlay remain rendered.

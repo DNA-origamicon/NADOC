@@ -1,5 +1,244 @@
 # Issues & bugs ledger — "fix next issue" loop
 
+## ISSUE-289 — Publication detector proposes probability plots as routing (2026-11-29, OPEN)
+
+Read-only DOI/PDF recovery audit for Chhabra2020: article-reconstruction/analyze
+returns three tentative routing candidates on PDF pages50–52 (FiguresS5–S7).
+These are angular probability plots, visually verified, with no staple lists;
+can_reconstruct remains false. No structures generated. Evidence and source hash:
+`.development-artifacts/published-mechanics-20261129/`. Candidate filtering needs
+plot-aware rejection; DOI-only screening also lacks full-text retrieval for these
+arXiv-accessible papers. Research task only; no product changes made.
+
+## ISSUE-288 — Driven force arrows missing outside trajectory playback (2026-11-28, FIXED)
+
+Torque card publishes its displayed pose and axis visibility to the shared arrow
+renderer. Without recorded frame forces, resolve explicit driven sites against
+current backbone geometry and show radius-weighted tangent directions for the
+active protocol's first nonzero command (rotation uses restoring-force sign).
+Setup vectors are labeled direction previews, not native pN samples or predicted
+motion. Zero/invalid/inactive protocols and empty driven sets draw no arrows.
+Recorded trajectory vectors retain priority, including zero-force frames.
+Axis, protocol, driven selection and geometry changes refresh the preview.
+Validation:24 focused frontend tests; live168bp job before trajectory loading
+shows12 cyan arrows and hides/restores them with the Torque card/axis. No page
+errors, source unchanged, isolated session removed. Evidence:
+`.development-artifacts/torque-setup-arrows-20261128/`. Initial browser check used
+an immediate assertion before the asynchronous details toggle; corrected to wait
+for the actual visibility change. Main.js delta0. No simulation changes.
+
+## ISSUE-287 — Absolute job paths hide welcome-screen activity (2026-11-28, FIXED)
+
+Managed API-created jobs can store absolute source paths, including a symlinked
+workspace's physical path. Welcome rows match relative paths, so the live336bp
+oxDNA job was omitted from its row despite a correct running state. Normalize
+in-workspace absolute sources in the shared activity endpoint; preserve external
+paths and distinct folders. No manifests, simulation settings or processes changed.
+Validation:6 focused backend tests cover collection, symlink/relative/external
+paths and legacy assembly recovery. Live welcome check confirmed Local spinner,
+three refresh responses and changing ETA; completed168bp and queued504bp remain
+unmarked. Native output advanced into stage4. Screenshot/report and exact session
+cleanup: `.development-artifacts/welcome-jobs-20261128/`. Main.js delta0.
+
+## ISSUE-286 — Protocol annotations intercept trajectory thumb dragging (2026-11-28, FIXED)
+
+Temperature/torque ticks owned an8px hit box across the range input. Their visual
+track ticks now ignore pointer events; separate hover caps sit above the thumb
+travel area. Keyboard focus and top-layer, pointer-transparent tooltips remain.
+Shared marker rendering covers oxDNA/MD and animation range scrubbers.
+Validation:75 focused frontend tests;2 Playwright cases drag the thumb while a
+temperature/torque tooltip is open. Live completed168bp job: old-style negative
+control intercepted the track; corrected control dragged frame20→47. Screenshots,
+no-page-error assertion and exact disposable-session cleanup at
+`.development-artifacts/scrubber-markers-20261128/`. No simulation settings changed.
+
+## ISSUE-285 — Saved relaxation base anchors collapse across helices (2026-11-28, FIXED)
+
+Relaxation manifests accept backend snake_case references. The anchor card keyed
+these with undefined helixId, collapsing a252-base grip into42rows and losing
+its complete highlight. Canonicalize aliases before deduplication and selection
+conversion; preserve source descriptors. No completed scientific inputs changed.
+Validation:162 focused tests; all three Castro6HB specimens show252anchors in
+the running app. Read-only browser sessions cleaned; evidence in
+`.development-artifacts/6hb-castro-20261128/app-review.json`.
+
+## ISSUE-284 — Trajectory frame counts before loading (2026-11-28, FIXED)
+
+Selecting View trajectory requests only the existing metadata endpoint at stride1.
+Display total available and the sampled count beside Frame interval; input events
+update the estimate immediately without loading coordinates. Sum per-stage ceiling
+counts to match real sampling (including the lineage seed), rather than rounding
+the whole chain. Job/scope changes abort stale requests; invalid values do not show
+a misleading sampled count. LAMMPS mode retains its existing behavior.
+
+Validation:152 focused frontend checks; running-app latest168bp job shows2000
+available/200 to load at interval10, chain2301/231. Browser request audit confirms
+metadata-only traffic and no trajectory/atomistic frame load. Screenshot and exact
+session cleanup in `.development-artifacts/frame-count-20261128/`. Main.js unchanged.
+
+
+## ISSUE-283 — Inline Maintain torque and protocol-only load controls (2026-11-28, FIXED)
+
+The generic grid label placed Maintain torque below its checkbox; use the same
+inline flex layout as Apply torque. Remove the standalone load/rotation number
+from the Torque card. The backend target field remains compatibility metadata.
+Editable legacy single-value jobs are represented by an equivalent active hold
+(torque) or zero-to-target ramp (rotation), preserving duration and value.
+Completed settings are not migrated; their editor labels the equivalent profile
+as a historical single-value load, not an executed saved protocol.
+
+Run requires a valid active protocol in the selected mode's units. Mode changes
+retain the old draft inactive until a new matching protocol is saved; the editor
+opens the requested mode with its own units. Incomplete drafts can still be saved
+on queued jobs, but cannot silently run the retired scalar fallback.
+
+Same-job settings autosave refreshes preserve unsaved protocol-popup edits;
+switching jobs or changing editability still closes the popup.
+
+Validation: 165 focused frontend checks pass (Torque and jobs panel).
+No main.js change, molecular changes, or simulation runs. App evidence and exact
+copy/session cleanup: `.development-artifacts/torque-protocol-only-20261128/`.
+
+
+## ISSUE-282 — Tangential-only loading and per-frame driven force arrows (2026-11-28, FIXED)
+
+New/edited Torque configurations use a versioned native tangential force law.
+Maintain torque normalizes the axial moment; disabling it preserves initial
+magnitude weights but still follows each current tangent. Rotation ramp projects
+its restoring force onto the tangent. Net resultant and transverse moments are
+not cancelled. Completed legacy fixtures retain their recorded physics.
+
+Moved explanatory card text into hover titles. Added two instanced cyan meshes
+for per-nucleotide force arrows: origins follow displayed backbone sites,
+directions/magnitudes are reconstructed from the original fixture and protocol
+phase, including resumed attempts. Lengths compare magnitudes within each frame;
+zero forces have no arrow. Smooth playback interpolates saved vectors. Synthetic
+force records are excluded from molecular updates. Trajectory cache version bumped.
+New engine installed separately as tangential-drive-v2, with binary/library receipt;
+old v1/current engines untouched. Main.js: two thin wiring lines this task.
+
+Validation: 73 backend and 188 frontend tests pass; 36 production CUDA-kernel
+comparisons agree within 1.6e-6 native force units. CPU probe verifies force
+lookup with copied positions. Running-app copy controls persist the new law;
+viewport arrows follow completed display and trajectory frames. Final new-setup
+check matches all 12 arrow origins to nucleotide sites and measures normalized
+radial/axial force components below 2e-16. Axis-facing screenshot makes tangency
+visible; force meshes render over the molecular geometry to prevent occlusion.
+
+Evidence: `.development-artifacts/tangential-drive-20261128/`. No authored
+structures or user simulations modified; browser copies/sessions cleaned up.
+
+
+## ISSUE-281 — Copied loading protocol locks torque control mode (2026-11-28, FIXED)
+
+An enabled loading protocol disabled Control mode even on an editable queued
+copy. Permit mode changes, retaining the old protocol as inactive with its
+original channel/units and values. Do not silently reinterpret torque as angle.
+The single-value target remains disabled while a protocol actively controls it.
+Apply Torque and Maintain torque were already editable after selection finishes;
+verified both through actual Copy-job menu, autosave and backend readback.
+
+Validation:162 focused frontend tests. Running app: copied the completed extreme
+ramp, toggled Maintain torque off/on, changed to rotation, verified the500pNnm
+ramp survives inactive, toggled Apply Torque off/on with persisted settings.
+No page errors, disposable job/session deleted. Evidence:
+`.development-artifacts/torque-copy-edit-20261128/app.json`. No force law changed.
+No main.js changes this task. Prior broad smoke debt ISSUE-278 remains open.
+
+
+## ISSUE-280 — Repeated precompute traceback for unmapped MD packages (2026-11-28, FIXED)
+
+Completed PEG qualification job 94d4b96fd8d7 has no DNA segment-to-chain
+mapping. Background RMSF entered the strict playback mapper, failed with
+`no package residue mapping`, and was eligible again every60 seconds. Add
+explicit prerequisite diagnosis before RMSF, persist `analysis_cache/unavailable.json`
+with reason/version/coverage/source inventory, and suppress unchanged scheduling
+and direct preparation. Changed source inputs invalidate the diagnosis; valid
+manifest mapping resumes work. This is unavailable, never a successful result;
+unexpected/corrupt-job errors retain their existing failure path. No fabricated
+mapping or changes to raw simulations. Existing queued workers also check it.
+
+Validation:37 focused tests (cache/precompute/deletion/priority), targeted Ruff.
+Actual affected job: two prepare calls return without traceback; schedule remains
+empty; persisted reason inspected. Metadata receipt:
+`.development-artifacts/precompute-mapping-20261128/verification.json`.
+Long oxDNA c5c4985f1d2e remained running/error-free through backend reload.
+No UI or main.js changes; no browser check required for this worker-only change.
+
+
+## ISSUE-279 — Empty driven glow and relaxed-frame torque editing (2026-11-28, FIXED)
+
+Empty explicit driven selections no longer expand to an all-particle cyan overlay.
+Force semantics are unchanged: an empty drive still means all unanchored particles
+in the existing simulation setup. Axis controls/gizmo now use the displayed
+checkpoint frame and inverse-map edits to canonical job settings. Center on
+Selection uses transported helical centerlines from the exported reference, not
+native O5′ positions mistaken for particle centers. Fixture image selection uses
+a reference particle in its recorded gauge frame; arbitrary offset axes are not
+independently minimum-imaged (which caused an 82.792 nm discrepancy).
+
+Validation: 189 focused frontend tests, 16 backend tests, targeted Ruff pass.
+Running app: disposable managed job copy; clear driven glow, center a selected
+domain in unaligned relaxed display, numerical editing, visible arrow/gizmo and
+saved canonical settings verified. No console errors. Copy/session deleted;
+user job 3bd0825c7f39 settings/seed/queued status unchanged. Alignment-on/off API
+fixture/editor position agreement <1e-12 nm. Real gizmo dragging remains covered
+by existing gesture behavior plus callback roundtrip unit tests, not a new
+end-to-end drag check. Evidence: `.development-artifacts/torque-edit-frame-20261128/`.
+main.js: one dependency-wiring line changed, LOC delta 0. Broad smoke was not
+repeated; prior ISSUE-278 remains open.
+
+
+## ISSUE-278 — Smoke assembly setup timeout and local-workspace teardown gap (2026-11-28, OPEN)
+
+`just smoke` after ISSUE-277: 26 passed, 2 skipped; assembly-exit spec timed out
+at 60 s inside `loadAssemblyWithParts` → `assemblyInstanceCandidates`, before the
+exit gesture. No torque code appears in the failure stack. Root cause remains
+unresolved; do not count this as a green smoke gate. The isolated server also
+logged failures precomputing existing MD jobs with missing/mismatched residue maps.
+Teardown defaults to checkout `workspace/` while the server's default workspace
+can resolve `.nadoc-workspace`; this left five new prefixed test files in local
+storage. Exact before/after inventory cleanup removed only this run's artifacts
+and its provably owned project stores, preserving earlier test files and the
+read-only legacy fixture. Evidence: `.development-artifacts/torque-display-20261128/report.json`.
+
+
+## ISSUE-277 — Torque display frame, protocol labels and Library relocation (2026-11-28, FIXED)
+
+The torque arrow retained its authored pose while molecular display applied unwrapping and rigid alignment; trajectory boundaries showed only thermostat setpoints even for loading protocols. Library Move also missed historical absolute design-source paths. Fix carries the fixed native fixture axis through the exact displayed-frame rigid transform, annotates stage boundaries from recorded stage protocols (temperature remains context), and resolves absolute/symlink aliases during job-source relocation. No topology, fixture or simulation load is changed by display fixes. Focused and app verification recorded in `.development-artifacts/torque-display-20261128/`.
+
+
+## ISSUE-276 — Editing continuation forces resets anchor stiffness (2026-11-28, FIXED)
+
+- **Observed:** enabling Maintain torque on the prepared 6HB jobs changed the native clamp stiffness from 20 to 1000, while the new `production_anchor_stiff` alias still recorded 20. Neither production job had started.
+- **Cause:** continuation regeneration defaulted to 1000 when the older manifest had `anchor_stiff` but lacked the newer alias.
+- **Fix:** use the recorded `anchor_stiff` before falling back to the default. Regenerate both queued fixtures with 20 before execution.
+- **Validation:** regression captures the actual validated request passed to continuation preparation. Native fixture and manifest readback accompany the actual-app checkbox/save/reselect check under `.development-artifacts/6hb-mechanics-20261128/`.
+
+## ISSUE-275 — Torque trajectory periodic images tear covalent strands (2026-11-27, FIXED)
+
+- **Observed:** Tangential paired wheel / Torque 3 (`b88ff63099af`) draws box-spanning backbone lines. Frame 581 has 174 false jumps, up to 85.17 nm, in an 84.22 nm box.
+- **Cause:** the display unwrap traversal includes designed WC edges after partners separate; a winding contact cycle assigns inconsistent images along a real covalent chain.
+- **Fix:** shared unwrapping validates every represented backbone edge against its raw minimum-image displacement before rigid alignment. On mismatch it retries covalent components, retaining explicit gold grafts. It caches only the topology plan, preserves insertion/collapsed keys and does not shorten physical strain. Derived analysis cache version 3 invalidates prior reconstructed positions.
+- **Evidence:** all 600 saved frames audited, 50 torn before and zero after. All 13,598 audited bonds exactly match saved `topology.top`; maximum raw backbone-site separation 0.82565 nm, below the 0.85725 nm FENE upper limit. This does not certify base-pair retention, equilibrium or torque coupling. Source design and raw job files are unchanged.
+- **App:** exact saved frame 581 and completed-job oxDNA display verified visibly; no page errors, temporary session removed and source hash unchanged. Before/after images and compact audit are retained under the evidence path.
+- **Validation:** 93 focused checks cover the guard, cached/uncached and aligned/unaligned paths, loop copies, extra points/grafts, trajectory/atomistic/surface consumers, strain maps and persistent cache lifecycle. Evidence: `.development-artifacts/torsion-wrapping-20261127/`.
+
+## ISSUE-274 — Trajectory completion remains labelled “100% transferring” (2026-11-27, FIXED)
+
+- **Observed:** the real job-chain loader completed, but the sidebar retained a transfer-progress message instead of the loaded-frame summary.
+- **Cause:** the summary was written before playback preparation; its additional page transfers overwrote it while `_trajBusy` was still true.
+- **Fix:** publish the final summary after playback preparation, guarded by the current explicit-load request. Cancel clears preparation/progress and stale completions cannot replace a newer load.
+- **Validation:** the panel regression emits a late transfer event during preparation and checks the final summary; actual this-job and chain loads, cancellation and retry passed in the app. Screenshots and requests: `.development-artifacts/trajectory-options-20261127/`.
+
+## ISSUE-273 — oxDNA relaxation step counter treats stage progress as step progress (2026-11-27, OPEN)
+
+- **Observed:** native relaxation `5ceae2c5af9d` displays 443,577 / 3,501,000 steps while still in its 1,000-step MC stage. Evidence: `.development-artifacts/tangential-wheel-20261127/tangential-paired-oblique.png` and `campaign.log`.
+- **Reproduce:** select a running oxDNA relaxation with strongly unequal MC, MD and equilibration stage lengths in the unified Jobs card.
+- **Cause:** `backend/core/oxdna_runner.py` reports `(done_stages + stage_fraction) / stage_count`; the fallback in `frontend/src/ui/simulate_jobs.js` multiplies that fraction by total scheduled steps when no explicit step count is supplied.
+- **Expected:** display actual phase/whole-job completed steps or label stage progress without inventing a step count. Preserve distinct stage progress and step-weighted progress.
+- **Scope:** status display only; the native simulation input, stage steps and execution are unaffected. Logged during the tangential-wheel evaluation; not fixed in the Torque Metrics popup change.
+
 ## ISSUE-272 — Flexible strands remain magenta under strain maps (2026-11-27, FIXED)
 
 - **Observed:** marked flexible segments have backend strain values but their separate renderer ignores the scalar map.

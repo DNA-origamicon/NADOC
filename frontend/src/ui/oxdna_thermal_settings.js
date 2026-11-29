@@ -1,3 +1,4 @@
+import { temperatureProtocolControl } from './temperature_protocol_draft.js'
 import { el } from './primitives/index.js'
 import { thermalRunSteps } from './oxdna_thermal_job.js'
 
@@ -17,12 +18,13 @@ export function thermalRecordedSettings(job) {
   const rows = thermalRunSteps(job) || []
   const root = el('div', { className: 'oxdna-thermal-recorded' })
   root.append(el('h3', { text: 'Temperature ramp' }), fields([
-    ['Start (°C)', cfg.start_c], ['End (°C)', cfg.end_c], ['Increment (°C)', cfg.step_c],
+    ...(cfg.protocol_draft?.enabled ? [['Schedule', 'Enabled editor protocol']] : [['Start (°C)', cfg.start_c], ['End (°C)', cfg.end_c], ['Increment (°C)', cfg.step_c]]),
     ['Stop series after melting', cfg.stop_on_unpaired === true],
     ['Unpaired threshold (%)', cfg.stop_on_unpaired ? (cfg.unpaired_threshold ?? 1) * 100 : 'Disabled'],
-    ['Steps per temperature', cfg.block_steps], ['Temperature stages', rows.length],
+    ...(cfg.protocol_draft?.enabled ? [] : [['Steps per temperature', cfg.block_steps]]), ['Temperature stages', rows.length],
     ['Progression', cfg.gate === true ? 'Historical gated protocol' : 'Fixed steps per temperature'],
   ]))
+  if (cfg.protocol_draft) root.append(temperatureProtocolControl(cfg, null, { readOnly: true }))
   if (job.run_config?.melt_stop) {
     const stop = job.run_config.melt_stop
     root.append(el('p', {className: 'wizard-note', text: `Melt threshold reached in ${stop.stage} at step ${Number(stop.step).toLocaleString()}: ${(stop.unpaired_fraction * 100).toFixed(1)}% unpaired. The full dwell finished; later temperatures were skipped.`}))

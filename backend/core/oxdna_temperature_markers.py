@@ -23,9 +23,12 @@ def input_temperature_c(stage_dir, filename="input.txt"):
 
 
 def temperature_metadata(item, seed=False):
-    if len(item) <= 7 or item[7] is None:
-        return {}
-    return {'temperature_c': item[7], 'temperature_start': int(seed)}
+    metadata = {'temperature_start': int(seed)}
+    if len(item) > 7 and item[7] is not None:
+        metadata['temperature_c'] = item[7]
+    if len(item) > 8 and item[8] is not None:
+        metadata['protocol'] = item[8]
+    return metadata
 
 
 def temperature_markers(stages, markers):
@@ -39,13 +42,16 @@ def temperature_markers(stages, markers):
     for stage in stages:
         count = stage['n_frames']
         start = offset + stage.get('temperature_start', 0)
-        if stage.get('temperature_c') is not None and start < offset + count:
+        if (stage.get('temperature_c') is not None or stage.get('protocol')) and start < offset + count:
             marker = next((m for m in result if m['frame'] == start), None)
             if marker is None:
                 marker = {'frame': start, 'label': f"→ {stage['kind']}",
                           'kind': stage['kind'], 'stage_name': stage['name']}
                 result.append(marker)
-            marker.update(temperature_c=stage['temperature_c'], end_frame=offset + count - 1)
+            marker.update(end_frame=offset + count - 1)
+            for key in ('temperature_c', 'protocol'):
+                if key in stage:
+                    marker[key] = stage[key]
         offset += count
     return sorted(result, key=lambda m: m['frame'])
 

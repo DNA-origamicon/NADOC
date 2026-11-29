@@ -35,6 +35,8 @@ class TorsionFixture:
     clamp_images: list[list[float]]
     drive_images: list[list[float]]
     drive_forces: list[list[float]]
+    redistribute: bool = False
+    force_law: str = "legacy"
 
     @property
     def rate(self):
@@ -42,7 +44,8 @@ class TorsionFixture:
 
     def summary(self):
         return {
-            "mode": self.mode, "target": self.target, "axis": self.axis,
+            "mode": self.mode, "target": self.target, "axis": self.axis, "force_law": self.force_law,
+            "redistribute": self.redistribute,
             "center_nm": (np.asarray(self.center) * OXDNA_LENGTH_UNIT).tolist(),
             "clamp_particles": len(self.clamp_indices), "drive_particles": len(self.drive_indices),
             "checkpoint_sha256": self.checkpoint_sha256,
@@ -130,6 +133,7 @@ def _axis_line(design, selection, order, gauge, clamp_center, driven):
 
 
 def _balanced_forces(relative, axis, torque):
+    relative, axis = np.asarray(relative, dtype=float), np.asarray(axis, dtype=float)
     radial = relative - (relative @ axis)[:, None] * axis
     tangent = np.cross(axis, radial)
     lengths = np.linalg.norm(tangent, axis=1)
@@ -145,7 +149,7 @@ def _balanced_forces(relative, axis, torque):
     return tangent * (weights * torque / TORQUE_UNIT)[:, None]
 
 
-def _pose_in_checkpoint(design, reference, selection, order, positions, box):
+def checkpoint_registration(design, reference, order, positions, box):
     from scipy.spatial.transform import Rotation
 
     with reference.open("rb") as stream:
@@ -157,6 +161,14 @@ def _pose_in_checkpoint(design, reference, selection, order, positions, box):
     gauge = np.asarray([whole[key]["backbone_position"] for key in order])
     source_center, gauge_center = source.mean(axis=0), gauge.mean(axis=0)
     registration, _ = Rotation.align_vectors(gauge - gauge_center, source - source_center)
+    return gauge, registration, source_center, gauge_center
+
+
+def _pose_in_checkpoint(design, reference, selection, order, positions, box):
+    from scipy.spatial.transform import Rotation
+
+    gauge, registration, source_center, gauge_center = checkpoint_registration(
+        design, reference, order, positions, box)
     point = np.asarray(selection.position_nm) / OXDNA_LENGTH_UNIT
     axis = Rotation.from_euler("XYZ", selection.rotation_deg, degrees=True).apply([0, 0, 1])
     return gauge, registration.apply(point - source_center) + gauge_center, registration.apply(axis)
@@ -173,7 +185,7 @@ def resolve_fixture(design, checkpoint: Path, request, steps: int, *, design_ref
              else sorted(set(range(len(order))) - set(clamp)))
     if set(clamp) & set(drive):
         raise ValueError("The clamp and drive selections overlap. Choose disjoint sites.")
-    if len(drive) < 2:
+    if len(drive) < (1 if request.force_law == "tangential" else 2):
         raise ValueError("Torque needs at least two driven particles.")
     count = len(order)
     raw = checkpoint.read_bytes()
@@ -194,13 +206,21 @@ def resolve_fixture(design, checkpoint: Path, request, steps: int, *, design_ref
         center, axis = _axis_line(design, request.axis, order, gauge, clamp_center, gauge[drive])
     images = positions - gauge
     held, driven = gauge[clamp], gauge[drive]
-    projected = np.cross(driven - driven.mean(axis=0), axis)
+    projected = np.cross(driven - (center if request.force_law == "tangential" else driven.mean(axis=0)), axis)
     if np.linalg.norm(projected) < 1e-4:
         raise ValueError("The driven sites must span the plane perpendicular to the axis.")
-    forces = (_balanced_forces(driven - center, axis, request.target)
-              if request.mode == "tangential" else np.empty((0, 3)))
+    from backend.core.oxdna_balanced_torque import couple_forces
+    forces = (couple_forces(driven, axis, request.target / TORQUE_UNIT, box) if request.redistribute and request.force_law == "legacy" else
+              _balanced_forces(driven - center, axis, request.target)
+              if request.mode == "tangential" and request.force_law == "legacy" else np.empty((0, 3)))
+    if request.force_law == "tangential":
+        from backend.core.oxdna_tangential_drive import tangential_forces
+        forces = tangential_forces(driven, driven, center, axis,
+            request.target / TORQUE_UNIT if request.mode == "tangential" else 0,
+            rotation=request.mode == "rotation", stiffness=request.drive_stiffness,
+            maintain=request.redistribute)
     return TorsionFixture(
-        mode=request.mode, steps=steps, target=request.target,
+        force_law=request.force_law, mode=request.mode, steps=steps, target=request.target, redistribute=request.redistribute,
         clamp_stiffness=request.clamp_stiffness, drive_stiffness=request.drive_stiffness,
         checkpoint_sha256=digest, axis=axis.tolist(), center=center.tolist(), box=box.tolist(),
         clamp_indices=clamp, drive_indices=drive, clamp_positions=held.tolist(),
@@ -213,7 +233,7 @@ def _vec(values):
     return ",".join(format(value, ".16g") for value in values)
 
 
-def forces_text(fixture: TorsionFixture, banked_steps=0):
+def forces_text(fixture: TorsionFixture, banked_steps=0, protocol=None):
     blocks = []
     held = np.asarray(fixture.clamp_positions) + fixture.clamp_images
     for i, pos in zip(fixture.clamp_indices, held):
@@ -223,7 +243,30 @@ pos0 = {_vec(pos)}
 stiff = {fixture.clamp_stiffness:.16g}
 rate = 0
 dir = 1,0,0""")
-    if fixture.mode == "rotation":
+    from backend.core.oxdna_schedule import command
+    start = command(protocol, banked_steps) if protocol else None
+    slope = (protocol['end']-protocol['start']) / protocol['steps'] if protocol else None
+    if fixture.force_law == "tangential":
+        value = (start if protocol else fixture.target) / TORQUE_UNIT
+        rate = (slope if protocol else 0) / TORQUE_UNIT
+        if fixture.mode == "rotation":
+            value = np.deg2rad(start) if protocol else fixture.rate * banked_steps
+            rate = np.deg2rad(slope) if protocol else fixture.rate
+        blocks.append(f"""type = balanced_torque
+particles = {','.join(map(str, fixture.drive_indices))}
+axis = {_vec(fixture.axis)}
+torque = {value:.16g}
+rate = {rate:.16g}
+tangential_only = 1
+rotation_control = {int(fixture.mode == 'rotation')}
+maintain = {int(fixture.redistribute)}
+stiff = {fixture.drive_stiffness:.16g}
+center = {_vec(fixture.center)}
+references = {'|'.join(_vec(p) for p in fixture.drive_positions)}
+images = {'|'.join(_vec(p) for p in fixture.drive_images)}""")
+    elif fixture.mode == "rotation":
+        base = np.deg2rad(start) if protocol else fixture.rate * banked_steps
+        rate = np.deg2rad(slope) if protocol else fixture.rate
         for i, pos, image in zip(fixture.drive_indices, fixture.drive_positions, fixture.drive_images):
             blocks.append(f"""type = twist
 particle = {i}
@@ -232,16 +275,24 @@ center = {_vec(np.asarray(fixture.center) + image)}
 axis = {_vec(fixture.axis)}
 stiff = {fixture.drive_stiffness:.16g}
 mask = 1,1,1
-base = {fixture.rate * banked_steps:.16g}
-rate = {fixture.rate:.16g}""")
+base = {base:.16g}
+rate = {rate:.16g}""")
+    elif fixture.redistribute:
+        blocks.append(f"""type = balanced_torque
+particles = {','.join(map(str, fixture.drive_indices))}
+axis = {_vec(fixture.axis)}
+torque = {(start if protocol else fixture.target) / TORQUE_UNIT:.16g}
+rate = {(slope if protocol else 0) / TORQUE_UNIT:.16g}""")
     else:
-        for i, vector in zip(fixture.drive_indices, np.asarray(fixture.drive_forces)):
+        vectors = (_balanced_forces(np.asarray(fixture.drive_positions)-fixture.center,
+                                    np.asarray(fixture.axis), 1.0) if protocol else fixture.drive_forces)
+        for i, vector in zip(fixture.drive_indices, np.asarray(vectors)):
             magnitude = np.linalg.norm(vector)
             if magnitude > 0:
                 blocks.append(f"""type = string
 particle = {i}
-F0 = {magnitude:.16g}
-rate = 0
+F0 = {magnitude * start if protocol else magnitude:.16g}
+rate = {magnitude * slope if protocol else 0:.16g}
 dir = {_vec(vector / magnitude)}""")
     return "".join("{\n" + block + "\n}\n" for block in blocks)
 

@@ -1851,9 +1851,9 @@ def read_configuration_unwrapped(
          origami (crossovers + WC pairs) this makes the whole structure ONE
          connected component; a bundle with no crossovers is one component per
          helix-duplex.
-      2. BFS each component, placing every neighbour at the minimum-image position
-         relative to its already-placed neighbour → the component is whole (never
-         torn — only whole-component box shifts happen).
+      2. Traverse each component using minimum-image displacements. Check all
+         covalent edges; if assumed WC contacts introduce box jumps in a strand,
+         retry using covalent components before the rigid-body fit.
       3. Box-shift each whole component to the image nearest its centroid in
          *reference_path* (the initial conf.dat), then **rigid-body superpose**
          (Kabsch: best-fit rotation + translation) the whole assembly onto the
@@ -2175,6 +2175,11 @@ def unwrap_align_to_reference(
                 shift = box * np.round((oc - rc) / box)
                 for k in comp:
                     placed[k] = placed[k] + shift
+
+    # A designed WC edge can span the box after melting and tear a real strand
+    # in the traversal tree. Validate covalent images before any rigid fit.
+    from backend.physics.oxdna_unwrap_guard import preserve_backbone_images
+    placed = preserve_backbone_images(relax, ref, design, box, placed, plan)
 
     # Protein beads (extra_points): unwrap the protein as one rigid component and
     # box-shift it toward the DNA assembly (it is tethered/near the DNA), so it

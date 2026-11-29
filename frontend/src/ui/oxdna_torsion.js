@@ -1,8 +1,14 @@
+import { torqueDisplayPose, transformTorquePose } from '../scene/torque_display_axis.js'
 import '../styles/oxdna_torsion.css'
+import { createTorqueProtocolPlot, annotatedTorqueRows } from './torque_protocol_plot.js'
 import { initTorqueDriveSites } from './torque_drive_sites.js'
 import { el } from './primitives/dom.js'
 import { createButton } from './primitives/button.js'
+import { createModal } from './primitives/modal.js'
 import { downloadHref, downloadText, openMetricExportModal } from './metric_export_modal.js'
+
+import { openProtocolEditor } from './simulation_protocol_editor.js'
+import { protocolSteps, protocolError } from './simulation_protocol_model.js'
 
 const modes = { rotation: 'Rotation ramp', tangential: 'Tangential load' }
 export const DEFAULT_TORQUE_ARROW_SIZE = 100
@@ -18,55 +24,6 @@ function number(value, step = 'any') {
 
 function select(entries) {
   return el('select', { children: Object.entries(entries).map(([value, name]) => el('option', { attrs: { value }, text: name })) })
-}
-
-const channels = {
-  applied: ['applied_torque_pn_nm', '#5cc8e6'],
-  reaction: ['clamp_reaction_pn_nm', '#e8ae68'],
-}
-
-function drawCurve(canvas, rows, trace, angle, axisLabel) {
-  const ctx = canvas.getContext('2d')
-  const valid = rows.filter(r => r[angle] != null)
-  if (!ctx || !valid.length) return
-  const { width, height } = canvas
-  const plot = { left: 55, right: width - 10, top: 18, bottom: height - 26 }
-  const xs = valid.map(r => r[angle])
-  const series = (trace === 'both' ? Object.values(channels) : [channels[trace]])
-    .filter(([key]) => valid.some(row => row[key] != null))
-  const ys = valid.flatMap(r => series.map(([key]) => r[key]))
-  const xmin = Math.min(0, ...xs), xmax = Math.max(0, ...xs)
-  const ymin = Math.min(0, ...ys), ymax = Math.max(0, ...ys)
-  const x = v => plot.left + (plot.right - plot.left) * (v - xmin) / (xmax - xmin || 1)
-  const y = v => plot.bottom - (plot.bottom - plot.top) * (v - ymin) / (ymax - ymin || 1)
-  ctx.fillStyle = '#0d1117'
-  ctx.fillRect(0, 0, width, height)
-  ctx.fillStyle = '#a3afbd'
-  ctx.font = '11px system-ui'
-  ctx.fillText('pN·nm', 3, 11)
-  ctx.fillText(axisLabel, plot.right - ctx.measureText(axisLabel).width, height - 3)
-  ctx.strokeStyle = '#384452'
-  ctx.beginPath()
-  ctx.moveTo(plot.left, plot.top)
-  ctx.lineTo(plot.left, plot.bottom)
-  ctx.lineTo(plot.right, plot.bottom)
-  ctx.stroke()
-  const tick = n => Math.abs(n) >= 1000 ? n.toExponential(1) : fmt(n)
-  ctx.fillText(tick(ymax), 3, plot.top + 5)
-  if (ymax !== ymin) ctx.fillText(tick(ymin), 3, plot.bottom)
-  ctx.fillText(fmt(xmin), plot.left, height - 12)
-  if (xmax !== xmin) ctx.fillText(fmt(xmax), plot.right - 30, height - 12)
-  for (const [key, color] of series) {
-    ctx.strokeStyle = color
-    ctx.lineWidth = 1.6
-    ctx.beginPath()
-    valid.filter(row => row[key] != null).forEach((r, i) => (i ? ctx.lineTo(x(r[angle]), y(r[key])) : ctx.moveTo(x(r[angle]), y(r[key]))))
-    ctx.stroke()
-    if (valid.length === 1) {
-      ctx.fillStyle = color
-      ctx.fillRect(x(xs[0]) - 2, y(valid[0][key]) - 2, 4, 4)
-    }
-  }
 }
 
 function exportRows(rows) {
@@ -103,7 +60,7 @@ function stiffnessControl(rows) {
     el('div', { className: 'oxdna-torsion-grid', children: [field('From twist (°)', from), field('To twist (°)', to)] }), fit, status] })
 }
 
-function renderResults(container, result) {
+function renderResults(container, result, viewState = {}) {
   const last = result.rows.at(-1)
   const relative = result.fixture.clamp_particles && result.rows.some(row => row.twist_deg != null)
   const angle = relative ? 'twist_deg' : 'drive_rotation_deg'
@@ -118,19 +75,7 @@ function renderResults(container, result) {
     ['Maximum clamp motion', fmt(result.max_clamp_displacement_nm, 'nm')],
     ['Backbone bonds past FENE limit', fmt(result.max_backbone_over_limit)],
   ]) table.append(el('dt', { text: label }), el('dd', { text: value }))
-  const chart = el('canvas', { attrs: { width: 310, height: 190, role: 'img', 'aria-label': 'Torque versus ' + axisLabel.toLowerCase() } })
-  const trace = select(result.fixture.clamp_particles
-    ? { both: 'Applied and reaction', reaction: 'Clamp reaction', applied: 'Applied torque' }
-    : { applied: 'Applied torque' })
-  const key = el('div', { className: 'oxdna-torsion-key', children: [
-    el('span', { text: 'Applied' }), el('span', { text: 'Clamp reaction' }),
-  ] })
-  const paint = () => {
-    key.children[0].hidden = trace.value === 'reaction'
-    key.children[1].hidden = trace.value === 'applied'
-    drawCurve(chart, result.rows, trace.value, angle, axisLabel + ' (°)')
-  }
-  trace.addEventListener('change', paint)
+  const plot = createTorqueProtocolPlot(result, viewState)
   const losses = result.pairing_loss.filter(row => row.lost > 0)
   const bond = result.most_stretched_backbone_bond
   const failure = el('details', { children: [
@@ -143,23 +88,51 @@ function renderResults(container, result) {
   ] })
   container.replaceChildren(
     ...(result.job_error ? [el('p', { className: 'oxdna-torsion-error', text: result.job_error })] : []),
-    el('p', { text: `${result.rows.length} sampled frames · from step ${fmt(result.latest_attempt_from_step)}. Late means use the last ${result.late_window_samples} samples.` }),
-    field('Torque–rotation plot', trace), chart, key, table,
+    el('p', { text: `${result.rows.length} sampled frames · from step ${fmt(result.rows[0]?.step ?? result.latest_attempt_from_step)}. Late means use ${result.late_window_samples} samples from the ${result.late_window_basis || 'last 20% of sampled frames'}.` }),
+    ...(result.transfer_ratio_note ? [el('p', {text:result.transfer_ratio_note})] : []),
+    plot.root, table,
     ...(relative ? [stiffnessControl(result.rows)] : []), failure,
   )
-  paint()
-  return chart
+  return plot.canvas
 }
 
 export function initOxdnaTorque({ mount, gizmo, getSelection, getSelectionCenter, getDefaultCenter, onChange }) {
   if (!mount) return { apply() {}, refresh() {}, settings: () => null, arrowSize: () => DEFAULT_TORQUE_ARROW_SIZE, valid: () => true }
   let jobId = null, axis = null, drive = [], editable = false, visible = true, engine = 'oxdna'
-  let legacy = null, fixed = []
+  let legacy = null, fixed = [], forceLaw = 'legacy'
+  let displayedAxis = null, displayJobId = null, displayFrame = null
+  let protocolDraft = null, protocolModal = null, durationSteps = 2000000
   const previewSizes = new Map()
   const enabled = el('input', { attrs: { type: 'checkbox' } })
   const mode = select(modes)
-  const target = number('10')
-  const targetLabel = el('span')
+  let legacyTarget = 10 // Compatibility metadata; execution is controlled by the protocol.
+  const redistribute = el('input', { attrs: { type: 'checkbox', 'aria-label': 'Maintain torque' } })
+  const redistributeField = el('label', { className: 'oxdna-torque-enable', children: [redistribute, el('span', { text: 'Maintain torque' })] })
+  redistributeField.title = 'Forces stay tangent to the selected axis. Maintain torque adjusts magnitudes each step to preserve torque about that axis. Net force and other moment components are not cancelled.'
+  const draftSummary = el('p', { className: 'protocol-editor__note' })
+  const protocolButton = createButton({ label: 'Protocol editor', size: 'sm', onClick: () => {
+    protocolModal?.close()
+    const draft = protocolDraft?.channel === channel() ? protocolDraft : defaultProtocol()
+    if (!editable && !protocolDraft) draft.enabled = false
+    protocolModal = openProtocolEditor({ protocol: draft, channel: draft.channel,
+      unit: draft.channel === 'rotation' ? '°' : 'pN·nm', readOnly: !editable, saved: draft === protocolDraft,
+      onApply: value => {
+        protocolDraft = value
+        if (value.enabled) mode.value = value.channel === 'rotation' ? 'rotation' : 'tangential'
+        if (legacy) legacy = { ...legacy, mode: mode.value, protocol_draft: value }
+        paint()
+        if (editable) {
+          status.textContent = valid() ? '' : 'Save an active protocol for this control mode before running.'
+          onChange?.()
+        }
+      },
+      onClose: () => { protocolModal = null },
+      note: !editable && !protocolDraft
+        ? 'Equivalent profile for the recorded single-value loading. This job did not use a saved protocol.'
+        : 'An active protocol controls the load and duration. Rotation values are absolute angles relative to the initial fixture; signs follow the displayed axis.',
+    })
+  } })
+  protocolButton.dataset.protocolEditor = 'loading'
   const driveStiffness = number('5')
   const modeField = field('Control mode', mode)
   const stiffnessField = field('Drive stiffness (oxDNA units)', driveStiffness)
@@ -183,15 +156,17 @@ export function initOxdnaTorque({ mount, gizmo, getSelection, getSelectionCenter
       return field(name, input)
     }) }),
   ] })
+  editAxis.title = 'Select the arrow and press Tab to switch between translation and rotation.'
+  driveMount.title = 'Setup arrows preview the first nonzero protocol direction on the current geometry, with relative lengths; they do not predict motion. Cyan trajectory arrows show reconstructed actuator forces in oxDNA display and saved trajectory frames. Lengths are proportional within each frame; zero forces have no arrow. Smooth playback interpolates saved vectors.'
+  const axisFrameNote = el('p', {className:'protocol-editor__note'})
   const axisFields = el('details', { className: 'oxdna-torsion-coordinates', children: [
     el('summary', { text: 'Position and rotation' }),
     vector('Position (nm)', 'Axis position', position), vector('Rotation (°)', 'Axis rotation', rotation),
   ] })
   const setup = el('div', { className: 'oxdna-torsion-setup', children: [
-    modeField, el('label', { children: [targetLabel, target] }), stiffnessField,
-    driveMount,
+    redistributeField, modeField, stiffnessField,
+    protocolButton, draftSummary, driveMount,
     el('strong', { text: 'Axis of Rotation' }), sizeField, editAxis,
-    el('p', { text: 'Select the arrow and press Tab to switch between move and rotate.' }),
     axisFields, center,
   ] })
   const enableLabel = el('label', { className: 'oxdna-torque-enable', children: [
@@ -206,13 +181,25 @@ export function initOxdnaTorque({ mount, gizmo, getSelection, getSelectionCenter
   function defaultAxis() {
     return { kind: 'pose', position_nm: getDefaultCenter?.() || [0, 0, 0], rotation_deg: [0, 0, 0] }
   }
+  function viewAxis(value) {
+    if (displayJobId !== jobId) return value
+    if (displayFrame) return transformTorquePose(value, displayFrame)
+    return !editable && displayedAxis ? torqueDisplayPose(displayedAxis) : value
+  }
+  function fromView(value) {
+    return displayJobId === jobId ? transformTorquePose(value, displayFrame, true) : value
+  }
+  function canEditAxis() {
+    return editable && (!displayJobId || (displayJobId === jobId && !!displayFrame))
+  }
   function setAxis(value, updateInputs = true, updateViewport = true) {
     axis = value
+    const shown = viewAxis(value)
     if (updateInputs) {
-      position.forEach((input, i) => { input.value = String(value.position_nm[i]) })
-      rotation.forEach((input, i) => { input.value = String(value.rotation_deg[i]) })
+      position.forEach((input, i) => { input.value = String(shown.position_nm[i]) })
+      rotation.forEach((input, i) => { input.value = String(shown.rotation_deg[i]) })
     }
-    if (updateViewport) gizmo?.setPose(value)
+    if (updateViewport) gizmo?.setPose(shown)
   }
   const drivePicker = initTorqueDriveSites({ mount: driveMount, getSelection,
     canEdit: () => editable,
@@ -221,15 +208,40 @@ export function initOxdnaTorque({ mount, gizmo, getSelection, getSelectionCenter
   function paintDrive() { drivePicker.apply(drive) }
   function paint() {
     enabled.disabled = !editable
+    redistributeField.title = !editable && forceLaw === 'legacy'
+      ? 'Recorded legacy model: fixed force vectors or distributed full-moment forces. Force arrows show the original applied forces.'
+      : 'Forces stay tangent to the selected axis. Maintain torque adjusts magnitudes each step to preserve torque about that axis. Net force and other moment components are not cancelled.'
     setup.hidden = !enabled.checked
     for (const control of setup.querySelectorAll('input, select, button')) control.disabled = !editable
+    for (const control of [...position, ...rotation, center, editAxis]) control.disabled = !canEditAxis()
+    axisFrameNote.textContent = displayFrame && displayJobId === jobId
+      ? 'Coordinates follow the displayed checkpoint. Edits are saved relative to the design and mapped once into the frozen simulation input.'
+      : displayJobId ? 'Use OxDNA display of this job’s starting checkpoint, or turn display off, to edit the axis.'
+        : 'Coordinates are in the design frame. The axis is registered to the relaxed checkpoint when the job is prepared.'
+    axisFields.title = axisFrameNote.textContent
+    center.title = axisFrameNote.textContent
     size.disabled = false
+    protocolButton.disabled = false
+    draftSummary.textContent = protocolDraft
+      ? `${protocolDraft.channel === 'rotation' ? 'Rotation' : 'Torque'} protocol · ${protocolDraft.segments.length} segments · ${protocolSteps(protocolDraft).toLocaleString()} steps. ${protocolDraft.enabled ? 'Active' : 'Inactive'}`
+      : 'No protocol'
+    draftSummary.title = 'Use a protocol for holds, ramps or cyclic loading. An active protocol controls load and duration. Changing control mode deactivates the saved protocol and retains its original units.'
+    mode.title = 'Tangential load prescribes torque about the axis. Rotation ramp uses tangential restoring forces toward rotating targets; radial and axial motion remain free.'
+    mode.disabled = !editable
+    if (editable && enabled.checked) status.textContent = valid() ? ''
+      : !inputsValid() ? 'Enter finite axis and positive stiffness values.' : 'Save an active protocol for this control mode before running.'
     drivePicker.refresh()
-    targetLabel.textContent = mode.value === 'rotation' ? 'Grip rotation (°)' : 'Nominal torque (pN·nm)'
     stiffnessField.hidden = mode.value !== 'rotation'
-    window.dispatchEvent(new CustomEvent('nadoc:torque-display', { detail: { enabled: enabled.checked, fixed } }))
-    gizmo?.setEditable?.(editable)
-    gizmo?.show(visible && engine === 'oxdna' && mount.open && !setup.hidden)
+    redistributeField.hidden = mode.value === 'rotation'
+    if (mode.value === 'rotation') redistribute.checked = false
+    window.dispatchEvent(new CustomEvent('nadoc:torque-display', { detail: { enabled: enabled.checked, fixed, jobId, hasDrivenSites: drive.length > 0 } }))
+    gizmo?.setEditable?.(canEditAxis())
+    const axisVisible = visible && engine === 'oxdna' && mount.open && !setup.hidden
+      && (!displayJobId || (displayJobId === jobId && (!!displayedAxis || !!displayFrame)))
+    gizmo?.show(axisVisible)
+    window.dispatchEvent(new CustomEvent('nadoc:torque-setup-preview', { detail: {
+      visible: axisVisible, settings: settings(), pose: axis ? viewAxis(axis) : null,
+    } }))
   }
   function paintSize() {
     sizeValue.value = size.value + '%'
@@ -237,62 +249,86 @@ export function initOxdnaTorque({ mount, gizmo, getSelection, getSelectionCenter
   }
   function selectAxis() {
     paint()
-    if (editable) gizmo?.select()
+    if (canEditAxis()) gizmo?.select()
+  }
+  const channel = () => mode.value === 'rotation' ? 'rotation' : 'torque'
+  function defaultProtocol() {
+    return { version: 1, enabled: true, channel: channel(), segments: [
+      mode.value === 'rotation' ? { kind: 'ramp', from: 0, to: legacyTarget, steps: durationSteps }
+        : { kind: 'hold', value: legacyTarget, steps: durationSteps },
+    ] }
+  }
+  function inputsValid() {
+    return Number.isFinite(driveStiffness.valueAsNumber) && driveStiffness.valueAsNumber > 0
+      && [...position, ...rotation].every(input => Number.isFinite(input.valueAsNumber))
   }
   function valid() {
-    return !enabled.checked || (Number.isFinite(target.valueAsNumber)
-      && Number.isFinite(driveStiffness.valueAsNumber) && driveStiffness.valueAsNumber > 0
-      && [...position, ...rotation].every(input => Number.isFinite(input.valueAsNumber)))
+    return !enabled.checked || (inputsValid() && !!protocolDraft?.enabled && !protocolError(protocolDraft, channel()))
   }
   function settings() {
     if (!enabled.checked) return null
-    if (legacy) return legacy
-    return { mode: mode.value, target: target.valueAsNumber, axis, drive, drive_stiffness: driveStiffness.valueAsNumber }
+    if (legacy) return editable ? { ...legacy, force_law: 'tangential', ...(protocolDraft ? { protocol_draft: protocolDraft } : {}) } : legacy
+    return { ...(editable || forceLaw === 'tangential' ? { force_law: 'tangential' } : {}), ...(redistribute.checked ? { redistribute: true } : {}), mode: mode.value, target: legacyTarget, axis, drive, drive_stiffness: driveStiffness.valueAsNumber, ...(protocolDraft ? { protocol_draft: protocolDraft } : {}) }
   }
   function commit() {
     legacy = null
-    status.textContent = valid() ? '' : 'Enter finite axis, load and stiffness values.'
-    if (editable && valid()) onChange?.()
+    paint()
+    status.textContent = valid() ? '' : !inputsValid() ? 'Enter finite axis and positive stiffness values.' : 'Save an active protocol for this control mode before running.'
+    if (editable && inputsValid()) onChange?.()
   }
   enabled.addEventListener('change', () => {
     if (enabled.checked && !axis) setAxis(defaultAxis())
+    if (enabled.checked && !protocolDraft) protocolDraft = defaultProtocol()
     paint()
     commit()
   })
+  redistribute.addEventListener('change', () => { paint(); commit() })
   mode.addEventListener('change', () => {
-    target.value = mode.value === 'rotation' ? '10' : '50'
+    // Torque and rotation have different units. Retain the saved protocol, but
+    // deactivate it when switching control mode instead of reinterpreting values.
+    if (protocolDraft?.enabled) protocolDraft = { ...protocolDraft, enabled: false }
+    legacyTarget = mode.value === 'rotation' ? 10 : 50
     if (!(driveStiffness.valueAsNumber > 0)) driveStiffness.value = '5'
     paint()
     commit()
   })
-  for (const input of [target, driveStiffness]) input.addEventListener('input', commit)
+  driveStiffness.addEventListener('input', commit)
   size.addEventListener('input', () => {
     paintSize()
     selectAxis()
     if (!editable && jobId) previewSizes.set(jobId, size.valueAsNumber)
-    if (editable && valid()) onChange?.()
+    if (editable && inputsValid()) onChange?.()
   })
   for (const input of [...position, ...rotation]) input.addEventListener('input', () => {
-    if ([...position, ...rotation].every(n => Number.isFinite(n.valueAsNumber))) setAxis({ kind: 'pose', position_nm: position.map(n => n.valueAsNumber),
-      rotation_deg: rotation.map(n => n.valueAsNumber) }, false)
+    if (!canEditAxis()) return
+    if ([...position, ...rotation].every(n => Number.isFinite(n.valueAsNumber))) setAxis(fromView({ kind: 'pose', position_nm: position.map(n => n.valueAsNumber),
+      rotation_deg: rotation.map(n => n.valueAsNumber) }), false)
     selectAxis()
     commit()
   })
   gizmo?.setOnChange(value => {
-    if (!editable || !enabled.checked) return
-    setAxis(value, true, false)
+    if (!canEditAxis() || !enabled.checked) return
+    setAxis(fromView(value), true, false)
     commit()
   })
   center.addEventListener('click', () => {
+    if (!canEditAxis()) return
     const point = getSelectionCenter?.()
     if (!point) { status.textContent = 'Select one or more elements in the viewport.'; return }
-    setAxis({ ...axis, position_nm: point })
+    setAxis(fromView({ ...viewAxis(axis), position_nm: point }))
     selectAxis()
     commit()
   })
   editAxis.addEventListener('click', selectAxis)
   axisFields.addEventListener('toggle', () => {
     if (axisFields.open) selectAxis()
+  })
+  window.addEventListener('nadoc:torque-display-axis', ({detail}) => {
+    displayedAxis = detail.value
+    displayJobId = detail.jobId
+    displayFrame = detail.editFrame || null
+    if (axis) setAxis(axis)
+    paint()
   })
   mount.addEventListener('toggle', paint)
   window.addEventListener('nadoc:left-tab-change', ({ detail }) => {
@@ -302,6 +338,7 @@ export function initOxdnaTorque({ mount, gizmo, getSelection, getSelectionCenter
   window.addEventListener('nadoc:simulation-engine', ({ detail }) => { engine = detail.engine; paint() })
 
   function refresh(job, canEdit) {
+    if (editable !== canEdit) protocolModal?.close()
     editable = canEdit
     if (!editable || job?.job_id !== jobId) {
       status.textContent = job?.run_config?.torsion
@@ -311,7 +348,12 @@ export function initOxdnaTorque({ mount, gizmo, getSelection, getSelectionCenter
     paint()
   }
   function apply(job, canEdit) {
+    // A settings autosave may finish while the user is editing the popup.
+    if (job?.job_id !== jobId || editable !== canEdit) protocolModal?.close()
     const config = job?.run_config?.torsion
+    forceLaw = config?.force_law || 'legacy'
+    protocolDraft = config?.protocol_draft ? JSON.parse(JSON.stringify(config.protocol_draft)) : null
+    durationSteps = Number(job?.run_config?.steps || job?.stages?.[0]?.steps || 2000000)
     const savedAxis = config?.axis?.kind === 'pose' ? config.axis : null
     const sameJob = jobId === job?.job_id
     jobId = job?.job_id ?? null
@@ -319,7 +361,9 @@ export function initOxdnaTorque({ mount, gizmo, getSelection, getSelectionCenter
     legacy = config && !savedAxis ? config : null
     enabled.checked = !!config
     mode.value = config?.mode || 'rotation'
-    target.value = String(config?.target ?? 10)
+    redistribute.checked = !!config?.redistribute
+    legacyTarget = Number(config?.target ?? 10)
+    if (editable && config && !protocolDraft) protocolDraft = defaultProtocol()
     driveStiffness.value = String(config?.drive_stiffness ?? 5)
     size.value = String((!editable && previewSizes.get(jobId)) || job?.run_config?.torque_arrow_size || DEFAULT_TORQUE_ARROW_SIZE)
     paintSize()
@@ -342,16 +386,19 @@ export function initTorqueMetrics({ mount, getJob, result, lastError }) {
   const display = mount.querySelector('[data-torque-display]')
   const download = mount.querySelector('[data-torque-export]')
   const status = mount.querySelector('[role=status]')
-  const output = mount.querySelector('[data-torque-output]')
+  let popup = null
+  let chart = null
+  function closePopup() { popup?.close() }
   let selected = null
   let pending = null
   const cached = new Map()
+  const views = new Map()
   function refresh() {
     const job = getJob?.()
     const id = job?.job_id ?? null
     if (selected !== id) {
       selected = id
-      output.replaceChildren()
+      closePopup()
       status.textContent = ''
     }
     mount.hidden = !job?.run_config?.torsion
@@ -368,7 +415,7 @@ export function initTorqueMetrics({ mount, getJob, result, lastError }) {
       if (!data) throw new Error(lastError?.() || 'Could not generate torque metrics.')
       cached.set(id, data)
       if (selected === id) {
-        output.replaceChildren()
+        closePopup()
         status.textContent = data.rows.length + ' sampled frames'
       }
     } catch (error) {
@@ -379,20 +426,36 @@ export function initTorqueMetrics({ mount, getJob, result, lastError }) {
     }
   })
   display.addEventListener('click', () => {
-    if (output.childElementCount) output.replaceChildren()
-    else renderResults(output, cached.get(selected))
+    if (!cached.has(selected) || popup) return
+    const body = el('div', { className: 'oxdna-torsion oxdna-torsion-measurement' })
+    if (!views.has(selected)) views.set(selected, {})
+    chart = renderResults(body, cached.get(selected), views.get(selected))
+    const title = `Torque metrics · ${getJob()?.name || selected}`
+    popup = createModal({ title, body, size: 'lg', className: 'oxdna-torque-results',
+      actions: [createButton({ label: 'Export', onClick: exportMetrics })],
+      onClose: () => {
+        popup = null
+        chart = null
+        if (!mount.hidden && !display.disabled) display.focus()
+      },
+    })
+    popup.root.setAttribute('aria-label', title)
+    popup.open()
+    popup.header.querySelector('button').focus()
   })
-  download.addEventListener('click', async () => {
+  async function exportMetrics() {
     const jobId = selected
     const data = cached.get(jobId)
+    if (!data) return
     const choice = await openMetricExportModal()
     if (choice?.png) {
-      const displayed = jobId === selected ? output.querySelector('canvas') : null
-      const chart = displayed || renderResults(el('div'), data)
-      downloadHref('nadoc-torque.png', chart.toDataURL('image/png'))
+      const displayed = jobId === selected ? chart : null
+      const exportChart = displayed || renderResults(el('div'), data, views.get(jobId) || {})
+      downloadHref('nadoc-torque.png', exportChart.toDataURL('image/png'))
     }
-    if (choice?.data) exportRows(data.rows)
-  })
+    if (choice?.data) exportRows(annotatedTorqueRows(data))
+  }
+  download.addEventListener('click', exportMetrics)
   refresh()
   return { refresh }
 }

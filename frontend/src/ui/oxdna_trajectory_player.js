@@ -39,7 +39,7 @@ import { interpolationNeighbors } from '../scene/trajectory_interpolation.js'
  */
 export function markerPositions(markers, nFrames) {
   if (!Array.isArray(markers) || !nFrames) return []
-  if (nFrames === 1) return markers.filter(m => Number.isFinite(m.temperature_c) && m.frame === 0).map(m => ({ ...m, pct: 0 }))
+  if (nFrames === 1) return markers.filter(m => (Number.isFinite(m.temperature_c) || m.protocol) && m.frame === 0).map(m => ({ ...m, pct: 0 }))
   return markers.map((m) => ({
     ...m,
     pct: Math.max(0, Math.min(100, (m.frame / (nFrames - 1)) * 100)),

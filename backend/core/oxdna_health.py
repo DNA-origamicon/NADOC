@@ -20,6 +20,7 @@ from __future__ import annotations
 from backend.core.trajectory_cache import persistent_analysis
 
 from backend.core.oxdna_temperature_markers import temperature_metadata, temperature_markers
+from backend.core.oxdna_display_axis import AXIS_KEY, axis_record
 
 import math
 import os
@@ -2894,7 +2895,8 @@ def _aligned_cache_key(stages, reference_conf_path, max_frames, copies):
     return (tuple(sig), int(max_frames), bool(copies),
             tuple(len(item) < 6 or item[5] is not False for item in stages),
             tuple(item[6] if len(item) > 6 else None for item in stages),
-            tuple(item[7] if len(item) > 7 else None for item in stages))
+            tuple(item[7] if len(item) > 7 else None for item in stages),
+            repr([item[8:] for item in stages]))
 
 
 def _traj_file_sig(path):
@@ -3063,6 +3065,12 @@ def _aligned_downsampled_frames(
             _capture_particle_key(i, trailing_extra_strand_length)
             for i in range(int(n_trailing_extra))
         )
+    has_torque_axis = any(len(item) > 9 and item[9] for item in stages)
+    if has_torque_axis:
+        key_list.append(AXIS_KEY)
+        from backend.core.oxdna_force_vectors import FORCE_KEY
+        count = max((len(item[9].get('_drive_keys', [])) for item in stages if len(item)>9 and item[9]), default=0)
+        key_list.extend((FORCE_KEY,i,0) for i in range(count))
     protein_frame = None
     if include_proteins and getattr(design, "protein_attachments", []):
         from backend.physics.oxdna_protein import trajectory_protein_frames
@@ -3171,6 +3179,7 @@ def _aligned_downsampled_frames(
         name, kind, path = item[0], item[1], item[2]
         marker_label = item[3] if len(item) > 3 else None
         field = item[4] if len(item) > 4 else None
+        fixture = item[9] if len(item) > 9 else None
         eff = eff_lens[i]
         if eff == 0:
             continue
@@ -3222,7 +3231,7 @@ def _aligned_downsampled_frames(
             )
             hit = (
                 _frame_cache_get(frame_key)
-                if ref_sig is not None and frame_transform is None
+                if ref_sig is not None and frame_transform is None and not has_torque_axis
                 else None
             )
             if hit is not None:
@@ -3233,6 +3242,8 @@ def _aligned_downsampled_frames(
             else:
                 missing.append(idx)
         if missing:
+            from backend.core.oxdna_force_vectors import force_records, frame_steps
+            force_steps = frame_steps(path, missing) if fixture else {}
             box = _parse_box_nm(path)
             do_align = box is not None and np.all(box > 0)
 
@@ -3247,6 +3258,9 @@ def _aligned_downsampled_frames(
                     )
                 else:
                     af = unwrap_align_to_reference(fr, ref, design, box, plan=_plan_for(fr), align=align) if do_align else fr
+                if fixture:
+                    af = {**af, **axis_record(fixture, fr, af, box),
+                          **force_records(fixture, fr, af, force_steps[idx], item[8] if len(item)>8 else None)}
                 if protein_frame is not None:
                     af.update(protein_frame(protein_positions))
                 if idx == 0 and frame_transform is not None:
@@ -3258,7 +3272,7 @@ def _aligned_downsampled_frames(
                         }
                     )
                 aligned[idx] = _transform(af) if _transform is not None else af
-                if ref_sig is not None and frame_transform is None:
+                if ref_sig is not None and frame_transform is None and not has_torque_axis:
                     _frame_cache_put(
                         (
                             tsig,
@@ -3367,7 +3381,7 @@ def _flatten_cg_frame_array(frame: dict, key_list):
     out = np.zeros((n, 9))
     out[:, 0:3] = oxdna_backbone_sites(cm, a1, a3)
     for i, key in enumerate(key_list):
-        if key[0] in {"__gold__", "__protein_transform__"}: out[i, 0:3] = cm[i]
+        if key[0] in {"__gold__", "__protein_transform__", "__torque_axis__", "__torque_force__"}: out[i, 0:3] = cm[i]
     out[:, 3:6] = a1
     out[:, 6:9] = a3
     return out.astype(np.float32, copy=False).reshape(-1)
@@ -3406,7 +3420,7 @@ def _flatten_cg_frame_ntrj_array(
     out = np.empty((n, 6), dtype=dtype)
     out[:, 0:3] = oxdna_backbone_sites(cm, a1, a3)
     for i, key in enumerate(key_list):
-        if key[0] in {"__gold__", "__protein_transform__"}: out[i, 0:3] = cm[i]
+        if key[0] in {"__gold__", "__protein_transform__", "__torque_axis__", "__torque_force__"}: out[i, 0:3] = cm[i]
     out[:, 3:6] = a1
     return np.ascontiguousarray(out.reshape(-1))
 
@@ -3693,7 +3707,7 @@ def composite_trajectory_meta(design, stages, max_frames: int = 200) -> dict:
         if s["count"] > 0:
             if s["prepend_seed"]:
                 s["count"] += 1
-                if "temperature_c" in s:
+                if "temperature_c" in s or "protocol" in s:
                     s["temperature_start"] = 1
             break
 
@@ -3737,7 +3751,7 @@ def composite_trajectory_meta(design, stages, max_frames: int = 200) -> dict:
                 "kind": s["kind"],
                 "n_frames": keep,
                 "field": s.get("field"),
-                **({k: s[k] for k in ("temperature_c", "temperature_start")} if "temperature_c" in s else {}),
+                **{k: s[k] for k in ("temperature_c", "temperature_start", "protocol") if k in s},
             }
         )
         out_n += keep

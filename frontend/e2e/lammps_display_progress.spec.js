@@ -86,6 +86,7 @@ test('LAMMPS final display reports its processing phases', async ({ page }) => {
     }).observe(target, { childList: true, subtree: true, characterData: true })
   })
   await page.locator('#oxdna-jobs-traj-toggle').check()
+  await page.locator('#oxdna-jobs-traj-load').click()
   await expect(page.locator('#oxdna-jobs-traj-status')).toContainText('frames — play or scrub', { timeout: 90_000 })
   test.info().annotations.push({ type: 'trajectory-elapsed-ms', description: String(Date.now() - trajectoryStarted) })
   const trajectoryPhases = await page.evaluate(() => [...new Set(window.__lammpsTrajectoryPhases)])

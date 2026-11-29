@@ -90,20 +90,21 @@ test('headlessly saved duplex submodel is visible after reopening its job', asyn
       value: i.value, disabled: i.disabled, label: i.parentElement.textContent.trim(),
     })))
     fs.writeFileSync(info.outputPath('visualization-options.json'), JSON.stringify(options, null, 2))
-    expect(options.map(o => o.value)).toEqual(expect.arrayContaining(['display','flex','deviation','strain','traj','traj-full']))
+    expect(options.map(o => o.value)).toEqual(expect.arrayContaining(['display','flex','deviation','strain','traj']))
     if (manifest.display_relaxed) {
       await expect(page.locator('#oxdna-submodel-projection')).toContainText('simulation VRAM 0 MiB')
-      for (const value of ['display', 'flex', 'deviation', 'strain', 'traj', 'traj-full']) {
+      for (const value of ['display', 'flex', 'deviation', 'strain', 'traj']) {
         const radio = page.locator('input[name="oxdna-viz"][value="' + value + '"]')
         if (await radio.isDisabled()) continue // Availability follows the normal job type.
         await radio.check()
+        if (value === 'traj') await page.locator('#oxdna-jobs-traj-load').click()
         await expect(radio).toBeChecked()
-        const expectedMode = { display: 'relaxed', flex: 'rmsf', deviation: 'deviation', strain: 'strain', traj: 'trajectory', 'traj-full': 'trajectory' }[value]
+        const expectedMode = { display: 'relaxed', flex: 'rmsf', deviation: 'deviation', strain: 'strain', traj: 'trajectory' }[value]
         await expect.poll(() => page.evaluate(() => window.__nadocOxdnaDisplay.mode())).toBe(expectedMode)
         await page.screenshot({ path: info.outputPath('duplex-mode-' + value + '.png') })
       }
     }
-    await page.locator('#oxdna-jobs-traj-full-toggle').scrollIntoViewIfNeeded()
+    await page.locator('#oxdna-jobs-traj-toggle').scrollIntoViewIfNeeded()
     await page.screenshot({ path: info.outputPath('duplex-options.png') })
     await expect(page.locator('#oxdna-jobs-occupancy-toggle')).toHaveCount(0)
   }

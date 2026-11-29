@@ -99,3 +99,21 @@ it('defaults melt stop on, edits percent, and preserves legacy full ramps', () =
   expect(oxdnaProductionPayload({thermal_ramp:{start_c:25,end_c:30,step_c:5,block_steps:10000}}).thermal_ramp.stop_on_unpaired).toBe(false)
   mount.remove()
 })
+
+it('activates a temperature protocol, and cancel discards edits',()=>{
+  let config={...THERMAL_DEFAULTS,start_c:25,end_c:30,block_steps:2000}
+  const mount=document.createElement('div');document.body.append(mount)
+  const draw=()=>mount.replaceChildren(thermalControls(config,next=>{config=next;draw()}));draw()
+  const stages=thermalStages({},config)
+  mount.querySelector('[data-protocol-editor]').click()
+  let value=document.querySelector('[aria-label="Segment 1 Value (°C)"]');value.value='70';value.dispatchEvent(new Event('input'))
+  ;[...document.querySelectorAll('button')].find(b=>b.textContent==='Cancel').click()
+  expect(config.protocol_draft).toBeUndefined()
+  mount.querySelector('[data-protocol-editor]').click()
+  value=document.querySelector('[aria-label="Segment 1 Value (°C)"]');value.value='70';value.dispatchEvent(new Event('input'))
+  ;[...document.querySelectorAll('button')].find(b=>b.textContent==='Save protocol').click()
+  expect(oxdnaProductionPayload({parentJobId:'p',thermal_ramp:config}).thermal_ramp.protocol_draft.segments[0].value).toBe(70)
+  expect(thermalStages({},config)).not.toEqual(stages)
+  expect(thermalStages({},config)[0]).toMatchObject({temperature:'343.15K',refresh_vel:false})
+  expect(config.start_c).toBe(25);mount.remove()
+})

@@ -10,6 +10,7 @@ each busy job is reported with the right ``engine`` key, ``resource_class`` and 
 from __future__ import annotations
 
 import backend.api.routes_jobs as routes_jobs
+from types import SimpleNamespace
 import backend.core.cando_runner as cando_runner
 import backend.core.lammps_runner as lammps_runner
 import backend.core.mrdna_runner as mrdna_runner
@@ -24,6 +25,29 @@ def _no_reconcile(monkeypatch):
     monkeypatch.setattr(lammps_runner, "reconcile_lammps_status", lambda j, w: j)
     monkeypatch.setattr(mrdna_runner, "reconcile_mrdna_status", lambda j, w: j)
     monkeypatch.setattr(cando_runner, "reconcile_cando_status", lambda j, w: j)
+
+
+def test_activity_source_path_normalizes_absolute_and_symlink_workspace(tmp_path):
+    ws = tmp_path / "runtime"
+    ws.mkdir()
+    alias = tmp_path / "workspace"
+    alias.symlink_to(ws, target_is_directory=True)
+    relative = "torsion tests/6HB.nadoc"
+    for root in (ws, alias):
+        job = SimpleNamespace(design_source_path=str(root / relative))
+        assert routes_jobs._activity_source_path(job, alias) == relative
+    job = SimpleNamespace(design_source_path=relative)
+    assert routes_jobs._activity_source_path(job, alias) == relative
+
+
+def test_activity_source_path_preserves_external_and_distinct_folder_paths(tmp_path):
+    ws = tmp_path / "workspace"
+    external = str(tmp_path / "other" / "6HB.nadoc")
+    job = SimpleNamespace(design_source_path=external)
+    assert routes_jobs._activity_source_path(job, ws) == external
+    for folder in ("first", "second"):
+        job.design_source_path = str(ws / folder / "6HB.nadoc")
+        assert routes_jobs._activity_source_path(job, ws) == f"{folder}/6HB.nadoc"
 
 
 def test_collect_active_covers_lammps_mrdna_cando(tmp_path, monkeypatch):

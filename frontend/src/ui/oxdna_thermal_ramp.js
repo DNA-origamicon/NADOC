@@ -1,3 +1,5 @@
+import { temperatureProtocolControl } from './temperature_protocol_draft.js'
+import { protocolError, protocolPieces } from './simulation_protocol_model.js'
 import { createInput, el } from './primitives/index.js'
 
 export const THERMAL_DEFAULTS = Object.freeze({ start_c: 25, end_c: 85, step_c: 5,
@@ -8,13 +10,15 @@ export const THERMAL_PHYSICS_DEFAULTS = Object.freeze({ dt: 0.005, thermostat: '
   diff_coeff: 2.5, newtonian_steps: 100, sequence_dependent: true })
 
 export function thermalConfig(config) {
-  return Object.fromEntries(Object.keys(THERMAL_DEFAULTS).map(key =>
-    [key, config?.[key] ?? (key === 'stop_on_unpaired' && config ? false : THERMAL_DEFAULTS[key])]))
+  return { ...Object.fromEntries(Object.keys(THERMAL_DEFAULTS).map(key =>
+    [key, config?.[key] ?? (key === 'stop_on_unpaired' && config ? false : THERMAL_DEFAULTS[key])])),
+    ...(config?.protocol_draft ? { protocol_draft: JSON.parse(JSON.stringify(config.protocol_draft)) } : {}) }
 }
 
 export function thermalError(config) {
   if (!config) return null
   const c = thermalConfig(config)
+  if (c.protocol_draft && (c.protocol_draft.channel !== 'temperature' || protocolError(c.protocol_draft, 'temperature'))) return 'Correct the saved temperature protocol draft.'
   for (const key of Object.keys(THERMAL_DEFAULTS))
     if (!Number.isFinite(Number(c[key]))) return `${key} must be finite.`
   if (typeof c.stop_on_unpaired !== 'boolean') return 'Choose whether to stop after melting.'
@@ -37,6 +41,11 @@ export function thermalCadence(c, requested) {
 export function thermalStages(stage, config) {
   if (!config || thermalError(config)) return [stage]
   const c = thermalConfig(config)
+  if (c.protocol_draft?.enabled) return protocolPieces(c.protocol_draft).map((p,i)=>({...stage,
+    name:`${i+1}_thermal`,purpose:'Temperature protocol',steps:p.steps,temperature:`${Number((p.start+273.15).toFixed(7))}K`,
+    min_bp_retained:0,max_backbone_force:null,max_backbone_force_far:null,refresh_vel:false,
+    print_conf_interval:thermalCadence({block_steps:p.steps},stage.print_conf_interval),
+    print_energy_every:thermalCadence({block_steps:p.steps},stage.print_energy_every)}))
   const distance = Math.abs(c.end_c - c.start_c), direction = c.end_c >= c.start_c ? 1 : -1
   return Array.from({ length: Math.ceil(distance / c.step_c - 1e-10) + 1 }, (_, i) => ({ ...stage,
     name: `${i + 1}_thermal`, purpose: 'Fixed temperature dwell',
@@ -74,6 +83,7 @@ export function thermalControls(config, onChange, { salt, concentration } = {}) 
       ] })
     }),
   })
+  root.append(temperatureProtocolControl(c, onChange))
   root.append(note('Heat or cool through temperature plateaus after relaxation. Runs locally with full-system dynamics.'),
     fields([['start_c', 'Start (°C)'], ['end_c', 'End (°C)'], ['step_c', 'Increment (°C)']], 'oxdna-thermal__grid--three'),
     fields([['block_steps', 'Steps per temperature']]))
@@ -87,6 +97,7 @@ export function thermalControls(config, onChange, { salt, concentration } = {}) 
   if (c.stop_on_unpaired) root.append(fields([['unpaired_threshold', 'Unpaired bases (%)']]),
     note('Finish the current temperature’s full dwell, then skip later temperatures if any recorded frame meets this threshold. Counts DNA bases without any hydrogen bond, including bases that were single-stranded initially.'))
   root.append(note('New ramps use sequence-dependent oxDNA2 and a Brownian thermostat. Salt defaults to the continued job’s saved concentration. Use the simulation parameter controls to change these settings for every temperature.'))
-  root.append(note('Every temperature runs for this fixed number of steps. Energy data are recorded for metrics; they do not extend or stop a stage.'))
+  for (const key of ['start_c','end_c','step_c','block_steps']) root.querySelector(`[data-thermal-field="${key}"]`).disabled=!!c.protocol_draft?.enabled
+  root.append(note(c.protocol_draft?.enabled ? 'The enabled protocol controls temperatures and durations.' : 'Every temperature runs for this fixed number of steps. Energy data are recorded for metrics; they do not extend or stop a stage.'))
   return root
 }

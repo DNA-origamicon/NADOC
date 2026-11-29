@@ -79,3 +79,5 @@
 .oxdna-driven-sites-highlight input { min-height: 0; accent-color: #35d9ef; }
 .oxdna-driven-sites-status { margin-top: 4px; min-height: 14px; }
 .oxdna-driven-sites-list [aria-disabled=true] { cursor: default !important; opacity: .45; }
+
+.oxdna-torque-results { width: 820px; }

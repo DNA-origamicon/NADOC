@@ -100,7 +100,7 @@ def fixture_checkpoint(tmp_path, monkeypatch):
 
 def test_fixture_validates_frozen_checkpoint_and_overlap(fixture_checkpoint):
     checkpoint, refs = fixture_checkpoint
-    request = TorsionTest(target=5, clamp=refs[:3], drive=refs[3:7])
+    request = TorsionTest(force_law="legacy", target=5, clamp=refs[:3], drive=refs[3:7])
     fixture = resolve_fixture(SimpleNamespace(), checkpoint, request, 2000)
     assert fixture.clamp_indices == [0, 1, 2]
     assert fixture.drive_indices == [3, 4, 5, 6]
@@ -122,7 +122,7 @@ def test_axis_can_be_offset_from_both_grips_and_reuse_structure_anchors(fixture_
     point = np.array([2, 2, 1])
     axis = ({"kind": kind, "start": refs[7:8], "end": refs[8:]} if kind == "selections"
             else {"kind": kind, "point_nm": point * OXDNA_LENGTH_UNIT, "direction": [0, 3, 4]})
-    request = TorsionTest(target=20, axis=axis, clamp_anchors=[{"kind": "cluster", "id": "anchor-cluster"}],
+    request = TorsionTest(force_law="legacy", target=20, axis=axis, clamp_anchors=[{"kind": "cluster", "id": "anchor-cluster"}],
                           drive=refs[3:7])
     fixture = resolve_fixture(SimpleNamespace(), checkpoint, request, 2000)
     assert fixture.clamp_indices == [0, 1, 2]
@@ -143,7 +143,7 @@ def test_axis_can_be_offset_from_both_grips_and_reuse_structure_anchors(fixture_
 ])
 def test_axis_rejects_undefined_direction(fixture_checkpoint, axis, error):
     checkpoint, refs = fixture_checkpoint
-    request = TorsionTest(target=5, axis=axis, clamp=refs[:3], drive=refs[3:7])
+    request = TorsionTest(force_law="legacy", target=5, axis=axis, clamp=refs[:3], drive=refs[3:7])
     with pytest.raises(ValueError, match=error):
         resolve_fixture(SimpleNamespace(), checkpoint, request, 2000)
 
@@ -163,7 +163,7 @@ def test_pose_is_registered_to_checkpoint_and_can_drive_without_anchors(fixture_
     checkpoint.write_text("\n".join(records) + "\n")
     monkeypatch.setattr(oxdna_torsion, "unwrap_align_to_reference", lambda posed, *args, **kwargs: posed)
 
-    request = TorsionTest(target=10, axis={"kind": "pose", "position_nm": [0, OXDNA_LENGTH_UNIT, 0],
+    request = TorsionTest(force_law="legacy", target=10, axis={"kind": "pose", "position_nm": [0, OXDNA_LENGTH_UNIT, 0],
                                          "rotation_deg": [30, 0, 0]})
     fixture = resolve_fixture(SimpleNamespace(), checkpoint, request, 2000, design_reference=reference)
     assert fixture.clamp_indices == []

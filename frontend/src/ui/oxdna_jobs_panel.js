@@ -1,3 +1,4 @@
+import { initOxdnaVisualizationOptions } from './oxdna_visualization_options.js'
 import {umbrellaResultActions} from './oxdna_umbrella_results.js'
 import { initThermalSelection } from './oxdna_thermal_selection.js'
 import { isThermalRun, thermalRunNumbers } from './oxdna_thermal_job.js'
@@ -710,8 +711,7 @@ export function initOxdnaJobsPanel({ submodel = null, oxdnaDisplay = null, lammp
   const seedBtn       = document.getElementById('oxdna-jobs-seed-btn')
   const seedStatus    = document.getElementById('oxdna-jobs-seed-status')
   const trajToggle    = document.getElementById('oxdna-jobs-traj-toggle')
-  const trajFullToggle = document.getElementById('oxdna-jobs-traj-full-toggle')
-  const trajInterval = document.getElementById('oxdna-jobs-traj-interval')
+  let vizOptions = null
   const trajStatus    = document.getElementById('oxdna-jobs-traj-status')
   const thermalSelection = initThermalSelection({ stopTrajectory: () => _setTrajOff(), host: document.getElementById('oxdna-jobs-viz-body') })
   const trajLoadProgress = document.getElementById('oxdna-jobs-traj-load-progress')
@@ -732,8 +732,9 @@ export function initOxdnaJobsPanel({ submodel = null, oxdnaDisplay = null, lammp
   // always shows a selection — including after a programmatic turn-off (job switch,
   // lost trajectory, live-mode takeover, design edit).
   function _syncVizOffRadio() {
+    vizOptions?.sync()
     if (!vizOffRadio) return
-    const anyOn = [displayToggle, flexToggle, trajToggle, trajFullToggle, autorefineDevToggle,
+    const anyOn = [displayToggle, flexToggle, trajToggle, autorefineDevToggle,
                    strainToggle].some(t => t?.checked)
     if (!anyOn) vizOffRadio.checked = true
   }
@@ -1436,9 +1437,16 @@ export function initOxdnaJobsPanel({ submodel = null, oxdnaDisplay = null, lammp
     const saved = _jobSettings.overlay(job).run_config
     const canEditTorque = torqueEditable(job)
     const torqueSpec = canEditTorque ? torque.settings() : saved?.torsion
-    const torqueSignature = spec => spec && JSON.stringify([spec.mode, spec.target, spec.axis, spec.drive, spec.drive_stiffness])
+    const torqueSignature = spec => spec && JSON.stringify([spec.mode, spec.target, spec.axis, spec.drive, spec.drive_stiffness, spec.protocol_draft, !!spec.redistribute])
     const torqueChanged = torqueSignature(torqueSpec ?? null) !== torqueSignature(saved?.torsion ?? null)
     const pending = _jobSettings.hasPending(job.job_id)
+    if (!pending && torqueSpec?.protocol_draft && saved?.torsion
+        && torqueSignature({ ...torqueSpec, protocol_draft: null }) === torqueSignature({ ...saved.torsion, protocol_draft: null })
+        && JSON.stringify(torqueSpec.protocol_draft) !== JSON.stringify(saved.torsion.protocol_draft)) {
+      _jobSettings.change(job, { torsion: { ...saved.torsion, protocol_draft: torqueSpec.protocol_draft } })
+      _controlsSignature = _settingsSignature(_jobSettings.overlay(job))
+      return
+    }
     const size = torque.arrowSize()
     const sizeChanged = canEditTorque && size !== (saved?.torque_arrow_size ?? DEFAULT_TORQUE_ARROW_SIZE)
     const elementsChanged = torqueChanged || relaxationElementsSignature(patch) !== relaxationElementsSignature(saved)
@@ -1949,6 +1957,7 @@ export function initOxdnaJobsPanel({ submodel = null, oxdnaDisplay = null, lammp
       }
       _setTrajOff()
     }
+    if (_selectedId !== jobId && (_trajBusy || (trajToggle?.checked && !_trajJobId))) _setTrajOff()
     const controlsChanged = _controlsJobId !== jobId || _controlsSignature !== _settingsSignature(_jobSettings.overlay(job))
     if (!thermalSelection.set(job, thermalStage)) return false
     _selectedId = jobId
@@ -2307,7 +2316,7 @@ export function initOxdnaJobsPanel({ submodel = null, oxdnaDisplay = null, lammp
     // run's own viewability) — skip the oxDNA sampling/trajectory gates below so a poll
     // can't re-disable them.
     if (_lammpsMode) return
-    if (gateStorageVisualization(job, [displayToggle, flexToggle, autorefineDevToggle, strainToggle, strainMetricSel, strainAggregationSel, trajToggle, trajFullToggle])) return
+    if (gateStorageVisualization(job, [displayToggle, flexToggle, autorefineDevToggle, strainToggle, strainMetricSel, strainAggregationSel, trajToggle])) return
 
     // Flexibility map (RMSF) — unlocks as soon as a production run has STARTED
     // (done OR running).  A mid-run map is preliminary; the confidence readout
@@ -2368,13 +2377,10 @@ export function initOxdnaJobsPanel({ submodel = null, oxdnaDisplay = null, lammp
       seedBtn.style.color = ok ? '#c9d1d9' : '#484f58'
     }
 
-    // View trajectory (sparse + full) — unlock once the job has any trajectory data
-    // (≥1 stage started).  Sparse shows the composite relaxation + all production runs;
-    // full shows only this job's own frames, unstrided.  Both are locked while a live
-    // session is running (shared overlay).
+    // Trajectory setup unlocks once frames are available; Live owns the same overlay.
     if (!_trajBusy) {
       const ok = !liveOn && thermalSelection.hasTrajectory(job, hasTrajectory)
-      for (const t of [trajToggle, trajFullToggle]) {
+      for (const t of [trajToggle]) {
         if (!t) continue
         t.disabled = !ok
         const lab = t.closest('label')
@@ -2673,6 +2679,8 @@ export function initOxdnaJobsPanel({ submodel = null, oxdnaDisplay = null, lammp
    *  looking at it (leaving the tab). An explicit toggle-off still frees the memory. */
   function _setTrajOff({ keepCache = false } = {}) {
     trajPlayer.stop()
+    trajPlayer.setPreparing(null)
+    trajPlayer.setLoading(null)
     _trajBusy = false
     _trajJobId = null
     oxdnaDisplay?.cancelPendingLoad?.()
@@ -2684,7 +2692,6 @@ export function initOxdnaJobsPanel({ submodel = null, oxdnaDisplay = null, lammp
       }
     }
     if (trajToggle) trajToggle.checked = false
-    if (trajFullToggle) trajFullToggle.checked = false
     if (trajControls) trajControls.style.display = 'none'
     _heavyBuildKind = null
     _trajPrep = null
@@ -2711,15 +2718,13 @@ export function initOxdnaJobsPanel({ submodel = null, oxdnaDisplay = null, lammp
     trajPlayer.setLoading({ done: d.loaded, total: d.total, phase: 'transferring' })
     _setTrajStatus(`Transferring and decoding trajectory… ${Math.round(100 * d.loaded / d.total)}%`, _C.accent)
   })
-  // scope: 'lineage' = sparse (whole ancestor chain, strided to ~200 frames — the fast
-  // view) | 'job' = full (this job's own stages only, every frame written, no stride).
-  async function _refreshTraj(scope = 'lineage') {
+  // Both scopes use the explicit frame interval chosen before Load.
+  async function _refreshTraj(scope = 'job', interval = 1, isCurrent = () => true) {
     if (storageUnavailable(_selectedJob())) return
     if (!_selectedId || !oxdnaDisplay) return
-    scope = thermalSelection.scope(_selectedJob(), scope)
+    if (scope === 'job') scope = thermalSelection.scope(_selectedJob(), scope)
     const full = scope !== 'lineage'
-    const interval = Number(trajInterval?.value ?? 1)
-    if (full && (!Number.isSafeInteger(interval) || interval < 1 || interval > 100_000_000)) {
+    if ((!Number.isSafeInteger(interval) || interval < 1 || interval > 100_000_000)) {
       showToast('Frame interval must be a positive whole number.', 'warn')
       return
     }
@@ -2739,7 +2744,7 @@ export function initOxdnaJobsPanel({ submodel = null, oxdnaDisplay = null, lammp
       display: 'Apply first frame',
     }
     const showProgress = (p) => {
-      if (!p) return
+      if (!p || !isCurrent()) return
       const label = phaseLabels[p.phase] || 'Prepare trajectory'
       trajPlayer.setLoading({ ...p, label })
       const pct = p.total ? Math.round((100 * p.done) / p.total) : 0
@@ -2757,25 +2762,26 @@ export function initOxdnaJobsPanel({ submodel = null, oxdnaDisplay = null, lammp
     const jobId = _selectedId
     let sawBackendProgress = false
     const poll = setInterval(async () => {
-      if (!_trajBusy) return
+      if (!_trajBusy || !isCurrent()) return
       const p = await api.getOxdnaTrajectoryProgress(jobId).catch(() => null)
-      if (_trajBusy && p?.active) {
+      if (_trajBusy && isCurrent() && p?.active) {
         sawBackendProgress = true
         showProgress(p)
-      } else if (_trajBusy && sawBackendProgress && p && !p.active) {
+      } else if (_trajBusy && isCurrent() && sawBackendProgress && p && !p.active) {
         showProgress({ done: 0, total: 0, phase: 'transferring' })
       }
     }, 250)
     let r
     try {
       r = await oxdnaDisplay.loadTrajectory(
-        _selectedId, alignToggle ? alignToggle.checked : true, scope, full && interval > 1 ? interval : undefined,
+        _selectedId, alignToggle ? alignToggle.checked : true, scope, interval,
         showProgress)
     } catch (error) {
       r = { ok: false, reason: error.message || 'Could not load trajectory' }
     } finally {
       clearInterval(poll)
     }
+    if (!isCurrent()) return
     if (r.ok) {
       _trajJobId = jobId   // the loaded frames belong to THIS job (see _selectJob's unload gate)
       if (trajControls) trajControls.style.display = ''
@@ -2786,14 +2792,13 @@ export function initOxdnaJobsPanel({ submodel = null, oxdnaDisplay = null, lammp
       _lastTrajField = undefined
       _applyTrajField(0)
       const nProd = (r.stages || []).filter(s => s.kind === 'production').length
-      _setTrajStatus(full
+      const summary = full
         ? `${r.n_frames} loaded frames · every ${interval} saved frame${interval === 1 ? '' : 's'} · this job only`
-        : `${r.n_frames} frames · relaxation + ${nProd} production run${nProd === 1 ? '' : 's'}`,
-        _C.ok)
-      if (!await trajPlayer.prepare()) _setTrajStatus('Playback preparation incomplete — retry Play', _C.warn)
+        : `${r.n_frames} loaded frames · every ${interval} saved frame${interval === 1 ? '' : 's'} · job chain (${nProd} production run${nProd === 1 ? '' : 's'})`
+      const prepared = await trajPlayer.prepare()
+      if (!isCurrent()) return
+      _setTrajStatus(prepared ? summary : 'Playback preparation incomplete — retry Play', prepared ? _C.ok : _C.warn)
     } else {
-      if (trajToggle) trajToggle.checked = false
-      if (trajFullToggle) trajFullToggle.checked = false
       if (trajControls) trajControls.style.display = 'none'
       _setTrajStatus(r.reason || 'no trajectory', _C.warn)
     }
@@ -2802,34 +2807,19 @@ export function initOxdnaJobsPanel({ submodel = null, oxdnaDisplay = null, lammp
     trajPlayer.setLoading(null)
     _updateButtons(_selectedJob())
   }
-  // Both trajectory radios run the same path and differ only in composite scope.
-  // They are peers in the `oxdna-viz` radio group, so switching between them fires
-  // this twice — once unchecked (→ _setTrajOff) and once checked (→ reload).
-  async function _onTrajToggle(toggle, scope) {
-    if (_lammpsMode) { _lammpsViz('traj'); return }
-    if (!toggle.checked) { _setTrajOff(); return }
-    if (!_selectedId) {
-      toggle.checked = false; showToast('Select an oxDNA job first', 'warn'); _syncVizOffRadio(); return
-    }
-    if (!thermalSelection.hasTrajectory(_selectedJob(), hasTrajectory)) {
-      toggle.checked = false; _setTrajStatus('No trajectory yet', _C.warn); _syncVizOffRadio(); return
-    }
-    oxdnaLive?.stop()   // mutually exclusive with the live overlay
-    // Tear down by ACTIVE mode (radios already cleared the peer checkboxes).
-    if (oxdnaDisplay?.mode() === 'relaxed') _setDisplayOff()
-    if (oxdnaDisplay?.mode() === 'rmsf') _setFlexOff()
-    if (oxdnaDisplay?.mode() === 'deviation') _setDeviationOff()
-    if (oxdnaDisplay?.mode() === 'strain') _setStrainOff()
-    // Switching sparse↔full leaves the OTHER trajectory mode still active (both are
-    // mode 'trajectory', so the teardowns above don't fire) — stop playback and clear
-    // the stale frame cache before reloading at the new scope.
-    if (oxdnaDisplay?.mode() === 'trajectory') { trajPlayer.stop(); oxdnaDisplay.stopAndRestore() }
-    await _refreshTraj(scope)
-  }
-  trajToggle?.addEventListener('change', () => _onTrajToggle(trajToggle, 'lineage'))
-  trajFullToggle?.addEventListener('change', () => _onTrajToggle(trajFullToggle, 'job'))
-  trajInterval?.addEventListener('change', () => {
-    if (trajFullToggle?.checked && !_lammpsMode) void _onTrajToggle(trajFullToggle, 'job')
+  vizOptions = initOxdnaVisualizationOptions({
+    getJobId: () => _selectedId,
+    getMetadata: (id, scope, signal) => api.getOxdnaTrajectoryMeta(id, scope, 1, signal),
+    reset: () => {
+      oxdnaLive?.stop()
+      if (_lammpsMode) void _lammpsViz('off')
+      else if (oxdnaDisplay?.mode() || _displayLoading || _flexBusy || _strainBusy || _devBusy) _allDisplaysOff()
+      _setTrajOff()
+    },
+    abort: () => _setTrajOff(),
+    load: (scope, interval, current) => _lammpsMode ? _lammpsViz('traj', current) : _refreshTraj(scope, interval, current),
+    onError: message => _setTrajStatus(message, _C.warn),
+    supportsSampling: () => !_lammpsMode,
   })
 
   // ── Use as NAMD seed (Phase 2 — feed relaxed coords into a NAMD MD run) ─────
@@ -2991,15 +2981,15 @@ export function initOxdnaJobsPanel({ submodel = null, oxdnaDisplay = null, lammp
     if (_lammpsMode) {
       const kind = displayToggle?.checked ? 'display' : flexToggle?.checked ? 'flex'
         : autorefineDevToggle?.checked ? 'deviation' : trajToggle?.checked ? 'traj' : null
-      if (kind) await _lammpsViz(kind)
+      if (kind === 'traj') vizOptions?.invalidate()
+      else if (kind) await _lammpsViz(kind)
       return
     }
     if (displayToggle?.checked) await _refreshDisplay()
     else if (flexToggle?.checked) await _refreshFlex()
     else if (autorefineDevToggle?.checked) await _refreshDeviation()
     else if (strainToggle?.checked) await _refreshStrain()
-    else if (trajFullToggle?.checked) await _refreshTraj('job')
-    else if (trajToggle?.checked) await _refreshTraj('lineage')
+    else if (trajToggle?.checked) vizOptions?.invalidate()
   })
   function _setDisplayOff() {
     ++_displayRequest
@@ -3033,10 +3023,10 @@ export function initOxdnaJobsPanel({ submodel = null, oxdnaDisplay = null, lammp
     if (displayToggle) displayToggle.checked = false
     if (flexToggle) flexToggle.checked = false
     if (trajToggle) trajToggle.checked = false
-    if (trajFullToggle) trajFullToggle.checked = false
     if (autorefineDevToggle) autorefineDevToggle.checked = false
     if (strainToggle) strainToggle.checked = false
     if (trajControls) trajControls.style.display = 'none'
+    vizOptions?.sync()
   }
   displayToggle?.addEventListener('change', async () => {
     if (_lammpsMode) { _lammpsViz('display'); return }
@@ -3073,7 +3063,7 @@ export function initOxdnaJobsPanel({ submodel = null, oxdnaDisplay = null, lammp
   // Same 4 mutually-exclusive views as oxDNA (radio group), driven by `lammpsDisplay`.
   // Only ONE radio fires `change` per switch, so each call clears the prior overlay then
   // shows the selected view. No field arrows / heavy-rep (LAMMPS is coarse-grained only).
-  async function _lammpsViz(kind) {
+  async function _lammpsViz(kind, isCurrent = () => true) {
     lammpsDisplay?.stopAndRestore()
     trajPlayer.stop()
     if (trajControls) trajControls.style.display = 'none'
@@ -3128,6 +3118,7 @@ export function initOxdnaJobsPanel({ submodel = null, oxdnaDisplay = null, lammp
       const r = await lammpsDisplay.loadTrajectory(
         id, alignToggle ? alignToggle.checked : true, onProgress,
       )
+      if (!isCurrent()) return
       if (r.ok) { if (trajControls) trajControls.style.display = ''; trajPlayer.setTrajectory(r.n_frames, r.markers)
         _setTrajStatus(`${r.n_frames} frames — play or scrub`, _C.ok) }
       else { _setTrajStatus(r.reason || 'no trajectory', _C.warn); if (trajToggle) trajToggle.checked = false; _syncVizOffRadio() }
