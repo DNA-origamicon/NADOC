@@ -27,7 +27,7 @@ export function initTorqueDriveGlow({ designRenderer, store }) {
     refresh()
   })
   window.addEventListener('nadoc:torque-display', ({ detail }) => {
-    enabled = detail.enabled
+    enabled = detail.enabled && detail.visible !== false
     refresh()
   })
   window.addEventListener('nadoc:simulation-engine', ({ detail }) => { engine = detail.engine; refresh() })

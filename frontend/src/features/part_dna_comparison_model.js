@@ -111,7 +111,12 @@ function validateNativeComponent(value, scopedSamples) {
     extent.set(helix.id, [helix.bp_start, helix.bp_start + helix.length_bp - 1])
   }
   for (const strand of topology.strands) {
-    shape(strand, ['id', 'domains', 'strand_type', 'sequence', 'color', 'is_reference'])
+    shape(strand, ['id', 'domains', 'strand_type', 'sequence', 'color', 'is_reference',
+      ...(Object.hasOwn(strand, 'loops') ? ['loops'] : [])])
+    // Current native projections include the strand-loop inventory, including
+    // an empty list on ordinary DNA. Older v2/v3 packets omit it. Nonempty
+    // unpaired loops need their own complete nucleotide projection.
+    if (Object.hasOwn(strand, 'loops')) list(strand.loops, 0)
     if (!['scaffold', 'staple'].includes(strand.strand_type) || strand.id.startsWith('__lnk__')) fail('unsupported DNA strand')
     list(strand.domains, DNA_DISPLAY_LIMITS.domains); domainCount += strand.domains.length
     if (!strand.domains.length || domainCount > DNA_DISPLAY_LIMITS.domains) fail('DNA domain allowance exceeded')

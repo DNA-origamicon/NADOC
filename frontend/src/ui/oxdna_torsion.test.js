@@ -364,3 +364,59 @@ it('preserves unsaved popup edits through same-job autosave refreshes',()=>{
  mount.querySelector('[data-protocol-editor]').click();panel.apply({...job,job_id:'other'},true)
  expect(document.querySelector('.protocol-editor')).toBeNull()
 })
+
+it('clears every torque overlay on card close and deselection, including late trajectory events', async () => {
+  const { initAnchorGlow } = await import('../scene/anchor_glow.js')
+  const { initTorqueDriveGlow } = await import('../scene/torque_drive_glow.js')
+  const { initTorqueForceArrows } = await import('../scene/torque_force_arrows.js')
+  const { Scene } = await import('three')
+  document.body.innerHTML = '<details id="torque" open></details>'
+  const mount = document.querySelector('#torque')
+  const emit = (name, detail) => window.dispatchEvent(new CustomEvent(name, { detail }))
+  const base = { kind: 'base', helixId: 'h', bp: 0, direction: 'FORWARD' }
+  const entries = [{ pos: { x: 2, y: 0, z: 0 }, nuc: { helix_id: 'h', bp_index: 0, direction: 'FORWARD' } }]
+  const shown = { anchors: [], drive: [] }
+  const renderer = { getBackboneEntries: () => entries,
+    setAnchorGlow: e => { shown.anchors = e }, clearAnchorGlow: () => { shown.anchors = [] },
+    setTorqueDriveGlow: e => { shown.drive = e }, clearTorqueDriveGlow: () => { shown.drive = [] } }
+  let design = { id: 'first-document' }
+  const subscribers = []
+  const store = { getState: () => ({ currentDesign: design }), subscribe(fn) { subscribers.push(fn) } }
+  const anchors = initAnchorGlow({ designRenderer: renderer, store, followTorqueVisibility: true })
+  initTorqueDriveGlow({ designRenderer: renderer, store })
+  const scene = new Scene()
+  initTorqueForceArrows({ scene, designRenderer: renderer, store })
+  const gizmo = { show: vi.fn(), setPose: vi.fn(), setOnChange: vi.fn() }
+  const panel = initOxdnaTorque({ mount, gizmo })
+  const job = { job_id: 'visibility', run_config: { torsion: { mode: 'tangential', target: 200,
+    axis: { kind: 'pose', position_nm: [0, 0, 0], rotation_deg: [0, 0, 0] }, drive: [base] } } }
+  panel.apply(job, false)
+  anchors.setAnchors([base])
+  emit('nadoc:anchors-change', { engine: 'oxdna-drive', anchors: [base], highlighted: [base] })
+  const frame = () => emit('nadoc:torque-display-axis', { jobId: job.job_id, value: { position_nm: [0, 0, 0], direction: [0, 0, 1] }, forces: [{ position_nm: [2, 0, 0], force_pn: [0, 1, 0] }] })
+  frame()
+  expect(shown.anchors).toHaveLength(1)
+  expect(shown.drive).toHaveLength(1)
+  expect(scene.getObjectByName('torque-force-arrows').visible).toBe(true)
+  mount.open = false; mount.dispatchEvent(new Event('toggle'))
+  anchors.setAnchors([base]); emit('nadoc:display-rebuilt', {}); frame()
+  expect(shown).toEqual({ anchors: [], drive: [] })
+  expect(gizmo.show).toHaveBeenLastCalledWith(false)
+  expect(scene.getObjectByName('torque-force-arrows').visible).toBe(false)
+  mount.open = true; mount.dispatchEvent(new Event('toggle'))
+  expect(shown.anchors).toHaveLength(1)
+  expect(shown.drive).toHaveLength(1)
+  // Poll refresh must clear old job state even before the shared run cards apply.
+  panel.refresh(null, false); anchors.setAnchors([base]); frame()
+  expect(panel.settings()).toBe(null)
+  expect(shown).toEqual({ anchors: [], drive: [] })
+  expect(gizmo.show).toHaveBeenLastCalledWith(false)
+  expect(scene.getObjectByName('torque-force-arrows').visible).toBe(false)
+  panel.apply(job, false); mount.open = false; mount.dispatchEvent(new Event('toggle'))
+  emit('nadoc:simulation-engine', { engine: 'namd' }); anchors.setAnchors([base])
+  expect(shown.anchors).toHaveLength(1)
+  emit('nadoc:simulation-engine', { engine: 'oxdna' }); panel.refresh(null, false)
+  design = { id: 'new-document' }; subscribers.forEach(fn => fn())
+  anchors.setAnchors([base])
+  expect(shown.anchors).toHaveLength(1) // New document's ordinary pre-job setup.
+})

@@ -95,3 +95,19 @@ routing semantics and resource limits are unchanged.
 `tests/test_polymer_deformation_preview.py` verifies prepare/evaluate/append,
 unchanged source and seam topology, retained command inputs, and independent
 history audit after Bend.
+
+
+## Count-one circle workflow and live qualification — November 30, 2026
+
+For circular part specimens, route the straight precursor fully, run Route for
+Polymerization, and use Bend's “Curve to make polymer circle” with count 1. Keep
+the existing seam strands; do not replace this with post-bend manual wrap ligations.
+Assign Staple Sequences supplies the new connectors. Nominal bundle length is
+not necessarily the periodic repeat: the 640-bp SQ 2x3 specimen routes to a
+672-bp repeat (4032 paired bp total), with native count-one curvature 360/672.
+
+Live creation/Apply/reopen succeeded on the user's six-helix HC test.nadoc,
+and history editing succeeded on the SQ polymer-circle specimen. Two shared
+editor defects were fixed under ISSUE-294: empty `Strand.loops` inventory schema
+drift, and capture dropping document rename history. No molecular geometry,
+phase, routing or polymer-count formulas changed. No simulation qualification.

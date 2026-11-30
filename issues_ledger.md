@@ -1,5 +1,67 @@
 # Issues & bugs ledger — "fix next issue" loop
 
+## ISSUE-294 — Routed Bend previews reject empty loops and lose rename history (2026-11-30, FIXED)
+
+The full circular rim's Bend editor closed with “incomplete or unsupported display
+fields”: native strand DTOs now include `loops: []`, while the closed JavaScript
+schema rejected that field. Admit the empty inventory, retain compatibility with
+older packets, and explicitly refuse populated unpaired loops until their complete
+projection is supported. No geometry or routing formulas changed.
+
+A second live Apply attempt returned `recipe_not_reproducible` / metadata mismatch.
+Bounded capture excluded document_history, losing the recorded document rename.
+Capture/admission now charge and isolate that journal as a proof input while still
+excluding recovery snapshots. Rename authority is replayed, not inferred or waived.
+Regressions cover rename/edit source isolation, budgets, actual Python→JavaScript
+count-one circle creation/edit/display, and unsupported-loop refusal. Evidence:
+`.development-artifacts/polymer-bend-20261130/`.
+
+
+## ISSUE-293 — Smoke run has four failures outside the Corner Join flow (2026-11-29, OPEN)
+
+Required `just smoke` during Corner Join integration: 23 passed, 2 skipped, four
+failures. Initial page title, Honeycomb creation and assembly-exit setup timed out;
+Close Session expected a visible operation-progress indicator but it stayed hidden.
+These failures are not yet root-caused or established as regressions. The dedicated
+Corner Join browser flow passes dropdown → preview → apply → undo/redo → save →
+Library reopen with zero console errors. No smoke assertions or timeouts changed.
+Test parts, temporary project stores, and Playwright output were cleaned up.
+Details: `.development-artifacts/t-joint-corner-method-20261129/implementation-validation.json`.
+
+
+## ISSUE-292 — Existing Corner atom goldens differ from the current fitter (2026-11-29, OPEN)
+
+Four frozen Corner atom comparisons (hc2, sq2, six, square) differ by up to
+0.42624, 0.10560, 0.40773 and 0.45339 nm respectively. The pre-change selector
+loaded directly from Git produces exactly the same coordinate counts and maximum
+deltas. Experimental Corner Join changes only selector eligibility, not fitting.
+No goldens or molecular constants were changed. The new T-joint independently
+matches its previously reviewed native result. Evidence:
+`.development-artifacts/t-joint-corner-method-20261129/prechange-golden-check.json`.
+
+## ISSUE-291 — Generated fine routing discards a command's proof version (2026-11-29, FIXED)
+
+Reconstructing the routed T socket failed at the user's positional v2 end resize:
+`fine_routing` overwrote its declared version with v1. Preserve an explicit native
+version and default only unversioned inputs to v1. The portable 170-command Corner
+Join fixture includes this resize and independently replays after composition.
+
+
+## ISSUE-290 — Flexible mark replay changes connector orientation across processes (2026-11-29, FIXED)
+
+A freshly reopened shortened T-joint failed the mandatory process audit on
+`flexible_connections` despite same-process replay passing. Mark/unmark commands
+re-derived set-ordered components without recording native anchor/list choices;
+load/import also discarded valid cached choices. The public route now captures
+reference-only choices and replay applies the existing join choice resolver.
+Load refresh retains resolvable saved choices while repairing stale legacy caches.
+No topology or molecular geometry algorithm changed. Regression tests reverse
+native traversal and cover mark, delete, clear and load refresh. Three rebuilt
+T-joint parts pass separate-process publication audits with different hash seeds.
+Evidence: `.development-artifacts/t-joint-balanced-20261129/`. Superseded screen
+inputs remain local, excluded from the verified optimization comparison.
+
+
 ## ISSUE-289 — Publication detector proposes probability plots as routing (2026-11-29, OPEN)
 
 Read-only DOI/PDF recovery audit for Chhabra2020: article-reconstruction/analyze

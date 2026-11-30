@@ -38,6 +38,9 @@ def corner_insert_links(design, *, exclude_helix_ids=None, strand_ids=None):
     operations = {params.get('operation_id') for _, kind, params in command_rows(design, limit)
                   if kind == 'corner' and type(params.get('_proof_version')) is int
                   and params['_proof_version'] in (1, 2, 3)}
+    operations.update(params.get('bridge_identity_seed') for _, kind, params in command_rows(design, limit)
+                      if kind == 'cluster-join' and params.get('method') == 'corner'
+                      and type(params.get('_proof_version')) is int and params['_proof_version'] == 1)
     if not operations:
         return ()
     endpoints = None if strand_ids is None else {

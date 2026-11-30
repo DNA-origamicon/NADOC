@@ -3534,7 +3534,9 @@ def _place_auto_crossovers(
             continue
 
         sr = build_strand_ranges(
-            current.model_copy(update={"strands": current.active_strands()})
+            current.model_copy(update={"strands": [
+                s for s in current.active_strands() if s.strand_type == StrandType.STAPLE
+            ]})
         )
         ha = helix_map.get(hid_a)
         hb = helix_map.get(hid_b)
@@ -5250,9 +5252,9 @@ def _recompute_flexible_connections(design: Design) -> Design:
     """
     if not design.flexible_segment_marks:
         return design
-    from backend.core.flexible_segments import apply_marks
+    from backend.core.part_flexible_choices import refresh_flexible_connections
 
-    return apply_marks(design)
+    return refresh_flexible_connections(design)
 
 
 def _find_ovhg_or_404(design: Design, overhang_id: str):

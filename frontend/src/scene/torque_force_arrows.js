@@ -42,7 +42,7 @@ export function initTorqueForceArrows({scene, designRenderer, store}) {
     group.userData={arrow_count:count,source:useFrame?'trajectory':'setup-direction-preview',maximum_force_pn:useFrame?vectors.reduce((max,v)=>Math.max(max,Math.hypot(...v.force_pn)),0):null,vectors}
   }
   window.addEventListener('nadoc:torque-display-axis',({detail})=>{frameJob=detail.jobId;recorded=!!(detail.value || detail.forces?.length) && !detail.editFrame;frameVectors=detail.forces||[];paint()})
-  window.addEventListener('nadoc:torque-display',({detail})=>{selectedJob=detail.jobId;enabled=detail.enabled;hasSites=detail.hasDrivenSites;paint()})
+  window.addEventListener('nadoc:torque-display',({detail})=>{selectedJob=detail.jobId;enabled=detail.enabled && detail.visible !== false;hasSites=detail.hasDrivenSites;paint()})
   window.addEventListener('nadoc:simulation-engine',({detail})=>{engine=detail.engine;paint()})
   window.addEventListener('nadoc:left-tab-change',({detail})=>{if(!detail?.navigationOnly){visible=(detail?.openPanels?.includes('dynamics')??detail?.activeTab==='dynamics')&&!detail?.collapsed;paint()}})
   window.addEventListener('nadoc:torque-setup-preview',({detail})=>{preview=detail;paint()})

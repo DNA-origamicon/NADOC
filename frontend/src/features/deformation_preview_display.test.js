@@ -55,6 +55,17 @@ function addPriorSweep(value) {
 }
 
 describe('closed native deformation display and control envelope', () => {
+  it('admits the native empty strand-loop inventory without dropping authored loops', () => {
+    const value = packet()
+    for (const pane of [value.before, value.candidate]) {
+      for (const strand of pane.display_topology.strands) strand.loops = []
+    }
+    expect(validateDeformationPreviewDisplay(value, { prepare: true })).toBe(value)
+    const invalid = structuredClone(value)
+    invalid.before.display_topology.strands[0].loops = [{ helix_id: 'h', bp_index: 0,
+      direction: 'FORWARD', length: 3, aspect_ratio: 3, rotation_deg: 0 }]
+    expect(() => validateDeformationPreviewDisplay(invalid, { prepare: true })).toThrow()
+  })
   it.each([
     ['Prepare', { prepare: true }], ['Evaluate', { prepare: false }], ['controls only', { prepare: false, geometry: false }],
   ])('accepts the actual %s shape without replacing or mutating its graph', (_name, options) => {

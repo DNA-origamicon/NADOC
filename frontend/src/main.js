@@ -1631,7 +1631,7 @@ async function main() {
   // gate). Every engine's card fires `nadoc:anchors-change`; cache the last set per engine
   // and show the selected one, so switching tabs swaps the halo instead of mixing two
   // engines' anchors.  Never fired during construction → no TDZ on the consts below.
-  const anchorGlow = initAnchorGlow({ designRenderer, store, atomisticRenderer })
+  const anchorGlow = initAnchorGlow({ designRenderer, store, atomisticRenderer, followTorqueVisibility: true })
   // Clash / ring-piercing overlay — red glows, cyan diamonds and separate counts.
   // Re-fetches the read-only report when the design geometry changes.
   const clashOverlay = initClashOverlay({ store, designRenderer })

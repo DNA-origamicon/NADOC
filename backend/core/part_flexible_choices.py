@@ -112,6 +112,21 @@ def capture_flexible_choices(design):
     return choices
 
 
+def refresh_flexible_connections(design):
+    """Rebuild the cache while retaining resolvable saved orientation choices.
+
+    Stale legacy caches still self-correct from marks; a valid cache must not
+    randomly reverse a connector when loading in a different Python process.
+    """
+    from backend.core.flexible_segments import apply_marks
+
+    candidate = apply_marks(design)
+    try:
+        return apply_flexible_choices(candidate, capture_flexible_choices(design))
+    except ReferenceResolutionError:
+        return candidate
+
+
 def apply_flexible_choices(design, choices):
     """Orient fresh native components and order them by uniquely resolved choices.
 

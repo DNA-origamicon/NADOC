@@ -34,6 +34,51 @@ async function choosePair() { tool.testApi.pickSite('a-side'); tool.testApi.pick
 afterEach(() => { tool?.dispose(); tool = null; vi.useRealTimers(); document.body.innerHTML = '' })
 
 describe('native Join controller', () => {
+  it('selects Experimental Corner Join through the panel and commits only its checked preview', async () => {
+    const { api } = setup()
+    api.getClusterJoinSites.mockResolvedValue({ ...catalog(), clusters: catalog().clusters.map(c => ({ ...c, eligible: false })), sites: [] })
+    await tool.activate()
+    const method = document.querySelector('[data-join-method]')
+    method.value = 'corner'; method.dispatchEvent(new Event('change'))
+    expect(document.querySelector('[data-join-corner]').hidden).toBe(false)
+    expect(document.querySelector('[data-join-standard]').hidden).toBe(true)
+    for (const [which, id] of [['first', 'A'], ['second', 'B']]) {
+      const select = document.querySelector(`[data-join-corner-select=${which}]`)
+      select.value = id; select.dispatchEvent(new Event('change'))
+    }
+    await vi.advanceTimersByTimeAsync(130)
+    expect(api.previewClusterJoin).toHaveBeenCalledWith({ method: 'corner', fixed_cluster_id: 'A', moving_cluster_id: 'B', outward_nm: 0.2, preserve_scaffold_caps: false, expected_design_id: 'part', expected_revision: 7 }, expect.anything())
+    expect(tool.testApi.toggleFreeMovement()).toBe(false)
+    expect(await tool.apply()).toBe(true)
+    expect(api.applyClusterJoin).toHaveBeenCalledWith(expect.objectContaining({ method: 'corner', preview_token: 'token-1' }))
+  })
+
+  it('sends explicit scaffold-cap preservation from the Corner controls', async () => {
+    const { api } = setup()
+    await tool.activate(); tool.testApi.setMethod('corner')
+    tool.testApi.setCornerSelection('first', 'A'); tool.testApi.setCornerSelection('second', 'B')
+    const caps = document.querySelector('#join-corner-caps')
+    caps.checked = true; caps.dispatchEvent(new Event('input'))
+    await vi.advanceTimersByTimeAsync(130)
+    expect(api.previewClusterJoin).toHaveBeenLastCalledWith(expect.objectContaining({
+      method: 'corner', preserve_scaffold_caps: true,
+    }), expect.anything())
+    expect(caps.checked).toBe(true)
+  })
+
+  it('invalidates a pending Corner preview when the method changes', async () => {
+    const { api } = setup(); const pending = deferred()
+    api.previewClusterJoin.mockReturnValue(pending.promise)
+    await tool.activate(); tool.testApi.setMethod('corner')
+    tool.testApi.setCornerSelection('first', 'A'); tool.testApi.setCornerSelection('second', 'B')
+    await vi.advanceTimersByTimeAsync(130)
+    tool.testApi.setMethod('standard'); pending.resolve(validPreview())
+    await vi.advanceTimersByTimeAsync(1)
+    expect(tool.getState().preview).toBe(null)
+    expect(await tool.apply()).toBe(false)
+    expect(api.applyClusterJoin).not.toHaveBeenCalled()
+  })
+
   it('uses native ports, fixes the first cluster, previews the entire moving pose and commits exactly once', async () => {
     const { api, store, scene, onApplied, design } = setup()
     await tool.activate()

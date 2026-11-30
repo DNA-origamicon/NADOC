@@ -192,12 +192,16 @@ export function anchorAtomGlowScale(mode) {
 }
 
 export function initAnchorGlow({ designRenderer, store, atomisticRenderer = null,
-  resolveEntries = resolveAnchorEntries,
+  resolveEntries = resolveAnchorEntries, followTorqueVisibility = false,
 } = {}) {
   let _anchors = []
   let _lastGeometry = null
+  let torqueVisible = true
+  let torqueOwned = false
+  let documentId = store?.getState?.().currentDesign?.id
 
   function _apply() {
+    if (!torqueVisible) { designRenderer?.clearAnchorGlow?.(); return }
     const design = store?.getState?.().currentDesign
     // Anchors that name their atoms get the per-atom halo when an atomistic rep can
     // serve it; everything else keeps the per-nucleotide bead halo. Splitting rather
@@ -236,11 +240,27 @@ export function initAnchorGlow({ designRenderer, store, atomisticRenderer = null
   /** Re-resolve against the current backbone entries (after a geometry rebuild). */
   function refresh() { if (_anchors.length) _apply() }
 
+  if (followTorqueVisibility) window.addEventListener('nadoc:torque-display', ({ detail }) => {
+    // Deselect retains the run cards and trajectory. Keep their cached anchors
+    // hidden until another job is selected; a late display rebuild must not
+    // resurrect them. Ordinary pre-job anchor setup remains independent.
+    if (detail.jobId) torqueOwned = detail.enabled
+    torqueVisible = detail.engine !== 'oxdna' || !torqueOwned || (!!detail.jobId && detail.visible !== false)
+    _apply()
+  })
+
   // A geometry rebuild replaces the backbone entries (and clears the glow layer);
   // re-resolve so the purple halo tracks the new beads.  Registered after the
   // designRenderer subscriber, so getBackboneEntries() is already fresh here.
   store?.subscribe?.(() => {
-    const geo = store.getState().currentGeometry
+    const state = store.getState()
+    if (followTorqueVisibility && state.currentDesign?.id !== documentId) {
+      documentId = state.currentDesign?.id
+      torqueOwned = false
+      torqueVisible = true
+      clear()
+    }
+    const geo = state.currentGeometry
     if (geo !== _lastGeometry) { _lastGeometry = geo; refresh() }
   })
 

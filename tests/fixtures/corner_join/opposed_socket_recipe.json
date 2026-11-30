@@ -1,0 +1,2421 @@
+{
+  "root_name": "Square wheel - opposed shaft socket",
+  "lattice": "SQUARE",
+  "steps": [
+    {
+      "kind": "independent-section-seed",
+      "params": {
+        "_proof_version": 1,
+        "history_seed": "073a977d-99e2-48fb-88c2-838c862c03a4",
+        "nominal_length_bp": 96,
+        "tracks": [
+          {
+            "key": "cell:0:2",
+            "cell": [
+              0,
+              2
+            ],
+            "intervals": [
+              {
+                "key": "span:0",
+                "lo_bp": 0,
+                "hi_bp": 95
+              }
+            ]
+          },
+          {
+            "key": "cell:0:3",
+            "cell": [
+              0,
+              3
+            ],
+            "intervals": [
+              {
+                "key": "span:0",
+                "lo_bp": 0,
+                "hi_bp": 95
+              }
+            ]
+          },
+          {
+            "key": "cell:0:4",
+            "cell": [
+              0,
+              4
+            ],
+            "intervals": [
+              {
+                "key": "span:0",
+                "lo_bp": 0,
+                "hi_bp": 95
+              }
+            ]
+          },
+          {
+            "key": "cell:0:5",
+            "cell": [
+              0,
+              5
+            ],
+            "intervals": [
+              {
+                "key": "span:0",
+                "lo_bp": 0,
+                "hi_bp": 95
+              }
+            ]
+          },
+          {
+            "key": "cell:1:1",
+            "cell": [
+              1,
+              1
+            ],
+            "intervals": [
+              {
+                "key": "span:0",
+                "lo_bp": 0,
+                "hi_bp": 95
+              }
+            ]
+          },
+          {
+            "key": "cell:1:2",
+            "cell": [
+              1,
+              2
+            ],
+            "intervals": [
+              {
+                "key": "span:0",
+                "lo_bp": 0,
+                "hi_bp": 95
+              }
+            ]
+          },
+          {
+            "key": "cell:1:3",
+            "cell": [
+              1,
+              3
+            ],
+            "intervals": [
+              {
+                "key": "span:0",
+                "lo_bp": 0,
+                "hi_bp": 95
+              }
+            ]
+          },
+          {
+            "key": "cell:1:4",
+            "cell": [
+              1,
+              4
+            ],
+            "intervals": [
+              {
+                "key": "span:0",
+                "lo_bp": 0,
+                "hi_bp": 95
+              }
+            ]
+          },
+          {
+            "key": "cell:1:5",
+            "cell": [
+              1,
+              5
+            ],
+            "intervals": [
+              {
+                "key": "span:0",
+                "lo_bp": 0,
+                "hi_bp": 95
+              }
+            ]
+          },
+          {
+            "key": "cell:1:6",
+            "cell": [
+              1,
+              6
+            ],
+            "intervals": [
+              {
+                "key": "span:0",
+                "lo_bp": 0,
+                "hi_bp": 95
+              }
+            ]
+          },
+          {
+            "key": "cell:2:1",
+            "cell": [
+              2,
+              1
+            ],
+            "intervals": [
+              {
+                "key": "span:0",
+                "lo_bp": 0,
+                "hi_bp": 95
+              }
+            ]
+          },
+          {
+            "key": "cell:2:2",
+            "cell": [
+              2,
+              2
+            ],
+            "intervals": [
+              {
+                "key": "span:0",
+                "lo_bp": 0,
+                "hi_bp": 95
+              }
+            ]
+          },
+          {
+            "key": "cell:2:3",
+            "cell": [
+              2,
+              3
+            ],
+            "intervals": [
+              {
+                "key": "span:0",
+                "lo_bp": 0,
+                "hi_bp": 95
+              }
+            ]
+          },
+          {
+            "key": "cell:2:4",
+            "cell": [
+              2,
+              4
+            ],
+            "intervals": [
+              {
+                "key": "span:0",
+                "lo_bp": 0,
+                "hi_bp": 95
+              }
+            ]
+          },
+          {
+            "key": "cell:2:5",
+            "cell": [
+              2,
+              5
+            ],
+            "intervals": [
+              {
+                "key": "span:0",
+                "lo_bp": 0,
+                "hi_bp": 95
+              }
+            ]
+          },
+          {
+            "key": "cell:2:6",
+            "cell": [
+              2,
+              6
+            ],
+            "intervals": [
+              {
+                "key": "span:0",
+                "lo_bp": 0,
+                "hi_bp": 95
+              }
+            ]
+          },
+          {
+            "key": "cell:3:1",
+            "cell": [
+              3,
+              1
+            ],
+            "intervals": [
+              {
+                "key": "span:0",
+                "lo_bp": 0,
+                "hi_bp": 95
+              }
+            ]
+          },
+          {
+            "key": "cell:3:2",
+            "cell": [
+              3,
+              2
+            ],
+            "intervals": [
+              {
+                "key": "span:0",
+                "lo_bp": 0,
+                "hi_bp": 95
+              }
+            ]
+          },
+          {
+            "key": "cell:3:3",
+            "cell": [
+              3,
+              3
+            ],
+            "intervals": [
+              {
+                "key": "span:0",
+                "lo_bp": 0,
+                "hi_bp": 95
+              }
+            ]
+          },
+          {
+            "key": "cell:3:4",
+            "cell": [
+              3,
+              4
+            ],
+            "intervals": [
+              {
+                "key": "span:0",
+                "lo_bp": 0,
+                "hi_bp": 95
+              }
+            ]
+          },
+          {
+            "key": "cell:3:5",
+            "cell": [
+              3,
+              5
+            ],
+            "intervals": [
+              {
+                "key": "span:0",
+                "lo_bp": 0,
+                "hi_bp": 95
+              }
+            ]
+          },
+          {
+            "key": "cell:3:6",
+            "cell": [
+              3,
+              6
+            ],
+            "intervals": [
+              {
+                "key": "span:0",
+                "lo_bp": 0,
+                "hi_bp": 95
+              }
+            ]
+          },
+          {
+            "key": "cell:4:1",
+            "cell": [
+              4,
+              1
+            ],
+            "intervals": [
+              {
+                "key": "span:0",
+                "lo_bp": 0,
+                "hi_bp": 95
+              }
+            ]
+          },
+          {
+            "key": "cell:4:2",
+            "cell": [
+              4,
+              2
+            ],
+            "intervals": [
+              {
+                "key": "span:0",
+                "lo_bp": 0,
+                "hi_bp": 95
+              }
+            ]
+          },
+          {
+            "key": "cell:4:3",
+            "cell": [
+              4,
+              3
+            ],
+            "intervals": [
+              {
+                "key": "span:0",
+                "lo_bp": 0,
+                "hi_bp": 95
+              }
+            ]
+          },
+          {
+            "key": "cell:4:4",
+            "cell": [
+              4,
+              4
+            ],
+            "intervals": [
+              {
+                "key": "span:0",
+                "lo_bp": 0,
+                "hi_bp": 95
+              }
+            ]
+          },
+          {
+            "key": "cell:4:5",
+            "cell": [
+              4,
+              5
+            ],
+            "intervals": [
+              {
+                "key": "span:0",
+                "lo_bp": 0,
+                "hi_bp": 95
+              }
+            ]
+          },
+          {
+            "key": "cell:4:6",
+            "cell": [
+              4,
+              6
+            ],
+            "intervals": [
+              {
+                "key": "span:0",
+                "lo_bp": 0,
+                "hi_bp": 95
+              }
+            ]
+          },
+          {
+            "key": "cell:5:2",
+            "cell": [
+              5,
+              2
+            ],
+            "intervals": [
+              {
+                "key": "span:0",
+                "lo_bp": 0,
+                "hi_bp": 95
+              }
+            ]
+          },
+          {
+            "key": "cell:5:3",
+            "cell": [
+              5,
+              3
+            ],
+            "intervals": [
+              {
+                "key": "span:0",
+                "lo_bp": 0,
+                "hi_bp": 95
+              }
+            ]
+          },
+          {
+            "key": "cell:5:4",
+            "cell": [
+              5,
+              4
+            ],
+            "intervals": [
+              {
+                "key": "span:0",
+                "lo_bp": 0,
+                "hi_bp": 95
+              }
+            ]
+          },
+          {
+            "key": "cell:5:5",
+            "cell": [
+              5,
+              5
+            ],
+            "intervals": [
+              {
+                "key": "span:0",
+                "lo_bp": 0,
+                "hi_bp": 95
+              }
+            ]
+          }
+        ],
+        "lattice_column_offset": 0
+      }
+    },
+    {
+      "kind": "cluster_create",
+      "params": {
+        "cluster": {
+          "id": "3f802895-3e1c-404f-8c0b-986b6c4a0e1e",
+          "name": "Rounded shaft",
+          "is_default": false,
+          "helix_ids": [
+            "350c42cd-8b8e-5f5d-b573-57c5c6c4242f",
+            "777a48ca-4723-5f9b-bfa4-3fc2e355603d",
+            "a598c613-596a-5811-83d7-c74b01be7326",
+            "2776a632-3696-5b83-b372-3639126ac9c0",
+            "8efb5479-1be2-5919-9eea-7ea1c467345b",
+            "15e7b978-2c2b-58c5-a183-801a4b8121dd",
+            "24e8d7e1-7caf-5d96-bfec-5be60c05ac99",
+            "10d18e94-1473-5a7e-96f4-733e39c82d36",
+            "9e509124-efb3-5195-8053-66e46cc34fa0",
+            "dd9bd34a-3124-579c-93ef-11bdc3310326",
+            "10f8d9f0-a792-51c3-b311-b0e258965937",
+            "274b338b-5570-59cd-abb0-067d4b2909fb",
+            "62bcf600-27f7-5acb-be61-8edaaa2a3c14",
+            "eb2e2d07-5e5b-57ab-84a3-3faa7e23d8a5",
+            "ca4fae39-7824-5bb7-87f8-da0da065adfc",
+            "2e17de76-4e1c-51e4-87d1-86d6670283b0",
+            "d98b521b-dcf5-52e8-a487-faa0a563235d",
+            "9474dfb5-1ca4-5a17-b636-37619232346e",
+            "93ed2db4-35b1-5971-8b32-4f34de39e82c",
+            "482304ea-a0b7-5857-8c3c-2a74813ca12c",
+            "ae3e4d7d-0e46-55d0-831c-af71dab261fa",
+            "b1a93f4a-fa53-52ce-a5dd-48424533af86",
+            "ef1fa84f-de39-5b37-a3fe-f70d8e2ebce6",
+            "19d3259b-b158-5615-81c9-0436c24718cc",
+            "749ff297-1814-5adc-a9d8-4800e7c32043",
+            "97791b93-fa9e-52ca-923d-60690579ce9f",
+            "d1dfff84-7bd6-5fd8-86aa-7551b85f3a80",
+            "86c83ba0-4c18-5c02-b0c3-5f9f3f19c9f4",
+            "a4553fc2-1d7e-5592-85d8-1b35b9682b27",
+            "8fc26e49-c1fe-501b-8bef-24fbef5c3ad6",
+            "cf628273-5f40-5475-99e4-b8335e45be82",
+            "03e81c0c-a249-516e-b1e5-c24c36326f46"
+          ],
+          "domain_ids": [],
+          "base_ids": [],
+          "translation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "parent_cluster_id": null,
+          "folding_order": null,
+          "overhang_duplex_driver_id": null,
+          "color": null,
+          "opacity": 1.0,
+          "auto_created": false
+        },
+        "_proof_version": 3
+      }
+    },
+    {
+      "kind": "auto-scaffold-bounded-section",
+      "params": {
+        "_proof_version": 1,
+        "cluster_id": "3f802895-3e1c-404f-8c0b-986b6c4a0e1e",
+        "lattice_column_offset": 0,
+        "history_seed": "1faf9a7d-3094-4539-af6f-0df7327295fc"
+      }
+    },
+    {
+      "kind": "cluster_op",
+      "params": {
+        "cluster_id": "3f802895-3e1c-404f-8c0b-986b6c4a0e1e",
+        "translation": [
+          -2.25,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "pivot": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "independent-section-seed",
+      "params": {
+        "_proof_version": 1,
+        "history_seed": "6f97e80f-52ce-405f-8a02-3f0899a4384c",
+        "nominal_length_bp": 104,
+        "tracks": [
+          {
+            "key": "cell:0:0",
+            "cell": [
+              0,
+              0
+            ],
+            "intervals": [
+              {
+                "key": "span:0",
+                "lo_bp": 0,
+                "hi_bp": 103
+              }
+            ]
+          },
+          {
+            "key": "cell:0:1",
+            "cell": [
+              0,
+              1
+            ],
+            "intervals": [
+              {
+                "key": "span:0",
+                "lo_bp": 0,
+                "hi_bp": 103
+              }
+            ]
+          },
+          {
+            "key": "cell:1:0",
+            "cell": [
+              1,
+              0
+            ],
+            "intervals": [
+              {
+                "key": "span:0",
+                "lo_bp": 0,
+                "hi_bp": 103
+              }
+            ]
+          },
+          {
+            "key": "cell:1:1",
+            "cell": [
+              1,
+              1
+            ],
+            "intervals": [
+              {
+                "key": "span:0",
+                "lo_bp": 0,
+                "hi_bp": 103
+              }
+            ]
+          },
+          {
+            "key": "cell:2:0",
+            "cell": [
+              2,
+              0
+            ],
+            "intervals": [
+              {
+                "key": "span:0",
+                "lo_bp": 0,
+                "hi_bp": 103
+              }
+            ]
+          },
+          {
+            "key": "cell:2:1",
+            "cell": [
+              2,
+              1
+            ],
+            "intervals": [
+              {
+                "key": "span:0",
+                "lo_bp": 0,
+                "hi_bp": 103
+              }
+            ]
+          }
+        ],
+        "lattice_column_offset": 1000
+      }
+    },
+    {
+      "kind": "cluster_create",
+      "params": {
+        "cluster": {
+          "id": "2400f659-d072-4522-9f82-58a4466c296e",
+          "name": "2x3 spoke",
+          "is_default": false,
+          "helix_ids": [
+            "790b346b-bf24-55a5-a2b1-5843422720dd",
+            "592df9c3-9c06-5b57-84fd-3525368da944",
+            "6dfefc34-1700-53ad-a678-8073796a8a96",
+            "81724d3a-76f0-5409-9a1e-884ae3183291",
+            "d30c6269-b323-57a2-b588-94133f80bdb2",
+            "0f4a8d64-0d5f-55d5-9d91-517e3b5070ab"
+          ],
+          "domain_ids": [],
+          "base_ids": [],
+          "translation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "parent_cluster_id": null,
+          "folding_order": null,
+          "overhang_duplex_driver_id": null,
+          "color": null,
+          "opacity": 1.0,
+          "auto_created": false
+        },
+        "_proof_version": 3
+      }
+    },
+    {
+      "kind": "cluster_op",
+      "params": {
+        "cluster_id": "2400f659-d072-4522-9f82-58a4466c296e",
+        "translation": [
+          -32.3,
+          4.5,
+          13.615
+        ],
+        "rotation": [
+          0.5,
+          0.5,
+          0.5,
+          0.5
+        ],
+        "pivot": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "strand-update",
+      "params": {
+        "_proof_version": 1,
+        "strand_id": "885ea510-0d22-50ef-bbff-3f24af1705f1",
+        "strand_type": "staple",
+        "domains": [
+          {
+            "helix_id": "d30c6269-b323-57a2-b588-94133f80bdb2",
+            "start_bp": 0,
+            "end_bp": 103,
+            "direction": "FORWARD",
+            "overhang_id": null,
+            "binds_overhang_id": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "strand-update",
+      "params": {
+        "_proof_version": 1,
+        "strand_id": "ea985fff-6986-5758-a1b4-6a9c3aeecf52",
+        "strand_type": "scaffold",
+        "domains": [
+          {
+            "helix_id": "d30c6269-b323-57a2-b588-94133f80bdb2",
+            "start_bp": 103,
+            "end_bp": 0,
+            "direction": "REVERSE",
+            "overhang_id": null,
+            "binds_overhang_id": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "strand-update",
+      "params": {
+        "_proof_version": 1,
+        "strand_id": "e2ccf5e5-1986-58c1-a7c1-ba5682262f5a",
+        "strand_type": "staple",
+        "domains": [
+          {
+            "helix_id": "0f4a8d64-0d5f-55d5-9d91-517e3b5070ab",
+            "start_bp": 103,
+            "end_bp": 0,
+            "direction": "REVERSE",
+            "overhang_id": null,
+            "binds_overhang_id": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "strand-update",
+      "params": {
+        "_proof_version": 1,
+        "strand_id": "09d75da3-595f-5ba9-83a5-1f9a99f26938",
+        "strand_type": "scaffold",
+        "domains": [
+          {
+            "helix_id": "0f4a8d64-0d5f-55d5-9d91-517e3b5070ab",
+            "start_bp": 0,
+            "end_bp": 103,
+            "direction": "FORWARD",
+            "overhang_id": null,
+            "binds_overhang_id": null
+          }
+        ]
+      }
+    },
+    {
+      "kind": "strand-delete",
+      "params": {
+        "_proof_version": 1,
+        "strand_id": "4cc3e0b2-5447-568b-a4dd-159a28a8608f"
+      }
+    },
+    {
+      "kind": "strand-delete",
+      "params": {
+        "_proof_version": 1,
+        "strand_id": "8638d0e6-d3c0-5139-a65b-a3495bd9fca9"
+      }
+    },
+    {
+      "kind": "strand-delete",
+      "params": {
+        "_proof_version": 1,
+        "strand_id": "5445b027-ba11-5f1f-8335-b96b2950eaf6"
+      }
+    },
+    {
+      "kind": "strand-delete",
+      "params": {
+        "_proof_version": 1,
+        "strand_id": "df352c35-8392-5031-8f02-b7099c1fe393"
+      }
+    },
+    {
+      "kind": "strand-delete",
+      "params": {
+        "_proof_version": 1,
+        "strand_id": "6e19106d-68c7-598c-934a-4eae035f579b"
+      }
+    },
+    {
+      "kind": "strand-delete",
+      "params": {
+        "_proof_version": 1,
+        "strand_id": "12e40daf-2ae7-57bd-904c-3f4b140b33d8"
+      }
+    },
+    {
+      "kind": "strand-delete",
+      "params": {
+        "_proof_version": 1,
+        "strand_id": "239c9f36-f778-58a0-ae90-c7544bb4df39"
+      }
+    },
+    {
+      "kind": "strand-delete",
+      "params": {
+        "_proof_version": 1,
+        "strand_id": "b29633e6-270d-5abd-a22b-61a9b3bfcf60"
+      }
+    },
+    {
+      "kind": "strand-delete",
+      "params": {
+        "_proof_version": 1,
+        "strand_id": "39f905db-afcd-5100-a18e-8b0fa4146202"
+      }
+    },
+    {
+      "kind": "strand-delete",
+      "params": {
+        "_proof_version": 1,
+        "strand_id": "af9c54bc-3f08-51ca-a57f-ae65510e1a6a"
+      }
+    },
+    {
+      "kind": "strand-delete",
+      "params": {
+        "_proof_version": 1,
+        "strand_id": "8210a06a-b97e-550c-a77c-0e6971c9db91"
+      }
+    },
+    {
+      "kind": "strand-delete",
+      "params": {
+        "_proof_version": 1,
+        "strand_id": "5ffcc214-ebfe-597a-8c6e-30066edf41e3"
+      }
+    },
+    {
+      "kind": "strand-delete",
+      "params": {
+        "_proof_version": 1,
+        "strand_id": "93f29b98-1689-5a0b-aab3-397529e0f464"
+      }
+    },
+    {
+      "kind": "strand-delete",
+      "params": {
+        "_proof_version": 1,
+        "strand_id": "d3e9ad35-55c6-5e5d-af4b-1e2c0d4e7aa9"
+      }
+    },
+    {
+      "kind": "strand-delete",
+      "params": {
+        "_proof_version": 1,
+        "strand_id": "0197d5d6-9b6f-5883-a94e-d6b1d204ca80"
+      }
+    },
+    {
+      "kind": "strand-delete",
+      "params": {
+        "_proof_version": 1,
+        "strand_id": "9f6fc226-b2fc-5d04-b5e5-d5c69a79b718"
+      }
+    },
+    {
+      "kind": "strand-delete",
+      "params": {
+        "_proof_version": 1,
+        "strand_id": "f8b6f4c2-3bd5-5be8-81a4-98a1d149cfc7"
+      }
+    },
+    {
+      "kind": "strand-delete",
+      "params": {
+        "_proof_version": 1,
+        "strand_id": "436ee9f3-ebf9-570f-aa81-c147cb72600b"
+      }
+    },
+    {
+      "kind": "strand-delete",
+      "params": {
+        "_proof_version": 1,
+        "strand_id": "96978836-e66f-5761-af35-84c77b132e6d"
+      }
+    },
+    {
+      "kind": "strand-delete",
+      "params": {
+        "_proof_version": 1,
+        "strand_id": "8ab51e9f-99fa-5c38-a216-ee2e34edd1c0"
+      }
+    },
+    {
+      "kind": "strand-delete",
+      "params": {
+        "_proof_version": 1,
+        "strand_id": "145e7655-c014-58ba-b114-07f23d7ca25d"
+      }
+    },
+    {
+      "kind": "strand-delete",
+      "params": {
+        "_proof_version": 1,
+        "strand_id": "7e09d79e-7095-5db8-a077-256711f122ed"
+      }
+    },
+    {
+      "kind": "strand-delete",
+      "params": {
+        "_proof_version": 1,
+        "strand_id": "33ebd7f3-0388-54fb-a35f-026bdb4a9165"
+      }
+    },
+    {
+      "kind": "strand-delete",
+      "params": {
+        "_proof_version": 1,
+        "strand_id": "a607ba34-930e-529f-a0bf-82c54bf26d50"
+      }
+    },
+    {
+      "kind": "strand-delete",
+      "params": {
+        "_proof_version": 1,
+        "strand_id": "63bba84c-5b7e-5c40-a153-22e0b4b81aa5"
+      }
+    },
+    {
+      "kind": "strand-delete",
+      "params": {
+        "_proof_version": 1,
+        "strand_id": "b6d54b5a-de85-5cd2-a94d-defa6a5fea95"
+      }
+    },
+    {
+      "kind": "strand-delete",
+      "params": {
+        "_proof_version": 1,
+        "strand_id": "899a3b4f-3717-5caf-900f-7734dd0295d0"
+      }
+    },
+    {
+      "kind": "strand-delete",
+      "params": {
+        "_proof_version": 1,
+        "strand_id": "e5d76050-213b-5dd1-97b9-a30bfe601a1d"
+      }
+    },
+    {
+      "kind": "strand-delete",
+      "params": {
+        "_proof_version": 1,
+        "strand_id": "1fae6858-91d5-5570-bcb7-91e690b6054d"
+      }
+    },
+    {
+      "kind": "strand-delete",
+      "params": {
+        "_proof_version": 1,
+        "strand_id": "626db501-83a2-5ae5-904f-2362080eb3f2"
+      }
+    },
+    {
+      "kind": "strand-delete",
+      "params": {
+        "_proof_version": 1,
+        "strand_id": "2ebff11e-6057-58b0-a3b3-a8d4d75d5c5a"
+      }
+    },
+    {
+      "kind": "strand-delete",
+      "params": {
+        "_proof_version": 1,
+        "strand_id": "a7fdf0d5-822f-54db-b69b-e986009c0318"
+      }
+    },
+    {
+      "kind": "strand-delete",
+      "params": {
+        "_proof_version": 1,
+        "strand_id": "bee21a8b-a409-5a39-96fa-df9f8f164d7f"
+      }
+    },
+    {
+      "kind": "strand-delete",
+      "params": {
+        "_proof_version": 1,
+        "strand_id": "f70a20ba-f3ac-5a27-bff2-9654d9c5f3ab"
+      }
+    },
+    {
+      "kind": "strand-delete",
+      "params": {
+        "_proof_version": 1,
+        "strand_id": "8c93c41d-e8c9-533a-9dfe-5c7443b2f033"
+      }
+    },
+    {
+      "kind": "strand-delete",
+      "params": {
+        "_proof_version": 1,
+        "strand_id": "93523b2e-90d5-5d7a-a229-f4918e75f466"
+      }
+    },
+    {
+      "kind": "strand-delete",
+      "params": {
+        "_proof_version": 1,
+        "strand_id": "885ea510-0d22-50ef-bbff-3f24af1705f1"
+      }
+    },
+    {
+      "kind": "strand-delete",
+      "params": {
+        "_proof_version": 1,
+        "strand_id": "e2ccf5e5-1986-58c1-a7c1-ba5682262f5a"
+      }
+    },
+    {
+      "kind": "crossover-move-batch",
+      "params": {
+        "_proof_version": 1,
+        "moves": [
+          {
+            "crossover_id": "2bf70631-816f-567e-8065-6a6dbcfb18e4",
+            "new_index": 18
+          },
+          {
+            "crossover_id": "b0c40fbc-f56b-53eb-9e06-53fff7e15331",
+            "new_index": 19
+          },
+          {
+            "crossover_id": "e969336c-2681-57a3-818a-1b2e9e46d2dd",
+            "new_index": 18
+          },
+          {
+            "crossover_id": "f7d5ad00-a290-5c94-94ce-3b5692696c74",
+            "new_index": 19
+          }
+        ]
+      }
+    },
+    {
+      "kind": "nick",
+      "params": {
+        "_proof_version": 1,
+        "helix_id": "10f8d9f0-a792-51c3-b311-b0e258965937",
+        "bp_index": 57,
+        "direction": "REVERSE"
+      }
+    },
+    {
+      "kind": "nick",
+      "params": {
+        "_proof_version": 1,
+        "helix_id": "10f8d9f0-a792-51c3-b311-b0e258965937",
+        "bp_index": 38,
+        "direction": "REVERSE"
+      }
+    },
+    {
+      "kind": "strand-delete",
+      "params": {
+        "_proof_version": 1,
+        "strand_id": "775ed2ef-40de-5a84-8f9d-da2fdb1f21d6_10f8d9f0-a792-51c3-b311-b0e258965937_57_r"
+      }
+    },
+    {
+      "kind": "nick",
+      "params": {
+        "_proof_version": 1,
+        "helix_id": "d98b521b-dcf5-52e8-a487-faa0a563235d",
+        "bp_index": 37,
+        "direction": "FORWARD"
+      }
+    },
+    {
+      "kind": "nick",
+      "params": {
+        "_proof_version": 1,
+        "helix_id": "d98b521b-dcf5-52e8-a487-faa0a563235d",
+        "bp_index": 56,
+        "direction": "FORWARD"
+      }
+    },
+    {
+      "kind": "strand-delete",
+      "params": {
+        "_proof_version": 1,
+        "strand_id": "775ed2ef-40de-5a84-8f9d-da2fdb1f21d6_d98b521b-dcf5-52e8-a487-faa0a563235d_37_r"
+      }
+    },
+    {
+      "kind": "strand-end-resize",
+      "params": {
+        "_proof_version": 1,
+        "entries": [
+          {
+            "strand_id": "2729b83d-404f-579f-82bf-3eab5934853f",
+            "helix_id": "6dfefc34-1700-53ad-a678-8073796a8a96",
+            "end": "5p",
+            "delta_bp": -8
+          }
+        ]
+      }
+    },
+    {
+      "kind": "strand-end-resize",
+      "params": {
+        "_proof_version": 1,
+        "entries": [
+          {
+            "strand_id": "6e49a22f-a650-5e7e-8013-bf4114e75bad",
+            "helix_id": "81724d3a-76f0-5409-9a1e-884ae3183291",
+            "end": "3p",
+            "delta_bp": -8
+          }
+        ]
+      }
+    },
+    {
+      "kind": "crossover-place",
+      "params": {
+        "_proof_version": 1,
+        "crossover_id": "0bdc58bc-88b0-45b6-b97d-c73aa5634522",
+        "half_a": {
+          "helix_id": "6dfefc34-1700-53ad-a678-8073796a8a96",
+          "index": 95,
+          "strand": "REVERSE"
+        },
+        "half_b": {
+          "helix_id": "81724d3a-76f0-5409-9a1e-884ae3183291",
+          "index": 95,
+          "strand": "FORWARD"
+        },
+        "nick_bp_a": 96,
+        "nick_bp_b": 95,
+        "process_id": "manual"
+      }
+    },
+    {
+      "kind": "strand-end-resize",
+      "params": {
+        "_proof_version": 1,
+        "entries": [
+          {
+            "strand_id": "c0074759-ec06-5809-84e3-03eed68cab42",
+            "helix_id": "790b346b-bf24-55a5-a2b1-5843422720dd",
+            "end": "5p",
+            "delta_bp": -4
+          }
+        ]
+      }
+    },
+    {
+      "kind": "strand-end-resize",
+      "params": {
+        "_proof_version": 1,
+        "entries": [
+          {
+            "strand_id": "6e49a22f-a650-5e7e-8013-bf4114e75bad",
+            "helix_id": "6dfefc34-1700-53ad-a678-8073796a8a96",
+            "end": "3p",
+            "delta_bp": -4
+          }
+        ]
+      }
+    },
+    {
+      "kind": "crossover-place",
+      "params": {
+        "_proof_version": 1,
+        "crossover_id": "e56d6ebd-0be5-4850-b7f3-c0f4b544b0b7",
+        "half_a": {
+          "helix_id": "790b346b-bf24-55a5-a2b1-5843422720dd",
+          "index": -4,
+          "strand": "FORWARD"
+        },
+        "half_b": {
+          "helix_id": "6dfefc34-1700-53ad-a678-8073796a8a96",
+          "index": -4,
+          "strand": "REVERSE"
+        },
+        "nick_bp_a": -5,
+        "nick_bp_b": -4,
+        "process_id": "manual"
+      }
+    },
+    {
+      "kind": "strand-end-resize",
+      "params": {
+        "_proof_version": 1,
+        "entries": [
+          {
+            "strand_id": "77ac7899-6909-5df3-9065-a60f9330950d",
+            "helix_id": "592df9c3-9c06-5b57-84fd-3525368da944",
+            "end": "3p",
+            "delta_bp": -8
+          }
+        ]
+      }
+    },
+    {
+      "kind": "strand-end-resize",
+      "params": {
+        "_proof_version": 1,
+        "entries": [
+          {
+            "strand_id": "6e49a22f-a650-5e7e-8013-bf4114e75bad",
+            "helix_id": "81724d3a-76f0-5409-9a1e-884ae3183291",
+            "end": "5p",
+            "delta_bp": -8
+          }
+        ]
+      }
+    },
+    {
+      "kind": "crossover-place",
+      "params": {
+        "_proof_version": 1,
+        "crossover_id": "e2eef34c-e874-450b-90b5-2ba416c59f30",
+        "half_a": {
+          "helix_id": "592df9c3-9c06-5b57-84fd-3525368da944",
+          "index": -8,
+          "strand": "REVERSE"
+        },
+        "half_b": {
+          "helix_id": "81724d3a-76f0-5409-9a1e-884ae3183291",
+          "index": -8,
+          "strand": "FORWARD"
+        },
+        "nick_bp_a": -8,
+        "nick_bp_b": -9,
+        "process_id": "manual"
+      }
+    },
+    {
+      "kind": "strand-end-resize",
+      "params": {
+        "_proof_version": 1,
+        "entries": [
+          {
+            "strand_id": "ea985fff-6986-5758-a1b4-6a9c3aeecf52",
+            "helix_id": "d30c6269-b323-57a2-b588-94133f80bdb2",
+            "end": "3p",
+            "delta_bp": -1
+          }
+        ]
+      }
+    },
+    {
+      "kind": "strand-end-resize",
+      "params": {
+        "_proof_version": 1,
+        "entries": [
+          {
+            "strand_id": "09d75da3-595f-5ba9-83a5-1f9a99f26938",
+            "helix_id": "0f4a8d64-0d5f-55d5-9d91-517e3b5070ab",
+            "end": "5p",
+            "delta_bp": -1
+          }
+        ]
+      }
+    },
+    {
+      "kind": "crossover-place",
+      "params": {
+        "_proof_version": 1,
+        "crossover_id": "5b735ae1-ff95-4975-93a2-f34b06e14caa",
+        "half_a": {
+          "helix_id": "d30c6269-b323-57a2-b588-94133f80bdb2",
+          "index": -1,
+          "strand": "REVERSE"
+        },
+        "half_b": {
+          "helix_id": "0f4a8d64-0d5f-55d5-9d91-517e3b5070ab",
+          "index": -1,
+          "strand": "FORWARD"
+        },
+        "nick_bp_a": -1,
+        "nick_bp_b": -2,
+        "process_id": "manual"
+      }
+    },
+    {
+      "kind": "strand-end-resize",
+      "params": {
+        "_proof_version": 1,
+        "entries": [
+          {
+            "strand_id": "77ac7899-6909-5df3-9065-a60f9330950d",
+            "helix_id": "790b346b-bf24-55a5-a2b1-5843422720dd",
+            "end": "3p",
+            "delta_bp": -3
+          }
+        ]
+      }
+    },
+    {
+      "kind": "strand-end-resize",
+      "params": {
+        "_proof_version": 1,
+        "entries": [
+          {
+            "strand_id": "77ac7899-6909-5df3-9065-a60f9330950d",
+            "helix_id": "592df9c3-9c06-5b57-84fd-3525368da944",
+            "end": "5p",
+            "delta_bp": -3
+          }
+        ]
+      }
+    },
+    {
+      "kind": "strand-end-resize",
+      "params": {
+        "_proof_version": 1,
+        "entries": [
+          {
+            "strand_id": "ea985fff-6986-5758-a1b4-6a9c3aeecf52",
+            "helix_id": "d30c6269-b323-57a2-b588-94133f80bdb2",
+            "end": "5p",
+            "delta_bp": -3
+          }
+        ]
+      }
+    },
+    {
+      "kind": "strand-end-resize",
+      "params": {
+        "_proof_version": 1,
+        "entries": [
+          {
+            "strand_id": "ea985fff-6986-5758-a1b4-6a9c3aeecf52",
+            "helix_id": "0f4a8d64-0d5f-55d5-9d91-517e3b5070ab",
+            "end": "3p",
+            "delta_bp": -3
+          }
+        ]
+      }
+    },
+    {
+      "kind": "crossover-place",
+      "params": {
+        "_proof_version": 1,
+        "crossover_id": "adfc485c-09dd-48d1-bad3-87eb6e79adc1",
+        "half_a": {
+          "helix_id": "10f8d9f0-a792-51c3-b311-b0e258965937",
+          "index": 63,
+          "strand": "REVERSE"
+        },
+        "half_b": {
+          "helix_id": "274b338b-5570-59cd-abb0-067d4b2909fb",
+          "index": 63,
+          "strand": "FORWARD"
+        },
+        "nick_bp_a": 64,
+        "nick_bp_b": 63,
+        "process_id": "manual"
+      }
+    },
+    {
+      "kind": "crossover-place",
+      "params": {
+        "_proof_version": 1,
+        "crossover_id": "a8add35c-2b18-4f54-98d2-2356238e826c",
+        "half_a": {
+          "helix_id": "10f8d9f0-a792-51c3-b311-b0e258965937",
+          "index": 64,
+          "strand": "REVERSE"
+        },
+        "half_b": {
+          "helix_id": "274b338b-5570-59cd-abb0-067d4b2909fb",
+          "index": 64,
+          "strand": "FORWARD"
+        },
+        "nick_bp_a": 64,
+        "nick_bp_b": 63,
+        "process_id": "manual"
+      }
+    },
+    {
+      "kind": "forced-ligation-create",
+      "params": {
+        "_proof_version": 1,
+        "_fl_id": "4fa7833c-e0b0-4090-925e-a60df3e8c333",
+        "three_prime_strand_id": "77ac7899-6909-5df3-9065-a60f9330950d",
+        "five_prime_strand_id": "775ed2ef-40de-5a84-8f9d-da2fdb1f21d6_10f8d9f0-a792-51c3-b311-b0e258965937_57_r_10f8d9f0-a792-51c3-b311-b0e258965937_38_r"
+      }
+    },
+    {
+      "kind": "forced-ligation-create",
+      "params": {
+        "_proof_version": 1,
+        "_fl_id": "ab12796a-2e6e-4357-8d92-b1d22ea883a7",
+        "three_prime_strand_id": "775ed2ef-40de-5a84-8f9d-da2fdb1f21d6",
+        "five_prime_strand_id": "77ac7899-6909-5df3-9065-a60f9330950d"
+      }
+    },
+    {
+      "kind": "forced-ligation-create",
+      "params": {
+        "_proof_version": 1,
+        "_fl_id": "ba1d9891-06cb-45b9-8104-461ebc8faea2",
+        "three_prime_strand_id": "775ed2ef-40de-5a84-8f9d-da2fdb1f21d6",
+        "five_prime_strand_id": "ea985fff-6986-5758-a1b4-6a9c3aeecf52"
+      }
+    },
+    {
+      "kind": "forced-ligation-create",
+      "params": {
+        "_proof_version": 1,
+        "_fl_id": "f02d6953-e3e9-4371-89ab-cb6312515f41",
+        "three_prime_strand_id": "775ed2ef-40de-5a84-8f9d-da2fdb1f21d6",
+        "five_prime_strand_id": "775ed2ef-40de-5a84-8f9d-da2fdb1f21d6_d98b521b-dcf5-52e8-a487-faa0a563235d_37_r_d98b521b-dcf5-52e8-a487-faa0a563235d_56_r"
+      }
+    },
+    {
+      "kind": "strand-add",
+      "params": {
+        "_proof_version": 1,
+        "_strand_id": "8248ba52-f57b-42bc-95dd-1afdd11d9766",
+        "strand_type": "staple",
+        "domains": [
+          {
+            "helix_id": "ca4fae39-7824-5bb7-87f8-da0da065adfc",
+            "start_bp": -8,
+            "end_bp": 98,
+            "direction": "FORWARD"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "strand-add",
+      "params": {
+        "_proof_version": 1,
+        "_strand_id": "3a0d861a-b83b-44df-ab4f-0549d652e32f",
+        "strand_type": "staple",
+        "domains": [
+          {
+            "helix_id": "ae3e4d7d-0e46-55d0-831c-af71dab261fa",
+            "start_bp": 98,
+            "end_bp": -8,
+            "direction": "REVERSE"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "strand-add",
+      "params": {
+        "_proof_version": 1,
+        "_strand_id": "1d8dce4f-1831-4bef-aca7-e062c5246510",
+        "strand_type": "staple",
+        "domains": [
+          {
+            "helix_id": "482304ea-a0b7-5857-8c3c-2a74813ca12c",
+            "start_bp": -8,
+            "end_bp": 98,
+            "direction": "FORWARD"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "strand-add",
+      "params": {
+        "_proof_version": 1,
+        "_strand_id": "518b7bbd-d1f6-46ef-9cb2-bcb6185ac07e",
+        "strand_type": "staple",
+        "domains": [
+          {
+            "helix_id": "97791b93-fa9e-52ca-923d-60690579ce9f",
+            "start_bp": 98,
+            "end_bp": -8,
+            "direction": "REVERSE"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "strand-add",
+      "params": {
+        "_proof_version": 1,
+        "_strand_id": "e2796b26-6d0e-4e92-a7ce-488cf6bffbf8",
+        "strand_type": "staple",
+        "domains": [
+          {
+            "helix_id": "749ff297-1814-5adc-a9d8-4800e7c32043",
+            "start_bp": -3,
+            "end_bp": 103,
+            "direction": "FORWARD"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "strand-add",
+      "params": {
+        "_proof_version": 1,
+        "_strand_id": "c28c5025-97bd-4510-adc1-5f45b939d010",
+        "strand_type": "staple",
+        "domains": [
+          {
+            "helix_id": "93ed2db4-35b1-5971-8b32-4f34de39e82c",
+            "start_bp": 103,
+            "end_bp": -3,
+            "direction": "REVERSE"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "strand-add",
+      "params": {
+        "_proof_version": 1,
+        "_strand_id": "9e6def33-88d4-4958-b6dc-a939d1edd35e",
+        "strand_type": "staple",
+        "domains": [
+          {
+            "helix_id": "9474dfb5-1ca4-5a17-b636-37619232346e",
+            "start_bp": -3,
+            "end_bp": 103,
+            "direction": "FORWARD"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "strand-add",
+      "params": {
+        "_proof_version": 1,
+        "_strand_id": "03adeae2-1023-4e7c-8684-570bad76a7e0",
+        "strand_type": "staple",
+        "domains": [
+          {
+            "helix_id": "274b338b-5570-59cd-abb0-067d4b2909fb",
+            "start_bp": 103,
+            "end_bp": -3,
+            "direction": "REVERSE"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "strand-add",
+      "params": {
+        "_proof_version": 1,
+        "_strand_id": "704fe99d-5c44-4b44-a36f-b073f18244e0",
+        "strand_type": "staple",
+        "domains": [
+          {
+            "helix_id": "62bcf600-27f7-5acb-be61-8edaaa2a3c14",
+            "start_bp": -11,
+            "end_bp": 106,
+            "direction": "FORWARD"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "strand-add",
+      "params": {
+        "_proof_version": 1,
+        "_strand_id": "4261f42b-933d-4c2c-beea-15a6a17f1fe8",
+        "strand_type": "staple",
+        "domains": [
+          {
+            "helix_id": "eb2e2d07-5e5b-57ab-84a3-3faa7e23d8a5",
+            "start_bp": 106,
+            "end_bp": -11,
+            "direction": "REVERSE"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "strand-add",
+      "params": {
+        "_proof_version": 1,
+        "_strand_id": "05d38eee-9c91-4b15-bdf3-6696eebb48dc",
+        "strand_type": "staple",
+        "domains": [
+          {
+            "helix_id": "10d18e94-1473-5a7e-96f4-733e39c82d36",
+            "start_bp": -5,
+            "end_bp": 100,
+            "direction": "FORWARD"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "strand-add",
+      "params": {
+        "_proof_version": 1,
+        "_strand_id": "e4bbd38a-e349-4493-97a2-cdaee0fc7b1c",
+        "strand_type": "staple",
+        "domains": [
+          {
+            "helix_id": "24e8d7e1-7caf-5d96-bfec-5be60c05ac99",
+            "start_bp": 100,
+            "end_bp": -5,
+            "direction": "REVERSE"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "strand-add",
+      "params": {
+        "_proof_version": 1,
+        "_strand_id": "903b391e-d752-444b-9e29-e63ed9e49e05",
+        "strand_type": "staple",
+        "domains": [
+          {
+            "helix_id": "15e7b978-2c2b-58c5-a183-801a4b8121dd",
+            "start_bp": -5,
+            "end_bp": 100,
+            "direction": "FORWARD"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "strand-add",
+      "params": {
+        "_proof_version": 1,
+        "_strand_id": "4dd88895-6288-4bd3-ac1c-798110fb5315",
+        "strand_type": "staple",
+        "domains": [
+          {
+            "helix_id": "8efb5479-1be2-5919-9eea-7ea1c467345b",
+            "start_bp": 100,
+            "end_bp": -5,
+            "direction": "REVERSE"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "strand-add",
+      "params": {
+        "_proof_version": 1,
+        "_strand_id": "12b5661a-a4de-4a98-b008-6cecf6aa0e66",
+        "strand_type": "staple",
+        "domains": [
+          {
+            "helix_id": "10f8d9f0-a792-51c3-b311-b0e258965937",
+            "start_bp": -8,
+            "end_bp": 37,
+            "direction": "FORWARD"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "strand-add",
+      "params": {
+        "_proof_version": 1,
+        "_strand_id": "f1e6e01e-94e7-49f2-970a-ed31caa67ac1",
+        "strand_type": "staple",
+        "domains": [
+          {
+            "helix_id": "10f8d9f0-a792-51c3-b311-b0e258965937",
+            "start_bp": 57,
+            "end_bp": 98,
+            "direction": "FORWARD"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "strand-add",
+      "params": {
+        "_proof_version": 1,
+        "_strand_id": "abd13a5f-8d33-40b6-80ac-c06f03ea719b",
+        "strand_type": "staple",
+        "domains": [
+          {
+            "helix_id": "d98b521b-dcf5-52e8-a487-faa0a563235d",
+            "start_bp": 37,
+            "end_bp": -8,
+            "direction": "REVERSE"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "strand-add",
+      "params": {
+        "_proof_version": 1,
+        "_strand_id": "2f4b8985-4ff9-4327-80f7-7d8a46040d26",
+        "strand_type": "staple",
+        "domains": [
+          {
+            "helix_id": "d98b521b-dcf5-52e8-a487-faa0a563235d",
+            "start_bp": 98,
+            "end_bp": 57,
+            "direction": "REVERSE"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "strand-add",
+      "params": {
+        "_proof_version": 1,
+        "_strand_id": "17fe353b-fc3b-4e56-b584-07ace38bd843",
+        "strand_type": "staple",
+        "domains": [
+          {
+            "helix_id": "ef1fa84f-de39-5b37-a3fe-f70d8e2ebce6",
+            "start_bp": -11,
+            "end_bp": 106,
+            "direction": "FORWARD"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "strand-add",
+      "params": {
+        "_proof_version": 1,
+        "_strand_id": "0b222c00-826d-40e8-aedb-542510166fc3",
+        "strand_type": "staple",
+        "domains": [
+          {
+            "helix_id": "19d3259b-b158-5615-81c9-0436c24718cc",
+            "start_bp": 106,
+            "end_bp": -11,
+            "direction": "REVERSE"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "strand-add",
+      "params": {
+        "_proof_version": 1,
+        "_strand_id": "23e0c90c-cde3-4e58-ad4a-299d9df1b2b2",
+        "strand_type": "staple",
+        "domains": [
+          {
+            "helix_id": "a4553fc2-1d7e-5592-85d8-1b35b9682b27",
+            "start_bp": -11,
+            "end_bp": 106,
+            "direction": "FORWARD"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "strand-add",
+      "params": {
+        "_proof_version": 1,
+        "_strand_id": "c24131d9-00dd-47f5-b6c9-29857c1b10a5",
+        "strand_type": "staple",
+        "domains": [
+          {
+            "helix_id": "8fc26e49-c1fe-501b-8bef-24fbef5c3ad6",
+            "start_bp": 106,
+            "end_bp": -11,
+            "direction": "REVERSE"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "strand-add",
+      "params": {
+        "_proof_version": 1,
+        "_strand_id": "8ee8e324-066b-4ee2-8786-0b95bf25e06b",
+        "strand_type": "staple",
+        "domains": [
+          {
+            "helix_id": "cf628273-5f40-5475-99e4-b8335e45be82",
+            "start_bp": -11,
+            "end_bp": 106,
+            "direction": "FORWARD"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "strand-add",
+      "params": {
+        "_proof_version": 1,
+        "_strand_id": "281eaf44-8b45-4332-84ea-5e043268a188",
+        "strand_type": "staple",
+        "domains": [
+          {
+            "helix_id": "03e81c0c-a249-516e-b1e5-c24c36326f46",
+            "start_bp": 106,
+            "end_bp": -11,
+            "direction": "REVERSE"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "strand-add",
+      "params": {
+        "_proof_version": 1,
+        "_strand_id": "384976dd-b036-4866-8d17-1252b3597acf",
+        "strand_type": "staple",
+        "domains": [
+          {
+            "helix_id": "d1dfff84-7bd6-5fd8-86aa-7551b85f3a80",
+            "start_bp": -11,
+            "end_bp": 106,
+            "direction": "FORWARD"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "strand-add",
+      "params": {
+        "_proof_version": 1,
+        "_strand_id": "aa22151d-51e7-4f16-bf7d-170f018bdbce",
+        "strand_type": "staple",
+        "domains": [
+          {
+            "helix_id": "86c83ba0-4c18-5c02-b0c3-5f9f3f19c9f4",
+            "start_bp": 106,
+            "end_bp": -11,
+            "direction": "REVERSE"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "strand-add",
+      "params": {
+        "_proof_version": 1,
+        "_strand_id": "85adb50a-014f-4036-9005-74caa9853699",
+        "strand_type": "staple",
+        "domains": [
+          {
+            "helix_id": "b1a93f4a-fa53-52ce-a5dd-48424533af86",
+            "start_bp": -3,
+            "end_bp": 103,
+            "direction": "FORWARD"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "strand-add",
+      "params": {
+        "_proof_version": 1,
+        "_strand_id": "6c4de478-c19d-4cd9-b6f9-86db58a7405d",
+        "strand_type": "staple",
+        "domains": [
+          {
+            "helix_id": "2e17de76-4e1c-51e4-87d1-86d6670283b0",
+            "start_bp": 103,
+            "end_bp": -3,
+            "direction": "REVERSE"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "strand-add",
+      "params": {
+        "_proof_version": 1,
+        "_strand_id": "de4ea7b6-7716-4d03-891b-5ebf10333498",
+        "strand_type": "staple",
+        "domains": [
+          {
+            "helix_id": "dd9bd34a-3124-579c-93ef-11bdc3310326",
+            "start_bp": -5,
+            "end_bp": 100,
+            "direction": "FORWARD"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "strand-add",
+      "params": {
+        "_proof_version": 1,
+        "_strand_id": "3035c4fb-8279-43ba-946d-9b0b5cc98d53",
+        "strand_type": "staple",
+        "domains": [
+          {
+            "helix_id": "9e509124-efb3-5195-8053-66e46cc34fa0",
+            "start_bp": 100,
+            "end_bp": -5,
+            "direction": "REVERSE"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "strand-add",
+      "params": {
+        "_proof_version": 1,
+        "_strand_id": "70b4ba88-58f7-43f8-886b-3da43ea13a2f",
+        "strand_type": "staple",
+        "domains": [
+          {
+            "helix_id": "2776a632-3696-5b83-b372-3639126ac9c0",
+            "start_bp": -5,
+            "end_bp": 100,
+            "direction": "FORWARD"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "strand-add",
+      "params": {
+        "_proof_version": 1,
+        "_strand_id": "3fa347cc-0a7b-4fe6-94e3-91bafa693cc3",
+        "strand_type": "staple",
+        "domains": [
+          {
+            "helix_id": "a598c613-596a-5811-83d7-c74b01be7326",
+            "start_bp": 100,
+            "end_bp": -5,
+            "direction": "REVERSE"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "strand-add",
+      "params": {
+        "_proof_version": 1,
+        "_strand_id": "4ee1a032-0b72-41e3-9846-304a34309d0e",
+        "strand_type": "staple",
+        "domains": [
+          {
+            "helix_id": "777a48ca-4723-5f9b-bfa4-3fc2e355603d",
+            "start_bp": -5,
+            "end_bp": 100,
+            "direction": "FORWARD"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "strand-add",
+      "params": {
+        "_proof_version": 1,
+        "_strand_id": "e31dcd3b-af4c-4d49-906e-b98aaef98738",
+        "strand_type": "staple",
+        "domains": [
+          {
+            "helix_id": "350c42cd-8b8e-5f5d-b573-57c5c6c4242f",
+            "start_bp": 100,
+            "end_bp": -5,
+            "direction": "REVERSE"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "strand-add",
+      "params": {
+        "_proof_version": 1,
+        "_strand_id": "b999acac-23fd-4290-aabe-32d95875638c",
+        "strand_type": "staple",
+        "domains": [
+          {
+            "helix_id": "592df9c3-9c06-5b57-84fd-3525368da944",
+            "start_bp": -8,
+            "end_bp": 100,
+            "direction": "FORWARD"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "strand-add",
+      "params": {
+        "_proof_version": 1,
+        "_strand_id": "6e911191-706e-41e3-83fb-dc6535dad47d",
+        "strand_type": "staple",
+        "domains": [
+          {
+            "helix_id": "81724d3a-76f0-5409-9a1e-884ae3183291",
+            "start_bp": 95,
+            "end_bp": -8,
+            "direction": "REVERSE"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "strand-add",
+      "params": {
+        "_proof_version": 1,
+        "_strand_id": "6a66ca6c-4d2a-482e-9888-2ac2c2420571",
+        "strand_type": "staple",
+        "domains": [
+          {
+            "helix_id": "6dfefc34-1700-53ad-a678-8073796a8a96",
+            "start_bp": -4,
+            "end_bp": 95,
+            "direction": "FORWARD"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "strand-add",
+      "params": {
+        "_proof_version": 1,
+        "_strand_id": "a7bfd164-ca38-471b-9c41-570029f01160",
+        "strand_type": "staple",
+        "domains": [
+          {
+            "helix_id": "790b346b-bf24-55a5-a2b1-5843422720dd",
+            "start_bp": 100,
+            "end_bp": -4,
+            "direction": "REVERSE"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "strand-add",
+      "params": {
+        "_proof_version": 1,
+        "_strand_id": "628ea493-be79-495b-b104-31bbf777e356",
+        "strand_type": "staple",
+        "domains": [
+          {
+            "helix_id": "d30c6269-b323-57a2-b588-94133f80bdb2",
+            "start_bp": -1,
+            "end_bp": 100,
+            "direction": "FORWARD"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "strand-add",
+      "params": {
+        "_proof_version": 1,
+        "_strand_id": "6f538bce-fb97-45fd-8a31-d0b5707beb1b",
+        "strand_type": "staple",
+        "domains": [
+          {
+            "helix_id": "0f4a8d64-0d5f-55d5-9d91-517e3b5070ab",
+            "start_bp": 100,
+            "end_bp": -1,
+            "direction": "REVERSE"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "full-autostaple",
+      "params": {
+        "_proof_version": 1,
+        "history_seed": "80b72c2a-e9d0-4ebf-a4c3-0251136aec9f",
+        "scaffold_name": "M13mp18",
+        "frame_scoped_crossovers": true,
+        "avoid_single_base_staples": true
+      }
+    },
+    {
+      "kind": "crossover-delete",
+      "params": {
+        "_proof_version": 1,
+        "crossover_id": "e7267390-ba8b-53ef-bb95-f73e8fd7fe4f"
+      }
+    },
+    {
+      "kind": "crossover-delete",
+      "params": {
+        "_proof_version": 1,
+        "crossover_id": "1e4a718c-194a-51de-a4f9-3366b2192a6d"
+      }
+    },
+    {
+      "kind": "crossover-delete",
+      "params": {
+        "_proof_version": 1,
+        "crossover_id": "527958e0-413f-556d-935c-2d2019c8cb4f"
+      }
+    },
+    {
+      "kind": "crossover-delete",
+      "params": {
+        "_proof_version": 1,
+        "crossover_id": "9d7239cf-0de1-5bae-a87e-e867af0d6a79"
+      }
+    },
+    {
+      "kind": "crossover-delete",
+      "params": {
+        "_proof_version": 1,
+        "crossover_id": "56d251e2-f01a-590d-a518-1fddf4647b4a"
+      }
+    },
+    {
+      "kind": "ligate",
+      "params": {
+        "_proof_version": 1,
+        "helix_id": "d98b521b-dcf5-52e8-a487-faa0a563235d",
+        "bp_index": 32,
+        "direction": "REVERSE"
+      }
+    },
+    {
+      "kind": "ligate",
+      "params": {
+        "_proof_version": 1,
+        "helix_id": "592df9c3-9c06-5b57-84fd-3525368da944",
+        "bp_index": 95,
+        "direction": "FORWARD"
+      }
+    },
+    {
+      "kind": "ligate",
+      "params": {
+        "_proof_version": 1,
+        "helix_id": "790b346b-bf24-55a5-a2b1-5843422720dd",
+        "bp_index": 96,
+        "direction": "REVERSE"
+      }
+    },
+    {
+      "kind": "forced-ligation-create",
+      "params": {
+        "_proof_version": 1,
+        "_fl_id": "a001c13d-b8ff-4db1-b40a-fe4e0f9e680c",
+        "three_prime_strand_id": "full_auto_d98b521b-dcf5-52e8-a487-faa0a563235d_reverse_0_d98b521b-dcf5-52e8-a487-faa0a563235d_24_r",
+        "five_prime_strand_id": "full_auto_790b346b-bf24-55a5-a2b1-5843422720dd_reverse_0"
+      }
+    },
+    {
+      "kind": "forced-ligation-create",
+      "params": {
+        "_proof_version": 1,
+        "_fl_id": "498bc5a1-056c-411c-9def-03a9b2c58d27",
+        "three_prime_strand_id": "full_auto_592df9c3-9c06-5b57-84fd-3525368da944_forward_0_592df9c3-9c06-5b57-84fd-3525368da944_79_r",
+        "five_prime_strand_id": "full_auto_d98b521b-dcf5-52e8-a487-faa0a563235d_reverse_0"
+      }
+    },
+    {
+      "kind": "forced-ligation-create",
+      "params": {
+        "_proof_version": 1,
+        "_fl_id": "09bfb1e7-cdd9-4c37-943b-587ec8077d4a",
+        "three_prime_strand_id": "full_auto_d30c6269-b323-57a2-b588-94133f80bdb2_forward_0_d30c6269-b323-57a2-b588-94133f80bdb2_55_r",
+        "five_prime_strand_id": "full_auto_10f8d9f0-a792-51c3-b311-b0e258965937_forward_1"
+      }
+    },
+    {
+      "kind": "forced-ligation-create",
+      "params": {
+        "_proof_version": 1,
+        "_fl_id": "d137ea13-c5ad-4050-801c-9d986dfcd704",
+        "three_prime_strand_id": "full_auto_d98b521b-dcf5-52e8-a487-faa0a563235d_reverse_1_d98b521b-dcf5-52e8-a487-faa0a563235d_72_r",
+        "five_prime_strand_id": "full_auto_0f4a8d64-0d5f-55d5-9d91-517e3b5070ab_reverse_0"
+      }
+    },
+    {
+      "kind": "cluster_create",
+      "params": {
+        "cluster": {
+          "id": "b23b36d9-5a23-4fe7-b352-1f23cd047df5",
+          "name": "Opposed outer spoke rows",
+          "is_default": false,
+          "helix_ids": [
+            "790b346b-bf24-55a5-a2b1-5843422720dd",
+            "592df9c3-9c06-5b57-84fd-3525368da944",
+            "d30c6269-b323-57a2-b588-94133f80bdb2",
+            "0f4a8d64-0d5f-55d5-9d91-517e3b5070ab"
+          ],
+          "domain_ids": [],
+          "base_ids": [],
+          "translation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "parent_cluster_id": null,
+          "folding_order": null,
+          "overhang_duplex_driver_id": null,
+          "color": null,
+          "opacity": 1.0,
+          "auto_created": false
+        },
+        "_proof_version": 3
+      }
+    },
+    {
+      "kind": "assign-scaffold-sequence",
+      "params": {
+        "_proof_version": 1,
+        "scaffold_name": "M13mp18"
+      }
+    },
+    {
+      "kind": "assign-staple-sequences",
+      "params": {
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "cluster-join",
+      "params": {
+        "_proof_version": 1,
+        "method": "corner",
+        "algorithm_version": 2,
+        "fixed_cluster_id": "3f802895-3e1c-404f-8c0b-986b6c4a0e1e",
+        "moving_cluster_id": "b23b36d9-5a23-4fe7-b352-1f23cd047df5",
+        "outward_nm": 0,
+        "expected_design_id": "b89dcd95-7589-4e4c-b81f-c8a9b207d3d6",
+        "expected_revision": 0,
+        "bridge_identity_seed": "opposed-root-79729e6ecfd5421a90777d1712d7c628",
+        "flexible_choices": {}
+      }
+    },
+    {
+      "kind": "crossover-place",
+      "params": {
+        "_proof_version": 1,
+        "crossover_id": "808ec022-e558-4e9d-93b7-774f8dd9b7c1",
+        "half_a": {
+          "helix_id": "d30c6269-b323-57a2-b588-94133f80bdb2",
+          "index": 26,
+          "strand": "FORWARD"
+        },
+        "half_b": {
+          "helix_id": "0f4a8d64-0d5f-55d5-9d91-517e3b5070ab",
+          "index": 26,
+          "strand": "REVERSE"
+        },
+        "nick_bp_a": 26,
+        "nick_bp_b": 27,
+        "process_id": "manual"
+      }
+    },
+    {
+      "kind": "crossover-place",
+      "params": {
+        "_proof_version": 1,
+        "crossover_id": "f85cbf0c-8f71-4b56-818e-7ae0e50eb4ad",
+        "half_a": {
+          "helix_id": "d30c6269-b323-57a2-b588-94133f80bdb2",
+          "index": 27,
+          "strand": "FORWARD"
+        },
+        "half_b": {
+          "helix_id": "0f4a8d64-0d5f-55d5-9d91-517e3b5070ab",
+          "index": 27,
+          "strand": "REVERSE"
+        },
+        "nick_bp_a": 26,
+        "nick_bp_b": 27,
+        "process_id": "manual"
+      }
+    },
+    {
+      "kind": "crossover-place",
+      "params": {
+        "_proof_version": 1,
+        "crossover_id": "12410279-9122-4624-9e1c-e7690b8c1576",
+        "half_a": {
+          "helix_id": "d30c6269-b323-57a2-b588-94133f80bdb2",
+          "index": 58,
+          "strand": "FORWARD"
+        },
+        "half_b": {
+          "helix_id": "0f4a8d64-0d5f-55d5-9d91-517e3b5070ab",
+          "index": 58,
+          "strand": "REVERSE"
+        },
+        "nick_bp_a": 58,
+        "nick_bp_b": 59,
+        "process_id": "manual"
+      }
+    },
+    {
+      "kind": "crossover-place",
+      "params": {
+        "_proof_version": 1,
+        "crossover_id": "32e4f8ba-5bf0-43a3-86b9-a4332a906977",
+        "half_a": {
+          "helix_id": "d30c6269-b323-57a2-b588-94133f80bdb2",
+          "index": 59,
+          "strand": "FORWARD"
+        },
+        "half_b": {
+          "helix_id": "0f4a8d64-0d5f-55d5-9d91-517e3b5070ab",
+          "index": 59,
+          "strand": "REVERSE"
+        },
+        "nick_bp_a": 58,
+        "nick_bp_b": 59,
+        "process_id": "manual"
+      }
+    },
+    {
+      "kind": "ligate",
+      "params": {
+        "_proof_version": 1,
+        "helix_id": "d30c6269-b323-57a2-b588-94133f80bdb2",
+        "bp_index": 23,
+        "direction": "FORWARD"
+      }
+    },
+    {
+      "kind": "nick",
+      "params": {
+        "_proof_version": 1,
+        "helix_id": "274b338b-5570-59cd-abb0-067d4b2909fb",
+        "bp_index": 48,
+        "direction": "REVERSE"
+      }
+    },
+    {
+      "kind": "nick",
+      "params": {
+        "_proof_version": 1,
+        "helix_id": "9474dfb5-1ca4-5a17-b636-37619232346e",
+        "bp_index": 47,
+        "direction": "FORWARD"
+      }
+    },
+    {
+      "kind": "forced-ligation-create",
+      "params": {
+        "_proof_version": 1,
+        "_fl_id": "d4f63d01-246c-4f51-aa34-d1256d66a507",
+        "three_prime_strand_id": "full_auto_592df9c3-9c06-5b57-84fd-3525368da944_forward_0_592df9c3-9c06-5b57-84fd-3525368da944_79_r_split_6dfefc34-1700-53ad-a678-8073796a8a96_88_FORWARD",
+        "five_prime_strand_id": "full_auto_274b338b-5570-59cd-abb0-067d4b2909fb_reverse_0_274b338b-5570-59cd-abb0-067d4b2909fb_72_r_274b338b-5570-59cd-abb0-067d4b2909fb_48_r"
+      }
+    },
+    {
+      "kind": "forced-ligation-create",
+      "params": {
+        "_proof_version": 1,
+        "_fl_id": "f512c1d9-41e9-4d15-90b2-d4fc0f269957",
+        "three_prime_strand_id": "full_auto_d98b521b-dcf5-52e8-a487-faa0a563235d_reverse_0_split_9474dfb5-1ca4-5a17-b636-37619232346e_32_FORWARD",
+        "five_prime_strand_id": "full_auto_81724d3a-76f0-5409-9a1e-884ae3183291_reverse_0"
+      }
+    },
+    {
+      "kind": "cluster-join",
+      "params": {
+        "_proof_version": 1,
+        "method": "corner",
+        "algorithm_version": 3,
+        "preserve_scaffold_caps": true,
+        "fixed_cluster_id": "3f802895-3e1c-404f-8c0b-986b6c4a0e1e",
+        "moving_cluster_id": "2400f659-d072-4522-9f82-58a4466c296e",
+        "outward_nm": 0,
+        "expected_design_id": "0fd882a5-9fd4-4033-84ea-0e3712d6cc78",
+        "expected_revision": 0,
+        "bridge_identity_seed": "opposed-full-3c5767320d8340fda9bd8e457f14393c",
+        "flexible_choices": {}
+      }
+    }
+  ]
+}

@@ -344,3 +344,31 @@ def test_unchanged_save_skips_serialization_but_edits_and_disk_changes_do_not(mo
     (tmp_path / 'close.nadoc').touch()
     assert save().status_code == 200
     assert copy.call_count == 2
+
+
+def test_save_as_preserves_inactive_loadout_metadata(monkeypatch, tmp_path):
+    """A branch's recorded title must not be replaced by another branch's title."""
+    from backend.core.design_loadouts import encode_snapshot, decode_snapshot
+    from backend.core.models import DesignLoadout, DesignMetadata
+
+    client = _client_at(monkeypatch, tmp_path)
+    historical = Design(id="branch-document", metadata=DesignMetadata(name="Original title"))
+    payload, size = encode_snapshot(historical)
+    current = historical.model_copy(update={
+        "metadata": DesignMetadata(name="Renamed active title", identity_last_known_path="source.nadoc"),
+        "loadouts": [DesignLoadout(id="old", name="Historical", design_snapshot_gz_b64=payload,
+                                   snapshot_size_bytes=size),
+                     DesignLoadout(id="active", name="Current", design_snapshot_gz_b64=payload,
+                                   snapshot_size_bytes=size)],
+        "active_loadout_id": "active", "last_editable_loadout_id": "active",
+    })
+    design_state.set_design(current)
+    response = client.post("/api/design/save-workspace", json={"path": "fork.nadoc", "overwrite": True})
+    assert response.status_code == 200, response.text
+    saved = Design.from_json((tmp_path / "fork.nadoc").read_text())
+    old = decode_snapshot(next(b for b in saved.loadouts if b.id == "old").design_snapshot_gz_b64)
+    active = decode_snapshot(next(b for b in saved.loadouts if b.id == "active").design_snapshot_gz_b64)
+    assert old.metadata.name == "Original title"
+    assert active.metadata.name == saved.metadata.name == "Renamed active title"
+    assert old.id == active.id == saved.id != historical.id
+    assert old.metadata.identity_last_known_path == "fork.nadoc"

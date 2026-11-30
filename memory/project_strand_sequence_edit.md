@@ -13,6 +13,22 @@ to the strand right-click menu in BOTH editors; for a staple whose scaffold is
 sequenced, show the paired scaffold bases above the input and highlight incorrect
 base pairing — but still allow any bases.
 
+## Open issue: scaffold sequence/count through junction inserts (2026-11-30)
+
+The full square-wheel draft exposed that `strand_nucleotide_count` and ordinary
+scaffold sequence assignment count/map domain rail bases but omit explicit
+forced-ligation `extra_bases`. Its one physical scaffold has 7,254 rail bases
+plus 109 inserted junction bases = 7,363 nt. Do not report the raw domain counter
+as the physical scaffold budget or assume library assignment consumes junction
+bases. The draft walks the actual 5′–3′ domain/junction path through the p8064
+source, using recorded `strand-sequence` and `forced-ligation-extra-bases`
+commands, then complementary staple assignment. Ordinary scaffold reassignment
+would invalidate that mapping. Insert-aware counts, library assignment and
+ordering/export need a separate cohesive fix; no global sequence behavior was
+changed in this construction task. Its 701 unused p8064 bases are explicitly
+unallocated, not silently modeled as an extension. Evidence:
+`.development-artifacts/square-wheel-full-20261130/REPORT.txt`.
+
 ## Strand-specific insertion loops (2026-11-25)
 
 Current production (November 26, explicit user promotion): loops of **6–39 bases**

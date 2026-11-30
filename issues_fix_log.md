@@ -1,5 +1,33 @@
 # Issues fix log
 
+## ISSUE-294 — Bend preview schema and recorded rename capture (2026-11-30, FIXED)
+
+Admit native empty strand-loop inventories in the closed frontend display schema,
+with explicit rejection of unprojected nonempty loops. Retain and resource-charge
+the semantic document journal during bounded proof capture; recorded renames no
+longer disappear before native Apply proof. No geometry/routing formulas changed.
+Validation: 203 focused backend and 121 frontend tests passed, including actual
+Python→JavaScript count-one circle creation and edit/render/disposal. Selected
+Python lint and diff whitespace checks pass. Live original-rim Bend and new-circle
+Apply/reopen/Cancel passed; test.nadoc can create and reopen a count-one polymer
+circle. Both straight controls accept extrusion length changes and reroute.
+Independent saved-file audits pass for all four baselines and test.nadoc, including
+recorded metadata and saved loadouts. The corrected rim uses native straight
+routing -> periodic connectors -> count-one Bend, retaining seam identities.
+Source designs preserved; no simulations; owned test sessions closed and removed.
+Evidence: `.development-artifacts/polymer-bend-20261130/`. Main.js LOC delta 0.
+
+
+## ISSUE-290 — Flexible mark recording and load orientation (2026-11-29, FIXED)
+
+Reuse the native join's reference-only orientation/order choices for public
+flexible mark/unmark history and replay; preserve valid choices on load refresh.
+Focused run: 50 passed, 1 skipped; four imported-hinge bond-review failures also
+reproduced against unchanged HEAD implementations (4 failed, 2 passed).
+Fresh-process T-joint audits pass with 13/15/17 native commands and physical
+references checked. No frontend change (`main.js` LOC delta: 0).
+
+
 ## ISSUE-288 — Driven force arrows missing outside trajectory playback (2026-11-28, FIXED)
 
 Torque card publishes its displayed pose and axis visibility to the shared arrow
@@ -3481,3 +3509,26 @@ Made track ticks pointer-transparent and placed annotation hover caps above the
 scrubber thumb. Retains hover/focus tooltips.75 focused tests and2 real-pointer
 Playwright cases pass; live168bp trajectory drag20→47 verified with negative
 control foroldhitbox. Evidence `.development-artifacts/scrubber-markers-20261128/`.
+
+
+### ISSUE-291 — Preserve versioned fine-routing inputs (2026-11-29)
+
+Generated native fine-routing groups now retain explicit command versions, including
+positional v2 end resizes. The 170-command socket reconstruction and its appended
+Experimental Corner Join independently replay; existing Join history tests pass.
+
+### 2026-11-29 — Torque overlay lifecycle and Save As branch metadata
+
+Torque card visibility now gates the anchor and driven highlights, axis gizmo and
+force arrows. Deselecting the job clears torque settings/overlays while retaining
+the displayed trajectory; cached anchor events and late trajectory frames cannot
+restore the overlays. Normal pre-job anchors and other simulation engines retain
+their existing behavior. Verified in the running app with positive open/reopen
+controls and close/deselect checks; 59 focused frontend tests passed, with 54
+rerun after the cached-anchor fix. Evidence: `.development-artifacts/torsion-refinement-20261129/`.
+
+Save As now carries only document identity/path changes into inactive loadout
+snapshots, preserving each branch's recorded metadata. The Corner routing
+candidate's publication audit exposed the previous title overwrite. All 20
+`test_design_identity_api.py` tests passed, including the new historical-title
+regression; guarded candidate publication independently verifies saved branches.

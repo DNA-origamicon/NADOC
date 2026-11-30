@@ -11,6 +11,8 @@ from backend.core.cluster_join import (
 from backend.core.cluster_join_free import FreeClusterJoinRequest, propose_free_cluster_join
 from backend.core.cluster_reconcile import MutationReport
 
+from backend.core.cluster_join_corner import CornerJoinRequest
+
 router = APIRouter()
 
 
@@ -32,7 +34,10 @@ def candidates(cluster_id: str | None = None):
 
 
 @router.post("/design/cluster-join/preview")
-def preview(body: ClusterJoinRequest | FreeClusterJoinRequest):
+def preview(body: CornerJoinRequest | ClusterJoinRequest | FreeClusterJoinRequest):
+    if isinstance(body, CornerJoinRequest):
+        from backend.api.part_corner_join_commands import preview_corner
+        return preview_corner(body)
     from backend.api import part_join_preview
     from backend.core.part_flexible_choices import capture_flexible_choices
 
@@ -57,7 +62,10 @@ def preview(body: ClusterJoinRequest | FreeClusterJoinRequest):
 
 
 @router.post("/design/cluster-join/apply")
-def apply(body: ClusterJoinRequest | FreeClusterJoinRequest):
+def apply(body: CornerJoinRequest | ClusterJoinRequest | FreeClusterJoinRequest):
+    if isinstance(body, CornerJoinRequest):
+        from backend.api.part_corner_join_commands import apply_corner
+        return apply_corner(body)
     from backend.api.crud import _design_response_with_geometry
     from backend.api import part_join_preview
     from backend.core.part_flexible_choices import apply_flexible_choices

@@ -9,6 +9,152 @@ metadata:
 
 # Corner tool — November 23, 2026
 
+## Full square-wheel first draft — November 30, 2026
+
+Local part: `workspace/Torsion/Wheels/Square wheel - p8064 first draft.nadoc`.
+A fresh native construction combines four 160-bp/90° rim arcs (mean radius
+34.021 nm), four straight 2×3 spokes, and a perpendicular 24-helix shaft.
+Original visible shaft labels 0, 4, 22, 28, 31, 27, 9 and 3 were removed after
+label ordering was frozen. Eight Corner Join attachments preserve the mirrored
+shaft gaps and rear staple-only connections. One scaffold has **7,363 physical
+nt = 7,254 rail bases + 109 junction inserts**; all rail bases are complemented.
+The sole scaffold nick is on H12 between bp7/8, away from the socket plane.
+There are 193 staples (6–96 nt; two under12, ten under18), no unknown rail bases.
+
+Final native atom screen: zero junction/cross-component clashes below0.08 nm,
+zero ring piercings, maximum seam bond0.182294143 nm. The74 remaining close
+contacts are within components. All14,573 backbone bonds have geometry; none
+exceeds the1.2 nm O5 envelope. The136 explicit component seams map to48rim/spoke,
+40shaft/spoke and48rim continuations. Raw forced-interhelix fraction64.4372%
+(including inserted seam edges) is retained and explained by an exact-design
+corner-motif review, not suppressed. Guard publication independently replayed
+all1,104 native operations. Saved-file front/oblique app views passed a rendered
+pixel check (off-screen negative0; positive65,220/56,244 colorful pixels), with
+no page errors and verified session cleanup. Independent saved/reopened replay also passed all 1,104 operations, with no
+pending crossovers or topology errors. Final saved-file audit/evidence:
+`.development-artifacts/square-wheel-full-20261130/`.
+
+This is an unrelaxed routing draft, not a torque-tested winner.701p8064 bases
+remain unallocated; explicit native sequence/junction edits map its prefix
+through inserts because generic scaffold assignment/counting omits them (see
+`project_strand_sequence_edit.md`). Two shaft face groups use exchanged rails;
+same-direction neighboring rails cannot use ordinary antiparallel crossovers,
+so their global continuity through spokes/rim is not proof of uniform shaft
+stiffness. Sequence-budget completion, short staples, rear bridge length and
+shaft coupling remain review/optimization work. No simulation was launched.
+
+## Experimental Corner Join — November 29, 2026
+
+Join now has a Method dropdown: Standard or Experimental Corner Join. The latter
+is a versioned `cluster-join` method for an already routed perpendicular interface,
+with fixed/moving whole-cluster selectors and a 0–1 nm outward shift (default 0.2).
+It derives miter half-spaces from native posed axes and rigid-residue support,
+retains existing directed staple attachments, restores an unambiguously paired
+opened scaffold seam, trims duplex ends, and chooses the shortest 1–8-base insert
+passing the native bridge screen. M13mp18/complementary sequences are reassigned.
+Version 1 requires top-level clusters and low-bp moving tips. Unsupported or
+ambiguous interfaces fail before mutation; this is not a general arbitrary-angle
+join planner. The recorded feature replays the same native routing algorithm.
+
+Only seam IDs owned by a recorded Corner Join enter the existing approved Corner
+atom pipeline. Preview checks final atoms before enabling Apply; ordinary Join
+and explicit physical-coordinate overrides keep their existing paths. The narrow
+socket retains H8/H9 staple attachments to H3 at bp48/47, eight realized bracketing
+interlayer crossover edges, and one scaffold: 38 insert bases, zero join contacts
+below 0.08 nm, zero ring piercings, maximum seam covalent bond 0.17521 nm. There
+remain 35 intrabundle contacts. Matched 200 pN·nm screens subsequently measured
+21° late-hold T departure in positive loading and44° in reverse: improved but
+not within the exploratory30° criterion in both directions. Evidence:
+`.development-artifacts/t-joint-corner-torque-20261129/REPORT.txt`.
+
+At the user’s request, all session T designs and their provenance now live in
+local-only `workspace/Torsion/T-Shapes/`; the five beam references and provenance
+are in `workspace/Torsion/Basic Beams/`. Library moves remapped managed job sources.
+Preserve the user’s later scaffold/staple nick edits when iterating. Native
+Nick/Ligate can clear strand sequences; restore the prior per-site bases through
+recorded sequence operations before simulation. Refinement evidence is
+`.development-artifacts/torsion-refinement-20261129/`. Latest end-clamp evidence is
+`.development-artifacts/torsion-end-clamps-20261129/RESULTS.txt`: seven paired
+positions per horizontal helix end (168 anchors),13 completed screens. Prefer
+matched-checkpoint comparisons: fresh end-only MC/MD introduced pre-load
+mispairing. With identical old checkpoints and only anchors changed, crossbar
+pairing stays~99%, but reverse200pN nm local corner deviations are36–52°.
+No validated stable-T winner; shorter-H3 has good pairing but directional
+hysteresis. Distinguish geometric corner opening from full3D pose departure.
+
+Validation also exposed pre-existing frozen Corner atom mismatches (ISSUE-292),
+reproduced with the unchanged Git selector. Do not refresh those goldens without
+the separate geometry review required by CLAUDE.md.
+
+## Opposed shaft socket correction — November 30, 2026
+
+The user corrected the stepped prototype: H10/H16 must have local gaps, with
+H32/H33 at their lower ends and H36/H37 at their upper ends; middle H34/H35
+attach by staples to intact H11/H17. The user explicitly authorized redesigning
+spoke scaffold/staple rail assignments for valid 5′–3′ connectivity.
+
+`workspace/Torsion/Wheels/Square wheel - opposed shaft socket.nadoc` implements
+this as a fresh native construction: one scaffold, 116 staples, 145 replayable
+commands. H10/H16 retain bp -8..37 and 57..98 (gap 38..56); H11/H17 retain
+-3..103. H36/H37 use exchanged rail assignments. An added ordinary scaffold
+switch at bp63/64 couples the upper gap segment into the shaft scaffold.
+H34/H35 retain their scaffold return cap at bp95. Their staple attachments use
+H11 bp48 (3 inserts) and H17 bp42 (4 inserts), selected from a bounded nick-site
+screen. Four outer corners have both scaffold and staple seams, 2–3 inserts each.
+Total 27 inserts across 10 seams. Zero join clashes or ring piercings; maximum
+seam chemical bond 0.160001 nm. 130 other native close contacts remain. All8078
+backbone edges were measured, none above1.2nm O5 envelope; forced interhelix
+edges37/372 (9.946%). Guard publication and saved/reopened replay passed.
+This supersedes the single-sided stepped socket. The earlier circular layout remains
+unrouted; the separate full-wheel draft is described above.
+
+Corner Join version3 adds an explicit `preserve_scaffold_caps` checkbox. It
+preserves a moving scaffold cap only when the native strand traversal and an
+ordinary crossover record establish that cap; the associated staple-only seam
+uses the existing approved Corner geometry provider. Version1/2 behavior remains
+available; unversioned historical commands still replay version1. New requests
+default to3. No atom provider or phase constants changed. Preview now measures
+zero-insert O3′–P seams too; these have no insertion atom IDs and were previously
+omitted from the maximum seam-bond metric. The direct middle links (2.01/3.73nm)
+were rejected before publication, despite the old report's apparent pass.
+
+Autocrossover staple coverage now excludes scaffold rails. This fixes scaffold
+fragmentation when a user exchanges scaffold/staple assignments from lattice
+parity. Reassigned staple rails still need explicit native routing; this change
+does not claim generalized automatic routing of both rail conventions.
+Evidence: `.development-artifacts/square-wheel-opposed-20261130/`.
+Live app file-open and cap-preservation Preview/Apply/Undo/Redo passed.18 focused
+backend and25 frontend checks passed. All4084 scaffold rail bases are paired.
+Staple-length optimization remains:20 strands below12 duplex bases, range3..81;
+a native Auto Merge trial made no improvement and was not published.
+
+## Stepped perpendicular shaft socket — November 30, 2026
+
+Corner Join version 2 accepts either terminal end of the moving helices and
+requires one scaffold through the selected interface, allowing unrelated scaffold
+components elsewhere. Saved commands lacking `algorithm_version` replay version 1;
+new requests now default to 3 (see the cap-preservation extension above). The atom provider and locked phase constants are unchanged.
+
+The user retained 2x3 spokes and authorized an asymmetric stepped shaft socket.
+Local prototype: `workspace/Torsion/Wheels/Square wheel - stepped shaft socket prototype.nadoc`.
+It uses a 32-helix square-lattice shaft (6x6 minus four corners), six spoke helices,
+three successive socket depths, one scaffold, 108 staples, and 12 paired corner
+seams containing 34 inserted bases total. Preparing the tips required opening
+ordinary staple crossovers and ligating nearby rail nicks before miter trimming.
+One ordinary paired scaffold switch was removed and return caps rerouted to keep
+one scaffold. All edits are recorded user-facing commands (211 feature rows).
+At 0.4 nm outward shift: zero join clashes, zero ring piercings, maximum seam
+chemical bond 0.167440 nm; 101 other native contacts remain. All 7451 realized
+backbone edges were measured, none above the 1.2 nm O5 envelope; forced edges are
+46/330 interhelix (13.94%). Guard publication and saved/reopened replay passed.
+This is a single-face socket prototype, not a completed wheel or torque result.
+Four-face routing and interaction of neighboring shaft pockets remain unverified.
+The separate rounded-shaft wheel layout has 20 commands and is still unrouted.
+Evidence: `.development-artifacts/square-wheel-integration-20261129/`.
+Live app file-open and version-2 Preview/Apply/Undo/Redo passed; temporary sessions
+were removed and the saved source was unchanged by the edit check. Focused scope
+tests (2) and existing Corner Join tests (4) passed; no broader-suite claim.
+
 ## Geometry explicitly approved — November 23, 2026
 
 The user approved the demonstrated candidate: **"Geometry approved. It looks
@@ -967,3 +1113,32 @@ but FEWER genuine ones: 24 vs 26.)
 Related: [[project_clash_detector]] (the metric), [[project_headless_build]] (the wrappers it
 composes: create_bundle / resize_strand_end / transform_cluster / force_ligate),
 [[project_hinge_autoscaffold]], [[REFERENCE_SQUARE_LATTICE]].
+
+## Small routing refinement round (2026-11-29)
+
+All session beam/T designs moved through Library into local-only
+`workspace/Torsion/{Basic Beams,T-Shapes}/`; shared catalog entries removed.
+User edits move the scaffold nick off H6 bp47 and move adjacent staple nicks
+H11 47→39 and H10 48→56. Preserve these in future copies. Nick/Ligate left
+some sequences undefined; test copies restore exact earlier per-site identities
+through native sequence-edit commands, preserving the untouched user original.
+
+Five guarded copies (baseline plus four changes) have complete native replay and
+three upstream loadouts. `corner-root-balanced` is REJECTED: H6R24 and H11F23
+nicks cut ordinary H6–H8 and H11–H9 crossover bonds. Do not confuse successful
+construction replay with scientifically suitable routing. `corner-staggered-short`
+uses H6R20/H11F19 instead and preserves all85 ordinary connections plus12 seams.
+
+At reverse200pN nm, late-hold T RMS: user edits45.9°, two root shifts50.3°,
+four shifts48.5° (rejected), two shifts+shorter H3 seams42.4°, staggered+shorter
+seams41.3°. Staggered recovery52.3° and root pairing~86% make it worse overall;
+prefer `corner-short-middle` as a follow-up, not a validated winner. Its recovery
+is36.8°, positive hold25.7°. User repairs reduce measured shaft bending51→9°
+relative to the prior Corner Join; compliance remains concentrated at the root.
+These are single trajectories with different fresh relaxation states. Do not
+increase cap or claim a robust gain; none holds reverse torque within30°.
+
+Read `.development-artifacts/torsion-refinement-20261129/REPORT.txt`,
+`selection-final.json`, per-direction analysis and routing crossover audit before
+further iteration. Reverse hotspots include H11 bp3–4 and the H0–H6 seam; the
+staggered variant develops persistent H8bp8/H10bp2 pairing separation.

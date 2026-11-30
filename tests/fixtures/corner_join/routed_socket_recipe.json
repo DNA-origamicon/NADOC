@@ -1,0 +1,1960 @@
+{
+  "source_sha256": "ac3fc003fa16baf1eb29dcbdf082ceac7b7a8904170fa6caeddf069df4c767d7",
+  "commands": [
+    {
+      "kind": "independent-section-seed",
+      "params": {
+        "_proof_version": 1,
+        "history_seed": "0cc4f137-b91b-4a70-88a6-cf73b4892603",
+        "nominal_length_bp": 96,
+        "tracks": [
+          {
+            "key": "cell:0:0",
+            "cell": [
+              0,
+              0
+            ],
+            "intervals": [
+              {
+                "key": "span:0",
+                "lo_bp": 0,
+                "hi_bp": 95
+              }
+            ]
+          },
+          {
+            "key": "cell:0:1",
+            "cell": [
+              0,
+              1
+            ],
+            "intervals": [
+              {
+                "key": "span:0",
+                "lo_bp": 0,
+                "hi_bp": 95
+              }
+            ]
+          },
+          {
+            "key": "cell:1:0",
+            "cell": [
+              1,
+              0
+            ],
+            "intervals": [
+              {
+                "key": "span:0",
+                "lo_bp": 0,
+                "hi_bp": 95
+              }
+            ]
+          },
+          {
+            "key": "cell:1:1",
+            "cell": [
+              1,
+              1
+            ],
+            "intervals": [
+              {
+                "key": "span:0",
+                "lo_bp": 0,
+                "hi_bp": 95
+              }
+            ]
+          },
+          {
+            "key": "cell:2:0",
+            "cell": [
+              2,
+              0
+            ],
+            "intervals": [
+              {
+                "key": "span:0",
+                "lo_bp": 0,
+                "hi_bp": 95
+              }
+            ]
+          },
+          {
+            "key": "cell:2:1",
+            "cell": [
+              2,
+              1
+            ],
+            "intervals": [
+              {
+                "key": "span:0",
+                "lo_bp": 0,
+                "hi_bp": 95
+              }
+            ]
+          }
+        ],
+        "lattice_column_offset": 0
+      }
+    },
+    {
+      "kind": "cluster_create",
+      "params": {
+        "cluster": {
+          "id": "8fd2900b-d164-4471-93d2-afbbeba698f0",
+          "name": "T crossbar",
+          "is_default": false,
+          "helix_ids": [
+            "be9318ce-74dd-58bd-9bed-02ef974974ec",
+            "c4c5e27a-9f69-5883-8ade-bd7b7a297e84",
+            "2cae0c67-64ca-59c3-9f39-fa2eb7fc9d52",
+            "4bfe2844-b2c0-5eae-b1ac-6de74a8aa873",
+            "610349ed-95a5-5096-9159-fda3f4dfd751",
+            "5c655d17-e9b8-5385-9ace-c9053e7c2da8"
+          ],
+          "domain_ids": [],
+          "base_ids": [],
+          "translation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "parent_cluster_id": null,
+          "folding_order": null,
+          "overhang_duplex_driver_id": null,
+          "color": null,
+          "opacity": 1.0,
+          "auto_created": false
+        },
+        "_proof_version": 3
+      }
+    },
+    {
+      "kind": "nick",
+      "params": {
+        "helix_id": "be9318ce-74dd-58bd-9bed-02ef974974ec",
+        "bp_index": 39,
+        "direction": "FORWARD",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "nick",
+      "params": {
+        "helix_id": "be9318ce-74dd-58bd-9bed-02ef974974ec",
+        "bp_index": 55,
+        "direction": "FORWARD",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "strand-delete",
+      "params": {
+        "strand_id": "944943f5-8cac-538d-8a06-d670e94daa6a_be9318ce-74dd-58bd-9bed-02ef974974ec_39_r",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "nick",
+      "params": {
+        "helix_id": "be9318ce-74dd-58bd-9bed-02ef974974ec",
+        "bp_index": 56,
+        "direction": "REVERSE",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "nick",
+      "params": {
+        "helix_id": "be9318ce-74dd-58bd-9bed-02ef974974ec",
+        "bp_index": 40,
+        "direction": "REVERSE",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "strand-delete",
+      "params": {
+        "strand_id": "0b58ff4d-f5a7-55e6-963a-e2517632f5c6_be9318ce-74dd-58bd-9bed-02ef974974ec_56_r",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "nick",
+      "params": {
+        "helix_id": "2cae0c67-64ca-59c3-9f39-fa2eb7fc9d52",
+        "bp_index": 39,
+        "direction": "FORWARD",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "nick",
+      "params": {
+        "helix_id": "2cae0c67-64ca-59c3-9f39-fa2eb7fc9d52",
+        "bp_index": 55,
+        "direction": "FORWARD",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "strand-delete",
+      "params": {
+        "strand_id": "dcbb1c27-d88c-5f18-b0cd-3a67c46fe561_2cae0c67-64ca-59c3-9f39-fa2eb7fc9d52_39_r",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "nick",
+      "params": {
+        "helix_id": "2cae0c67-64ca-59c3-9f39-fa2eb7fc9d52",
+        "bp_index": 56,
+        "direction": "REVERSE",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "nick",
+      "params": {
+        "helix_id": "2cae0c67-64ca-59c3-9f39-fa2eb7fc9d52",
+        "bp_index": 40,
+        "direction": "REVERSE",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "strand-delete",
+      "params": {
+        "strand_id": "bbd13bf6-f3b7-5878-a97e-05abef3ebf5a_2cae0c67-64ca-59c3-9f39-fa2eb7fc9d52_56_r",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "nick",
+      "params": {
+        "helix_id": "610349ed-95a5-5096-9159-fda3f4dfd751",
+        "bp_index": 39,
+        "direction": "FORWARD",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "nick",
+      "params": {
+        "helix_id": "610349ed-95a5-5096-9159-fda3f4dfd751",
+        "bp_index": 55,
+        "direction": "FORWARD",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "strand-delete",
+      "params": {
+        "strand_id": "58d293e6-8903-5e8f-8e46-2f7451668f35_610349ed-95a5-5096-9159-fda3f4dfd751_39_r",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "nick",
+      "params": {
+        "helix_id": "610349ed-95a5-5096-9159-fda3f4dfd751",
+        "bp_index": 56,
+        "direction": "REVERSE",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "nick",
+      "params": {
+        "helix_id": "610349ed-95a5-5096-9159-fda3f4dfd751",
+        "bp_index": 40,
+        "direction": "REVERSE",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "strand-delete",
+      "params": {
+        "strand_id": "4fc140c8-7815-5973-9314-dc6f4a06ab7b_610349ed-95a5-5096-9159-fda3f4dfd751_56_r",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "independent-section-seed",
+      "params": {
+        "_proof_version": 1,
+        "history_seed": "38a1d900-50bb-4f3e-a7bf-d86f34446089",
+        "nominal_length_bp": 96,
+        "tracks": [
+          {
+            "key": "cell:0:0",
+            "cell": [
+              0,
+              0
+            ],
+            "intervals": [
+              {
+                "key": "span:0",
+                "lo_bp": 0,
+                "hi_bp": 95
+              }
+            ]
+          },
+          {
+            "key": "cell:0:1",
+            "cell": [
+              0,
+              1
+            ],
+            "intervals": [
+              {
+                "key": "span:0",
+                "lo_bp": 0,
+                "hi_bp": 95
+              }
+            ]
+          },
+          {
+            "key": "cell:1:0",
+            "cell": [
+              1,
+              0
+            ],
+            "intervals": [
+              {
+                "key": "span:0",
+                "lo_bp": 0,
+                "hi_bp": 95
+              }
+            ]
+          },
+          {
+            "key": "cell:1:1",
+            "cell": [
+              1,
+              1
+            ],
+            "intervals": [
+              {
+                "key": "span:0",
+                "lo_bp": 0,
+                "hi_bp": 95
+              }
+            ]
+          },
+          {
+            "key": "cell:2:0",
+            "cell": [
+              2,
+              0
+            ],
+            "intervals": [
+              {
+                "key": "span:0",
+                "lo_bp": 0,
+                "hi_bp": 95
+              }
+            ]
+          },
+          {
+            "key": "cell:2:1",
+            "cell": [
+              2,
+              1
+            ],
+            "intervals": [
+              {
+                "key": "span:0",
+                "lo_bp": 0,
+                "hi_bp": 95
+              }
+            ]
+          }
+        ],
+        "lattice_column_offset": 1000
+      }
+    },
+    {
+      "kind": "cluster_create",
+      "params": {
+        "cluster": {
+          "id": "515dc807-b90d-4ea8-a165-2168dd799d0e",
+          "name": "T stem",
+          "is_default": false,
+          "helix_ids": [
+            "dcda2133-1154-53e5-9be1-c3ca328095c7",
+            "3c0988de-8cfe-5bd2-b2d4-03b8813a764e",
+            "3cc1c982-6667-5735-ab29-e02a3b5dd174",
+            "c3212df6-8770-5aec-a70e-06787f56c28d",
+            "01e400ff-8da3-54e4-9f84-08f76e8dec79",
+            "4f21c869-1ea7-517e-847e-1affe99695df"
+          ],
+          "domain_ids": [],
+          "base_ids": [],
+          "translation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "parent_cluster_id": null,
+          "folding_order": null,
+          "overhang_duplex_driver_id": null,
+          "color": null,
+          "opacity": 1.0,
+          "auto_created": false
+        },
+        "_proof_version": 3
+      }
+    },
+    {
+      "kind": "full-autostaple",
+      "params": {
+        "history_seed": "30ee35ff-a832-4192-9d91-096b15bd23de",
+        "scaffold_name": "M13mp18",
+        "frame_scoped_crossovers": true,
+        "avoid_single_base_staples": true,
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "cluster_op",
+      "params": {
+        "cluster_id": "515dc807-b90d-4ea8-a165-2168dd799d0e",
+        "translation": [
+          0.1,
+          0.0,
+          14.74
+        ],
+        "rotation": [
+          0.0,
+          -0.7071067811865475,
+          0.0,
+          0.7071067811865476
+        ],
+        "pivot": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "strand-add",
+      "params": {
+        "_strand_id": "b49008f4-a9d1-46d9-8e8c-eebf42e040d8",
+        "strand_type": "scaffold",
+        "domains": [
+          {
+            "helix_id": "be9318ce-74dd-58bd-9bed-02ef974974ec",
+            "start_bp": 40,
+            "end_bp": 55,
+            "direction": "FORWARD"
+          }
+        ],
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "ligate",
+      "params": {
+        "helix_id": "be9318ce-74dd-58bd-9bed-02ef974974ec",
+        "bp_index": 39,
+        "direction": "FORWARD",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "ligate",
+      "params": {
+        "helix_id": "be9318ce-74dd-58bd-9bed-02ef974974ec",
+        "bp_index": 55,
+        "direction": "FORWARD",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "strand-add",
+      "params": {
+        "_strand_id": "a6aa22bc-9783-4bbb-9948-303d375098ad",
+        "strand_type": "scaffold",
+        "domains": [
+          {
+            "helix_id": "2cae0c67-64ca-59c3-9f39-fa2eb7fc9d52",
+            "start_bp": 55,
+            "end_bp": 40,
+            "direction": "REVERSE"
+          }
+        ],
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "ligate",
+      "params": {
+        "helix_id": "2cae0c67-64ca-59c3-9f39-fa2eb7fc9d52",
+        "bp_index": 56,
+        "direction": "REVERSE",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "ligate",
+      "params": {
+        "helix_id": "2cae0c67-64ca-59c3-9f39-fa2eb7fc9d52",
+        "bp_index": 40,
+        "direction": "REVERSE",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "strand-add",
+      "params": {
+        "_strand_id": "ae55393e-a88b-4820-ba36-da1bc054b350",
+        "strand_type": "scaffold",
+        "domains": [
+          {
+            "helix_id": "610349ed-95a5-5096-9159-fda3f4dfd751",
+            "start_bp": 40,
+            "end_bp": 55,
+            "direction": "FORWARD"
+          }
+        ],
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "ligate",
+      "params": {
+        "helix_id": "610349ed-95a5-5096-9159-fda3f4dfd751",
+        "bp_index": 39,
+        "direction": "FORWARD",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "ligate",
+      "params": {
+        "helix_id": "610349ed-95a5-5096-9159-fda3f4dfd751",
+        "bp_index": 55,
+        "direction": "FORWARD",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "auto-scaffold-bounded-section",
+      "params": {
+        "cluster_id": "8fd2900b-d164-4471-93d2-afbbeba698f0",
+        "lattice_column_offset": 0,
+        "history_seed": "83d1efdb-d576-4d35-a7ee-c270cc8e433b",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "auto-scaffold-bounded-section",
+      "params": {
+        "cluster_id": "515dc807-b90d-4ea8-a165-2168dd799d0e",
+        "lattice_column_offset": 1000,
+        "history_seed": "22805427-9fd5-4622-b6a4-2df7c711a1ef",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "crossover-delete",
+      "params": {
+        "crossover_id": "28d7eb0b-235e-5585-b877-d68d8dc032fd",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "crossover-delete",
+      "params": {
+        "crossover_id": "bf265a49-d3a4-56ad-8de7-99eea25f12d8",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "nick",
+      "params": {
+        "helix_id": "610349ed-95a5-5096-9159-fda3f4dfd751",
+        "bp_index": 79,
+        "direction": "FORWARD",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "nick",
+      "params": {
+        "helix_id": "5c655d17-e9b8-5385-9ace-c9053e7c2da8",
+        "bp_index": 80,
+        "direction": "REVERSE",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "ligate",
+      "params": {
+        "helix_id": "610349ed-95a5-5096-9159-fda3f4dfd751",
+        "bp_index": 47,
+        "direction": "FORWARD",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "ligate",
+      "params": {
+        "helix_id": "5c655d17-e9b8-5385-9ace-c9053e7c2da8",
+        "bp_index": 48,
+        "direction": "REVERSE",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "crossover-place",
+      "params": {
+        "crossover_id": "4510099b-554b-483f-b253-6f97a49912c2",
+        "half_a": {
+          "helix_id": "610349ed-95a5-5096-9159-fda3f4dfd751",
+          "index": 79,
+          "strand": "FORWARD"
+        },
+        "half_b": {
+          "helix_id": "5c655d17-e9b8-5385-9ace-c9053e7c2da8",
+          "index": 79,
+          "strand": "REVERSE"
+        },
+        "nick_bp_a": 79,
+        "nick_bp_b": 80,
+        "process_id": "manual",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "crossover-place",
+      "params": {
+        "crossover_id": "cd0d0583-4197-4bae-a25b-fe7c5b1d9219",
+        "half_a": {
+          "helix_id": "610349ed-95a5-5096-9159-fda3f4dfd751",
+          "index": 80,
+          "strand": "FORWARD"
+        },
+        "half_b": {
+          "helix_id": "5c655d17-e9b8-5385-9ace-c9053e7c2da8",
+          "index": 80,
+          "strand": "REVERSE"
+        },
+        "nick_bp_a": 79,
+        "nick_bp_b": 80,
+        "process_id": "manual",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "nick",
+      "params": {
+        "helix_id": "be9318ce-74dd-58bd-9bed-02ef974974ec",
+        "bp_index": 39,
+        "direction": "FORWARD",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "nick",
+      "params": {
+        "helix_id": "be9318ce-74dd-58bd-9bed-02ef974974ec",
+        "bp_index": 55,
+        "direction": "FORWARD",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "strand-delete",
+      "params": {
+        "strand_id": "eb24a760-5d50-5f86-adcb-4d3462045f7a_be9318ce-74dd-58bd-9bed-02ef974974ec_39_r",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "nick",
+      "params": {
+        "helix_id": "2cae0c67-64ca-59c3-9f39-fa2eb7fc9d52",
+        "bp_index": 56,
+        "direction": "REVERSE",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "nick",
+      "params": {
+        "helix_id": "2cae0c67-64ca-59c3-9f39-fa2eb7fc9d52",
+        "bp_index": 40,
+        "direction": "REVERSE",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "strand-delete",
+      "params": {
+        "strand_id": "eb24a760-5d50-5f86-adcb-4d3462045f7a",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "strand-delete",
+      "params": {
+        "strand_id": "eb24a760-5d50-5f86-adcb-4d3462045f7a_be9318ce-74dd-58bd-9bed-02ef974974ec_39_r_be9318ce-74dd-58bd-9bed-02ef974974ec_55_r_2cae0c67-64ca-59c3-9f39-fa2eb7fc9d52_56_r",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "nick",
+      "params": {
+        "helix_id": "610349ed-95a5-5096-9159-fda3f4dfd751",
+        "bp_index": 39,
+        "direction": "FORWARD",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "nick",
+      "params": {
+        "helix_id": "610349ed-95a5-5096-9159-fda3f4dfd751",
+        "bp_index": 55,
+        "direction": "FORWARD",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "strand-delete",
+      "params": {
+        "strand_id": "eb24a760-5d50-5f86-adcb-4d3462045f7a_2cae0c67-64ca-59c3-9f39-fa2eb7fc9d52_40_r_610349ed-95a5-5096-9159-fda3f4dfd751_39_r",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "crossover-delete",
+      "params": {
+        "crossover_id": "5a58a3a0-8121-5073-b410-463356d03dbd",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "crossover-delete",
+      "params": {
+        "crossover_id": "9577467e-901b-5006-a16e-66fc310ef891",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "crossover-delete",
+      "params": {
+        "crossover_id": "7a0706e9-2235-5589-ae3e-775c61c40666",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "strand-end-resize",
+      "params": {
+        "entries": [
+          {
+            "strand_id": "7f8c806c-44de-5a1c-885d-31a2e83a1aea_split_dcda2133-1154-53e5-9be1-c3ca328095c7_-5_FORWARD",
+            "helix_id": "dcda2133-1154-53e5-9be1-c3ca328095c7",
+            "end": "5p",
+            "delta_bp": 5
+          }
+        ],
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "strand-end-resize",
+      "params": {
+        "entries": [
+          {
+            "strand_id": "7f8c806c-44de-5a1c-885d-31a2e83a1aea_split_c3212df6-8770-5aec-a70e-06787f56c28d_-3_FORWARD",
+            "helix_id": "3c0988de-8cfe-5bd2-b2d4-03b8813a764e",
+            "end": "3p",
+            "delta_bp": 5
+          }
+        ],
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "strand-end-resize",
+      "params": {
+        "entries": [
+          {
+            "strand_id": "7f8c806c-44de-5a1c-885d-31a2e83a1aea",
+            "helix_id": "3cc1c982-6667-5735-ab29-e02a3b5dd174",
+            "end": "3p",
+            "delta_bp": 8
+          }
+        ],
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "strand-end-resize",
+      "params": {
+        "entries": [
+          {
+            "strand_id": "7f8c806c-44de-5a1c-885d-31a2e83a1aea_split_c3212df6-8770-5aec-a70e-06787f56c28d_-3_FORWARD",
+            "helix_id": "c3212df6-8770-5aec-a70e-06787f56c28d",
+            "end": "5p",
+            "delta_bp": 3
+          }
+        ],
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "strand-end-resize",
+      "params": {
+        "entries": [
+          {
+            "strand_id": "7f8c806c-44de-5a1c-885d-31a2e83a1aea_split_01e400ff-8da3-54e4-9f84-08f76e8dec79_-8_FORWARD",
+            "helix_id": "01e400ff-8da3-54e4-9f84-08f76e8dec79",
+            "end": "5p",
+            "delta_bp": 8
+          }
+        ],
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "strand-end-resize",
+      "params": {
+        "entries": [
+          {
+            "strand_id": "7f8c806c-44de-5a1c-885d-31a2e83a1aea_split_01e400ff-8da3-54e4-9f84-08f76e8dec79_-8_FORWARD",
+            "helix_id": "4f21c869-1ea7-517e-847e-1affe99695df",
+            "end": "3p",
+            "delta_bp": 3
+          }
+        ],
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "crossover-delete",
+      "params": {
+        "crossover_id": "c917d940-e286-5152-bad2-32d59fdc1ec2",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "crossover-delete",
+      "params": {
+        "crossover_id": "952813b0-c41a-5d73-959b-5734db2cea43",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "ligate",
+      "params": {
+        "helix_id": "3c0988de-8cfe-5bd2-b2d4-03b8813a764e",
+        "bp_index": 45,
+        "direction": "REVERSE",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "ligate",
+      "params": {
+        "helix_id": "c3212df6-8770-5aec-a70e-06787f56c28d",
+        "bp_index": 44,
+        "direction": "FORWARD",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "crossover-delete",
+      "params": {
+        "crossover_id": "9044cba1-627c-51ec-b53e-5918d78db7df",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "crossover-delete",
+      "params": {
+        "crossover_id": "df30dc76-045c-58e6-86a5-a7f70e2d7939",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "crossover-delete",
+      "params": {
+        "crossover_id": "90b41f3f-c656-5740-8b16-10a1f63303d8",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "crossover-delete",
+      "params": {
+        "crossover_id": "85c10897-86ef-5464-9ba3-e70d2829404a",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "forced-ligation-create",
+      "params": {
+        "_fl_id": "edaa7aa2-8a69-4a19-84a3-472c1f01a671",
+        "three_prime_strand_id": "eb24a760-5d50-5f86-adcb-4d3462045f7a_2cae0c67-64ca-59c3-9f39-fa2eb7fc9d52_40_r_610349ed-95a5-5096-9159-fda3f4dfd751_39_r_610349ed-95a5-5096-9159-fda3f4dfd751_55_r",
+        "five_prime_strand_id": "7f8c806c-44de-5a1c-885d-31a2e83a1aea_split_dcda2133-1154-53e5-9be1-c3ca328095c7_-5_FORWARD",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "forced-ligation-create",
+      "params": {
+        "_fl_id": "fdba9bbb-2374-40af-a7b3-4191438a8760",
+        "three_prime_strand_id": "7f8c806c-44de-5a1c-885d-31a2e83a1aea",
+        "five_prime_strand_id": "eb24a760-5d50-5f86-adcb-4d3462045f7a_be9318ce-74dd-58bd-9bed-02ef974974ec_39_r_be9318ce-74dd-58bd-9bed-02ef974974ec_55_r",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "forced-ligation-create",
+      "params": {
+        "_fl_id": "87fe5145-bf5d-4bde-bdad-3745c0eb2fc9",
+        "three_prime_strand_id": "7f8c806c-44de-5a1c-885d-31a2e83a1aea_split_c3212df6-8770-5aec-a70e-06787f56c28d_-3_FORWARD",
+        "five_prime_strand_id": "eb24a760-5d50-5f86-adcb-4d3462045f7a_2cae0c67-64ca-59c3-9f39-fa2eb7fc9d52_40_r",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "forced-ligation-create",
+      "params": {
+        "_fl_id": "a16d51fd-14f0-4704-a575-f898316ac8dd",
+        "three_prime_strand_id": "7f8c806c-44de-5a1c-885d-31a2e83a1aea",
+        "five_prime_strand_id": "7f8c806c-44de-5a1c-885d-31a2e83a1aea_split_c3212df6-8770-5aec-a70e-06787f56c28d_-3_FORWARD",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "forced-ligation-create",
+      "params": {
+        "_fl_id": "915a2884-10d5-4104-95d4-8922c8451320",
+        "three_prime_strand_id": "7f8c806c-44de-5a1c-885d-31a2e83a1aea",
+        "five_prime_strand_id": "7f8c806c-44de-5a1c-885d-31a2e83a1aea_split_01e400ff-8da3-54e4-9f84-08f76e8dec79_-8_FORWARD",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "forced-ligation-create",
+      "params": {
+        "_fl_id": "56f5fec0-42e4-4ed8-8c70-c8be8b833875",
+        "three_prime_strand_id": "7f8c806c-44de-5a1c-885d-31a2e83a1aea",
+        "five_prime_strand_id": "eb24a760-5d50-5f86-adcb-4d3462045f7a_2cae0c67-64ca-59c3-9f39-fa2eb7fc9d52_40_r_610349ed-95a5-5096-9159-fda3f4dfd751_39_r_610349ed-95a5-5096-9159-fda3f4dfd751_55_r",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "forced-ligation-create",
+      "params": {
+        "_fl_id": "de2f9577-5652-492c-bde1-1ab9af73c12f",
+        "three_prime_strand_id": "full_auto_dcda2133-1154-53e5-9be1-c3ca328095c7_reverse_0_dcda2133-1154-53e5-9be1-c3ca328095c7_16_r",
+        "five_prime_strand_id": "full_auto_be9318ce-74dd-58bd-9bed-02ef974974ec_reverse_0",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "forced-ligation-create",
+      "params": {
+        "_fl_id": "0f8e796d-1d09-4a5f-bac3-9b9215ce9247",
+        "three_prime_strand_id": "full_auto_4bfe2844-b2c0-5eae-b1ac-6de74a8aa873_reverse_0_4bfe2844-b2c0-5eae-b1ac-6de74a8aa873_48_r",
+        "five_prime_strand_id": "full_auto_dcda2133-1154-53e5-9be1-c3ca328095c7_reverse_0_dcda2133-1154-53e5-9be1-c3ca328095c7_16_r_split_3c0988de-8cfe-5bd2-b2d4-03b8813a764e_0_FORWARD",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "forced-ligation-create",
+      "params": {
+        "_fl_id": "5757b896-c370-485b-9859-ee1d0abc1e3f",
+        "three_prime_strand_id": "full_auto_2cae0c67-64ca-59c3-9f39-fa2eb7fc9d52_forward_0_2cae0c67-64ca-59c3-9f39-fa2eb7fc9d52_31_r",
+        "five_prime_strand_id": "full_auto_3cc1c982-6667-5735-ab29-e02a3b5dd174_forward_0",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "forced-ligation-create",
+      "params": {
+        "_fl_id": "99d5d2aa-05fd-45a8-9790-80392b9da669",
+        "three_prime_strand_id": "full_auto_4bfe2844-b2c0-5eae-b1ac-6de74a8aa873_reverse_0_4bfe2844-b2c0-5eae-b1ac-6de74a8aa873_48_r",
+        "five_prime_strand_id": "full_auto_4bfe2844-b2c0-5eae-b1ac-6de74a8aa873_reverse_0_4bfe2844-b2c0-5eae-b1ac-6de74a8aa873_48_r_split_2cae0c67-64ca-59c3-9f39-fa2eb7fc9d52_56_FORWARD",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "forced-ligation-create",
+      "params": {
+        "_fl_id": "509f8997-3f17-4b54-bbe4-b3c8b58b9af7",
+        "three_prime_strand_id": "full_auto_2cae0c67-64ca-59c3-9f39-fa2eb7fc9d52_forward_0_2cae0c67-64ca-59c3-9f39-fa2eb7fc9d52_31_r",
+        "five_prime_strand_id": "full_auto_2cae0c67-64ca-59c3-9f39-fa2eb7fc9d52_forward_0_2cae0c67-64ca-59c3-9f39-fa2eb7fc9d52_31_r_split_610349ed-95a5-5096-9159-fda3f4dfd751_39_REVERSE",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "forced-ligation-create",
+      "params": {
+        "_fl_id": "40580cba-5890-4223-b3c9-ad3ec32ddb8a",
+        "three_prime_strand_id": "full_auto_4bfe2844-b2c0-5eae-b1ac-6de74a8aa873_reverse_0_4bfe2844-b2c0-5eae-b1ac-6de74a8aa873_64_r",
+        "five_prime_strand_id": "full_auto_3cc1c982-6667-5735-ab29-e02a3b5dd174_forward_0_split_4f21c869-1ea7-517e-847e-1affe99695df_0_FORWARD",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "crossover-delete",
+      "params": {
+        "crossover_id": "5a9e79d2-b312-57b0-8451-8f961ff11584",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "crossover-delete",
+      "params": {
+        "crossover_id": "77ca5a25-85e2-5ffc-a045-d9e4ba8c4a62",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "crossover-delete",
+      "params": {
+        "crossover_id": "0fd98793-f331-50e6-8fe9-d2fcb79451d9",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "crossover-delete",
+      "params": {
+        "crossover_id": "32e44985-455b-5f3e-9c45-920587be5541",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "crossover-delete",
+      "params": {
+        "crossover_id": "fe336b62-dc29-5b78-938e-2f2c9e6af57f",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "crossover-delete",
+      "params": {
+        "crossover_id": "d2a5078c-0561-5cc8-83d7-ae0943b92a4d",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "strand-end-resize",
+      "params": {
+        "entries": [
+          {
+            "strand_id": "full_auto_be9318ce-74dd-58bd-9bed-02ef974974ec_reverse_0_be9318ce-74dd-58bd-9bed-02ef974974ec_16_r",
+            "helix_id": "be9318ce-74dd-58bd-9bed-02ef974974ec",
+            "end": "3p",
+            "delta_bp": -5
+          }
+        ],
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "strand-end-resize",
+      "params": {
+        "entries": [
+          {
+            "strand_id": "full_auto_c4c5e27a-9f69-5883-8ade-bd7b7a297e84_forward_0_c4c5e27a-9f69-5883-8ade-bd7b7a297e84_79_r_split_be9318ce-74dd-58bd-9bed-02ef974974ec_95_REVERSE",
+            "helix_id": "be9318ce-74dd-58bd-9bed-02ef974974ec",
+            "end": "5p",
+            "delta_bp": 5
+          }
+        ],
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "strand-end-resize",
+      "params": {
+        "entries": [
+          {
+            "strand_id": "full_auto_be9318ce-74dd-58bd-9bed-02ef974974ec_reverse_0_be9318ce-74dd-58bd-9bed-02ef974974ec_16_r_split_c4c5e27a-9f69-5883-8ade-bd7b7a297e84_0_FORWARD",
+            "helix_id": "c4c5e27a-9f69-5883-8ade-bd7b7a297e84",
+            "end": "5p",
+            "delta_bp": -5
+          }
+        ],
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "strand-end-resize",
+      "params": {
+        "entries": [
+          {
+            "strand_id": "full_auto_c4c5e27a-9f69-5883-8ade-bd7b7a297e84_forward_0_c4c5e27a-9f69-5883-8ade-bd7b7a297e84_79_r",
+            "helix_id": "c4c5e27a-9f69-5883-8ade-bd7b7a297e84",
+            "end": "3p",
+            "delta_bp": 5
+          }
+        ],
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "strand-end-resize",
+      "params": {
+        "entries": [
+          {
+            "strand_id": "full_auto_2cae0c67-64ca-59c3-9f39-fa2eb7fc9d52_forward_0",
+            "helix_id": "2cae0c67-64ca-59c3-9f39-fa2eb7fc9d52",
+            "end": "5p",
+            "delta_bp": -8
+          }
+        ],
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "strand-end-resize",
+      "params": {
+        "entries": [
+          {
+            "strand_id": "full_auto_c4c5e27a-9f69-5883-8ade-bd7b7a297e84_forward_0_c4c5e27a-9f69-5883-8ade-bd7b7a297e84_79_r_split_be9318ce-74dd-58bd-9bed-02ef974974ec_95_REVERSE",
+            "helix_id": "2cae0c67-64ca-59c3-9f39-fa2eb7fc9d52",
+            "end": "3p",
+            "delta_bp": 3
+          }
+        ],
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "strand-end-resize",
+      "params": {
+        "entries": [
+          {
+            "strand_id": "full_auto_be9318ce-74dd-58bd-9bed-02ef974974ec_reverse_0_be9318ce-74dd-58bd-9bed-02ef974974ec_16_r_split_c4c5e27a-9f69-5883-8ade-bd7b7a297e84_0_FORWARD",
+            "helix_id": "4bfe2844-b2c0-5eae-b1ac-6de74a8aa873",
+            "end": "3p",
+            "delta_bp": -3
+          }
+        ],
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "strand-end-resize",
+      "params": {
+        "entries": [
+          {
+            "strand_id": "full_auto_4bfe2844-b2c0-5eae-b1ac-6de74a8aa873_reverse_0",
+            "helix_id": "4bfe2844-b2c0-5eae-b1ac-6de74a8aa873",
+            "end": "5p",
+            "delta_bp": 8
+          }
+        ],
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "strand-end-resize",
+      "params": {
+        "entries": [
+          {
+            "strand_id": "full_auto_2cae0c67-64ca-59c3-9f39-fa2eb7fc9d52_forward_0",
+            "helix_id": "610349ed-95a5-5096-9159-fda3f4dfd751",
+            "end": "3p",
+            "delta_bp": -8
+          }
+        ],
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "strand-end-resize",
+      "params": {
+        "entries": [
+          {
+            "strand_id": "full_auto_4bfe2844-b2c0-5eae-b1ac-6de74a8aa873_reverse_0_split_610349ed-95a5-5096-9159-fda3f4dfd751_95_REVERSE",
+            "helix_id": "610349ed-95a5-5096-9159-fda3f4dfd751",
+            "end": "5p",
+            "delta_bp": 3
+          }
+        ],
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "strand-end-resize",
+      "params": {
+        "entries": [
+          {
+            "strand_id": "full_auto_2cae0c67-64ca-59c3-9f39-fa2eb7fc9d52_forward_0_split_5c655d17-e9b8-5385-9ace-c9053e7c2da8_0_FORWARD",
+            "helix_id": "5c655d17-e9b8-5385-9ace-c9053e7c2da8",
+            "end": "5p",
+            "delta_bp": -3
+          }
+        ],
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "strand-end-resize",
+      "params": {
+        "entries": [
+          {
+            "strand_id": "full_auto_4bfe2844-b2c0-5eae-b1ac-6de74a8aa873_reverse_0",
+            "helix_id": "5c655d17-e9b8-5385-9ace-c9053e7c2da8",
+            "end": "3p",
+            "delta_bp": 8
+          }
+        ],
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "strand-end-resize",
+      "params": {
+        "entries": [
+          {
+            "strand_id": "full_auto_3c0988de-8cfe-5bd2-b2d4-03b8813a764e_forward_0_3c0988de-8cfe-5bd2-b2d4-03b8813a764e_79_r_split_dcda2133-1154-53e5-9be1-c3ca328095c7_95_REVERSE",
+            "helix_id": "dcda2133-1154-53e5-9be1-c3ca328095c7",
+            "end": "5p",
+            "delta_bp": 5
+          }
+        ],
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "strand-end-resize",
+      "params": {
+        "entries": [
+          {
+            "strand_id": "full_auto_3c0988de-8cfe-5bd2-b2d4-03b8813a764e_forward_0_3c0988de-8cfe-5bd2-b2d4-03b8813a764e_79_r",
+            "helix_id": "3c0988de-8cfe-5bd2-b2d4-03b8813a764e",
+            "end": "3p",
+            "delta_bp": 5
+          }
+        ],
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "strand-end-resize",
+      "params": {
+        "entries": [
+          {
+            "strand_id": "full_auto_3c0988de-8cfe-5bd2-b2d4-03b8813a764e_forward_0_3c0988de-8cfe-5bd2-b2d4-03b8813a764e_79_r_split_dcda2133-1154-53e5-9be1-c3ca328095c7_95_REVERSE",
+            "helix_id": "3cc1c982-6667-5735-ab29-e02a3b5dd174",
+            "end": "3p",
+            "delta_bp": 3
+          }
+        ],
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "strand-end-resize",
+      "params": {
+        "entries": [
+          {
+            "strand_id": "full_auto_c3212df6-8770-5aec-a70e-06787f56c28d_reverse_0",
+            "helix_id": "c3212df6-8770-5aec-a70e-06787f56c28d",
+            "end": "5p",
+            "delta_bp": 8
+          }
+        ],
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "strand-end-resize",
+      "params": {
+        "entries": [
+          {
+            "strand_id": "full_auto_c3212df6-8770-5aec-a70e-06787f56c28d_reverse_0_split_01e400ff-8da3-54e4-9f84-08f76e8dec79_95_REVERSE",
+            "helix_id": "01e400ff-8da3-54e4-9f84-08f76e8dec79",
+            "end": "5p",
+            "delta_bp": 3
+          }
+        ],
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "strand-end-resize",
+      "params": {
+        "entries": [
+          {
+            "strand_id": "full_auto_c3212df6-8770-5aec-a70e-06787f56c28d_reverse_0",
+            "helix_id": "4f21c869-1ea7-517e-847e-1affe99695df",
+            "end": "3p",
+            "delta_bp": 8
+          }
+        ],
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "forced-ligation-extra-bases",
+      "params": {
+        "fl_id": "edaa7aa2-8a69-4a19-84a3-472c1f01a671",
+        "sequence": "TT",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "forced-ligation-extra-bases",
+      "params": {
+        "fl_id": "fdba9bbb-2374-40af-a7b3-4191438a8760",
+        "sequence": "T",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "forced-ligation-extra-bases",
+      "params": {
+        "fl_id": "87fe5145-bf5d-4bde-bdad-3745c0eb2fc9",
+        "sequence": "TTT",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "forced-ligation-extra-bases",
+      "params": {
+        "fl_id": "a16d51fd-14f0-4704-a575-f898316ac8dd",
+        "sequence": "TTT",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "forced-ligation-extra-bases",
+      "params": {
+        "fl_id": "915a2884-10d5-4104-95d4-8922c8451320",
+        "sequence": "TT",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "forced-ligation-extra-bases",
+      "params": {
+        "fl_id": "56f5fec0-42e4-4ed8-8c70-c8be8b833875",
+        "sequence": "T",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "forced-ligation-extra-bases",
+      "params": {
+        "fl_id": "de2f9577-5652-492c-bde1-1ab9af73c12f",
+        "sequence": "TTT",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "forced-ligation-extra-bases",
+      "params": {
+        "fl_id": "0f8e796d-1d09-4a5f-bac3-9b9215ce9247",
+        "sequence": "TTT",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "forced-ligation-extra-bases",
+      "params": {
+        "fl_id": "5757b896-c370-485b-9859-ee1d0abc1e3f",
+        "sequence": "T",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "forced-ligation-extra-bases",
+      "params": {
+        "fl_id": "99d5d2aa-05fd-45a8-9790-80392b9da669",
+        "sequence": "T",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "forced-ligation-extra-bases",
+      "params": {
+        "fl_id": "509f8997-3f17-4b54-bbe4-b3c8b58b9af7",
+        "sequence": "TTT",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "forced-ligation-extra-bases",
+      "params": {
+        "fl_id": "40580cba-5890-4223-b3c9-ad3ec32ddb8a",
+        "sequence": "TTT",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "assign-scaffold-sequence",
+      "params": {
+        "scaffold_name": "M13mp18",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "assign-staple-sequences",
+      "params": {
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "forced-ligation-delete",
+      "params": {
+        "fl_id": "edaa7aa2-8a69-4a19-84a3-472c1f01a671",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "forced-ligation-delete",
+      "params": {
+        "fl_id": "fdba9bbb-2374-40af-a7b3-4191438a8760",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "forced-ligation-delete",
+      "params": {
+        "fl_id": "87fe5145-bf5d-4bde-bdad-3745c0eb2fc9",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "forced-ligation-delete",
+      "params": {
+        "fl_id": "a16d51fd-14f0-4704-a575-f898316ac8dd",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "forced-ligation-delete",
+      "params": {
+        "fl_id": "915a2884-10d5-4104-95d4-8922c8451320",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "forced-ligation-delete",
+      "params": {
+        "fl_id": "56f5fec0-42e4-4ed8-8c70-c8be8b833875",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "forced-ligation-delete",
+      "params": {
+        "fl_id": "de2f9577-5652-492c-bde1-1ab9af73c12f",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "forced-ligation-delete",
+      "params": {
+        "fl_id": "0f8e796d-1d09-4a5f-bac3-9b9215ce9247",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "forced-ligation-delete",
+      "params": {
+        "fl_id": "5757b896-c370-485b-9859-ee1d0abc1e3f",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "forced-ligation-delete",
+      "params": {
+        "fl_id": "99d5d2aa-05fd-45a8-9790-80392b9da669",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "forced-ligation-delete",
+      "params": {
+        "fl_id": "509f8997-3f17-4b54-bbe4-b3c8b58b9af7",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "forced-ligation-delete",
+      "params": {
+        "fl_id": "40580cba-5890-4223-b3c9-ad3ec32ddb8a",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "strand-end-resize",
+      "params": {
+        "entries": [
+          {
+            "strand_id": "7f8c806c-44de-5a1c-885d-31a2e83a1aea_split_be9318ce-74dd-58bd-9bed-02ef974974ec_56_FORWARD_split_2cae0c67-64ca-59c3-9f39-fa2eb7fc9d52_39_REVERSE_split_01e400ff-8da3-54e4-9f84-08f76e8dec79_0_FORWARD_split_610349ed-95a5-5096-9159-fda3f4dfd751_56_FORWARD",
+            "helix_id": "be9318ce-74dd-58bd-9bed-02ef974974ec",
+            "end": "3p",
+            "delta_bp": 5
+          }
+        ],
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "strand-end-resize",
+      "params": {
+        "entries": [
+          {
+            "strand_id": "7f8c806c-44de-5a1c-885d-31a2e83a1aea_split_be9318ce-74dd-58bd-9bed-02ef974974ec_56_FORWARD",
+            "helix_id": "be9318ce-74dd-58bd-9bed-02ef974974ec",
+            "end": "5p",
+            "delta_bp": -5
+          }
+        ],
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "strand-end-resize",
+      "params": {
+        "entries": [
+          {
+            "strand_id": "full_auto_dcda2133-1154-53e5-9be1-c3ca328095c7_reverse_0_dcda2133-1154-53e5-9be1-c3ca328095c7_16_r_split_be9318ce-74dd-58bd-9bed-02ef974974ec_39_REVERSE",
+            "helix_id": "be9318ce-74dd-58bd-9bed-02ef974974ec",
+            "end": "5p",
+            "delta_bp": 5
+          }
+        ],
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "strand-end-resize",
+      "params": {
+        "entries": [
+          {
+            "strand_id": "full_auto_4bfe2844-b2c0-5eae-b1ac-6de74a8aa873_reverse_0_4bfe2844-b2c0-5eae-b1ac-6de74a8aa873_48_r",
+            "helix_id": "be9318ce-74dd-58bd-9bed-02ef974974ec",
+            "end": "3p",
+            "delta_bp": -5
+          }
+        ],
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "strand-end-resize",
+      "params": {
+        "entries": [
+          {
+            "strand_id": "7f8c806c-44de-5a1c-885d-31a2e83a1aea_split_be9318ce-74dd-58bd-9bed-02ef974974ec_56_FORWARD_split_2cae0c67-64ca-59c3-9f39-fa2eb7fc9d52_39_REVERSE",
+            "helix_id": "2cae0c67-64ca-59c3-9f39-fa2eb7fc9d52",
+            "end": "5p",
+            "delta_bp": 4
+          }
+        ],
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "strand-end-resize",
+      "params": {
+        "entries": [
+          {
+            "strand_id": "7f8c806c-44de-5a1c-885d-31a2e83a1aea_split_be9318ce-74dd-58bd-9bed-02ef974974ec_56_FORWARD",
+            "helix_id": "2cae0c67-64ca-59c3-9f39-fa2eb7fc9d52",
+            "end": "3p",
+            "delta_bp": -2
+          }
+        ],
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "strand-end-resize",
+      "params": {
+        "entries": [
+          {
+            "strand_id": "full_auto_2cae0c67-64ca-59c3-9f39-fa2eb7fc9d52_forward_0_2cae0c67-64ca-59c3-9f39-fa2eb7fc9d52_31_r",
+            "helix_id": "2cae0c67-64ca-59c3-9f39-fa2eb7fc9d52",
+            "end": "3p",
+            "delta_bp": 4
+          }
+        ],
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "strand-end-resize",
+      "params": {
+        "entries": [
+          {
+            "strand_id": "full_auto_4bfe2844-b2c0-5eae-b1ac-6de74a8aa873_reverse_0_4bfe2844-b2c0-5eae-b1ac-6de74a8aa873_48_r_split_3c0988de-8cfe-5bd2-b2d4-03b8813a764e_0_FORWARD_split_2cae0c67-64ca-59c3-9f39-fa2eb7fc9d52_56_FORWARD",
+            "helix_id": "2cae0c67-64ca-59c3-9f39-fa2eb7fc9d52",
+            "end": "5p",
+            "delta_bp": -2
+          }
+        ],
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "strand-end-resize",
+      "params": {
+        "entries": [
+          {
+            "strand_id": "7f8c806c-44de-5a1c-885d-31a2e83a1aea_split_be9318ce-74dd-58bd-9bed-02ef974974ec_56_FORWARD_split_2cae0c67-64ca-59c3-9f39-fa2eb7fc9d52_39_REVERSE",
+            "helix_id": "610349ed-95a5-5096-9159-fda3f4dfd751",
+            "end": "3p",
+            "delta_bp": 5
+          }
+        ],
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "strand-end-resize",
+      "params": {
+        "entries": [
+          {
+            "strand_id": "7f8c806c-44de-5a1c-885d-31a2e83a1aea_split_be9318ce-74dd-58bd-9bed-02ef974974ec_56_FORWARD_split_2cae0c67-64ca-59c3-9f39-fa2eb7fc9d52_39_REVERSE_split_01e400ff-8da3-54e4-9f84-08f76e8dec79_0_FORWARD_split_610349ed-95a5-5096-9159-fda3f4dfd751_56_FORWARD",
+            "helix_id": "610349ed-95a5-5096-9159-fda3f4dfd751",
+            "end": "5p",
+            "delta_bp": -5
+          }
+        ],
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "strand-end-resize",
+      "params": {
+        "entries": [
+          {
+            "strand_id": "full_auto_2cae0c67-64ca-59c3-9f39-fa2eb7fc9d52_forward_0_2cae0c67-64ca-59c3-9f39-fa2eb7fc9d52_31_r_split_3cc1c982-6667-5735-ab29-e02a3b5dd174_0_FORWARD_split_610349ed-95a5-5096-9159-fda3f4dfd751_39_REVERSE",
+            "helix_id": "610349ed-95a5-5096-9159-fda3f4dfd751",
+            "end": "5p",
+            "delta_bp": 5
+          }
+        ],
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "strand-end-resize",
+      "params": {
+        "entries": [
+          {
+            "strand_id": "full_auto_4bfe2844-b2c0-5eae-b1ac-6de74a8aa873_reverse_0_4bfe2844-b2c0-5eae-b1ac-6de74a8aa873_64_r",
+            "helix_id": "610349ed-95a5-5096-9159-fda3f4dfd751",
+            "end": "3p",
+            "delta_bp": -5
+          }
+        ],
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "strand-end-resize",
+      "params": {
+        "entries": [
+          {
+            "strand_id": "7f8c806c-44de-5a1c-885d-31a2e83a1aea",
+            "helix_id": "3c0988de-8cfe-5bd2-b2d4-03b8813a764e",
+            "end": "3p",
+            "delta_bp": 1
+          }
+        ],
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "strand-end-resize",
+      "params": {
+        "entries": [
+          {
+            "strand_id": "full_auto_4bfe2844-b2c0-5eae-b1ac-6de74a8aa873_reverse_0_4bfe2844-b2c0-5eae-b1ac-6de74a8aa873_48_r_split_3c0988de-8cfe-5bd2-b2d4-03b8813a764e_0_FORWARD",
+            "helix_id": "3c0988de-8cfe-5bd2-b2d4-03b8813a764e",
+            "end": "5p",
+            "delta_bp": 1
+          }
+        ],
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "strand-end-resize",
+      "params": {
+        "entries": [
+          {
+            "strand_id": "7f8c806c-44de-5a1c-885d-31a2e83a1aea_split_be9318ce-74dd-58bd-9bed-02ef974974ec_56_FORWARD_split_c3212df6-8770-5aec-a70e-06787f56c28d_0_FORWARD",
+            "helix_id": "3cc1c982-6667-5735-ab29-e02a3b5dd174",
+            "end": "3p",
+            "delta_bp": -5
+          }
+        ],
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "strand-end-resize",
+      "params": {
+        "entries": [
+          {
+            "strand_id": "full_auto_2cae0c67-64ca-59c3-9f39-fa2eb7fc9d52_forward_0_2cae0c67-64ca-59c3-9f39-fa2eb7fc9d52_31_r_split_3cc1c982-6667-5735-ab29-e02a3b5dd174_0_FORWARD",
+            "helix_id": "3cc1c982-6667-5735-ab29-e02a3b5dd174",
+            "end": "5p",
+            "delta_bp": -5
+          }
+        ],
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "strand-end-resize",
+      "params": {
+        "entries": [
+          {
+            "strand_id": "7f8c806c-44de-5a1c-885d-31a2e83a1aea_split_be9318ce-74dd-58bd-9bed-02ef974974ec_56_FORWARD_split_c3212df6-8770-5aec-a70e-06787f56c28d_0_FORWARD",
+            "helix_id": "c3212df6-8770-5aec-a70e-06787f56c28d",
+            "end": "5p",
+            "delta_bp": -5
+          }
+        ],
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "strand-end-resize",
+      "params": {
+        "entries": [
+          {
+            "strand_id": "full_auto_4bfe2844-b2c0-5eae-b1ac-6de74a8aa873_reverse_0_4bfe2844-b2c0-5eae-b1ac-6de74a8aa873_48_r_split_3c0988de-8cfe-5bd2-b2d4-03b8813a764e_0_FORWARD",
+            "helix_id": "c3212df6-8770-5aec-a70e-06787f56c28d",
+            "end": "3p",
+            "delta_bp": -5
+          }
+        ],
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "strand-end-resize",
+      "params": {
+        "entries": [
+          {
+            "strand_id": "7f8c806c-44de-5a1c-885d-31a2e83a1aea_split_be9318ce-74dd-58bd-9bed-02ef974974ec_56_FORWARD_split_2cae0c67-64ca-59c3-9f39-fa2eb7fc9d52_39_REVERSE_split_01e400ff-8da3-54e4-9f84-08f76e8dec79_0_FORWARD",
+            "helix_id": "4f21c869-1ea7-517e-847e-1affe99695df",
+            "end": "3p",
+            "delta_bp": 1
+          }
+        ],
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "strand-end-resize",
+      "params": {
+        "entries": [
+          {
+            "strand_id": "full_auto_4bfe2844-b2c0-5eae-b1ac-6de74a8aa873_reverse_0_4bfe2844-b2c0-5eae-b1ac-6de74a8aa873_64_r_split_4f21c869-1ea7-517e-847e-1affe99695df_0_FORWARD",
+            "helix_id": "4f21c869-1ea7-517e-847e-1affe99695df",
+            "end": "5p",
+            "delta_bp": 1
+          }
+        ],
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "forced-ligation-create",
+      "params": {
+        "_fl_id": "c40cbaa3-1397-4897-b8e1-93ed83814546",
+        "three_prime_strand_id": "7f8c806c-44de-5a1c-885d-31a2e83a1aea_split_be9318ce-74dd-58bd-9bed-02ef974974ec_56_FORWARD_split_2cae0c67-64ca-59c3-9f39-fa2eb7fc9d52_39_REVERSE_split_01e400ff-8da3-54e4-9f84-08f76e8dec79_0_FORWARD_split_610349ed-95a5-5096-9159-fda3f4dfd751_56_FORWARD",
+        "five_prime_strand_id": "7f8c806c-44de-5a1c-885d-31a2e83a1aea_split_dcda2133-1154-53e5-9be1-c3ca328095c7_0_FORWARD",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "forced-ligation-create",
+      "params": {
+        "_fl_id": "d278e3cb-713c-4a66-b856-d138a6d7a532",
+        "three_prime_strand_id": "full_auto_dcda2133-1154-53e5-9be1-c3ca328095c7_reverse_0_dcda2133-1154-53e5-9be1-c3ca328095c7_16_r",
+        "five_prime_strand_id": "full_auto_dcda2133-1154-53e5-9be1-c3ca328095c7_reverse_0_dcda2133-1154-53e5-9be1-c3ca328095c7_16_r_split_be9318ce-74dd-58bd-9bed-02ef974974ec_39_REVERSE",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "forced-ligation-create",
+      "params": {
+        "_fl_id": "41ff0919-a169-4cbe-9f75-700d26702887",
+        "three_prime_strand_id": "7f8c806c-44de-5a1c-885d-31a2e83a1aea",
+        "five_prime_strand_id": "7f8c806c-44de-5a1c-885d-31a2e83a1aea_split_be9318ce-74dd-58bd-9bed-02ef974974ec_56_FORWARD",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "forced-ligation-create",
+      "params": {
+        "_fl_id": "679f4575-f63a-4327-a34b-e0cf9b6c28e1",
+        "three_prime_strand_id": "full_auto_4bfe2844-b2c0-5eae-b1ac-6de74a8aa873_reverse_0_4bfe2844-b2c0-5eae-b1ac-6de74a8aa873_48_r",
+        "five_prime_strand_id": "full_auto_4bfe2844-b2c0-5eae-b1ac-6de74a8aa873_reverse_0_4bfe2844-b2c0-5eae-b1ac-6de74a8aa873_48_r_split_3c0988de-8cfe-5bd2-b2d4-03b8813a764e_0_FORWARD",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "forced-ligation-create",
+      "params": {
+        "_fl_id": "7a82acde-1658-418b-93f8-4fa5703cb485",
+        "three_prime_strand_id": "7f8c806c-44de-5a1c-885d-31a2e83a1aea_split_be9318ce-74dd-58bd-9bed-02ef974974ec_56_FORWARD_split_c3212df6-8770-5aec-a70e-06787f56c28d_0_FORWARD",
+        "five_prime_strand_id": "7f8c806c-44de-5a1c-885d-31a2e83a1aea_split_be9318ce-74dd-58bd-9bed-02ef974974ec_56_FORWARD_split_2cae0c67-64ca-59c3-9f39-fa2eb7fc9d52_39_REVERSE",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "forced-ligation-create",
+      "params": {
+        "_fl_id": "89710266-a451-4f7e-8080-b15441184f90",
+        "three_prime_strand_id": "7f8c806c-44de-5a1c-885d-31a2e83a1aea",
+        "five_prime_strand_id": "7f8c806c-44de-5a1c-885d-31a2e83a1aea_split_be9318ce-74dd-58bd-9bed-02ef974974ec_56_FORWARD_split_c3212df6-8770-5aec-a70e-06787f56c28d_0_FORWARD",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "forced-ligation-create",
+      "params": {
+        "_fl_id": "d77d070f-2d22-4dea-b3e5-33d5cfe33f4d",
+        "three_prime_strand_id": "7f8c806c-44de-5a1c-885d-31a2e83a1aea",
+        "five_prime_strand_id": "7f8c806c-44de-5a1c-885d-31a2e83a1aea_split_be9318ce-74dd-58bd-9bed-02ef974974ec_56_FORWARD_split_2cae0c67-64ca-59c3-9f39-fa2eb7fc9d52_39_REVERSE_split_01e400ff-8da3-54e4-9f84-08f76e8dec79_0_FORWARD",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "forced-ligation-create",
+      "params": {
+        "_fl_id": "e7d7626d-7000-4068-96d3-02b62f6a6208",
+        "three_prime_strand_id": "full_auto_2cae0c67-64ca-59c3-9f39-fa2eb7fc9d52_forward_0_2cae0c67-64ca-59c3-9f39-fa2eb7fc9d52_31_r_split_3cc1c982-6667-5735-ab29-e02a3b5dd174_0_FORWARD",
+        "five_prime_strand_id": "full_auto_2cae0c67-64ca-59c3-9f39-fa2eb7fc9d52_forward_0_2cae0c67-64ca-59c3-9f39-fa2eb7fc9d52_31_r_split_3cc1c982-6667-5735-ab29-e02a3b5dd174_0_FORWARD_split_610349ed-95a5-5096-9159-fda3f4dfd751_39_REVERSE",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "forced-ligation-create",
+      "params": {
+        "_fl_id": "2d22d121-5dc1-4256-af65-f336dec4d1c5",
+        "three_prime_strand_id": "7f8c806c-44de-5a1c-885d-31a2e83a1aea",
+        "five_prime_strand_id": "7f8c806c-44de-5a1c-885d-31a2e83a1aea_split_be9318ce-74dd-58bd-9bed-02ef974974ec_56_FORWARD_split_2cae0c67-64ca-59c3-9f39-fa2eb7fc9d52_39_REVERSE_split_01e400ff-8da3-54e4-9f84-08f76e8dec79_0_FORWARD_split_610349ed-95a5-5096-9159-fda3f4dfd751_56_FORWARD",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "forced-ligation-create",
+      "params": {
+        "_fl_id": "a032db19-4ace-484f-985b-eca62920ac93",
+        "three_prime_strand_id": "full_auto_4bfe2844-b2c0-5eae-b1ac-6de74a8aa873_reverse_0_4bfe2844-b2c0-5eae-b1ac-6de74a8aa873_64_r",
+        "five_prime_strand_id": "full_auto_4bfe2844-b2c0-5eae-b1ac-6de74a8aa873_reverse_0_4bfe2844-b2c0-5eae-b1ac-6de74a8aa873_64_r_split_4f21c869-1ea7-517e-847e-1affe99695df_0_FORWARD",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "nick",
+      "params": {
+        "helix_id": "5c655d17-e9b8-5385-9ace-c9053e7c2da8",
+        "bp_index": 43,
+        "direction": "FORWARD",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "forced-ligation-create",
+      "params": {
+        "_fl_id": "944b99b0-7c4d-4537-93fa-9924317a5abe",
+        "three_prime_strand_id": "full_auto_2cae0c67-64ca-59c3-9f39-fa2eb7fc9d52_forward_0_2cae0c67-64ca-59c3-9f39-fa2eb7fc9d52_31_r_split_3cc1c982-6667-5735-ab29-e02a3b5dd174_0_FORWARD_5c655d17-e9b8-5385-9ace-c9053e7c2da8_43_r",
+        "five_prime_strand_id": "full_auto_2cae0c67-64ca-59c3-9f39-fa2eb7fc9d52_forward_0_2cae0c67-64ca-59c3-9f39-fa2eb7fc9d52_31_r_split_3cc1c982-6667-5735-ab29-e02a3b5dd174_0_FORWARD",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "nick",
+      "params": {
+        "helix_id": "c4c5e27a-9f69-5883-8ade-bd7b7a297e84",
+        "bp_index": 51,
+        "direction": "FORWARD",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "forced-ligation-create",
+      "params": {
+        "_fl_id": "92e24efd-9ed8-4fbe-a3bc-8aab0c5149ed",
+        "three_prime_strand_id": "full_auto_4bfe2844-b2c0-5eae-b1ac-6de74a8aa873_reverse_0_4bfe2844-b2c0-5eae-b1ac-6de74a8aa873_48_r_c4c5e27a-9f69-5883-8ade-bd7b7a297e84_51_r",
+        "five_prime_strand_id": "full_auto_4bfe2844-b2c0-5eae-b1ac-6de74a8aa873_reverse_0_4bfe2844-b2c0-5eae-b1ac-6de74a8aa873_48_r",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "assign-scaffold-sequence",
+      "params": {
+        "scaffold_name": "M13mp18",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "assign-staple-sequences",
+      "params": {
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "forced-ligation-delete",
+      "params": {
+        "fl_id": "2d22d121-5dc1-4256-af65-f336dec4d1c5",
+        "_proof_version": 1
+      }
+    },
+    {
+      "kind": "strand-end-resize",
+      "params": {
+        "entries": [
+          {
+            "helix_id": "610349ed-95a5-5096-9159-fda3f4dfd751",
+            "end": "5p",
+            "delta_bp": 2,
+            "at": {
+              "helix_id": "610349ed-95a5-5096-9159-fda3f4dfd751",
+              "bp_index": 51,
+              "direction": "FORWARD"
+            }
+          }
+        ],
+        "_proof_version": 2
+      }
+    }
+  ]
+}

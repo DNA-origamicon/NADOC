@@ -1,11 +1,11 @@
 """Keep generated grouping/pose inputs in the ordinary editable overlay schema."""
 
-from backend.core.models import ClusterCreateLogEntry, ClusterOpLogEntry
+from backend.core.models import ClusterCreateLogEntry, ClusterOpLogEntry, DeformationLogEntry
 from backend.core.part_history_proof import AUTHORING_FIELDS
 from backend.core.part_overlay_commands import build, command_input
 from backend.core.part_scope_references import namespace_design
 
-KINDS = frozenset({"cluster_create", "cluster_op"})
+KINDS = frozenset({"cluster_create", "cluster_op", "deformation"})
 
 
 def entry_for(kind, before, after, params, *, group, retained, identity, scoped):
@@ -14,6 +14,13 @@ def entry_for(kind, before, after, params, *, group, retained, identity, scoped)
     if any(getattr(authored, field) != getattr(after, field) for field in AUTHORING_FIELDS):
         raise ValueError("Generated overlay differs from its authored inputs")
     mapped = namespace_design(authored, group, retained) if scoped else authored
+    if kind == "deformation":
+        source_id = params["id"]
+        target_id = source_id if not scoped or source_id in retained else f"gen_{group}_{source_id}"
+        operation = next(op for op in mapped.deformations if op.id == target_id)
+        entry = DeformationLogEntry(id=identity, deformation_id=operation.id,
+            op_snapshot=operation, proof_version=params.get("_proof_version", 1))
+        return entry, command_input(entry)[1]
     source_id = params["cluster"]["id"] if kind == "cluster_create" else params["cluster_id"]
     target_id = source_id if not scoped or source_id in retained else f"gen_{group}_{source_id}"
     cluster = next(cluster for cluster in mapped.cluster_transforms if cluster.id == target_id)

@@ -234,10 +234,12 @@ export function initOxdnaTorque({ mount, gizmo, getSelection, getSelectionCenter
     stiffnessField.hidden = mode.value !== 'rotation'
     redistributeField.hidden = mode.value === 'rotation'
     if (mode.value === 'rotation') redistribute.checked = false
-    window.dispatchEvent(new CustomEvent('nadoc:torque-display', { detail: { enabled: enabled.checked, fixed, jobId, hasDrivenSites: drive.length > 0 } }))
     gizmo?.setEditable?.(canEditAxis())
-    const axisVisible = visible && engine === 'oxdna' && mount.open && !setup.hidden
+    const axisVisible = !!jobId && visible && engine === 'oxdna' && mount.open && !setup.hidden
       && (!displayJobId || (displayJobId === jobId && (!!displayedAxis || !!displayFrame)))
+    window.dispatchEvent(new CustomEvent('nadoc:torque-display', { detail: {
+      enabled: enabled.checked, visible: axisVisible, engine, fixed, jobId, hasDrivenSites: drive.length > 0,
+    } }))
     gizmo?.show(axisVisible)
     window.dispatchEvent(new CustomEvent('nadoc:torque-setup-preview', { detail: {
       visible: axisVisible, settings: settings(), pose: axis ? viewAxis(axis) : null,
@@ -338,6 +340,7 @@ export function initOxdnaTorque({ mount, gizmo, getSelection, getSelectionCenter
   window.addEventListener('nadoc:simulation-engine', ({ detail }) => { engine = detail.engine; paint() })
 
   function refresh(job, canEdit) {
+    if ((job?.job_id ?? null) !== jobId) { apply(job, canEdit); return }
     if (editable !== canEdit) protocolModal?.close()
     editable = canEdit
     if (!editable || job?.job_id !== jobId) {

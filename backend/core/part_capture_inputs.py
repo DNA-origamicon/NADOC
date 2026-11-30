@@ -48,7 +48,9 @@ def visit_inputs(design, *, max_nodes, max_bytes, seconds, preserve_entry_types,
 
     fields = {} if build_inputs else None
     for name in type(design).model_fields:
-        if FIELD_ROLES.get(name) not in {"presentation", "physical", "history", "repair_draft"}:
+        # Document intent participates in proof (notably recorded renames).
+        # Unlike recovery snapshots it must be charged and isolated on capture.
+        if name == "document_history" or FIELD_ROLES.get(name) not in {"presentation", "physical", "history", "repair_draft"}:
             value = getattr(design, name)
             # Specialize reviewed atom records and crossover trees; never
             # bypass field/node/byte accounting.
