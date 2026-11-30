@@ -118,7 +118,8 @@ def solve(payload, *, reference=False, arrays=False):
     polarization = payload.get('polarization', 'parallel')
     if polarization not in ('parallel', 'perpendicular'):
         raise ValueError('Unknown polarization.')
-    eps = gold_permittivity()
+    wavelength = float(payload.get('wavelength_nm', 520))
+    eps = gold_permittivity(wavelength)
     sampling = payload.get('sampling', 'uniform')
     if sampling not in ('uniform', 'adaptive', 'field_adaptive'):
         raise ValueError('Unknown sampling grid.')
@@ -147,8 +148,8 @@ def solve(payload, *, reference=False, arrays=False):
     # Probe convergence stays on the qualified CPU path; tiny GPU launches would
     # add overhead and should not change the selected truncation order.
     probe_field = evaluate_field
-    if compute == 'gpu':
-        from backend.physics.em_field_evaluator import exterior_electric_field as cpu_field
+    if optimized:
+        from backend.physics.em_field_evaluator import exterior_electric_field_reference as cpu_field
         probe_field = (lambda cluster, points: coated_field(cluster, points, thicknesses,
                        shell['refractive_index'], cpu_field)) if coated else cpu_field
     source = miepy.sources.plane_wave([1, 0] if polarization == 'parallel' else [0, 1])
@@ -158,7 +159,7 @@ def solve(payload, *, reference=False, arrays=False):
     convergence_started = time.monotonic()
     for order in (4, 6, 8, 10, 12):
         cluster = miepy.sphere_cluster(position=centers, radius=radii,
-            material=miepy.constant_material(eps=eps), source=source, wavelength=520.,
+            material=miepy.constant_material(eps=eps), source=source, wavelength=wavelength,
             lmax=order, medium=miepy.constant_material(index=1.333))
         if coated:
             apply_shell(cluster, thicknesses, shell['refractive_index'])
@@ -197,11 +198,14 @@ def solve(payload, *, reference=False, arrays=False):
         raise ValueError('Non-finite electric field encountered. No field map was published.')
     peak = int(np.argmax(values))
     field_seconds = time.monotonic() - field_started
+    from backend.physics.em_native import runtime as native_runtime
+    native_cpu = optimized and compute == 'cpu' and native_runtime() is not None
     canonical = json.dumps(payload, sort_keys=True, separators=(',', ':'))
     return {
-        'quantity': '|E_total|²/|E_incident|²', 'wavelength_nm': 520., 'medium_index': 1.333,
+        'quantity': '|E_total|²/|E_incident|²', 'wavelength_nm': wavelength, 'medium_index': 1.333,
         'solver': f'MiePy {solver_version} generalized multiparticle Mie',
         'field_evaluator': ('nadoc-cuda-exterior-vsh-v1' if compute == 'gpu' else
+                            'nadoc-native-exterior-vsh-v1' if native_cpu else
                             'nadoc-exterior-vsh-v1' if optimized else 'miepy-reference'),
         'compute_backend': compute, 'compute_device': device,
         'timing_seconds': {'preparation': preparation_seconds, 'convergence': convergence_seconds,

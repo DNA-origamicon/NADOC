@@ -1,4 +1,6 @@
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest'
+vi.mock('./local_video_history.js',()=>({localVideoDevice:()=> 'test GPU',withVideoHistory:(args,render)=>render(args)}))
+
 import { mountIds, clearDom } from '../test-helpers/factory_dom.js'
 import { initPhotoPanel, formatShadowStatus, shadowResolution, DUPLEX_NM,
          animationDuration, videoPlan, VIDEO_RES_PRESETS } from './photo_panel.js'
@@ -311,9 +313,9 @@ describe('initPhotoPanel', () => {
   })
 
   it('restores the active profile through the current Photomode setters', () => {
-    mode.setTraceDenoise=vi.fn();mode.setTraceInteractive=vi.fn()
+    mode.setTraceDenoise=vi.fn();mode.setTraceInteractive=vi.fn();mode.setTraceAdaptive=vi.fn()
     localStorage.setItem('nadoc.photoProfiles.v1', JSON.stringify({ Saved: {
-      pathTraceDenoise:false,pathTraceInteractive:false,
+      pathTraceDenoise:false,pathTraceInteractive:false,pathTraceAdaptive:true,
       keyIntensity: 3.25, keyAzimuth: -45, full: 'metallic',
       outline: true, fov: 24, bgType: 'transparent', bgColor: '#123456',
     } }))
@@ -321,6 +323,7 @@ describe('initPhotoPanel', () => {
 
     panel.applyActiveProfile()
 
+    expect(mode.setTraceAdaptive).toHaveBeenLastCalledWith(true)
     expect(mode.setTraceDenoise).toHaveBeenLastCalledWith(false)
     expect(mode.setTraceInteractive).toHaveBeenLastCalledWith(false)
     expect(mode.setKeyIntensity).toHaveBeenLastCalledWith(3.25)
@@ -627,7 +630,7 @@ describe('initPhotoPanel — video export', () => {
       const o = document.createElement('option'); o.value = v; els[id].appendChild(o)
     })
     addOpts('photo-video-res', Object.keys(VIDEO_RES_PRESETS))
-    addOpts('photo-video-format', ['webm', 'gif'])
+    addOpts('photo-video-format', ['webm', 'gif', 'mp4'])
     els['photo-video-res'].value = '1080p'
     mode = makeMode()
     player = { id: 'player' }
@@ -673,13 +676,13 @@ describe('initPhotoPanel — video export', () => {
     expect(els['photo-video-note'].textContent).toContain('20 frames')
   })
 
-  it('exports the SELECTED animation at the chosen size and format', async () => {
+  it.each(['gif', 'webm', 'mp4'])('exports the SELECTED animation at the chosen size as %s', async format => {
     mount({ currentDesign: { animations: ANIMS } })
     els['photo-anim-select'].value = 'a2'
     els['photo-anim-select'].dispatchEvent(new Event('change'))
     expect(els['photo-video-fps'].value).toBe('30')     // adopts that animation's fps
 
-    els['photo-video-format'].value = 'gif'
+    els['photo-video-format'].value = format
     els['photo-video-res'].value = '720p'
     els['photo-video-btn'].dispatchEvent(new Event('click'))
 
@@ -688,7 +691,7 @@ describe('initPhotoPanel — video export', () => {
     expect(arg.animation.id).toBe('a2')
     expect(arg.width).toBe(1280)
     expect(arg.height).toBe(720)
-    expect(arg.options.format).toBe('gif')
+    expect(arg.options.format).toBe(format)
     expect(arg.options.fps).toBe(30)
     // The frame session is opened on the photo mode itself, so every frame gets
     // the live photo settings rather than a snapshot.
@@ -702,6 +705,21 @@ describe('initPhotoPanel — video export', () => {
     mount({ currentDesign: { animations: ANIMS } })
     els['photo-video-btn'].dispatchEvent(new Event('click'))
     await vi.waitFor(() => expect(els['photo-video-note'].textContent).toContain('GL died'))
+    expect(els['photo-video-btn'].disabled).toBe(false)
+  })
+
+  it('sidebar Cancel aborts the active video and removes itself on completion', async () => {
+    exportPhotoVideo = vi.fn(({signal}) => new Promise((resolve, reject) => {
+      signal.addEventListener('abort', () => reject(new DOMException('Cancelled', 'AbortError')))
+    }))
+    player.cancelBake = vi.fn()
+    mount({ currentDesign: { animations: ANIMS } })
+    els['photo-video-btn'].click()
+    document.querySelector('.photo-export-cancel').click()
+    expect(exportPhotoVideo.mock.calls[0][0].signal.aborted).toBe(true)
+    expect(player.cancelBake).toHaveBeenCalled()
+    await vi.waitFor(() => expect(els['photo-video-note'].textContent).toBe('Cancelled.'))
+    expect(document.querySelector('.photo-export-cancel')).toBeNull()
     expect(els['photo-video-btn'].disabled).toBe(false)
   })
 

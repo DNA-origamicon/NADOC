@@ -20,6 +20,7 @@ import { setNativePoseMap } from '../viewer/native_placement.js'
 import * as THREE from 'three'
 import { store } from '../state/store.js'
 import { getStraightGeometry } from '../api/client.js'
+import { geometryLoads } from './geometry_loads.js'
 
 const ANIM_DURATION_MS = 500
 
@@ -43,6 +44,7 @@ export function initDeformView(designRenderer, getBluntEnds, _getCrossoverMarker
   // Starts active at t=1 — matches store default deformVisuActive: true.
   let _active    = true
   let _animFrame = null
+  const geometryOwner={}
   let _currentT  = 1
   // Axis line visibility state — 'deformed' | 'straight' | 'hidden'.
   // 'hidden' is set during an activate/deactivate lerp so the axis lines
@@ -169,6 +171,7 @@ export function initDeformView(designRenderer, getBluntEnds, _getCrossoverMarker
   // ── Animation ───────────────────────────────────────────────────────────────
 
   function _animate(fromT, toT, onDone, animate = true) {
+    geometryLoads.cancel(geometryOwner)
     if (_animFrame) { cancelAnimationFrame(_animFrame); _animFrame = null }
     if (!animate) {
       _applyLerp(toT)
@@ -177,20 +180,22 @@ export function initDeformView(designRenderer, getBluntEnds, _getCrossoverMarker
       return
     }
     const startTime = performance.now()
+    const complete=geometryLoads.begin(geometryOwner)
 
     function frame(now) {
       const raw = Math.min((now - startTime) / ANIM_DURATION_MS, 1)
       const t   = fromT + (toT - fromT) * raw
 
-      _applyLerp(t)
-      _currentT = t
-
-      if (raw >= 1) {
-        _animFrame = null
-        onDone?.()
-      } else {
-        _animFrame = requestAnimationFrame(frame)
-      }
+      try{
+        _applyLerp(t)
+        _currentT = t
+        if (raw >= 1) {
+          _animFrame = null
+          try{onDone?.()}finally{complete()}
+        } else {
+          _animFrame = requestAnimationFrame(frame)
+        }
+      }catch(error){_animFrame=null;complete();throw error}
     }
 
     _animFrame = requestAnimationFrame(frame)
@@ -199,6 +204,8 @@ export function initDeformView(designRenderer, getBluntEnds, _getCrossoverMarker
   // ── Public API ──────────────────────────────────────────────────────────────
 
   async function activate({ animate = true } = {}) {
+    const complete=geometryLoads.begin(geometryOwner)
+    try{
     // Hide ALL axis lines for the duration of the lerp; the curved deformed
     // shaft only appears at the end (onDone). Mid-lerp visibility would
     // sweep into position, which the user does not want.
@@ -212,6 +219,7 @@ export function initDeformView(designRenderer, getBluntEnds, _getCrossoverMarker
       _shaftMode = 'deformed'
       designRenderer.setAxisShaftMode('deformed')
     }, animate)
+    }finally{complete()}
   }
 
   function deactivate({ animate = true } = {}) {
@@ -232,6 +240,7 @@ export function initDeformView(designRenderer, getBluntEnds, _getCrossoverMarker
   /** Immediately snap to straight (t=0) without animation.  Used when another
    *  view (unfold) needs positions to be straight before its own animation starts. */
   function snapOff() {
+    geometryLoads.cancel(geometryOwner)
     if (_animFrame) { cancelAnimationFrame(_animFrame); _animFrame = null }
     _active   = false
     _currentT = 0
@@ -260,7 +269,10 @@ export function initDeformView(designRenderer, getBluntEnds, _getCrossoverMarker
 
     // Identity-pose geometry is already authoritative in the renderer. Avoid
     // rewriting every instance twice when a response updates both geometry maps.
-    if (hasEffectiveDisplayPose(newState.currentDesign)) _applyLerp(_currentT)
+    // A batch containing currentGeometry is applied by the next subscriber
+    // after these maps are ready. Do not rewrite every instance twice.
+    if (newState.currentGeometry === prevState.currentGeometry
+        && hasEffectiveDisplayPose(newState.currentDesign)) _applyLerp(_currentT)
   })
 
   // When currentGeometry changes (undo/redo, topology mutation, new deformation):
@@ -324,6 +336,7 @@ export function initDeformView(designRenderer, getBluntEnds, _getCrossoverMarker
   subscribe((newState, prevState) => {
     if (newState.deformVisuActive === prevState.deformVisuActive) return
     if (!newState.deformVisuActive && _active) {
+      geometryLoads.cancel(geometryOwner)
       if (_animFrame) { cancelAnimationFrame(_animFrame); _animFrame = null }
       _active   = false
       _currentT = 0
@@ -388,6 +401,7 @@ export function initDeformView(designRenderer, getBluntEnds, _getCrossoverMarker
    * @param {number} t — value in [0, 1]
    */
   function setT(t) {
+    geometryLoads.cancel(geometryOwner)
     if (_animFrame) { cancelAnimationFrame(_animFrame); _animFrame = null }
     _currentT = Math.max(0, Math.min(1, t))
     // Axis lines: visible only at endpoints (t === 0 → straight, t === 1
@@ -413,6 +427,7 @@ export function initDeformView(designRenderer, getBluntEnds, _getCrossoverMarker
     getT,
     isActive: () => _active,
     dispose() {
+      geometryLoads.cancel(geometryOwner)
       if (_animFrame) cancelAnimationFrame(_animFrame)
     },
   }

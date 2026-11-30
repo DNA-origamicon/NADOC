@@ -2070,6 +2070,8 @@ export function initOxdnaDisplay({
         metadata: () => oxdnaStreaming ? api.getOxdnaTrajectoryMeta(jobId, scope, stride, signal) : api.getTrajectoryMeta(jobId, stride),
         ...(oxdnaStreaming ? { budgetBytes: Math.min(256, (globalThis.navigator?.deviceMemory || 4) * 64) * 1024 * 1024 } : {}),
         live: () => epoch === _epoch && !signal.aborted,
+        // MD atomistic page preparation can change renderer bindings. Keep it foreground.
+        canPrepareAhead: () => oxdnaStreaming || _repKind() !== 'atomistic',
         heavy: async (start, end) => {
           if (oxdnaStreaming) return 0 // Reconstruct only the selected exact frame, not its entire page.
           if (_repKind() !== 'atomistic') return
@@ -2570,6 +2572,7 @@ export function initOxdnaDisplay({
     loadFullTrajectoryPage, showFullTrajectoryFrame,
     prepareFullTrajectoryFrames: payload => _repKind() === 'atomistic' ? vrExactAtoms.prepare(payload) : Promise.resolve(_repKind() === 'surface' ? 0 : Infinity),
     ensureTrajectoryFrame, preparePlaybackFrames, prefetchPlaybackFrames,
+    prefetchRenderFrame: (index, options) => _stream?.prepareAhead(index, options) ?? Promise.resolve(true),
     bufferTrajectory: onProgress => _stream?.fill(onProgress),
     isProgressiveTrajectory: () => !!_stream && _mode === 'trajectory',
     trajectoryPreparationState, adoptTrajectoryPreparation,

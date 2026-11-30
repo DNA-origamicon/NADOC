@@ -13,7 +13,6 @@ from backend.api import state
 from backend.api.corner_build import build_corner
 from backend.api.feature_recording import record_feature
 from backend.api.part_corner_commands import CornerCommand
-from backend.api.corner_projection_worker import project_corner_in_worker
 
 
 def evaluate_corner_preview(source, inputs, *, on_progress=None, check_cancel=None):
@@ -21,6 +20,7 @@ def evaluate_corner_preview(source, inputs, *, on_progress=None, check_cancel=No
     check = check_cancel or (lambda: None)
     started = monotonic()
     fit_started = None
+    detail = ''
 
     def progress(done, total, stage):
         nonlocal fit_started
@@ -39,10 +39,12 @@ def evaluate_corner_preview(source, inputs, *, on_progress=None, check_cancel=No
             elif done == 100:
                 remaining = 0.
             on_progress({'percent': 100 * fraction, 'done': done, 'total': total, 'stage': stage,
+                         'detail': detail,
                          'elapsed_seconds': elapsed,
                          'remaining_seconds': remaining})
 
     def evaluate():
+        nonlocal detail
         check()
         command = CornerCommand(**inputs, operation_id=uuid4().hex)
         # Count completed work, not a timer-driven animation: each tested seam
@@ -61,11 +63,13 @@ def evaluate_corner_preview(source, inputs, *, on_progress=None, check_cancel=No
         candidate, validation, entry = record_feature(session, 'corner',
             f'Corner: {command.angle_deg:g}° at {command.position_bp} bp',
             command.model_dump(mode='json', by_alias=True), build)
-        progress(30, 100, 'Fitting approved scaffold and staple geometry')
-        after = project_corner_in_worker(candidate, on_progress=lambda done, total:
-            progress(30 + 69 * done / total if total else 30, 100,
-                     'Fitting approved scaffold and staple geometry'))
-        progress(100, 100, 'Full corner preview ready')
+        from backend.api.corner_background_geometry import geometry
+        from backend.api.corner_preview_projection import display_topology
+        after = {**geometry(candidate), 'display_topology':display_topology(candidate),
+                 'component_kind':'corner-preview-dna','component_version':1,
+                 'provisional':True,'representation':'native-full-v1','units':'nm','seam_inserts':[]}
+        detail = 'Corner shape ready. Molecular placement will be checked in the background after Apply.'
+        progress(100, 100, 'Corner preview ready')
         return {'candidate': after, 'feature_id': entry.id,
                 'junction_review_required': True, '_validation': validation}, candidate
 

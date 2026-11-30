@@ -193,6 +193,8 @@ export function initViewerPerformance({ renderer, camera, controls, store, addFr
       design: { id: design?.id ?? null, name: design?.metadata?.name ?? null },
       instances: state.assemblyActive ? state.currentAssembly?.instances?.map(i => ({ id: i.id, representation: i.representation, visible: i.visible })) : null,
       camera: captureCurrentCamera(), viewport: viewSize(), settings: viewSettings(state),
+      appearance: { active: window.__photoMode?.isActive?.() ?? false,
+        settings: window.__photoMode?.getSettings?.() ?? null },
       controls_enabled: controls.enabled, process_log_open: !!document.querySelector('#process-log'),
       render_counts: { ...renderer.info.render }, resources: { ...renderer.info.memory },
       browser: navigator.userAgent }

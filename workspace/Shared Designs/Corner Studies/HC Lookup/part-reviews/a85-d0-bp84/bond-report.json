@@ -1,0 +1,349 @@
+{
+  "schema": "nadoc-design-bond-report-v1",
+  "design_sha256": "960f79550980f5778bf185c15aca80fcd091d573c30b161618f2dbc90ddfc347",
+  "report_sha256": "786a3613b6b0dd05c1ac7e8c23ebf854745ca31d9dada94ac8021f8d90ce9c41",
+  "report": {
+    "schema_version": 1,
+    "review_required": true,
+    "reason_codes": [
+      "FORCED_JUNCTION_FRACTION_GT_20_PERCENT"
+    ],
+    "threshold_fraction": 0.2,
+    "counts": {
+      "backbone_bonds": 1991,
+      "interhelix_bonds": 49,
+      "matched_forced_bonds": 49,
+      "matched_forced_interhelix_bonds": 49,
+      "unmatched_forced_records": 0,
+      "matched_forced_records": 12,
+      "nucleotides": 2003
+    },
+    "ratios": {
+      "forced_all": 0.024610748367654443,
+      "forced_interhelix": 1.0
+    },
+    "geometry": {
+      "requested": true,
+      "complete": true,
+      "status": "complete",
+      "threshold_nm": 1.2,
+      "long_all": 0,
+      "long_interhelix": 0,
+      "fraction_all": 0.0,
+      "fraction_interhelix": 0.0,
+      "measured_bonds": 1991,
+      "missing_bonds": 0,
+      "worst_edges": [
+        {
+          "from": {
+            "kind": "junction_insert",
+            "index": 1
+          },
+          "to": {
+            "kind": "junction_insert",
+            "index": 2
+          },
+          "interhelix": true,
+          "forced_ligation": true,
+          "distance_nm": 0.7703867499301467
+        },
+        {
+          "from": {
+            "kind": "junction_insert",
+            "index": 1
+          },
+          "to": {
+            "kind": "junction_insert",
+            "index": 2
+          },
+          "interhelix": true,
+          "forced_ligation": true,
+          "distance_nm": 0.7657810036334379
+        },
+        {
+          "from": {
+            "kind": "junction_insert",
+            "index": 2
+          },
+          "to": {
+            "kind": "nucleotide",
+            "helix_label": 0,
+            "bp": 87,
+            "direction": "REVERSE",
+            "copy_index": 0
+          },
+          "interhelix": true,
+          "forced_ligation": true,
+          "distance_nm": 0.7544595061792152
+        },
+        {
+          "from": {
+            "kind": "junction_insert",
+            "index": 2
+          },
+          "to": {
+            "kind": "nucleotide",
+            "helix_label": 9,
+            "bp": 92,
+            "direction": "FORWARD",
+            "copy_index": 0
+          },
+          "interhelix": true,
+          "forced_ligation": true,
+          "distance_nm": 0.7484251760585384
+        },
+        {
+          "from": {
+            "kind": "junction_insert",
+            "index": 0
+          },
+          "to": {
+            "kind": "junction_insert",
+            "index": 1
+          },
+          "interhelix": true,
+          "forced_ligation": true,
+          "distance_nm": 0.7365736371156109
+        },
+        {
+          "from": {
+            "kind": "junction_insert",
+            "index": 3
+          },
+          "to": {
+            "kind": "nucleotide",
+            "helix_label": 8,
+            "bp": 87,
+            "direction": "FORWARD",
+            "copy_index": 0
+          },
+          "interhelix": true,
+          "forced_ligation": true,
+          "distance_nm": 0.7330850464610257
+        },
+        {
+          "from": {
+            "kind": "junction_insert",
+            "index": 2
+          },
+          "to": {
+            "kind": "nucleotide",
+            "helix_label": 11,
+            "bp": 86,
+            "direction": "FORWARD",
+            "copy_index": 0
+          },
+          "interhelix": true,
+          "forced_ligation": true,
+          "distance_nm": 0.7286324531437098
+        },
+        {
+          "from": {
+            "kind": "junction_insert",
+            "index": 2
+          },
+          "to": {
+            "kind": "nucleotide",
+            "helix_label": 7,
+            "bp": 81,
+            "direction": "FORWARD",
+            "copy_index": 0
+          },
+          "interhelix": true,
+          "forced_ligation": true,
+          "distance_nm": 0.7237562922170526
+        },
+        {
+          "from": {
+            "kind": "junction_insert",
+            "index": 2
+          },
+          "to": {
+            "kind": "nucleotide",
+            "helix_label": 6,
+            "bp": 82,
+            "direction": "FORWARD",
+            "copy_index": 0
+          },
+          "interhelix": true,
+          "forced_ligation": true,
+          "distance_nm": 0.7233313177379819
+        },
+        {
+          "from": {
+            "kind": "junction_insert",
+            "index": 1
+          },
+          "to": {
+            "kind": "junction_insert",
+            "index": 2
+          },
+          "interhelix": true,
+          "forced_ligation": true,
+          "distance_nm": 0.722441487564507
+        },
+        {
+          "from": {
+            "kind": "junction_insert",
+            "index": 1
+          },
+          "to": {
+            "kind": "junction_insert",
+            "index": 2
+          },
+          "interhelix": true,
+          "forced_ligation": true,
+          "distance_nm": 0.7194233408825524
+        },
+        {
+          "from": {
+            "kind": "nucleotide",
+            "helix_label": 3,
+            "bp": 77,
+            "direction": "REVERSE",
+            "copy_index": 0
+          },
+          "to": {
+            "kind": "nucleotide",
+            "helix_label": 3,
+            "bp": 76,
+            "direction": "REVERSE",
+            "copy_index": 0
+          },
+          "interhelix": false,
+          "forced_ligation": false,
+          "distance_nm": 0.7121388561970952
+        },
+        {
+          "from": {
+            "kind": "junction_insert",
+            "index": 0
+          },
+          "to": {
+            "kind": "junction_insert",
+            "index": 1
+          },
+          "interhelix": true,
+          "forced_ligation": true,
+          "distance_nm": 0.7094930929988807
+        },
+        {
+          "from": {
+            "kind": "nucleotide",
+            "helix_label": 1,
+            "bp": 87,
+            "direction": "REVERSE",
+            "copy_index": 0
+          },
+          "to": {
+            "kind": "nucleotide",
+            "helix_label": 1,
+            "bp": 86,
+            "direction": "REVERSE",
+            "copy_index": 0
+          },
+          "interhelix": false,
+          "forced_ligation": false,
+          "distance_nm": 0.7085288536530154
+        },
+        {
+          "from": {
+            "kind": "junction_insert",
+            "index": 2
+          },
+          "to": {
+            "kind": "nucleotide",
+            "helix_label": 1,
+            "bp": 87,
+            "direction": "REVERSE",
+            "copy_index": 0
+          },
+          "interhelix": true,
+          "forced_ligation": true,
+          "distance_nm": 0.7063581455800341
+        },
+        {
+          "from": {
+            "kind": "junction_insert",
+            "index": 1
+          },
+          "to": {
+            "kind": "junction_insert",
+            "index": 2
+          },
+          "interhelix": true,
+          "forced_ligation": true,
+          "distance_nm": 0.7049252279954495
+        },
+        {
+          "from": {
+            "kind": "nucleotide",
+            "helix_label": 7,
+            "bp": 81,
+            "direction": "FORWARD",
+            "copy_index": 0
+          },
+          "to": {
+            "kind": "nucleotide",
+            "helix_label": 7,
+            "bp": 82,
+            "direction": "FORWARD",
+            "copy_index": 0
+          },
+          "interhelix": false,
+          "forced_ligation": false,
+          "distance_nm": 0.6993792266933128
+        },
+        {
+          "from": {
+            "kind": "junction_insert",
+            "index": 0
+          },
+          "to": {
+            "kind": "junction_insert",
+            "index": 1
+          },
+          "interhelix": true,
+          "forced_ligation": true,
+          "distance_nm": 0.6993753416017898
+        },
+        {
+          "from": {
+            "kind": "nucleotide",
+            "helix_label": 10,
+            "bp": 92,
+            "direction": "FORWARD",
+            "copy_index": 0
+          },
+          "to": {
+            "kind": "nucleotide",
+            "helix_label": 10,
+            "bp": 93,
+            "direction": "FORWARD",
+            "copy_index": 0
+          },
+          "interhelix": false,
+          "forced_ligation": false,
+          "distance_nm": 0.6917842605448536
+        },
+        {
+          "from": {
+            "kind": "junction_insert",
+            "index": 2
+          },
+          "to": {
+            "kind": "nucleotide",
+            "helix_label": 3,
+            "bp": 77,
+            "direction": "REVERSE",
+            "copy_index": 0
+          },
+          "interhelix": true,
+          "forced_ligation": true,
+          "distance_nm": 0.6891105312082765
+        }
+      ],
+      "missing_edge_examples": []
+    }
+  }
+}

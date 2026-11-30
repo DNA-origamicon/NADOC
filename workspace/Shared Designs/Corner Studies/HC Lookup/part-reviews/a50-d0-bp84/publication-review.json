@@ -1,0 +1,21 @@
+{
+  "schema": "nadoc-design-bond-review-v1",
+  "design_sha256": "886d708ec977113759a8b9965367e008b976cd967825ee3bc9ccc5ee23bc96a9",
+  "report_sha256": "cc5828aedbd9ad5cff33e34cbed57418a065bd0354ab8abe7027e098cd61839f",
+  "reviewer": "Codex \u2014 inspected native HC angle sweep and seam census",
+  "reviewed_at": "2026-11-29T03:46:02.740224+00:00",
+  "decision": "reviewed-for-publication",
+  "rationale": "Inspected native full-bundle and seam 3D plots for a50-d0-bp84, together with the complete junction census. All 12 forced records are the two reciprocal Corner seams for each visible pair 0\u20136, 1\u20137, 2\u20138, 3\u20139, 4\u201310, 5\u201311; no unexplained or unmatched record. The two recorded sweep tangents differ by 50.00000000 degrees, matching the Corner command. The intentional inter-cluster Corner seam accounts for the forced-junction fraction 1.000000; whole-backbone fraction 0.02010050. Geometry coverage is complete; zero Full O5 endpoint edges exceed 1.2 nm. Native review diagnostics show zero severe contacts and ring piercings. This acknowledges intentional Corner ligations for native part publication only. It does not approve lookup substitution in other contexts or establish simulation suitability. Generation code/input hashes and parameters are now recorded by the native document-metadata operation; molecular construction and geometry are unchanged.",
+  "evidence": [
+    {
+      "kind": "visual",
+      "path": "native-inspection.png",
+      "sha256": "520a9bd05381303bc364c570ab7c421acb02e59650f488ee27136052d47c84ad"
+    },
+    {
+      "kind": "bond-report",
+      "path": "bond-report.json",
+      "sha256": "3445c257070451d49d3bcdc9aaeb8dd065c934d417d97c2b5fca0aa1ac018076"
+    }
+  ]
+}

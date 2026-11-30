@@ -5,24 +5,7 @@ import {FullScreenQuad} from 'three/addons/postprocessing/Pass.js'
 // This is a spatial reconstruction of beauty RGB, not a physical estimator or
 // a temporal/geometry-guided denoiser. Never feed it back into accumulation.
 export const TRACE_DENOISE_HALO=6
-
-/** Core tiles plus real neighbouring pixels: no filter clamping at tile seams. */
-export function traceDenoiseTile(x,y,width,height,tileWidth,tileHeight,halo=0){
-  const left=x*tileWidth,top=y*tileHeight,w=Math.min(tileWidth,width-left),h=Math.min(tileHeight,height-top)
-  const ox=Math.max(0,left-halo),oy=Math.max(0,top-halo)
-  return {x:ox,y:oy,width:Math.min(width,left+w+halo)-ox,height:Math.min(height,top+h+halo)-oy,
-    cropX:left-ox,cropY:top-oy,coreWidth:w,coreHeight:h,left,top}
-}
-
-export function createTraceDenoiser(renderer){
-  const targets=Array.from({length:3},()=>new THREE.WebGLRenderTarget(1,1,{
-    type:THREE.FloatType,format:THREE.RGBAFormat,minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter,depthBuffer:false,stencilBuffer:false,
-  }))
-  const material=new THREE.ShaderMaterial({
-    toneMapped:false,depthTest:false,depthWrite:false,blending:THREE.NoBlending,
-    uniforms:{map:{value:null},rawMap:{value:null},stride:{value:1}},
-    vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`,
-    fragmentShader:`
+export const TRACE_DENOISE_FRAGMENT=`
       uniform sampler2D map,rawMap;uniform float stride;varying vec2 vUv;
       vec3 edgeColor(vec3 c){c=max(c,vec3(0.));return c/(1.+max(c.r,max(c.g,c.b)));}
       float brightness(vec3 c){return log(1.+dot(max(c,vec3(0.)),vec3(.2126,.7152,.0722)));}
@@ -74,7 +57,25 @@ export function createTraceDenoiser(renderer){
           filtered=mix(filtered,original.rgb,smoothstep(.02,.055,evidence));
         }
         gl_FragColor=vec4(filtered,original.a);
-      }`,
+      }`
+
+/** Core tiles plus real neighbouring pixels: no filter clamping at tile seams. */
+export function traceDenoiseTile(x,y,width,height,tileWidth,tileHeight,halo=0){
+  const left=x*tileWidth,top=y*tileHeight,w=Math.min(tileWidth,width-left),h=Math.min(tileHeight,height-top)
+  const ox=Math.max(0,left-halo),oy=Math.max(0,top-halo)
+  return {x:ox,y:oy,width:Math.min(width,left+w+halo)-ox,height:Math.min(height,top+h+halo)-oy,
+    cropX:left-ox,cropY:top-oy,coreWidth:w,coreHeight:h,left,top}
+}
+
+export function createTraceDenoiser(renderer){
+  const targets=Array.from({length:3},()=>new THREE.WebGLRenderTarget(1,1,{
+    type:THREE.FloatType,format:THREE.RGBAFormat,minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter,depthBuffer:false,stencilBuffer:false,
+  }))
+  const material=new THREE.ShaderMaterial({
+    toneMapped:false,depthTest:false,depthWrite:false,blending:THREE.NoBlending,
+    uniforms:{map:{value:null},rawMap:{value:null},stride:{value:1}},
+    vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`,
+    fragmentShader:TRACE_DENOISE_FRAGMENT,
   })
   const filter=new FullScreenQuad(material)
   const copy=new FullScreenQuad(new THREE.MeshBasicMaterial({toneMapped:false,depthTest:false,depthWrite:false,blending:THREE.NoBlending}))

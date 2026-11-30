@@ -37,7 +37,9 @@ test('GPU path tracing includes EM emitters, resets on field changes, exports an
     const animate=()=>{draw();window.__traceRAF=requestAnimationFrame(animate)};animate()
     window.__trace={mode,ui,scene,camera,renderer,overlay,data,options,cloud,disposeGraphics}
   })
-  await page.locator('#photo-path-tracing').check()
+  await page.locator('#photo-path-tracing').click()
+  await page.getByRole('button',{name:'Continue',exact:true}).click()
+  await expect(page.locator('#photo-path-tracing')).toBeChecked()
   await expect.poll(()=>page.evaluate(()=>window.__trace.mode.getPathTracingStatus()),{timeout:120000}).toMatchObject({samples:4,emSamples:8,state:'tracing',error:''})
   await expect(page.locator('#photo-trace-progress-bar')).toHaveJSProperty('value',100)
   await expect(page.locator('#photo-trace-spinner')).toBeHidden()

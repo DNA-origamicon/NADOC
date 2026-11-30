@@ -23,3 +23,13 @@ def test_identity_cluster_does_not_recompute_straight_geometry(monkeypatch):
         assert 'straight_positions_by_helix' not in body
     finally:
         state.set_design(previous)
+
+
+def test_corner_bevel_reuse_excludes_strand_owned_loops():
+    from backend.core.corner_projection_reuse import _simple
+    from backend.core.bevel_geometry_cache import axes_key, material_key
+    p = process()
+    p.append('strand-loop-set', params(p.design.strands[0], 6), 'Add loop')
+    assert not _simple(p.design)
+    assert axes_key(p.design) is None
+    assert material_key(p.design) is None

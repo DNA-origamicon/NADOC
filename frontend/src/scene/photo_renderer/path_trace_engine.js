@@ -11,6 +11,7 @@ import { createTraceProbe } from './trace_probe.js'
 import { createTraceDenoiser } from './trace_denoise.js'
 import { createTraceSchedule } from './path_trace_schedule.js'
 import { checkTraceBVH, checkTraceGeometry } from './path_trace_limits.js'
+import { tracePreparationKey } from './path_trace_preparation.js'
 
 /** One context-local tracer. Only disposable geometry enters the BVH worker. */
 export async function createTraceEngine({renderer,scene,camera,width,height,viewHeight,settings,signal,tileCount=2,onProgress=()=>{},onStatus=()=>{},bvhOptions={}}) {
@@ -40,7 +41,7 @@ export async function createTraceEngine({renderer,scene,camera,width,height,view
   // a one-triangle tree; retain it/refit it across subsequent frames.
   const treeOptions={strategy:SAH,maxLeafSize:4,...bvhOptions}
   const stats={bvhStrategy:['CENTER','AVERAGE','SAH'][treeOptions.strategy],bvhLeafSize:treeOptions.maxLeafSize,builds:0,refits:0,updates:0,environmentBuilds:0,prepareMs:0}
-  let compiling=null,closing=null
+  let compiling=null,closing=null,preparationKey=null
   let triangles=0,emSamples=0,refitsSinceBuild=0,checkAllocation=true,probe=null,denoiser=null,revision=0
   function dispose(){
     if(disposed)return closing;disposed=true
@@ -62,12 +63,24 @@ export async function createTraceEngine({renderer,scene,camera,width,height,view
     onStatus({stage:'snapshot',label:'Preparing tracing geometry…',fraction:null})
     if(disposed)throw new Error('Path tracer disposed.')
     if(renderer.clippingPlanes?.length)throw new Error('Disable section clipping before GPU path tracing.')
+    const nextPreparationKey=tracePreparationKey({scene,camera,settings,viewHeight})
+    if(preparationKey===nextPreparationKey){
+      api.setView(camera,scene,tracer.target.width,tracer.target.height,tileCount)
+      stats.reusedPreparations=(stats.reusedPreparations??0)+1
+      stats.prepareMs=performance.now()-started
+      onStatus({reused:['snapshot','geometry','environment','compile']})
+      return
+    }
     let snapshot=null,generator=null,abort
     const copies=[]
     const cancelled=new Promise((_,reject)=>{abort=()=>{worker?.dispose();worker=null;reject(signal.reason??new DOMException('Cancelled','AbortError'))}})
+    // Snapshot preparation can abort before the BVH Promise.race is attached.
+    // Observe early rejection now; the original promise still rejects in the race.
+    cancelled.catch(()=>{})
     signal?.addEventListener('abort',abort,{once:true})
     try{
       snapshot=await traceSnapshotAsync(scene,camera,viewHeight,{maxTextureSize:renderer.capabilities.maxTextureSize,signal,onProgress:fraction=>onStatus({stage:'snapshot',fraction,label:'Preparing scene snapshot'})})
+      material.transmissiveBounces=snapshot.smoothEM?160:5
       if(!snapshot.triangles)throw new Error('There are no visible surfaces or EM samples to path trace.')
       onStatus({stage:'geometry',fraction:null,label:'Preparing tracing geometry and acceleration'})
       generator=new DynamicPathTracingSceneGenerator(snapshot.root.children);generator.prepScene()
@@ -108,6 +121,7 @@ export async function createTraceEngine({renderer,scene,camera,width,height,view
       compiling=compileTraceMaterial({renderer,material,camera,target:tracer.target,signal,onStatus})
       try{await compiling}finally{compiling=null}
       stats.compileMs=performance.now()-compileStart
+      preparationKey=nextPreparationKey
     }finally{signal?.removeEventListener('abort',abort);snapshot?.dispose();generator?.geometry?.dispose();copies.forEach(t=>t.dispose())}
   }
   const api={

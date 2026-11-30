@@ -232,6 +232,8 @@ def drop_doc(doc_id: str) -> bool:
 
     Does NOT touch the shared protein library (other open docs may use it).
     """
+    from backend.api.corner_background import cancel_document
+    cancel_document(doc_id)
     with _lock:
         return _sessions.pop(doc_id, None) is not None
 
@@ -915,7 +917,9 @@ def encode_design_snapshot(design: Design) -> tuple[str, int]:
     # nearly all of gzip's size reduction while taking roughly one third of the
     # CPU time of level 6 on Voltron-scale designs; eviction is governed by the
     # uncompressed byte budget, so this does not weaken history limits.
-    gz = gzip.compress(raw, compresslevel=3)
+    # Recovery bytes are part of pinned assembly source revisions. Identical
+    # recorded inputs must not acquire different source digests from gzip time.
+    gz = gzip.compress(raw, compresslevel=3, mtime=0)
     return base64.b64encode(gz).decode("ascii"), len(raw)
 
 

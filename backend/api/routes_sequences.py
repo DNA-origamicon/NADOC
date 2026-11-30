@@ -58,7 +58,7 @@ def export_sequence_csv() -> Response:
 
     from backend.core.cadnano import _assign_grid_coords, _HC_PERIOD, _SQ_PERIOD
 
-    design = _design_for_export()
+    design = _design_for_export(geometry_required=False)
 
     output = io.StringIO()
     writer = csv.writer(output, lineterminator="\n")
@@ -179,7 +179,7 @@ def export_idt_order_xlsx(req: _IdtOrderXlsxRequest) -> Response:
     from openpyxl import Workbook
     from openpyxl.styles import Font
 
-    design = _design_for_export()
+    design = _design_for_export(geometry_required=False)
     layout = design.plate_layout
     if layout is None:
         from fastapi import HTTPException
@@ -263,7 +263,7 @@ def export_sequence_xlsx(
     from openpyxl.cell.text import InlineFont
     from openpyxl.styles import Font, Alignment
 
-    design = _design_for_export()
+    design = _design_for_export(geometry_required=False)
     color_overrides = (req.strand_colors if req else {}) or {}
     order = (req.strand_order if req else []) or []
 

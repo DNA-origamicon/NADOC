@@ -1,0 +1,22 @@
+{
+  "schema": "nadoc-design-bond-review-v1",
+  "design_sha256": "a1562deb2321b86b69e9128fcc2aa83c2ee96fc0b449c09b67f6f44058dd0ec8",
+  "report_sha256": "158e3260429fd27a41d1f863b3881348c1ea19f2c0e288185a2062425b6ad7b8",
+  "reviewer": "Codex \u2014 square Corner angle study",
+  "reviewed_at": "2026-11-28T20:31:25.182551+00:00",
+  "decision": "reviewed-for-publication",
+  "rationale": "Inspected native whole model, seam close-up, all 32 reciprocal seam records and straight/60 degree initial rotation matrices. Four repeated 2x2 motifs along hinge; labels 0\u201315 connect to 16\u201331. Insert patterns repeat 2/4, 3/2, 2/3, 3/2 across each block. All 116 interhelix edges explained, 100% forced subset and 1.811% overall. All 6404 bonds measured, maximum 0.7834 nm, none above 1.2 nm. No severe contacts below 0.08 nm or ring piercings. Native recorded Corner geometry retained, with no molecular overrides.",
+  "limitations": "Native geometry study only; not NAMD qualification or proof of optimizer convergence.",
+  "evidence": [
+    {
+      "kind": "visual",
+      "path": "native-inspection.png",
+      "sha256": "b55a161f18ed0270f191870d9fc406b1d4ff44300175d5a576b21216b77154b0"
+    },
+    {
+      "kind": "bond-report",
+      "path": "bond-report.json",
+      "sha256": "55f24efe76b9bb55ad3ae420d0b3f8c3130ff9d9a77690ddf79fce9cb666ae3d"
+    }
+  ]
+}

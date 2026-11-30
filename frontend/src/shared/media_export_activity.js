@@ -9,9 +9,15 @@ export function onMediaExportChange(listener) {
   return () => listeners.delete(listener)
 }
 
-export async function withMediaExport(capture) {
+export function holdMediaExport() {
   active++
   publish()
+  let released=false
+  return () => { if (!released) { released=true; active--; publish() } }
+}
+
+export async function withMediaExport(capture) {
+  const release=holdMediaExport()
   try { return await capture() }
-  finally { active--; publish() }
+  finally { release() }
 }

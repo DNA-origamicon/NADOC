@@ -403,6 +403,8 @@ def create_app():
             with (sealed_fixture.enabled() if sealed else nullcontext()):
                 yield
         finally:
+            from backend.api.corner_background import shutdown
+            shutdown()
             host.clear_for_testing()
             for identity in tuple(state._sessions):
                 if identity.startswith("__e2e__history-"):

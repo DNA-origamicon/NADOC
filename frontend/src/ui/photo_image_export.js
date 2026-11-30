@@ -1,8 +1,10 @@
+import {showExportCancel} from './photo_export_cancel.js'
 import {showOpProgress,updateOpProgress,hideOpProgress} from './op_progress.js'
 
 /** Same NADOC popup as video exports; uncountable stages stay indeterminate. */
-export async function exportPhotoImage(mode,width,height) {
+export async function exportPhotoImage(mode,width,height,{anchor=null}={}) {
   const controller=new AbortController()
+  const removeCancel=showExportCancel(anchor,()=>controller.abort())
   const token=showOpProgress('Exporting Image','Preparing image…',{indeterminate:true,onCancel:()=>controller.abort()})
   const report=info=>updateOpProgress(token,{label:info.label,fraction:info.fraction??null})
   try {
@@ -16,5 +18,5 @@ export async function exportPhotoImage(mode,width,height) {
       finally{URL.revokeObjectURL(url)}
     }
     report({label:'Done',fraction:1})
-  }finally{hideOpProgress(token)}
+  }finally{removeCancel();hideOpProgress(token)}
 }

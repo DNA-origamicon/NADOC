@@ -1,0 +1,22 @@
+{
+  "schema": "nadoc-design-bond-review-v1",
+  "design_sha256": "081c4af8c0cbdbc37ab943b0cc3491d2864790d1b4c2607298eff4efb2101494",
+  "report_sha256": "9d74000a839bebac743f4faf0c5f54f147f2e6e36922eaa27957bc7e4edc79a0",
+  "reviewer": "Codex \u2014 square Corner template study",
+  "reviewed_at": "2026-11-28T19:33:51.583809+00:00",
+  "decision": "reviewed-for-publication",
+  "rationale": "Inspected native-inspection.png whole structure and seam closeup and complete bond-report.json. Native Extrude, Make Cluster and Corner operations construct a square 16-helix bundle with a 90-degree bend at bp 100; the four colored 2x2 blocks follow the miter depth. All 32 matched forced-ligation records are intentional Corner seam connections, with 118 realized insert-chain edges; no unmatched records. These constitute 100% of interhelix edges but 1.8513% of all 6374 backbone edges. No ordinary crossover was replaced. All 6374 edges were measured; none exceeds the 1.2 nm Full-view endpoint envelope, maximum reported separation 0.791965 nm. The native model has no nonbonded contacts below 0.08 nm and no ring piercings in the recorded diagnostics. Corresponding seams differ in endpoint phase and insert count across depth. Native production placement is retained; numerical template trial vectors were discarded. The forced-junction fraction is explained by the intentionally constructed Corner, rather than an import or routing substitution.",
+  "limitations": "Geometry study, not a simulation-ready origami routing or physical stability certificate. Many native local optimizations reach the 400-iteration cap. Only one angle, phase and bend direction inspected. The bp101 display reconstruction failed; this artifact uses bp100.",
+  "evidence": [
+    {
+      "kind": "visual",
+      "path": "native-inspection.png",
+      "sha256": "936f502a5d72cdb67cebd0466425ecc401683373c6868f571342ad61c686226f"
+    },
+    {
+      "kind": "bond-report",
+      "path": "bond-report.json",
+      "sha256": "df631a82a41e231146e0d787bd5ca7b284e26f1dae1485b433c971d0a930f158"
+    }
+  ]
+}

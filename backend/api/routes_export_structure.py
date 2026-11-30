@@ -252,7 +252,7 @@ def run_oxdna_simulation(steps: int = 10_000) -> dict:
     )
 
     oxdna_bin = os.environ.get("OXDNA_BIN", "oxDNA")
-    design = design_state.get_or_404()
+    design = _design_for_export()
     geometry = _geometry_for_design(design)
 
     with tempfile.TemporaryDirectory() as tmpdir:

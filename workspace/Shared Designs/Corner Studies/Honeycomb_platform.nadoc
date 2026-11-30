@@ -1,0 +1,1583 @@
+{
+  "recipe_root": {
+    "version": 1,
+    "kind": "empty",
+    "lattice_type": "HONEYCOMB",
+    "initial_name": "Honeycomb_platform",
+    "source_json": null,
+    "source_sha256": null
+  },
+  "input_sources": {},
+  "repair_draft": null,
+  "dimensions": [],
+  "id": "414b8327-d874-44ff-afaf-8feaba4bc0f7",
+  "lattice_frames": [
+    {
+      "id": "frame:9d14ed50-f09e-5644-994a-9f96d5bcde7d",
+      "plane": "XY",
+      "placement_cluster_id": "9d14ed50-f09e-5644-994a-9f96d5bcde7d"
+    }
+  ],
+  "helices": [
+    {
+      "id": "h_XY_0_1",
+      "axis_start": {
+        "x": 1.9485571585149868,
+        "y": 1.125,
+        "z": 0.0
+      },
+      "axis_end": {
+        "x": 1.9485571585149868,
+        "y": 1.125,
+        "z": 46.760000000000005
+      },
+      "native_residues": [],
+      "native_source": null,
+      "phase_offset": 1.3465215179136252,
+      "twist_per_bp_rad": 0.5983986006837702,
+      "length_bp": 140,
+      "bp_start": 0,
+      "loop_skips": [],
+      "label": null,
+      "lattice_frame_id": "frame:9d14ed50-f09e-5644-994a-9f96d5bcde7d",
+      "grid_pos": [
+        0,
+        1
+      ],
+      "direction": "REVERSE"
+    },
+    {
+      "id": "h_XY_1_1",
+      "axis_start": {
+        "x": 1.9485571585149868,
+        "y": 3.375,
+        "z": 0.0
+      },
+      "axis_end": {
+        "x": 1.9485571585149868,
+        "y": 3.375,
+        "z": 46.760000000000005
+      },
+      "native_residues": [],
+      "native_source": null,
+      "phase_offset": 1.870120293511924,
+      "twist_per_bp_rad": 0.5983986006837702,
+      "length_bp": 140,
+      "bp_start": 0,
+      "loop_skips": [],
+      "label": null,
+      "lattice_frame_id": "frame:9d14ed50-f09e-5644-994a-9f96d5bcde7d",
+      "grid_pos": [
+        1,
+        1
+      ],
+      "direction": "FORWARD"
+    },
+    {
+      "id": "h_XY_1_2",
+      "axis_start": {
+        "x": 3.8971143170299736,
+        "y": 4.5,
+        "z": 0.0
+      },
+      "axis_end": {
+        "x": 3.8971143170299736,
+        "y": 4.5,
+        "z": 46.760000000000005
+      },
+      "native_residues": [],
+      "native_source": null,
+      "phase_offset": 1.3465215179136252,
+      "twist_per_bp_rad": 0.5983986006837702,
+      "length_bp": 140,
+      "bp_start": 0,
+      "loop_skips": [],
+      "label": null,
+      "lattice_frame_id": "frame:9d14ed50-f09e-5644-994a-9f96d5bcde7d",
+      "grid_pos": [
+        1,
+        2
+      ],
+      "direction": "REVERSE"
+    },
+    {
+      "id": "h_XY_1_3",
+      "axis_start": {
+        "x": 5.84567147554496,
+        "y": 3.375,
+        "z": 0.0
+      },
+      "axis_end": {
+        "x": 5.84567147554496,
+        "y": 3.375,
+        "z": 46.760000000000005
+      },
+      "native_residues": [],
+      "native_source": null,
+      "phase_offset": 1.870120293511924,
+      "twist_per_bp_rad": 0.5983986006837702,
+      "length_bp": 140,
+      "bp_start": 0,
+      "loop_skips": [],
+      "label": null,
+      "lattice_frame_id": "frame:9d14ed50-f09e-5644-994a-9f96d5bcde7d",
+      "grid_pos": [
+        1,
+        3
+      ],
+      "direction": "FORWARD"
+    },
+    {
+      "id": "h_XY_1_4",
+      "axis_start": {
+        "x": 7.794228634059947,
+        "y": 4.5,
+        "z": 0.0
+      },
+      "axis_end": {
+        "x": 7.794228634059947,
+        "y": 4.5,
+        "z": 46.760000000000005
+      },
+      "native_residues": [],
+      "native_source": null,
+      "phase_offset": 1.3465215179136252,
+      "twist_per_bp_rad": 0.5983986006837702,
+      "length_bp": 140,
+      "bp_start": 0,
+      "loop_skips": [],
+      "label": null,
+      "lattice_frame_id": "frame:9d14ed50-f09e-5644-994a-9f96d5bcde7d",
+      "grid_pos": [
+        1,
+        4
+      ],
+      "direction": "REVERSE"
+    },
+    {
+      "id": "h_XY_1_5",
+      "axis_start": {
+        "x": 9.742785792574933,
+        "y": 3.375,
+        "z": 0.0
+      },
+      "axis_end": {
+        "x": 9.742785792574933,
+        "y": 3.375,
+        "z": 46.760000000000005
+      },
+      "native_residues": [],
+      "native_source": null,
+      "phase_offset": 1.870120293511924,
+      "twist_per_bp_rad": 0.5983986006837702,
+      "length_bp": 140,
+      "bp_start": 0,
+      "loop_skips": [],
+      "label": null,
+      "lattice_frame_id": "frame:9d14ed50-f09e-5644-994a-9f96d5bcde7d",
+      "grid_pos": [
+        1,
+        5
+      ],
+      "direction": "FORWARD"
+    },
+    {
+      "id": "h_XY_1_6",
+      "axis_start": {
+        "x": 11.69134295108992,
+        "y": 4.5,
+        "z": 0.0
+      },
+      "axis_end": {
+        "x": 11.69134295108992,
+        "y": 4.5,
+        "z": 46.760000000000005
+      },
+      "native_residues": [],
+      "native_source": null,
+      "phase_offset": 1.3465215179136252,
+      "twist_per_bp_rad": 0.5983986006837702,
+      "length_bp": 140,
+      "bp_start": 0,
+      "loop_skips": [],
+      "label": null,
+      "lattice_frame_id": "frame:9d14ed50-f09e-5644-994a-9f96d5bcde7d",
+      "grid_pos": [
+        1,
+        6
+      ],
+      "direction": "REVERSE"
+    },
+    {
+      "id": "h_XY_1_7",
+      "axis_start": {
+        "x": 13.639900109604907,
+        "y": 3.375,
+        "z": 0.0
+      },
+      "axis_end": {
+        "x": 13.639900109604907,
+        "y": 3.375,
+        "z": 46.760000000000005
+      },
+      "native_residues": [],
+      "native_source": null,
+      "phase_offset": 1.870120293511924,
+      "twist_per_bp_rad": 0.5983986006837702,
+      "length_bp": 140,
+      "bp_start": 0,
+      "loop_skips": [],
+      "label": null,
+      "lattice_frame_id": "frame:9d14ed50-f09e-5644-994a-9f96d5bcde7d",
+      "grid_pos": [
+        1,
+        7
+      ],
+      "direction": "FORWARD"
+    },
+    {
+      "id": "h_XY_0_7",
+      "axis_start": {
+        "x": 13.639900109604907,
+        "y": 1.125,
+        "z": 0.0
+      },
+      "axis_end": {
+        "x": 13.639900109604907,
+        "y": 1.125,
+        "z": 46.760000000000005
+      },
+      "native_residues": [],
+      "native_source": null,
+      "phase_offset": 1.3465215179136252,
+      "twist_per_bp_rad": 0.5983986006837702,
+      "length_bp": 140,
+      "bp_start": 0,
+      "loop_skips": [],
+      "label": null,
+      "lattice_frame_id": "frame:9d14ed50-f09e-5644-994a-9f96d5bcde7d",
+      "grid_pos": [
+        0,
+        7
+      ],
+      "direction": "REVERSE"
+    },
+    {
+      "id": "h_XY_0_6",
+      "axis_start": {
+        "x": 11.69134295108992,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "axis_end": {
+        "x": 11.69134295108992,
+        "y": 0.0,
+        "z": 46.760000000000005
+      },
+      "native_residues": [],
+      "native_source": null,
+      "phase_offset": 1.870120293511924,
+      "twist_per_bp_rad": 0.5983986006837702,
+      "length_bp": 140,
+      "bp_start": 0,
+      "loop_skips": [],
+      "label": null,
+      "lattice_frame_id": "frame:9d14ed50-f09e-5644-994a-9f96d5bcde7d",
+      "grid_pos": [
+        0,
+        6
+      ],
+      "direction": "FORWARD"
+    },
+    {
+      "id": "h_XY_0_5",
+      "axis_start": {
+        "x": 9.742785792574933,
+        "y": 1.125,
+        "z": 0.0
+      },
+      "axis_end": {
+        "x": 9.742785792574933,
+        "y": 1.125,
+        "z": 46.760000000000005
+      },
+      "native_residues": [],
+      "native_source": null,
+      "phase_offset": 1.3465215179136252,
+      "twist_per_bp_rad": 0.5983986006837702,
+      "length_bp": 140,
+      "bp_start": 0,
+      "loop_skips": [],
+      "label": null,
+      "lattice_frame_id": "frame:9d14ed50-f09e-5644-994a-9f96d5bcde7d",
+      "grid_pos": [
+        0,
+        5
+      ],
+      "direction": "REVERSE"
+    },
+    {
+      "id": "h_XY_0_4",
+      "axis_start": {
+        "x": 7.794228634059947,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "axis_end": {
+        "x": 7.794228634059947,
+        "y": 0.0,
+        "z": 46.760000000000005
+      },
+      "native_residues": [],
+      "native_source": null,
+      "phase_offset": 1.870120293511924,
+      "twist_per_bp_rad": 0.5983986006837702,
+      "length_bp": 140,
+      "bp_start": 0,
+      "loop_skips": [],
+      "label": null,
+      "lattice_frame_id": "frame:9d14ed50-f09e-5644-994a-9f96d5bcde7d",
+      "grid_pos": [
+        0,
+        4
+      ],
+      "direction": "FORWARD"
+    },
+    {
+      "id": "h_XY_0_3",
+      "axis_start": {
+        "x": 5.84567147554496,
+        "y": 1.125,
+        "z": 0.0
+      },
+      "axis_end": {
+        "x": 5.84567147554496,
+        "y": 1.125,
+        "z": 46.760000000000005
+      },
+      "native_residues": [],
+      "native_source": null,
+      "phase_offset": 1.3465215179136252,
+      "twist_per_bp_rad": 0.5983986006837702,
+      "length_bp": 140,
+      "bp_start": 0,
+      "loop_skips": [],
+      "label": null,
+      "lattice_frame_id": "frame:9d14ed50-f09e-5644-994a-9f96d5bcde7d",
+      "grid_pos": [
+        0,
+        3
+      ],
+      "direction": "REVERSE"
+    },
+    {
+      "id": "h_XY_0_2",
+      "axis_start": {
+        "x": 3.8971143170299736,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "axis_end": {
+        "x": 3.8971143170299736,
+        "y": 0.0,
+        "z": 46.760000000000005
+      },
+      "native_residues": [],
+      "native_source": null,
+      "phase_offset": 1.870120293511924,
+      "twist_per_bp_rad": 0.5983986006837702,
+      "length_bp": 140,
+      "bp_start": 0,
+      "loop_skips": [],
+      "label": null,
+      "lattice_frame_id": "frame:9d14ed50-f09e-5644-994a-9f96d5bcde7d",
+      "grid_pos": [
+        0,
+        2
+      ],
+      "direction": "FORWARD"
+    }
+  ],
+  "strands": [
+    {
+      "id": "scaf_XY_0_1",
+      "domains": [
+        {
+          "helix_id": "h_XY_0_1",
+          "start_bp": 139,
+          "end_bp": 0,
+          "direction": "REVERSE",
+          "overhang_id": null,
+          "binds_overhang_id": null
+        }
+      ],
+      "strand_type": "scaffold",
+      "sequence": null,
+      "custom_scaffold_length": null,
+      "color": null,
+      "name": null,
+      "notes": null,
+      "routing_seed": [
+        {
+          "helix_id": "h_XY_0_1",
+          "start_bp": 139,
+          "end_bp": 0,
+          "direction": "REVERSE",
+          "overhang_id": null,
+          "binds_overhang_id": null
+        }
+      ],
+      "is_reference": false
+    },
+    {
+      "id": "stpl_XY_0_1",
+      "domains": [
+        {
+          "helix_id": "h_XY_0_1",
+          "start_bp": 0,
+          "end_bp": 139,
+          "direction": "FORWARD",
+          "overhang_id": null,
+          "binds_overhang_id": null
+        }
+      ],
+      "strand_type": "staple",
+      "sequence": null,
+      "custom_scaffold_length": null,
+      "color": null,
+      "name": null,
+      "notes": null,
+      "routing_seed": [
+        {
+          "helix_id": "h_XY_0_1",
+          "start_bp": 0,
+          "end_bp": 139,
+          "direction": "FORWARD",
+          "overhang_id": null,
+          "binds_overhang_id": null
+        }
+      ],
+      "is_reference": false
+    },
+    {
+      "id": "scaf_XY_1_1",
+      "domains": [
+        {
+          "helix_id": "h_XY_1_1",
+          "start_bp": 0,
+          "end_bp": 139,
+          "direction": "FORWARD",
+          "overhang_id": null,
+          "binds_overhang_id": null
+        }
+      ],
+      "strand_type": "scaffold",
+      "sequence": null,
+      "custom_scaffold_length": null,
+      "color": null,
+      "name": null,
+      "notes": null,
+      "routing_seed": [
+        {
+          "helix_id": "h_XY_1_1",
+          "start_bp": 0,
+          "end_bp": 139,
+          "direction": "FORWARD",
+          "overhang_id": null,
+          "binds_overhang_id": null
+        }
+      ],
+      "is_reference": false
+    },
+    {
+      "id": "stpl_XY_1_1",
+      "domains": [
+        {
+          "helix_id": "h_XY_1_1",
+          "start_bp": 139,
+          "end_bp": 0,
+          "direction": "REVERSE",
+          "overhang_id": null,
+          "binds_overhang_id": null
+        }
+      ],
+      "strand_type": "staple",
+      "sequence": null,
+      "custom_scaffold_length": null,
+      "color": null,
+      "name": null,
+      "notes": null,
+      "routing_seed": [
+        {
+          "helix_id": "h_XY_1_1",
+          "start_bp": 139,
+          "end_bp": 0,
+          "direction": "REVERSE",
+          "overhang_id": null,
+          "binds_overhang_id": null
+        }
+      ],
+      "is_reference": false
+    },
+    {
+      "id": "scaf_XY_1_2",
+      "domains": [
+        {
+          "helix_id": "h_XY_1_2",
+          "start_bp": 139,
+          "end_bp": 0,
+          "direction": "REVERSE",
+          "overhang_id": null,
+          "binds_overhang_id": null
+        }
+      ],
+      "strand_type": "scaffold",
+      "sequence": null,
+      "custom_scaffold_length": null,
+      "color": null,
+      "name": null,
+      "notes": null,
+      "routing_seed": [
+        {
+          "helix_id": "h_XY_1_2",
+          "start_bp": 139,
+          "end_bp": 0,
+          "direction": "REVERSE",
+          "overhang_id": null,
+          "binds_overhang_id": null
+        }
+      ],
+      "is_reference": false
+    },
+    {
+      "id": "stpl_XY_1_2",
+      "domains": [
+        {
+          "helix_id": "h_XY_1_2",
+          "start_bp": 0,
+          "end_bp": 139,
+          "direction": "FORWARD",
+          "overhang_id": null,
+          "binds_overhang_id": null
+        }
+      ],
+      "strand_type": "staple",
+      "sequence": null,
+      "custom_scaffold_length": null,
+      "color": null,
+      "name": null,
+      "notes": null,
+      "routing_seed": [
+        {
+          "helix_id": "h_XY_1_2",
+          "start_bp": 0,
+          "end_bp": 139,
+          "direction": "FORWARD",
+          "overhang_id": null,
+          "binds_overhang_id": null
+        }
+      ],
+      "is_reference": false
+    },
+    {
+      "id": "scaf_XY_1_3",
+      "domains": [
+        {
+          "helix_id": "h_XY_1_3",
+          "start_bp": 0,
+          "end_bp": 139,
+          "direction": "FORWARD",
+          "overhang_id": null,
+          "binds_overhang_id": null
+        }
+      ],
+      "strand_type": "scaffold",
+      "sequence": null,
+      "custom_scaffold_length": null,
+      "color": null,
+      "name": null,
+      "notes": null,
+      "routing_seed": [
+        {
+          "helix_id": "h_XY_1_3",
+          "start_bp": 0,
+          "end_bp": 139,
+          "direction": "FORWARD",
+          "overhang_id": null,
+          "binds_overhang_id": null
+        }
+      ],
+      "is_reference": false
+    },
+    {
+      "id": "stpl_XY_1_3",
+      "domains": [
+        {
+          "helix_id": "h_XY_1_3",
+          "start_bp": 139,
+          "end_bp": 0,
+          "direction": "REVERSE",
+          "overhang_id": null,
+          "binds_overhang_id": null
+        }
+      ],
+      "strand_type": "staple",
+      "sequence": null,
+      "custom_scaffold_length": null,
+      "color": null,
+      "name": null,
+      "notes": null,
+      "routing_seed": [
+        {
+          "helix_id": "h_XY_1_3",
+          "start_bp": 139,
+          "end_bp": 0,
+          "direction": "REVERSE",
+          "overhang_id": null,
+          "binds_overhang_id": null
+        }
+      ],
+      "is_reference": false
+    },
+    {
+      "id": "scaf_XY_1_4",
+      "domains": [
+        {
+          "helix_id": "h_XY_1_4",
+          "start_bp": 139,
+          "end_bp": 0,
+          "direction": "REVERSE",
+          "overhang_id": null,
+          "binds_overhang_id": null
+        }
+      ],
+      "strand_type": "scaffold",
+      "sequence": null,
+      "custom_scaffold_length": null,
+      "color": null,
+      "name": null,
+      "notes": null,
+      "routing_seed": [
+        {
+          "helix_id": "h_XY_1_4",
+          "start_bp": 139,
+          "end_bp": 0,
+          "direction": "REVERSE",
+          "overhang_id": null,
+          "binds_overhang_id": null
+        }
+      ],
+      "is_reference": false
+    },
+    {
+      "id": "stpl_XY_1_4",
+      "domains": [
+        {
+          "helix_id": "h_XY_1_4",
+          "start_bp": 0,
+          "end_bp": 139,
+          "direction": "FORWARD",
+          "overhang_id": null,
+          "binds_overhang_id": null
+        }
+      ],
+      "strand_type": "staple",
+      "sequence": null,
+      "custom_scaffold_length": null,
+      "color": null,
+      "name": null,
+      "notes": null,
+      "routing_seed": [
+        {
+          "helix_id": "h_XY_1_4",
+          "start_bp": 0,
+          "end_bp": 139,
+          "direction": "FORWARD",
+          "overhang_id": null,
+          "binds_overhang_id": null
+        }
+      ],
+      "is_reference": false
+    },
+    {
+      "id": "scaf_XY_1_5",
+      "domains": [
+        {
+          "helix_id": "h_XY_1_5",
+          "start_bp": 0,
+          "end_bp": 139,
+          "direction": "FORWARD",
+          "overhang_id": null,
+          "binds_overhang_id": null
+        }
+      ],
+      "strand_type": "scaffold",
+      "sequence": null,
+      "custom_scaffold_length": null,
+      "color": null,
+      "name": null,
+      "notes": null,
+      "routing_seed": [
+        {
+          "helix_id": "h_XY_1_5",
+          "start_bp": 0,
+          "end_bp": 139,
+          "direction": "FORWARD",
+          "overhang_id": null,
+          "binds_overhang_id": null
+        }
+      ],
+      "is_reference": false
+    },
+    {
+      "id": "stpl_XY_1_5",
+      "domains": [
+        {
+          "helix_id": "h_XY_1_5",
+          "start_bp": 139,
+          "end_bp": 0,
+          "direction": "REVERSE",
+          "overhang_id": null,
+          "binds_overhang_id": null
+        }
+      ],
+      "strand_type": "staple",
+      "sequence": null,
+      "custom_scaffold_length": null,
+      "color": null,
+      "name": null,
+      "notes": null,
+      "routing_seed": [
+        {
+          "helix_id": "h_XY_1_5",
+          "start_bp": 139,
+          "end_bp": 0,
+          "direction": "REVERSE",
+          "overhang_id": null,
+          "binds_overhang_id": null
+        }
+      ],
+      "is_reference": false
+    },
+    {
+      "id": "scaf_XY_1_6",
+      "domains": [
+        {
+          "helix_id": "h_XY_1_6",
+          "start_bp": 139,
+          "end_bp": 0,
+          "direction": "REVERSE",
+          "overhang_id": null,
+          "binds_overhang_id": null
+        }
+      ],
+      "strand_type": "scaffold",
+      "sequence": null,
+      "custom_scaffold_length": null,
+      "color": null,
+      "name": null,
+      "notes": null,
+      "routing_seed": [
+        {
+          "helix_id": "h_XY_1_6",
+          "start_bp": 139,
+          "end_bp": 0,
+          "direction": "REVERSE",
+          "overhang_id": null,
+          "binds_overhang_id": null
+        }
+      ],
+      "is_reference": false
+    },
+    {
+      "id": "stpl_XY_1_6",
+      "domains": [
+        {
+          "helix_id": "h_XY_1_6",
+          "start_bp": 0,
+          "end_bp": 139,
+          "direction": "FORWARD",
+          "overhang_id": null,
+          "binds_overhang_id": null
+        }
+      ],
+      "strand_type": "staple",
+      "sequence": null,
+      "custom_scaffold_length": null,
+      "color": null,
+      "name": null,
+      "notes": null,
+      "routing_seed": [
+        {
+          "helix_id": "h_XY_1_6",
+          "start_bp": 0,
+          "end_bp": 139,
+          "direction": "FORWARD",
+          "overhang_id": null,
+          "binds_overhang_id": null
+        }
+      ],
+      "is_reference": false
+    },
+    {
+      "id": "scaf_XY_1_7",
+      "domains": [
+        {
+          "helix_id": "h_XY_1_7",
+          "start_bp": 0,
+          "end_bp": 139,
+          "direction": "FORWARD",
+          "overhang_id": null,
+          "binds_overhang_id": null
+        }
+      ],
+      "strand_type": "scaffold",
+      "sequence": null,
+      "custom_scaffold_length": null,
+      "color": null,
+      "name": null,
+      "notes": null,
+      "routing_seed": [
+        {
+          "helix_id": "h_XY_1_7",
+          "start_bp": 0,
+          "end_bp": 139,
+          "direction": "FORWARD",
+          "overhang_id": null,
+          "binds_overhang_id": null
+        }
+      ],
+      "is_reference": false
+    },
+    {
+      "id": "stpl_XY_1_7",
+      "domains": [
+        {
+          "helix_id": "h_XY_1_7",
+          "start_bp": 139,
+          "end_bp": 0,
+          "direction": "REVERSE",
+          "overhang_id": null,
+          "binds_overhang_id": null
+        }
+      ],
+      "strand_type": "staple",
+      "sequence": null,
+      "custom_scaffold_length": null,
+      "color": null,
+      "name": null,
+      "notes": null,
+      "routing_seed": [
+        {
+          "helix_id": "h_XY_1_7",
+          "start_bp": 139,
+          "end_bp": 0,
+          "direction": "REVERSE",
+          "overhang_id": null,
+          "binds_overhang_id": null
+        }
+      ],
+      "is_reference": false
+    },
+    {
+      "id": "scaf_XY_0_7",
+      "domains": [
+        {
+          "helix_id": "h_XY_0_7",
+          "start_bp": 139,
+          "end_bp": 0,
+          "direction": "REVERSE",
+          "overhang_id": null,
+          "binds_overhang_id": null
+        }
+      ],
+      "strand_type": "scaffold",
+      "sequence": null,
+      "custom_scaffold_length": null,
+      "color": null,
+      "name": null,
+      "notes": null,
+      "routing_seed": [
+        {
+          "helix_id": "h_XY_0_7",
+          "start_bp": 139,
+          "end_bp": 0,
+          "direction": "REVERSE",
+          "overhang_id": null,
+          "binds_overhang_id": null
+        }
+      ],
+      "is_reference": false
+    },
+    {
+      "id": "stpl_XY_0_7",
+      "domains": [
+        {
+          "helix_id": "h_XY_0_7",
+          "start_bp": 0,
+          "end_bp": 139,
+          "direction": "FORWARD",
+          "overhang_id": null,
+          "binds_overhang_id": null
+        }
+      ],
+      "strand_type": "staple",
+      "sequence": null,
+      "custom_scaffold_length": null,
+      "color": null,
+      "name": null,
+      "notes": null,
+      "routing_seed": [
+        {
+          "helix_id": "h_XY_0_7",
+          "start_bp": 0,
+          "end_bp": 139,
+          "direction": "FORWARD",
+          "overhang_id": null,
+          "binds_overhang_id": null
+        }
+      ],
+      "is_reference": false
+    },
+    {
+      "id": "scaf_XY_0_6",
+      "domains": [
+        {
+          "helix_id": "h_XY_0_6",
+          "start_bp": 0,
+          "end_bp": 139,
+          "direction": "FORWARD",
+          "overhang_id": null,
+          "binds_overhang_id": null
+        }
+      ],
+      "strand_type": "scaffold",
+      "sequence": null,
+      "custom_scaffold_length": null,
+      "color": null,
+      "name": null,
+      "notes": null,
+      "routing_seed": [
+        {
+          "helix_id": "h_XY_0_6",
+          "start_bp": 0,
+          "end_bp": 139,
+          "direction": "FORWARD",
+          "overhang_id": null,
+          "binds_overhang_id": null
+        }
+      ],
+      "is_reference": false
+    },
+    {
+      "id": "stpl_XY_0_6",
+      "domains": [
+        {
+          "helix_id": "h_XY_0_6",
+          "start_bp": 139,
+          "end_bp": 0,
+          "direction": "REVERSE",
+          "overhang_id": null,
+          "binds_overhang_id": null
+        }
+      ],
+      "strand_type": "staple",
+      "sequence": null,
+      "custom_scaffold_length": null,
+      "color": null,
+      "name": null,
+      "notes": null,
+      "routing_seed": [
+        {
+          "helix_id": "h_XY_0_6",
+          "start_bp": 139,
+          "end_bp": 0,
+          "direction": "REVERSE",
+          "overhang_id": null,
+          "binds_overhang_id": null
+        }
+      ],
+      "is_reference": false
+    },
+    {
+      "id": "scaf_XY_0_5",
+      "domains": [
+        {
+          "helix_id": "h_XY_0_5",
+          "start_bp": 139,
+          "end_bp": 0,
+          "direction": "REVERSE",
+          "overhang_id": null,
+          "binds_overhang_id": null
+        }
+      ],
+      "strand_type": "scaffold",
+      "sequence": null,
+      "custom_scaffold_length": null,
+      "color": null,
+      "name": null,
+      "notes": null,
+      "routing_seed": [
+        {
+          "helix_id": "h_XY_0_5",
+          "start_bp": 139,
+          "end_bp": 0,
+          "direction": "REVERSE",
+          "overhang_id": null,
+          "binds_overhang_id": null
+        }
+      ],
+      "is_reference": false
+    },
+    {
+      "id": "stpl_XY_0_5",
+      "domains": [
+        {
+          "helix_id": "h_XY_0_5",
+          "start_bp": 0,
+          "end_bp": 139,
+          "direction": "FORWARD",
+          "overhang_id": null,
+          "binds_overhang_id": null
+        }
+      ],
+      "strand_type": "staple",
+      "sequence": null,
+      "custom_scaffold_length": null,
+      "color": null,
+      "name": null,
+      "notes": null,
+      "routing_seed": [
+        {
+          "helix_id": "h_XY_0_5",
+          "start_bp": 0,
+          "end_bp": 139,
+          "direction": "FORWARD",
+          "overhang_id": null,
+          "binds_overhang_id": null
+        }
+      ],
+      "is_reference": false
+    },
+    {
+      "id": "scaf_XY_0_4",
+      "domains": [
+        {
+          "helix_id": "h_XY_0_4",
+          "start_bp": 0,
+          "end_bp": 139,
+          "direction": "FORWARD",
+          "overhang_id": null,
+          "binds_overhang_id": null
+        }
+      ],
+      "strand_type": "scaffold",
+      "sequence": null,
+      "custom_scaffold_length": null,
+      "color": null,
+      "name": null,
+      "notes": null,
+      "routing_seed": [
+        {
+          "helix_id": "h_XY_0_4",
+          "start_bp": 0,
+          "end_bp": 139,
+          "direction": "FORWARD",
+          "overhang_id": null,
+          "binds_overhang_id": null
+        }
+      ],
+      "is_reference": false
+    },
+    {
+      "id": "stpl_XY_0_4",
+      "domains": [
+        {
+          "helix_id": "h_XY_0_4",
+          "start_bp": 139,
+          "end_bp": 0,
+          "direction": "REVERSE",
+          "overhang_id": null,
+          "binds_overhang_id": null
+        }
+      ],
+      "strand_type": "staple",
+      "sequence": null,
+      "custom_scaffold_length": null,
+      "color": null,
+      "name": null,
+      "notes": null,
+      "routing_seed": [
+        {
+          "helix_id": "h_XY_0_4",
+          "start_bp": 139,
+          "end_bp": 0,
+          "direction": "REVERSE",
+          "overhang_id": null,
+          "binds_overhang_id": null
+        }
+      ],
+      "is_reference": false
+    },
+    {
+      "id": "scaf_XY_0_3",
+      "domains": [
+        {
+          "helix_id": "h_XY_0_3",
+          "start_bp": 139,
+          "end_bp": 0,
+          "direction": "REVERSE",
+          "overhang_id": null,
+          "binds_overhang_id": null
+        }
+      ],
+      "strand_type": "scaffold",
+      "sequence": null,
+      "custom_scaffold_length": null,
+      "color": null,
+      "name": null,
+      "notes": null,
+      "routing_seed": [
+        {
+          "helix_id": "h_XY_0_3",
+          "start_bp": 139,
+          "end_bp": 0,
+          "direction": "REVERSE",
+          "overhang_id": null,
+          "binds_overhang_id": null
+        }
+      ],
+      "is_reference": false
+    },
+    {
+      "id": "stpl_XY_0_3",
+      "domains": [
+        {
+          "helix_id": "h_XY_0_3",
+          "start_bp": 0,
+          "end_bp": 139,
+          "direction": "FORWARD",
+          "overhang_id": null,
+          "binds_overhang_id": null
+        }
+      ],
+      "strand_type": "staple",
+      "sequence": null,
+      "custom_scaffold_length": null,
+      "color": null,
+      "name": null,
+      "notes": null,
+      "routing_seed": [
+        {
+          "helix_id": "h_XY_0_3",
+          "start_bp": 0,
+          "end_bp": 139,
+          "direction": "FORWARD",
+          "overhang_id": null,
+          "binds_overhang_id": null
+        }
+      ],
+      "is_reference": false
+    },
+    {
+      "id": "scaf_XY_0_2",
+      "domains": [
+        {
+          "helix_id": "h_XY_0_2",
+          "start_bp": 0,
+          "end_bp": 139,
+          "direction": "FORWARD",
+          "overhang_id": null,
+          "binds_overhang_id": null
+        }
+      ],
+      "strand_type": "scaffold",
+      "sequence": null,
+      "custom_scaffold_length": null,
+      "color": null,
+      "name": null,
+      "notes": null,
+      "routing_seed": [
+        {
+          "helix_id": "h_XY_0_2",
+          "start_bp": 0,
+          "end_bp": 139,
+          "direction": "FORWARD",
+          "overhang_id": null,
+          "binds_overhang_id": null
+        }
+      ],
+      "is_reference": false
+    },
+    {
+      "id": "stpl_XY_0_2",
+      "domains": [
+        {
+          "helix_id": "h_XY_0_2",
+          "start_bp": 139,
+          "end_bp": 0,
+          "direction": "REVERSE",
+          "overhang_id": null,
+          "binds_overhang_id": null
+        }
+      ],
+      "strand_type": "staple",
+      "sequence": null,
+      "custom_scaffold_length": null,
+      "color": null,
+      "name": null,
+      "notes": null,
+      "routing_seed": [
+        {
+          "helix_id": "h_XY_0_2",
+          "start_bp": 139,
+          "end_bp": 0,
+          "direction": "REVERSE",
+          "overhang_id": null,
+          "binds_overhang_id": null
+        }
+      ],
+      "is_reference": false
+    }
+  ],
+  "lattice_type": "HONEYCOMB",
+  "metadata": {
+    "name": "Honeycomb_platform",
+    "description": "",
+    "author": "",
+    "created_at": "",
+    "modified_at": "",
+    "tags": [],
+    "identity_last_known_path": "Shared Designs/Corner Studies/Honeycomb_platform.nadoc",
+    "identity_confirmed_at": "2026-11-29T02:29:00.754303+00:00",
+    "primitive_kind": null,
+    "hardware_defaults": {},
+    "peg_surface": null,
+    "namd_peg_review": null,
+    "namd_box_solvent": null,
+    "namd_peg_coating": null,
+    "namd_peg_visible": true
+  },
+  "deformations": [],
+  "cluster_transforms": [
+    {
+      "id": "9d14ed50-f09e-5644-994a-9f96d5bcde7d",
+      "name": "Cluster 1",
+      "is_default": true,
+      "helix_ids": [
+        "h_XY_0_1",
+        "h_XY_1_1",
+        "h_XY_1_2",
+        "h_XY_1_3",
+        "h_XY_1_4",
+        "h_XY_1_5",
+        "h_XY_1_6",
+        "h_XY_1_7",
+        "h_XY_0_7",
+        "h_XY_0_6",
+        "h_XY_0_5",
+        "h_XY_0_4",
+        "h_XY_0_3",
+        "h_XY_0_2"
+      ],
+      "domain_ids": [],
+      "base_ids": [],
+      "translation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "pivot": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "parent_cluster_id": null,
+      "folding_order": null,
+      "overhang_duplex_driver_id": null,
+      "color": null,
+      "opacity": 1.0,
+      "auto_created": true
+    }
+  ],
+  "group_organization": null,
+  "nucleotide_transforms": [],
+  "cluster_joints": [],
+  "cluster_join_constraints": [],
+  "overhangs": [],
+  "overhang_connections": [],
+  "overhang_bindings": [],
+  "connection_versions": [],
+  "duplexes": [],
+  "flexible_segment_marks": [],
+  "flexible_connections": [],
+  "protein_assets": [],
+  "protein_attachments": [],
+  "nanoparticles": [],
+  "nanoparticle_conjugations": [],
+  "nanoparticle_connection_versions": [],
+  "tm_settings": {
+    "na_mM": 50.0,
+    "conc_nM": 250.0
+  },
+  "extensions": [],
+  "staple_groups": [],
+  "plate_layout": null,
+  "representation_overrides": [],
+  "view_volumes": [],
+  "zoom_volumes": [],
+  "annotations": [],
+  "annotations_enabled": true,
+  "visibility_state": {
+    "hidden_base_keys": [],
+    "shown_base_keys": [],
+    "hidden_cluster_ids": []
+  },
+  "photoproduct_junctions": [],
+  "crossovers": [],
+  "crossover_constraints": [],
+  "forced_ligations": [],
+  "camera_poses": [],
+  "animations": [],
+  "chain_sim_projects": [],
+  "document_history": [
+    {
+      "version": 1,
+      "kind": "loadout-initialize",
+      "params": {
+        "id": "main",
+        "name": "Main"
+      },
+      "source_loadout_id": null,
+      "source_recipe": {
+        "state_sha256": "0f8d456a5c22cfc10c88be08c587801bf1a2af3310cc0f2a4c8d413e2e4a69df",
+        "root": {
+          "version": 1,
+          "kind": "empty",
+          "lattice_type": "HONEYCOMB",
+          "initial_name": "Honeycomb_platform",
+          "source_json": null,
+          "source_sha256": null
+        },
+        "input_sources": {},
+        "commands": [
+          {
+            "id": "09272585-102b-4dd9-b473-6223c1cf864a",
+            "kind": "bundle-create",
+            "params": {
+              "history_seed": "a42c5ed4-0254-4d7d-a689-bd5806e15377",
+              "separate_fresh_extrusions": true,
+              "cells": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ],
+                [
+                  1,
+                  2
+                ],
+                [
+                  1,
+                  3
+                ],
+                [
+                  1,
+                  4
+                ],
+                [
+                  1,
+                  5
+                ],
+                [
+                  1,
+                  6
+                ],
+                [
+                  1,
+                  7
+                ],
+                [
+                  0,
+                  7
+                ],
+                [
+                  0,
+                  6
+                ],
+                [
+                  0,
+                  5
+                ],
+                [
+                  0,
+                  4
+                ],
+                [
+                  0,
+                  3
+                ],
+                [
+                  0,
+                  2
+                ]
+              ],
+              "length_bp": 140,
+              "name": "Honeycomb_platform",
+              "plane": "XY",
+              "strand_filter": "both",
+              "lattice_type": "HONEYCOMB",
+              "ligate_adjacent": true,
+              "_proof_version": 1
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "loadouts": [
+    {
+      "id": "main",
+      "name": "Main",
+      "design_snapshot_gz_b64": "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",
+      "snapshot_size_bytes": 25666,
+      "protected": false,
+      "simulation_engine": null,
+      "simulation_job_id": null,
+      "head_revision_id": "60119147b51003073b12c437e9937c6830872823e731a6352ca2238eaad91a34",
+      "base_revision_id": "1d8b07c33f339eaaf199541434744677edd029926c68230276aec93ee61979f6",
+      "revision_records": {
+        "60119147b51003073b12c437e9937c6830872823e731a6352ca2238eaad91a34": {
+          "application_version": null,
+          "created_at": "2026-11-29T02:29:00.772712+00:00",
+          "created_by": "DESKTOP-T44QS0K",
+          "format": "nadoc.project-revision",
+          "loadout_id": "main",
+          "parent_revision_id": "c0962d051047babd09d85f3239849e3cd8d956ddcf02bc82dcba14242edcd2b6",
+          "project_id": "414b8327-d874-44ff-afaf-8feaba4bc0f7",
+          "protected": false,
+          "revision_id": "60119147b51003073b12c437e9937c6830872823e731a6352ca2238eaad91a34",
+          "schema_version": 1,
+          "snapshot_sha256": "c39e22a5413cbb143fb2151ac3018da4a20d9ca3dd3dae203cd72305318e07f6"
+        },
+        "1d8b07c33f339eaaf199541434744677edd029926c68230276aec93ee61979f6": {
+          "application_version": null,
+          "created_at": "2026-11-29T02:28:18.228349+00:00",
+          "created_by": "DESKTOP-T44QS0K",
+          "format": "nadoc.project-revision",
+          "loadout_id": "main",
+          "parent_revision_id": "d8e3787c6141020c710c2ea7913c2dc222b51757558ad1b56e16eb401660abf5",
+          "project_id": "414b8327-d874-44ff-afaf-8feaba4bc0f7",
+          "protected": false,
+          "revision_id": "1d8b07c33f339eaaf199541434744677edd029926c68230276aec93ee61979f6",
+          "schema_version": 1,
+          "snapshot_sha256": "e524cf3f2f7b2d3c14410369653a81be052e2b5235bd85c9eb3617128ea2f2e2"
+        }
+      },
+      "snapshot_dirty": false
+    }
+  ],
+  "atomistic_reference": null,
+  "active_loadout_id": "main",
+  "last_editable_loadout_id": null,
+  "feature_log": [
+    {
+      "suppressed": false,
+      "autogenerated_group_id": null,
+      "feature_type": "snapshot",
+      "id": "09272585-102b-4dd9-b473-6223c1cf864a",
+      "op_kind": "bundle-create",
+      "label": "Create bundle: Honeycomb_platform",
+      "timestamp": "2026-11-29T02:28:59.054562+00:00",
+      "params": {
+        "history_seed": "a42c5ed4-0254-4d7d-a689-bd5806e15377",
+        "separate_fresh_extrusions": true,
+        "cells": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            1,
+            6
+          ],
+          [
+            1,
+            7
+          ],
+          [
+            0,
+            7
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            0,
+            5
+          ],
+          [
+            0,
+            4
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        "length_bp": 140,
+        "name": "Honeycomb_platform",
+        "plane": "XY",
+        "strand_filter": "both",
+        "lattice_type": "HONEYCOMB",
+        "ligate_adjacent": true,
+        "_proof_version": 1
+      },
+      "design_snapshot_gz_b64": "H4sIAAAAAAAAA81WS2/jNhD+K4GujbKULMuyj90W6CXdw/ZSFAVBkUOLiUQKfDhxgvz3DvWyHC/23Js5L818882M3xMLXPVArTE+ObwnJ7BOGZ0csvvkWWmRHBLoen9O7pOWea84UH/uAcV/fPvz97+/fnv8FVVKK69YSzXrBpXRcOamq2mPTtLYDm2cCRa9n1yMrkPbLiLXsHxbjsKPGKwPno7mDnNCkVAd6JgXvv/5F01iXkVW1NUm36Wi2hVpUUiZMslkWklgNStqTuRulba0mNzk30CLlUwP5y3TYnr8pMgOPBPMswjTzwoV4LhVvR9gTDADFnxj7PibW2AeBGWIdnx3RiipVgLPjkuRoL3yZ9oy5+mzNi+a9sw36Pi9YRbE3W/g1FG7L1+N1WDvvvsgFLgvt/A/aCYMj40SU0xutFS2mz+ck7xMsyzN93+R/JBXh6x6yLOi3G5/IeRACLr2VnXY5RPQkRdjCzER8YLJUAGShdZPDevhSF2wknHkw2iJkAka5RZOCl6uxLV5xYa3J0zuxpwb5pU+3shPyqm6xfDeBogcgUg0tF1YwtvgPFga++uicgL2aE3oqbFHptXb4LAED7wF4xGlG6c52JNROlYZabiWUUQ0MumiNThLDdNzO+dnNNTAV3kumhqBxVLn6IsdnaZyUojQt/A601fi7wgEdXDEKfG0Y/Z5slx0N9/srfGgNGXOwVzOIvOe8SbGmsJopk3PLE5/O391LYoVPYXjGvrP6qngT4X4DpPGpTKUHIeKdo/JYUseCGJrNKcan3l8Y3/h1V/tAOcZwkCHZk55xm0DOC5nExYeWegtOKxlSI9GrC32d/KITKQn04ZlNbwZ011LmNZm9J6cVgIKmiH2OA6RhffJQErVxqnF/Dyy8z1plMCpozVzODpwnrdOE+f5k3AynXmlxq2ExfeN8Qb7IwL39CnoNX24Nc7FumbezO9bSuIQcBz5Vl01i+NitIz2xs2w4GBcJul9XLdEkG25L3HdCsnTglRZWle8TveQ7zbbTcmJqHBNTJtxiXCXoVDGDm2wq60xfXKQrHUIFoJxWcofcZ4aHB/qVEex1CeckZnwhmODkNqNct7YM4Lyw0vVGlxzwafTOVJvEPcWw8U/8Gsoo8NPXNJ8jC/EdzpOUwAaLa9O1HglY5ChrXQ+WQkXREggldzWAnb5DjZ1KfZVvSl25S6rqyqrC0lIXsl8nxc1YZBLAmVRsmyXE55jKv/v04tnvJvP40ds0oTRPAvedNgUxXGtS7CgLwufIUnxWtxiOtwzEMrH0fmBHu+3D3hSWoNbP+7ZlYDyYF08pin+QVnLXagX3fBH4j/j/dX92wgAAA==",
+      "snapshot_size_bytes": 2267,
+      "post_state_gz_b64": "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",
+      "post_state_size_bytes": 19623,
+      "evicted": false,
+      "diff_added_b64": "",
+      "diff_removed_ids": [],
+      "diff_modified_b64": "",
+      "pre_state_from_previous": false
+    }
+  ],
+  "feature_log_cursor": -1,
+  "feature_log_sub_cursor": null
+}

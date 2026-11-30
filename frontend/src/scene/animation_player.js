@@ -1,3 +1,4 @@
+import { prefetchAnimationFrame } from './animation_frame_ahead.js'
 import { createPresentationAnimation } from './presentation_checkpoint_animation.js'
 import { sweepAnimationReveal, revealSweepSurface } from './sweep_animation_reveal.js'
 import { createFeatureAtomisticDisplay } from './feature_atomistic_display.js'
@@ -434,7 +435,10 @@ export function initAnimationPlayer({ camera, controls, getCameraPoses, getDesig
     _bakeAbort = abort
     const signal = abort.signal
     try {
-      const positions = _cameraOnly || presentationOnly ? [] : featureBakePositions(
+      // Trajectory/joint channels use the live display and their own saved data.
+      // Only explicit history pins need replay; even the current cursor can be
+      // unavailable for a legacy document that is otherwise valid to visualize.
+      const positions = !_hasBuildStates || presentationOnly ? [] : featureBakePositions(
         animation, liveFeatureLogIndex, getDesign()?.feature_log?.length ?? 0)
 
       const atomisticActive = getAtomisticRenderer?.()?.getMode?.() !== 'off'
@@ -922,7 +926,7 @@ export function initAnimationPlayer({ camera, controls, getCameraPoses, getDesig
     // position lerp), so the trajectory overlay steps aside: it drops its
     // already-on-screen guard and hands the heavy rep back to the design, keeping its
     // cached frames for the next trajectory segment.
-    trajectoryKeyframes?.suspend()
+    trajectoryKeyframes?.suspend({ restoreDisplay: !_hasBuildStates })
 
     // Build-history channel advances through every adjacent tick. Camera, joints,
     // and binding channels retain the authored whole-transition timing.
@@ -1211,6 +1215,11 @@ export function initAnimationPlayer({ camera, controls, getCameraPoses, getDesig
       _preparedDesign = getDesign()
       _preparedGeometry = getDesignGeometry?.()
 
+      // Preparation can display a saved trajectory frame. Capture restoration
+      // bases from the design, before trajectory playback takes ownership.
+      if (_ownsTrajectory && !_hasBuildStates)
+        trajectoryKeyframes?.suspend({ restoreDisplay: true })
+
       // Compute model centroid for any spin keyframes — mean of all backbone
       // bead positions in the live baked state. Done before _buildSchedule so
       // spin segments can pre-compute their endpoint camera pose.
@@ -1409,7 +1418,7 @@ export function initAnimationPlayer({ camera, controls, getCameraPoses, getDesig
     ))
   }
   function getTotalDuration() { return _totalDur }
-  function settleFrame() { return Promise.all([trajectoryKeyframes?.settle?.(), presentation.settle()]).then(results => results.every(value => value !== false)) }
+  function settleFrame(options) { return Promise.all([trajectoryKeyframes?.settle?.(options), presentation.settle()]).then(results => results.every(value => value !== false)) }
 
   /** Synchronous read of the current overlay state — used by the export pipeline. */
   function getActiveTextOverlay() { return _textOverlayAt(getCurrentTime()) }
@@ -1423,5 +1432,5 @@ export function initAnimationPlayer({ camera, controls, getCameraPoses, getDesig
         || getSurfaceRenderer?.()?.getMode?.()   !== 'off'
   }
 
-  return { getCapturedFeatureIndex: () => presentation.getFeatureIndex(), assertExportSampling: fps => assertFeatureSampling(_schedule, fps), play, pause, resume, stop, seekTo, settleFrame, cancelBake, setBounce, getBounce, setLoopMode, getLoopMode, setDisablePoses, getDisablePoses, setLockFov, getLockFov, isPlaying, getDirection, getCurrentTime, getTotalDuration, getActiveTextOverlay, hasHeavyRep, getKeyframeRange: id => { const s = _schedule.find(s => s.kfId === id); return s ? { start: s.startT, end: s.endT } : null } }
+  return { prefetchFrame: (time, options) => prefetchAnimationFrame(_schedule, time, trajectoryKeyframes, options), getCapturedFeatureIndex: () => presentation.getFeatureIndex(), assertExportSampling: fps => assertFeatureSampling(_schedule, fps), play, pause, resume, stop, seekTo, settleFrame, cancelBake, setBounce, getBounce, setLoopMode, getLoopMode, setDisablePoses, getDisablePoses, setLockFov, getLockFov, isPlaying, getDirection, getCurrentTime, getTotalDuration, getActiveTextOverlay, hasHeavyRep, getKeyframeRange: id => { const s = _schedule.find(s => s.kfId === id); return s ? { start: s.startT, end: s.endT } : null } }
 }

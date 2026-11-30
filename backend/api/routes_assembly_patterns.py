@@ -80,13 +80,9 @@ def circular_pattern(body: AssemblyPatternBody):
 
 def edit_pattern(assembly, index, overrides):
     """Transactional suffix replay; failed dependent copies leave the document intact."""
-    from backend.api.assembly import _REPLAYABLE_OP_KINDS, _replay_assembly_op
+    from backend.api.assembly import _replay_assembly_op
 
     entries = assembly.feature_log[index:]
-    if any(e.op_kind not in _REPLAYABLE_OP_KINDS for e in entries):
-        raise HTTPException(
-            422, "A later feature cannot be replayed. Revert it before editing."
-        )
     previous = assembly_state.lookup_pre_state(assembly.feature_log, index)
     log = list(assembly.feature_log[:index])
     previous = previous.model_copy(
@@ -108,7 +104,9 @@ def edit_pattern(assembly, index, overrides):
                 "instance_ids": params["instance_ids"],
                 "id_seed": params["id_seed"],
             }
-        replayed = _replay_assembly_op(previous, entry.op_kind, params)
+        # The shared dispatcher validates each recorded/legacy command. The
+        # enclosing history transaction rolls back any unsupported suffix.
+        replayed = previous if entry.suppressed else _replay_assembly_op(previous, entry.op_kind, params)
         pre, pre_size = assembly_state.encode_assembly_snapshot(previous)
         post, post_size = assembly_state.encode_assembly_snapshot(replayed)
         label = (

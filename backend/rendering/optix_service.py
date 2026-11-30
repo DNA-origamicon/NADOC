@@ -10,6 +10,7 @@ import time
 import uuid
 
 from .optix_progress import render_progress
+from .optix_resources import render_threads
 
 
 def blender_executable():
@@ -56,19 +57,22 @@ class OptixSession:
 
     async def start(self):
         try:
+            threads = str(render_threads())
             executable = blender_executable()
             self.windows = executable.lower().endswith(".exe")
             self.process = await asyncio.create_subprocess_exec(
-                executable, "--background", "--factory-startup", "--threads", "2",
-                "--python", self._path(Path(__file__).with_name("optix_worker.py")), "--", self._path(self.root),
+                executable, "--background", "--factory-startup", "--threads", threads,
+                "--python", self._path(Path(__file__).with_name("optix_worker.py")), "--", self._path(self.root), threads,
                 stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,
                 stderr=asyncio.subprocess.STDOUT,
-                env={**os.environ, "OMP_NUM_THREADS": "2", "TMPDIR": str(self.root),
+                env={**os.environ, "OMP_NUM_THREADS": threads, "TMPDIR": str(self.root),
                      "BLENDER_USER_CONFIG": self._path(self.root / "config")},
                 cwd=self.root, limit=1024 * 1024,
             )
             ready = await asyncio.wait_for(self._message("NADOC_READY"), 90)
-            self.device = json.loads(ready)["device"]
+            info = json.loads(ready)
+            self.device = info["device"]
+            self.capabilities = info.get("capabilities", {})
             return self
         except BaseException:
             await self.close()
@@ -81,6 +85,10 @@ class OptixSession:
             if not line:
                 raise RuntimeError("OptiX worker exited: " + " ".join(tail)[-1500:])
             text = line.decode(errors="replace").strip()
+            profile_dir = os.environ.get("NADOC_OPTIX_PROFILE_DIR")
+            if profile_dir:
+                with (Path(profile_dir) / "native-worker.jsonl").open("a") as log:
+                    log.write(json.dumps({"time": time.time(), "session": self.id, "message": text}) + "\n")
             if text.startswith("NADOC_PID "):
                 self.windows_pid = int(text.removeprefix("NADOC_PID "))
             progress = render_progress(text)
@@ -104,11 +112,20 @@ class OptixSession:
             try:
                 if not uploaded:
                     await asyncio.to_thread(lambda: source.write_text(json.dumps(data)))
-                self.process.stdin.write((json.dumps({"input": self._path(source), "output": self._path(target)}) + "\n").encode())
+                self.process.stdin.write((json.dumps({"input": self._path(source), "output": self._path(target), "pixel_pipe": self.capabilities.get("pixel_pipe", False)}) + "\n").encode())
                 await self.process.stdin.drain()
+                expected = data["width"] * data["height"] * 16
+                if self.capabilities.get("pixel_pipe", False):
+                    size = await asyncio.wait_for(self._message("NADOC_FRAME"), 1800)
+                    if int(size) != expected:
+                        raise RuntimeError("Invalid OptiX pixel pipe length")
+                    result = await asyncio.wait_for(self.process.stdout.readexactly(expected), 60)
+                else:
+                    result = None
                 stats = await asyncio.wait_for(self._message("NADOC_DONE"), 1800)
                 self.stats = json.loads(stats) if stats else {}
-                result = await asyncio.to_thread(target.read_bytes)
+                if result is None:
+                    result = await asyncio.to_thread(target.read_bytes)
                 self.stats["service_ms"] = (time.monotonic() - started) * 1000
                 if len(result) != data["width"] * data["height"] * 16:
                     raise RuntimeError("Incomplete OptiX frame")

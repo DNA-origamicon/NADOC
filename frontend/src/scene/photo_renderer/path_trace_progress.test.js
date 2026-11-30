@@ -12,3 +12,8 @@ it('includes tracing within a video frame without mistaking BVH progress for fin
   expect(traceVideoProgress({stage:'composite',fraction:1,label:'Compositing'},2,10).done).toBe(3)
   expect(traceVideoProgress({stage:'complete',fraction:1,label:'Done'},2,10).done).toBe(3)
 })
+
+it("labels adaptive limits as a budget",()=>{
+  expect(traceSampleProgress(0,1,256,256,true).label).toContain("up to 256 samples")
+  expect(traceSampleProgress(0,1,256,256,true).fraction).toBe(1)
+})

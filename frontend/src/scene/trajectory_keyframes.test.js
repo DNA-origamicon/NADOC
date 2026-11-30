@@ -55,6 +55,17 @@ const trajKf = (jobId, engine = 'oxdna', extra = {}) =>
 /** The default the UI now writes on every new oxDNA trajectory keyframe. */
 const fullKf = (jobId) => trajKf(jobId, 'oxdna', { trajectory_scope: 'job' })
 
+it('lookahead only prefetches the current job and resolution without seeking', async () => {
+  const ctrl = makeCtrl({jobId:'A', mode:'trajectory', active:true})
+  ctrl.prefetchRenderFrame = vi.fn(async () => true)
+  const api = initTrajectoryKeyframes({getController: () => ctrl})
+  expect(await api.prefetchFrames('B','oxdna',[3],{})).toBe(false)
+  expect(await api.prefetchFrames('A','oxdna',[3],{scope:'job'})).toBe(false)
+  expect(await api.prefetchFrames('A','oxdna',[3,4],{scope:'lineage'})).toBe(true)
+  expect(ctrl.prefetchRenderFrame.mock.calls.map(c => c[0])).toEqual([3,4])
+  expect(ctrl.showFrame).not.toHaveBeenCalled();expect(ctrl.loadTrajectory).not.toHaveBeenCalled()
+})
+
 describe('trajectoryJobs', () => {
   it('collects each referenced job once, in keyframe order', () => {
     const jobs = trajectoryJobs(anim(trajKf('A'), {}, trajKf('B', 'namd'), trajKf('A')))
@@ -444,6 +455,25 @@ describe('initTrajectoryKeyframes.show', () => {
 })
 
 describe('initTrajectoryKeyframes.suspend', () => {
+  it('restores the design during an unpinned camera introduction and resumes smooth playback', async () => {
+    const ox = makeCtrl()
+    const tk = initTrajectoryKeyframes({ getController: () => ox })
+    await tk.prepare(anim(trajKf('A')))
+    tk.setPlaying(true)
+    // Preparing a job paints its first frame even before show() is called.
+    tk.suspend({ restoreDisplay: true })
+    tk.suspend({ restoreDisplay: true })
+    expect(ox.suspended).toBe(1)
+    expect(ox.isActive()).toBe(false)
+    ox.playing = false // suspendToDesign in the real controller stops its clock
+    tk.show('A', 'oxdna', 5)
+    await tk.settle()
+    expect(ox.loads).toEqual(['A'])
+    expect(ox.resumed).toBe(1)
+    expect(ox.playing).toBe(true)
+    expect(ox.shown.at(-1)).toBe(5)
+    tk.release()
+  })
   it('hands the heavy rep back to the design and forces the next frame to re-apply', async () => {
     const ox = makeCtrl()
     const tk = initTrajectoryKeyframes({ getController: () => ox })
@@ -702,5 +732,22 @@ it('settles smooth subframes through the simulation controller and restores exac
   await tk.settle()
   expect(ctrl.showInterpolatedFrame).not.toHaveBeenCalled()
   expect(ctrl.showFrame).toHaveBeenLastCalledWith(11)
+  tk.release()
+})
+
+it('waits for exact unsmoothed export frames instead of capturing a pending page', async () => {
+  const ctrl = makeCtrl()
+  let finish
+  ctrl.showFrameForExport = vi.fn(() => new Promise(resolve => { finish = resolve }))
+  const tk = initTrajectoryKeyframes({ getController: () => ctrl })
+  await tk.prepare(anim(trajKf('A')))
+  tk.show('A', 'oxdna', 75)
+  let settled = false
+  const task = tk.settle({ exact: true }).then(value => { settled = true; return value })
+  await Promise.resolve()
+  expect(ctrl.showFrameForExport).toHaveBeenCalledWith(75)
+  expect(settled).toBe(false)
+  finish(true)
+  expect(await task).toBe(true)
   tk.release()
 })

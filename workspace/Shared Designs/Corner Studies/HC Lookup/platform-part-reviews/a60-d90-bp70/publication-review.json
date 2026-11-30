@@ -1,0 +1,21 @@
+{
+  "schema": "nadoc-design-bond-review-v1",
+  "design_sha256": "13ff30f0e634896ed4cd3cb458ce8707552f9fbdab42f64578aeecd486e2e7d4",
+  "report_sha256": "23b72dea5a9b3d9307800498357769432fbd921eb6558afc30fd78ecfc61cb77",
+  "reviewer": "Codex \u2014 inspected platform 3D views and complete native seam census",
+  "reviewed_at": "2026-11-29T04:05:26.889857+00:00",
+  "decision": "reviewed-for-publication",
+  "rationale": "Inspected native full-bundle/seam 3D views and the complete junction census for a60-d90-bp70. All 28 realized forced records are the reciprocal Corner seams for visible helix pairs 0\u201314 through 13\u201327; none is unassigned or unmatched. The two recorded sweep tangents differ by 60.00000000 degrees, matching the Corner command. The upstream platform bundle-create history is preserved and the additional Corner is natively recorded. The forced interhelix fraction is 1.000000; the whole-backbone fraction is 0.02433972. Intentional differently oriented Corner seams explain this classification. Complete Full geometry has zero measured edges above 1.2 nm. The corresponding native atomistic review has no severe contact or ring-piercing flags. Save As gives this variant a separate document identity. Code/input hashes and parameters are recorded through the native document-metadata operation, preserving molecular construction. This accepts the native part for publication only, not arbitrary lookup transfer or physical simulation. Final native Save As includes migrated loadout snapshots and portable revision evidence; immutable inspected native geometry is unchanged.",
+  "evidence": [
+    {
+      "kind": "visual",
+      "path": "native-inspection.png",
+      "sha256": "a16ab1ab57731cf61f880bc487489cc35f7058212c4a8bed3785f3ee46aeaf7b"
+    },
+    {
+      "kind": "bond-report",
+      "path": "bond-report.json",
+      "sha256": "ef63345ba38ee180d0bab325867aaada81c3ed30453689e21f14b12fe9d387b7"
+    }
+  ]
+}

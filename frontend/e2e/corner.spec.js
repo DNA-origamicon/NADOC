@@ -6,7 +6,7 @@ import { beadCandidates, trackConsoleErrors } from './helpers/scene_harness.js'
 test.use({ trace: 'off' })
 
 async function waitReady(popup) {
-  await expect.poll(async () => ({ ready: await popup.locator('.def-btn.primary').isEnabled(),
+  await expect.poll(async () => ({ ready: await popup.locator('.def-btn.primary').isEnabled() && await popup.locator('progress').isHidden(),
     status: await popup.locator('[role=status]').textContent() }), { timeout: 30_000 })
     .toMatchObject({ ready: true })
 }
@@ -220,7 +220,7 @@ for (const crossSection of [
   const editedPreview = page.waitForResponse(response => response.url().includes('/corner/preview?feature_id=')
     && response.request().postDataJSON()?.angle_deg === 75).then(response => response.text())
   await page.locator('#corner-angleDeg').fill('75')
-  await expect.poll(async () => ({ ready: await popup.locator('.def-btn.primary').isEnabled(),
+  await expect.poll(async () => ({ ready: await popup.locator('.def-btn.primary').isEnabled() && await popup.locator('progress').isHidden(),
     status: await popup.locator('[role=status]').textContent() }), { timeout: 30_000 }).toMatchObject({ ready: true })
   const editEvents = (await editedPreview).trim().split('\n').map(line => JSON.parse(line))
   const editProgress = editEvents.filter(event => event.type === 'progress')

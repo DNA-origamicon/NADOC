@@ -581,8 +581,16 @@ class ProjectRevisionStore:
 
     def materialize_loadouts(self, design: Design) -> Design:
         """Migrate embedded loadouts to revision objects, idempotently."""
+        from backend.core.design_loadout_storage import restore_missing_snapshots
+        design = restore_missing_snapshots(design, self)
         migrated: list[DesignLoadout] = []
         for loadout in design.loadouts:
+            # Copy/Open and Save As fork the document identity, while retaining
+            # its construction journal. A storage base owned by the source
+            # project cannot be a revision pointer in the new project.
+            base_record = loadout.revision_records.get(loadout.base_revision_id)
+            if base_record and base_record.get("project_id") != design.id:
+                loadout = loadout.model_copy(update={"base_revision_id": None})
             head = self.branch_head(design.id, loadout.id)
             if loadout.head_revision_id and head == loadout.head_revision_id and not loadout.snapshot_dirty:
                 migrated.append(loadout)

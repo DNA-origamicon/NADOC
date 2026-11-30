@@ -41,3 +41,30 @@ it('replays a completed progressive trajectory and can load a new page after rel
     expect(api.getOxdnaTrajectory.mock.calls.filter(([, spec]) => spec.frameStart === 0 && spec.frameEnd === 7)).toHaveLength(1)
   } finally { tk.release(); ctrl.discardForDocumentReset() }
 })
+
+it('restores the camera introduction and then paints an exact smooth frame from a later page', async () => {
+  const total = 50
+  const api = {
+    progressiveTrajectory: true,
+    getTrajectoryMeta: async () => ({ n_frames: total }),
+    getOxdnaTrajectory: async (_job, { frameStart = 0, frameEnd = total - 1 }) => ({
+      ready: true, n_frames: frameEnd - frameStart + 1, total_n_frames: total,
+      frame_start: frameStart, keys: [['h', 0, 'FORWARD']],
+      frames: Array.from({ length: frameEnd - frameStart + 1 }, (_, i) => [frameStart + i, 0, 0, 1, 0, 0]),
+    }),
+  }
+  const renderer = { applyFemPositions: vi.fn(), clearScalarColors: vi.fn() }
+  const ctrl = initOxdnaDisplay({ designRenderer: renderer, api })
+  const tk = initTrajectoryKeyframes({ getController: () => ctrl })
+  try {
+    await tk.prepare({ keyframes: [{ trajectory_job_id: 'replay', trajectory_engine: 'namd' }] }, { strict: true })
+    tk.setPlaying(true)
+    tk.suspend({ restoreDisplay: true })
+    expect(renderer.applyFemPositions.mock.lastCall[0]).toBeNull()
+    tk.show('replay', 'namd', 25, null, null, { start: 25, end: 26, progress: .5 })
+    expect(await tk.settle()).toBe(true)
+    expect(renderer.applyFemPositions.mock.lastCall[0][0].backbone_position).toEqual([25.5, 0, 0])
+    tk.suspend({ restoreDisplay: true })
+    expect(renderer.applyFemPositions.mock.lastCall[0]).toBeNull()
+  } finally { tk.release(); ctrl.discardForDocumentReset() }
+})

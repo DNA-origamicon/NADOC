@@ -63,7 +63,12 @@ export function makeMultiscaleControls(camera, canvas, target, getSegments) {
   // component after camera reset, pose restore, or assembly/part transitions.
   const _updateInner = c.update.bind(c)
   c.update = () => {
-    camera.up.copy(screenPlaneCameraUp(camera.position, c.target, camera.up))
+    const up = screenPlaneCameraUp(camera.position, c.target, camera.up)
+    // Reprojecting an already valid basis can oscillate at machine precision.
+    // That changes lookAt's quaternion every idle frame and prevents the path
+    // tracer's exact scene fingerprint from ever reaching its settle deadline.
+    // Keep the existing basis within 1e-12; still repair changed/invalid bases.
+    if (!(camera.up.distanceToSquared(up) <= 1e-24)) camera.up.copy(up)
     return _updateInner()
   }
   c.update()

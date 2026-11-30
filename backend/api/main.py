@@ -45,6 +45,7 @@ from backend.api.routes_assembly_configs import router as assembly_configs_route
 from backend.api.routes_assembly_connectors import router as assembly_connectors_router
 from backend.api.routes_assembly_frames import router as assembly_frames_router
 from backend.api.routes_assembly_gears import router as assembly_gears_router
+from backend.api.routes_assembly_history import router as assembly_history_router
 from backend.api.routes_assembly_geometry import router as assembly_geometry_router
 from backend.api.routes_assembly_patterns import router as assembly_patterns_router
 from backend.api.routes_assembly_groups import router as assembly_groups_router
@@ -129,6 +130,7 @@ from backend.api.vr_prompts import router as vr_prompts_router
 from backend.api.vr_routing import router as vr_routing_router
 from backend.api.routes_sweep import router as sweep_router
 from backend.api.routes_corner import router as corner_router
+from backend.api.routes_bevel import router as bevel_router
 from backend.api.routes_part_sweep_preview import router as sweep_preview_router
 from backend.api.routes_part_transform_preview import router as transform_preview_router
 from backend.api.routes_frame_extrusion import router as frame_extrusion_router
@@ -371,6 +373,8 @@ async def lifespan(app: FastAPI):
     from backend.api.vr_lifecycle import shutdown as shutdown_vr
     await asyncio.to_thread(shutdown_vr)
     await asyncio.to_thread(shutdown_tours)
+    from backend.api.corner_background import shutdown as shutdown_corners
+    await asyncio.to_thread(shutdown_corners)
     runpod_connect.cancel()
     with contextlib.suppress(asyncio.CancelledError):
         await runpod_connect
@@ -493,6 +497,7 @@ app.include_router(vr_prompts_router, prefix="/api")
 app.include_router(frame_extrusion_router, prefix="/api")
 app.include_router(sweep_router, prefix="/api")
 app.include_router(corner_router, prefix="/api")
+app.include_router(bevel_router, prefix="/api")
 app.include_router(sweep_preview_router, prefix="/api")
 app.include_router(transform_preview_router, prefix="/api")
 app.include_router(display_metadata_router, prefix="/api")
@@ -513,6 +518,7 @@ app.include_router(assembly_configs_router, prefix="/api")
 app.include_router(assembly_connectors_router, prefix="/api")
 app.include_router(assembly_frames_router, prefix="/api")
 app.include_router(assembly_gears_router, prefix="/api")
+app.include_router(assembly_history_router, prefix="/api")
 app.include_router(assembly_geometry_router, prefix="/api")
 app.include_router(assembly_groups_router, prefix="/api")
 app.include_router(assembly_patterns_router, prefix="/api")
@@ -564,6 +570,8 @@ from backend.api.routes_em_analysis import router as em_analysis_router
 app.include_router(em_analysis_router, prefix="/api")
 from backend.api.routes_optix_export import router as optix_export_router
 app.include_router(optix_export_router, prefix="/api")
+from backend.api.routes_video_jobs import router as video_jobs_router
+app.include_router(video_jobs_router, prefix="/api")
 from backend.api.routes_nanoparticle_attachment import router as nanoparticle_attachment_router
 app.include_router(nanoparticle_attachment_router, prefix="/api")
 from backend.api.routes_history_conversion import router as history_conversion_router

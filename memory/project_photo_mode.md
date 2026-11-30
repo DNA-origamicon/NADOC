@@ -1,4 +1,13 @@
 ---
+
+## EM controls and rendering warning (2026-11-27)
+EM panel layout/contextual visibility lives in `ui/em_analysis_panel.js`; wavelength
+is shared through `em_settings.opticalSettings` and the backend solver (default520,
+bundled table range187.9–1937nm). `em_render_warning.js` prompts before photo entry
+or tracing enable when a visible EM overlay exists. Profiles load before entry
+approval; onEnter skips reapplying the profile so Disable remains effective.
+`em_export` clear registry invalidates standalone fields and disables simulation
+EM controls. Cancel/X/Escape do not activate lighting. No molecular edits.
 name: photo-mode
 description: "Photo mode — GPU path tracing with EM emitters, unified materials, six Art Themes, studio lighting, scientific silhouettes, Advanced grading, and shared photo/compiled export. v1 remains archived."
 metadata: 
@@ -8,6 +17,411 @@ metadata:
 ---
 
 # Photo mode
+
+## Experimental local dedicated movie renderer — November 30, 2026
+
+`native/dedicated_renderer/README.md` documents the working local CLI and source
+bundle. One-time isolated read-only browser capture freezes exact Appearance
+scene/camera/material/light/EM/depth inputs; `--capture-only` avoids baseline
+tracing. Native replay needs no browser/HTTP: persistent OptiX, headless ModernGL
+shared camera EM integration/denoise/grade, PNG checkpoints and FFmpeg MP4/WebM.
+Hash-checked resume and cancellation retain completed frames. Compatible output
+up to2048 per axis combines tiles; larger output retains original bounded tiles.
+Field cache has two-entry/128MiB target,256MiB maximum single field. The Appearance
+sidebar uses this worker for local Native OptiX MP4/WebM exports. It is not an
+independent .nadoc evaluator or the RunPod exporter. Figure effects,
+annotations/insets and original-field recomputation in the movie runner remain
+outside this CLI's supported scope. Shared C++/WASM EM preparation remains intact.
+
+RTX2080SUPER, animation1 frames45–47,1920×1080,16samples, denoise,520nm363348cells:
+browser excluding post-capture overhead372.04/376.12/343.08s; dedicated137.87/
+133.81/231.18s. Median2.70×, aggregate2.17×, warm two-frame median1.97×.
+Third-frame variation lies inside native render; retained preparation1.4/2.53ms,
+not a scene rebuild. Do not extrapolate a stable long-film/GPU ranking from3frames.
+Full-frame visible RMSE6.97–7.52/255 after tile/sample-layout change; same-layout
+320px smoke RMSE.135, exact alpha. Analytic GPU field/depth oracle passes.
+Canonical package/results retained under `.development-artifacts/dedicated-render-local/`
+for the requested repeat benchmarks;790836797bytes of preliminary raw captures
+pruned with compact receipts. Source remains unchanged. No cloud rental.
+
+Geometry-load readiness now includes deformation display transitions, and export
+waits before snapshotting. Extra234 historical meshes were display axis cylinders;
+fresh normal/native and package-only captures agree on7 meshes/lights/fields.
+ISSUE-284 remains open for historical cloud reproducibility (previously duplicate278).
+No molecular geometry, document authoring or main.js task changes (LOC delta0).
+Validation:131 focused frontend tests across selected runs,13 backend tests
+(including real GPU analytic field/depth and MP4 decode),6 read-only app-boot
+checks, the full matched Plasmonic capture/native replay and final MP4 decode pass.
+Portable runtime imports outside checkout; clean-environment dependency install
+was not separately exercised. Ruff/scoped whitespace checks pass. Temporary
+native/browser/pytest workspaces and isolated credentials verified removed; live
+5173 credential preserved. Three-frame MP4 is1920×1080 H.264 yuv420p,30fps,0.1s.
+PowerPoint playback remains the user's check; main.js task LOC delta0.
+
+## Cross-frame tracing reuse — November 29, 2026
+
+Native scene keys now exclude EM payloads. Field-only requests retain molecular
+meshes and separately update the original tetrahedra/transfer values. Same-count
+procedural fields update seed attributes, transforms and named material nodes;
+unchanged fields skip work. Cell-count/layout changes rebuild field resources,
+retaining old Blender IDs until Cycles synchronizes. Blender 3.3 uses the existing
+rebuild fallback. Retained frame state follows Smooth EM removal as well as addition.
+Volume signatures hash bytes rather than stringify large arrays. No authored
+geometry or scientific field values are changed by these optimizations.
+
+Native worker output negotiates a length-checked float32 binary stdout pipe,
+removing the raw RGBA disk round trip. Direct Render Result pixel access is tried
+first, with cleaned EXR compatibility readback when unavailable. Blender 4.5.9 on
+this workstation uses EXR fallback: this change does not eliminate that EXR pass
+or the browser's HTTP/GPU upload.
+
+WebGPU export retains snapshot/BVH/material/environment preparation across camera
+motion and separately refreshes lights/environment rotation. Light clones retain
+source UUIDs (the tracer sorts lights by UUID); serialized light groups must update
+their matrices before transfer. Content/material changes and view-dependent EM
+points still invalidate preparation. Smooth EM composition shares one scene depth
+target per renderer across fields, with reference-counted disposal; opacity/palette
+changes do not invalidate depth, but camera/occluder changes do.
+
+Ordinary/Appearance MP4 and WebM frame callbacks prefetch at most the next frame's
+saved trajectory pages while rendering. Work is joined before teardown and uses
+existing trajectory budgets; insufficient spare capacity skips speculation.
+No future frame is applied to the displayed scene. Job/resolution changes stay
+foreground. MD atomistic page preparation is excluded because it can change
+renderer bindings. GIF and compiled-presentation callbacks do not use this path.
+
+Real native checks compare opacity, intensity, position and palette updates with
+explicitly cleared/rebuilt fields: maximum linear-float error 2.98e-8. In the small
+64px/32-sample fixture, value/weight/position updates took 60–77ms worker time versus
+345–356ms rebuilt; palette update 219ms versus 348ms. These are mechanism checks,
+not full-Plasmonic throughput claims. Two Smooth EM fields give exactly twice the
+single-field image while sharing one depth pass; moving the camera renders one
+new shared depth pass. MP4/WebM browser checks verify next-frame scheduling plus
+decoded output through both exporters and streamed/Blob destinations.
+Final WebGPU reused-versus-rebuilt comparison has zero pixel difference; warm
+camera frame 110ms in the 64px fixture (cold startup/compile 8.9s). Final focused
+coverage: 134 JS tests, 24 backend tests, five rendering/video browser regressions
+and six read-only app-boot checks passed across targeted runs; Ruff passes.
+Browser/native scratch, test reports and isolated bridge credentials were checked
+absent afterward; the user's live 5173 credential was preserved. No main.js edits
+for this work. Full-design throughput/manual debt remains open.
+
+Adaptive sampling implemented November 29: opt-in **Adaptive sampling · export**
+under Appearance Advanced, enabled only for Native OptiX. Profiles persist the
+choice. The sample control becomes **Max samples**; noise threshold .01,
+minimum min(32, ceiling). Each tile/frame is one complete Cycles adaptive solve;
+fixed-count preview chunk accumulation remains unchanged. Changing the option
+clears completed export reuse; adaptive exports never reuse fixed preview pixels.
+Backend rejects adaptive partial subsets and resets the policy on fixed requests.
+Progress labels report the ceiling, not a claimed per-pixel sample count. Native
+diagnostics expose the sampling policy and budget; actual per-pixel counts are
+not collected. WebGL/WebGPU per-pixel adaptive sampling remains unimplemented.
+Plasmonic_test saved Pose 1, 960×540, 256 ceiling, denoise off, RTX 2080 SUPER /
+Blender 4.5.9: three paired warm trials gave median full-frame 1.3414s fixed vs
+1.2259s adaptive without EM (**8.6% less time**). Smooth EM: 112.6388s fixed vs
+117.1309s adaptive (**4.0% more time**, no measured benefit). Field: multipole,
+520nm parallel, adaptive resolution33, smooth minimum3/glow, 76,996 samples and
+363,348 native cells. Timings include transfer/composition, exclude solver/encoding.
+Pairwise RGB8 RMSE .2713 without EM / .3029 with EM; foreground .6585 / .6283.
+Four PNGs visually inspected. This is one stationary view, not temporal validation.
+Evidence: `.development-artifacts/adaptive-plasmonic/benchmark.json` and four PNGs;
+opt-in fixture `frontend/e2e/photo_adaptive_plasmonic.spec.js`, temporary
+NADOC_WORKSPACE; WSL hardware browser needs GALLIUM_DRIVER=d3d12,
+MESA_D3D12_DEFAULT_ADAPTER_NAME=NVIDIA, LD_LIBRARY_PATH=/usr/lib/wsl/lib.
+An early setup attempt hit workspace autosave (different endpoint from Save),
+rewriting the source. Exact preimage was not retained; do not claim it was restored.
+Final harness disables autosave, blocks design/save*, isolates workspace, verifies
+source SHA-256 unchanged and owns native-worker/temp/report cleanup. Setup hashes
+and limitations are recorded in benchmark.json. No authored molecular changes.
+Focused 105 JS tests, 3 backend tests, Ruff, 6 read-only boot checks and the real
+native benchmark passed. The real 280px Appearance control exercise also passed
+with adaptive profile restoration and a nontruncated Max samples label. Native
+workers, temporary workspaces, browser reports and isolated credentials were absent
+after cleanup; the live 5173 credential remains. No main.js edits for adaptive sampling.
+
+
+
+## Export preparation and bounded WebM output — November 29, 2026
+
+Preview and export selectors both label the native backend **Native OptiX**.
+The export tooltip explains independent selection and exact-match preview reuse.
+WebGL export sessions now reuse snapshots, GPU materials/environment and shader
+preparation across camera-only frames, refreshing lights and view. Content keys
+invalidate geometry/material/ambient/settings changes and view-dependent EM points.
+Real browser coverage verifies reuse and material invalidation; this is not a
+full-Plasmonic throughput benchmark. Native Cycles already uses persistent data.
+
+Ordinary and Appearance WebM export choose a save destination before preparation
+when File System Access is available, then use Mediabunny's chunked StreamTarget
+with backpressure. The underlying file transaction commits only after successful
+capture; cancellation/failure aborts it even if the muxer closes its wrapper.
+GIF, compiled presentation output and browsers without the picker still buffer.
+Shared MessageChannel task yields replace export tracing/snapshot timer yields;
+WebM compositing no longer requests a CPU readback-oriented canvas. Fixed the
+undefined editor frame counter and cleanup on Appearance session allocation failure.
+
+MP4 implemented November 29: Animation and Appearance format menus offer H.264
+MP4 through shared `encode_video.js`; compiled presentations retain the WebM
+wrapper. MP4 uses standard non-fragmented metadata-at-end output and the same
+transactional StreamTarget or Blob download fallback. No audio track is added.
+Existing compositor canvases are opaque for MP4, flattening transparency to black;
+odd dimensions pad right/bottom to even sizes without scaling or cropping content.
+Codec capability checks report unavailable H.264 rather than switching formats.
+MP4 partial-final-frame durations omit the fixed-FPS track hint so the muxer uses
+its finer timescale. WebM retains existing fixed-rate rounding (up to one frame
+at a partial endpoint); its SimpleBlock writer omits per-frame duration, so simply
+removing the FPS hint does not correct that container. AVI remains deferred.
+MP4 validation: 150 focused unit tests and two browser regressions passed. Browser
+checks encode/decode both exporters through streamed and Blob paths, verify H.264,
+colors, timestamps, duration and even-size padding. Ruff passes; test artifacts and
+the isolated bridge credential were verified removed. No main.js edits (LOC delta 0).
+PowerPoint playback confirmation belongs to the user after this stage.
+Sources: https://support.microsoft.com/en-us/powerpoint/video-and-audio-file-formats-supported-in-powerpoint
+and https://mediabunny.dev/guide/output-formats .
+Validation: 76 distinct focused unit tests passed across the targeted runs; all
+four browser regressions passed, including EM pixels, WebGPU, preview/export reuse,
+camera-only preparation reuse, UI labels and timestamped streamed WebM. Test reports
+and the isolated viewer bridge credential were verified removed.
+Long-run disk/GPU limits and resumable frame batches remain separate work; see
+manual validation debt. No molecular structures authored or modified.
+
+## Idle multiscale camera refinement — November 29, 2026
+
+The user's stalled Plasmonic_test preview was reproduced from its inspected
+oblique multiscale camera pose: projecting/normalizing camera.up every controls
+update changed the view matrix on all 600 idle updates by up to 4.44e-16. Exact
+trace fingerprints continually reset the 200 ms settling timer. Multiscale
+controls now retain an already-correct screen-plane up vector within 1e-12,
+while still correcting changed or invalid bases. No tracing fingerprint tolerance,
+molecular geometry or rendering-quality changes were introduced.
+
+Validation: regression failed before the fix; 32 focused controls/camera/trace
+preview tests pass afterward. Real Appearance/native OptiX browser regression
+using the reported camera pose and a generic sphere completed on entry and after
+camera movement, and issued no further render requests while idle. Browser/native
+scratch and isolated bridge credentials were verified removed. The user's live
+Plasmonic tab was inspected read-only; the design was not edited or exported.
+
+## Oversized native preview tiles — November 29, 2026
+
+Live OptiX preview previously sent the entire drawing buffer to the native API,
+whose 2048-pixel per-axis request bound returned HTTP 422 on wide/HiDPI views.
+`path_trace_native_tiles.js` now crops the existing projection into bounded tiles
+and stitches bottom-up float pixels at the original viewport resolution. Both
+perspective/orthographic projections and pre-existing view offsets are preserved.
+The native engine uploads the scene once, reuses it for later tiles, accumulates
+sample chunks only after every tile completes, and denoises the assembled image.
+The API/worker limit remains unchanged. Full-frame display memory is still needed.
+
+Validation: 34 focused frontend tests; real Appearance controls with native OptiX
+on RTX 2080 SUPER, 2560x1440, one sample, no EM: two requests (2048x1440 and
+512x1440), second scene reused, complete preview without errors. Generic graphics
+fixture only; Plasmonic_test itself was not rerendered. Native scratch, bridge
+credentials and browser test artifacts were verified removed. No document edits.
+
+## Native EM sampling and chunk delivery (2026-11-26)
+
+Native preview accumulates disjoint Cycles sample subsets (stable total/offset),
+weighted in linear RGBA before the existing display-only denoiser. Completed
+counts are 1, 4, 8, 16, 32, then increments of 16. Above 100,000 cells use
+16 samples first, then up to 64 new samples per chunk to amortize native per-render overhead.
+The previous image remains visible while a chunk runs. Reset/update discards old samples. Exports use the
+same protocol but request their whole target; no camera/field authoring changes.
+`optix_sampling.configure_sample_chunk` supports modern subsets and legacy offsets.
+`path_trace_optix.js` owns accumulation; the native preview adapter schedules it.
+Progress reports cumulative samples, diagnostics also expose chunk size/offset.
+
+EM emission now uses an empty/emission Mix Shader branch so non-reflected paths
+can bypass interpolation/palette work. Only shadow visibility is disabled.
+Do NOT disable camera/diffuse/transmission visibility: Cycles needs their volume
+stack if the next reflection starts inside a cell. A discarded broad-visibility
+trial failed the inside-cell regression and changed dense retained-frame pixels.
+
+192²/32-sample bare Plasmonic: fresh baseline 52.50 s cold / 51.88 s retained;
+optimized 38.26 s cold / 35.28 s retained. All 363348 cells retained. Mean red
+reflection gain .02498706 versus .02497234 baseline; retained max delta 2.98e-7.
+Dense 1/15/16-sample chunks measured 28.03/35.18/35.61 s; fixed per-render overhead
+dominates. Their accumulated red channel differs from whole 32 spp by 6.44e-6.
+Five tiny chunks exceeded the unchanged 180 s regression budget; do not restore
+that policy for dense fields.
+Focused chunk test draws every delivered image and matches whole-frame output
+to 3.73e-9. Raw MSE against a finite 512-sample gold-plane reference decreases
+from 8.52e-6 at one sample to 9.57e-8 at 32; this does not establish field-free
+throughput or full-DNA/publication convergence. See MV-EM-CHUNKS-20261126.
+
+
+## Native smooth EM reflections (2026-11-26)
+
+Gold reflections now receive the original adaptive volume's emission. Full
+Plasmonic bare-sphere validation retains 363348 cells; reviewed reflected hotspots
+are present and disappear on clear. Cold preparation ~1.54 s; 192²/32-sample
+tracing ~49 s cold / ~48 s retained, so dense tracing still costs time. Mean
+reflected red gain .02497234, 12898 changed pixels; retained difference <3e-7.
+Use procedural instances on 3.4+, not expanded legacy objects for dense fields.
+NADOC's local config now points to the checksum-verified portable runtime at
+`/mnt/c/Users/Public/NADOC/renderers/blender-4.5.9-windows-x64/blender.exe`;
+installed Blender 3.3 is unchanged. Existing point emitter normalization/transport
+and Appearance preview/export checks also pass with 4.5.9. New regression specs:
+`em_reflections.spec.js`, `em_np_reflections.spec.js`; native opt-in required.
+
+## Direct adaptive-volume rendering (2026-11-26)
+
+Smooth display now uses `scene/em_volume_data.js`, `em_volume_shader.js` and
+`em_volume.js`, replacing contour shells in `em_field.js`. Original adaptive
+vertices/tetrahedra are retained; uniform nodes get a conforming tetrahedral split.
+Each hull fragment integrates its exact ray interval with eight-point Gaussian
+quadrature, clipped to cutoff and scene depth. Additive emission is zero at 1×,
+linear in enhancement above 1×, referenced to 100× / 10 nm; no field absorption.
+Palette edits reuse cell buffers; trajectory weights scale emission.
+
+White-polygon investigation: Plasmonic bare-sphere data contained 191
+numerically coplanar retained cells with float32 barycentric errors up to
+2.47e11. `prepareVolumeCells` now rejects relative determinants at double
+roundoff before inversion; the shader bounds interpolated intensity to its
+source range and rejects invalid intervals. No extra smoothing or changes to
+scientific samples. The user subsequently confirmed the white rectangle is fixed.
+
+Raster meshes own depth/radiance targets per renderer and release them on disposal
+or export-session teardown. A content-aware cache covers camera, molecular
+geometry/instancing, visibility and palette changes; endpoint weights only
+composite cached radiance. This avoids reintegrating stationary fields every frame.
+Trace snapshots exclude these shader hulls; the shared camera-volume compositor
+runs after WebGL/WebGPU/OptiX image output and before grading in preview/export.
+The optional eight normalized illumination lights now also enter tracing.
+Native OptiX now receives original cell arrays via `path_trace_volumes.js` and
+`optix_volumes.py` for glossy reflected emission. `optix_volume_instances.py`
+supports legacy 3.3 batches; `optix_volume_nodes.py` uses compact procedural
+instances on 3.4+. SVD preserves shear through rotation/scale/rotation; separate
+scalar attributes avoid color-alpha unpremultiplication. Shared tetrahedron geometry and
+shader interpolate four source values in object-space barycentrics.
+Legacy parent-inverse matrices preserve shear; slightly expanded traversal hulls are
+clipped back to original tetrahedra in the shader. Primary emission is disabled
+to avoid duplicating the compositor. Retired resources survive until render
+synchronization to prevent persistent Cycles cache aliasing. Palette shader
+ramps retain all 256 LUT entries without generated-texture cache dependencies.
+Limitations: other backends have no smooth-volume reflections; no volume
+refraction/multiple scattering on any backend. Depth-writing
+surfaces clip glow, transparent surfaces do not. Dark backgrounds show additive
+glow more clearly. Historical contour tests/helpers remain but are not the active
+display path. See docs/em_analysis.md for the transfer and review boundaries.
+
+Validation: 86 focused frontend tests and six app checks pass, including all four
+renderers, depth/crossfade/cache behavior and the full bare-sphere Plasmonic flow
+(1.9 min). The initial uncached UI timeout was resolved without increasing its
+timeout. Review capture showed continuous outer glow and a bright gap; source
+document hash unchanged. Temporary captures/native scratch were cleaned.
+
+## EM viewport legend and docked analysis (2026-11-26)
+
+EM Analysis is a right-sidebar stack type (`em`), with ordinary collapse, close,
+copy and detached-view behavior. Closing its column retains the standalone field
+and validation callback; Clear field cancels/removes it. Simulation fields remain
+owned by their own toggle/controller. `em_analysis.js` eagerly mounts its controls
+into the parked source pane, so rail opens and restored sidebar layouts work.
+Main.js only passes the existing rightSidebar dependency (zero LOC growth).
+
+`ui/em_legend.js` owns an independent viewport legend, cloning the flex legend's
+layout and reusing the now prefix-configurable `initFlexScale`. EM uses log-space
+handle positions with intensity-unit inputs, shared colormap choices, and separate
+browser preferences in `em_color_settings.js`. The legend sits at canvas right-
+center and shifts beside an active flex legend; sidebar visibility does not own
+it. `scene/em_colors.js` is the common transfer for cloud/slice/contour colors.
+Color bounds default to .1–100× / Jet and are independent of the intensity cutoff.
+Standalone and trajectory fields listen for color changes; recoloring a smooth
+field preserves its tetrahedron buffers. Viewport DOM
+legends are not burned into image/video exports; field colors are exported.
+
+Validation: 77 focused tests and six EM app checks pass, including a real
+Plasmonic workflow and all four renderers with Plasma. Smoke remains 26 pass /
+2 skips / existing ASSEMBLY-SMOKE-FRAMING-20261126 timeout.
+
+The original layer review recorded stepped outer glow edges. The subsequently
+authorized direct-volume implementation above supersedes the shell representation.
+
+## PHOTO-EM-SMOOTH-20261126 — Historical contour implementation (superseded above)
+
+EM Display now offers Smooth 3D glow alongside dots/slices, persisted through
+shared EM settings and usable by trajectory endpoints/crossfades. New
+`scene/em_smooth.js` extracts 32 low-opacity contours. Adaptive fields use
+`scene/em_tetrahedra.js` with original sample vertices and backend-derived
+Delaunay connectivity; uniform grids retain all source nodes (through 49³). Default cutoff is
+now 3× (saved explicit cutoffs retained). Opacity uses intensity-band differences
+of tau(I)=1.6*log1p(max(0,I-1)/99)/ln(2), split across entry/exit surfaces.
+This makes 1× background transparent, transmits >95% across 1–3× bands and keeps
+opacity independent of contour subdivision. No per-frame peak normalization;
+strong contours carry more glow weight in raster and all trace backends.
+Follow-up validation: 40 focused frontend tests and four renderer app flows
+passed with cutoff deliberately lowered to 1× and a visible-hotspot pixel check;
+Python lint passed. Native scratch and browser outputs were cleaned. Uniform input uses
+log-intensity trilinear interpolation; adaptive vertices use linear intensity
+interpolation without averaging or cell-volume weights.
+Source arrays and documents are immutable. Cutoff removes subthreshold regions;
+dot size is disabled in smooth mode. See `docs/em_analysis.md` for approximation
+limits (subpixel peaks, convex-hull boundaries and large-magnification bands).
+
+Peak-preservation follow-up (PHOTO-EM-PEAK-20261126): bare-sphere Plasmonic
+parallel solve retains 119.438668× across 76,996 source samples; adaptive glow
+has 2.21M triangles (5.53 s topology + 4.26 s contour preparation locally).
+19 frontend / 21 backend tests and all four adaptive renderer app checks pass.
+Recalculate already-open fields after updating to obtain display connectivity.
+
+Standard emissive meshes survive Photo material swapping and all trace snapshots.
+WebGL/WebGPU/native allow 160 transparent intersections when smooth glow is
+present (5 otherwise). Native retained-frame state carries this setting through
+camera-only refinements; changed smooth geometry forces a full scene snapshot,
+while point-only updates keep their compact transport. Smooth contour emission
+is illustrative; the normalized native point-light model remains dot-specific.
+Synthetic app coverage lives in `e2e/em_smooth.spec.js`; use native/WebGPU opt-in
+environment flags and --workers=1. Raster, WebGL, Native OptiX and WebGPU
+fixture exports passed, with actual panel mode/cutoff changes and material
+preservation. Focused validation: 194 frontend tests, 4 retained-frame backend
+tests and Python lint passed. Smoke: 26 pass / 2 opt-in skips, with the assembly
+fixture setup timing out both in-suite and alone (ASSEMBLY-SMOKE-FRAMING-20261126).
+Test parts, revision stores, captures, bridge keys and native scratch were cleaned.
+Full real-field quality review remains
+MV-EM-GLOW-20261126. main.js task LOC delta: 0.
+
+## PHOTO-EM-NATIVE-20261126 — Compact emitters and normalized surface illumination
+
+Native snapshots retain every visible EM sample as compact center/radius/palette/
+power data plus a shared 20-face template. Molecular meshes/environment survive
+EM-only changes. Worker distinguishes geometry, attribute-only and unchanged
+clouds; uploaded browser geometry buffers are released after acknowledgement.
+Primary-ray markers retain palette/brightness/opacity; user explicitly chose
+normalized surface illumination while preserving dot appearance. Weights are
+cell volume times max(0, log10(enhancement)), normalized to the existing raster
+illustrative scale (.3 * field-radius²), with palette RGB and cloud opacity.
+Native emission compensates for two-sided icosahedron area. Reflections/indirect
+rays use normalized emission; opacity/occlusion/near-field distribution can still
+change with marker size. WebGL/WebGPU retain legacy emission for now.
+
+Initial sampling validation used Blender 3.3.1 / RTX 2080 SUPER: light tree unavailable.
+Smooth reflection development subsequently validated 4.5.9 LTS on the same GPU,
+including compact volume instances and enabled light-tree support.
+Supported runtimes explicitly enable the tree; both old/new material APIs enable
+emission sampling. No runtime/driver upgrade. Compact legacy-mode native image
+comparison: ~1e-8 RMS difference; 1,000-emitter payload 4,221,301 → 99,873 bytes.
+10,000-emitter unchanged warm geometry preparation ~1 ms in the small 96² test.
+These are fixture measurements, not full-design quality/FPS claims. Native
+normalization checks preserve direct marker pixels, hold mean receiver light
+within 1% when doubling radius, and double EM contribution within Monte Carlo
+error when doubling power. Regression: generated environment image pixels now
+call image.update(), preventing stale world illumination with persistent Cycles.
+
+ReSTIR/native analytic primitives remain future work: current cold native mesh
+construction still costs ~1.5 s for 10k points in the synthetic fixture, whereas
+unchanged warm tracing is ~25–32 ms at 96²/16 samples. Resolve cold construction
+and benchmark full-size image quality before a renderer rewrite. See
+`frontend/e2e/photo_em_native.spec.js`; run native specs with --workers=1.
+
+Validation: 340 affected frontend tests pass (one existing skip), 30 focused
+backend tests, three serial native browser flows, and repository Python lint
+pass. Native browser coverage includes Appearance controls, cancellation, warm
+reuse, export handoff, dense cloud/power checks and changed-field export. Owned
+worker scratch, Playwright reports and isolated bridge credentials cleaned.
+Main.js task LOC delta 0; full-scene visual/performance debt remains in
+`MV-EM-NATIVE-SCALE`. No designs or simulations were written.
+
 
 ## PHOTO-TRACE-STATUS-20261126 — Compact rendering status
 
@@ -175,7 +589,7 @@ accumulation. Driver CUDA/OptiX caches survive worker sessions; only frame scrat
 is temporary. Native progress reports upload, preparation, samples and readback.
 It still writes/reloads EXR, returns float RGBA through the local API, and uploads
 pixels to WebGL for shared denoising/compositing. Native dimensions retain the
-existing 2048-pixel per-axis limit; exports tile. GPU rendering alone does not
+existing 2048-pixel per-request axis limit; exports and oversized native previews tile. GPU rendering alone does not
 remove this delivery overhead. Native diagnostics expose startup, render/write,
 readback and request latency; request latency excludes browser compositing.
 
@@ -706,3 +1120,453 @@ errors (i.e. no shader-compile failures). Screenshots confirmed the flat/outline
 
 <a id="exit-on-sidebar-tab-switch--feature-log-default-on-load--2026-06-20"></a>
 - [Exit on sidebar-tab switch + feature-log default on load — 2026-06-20](details/project_photo_mode/05-exit-on-file-closeopennew-in-session--2026-05-29.md#exit-on-sidebar-tab-switch--feature-log-default-on-load--2026-06-20)
+
+## RunPod video pilot (2026-11-29 local / November 30 UTC)
+
+`experiments/runpod_video/` and opt-in `frontend/e2e/photo_runpod_video.spec.js`
+run a read-only three-frame Plasmonic_test.nadoc / animation 1 comparison.
+User selected1920 × 1080. Captured Appearance:16 samples, denoise on, adaptive off,
+35-degree lens. Explicit520 nm multipole/parallel Smooth EM uses resolution 33,
+minimum 3/glow/opacity 1. Native OptiX is deliberately used on both sides.
+Frames45–47 at30 fps are moving, not hold frames. Source hash checks, disabled saves
+and isolated temporary workspaces protect the legacy part. Main.js delta0.
+
+Local RTX 2080 SUPER export728.893s, separate EMsolve14.774s, warmmean246.161s.
+Hybrid RTX 4090 export326.888s (2.230x), warmmean109.016s (2.258x). GPU reached100%,
+about4.7GB VRAM. Matched images RGB RMS0.89–0.94/255 with sparse larger differences;
+alpha identical. WebM packet and browser decode checks passed (three distinct 1080p
+frames,0.1s). Export timing includes evidence PNG capture. Only two warm frames;
+not a long-video throughput guarantee.
+
+User authorized staged work through a4080-class benchmark.4080 variants were not
+available;4090 cost$0.89/h before disk. Controller bounds one rental to90 minutes,
+$3 cumulative ledger including disk allowance; independent exact-pod watchdog,
+SSH-only private HTTP service and provider-confirmed teardown. No automatic rental
+retries. Provider/private SSH credentials remain local. Full app packaging includes
+shared shader, eager PEG imports and optional MiePy 1.1.0; these were missing in
+initial startup attempts and are now included. Hardware cloud Chromium Vulkan
+probe passed. Full remote benchmark status/results are in experiment README.
+
+Evidence under `.development-artifacts/runpod-video-*`; controllers and remote
+packaging are experimental developer tools. The production submission/progress UI and durable job lifecycle are implemented
+below; prebuilt images remain work.
+Remote MP4 was not validated in the earlier WebM pilot; see the later production test below. Focused controller/comparison/service tests3 passed;
+real hybrid browser flow passed. No broad suite or scientific simulation launched.
+
+
+Full remote trial completed: export **344.866 s (5.75 min)**, **2.114x** local
+speedup; frames **110.805 / 99.329 / 133.910 s**, warm mean **116.619 s (2.111x)**.
+Separate EM solve **11.857 s**. Native HTTP **326.637 s (94.7% of export)**;
+12 tile requests, first scene build and11 reuses. Full offload was5.5% slower than
+hybrid in this small run; the difference is not a statistically established penalty.
+Hardware Vulkan browser and native OptiX both used RTX 4090. Geometry, settings,
+field sample/cell counts and source hash matched. All3 PNG comparisons completed:
+RGB RMS1.71–1.85/255, sparse larger differences (max255), alpha maximum difference1.
+First composed PNG visually reviewed; WebM container checks and browser decode
+passed with3 distinct1920x1080 frames and0.1s duration. This does not establish
+long-video visual/temporal equivalence. Remote MP4 was outside this earlier pilot; see the later production test below.
+
+Evidence: `.development-artifacts/runpod-video-full-4090/`. Full application
+benchmark passed in6.2min including server/test startup. Initial deployment fixes
+were exercised by the successful trial, not merely static checks. Saved source was
+unchanged; test reports, renderer session and temporary workspace were confirmed
+removed before teardown. Controller exited successfully; separate provider query
+confirmed exact pilot absent and **zero account pods**. Rental lasted22.02min,
+including renderer/bootstrap, both cloud trials, fixes and downloads. Estimated
+campaign cost **$0.345** includes conservative disk allowance, not a final invoice.
+
+Compact reports, manifests and tiny benchmark WebMs are retained. Disposable source
+archives and PNG comparison captures were pruned after analysis; JSON metrics remain.
+Timing excludes initial provisioning/deployment and final retrieval. The experiment
+shows that full remote production works in a controlled harness, separately from the subsequent durable cloud video integration below.
+
+
+## Cloud video UI and durable jobs (2026-11-30)
+
+Appearance → **Export through Runpod** opens a review dialog using the simulation
+RunPod pricing/status components. It shows account balance/live pods, GPU memory,
+availability, hourly prices, estimated time/cost, local disk availability, frame
+range, MP4/WebM format and a cumulative spending cap. Cancel closes review without
+renting; Submit freezes the reviewed inputs and starts the selected GPU.
+The estimator labels its three-frame Smooth EM reference as provisional; matching
+completed workload/GPU receipts inform later estimates. No cross-GPU calibration
+is claimed. Closing the dialog does not cancel a submitted job.
+
+`backend/video/` owns packaging, remote hardware Chromium + native OptiX capture,
+atomic PNG checkpoints, disk-based FFmpeg encoding, frame/dimension/duration and
+SHA-256 checks, exact-pod teardown and independent spending/deadline watchdogs.
+`routes_video_jobs.py` exposes review/submit/status/cancel/resume/download. Linux
+user-systemd ownership survives API restarts; kernel start ticks distinguish live
+owners from reused PIDs without wall-clock sensitivity. Simulation orphan cleanup
+recognizes video owners. A retained runtime archive pins resumed frame behavior;
+corrupt/missing frozen inputs/runtime fail before another rental. The original
+budget includes all attempts. Completed jobs remove intermediate PNGs/runtime.
+
+`ui/cloud_video.js` is the stateful UI; its pure gate/progress helpers are separate.
+`main.js` gains one thin representation getter (+1 line for this feature). Current
+view/camera, Appearance, animation and standalone EM settings are captured. Scene
+inputs remain read-only; no molecular authoring or source-file rewrite occurs.
+
+Supported now: part camera animations with Appearance and optional static EM,
+including Smooth EM; native OptiX or raster; MP4/H.264 and WebM/VP9. Assemblies need
+portable referenced parts; trajectories/features need their playback dependencies;
+changing configurations with EM need per-frame optical evaluation. These cases
+fail review before rental rather than silently changing the animation. Runtime
+installation is still cold bootstrap, not a published prebuilt container. PowerPoint
+playback remains the user's follow-up check.
+
+
+Production-flow validation completed on RTX 4090: real Appearance Submit with
+520 nm Smooth EM, 1920×1080 frames45–47, MP4/H.264. Explicit Cancel removed its
+owned pod; Resume retained the original $2 cumulative cap and reused frame0
+byte-for-byte (local/cloud SHA-256 matched). Final FFmpeg probe and browser decode
+confirmed three distinct 1080p frames and0.100s duration; retrieved-video SHA-256
+matched the worker receipt. RGBA checkpoints are composited over black before
+encoding, matching opaque MP4 output. Total test spend estimate **$0.3083** includes
+all setup/interruption attempts. Independent provider query confirmed **zero pods**.
+
+Focused verification:52 backend tests (video lifecycle + shared reaper),72 UI tests
+(cloud/Appearance/EM), then8 EM-export/cloud tests (four additional EM cases and
+four repeated UI cases); real app review/Cancel/selection/Submit flow, paid job
+Cancel/Resume/Download, and six `just smoke` app-boot checks passed. No broad suite
+was run. Failed initial test-scope launch, orphan-reaper identity collision and a
+subsequent unexplained pod disappearance are recorded in local validation evidence;
+they are not counted as passes. Successful recovery reused the downloaded frame.
+
+Evidence and the tiny test MP4 remain under
+`.development-artifacts/cloud-video-production-test/`; disposable PNGs, runtime
+archives, quote copies, browser reports and test credentials were removed. Source
+Plasmonic_test.nadoc remained unchanged. PowerPoint and long-video quality remain
+unverified; the completed pilot is an end-to-end lifecycle check, not a new matched
+performance benchmark. Current local submission requires Linux/WSL user-systemd;
+preflight rejects unavailable independent supervision before rental.
+
+
+## RunPod progress and local recovery (2026-11-30 follow-up)
+
+Cloud jobs now report preparation, provisioning, upload byte counts, unpacking,
+individual setup steps, renderer startup, EM calculation, rendering subprogress,
+completed-frame downloads, encoding, final download, verification and teardown.
+Transfers use the same `on_progress(done,total)` SFTP callback contract as simulation
+jobs. Existing persisted-job polling updates the dialog every three seconds.
+`backend/video/progress.py` stores distinct per-frame timing receipts and averages
+them without double-counting repeated polls. ETA uses that average, partial-frame
+progress and an explicitly uncalibrated finishing allowance; setup estimates remain
+provisional. Local recovery resets the timing average for the local GPU.
+
+The GPU popup's cumulative cloud cap can be below the full-job estimate, provided
+it covers startup/shutdown. The owner reserves90 seconds for shutdown; the worker
+also checks the next-frame estimate against the deadline before starting it.
+`budget_exceeded` is recoverable only after the pod is confirmed absent. Verified
+PNG checkpoints and frozen inputs/runtime remain on disk; partial PNGs never count.
+
+**Finish locally** launches a separate local worker, preserving the frozen scene,
+Appearance, EM inputs and frame range. It checks runtime/input hashes, dependency
+lock compatibility and saved PNG dimensions, then renders missing indices and
+encodes the entire sequence. It never creates a RunPod client or rental. One local
+recovery runs at a time; the browser cache, app ports and workspace are isolated.
+The local machine needs Node/Chromium, its native OptiX/EM engines when selected,
+and FFmpeg/ffprobe (PATH, `NADOC_VIDEO_FFMPEG`/`NADOC_VIDEO_FFPROBE`, or
+`~/.local/share/nadoc/engines/video/bin/`). Linux/WSL user-systemd remains required.
+Older frozen jobs that predate local-worker support are rejected explicitly; no
+silent renderer-version substitution is made.
+
+Rerunning a job on another GPU can change stochastic pixels; input settings and
+completed PNGs are retained, not a promise of bit-identical native rendering.
+The live editor's document is never loaded/replaced by recovery. `main.js` delta0
+for this follow-up.
+
+
+Follow-up validation passed:13 focused backend cases (12 lifecycle/progress/cap
+cases plus cleanup-on-failure),65 frontend cases, the real Appearance review/GPU
+selection/Submit flow, and six app-boot smoke checks. Separate real UI recovery
+runs used Plasmonic camera frames45–47:320×180 raster and128×72 native OptiX with
+520 nm Smooth EM,1 sample, denoise off. Both kept frame0 and rendered only1/2;
+final probes confirmed three frames and0.1s. Raster MP4 matched the uninterrupted
+baseline SHA-256 exactly. Native recovery completed in the isolated local worker;
+its measured missing-frame mean was34.4342s, not a comparative benchmark.
+
+No paid pod was launched for these checks. The budget-exceeded UI state was a
+fixture; actual cap-triggered termination/checkpoint retention was tested in the
+controller with a provider double. Native baseline development was interrupted by
+a source HMR reload after its first frame; that valid checkpoint was recovered
+successfully. Initial raster diagnostics, nested dependency and WSL service-display
+failures were fixed and rerun; they are not counted as passes. Local dependency
+links are lock-checked, Vite caches are private, and graphics environment variables
+are forwarded into the independent service. FFmpeg is configured in this user's
+local engine directory without requiring system-wide installation.
+
+Receipts/test MP4s are retained under
+`.development-artifacts/cloud-video-recovery-test/`. Temporary renderer workspaces,
+source archives, PNG checkpoints and browser credentials/captures were cleaned.
+Long cloud exports and estimator calibration remain separate validation work.
+
+## RunPod sidebar progress and export controls — November 30, 2026
+
+Successful Submit closes the review dialog. Persisted jobs poll every three
+seconds independently of dialog visibility and appear at the bottom of Appearance,
+with stage/frames/transfer/ETA, download/recovery and red Cancel controls. Local
+image/video exports also expose a temporary red sidebar Cancel wired to their
+existing abort signal. Export buttons share the pxr style. The review uses wizard
+modal classes and font tokens, an internally scrolling GPU list and fixed action
+footer. main.js delta for this change: 0.
+
+ISSUE-280: an isolated test backend terminated the attended A6000 job after 31/35
+saved frames because its simulation reaper shared the installation identity but
+could not see the original workspace receipt. The user was informed. Simulation
+reaping now excludes signed video pods (owned by detached controller/watchdog and
+exact-job reconciliation); standard/smoke browser configs disable autoconnect.
+
+Validation: 64 focused frontend tests, 11 reaper tests, the real Appearance
+Submit/sidebar/GPU-scroll/remote-cancel/local-cancel flow (rental mocked), and 6
+app-boot smoke checks passed. Test workspace/captures/credentials cleaned.
+The interrupted attended job recovered successfully using 31 cloud PNGs and only
+local indices 31–34. Final MP4 is 2560×1440, 35 decoded frames, 7 s; checksum verified.
+Recorded cloud spend stayed $0.07239555; recovery incurred no additional rental.
+Evidence: `.development-artifacts/video-recovery-incident/`. The mixed-device
+completion is not an uninterrupted cloud benchmark.
+
+## Video library and workload/device calibration — November 30, 2026
+
+Appearance buttons are Render locally, Render on RunPod and View/Download Videos.
+The library uses NADOC modal/font/button tokens and includes dates, design/animation,
+format/resolution/duration, renderer/EM, thumbnails, inline playback, downloads,
+server-folder opening, recovery/cancel, hide and separately confirmed deletion.
+Output-directory settings apply to future files; existing videos are not relocated.
+Old job outputs remain readable. Native dialog closure releases the playback source.
+Only active jobs occupy the sidebar; completed/interrupted jobs live in history.
+
+Local browser MP4/WebM encoding streams bounded chunks with seek offsets to disk,
+then checks dimensions/frame count and publishes a unique readable timestamped name.
+GIF retains its existing encoder and uploads bounded chunks afterward. Cancellation
+removes partial browser output; interrupted browser sessions have no cloud-frame
+recovery. All other existing local animation types continue through the same
+renderer; optional cloud-compatible spec capture serves calibration only.
+
+Timing records are separated by actual device, renderer and workload. Matching
+cloud renders update estimates automatically; paired overlapping frame measurements
+show speed relative to the current local GPU. Unmeasured combinations stay explicitly
+provisional. Device identity from native diagnostics overrides browser GPU identity
+when available. Local recovery never calibrates the originally rented GPU.
+Paired benchmark ratios can project to another workload with matching renderer and
+EM/denoise/adaptive modes. Projections remain explicitly labelled, use a 3× allowance,
+and require a measured workload anchor for absolute timing. Untested GPUs remain
+uncalibrated.
+Cloud rendering comparisons exclude provisioning/transfers; total time estimates
+still include a provisional five-minute setup/finishing allowance. main.js delta0.
+
+Matched no-EM GPU trials completed (four moving 1440p frames, 16 samples): local
+RTX 2080 SUPER 6.884s/frame; A5000 10.489; A6000 7.878; RTX 4090 9.539, including the first
+frame. Cloud speed ratios 0.66×/0.87×/0.72× are specific to this small workload.
+One frozen runtime and byte-identical inputs underpin all comparisons. Total cloud
+spend including completion-race retries: $0.203954; provider confirmed zero pods.
+Results/calibration provenance: `.development-artifacts/video-gpu-comparison/`.
+
+Validation: 103 focused frontend tests, 20 backend tests and 6 app-boot smoke checks
+passed. The real Appearance flow exercised calibrated speed labels, cloud review/
+submit/cancel (rental mocked), local cancellation, real local MP4 generation,
+history playback at 1280×720 and timestamped download naming. Temporary test
+workspaces/reports/credentials were verified removed. Provider trials and verified
+MP4s are separate from the mocked UI rental. The ISSUE-281 completion-race fix was
+also exercised by successful fresh A5000/4090 trials. Desktop folder launching and
+PowerPoint playback remain user-side checks; browser playback passed.
+
+
+## Longer median GPU benchmark — November 30, 2026
+
+Replaced arithmetic means in completed-job calibration and paired relative speed
+with medians. Relative speed uses only overlapping frame indices. Projections use
+median anchors; newest paired evidence wins regardless of filesystem enumeration.
+The popup explains median timing and the possibility of cached holds lowering it.
+Live in-progress ETA continues to use its observed average, as before.
+
+The initial full-animation local probe exposed cached held frames (~0.1s), so the
+comparative run uses **25 consecutive moving frames 31–55 at 30 fps**, same frozen
+Plasmonic animation 1 input/runtime on every device: 2560×1440, native OptiX,
+16 samples, denoise on, adaptive off, **no EM**. Input frames are export artifacts;
+no molecular structure was authored or changed. One trial per GPU; not a general
+hardware ranking or a pure GPU-kernel measurement.
+
+| Device | Median s/frame | Median excluding first | Speed vs local |
+|---|---:|---:|---:|
+| NVIDIA GeForce RTX 2080 SUPER | 3.870 | 3.849 | 1.00× |
+| NVIDIA RTX A5000 | 6.509 | 6.500 | 0.59× |
+| NVIDIA RTX A6000 | 7.018 | 6.992 | 0.55× |
+| NVIDIA GeForce RTX 4090 | 5.154 | 5.146 | 0.75× |
+
+Frame measurements include preparation/native calls/tracing/denoise/readback/PNG
+encoding. Cloud setup, upload, checkpoint transfers, final encoding and download
+are excluded; total-time estimates retain an explicit provisional setup allowance.
+Removing the first frame changes all medians by less than 1%. Higher-end cloud
+cards still provide no end-to-end frame speedup for this workload. This does not
+identify the CPU/GPU bottleneck; stage profiling is needed before attributing it.
+Held-frame caching and other camera/scene regions can change full-video estimates.
+
+Four MP4s each verified 25 frames, 2560×1440, 0.833333s and SHA-256 consistency.
+Identical inputs/runtime hashes checked. Completed records imported to workspace
+calibration. Total cloud cost including the stopped initial probe: $0.2321975,
+within $1 cap. Final provider listing: zero pods. Evidence and per-frame values:
+`.development-artifacts/video-gpu-median/comparison.json`; original frozen runtime
+retained in the prior `video-gpu-comparison` evidence. Current duplicate runtimes,
+intermediate frames, local worker workspaces and browser credentials cleaned.
+
+Validation: 10 backend tests, 6 frontend tests, real Appearance popup/render/history
+flow and 6 app-boot checks passed. Ruff and scoped whitespace checks passed.
+Temporary browser workspaces/captures/bridge files verified removed. main.js delta0.
+
+## RunPod utilization evidence (2026-11-30)
+
+Native profile logs and scripts: `.development-artifacts/video-runpod-profile/`.
+New cloud jobs request min16vCPU and default NADOC_OPTIX_THREADS=8 (desktop2).
+Real RTX4090 repeated trial: retained 2thread median5.005s/frame vs8thread
+4.051/4.175; 16thread5.607/4.257. 1440p16samples noEM, six serial outer tiles,
+first two frames excluded. GPU avg5–7%, CPU2–3cores, quota13.6, zero throttling.
+~1.8s/frame outside native service for requests/delivery, EXRreadback .36–.40s
+at8threads. Not GPU-kernel profiling. Config/diagnostics tests and smoke pass.
+CRITICAL ISSUE-284: identical input produces differing native mesh counts/images
+across starts (241vs7). Exclude mismatches; no estimate calibration imported.
+Compression trial also confounded; no production compression bypass shipped.
+Resolve deterministic scene readiness/content verification before new GPU ranks.
+Details in experiments/runpod_video/README.md; full compressed telemetry retained.
+
+## Separate compiled live Smooth EM component (2026-11-29)
+
+User chose to develop solver and display stages separately before a dedicated
+video renderer. `native/smooth_em/` contains C++ outgoing VSH evaluation and
+shared native/WASM tetrahedral preparation. `scripts/build_smooth_em.py` builds
+Linux `.so` into the optional EM engine directory and the checked-in browser
+WASM asset with source/binary receipts. Native auto/off/required selection is in
+`backend/physics/em_native.py`; live CPU solves discover the installed library.
+MiePy coupling, qualified convergence probes, pole conventions and shell interior
+logic remain intact. Existing CUDA path and GPU GLSL integration remain separate.
+Browser warm-load has a JS fallback; copies own output buffers, 256 MiB WASM cap.
+No main.js changes (task LOC delta 0), authoring, RunPod jobs or user-design edits.
+
+Ryzen 5 3600/WSL2, Plasmonic_test optical snapshot, 520nm, adaptive33/order10,
+41,065 samples: median field grid .893→.302s (2.96×), total solve1.522→.902s
+(1.69×). Independent adaptive triangulation2.569s remains dominant. Chromium
+one-worker preparation cutoff3:706.4→48.3ms (14.6×), cutoff1:811.9→59.3ms;
+full fresh compiled overlay53.3ms excludes GPU upload/draw. No claimed FPS gain.
+Intensity maxdiff4.09e-13, independent MiePy complex-vector oracle passes.
+Documentation/benchmark procedure: native/smooth_em/README.md and
+scripts/benchmark_smooth_em.py. Compact local timings in
+.development-artifacts/smooth-em-compiled/{solver,display}.json.
+
+Verification:17 backend tests,12 frontend tests, live API compiled solve, real
+Smooth EM panel with WASM asset, depth/crossfade checks and6 app-boot smoke checks
+passed. Final browser benchmark rerun with one worker and fresh overlays (avoid
+mistaking cached redisplay for full construction). Ruff/scoped whitespace pass.
+Temporary11MiB optical fixture, isolated browser workspace/cache/captures and
+port credentials removed and verified; installed runtime and deployable WASM
+preserved with matching receipt hashes. No dedicated renderer deployment yet.
+
+## Adaptive connectivity reuse and API transport (2026-11-29)
+
+Next live Smooth EM bottleneck addressed in normal snapshot/trajectory API paths.
+`backend/rendering/em_interpolation.py` has exact-coordinate-byte LRU, max4 entries
+and64MiB retained packed payload, immutable int32 cells, serialized misses. Cache
+contains no intensities/masks/poses; coordinate/order changes miss. Existing Qhull
+options, degeneracy filtering and full sample retention remain unchanged. Live
+snapshot now returns worker-thread orjson Response, avoiding FastAPI recursive
+integer encoding on the event loop; trajectory uses the same encoder. New display
+metadata reports cache hit and connectivity seconds. Scientific archives untouched.
+
+Plasmonic adaptive33/41065points/241974tets, Ryzen3600 WSL2, 3 alternating measured
+pairs after warmup: old cold connectivity2.675s; new cold2.697s (no cold Qhull gain);
+reuse14.2ms. Connectivity+JSON old4.014s→newcold2.728s or reused41.5ms. Same ordered
+connectivity hash; entry4,857,144bytes. Synthetic scalar values for this isolated
+stage benchmark, excludes solver/network/browser. Alternative Qhull/order trials
+only modestly faster and changed topology; not shipped. New grids/eviction still
+pay cold triangulation. Reproduce with scripts/benchmark_em_connectivity.py;
+benchmark_smooth_em.py now clears cache for cold timings and reports reuse separately.
+
+28 focused backend tests passed (cache bounds/eviction/concurrency/immutability,
+exact change invalidation, solver/API and trajectory cancellation). Real trajectory
+repeat-read assertion added and rerun passed.9 browser checks passed: real API
+wavelength change reuses mesh with fresh intensity, particle movement misses;
+Smooth EM panel/raster depth/crossfade and6 app-boot checks. Ruff/whitespace clean.
+Browser scratch/workspace/cache/captures and port key verified removed; exploratory
+profiling scripts removed. Compact timings+validation launcher retained under
+.development-artifacts/em-connectivity/. main.js task LOC delta0; no designs/jobs
+created or modified. Integration needs no user toggle.
+
+## Simulation Smooth EM → Appearance verification (2026-11-30)
+
+User requested trajectory integration with lighting/path tracing. Found/fixed
+ISSUE-282: hasVisibleEM only recognized point clouds, missing Smooth EM in raster
+and direct-video palette refresh. It now recognizes visible populated volume
+meshes and respects material opacity/visibility and ancestor visibility.
+No main.js change (task LOC delta0). Existing export-settle and native volume
+update paths required no production changes.
+
+New frontend/e2e/em_trajectory_render.spec.js submits real EM trajectory jobs
+using synthetic molecular-player inputs (no authored documents or simulation).
+Checks oxDNA moving cores, NAMD fixed-core notice/positions, compact frame cache,
+WASM preparation, raster fresh-palette predicate, saved frame → midpoint crossfade
+→ next frame local exports, and stale-pose rejection/clearing. WebGL and native
+OptiX passed64×64 at2samples, with colored volume output each frame. OptiX receives
+56,576 cells for the first field and109,625 for both crossfade endpoints exactly;
+weights .5/.5. These are integration checks, not convergence/performance evidence.
+Existing cloud simulation portable-dependency guard remains; no RunPod jobs or
+WebGPU checks were launched.
+
+57 focused frontend tests,22 backend trajectory/archive/API tests,2 real renderer
+browser flows and6 app-boot checks passed. Native diagnostic assertion was added
+and the OptiX flow rerun successfully. Initial custom browser harness omitted the
+simulation tick; interrupted it, corrected callback wiring, verified cleanup,
+then reran. API/native leases/jobs close in finally and server lifespan; isolated
+TMPDIR/workspace/cache/captures/port credentials verified removed. Kept compact
+results and rerun launcher under .development-artifacts/em-trajectory-render/.
+RunPod autoconnect explicitly disabled throughout. Docs and issue/fix logs updated.
+
+## Dedicated renderer EM packaging (2026-11-30)
+
+The initial EM-only package below is now complemented by the local experimental
+movie CLI described in `native/dedicated_renderer/README.md`; the current cloud
+worker remains browser-driven. Added `backend/rendering/em_package.py` portable derived EM fields
+with explicit output-frame endpoint weights, palette/cutoff, SHA-256 assets and
+unrounded source archives. `em_native_volume.py` prepares uniform/adaptive cells
+through the shared C++ kernel, producing the existing native volume wire format.
+Endpoint cache bounded to two fields/64 MiB; working payload preflight 256 MiB.
+`scripts/package_em_renderer.py` bundles an explicit browser-free source runtime,
+version-pinned numpy/scipy/orjson and build instructions in
+`native/smooth_em/RENDERER.md`. MiePy is unnecessary for archived-field preparation.
+Current RunPod runtime now includes/builds these sources (ISSUE-283).
+
+12 package tests passed including rebuild/CLI outside checkout and three real
+32x32, two-sample OptiX frames (one endpoint, crossfade, disabled), retained scene
+and cleanup. This verifies integration/protocol, not camera-overlay visual parity
+or performance. Native volumes still provide reflected-ray emission only.
+Scene/camera/material packaging, native camera EM compositor, movie scheduling
+and encoding/recovery are now in the local experimental CLI. UI integration and
+cloud deployment remain separate work. No paid
+cloud jobs, user molecular files or frontend main.js changed (task LOC delta0).
+
+
+## Full camera/trajectory native export (2026-11-30)
+
+ISSUE-289/290: unpinned camera/trajectory animation must not bake feature history.
+Plasmonic animation 1 otherwise failed at cursor -1 with HTTP 409 before loading
+its trajectory. Shared player now bakes only explicit history pins, restores the
+design display before capturing cluster restoration bases, and hands simulation
+ownership back on camera segments. Resume preserves the smooth-playback flag and
+cached trajectory data. Native capture requests exact settlement; unsmoothed
+trajectory pages must finish loading before capture, while smooth interpolation
+awaits both endpoints as before.
+
+104 focused frontend tests pass. Real read-only Plasmonic playback reaches 13s;
+Stop restores nucleotide positions exactly. Sidebar Native OptiX exports all
+390 frames at 720p/30 fps/1 spp, without EM, on RTX 2080 SUPER; full decode and
+history metadata checks pass. Source hash unchanged. This is correctness evidence,
+not a high-quality benchmark: browser scene preparation remains costly for moving
+geometry. See native/dedicated_renderer/README.md for inputs and verification.
+No molecular files or main.js changed in this task (LOC delta 0).
+
+## Inline export progress (2026-11-30)
+
+ISSUE-291: local and RunPod exports share the Appearance footer. Live local session
+updates overlay persisted job progress; Cancel aborts preparation and the worker.
+Settings scroll independently of the visible footer. Transfer ETA works before
+any rendered frame. Browser checks cover stages, changing estimates and cancellation
+with mocked rental responses; visual checks at 1440×900 and 1440×720 pass,
+plus 118 focused unit tests.

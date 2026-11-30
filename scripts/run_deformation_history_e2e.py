@@ -158,6 +158,7 @@ def main(*, check_storage=False, smoke=False):
                'NADOC_WORKSPACE': str(root / 'workspace'), 'TMPDIR': str(root / 'tmp'),
                'TEMP': str(root / 'tmp'), 'TMP': str(root / 'tmp'),
                'XDG_CACHE_HOME': str(root / 'cache'), 'NADOC_DISABLE_SESSION_CACHE': '1',
+               'NUMBA_CACHE_DIR': str(root / 'cache' / 'numba'),
                'UV_CACHE_DIR': str(root / 'cache' / 'uv'),
                'PWTEST_CACHE_DIR': str(root / 'cache' / 'playwright'),
                'NADOC_RUNPOD_AUTOCONNECT': '0', 'PYTHONDONTWRITEBYTECODE': '1',

@@ -16,10 +16,15 @@ KINDS = SCAFFOLD_KINDS | {
 }
 
 
-def scaffold(kind, design, *, history_seed=None, inherit_scaffold_end_deformations=0):
+def scaffold(kind, design, *, history_seed=None, inherit_scaffold_end_deformations=0, corner_routing=0, corner_connection_ids=None):
     from backend.core.routing_identity import identity_scope
 
-    with identity_scope(history_seed):
+    from backend.core.corner_scaffold_policy import corner_routing_version
+
+    if corner_routing in (1, 2, 3, 4, 5, 6) and corner_connection_ids is not None:
+        if not set(corner_connection_ids) <= {link.id for link in design.forced_ligations}:
+            raise ValueError("Recorded corner connections are missing from the routing input")
+    with identity_scope(history_seed), corner_routing_version(corner_routing, corner_connection_ids):
         updated, result = _scaffold(kind, design)
         if inherit_scaffold_end_deformations == 1:
             from backend.core.routing_deformation_scope import inherit_scaffold_ends
@@ -87,6 +92,8 @@ def build(kind, design, params):
         updated, _ = scaffold(
             kind, design, history_seed=params.get("history_seed"),
             inherit_scaffold_end_deformations=params.get("inherit_scaffold_end_deformations", 0),
+            corner_routing=params.get("corner_routing", 0),
+            corner_connection_ids=params.get("corner_connection_ids"),
         )
         if "flexible_choices" in params:
             from backend.core.part_flexible_choices import apply_flexible_choices

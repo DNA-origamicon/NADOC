@@ -51,6 +51,7 @@ test('Corner cold Full timing diagnostic', async ({ page }, testInfo) => {
   await expect.poll(() => page.evaluate(() => window.__nadocTest.store.getState().selection.level)).toBe('default')
 
   await expect(popup.locator('.def-btn.primary')).toBeEnabled({ timeout: 120000 })
+  await expect(popup.locator('progress')).toBeHidden({ timeout: 120000 })
   console.log('Corner diagnostic input-to-ready ms:', Date.now()-started)
   const events = (await (await response).text()).trim().split('\n').map(line => JSON.parse(line))
   console.log('Corner diagnostic phases:', JSON.stringify(events.filter(row => row.type === 'progress')))

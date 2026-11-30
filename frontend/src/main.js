@@ -9,6 +9,7 @@ import { createVRFeatureLog } from './scene/vr_feature_log.js'
 import { initReferenceModels } from './scene/reference_models.js'
 import { initNativePlacementIntegrityMonitor } from './viewer/native_placement.js'
 import { initDeformationToolLauncher } from './ui/deformation_tool_launcher.js'
+import { initBevelTool } from './ui/bevel_tool.js'
 import { initCornerTool } from './ui/corner_tool.js'
 import { createVRPrompts } from './scene/vr_prompts.js'
 import { setNativePromptHandler } from './ui/primitives/native_prompt.js'
@@ -3768,6 +3769,7 @@ async function main() {
   })
 
   const deformationToolLauncher = initDeformationToolLauncher({ store, selectionManager, showToast, deformView, watchDeformState: _watchDeformState, ownedEditor: featureEditor.creationEditor })
+  const bevelTool = initBevelTool({ store, selectionManager, scene, designRenderer, showToast, camera, canvas, controls })
   const cornerTool = initCornerTool({ store, selectionManager, scene, designRenderer, showToast })
 
   // Tools → Add Primitive: reveal the right-sidebar Primitives library.
@@ -5652,6 +5654,7 @@ async function main() {
     },
     onEditFeature: _onEditFeature,
     onEditCorner: cornerTool.openEdit,
+    onEditBevel: bevelTool.openEdit,
     onEditNanoparticle: async id => {
       const particle = store.getState().currentDesign?.nanoparticles?.find(item => item.id === id)
       if (!particle) return
@@ -5755,6 +5758,7 @@ async function main() {
   // archive/photo_mode_v1/ — see its README for what was dropped and why.
   const _photoMode = initPhotoMode({
     store, sceneCtx, designRenderer, assemblyRenderer,
+    getCloudRepresentation: () => _currentRepr,
     assemblyJointRenderer, bluntEnds, originAxes,
     // Video export: the Photo tab renders a saved animation frame-by-frame
     // through this same pipeline. `animPlayer` is a plain pass — it is created
@@ -6159,7 +6163,7 @@ async function main() {
     expandedSpacing.toggleExtraBaseAdjust()   // pill syncs via the onModeChange dep
   })
 
-  initEMAnalysis({ scene, store, nanoparticleSubsystem, assemblyRenderer, api, addFrameCallback, removeFrameCallback, camera, controls,
+  initEMAnalysis({ scene, store, nanoparticleSubsystem, assemblyRenderer, api, addFrameCallback, removeFrameCallback, camera, controls, rightSidebar,
     simulationDisplays: { oxdna: () => oxdnaDisplay, md: () => mdViz.isActive() ? mdViz : mdDisplayController } })
 
   // ── Help / Hotkeys modal ─────────────────────────────────────────────────────

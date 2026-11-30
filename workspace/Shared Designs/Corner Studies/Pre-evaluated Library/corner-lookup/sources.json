@@ -1,0 +1,2358 @@
+{
+  "schema_version": "nadoc.corner-lookup-sources.v1",
+  "tables": [
+    {
+      "id": "square-45-90-bp100",
+      "manifest": {
+        "path": ".development-artifacts/corner-lookup/table/scan.json",
+        "sha256": "f2232c115b28a319398487e0752eebb8749b9a6ac230c46829ff97cce24fb880"
+      },
+      "coordinates": {
+        "path": ".development-artifacts/corner-lookup/table/numeric-clouds.npz",
+        "sha256": "34529917295bd1feed1b15a6a0393cebebc67372233425730d389b68fb31f856"
+      },
+      "placements": [
+        {
+          "template_id": "template-0000-0",
+          "subject_sha256": "5d05a19a2e1630ef4736bc1e8ec405bb0679df1ae336a7d4d0c21dd17f0c532f",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "a9997e953d38eda4af2d2716aa57af5bcdbe49efd2a6d7357abd1c3cf79a7828",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/45-2x1.json.gz",
+            "sha256": "79c3332eee5b9e3bc69aa33bb00f7790f714efd9fb92cb127e7a6b72a259bbe6"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0001-0",
+          "subject_sha256": "b9fe6518c61701f357ae4d0459ae2954e35224995be9562eb0403c4857a3f488",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "a9997e953d38eda4af2d2716aa57af5bcdbe49efd2a6d7357abd1c3cf79a7828",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/45-2x1.json.gz",
+            "sha256": "79c3332eee5b9e3bc69aa33bb00f7790f714efd9fb92cb127e7a6b72a259bbe6"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0002-0",
+          "subject_sha256": "b63ac69b22bebce9c974a1eb7329752e6555b5b28d1805361669af8ee0276db0",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "4cf5b71f4fc367f3f21d6247df64b17fb9244e6c692146bac8a13919ffa06d3f",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/45-depth.json.gz",
+            "sha256": "8b8c3676a12be007e3ed3de900d6725a331c4c660cca4cf7462041a0d348490a"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0003-0",
+          "subject_sha256": "db7038591c208a7643f14d4121f4a98faaac3ed330c65fd29b1b89819af48de7",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "4cf5b71f4fc367f3f21d6247df64b17fb9244e6c692146bac8a13919ffa06d3f",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/45-depth.json.gz",
+            "sha256": "8b8c3676a12be007e3ed3de900d6725a331c4c660cca4cf7462041a0d348490a"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0004-0",
+          "subject_sha256": "a77a31bd3a0ae3b99e6ecb624f7ca587380b81a44ebb209cd38d0497a00dec28",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "4cf5b71f4fc367f3f21d6247df64b17fb9244e6c692146bac8a13919ffa06d3f",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/45-depth.json.gz",
+            "sha256": "8b8c3676a12be007e3ed3de900d6725a331c4c660cca4cf7462041a0d348490a"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0005-0",
+          "subject_sha256": "61de2cbe96393955d251b5eeff2687e0237a932c647034a1600ebda152bee124",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "4cf5b71f4fc367f3f21d6247df64b17fb9244e6c692146bac8a13919ffa06d3f",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/45-depth.json.gz",
+            "sha256": "8b8c3676a12be007e3ed3de900d6725a331c4c660cca4cf7462041a0d348490a"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0006-0",
+          "subject_sha256": "6338ae02f2be4dbd10dc5331caa24fee26d53e5d64e5d9a0db66f56114040ff7",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "4cf5b71f4fc367f3f21d6247df64b17fb9244e6c692146bac8a13919ffa06d3f",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/45-depth.json.gz",
+            "sha256": "8b8c3676a12be007e3ed3de900d6725a331c4c660cca4cf7462041a0d348490a"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0007-0",
+          "subject_sha256": "28f15e619c1442a5328fab72358241adf36d416411a399d4245f08922d4b8b33",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "4cf5b71f4fc367f3f21d6247df64b17fb9244e6c692146bac8a13919ffa06d3f",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/45-depth.json.gz",
+            "sha256": "8b8c3676a12be007e3ed3de900d6725a331c4c660cca4cf7462041a0d348490a"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0008-0",
+          "subject_sha256": "1a33e399b6527bd7985d5d3c0cdcb135bece92b04b487a0c7f986abf138491c7",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "4cf5b71f4fc367f3f21d6247df64b17fb9244e6c692146bac8a13919ffa06d3f",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/45-depth.json.gz",
+            "sha256": "8b8c3676a12be007e3ed3de900d6725a331c4c660cca4cf7462041a0d348490a"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0009-0",
+          "subject_sha256": "61883a7544a0c67e33b91e2d90dff57bfb47518dc4939a65d94613eda0c030e0",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "4cf5b71f4fc367f3f21d6247df64b17fb9244e6c692146bac8a13919ffa06d3f",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/45-depth.json.gz",
+            "sha256": "8b8c3676a12be007e3ed3de900d6725a331c4c660cca4cf7462041a0d348490a"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0010-0",
+          "subject_sha256": "e7fa75fe95ee75a5cb103f1e77aaf835130310ba5127bade47966c941205a22b",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "4cf5b71f4fc367f3f21d6247df64b17fb9244e6c692146bac8a13919ffa06d3f",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/45-depth.json.gz",
+            "sha256": "8b8c3676a12be007e3ed3de900d6725a331c4c660cca4cf7462041a0d348490a"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0011-0",
+          "subject_sha256": "84befde36d2505a677ed12883424053c149102e035af1253ac7e6c280adef794",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "4cf5b71f4fc367f3f21d6247df64b17fb9244e6c692146bac8a13919ffa06d3f",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/45-depth.json.gz",
+            "sha256": "8b8c3676a12be007e3ed3de900d6725a331c4c660cca4cf7462041a0d348490a"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0012-0",
+          "subject_sha256": "ad23bbc37c5b24011241022225c2adeac4a9dbb3e5c9c53e12c73675de7c60af",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "4cf5b71f4fc367f3f21d6247df64b17fb9244e6c692146bac8a13919ffa06d3f",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/45-depth.json.gz",
+            "sha256": "8b8c3676a12be007e3ed3de900d6725a331c4c660cca4cf7462041a0d348490a"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0013-0",
+          "subject_sha256": "0bb7374075868be8f042f2ae0d27cce511de9544f101e9331505b8b788069cca",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "4cf5b71f4fc367f3f21d6247df64b17fb9244e6c692146bac8a13919ffa06d3f",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/45-depth.json.gz",
+            "sha256": "8b8c3676a12be007e3ed3de900d6725a331c4c660cca4cf7462041a0d348490a"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0014-0",
+          "subject_sha256": "7d857804ac1294aed465a3cc18dcbe842f6c4bc23c85ca293a41e64abc9f854b",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "4cf5b71f4fc367f3f21d6247df64b17fb9244e6c692146bac8a13919ffa06d3f",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/45-depth.json.gz",
+            "sha256": "8b8c3676a12be007e3ed3de900d6725a331c4c660cca4cf7462041a0d348490a"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0015-0",
+          "subject_sha256": "9e5bf2ed0307e9cd73ac807565e2e81cc055128fdeef671d499d9b80488c177e",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "4cf5b71f4fc367f3f21d6247df64b17fb9244e6c692146bac8a13919ffa06d3f",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/45-depth.json.gz",
+            "sha256": "8b8c3676a12be007e3ed3de900d6725a331c4c660cca4cf7462041a0d348490a"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0016-0",
+          "subject_sha256": "aa20904ef5525978052b0adbe2826a36e323db4cecbc83ecd76c56b35abb225c",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "4cf5b71f4fc367f3f21d6247df64b17fb9244e6c692146bac8a13919ffa06d3f",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/45-depth.json.gz",
+            "sha256": "8b8c3676a12be007e3ed3de900d6725a331c4c660cca4cf7462041a0d348490a"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0017-0",
+          "subject_sha256": "41ed25032901f0805095801aaa8e9b39340e183ed6ea4cb4ffb33aff29686cf4",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "4cf5b71f4fc367f3f21d6247df64b17fb9244e6c692146bac8a13919ffa06d3f",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/45-depth.json.gz",
+            "sha256": "8b8c3676a12be007e3ed3de900d6725a331c4c660cca4cf7462041a0d348490a"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0018-0",
+          "subject_sha256": "8d983d0238cce94b7636ecddcf041b8e7bc94ce17060251783f96ca1bbc3cf26",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "a95f73c3d0cc2978d769c7601efe501a375c8a1bfe2c9a16cd45559677070406",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/50-2x1.json.gz",
+            "sha256": "e03d18133fd1594e3f08625f81e9dde2925d4c6465573d34010260bec0e3e75e"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0019-0",
+          "subject_sha256": "260c3c91e1ac02e9f2266a93ab4a6a1bfce040c7305f1da006615267b759c10a",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "a95f73c3d0cc2978d769c7601efe501a375c8a1bfe2c9a16cd45559677070406",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/50-2x1.json.gz",
+            "sha256": "e03d18133fd1594e3f08625f81e9dde2925d4c6465573d34010260bec0e3e75e"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0020-0",
+          "subject_sha256": "cf97467769d6e9b57b09442ba59b52864877c75480e64b7f4ec8b9dd3a749f14",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "c70f05232cd7d381a2096f3a83589e8d8e1ca193b955a3e8cd8eaeb37e62dd26",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/50-depth.json.gz",
+            "sha256": "062d87cee3980e5b9437415567ca0714bf46cffbd46c51be4be87ad4dce84d7e"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0021-0",
+          "subject_sha256": "da10f896d7b2b8c5f3b2ad0b5d4e89707da615ac6c6a768794a5a47f47a911b4",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "c70f05232cd7d381a2096f3a83589e8d8e1ca193b955a3e8cd8eaeb37e62dd26",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/50-depth.json.gz",
+            "sha256": "062d87cee3980e5b9437415567ca0714bf46cffbd46c51be4be87ad4dce84d7e"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0022-0",
+          "subject_sha256": "076c5bda220d9f4701775b81d780c0d5f130b1bbb3b8d7e7422eb790d43d4749",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "c70f05232cd7d381a2096f3a83589e8d8e1ca193b955a3e8cd8eaeb37e62dd26",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/50-depth.json.gz",
+            "sha256": "062d87cee3980e5b9437415567ca0714bf46cffbd46c51be4be87ad4dce84d7e"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0023-0",
+          "subject_sha256": "835c1863e753814d1b51c0f93f753c45e616322ac5ba03e8a283704ca1df6b32",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "c70f05232cd7d381a2096f3a83589e8d8e1ca193b955a3e8cd8eaeb37e62dd26",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/50-depth.json.gz",
+            "sha256": "062d87cee3980e5b9437415567ca0714bf46cffbd46c51be4be87ad4dce84d7e"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0024-0",
+          "subject_sha256": "e3fdf0bc8ee81e19794ec186536dbd1263bb088ded2968e926acdc81c84c6b46",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "c70f05232cd7d381a2096f3a83589e8d8e1ca193b955a3e8cd8eaeb37e62dd26",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/50-depth.json.gz",
+            "sha256": "062d87cee3980e5b9437415567ca0714bf46cffbd46c51be4be87ad4dce84d7e"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0025-0",
+          "subject_sha256": "f6b2512f00e37c9ea21517525f9652f5a072d6e8f0b8ec4db2ee521c199393c8",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "c70f05232cd7d381a2096f3a83589e8d8e1ca193b955a3e8cd8eaeb37e62dd26",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/50-depth.json.gz",
+            "sha256": "062d87cee3980e5b9437415567ca0714bf46cffbd46c51be4be87ad4dce84d7e"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0026-0",
+          "subject_sha256": "d27e1f6ee7d0eb2eab2df48b6b6563b95f5a2ac63912d07424bc860b49c1f13b",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "c70f05232cd7d381a2096f3a83589e8d8e1ca193b955a3e8cd8eaeb37e62dd26",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/50-depth.json.gz",
+            "sha256": "062d87cee3980e5b9437415567ca0714bf46cffbd46c51be4be87ad4dce84d7e"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0027-0",
+          "subject_sha256": "04c77da15748c3216fe3aea9da9a1fb76afd389c20e31e95210a6437750a1e95",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "c70f05232cd7d381a2096f3a83589e8d8e1ca193b955a3e8cd8eaeb37e62dd26",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/50-depth.json.gz",
+            "sha256": "062d87cee3980e5b9437415567ca0714bf46cffbd46c51be4be87ad4dce84d7e"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0028-0",
+          "subject_sha256": "e6a8021290f2071d692f66180e83c747b5916bdc39a245af524a1c6b0284a672",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "c70f05232cd7d381a2096f3a83589e8d8e1ca193b955a3e8cd8eaeb37e62dd26",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/50-depth.json.gz",
+            "sha256": "062d87cee3980e5b9437415567ca0714bf46cffbd46c51be4be87ad4dce84d7e"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0029-0",
+          "subject_sha256": "482b09d5fa87d41b50c53c3ea316fd92895b60fc5a8d35b901f731818437f8d2",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "c70f05232cd7d381a2096f3a83589e8d8e1ca193b955a3e8cd8eaeb37e62dd26",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/50-depth.json.gz",
+            "sha256": "062d87cee3980e5b9437415567ca0714bf46cffbd46c51be4be87ad4dce84d7e"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0030-0",
+          "subject_sha256": "35a1e2f609df736c2c10153843c7c155f55eee400e2390f44f718d8b4a6ae412",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "c70f05232cd7d381a2096f3a83589e8d8e1ca193b955a3e8cd8eaeb37e62dd26",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/50-depth.json.gz",
+            "sha256": "062d87cee3980e5b9437415567ca0714bf46cffbd46c51be4be87ad4dce84d7e"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0031-0",
+          "subject_sha256": "bede9d5e20d472da570cf0509c59fe96f3da8287ed705a23e96ff9fbead35946",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "c70f05232cd7d381a2096f3a83589e8d8e1ca193b955a3e8cd8eaeb37e62dd26",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/50-depth.json.gz",
+            "sha256": "062d87cee3980e5b9437415567ca0714bf46cffbd46c51be4be87ad4dce84d7e"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0032-0",
+          "subject_sha256": "624f7cc6a2d53b7cafca14fac506e3f15b5acd7180e611546d5e5082437b5586",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "c70f05232cd7d381a2096f3a83589e8d8e1ca193b955a3e8cd8eaeb37e62dd26",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/50-depth.json.gz",
+            "sha256": "062d87cee3980e5b9437415567ca0714bf46cffbd46c51be4be87ad4dce84d7e"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0033-0",
+          "subject_sha256": "dcb6d6dd0c2f9d70b4e40d9fda1ee4b3859810d3465169ce343caa2c487b53fb",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "c70f05232cd7d381a2096f3a83589e8d8e1ca193b955a3e8cd8eaeb37e62dd26",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/50-depth.json.gz",
+            "sha256": "062d87cee3980e5b9437415567ca0714bf46cffbd46c51be4be87ad4dce84d7e"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0034-0",
+          "subject_sha256": "693609fc4495da254c108adf24fda79779ed6a70597d6ac87e9ab6bb9b3c1689",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "c70f05232cd7d381a2096f3a83589e8d8e1ca193b955a3e8cd8eaeb37e62dd26",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/50-depth.json.gz",
+            "sha256": "062d87cee3980e5b9437415567ca0714bf46cffbd46c51be4be87ad4dce84d7e"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0035-0",
+          "subject_sha256": "16c4031fe9f6973bf420e235aea8376cb1391f28067d4286b90bdd13898fbdc4",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "c70f05232cd7d381a2096f3a83589e8d8e1ca193b955a3e8cd8eaeb37e62dd26",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/50-depth.json.gz",
+            "sha256": "062d87cee3980e5b9437415567ca0714bf46cffbd46c51be4be87ad4dce84d7e"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0036-0",
+          "subject_sha256": "f4345f006a5fd98b71e46c89fab11421e357c17aef76d661b140ca2c4bc81c8f",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "b643ac1c474ea7db1bda82c89df129270a79c006317f3867e5e4bfef4a117fe7",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/55-2x1.json.gz",
+            "sha256": "49d9468a6e277ca506c1f52b0857351599240e19e418a1508baeb9416fb40a88"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0037-0",
+          "subject_sha256": "7be50d1319783ebfc961ca62bf93bd1b9eb1ab8f255959de0195a977947eab42",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "b643ac1c474ea7db1bda82c89df129270a79c006317f3867e5e4bfef4a117fe7",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/55-2x1.json.gz",
+            "sha256": "49d9468a6e277ca506c1f52b0857351599240e19e418a1508baeb9416fb40a88"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0038-0",
+          "subject_sha256": "3f9d69c7e4a528670a2112c7124a40b073db03f14c636e66fcd65dad5133e76d",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "1fed8de6ae19ee11e7570a155c72ee5657ceb631ca00e3b592e4bcafd6d92c0c",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/55-depth.json.gz",
+            "sha256": "4d39d9413d736874a1e707ccea2adf64357b6f6b8ad541b458344da9bbb01d7c"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0039-0",
+          "subject_sha256": "9ad9eb22e7c4d245a446052d3815e6cb17e218772fa23cdc4bc929e36df3fc6a",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "1fed8de6ae19ee11e7570a155c72ee5657ceb631ca00e3b592e4bcafd6d92c0c",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/55-depth.json.gz",
+            "sha256": "4d39d9413d736874a1e707ccea2adf64357b6f6b8ad541b458344da9bbb01d7c"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0040-0",
+          "subject_sha256": "377bf805c7d0f23f297d2a2174e1c7d1f091f7a41296303c50b06118484bb497",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "1fed8de6ae19ee11e7570a155c72ee5657ceb631ca00e3b592e4bcafd6d92c0c",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/55-depth.json.gz",
+            "sha256": "4d39d9413d736874a1e707ccea2adf64357b6f6b8ad541b458344da9bbb01d7c"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0041-0",
+          "subject_sha256": "c10ff4358431721a71838824b2fa68d847a18300a7c69c84158adf8a0c02f99f",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "1fed8de6ae19ee11e7570a155c72ee5657ceb631ca00e3b592e4bcafd6d92c0c",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/55-depth.json.gz",
+            "sha256": "4d39d9413d736874a1e707ccea2adf64357b6f6b8ad541b458344da9bbb01d7c"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0042-0",
+          "subject_sha256": "e132690696628f0887647504a5f840f6fde12dfd58023bab2db54f129ce58ea7",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "1fed8de6ae19ee11e7570a155c72ee5657ceb631ca00e3b592e4bcafd6d92c0c",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/55-depth.json.gz",
+            "sha256": "4d39d9413d736874a1e707ccea2adf64357b6f6b8ad541b458344da9bbb01d7c"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0043-0",
+          "subject_sha256": "12f2bb34211956adb31c7aa4b5cae92f21437b6d01584fdbb2093cb523d07de2",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "1fed8de6ae19ee11e7570a155c72ee5657ceb631ca00e3b592e4bcafd6d92c0c",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/55-depth.json.gz",
+            "sha256": "4d39d9413d736874a1e707ccea2adf64357b6f6b8ad541b458344da9bbb01d7c"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0044-0",
+          "subject_sha256": "bf0ac97693278310eb6a6b81b98d27a5d4f119236d6268373e9b42cace4f3319",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "1fed8de6ae19ee11e7570a155c72ee5657ceb631ca00e3b592e4bcafd6d92c0c",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/55-depth.json.gz",
+            "sha256": "4d39d9413d736874a1e707ccea2adf64357b6f6b8ad541b458344da9bbb01d7c"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0045-0",
+          "subject_sha256": "f5d8f3d991fd62bf6071436515b9b003fc1c31e4ebc95de21d6aba6201b52f5f",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "1fed8de6ae19ee11e7570a155c72ee5657ceb631ca00e3b592e4bcafd6d92c0c",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/55-depth.json.gz",
+            "sha256": "4d39d9413d736874a1e707ccea2adf64357b6f6b8ad541b458344da9bbb01d7c"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0046-0",
+          "subject_sha256": "775f4ed845944d63bafccfce397db2249040729ba8b0f2b203dd7ca61629a61e",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "1fed8de6ae19ee11e7570a155c72ee5657ceb631ca00e3b592e4bcafd6d92c0c",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/55-depth.json.gz",
+            "sha256": "4d39d9413d736874a1e707ccea2adf64357b6f6b8ad541b458344da9bbb01d7c"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0047-0",
+          "subject_sha256": "bcaed76730b862112b118a9c3dfa29db721f28d9b06d20441ea3b19e3206dd16",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "1fed8de6ae19ee11e7570a155c72ee5657ceb631ca00e3b592e4bcafd6d92c0c",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/55-depth.json.gz",
+            "sha256": "4d39d9413d736874a1e707ccea2adf64357b6f6b8ad541b458344da9bbb01d7c"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0048-0",
+          "subject_sha256": "a01fc2ea2e3c4e544732c6fa1efe6e8bf3cc0989c34cbd61a6d1be441264b786",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "1fed8de6ae19ee11e7570a155c72ee5657ceb631ca00e3b592e4bcafd6d92c0c",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/55-depth.json.gz",
+            "sha256": "4d39d9413d736874a1e707ccea2adf64357b6f6b8ad541b458344da9bbb01d7c"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0049-0",
+          "subject_sha256": "56368ef4aa97331fa47e9d723265ab535897b3d6ecb9eedc5d3821cb87ed60ea",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "1fed8de6ae19ee11e7570a155c72ee5657ceb631ca00e3b592e4bcafd6d92c0c",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/55-depth.json.gz",
+            "sha256": "4d39d9413d736874a1e707ccea2adf64357b6f6b8ad541b458344da9bbb01d7c"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0050-0",
+          "subject_sha256": "27574833e6e359f7e88a1a6ae9f198dca2bed5d8cd738c40b84bc016118c6c7d",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "1fed8de6ae19ee11e7570a155c72ee5657ceb631ca00e3b592e4bcafd6d92c0c",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/55-depth.json.gz",
+            "sha256": "4d39d9413d736874a1e707ccea2adf64357b6f6b8ad541b458344da9bbb01d7c"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0051-0",
+          "subject_sha256": "78f8f1655f131ccbd27bdaaa9734c7c177a0cb93e5ff4e12d275088b7050d70b",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "1fed8de6ae19ee11e7570a155c72ee5657ceb631ca00e3b592e4bcafd6d92c0c",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/55-depth.json.gz",
+            "sha256": "4d39d9413d736874a1e707ccea2adf64357b6f6b8ad541b458344da9bbb01d7c"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0052-0",
+          "subject_sha256": "482c7d3d4f21895d2421c68f32a5c9f87b52a61a6909a1cca37aaf96d56b2c8c",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "1fed8de6ae19ee11e7570a155c72ee5657ceb631ca00e3b592e4bcafd6d92c0c",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/55-depth.json.gz",
+            "sha256": "4d39d9413d736874a1e707ccea2adf64357b6f6b8ad541b458344da9bbb01d7c"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0053-0",
+          "subject_sha256": "0acd809bb30702e464868b0edac83f4e5374aae89c839e9d9354537f4147ebfc",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "1fed8de6ae19ee11e7570a155c72ee5657ceb631ca00e3b592e4bcafd6d92c0c",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/55-depth.json.gz",
+            "sha256": "4d39d9413d736874a1e707ccea2adf64357b6f6b8ad541b458344da9bbb01d7c"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0054-0",
+          "subject_sha256": "ff09d847dfdfc490f9a3a84afbebb6fba7a776269384d9139272fe44f6fb98bb",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "5b0ef9b5948adfe1cf9b56b2e33d9ec3fb6a137cee83e4c7ed416d9f2c1cb0fa",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/60-2x1.json.gz",
+            "sha256": "3f9a373254bb9529a400224a4be1725a6193e9ea19ed9283db8b68c27db42d90"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0055-0",
+          "subject_sha256": "7e6401fa9a59117bd364a6ab0360c9382abcf78a84f1248da4740d67ddeb8045",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "5b0ef9b5948adfe1cf9b56b2e33d9ec3fb6a137cee83e4c7ed416d9f2c1cb0fa",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/60-2x1.json.gz",
+            "sha256": "3f9a373254bb9529a400224a4be1725a6193e9ea19ed9283db8b68c27db42d90"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0056-0",
+          "subject_sha256": "c93dcfea69fc9579654794b2783c96ff368866f82076ddf8cd65b83265a038a0",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "57b42e7d39821cea602b4554efda8e1827a5abbde9623577f9da6b15bf54a5b2",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/60-depth.json.gz",
+            "sha256": "663111f1cfb841d7374537244f239ec5a09e677b85bf403fa75eaa3fd406a274"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0057-0",
+          "subject_sha256": "76cd2b0afd05bec77815a2a9b883bbf84d722d4ad312fcb5203f0dbba209e282",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "57b42e7d39821cea602b4554efda8e1827a5abbde9623577f9da6b15bf54a5b2",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/60-depth.json.gz",
+            "sha256": "663111f1cfb841d7374537244f239ec5a09e677b85bf403fa75eaa3fd406a274"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0058-0",
+          "subject_sha256": "c2572812df6a40aa302071d063a34ba3edc724cae63d37c6fd2cdde2dc45a2ca",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "57b42e7d39821cea602b4554efda8e1827a5abbde9623577f9da6b15bf54a5b2",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/60-depth.json.gz",
+            "sha256": "663111f1cfb841d7374537244f239ec5a09e677b85bf403fa75eaa3fd406a274"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0059-0",
+          "subject_sha256": "eecb8aa25e4b482943b360102c7ae44f534adc598af9b7dba2d592a04d9c584c",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "57b42e7d39821cea602b4554efda8e1827a5abbde9623577f9da6b15bf54a5b2",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/60-depth.json.gz",
+            "sha256": "663111f1cfb841d7374537244f239ec5a09e677b85bf403fa75eaa3fd406a274"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0060-0",
+          "subject_sha256": "bc54e93bad2085a3d81593b4b7912890374a205628585a0d88316c5fd49e22d9",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "57b42e7d39821cea602b4554efda8e1827a5abbde9623577f9da6b15bf54a5b2",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/60-depth.json.gz",
+            "sha256": "663111f1cfb841d7374537244f239ec5a09e677b85bf403fa75eaa3fd406a274"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0061-0",
+          "subject_sha256": "2cd483a65ac5c328e64469f71086e3a6ab090d044b1f14b75de9f57aff12a4d0",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "57b42e7d39821cea602b4554efda8e1827a5abbde9623577f9da6b15bf54a5b2",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/60-depth.json.gz",
+            "sha256": "663111f1cfb841d7374537244f239ec5a09e677b85bf403fa75eaa3fd406a274"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0062-0",
+          "subject_sha256": "ff97a9f01f6b983e8b6024daef0c552517fef703463db15732f58d4f42ce2265",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "57b42e7d39821cea602b4554efda8e1827a5abbde9623577f9da6b15bf54a5b2",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/60-depth.json.gz",
+            "sha256": "663111f1cfb841d7374537244f239ec5a09e677b85bf403fa75eaa3fd406a274"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0063-0",
+          "subject_sha256": "95d3fd6249fc46991ef7ad8a51226167b18221cf07084673cdf7e1fce73940a9",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "57b42e7d39821cea602b4554efda8e1827a5abbde9623577f9da6b15bf54a5b2",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/60-depth.json.gz",
+            "sha256": "663111f1cfb841d7374537244f239ec5a09e677b85bf403fa75eaa3fd406a274"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0064-0",
+          "subject_sha256": "9442e307be5f34c8d858ce64b2bfdb828b4a0e26f1a4d50bc5bf51d6ff472580",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "57b42e7d39821cea602b4554efda8e1827a5abbde9623577f9da6b15bf54a5b2",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/60-depth.json.gz",
+            "sha256": "663111f1cfb841d7374537244f239ec5a09e677b85bf403fa75eaa3fd406a274"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0065-0",
+          "subject_sha256": "59b92c81a25bc0f30da0a9a00f9bee0f8e137beb245fdda3d5cb7636db467890",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "57b42e7d39821cea602b4554efda8e1827a5abbde9623577f9da6b15bf54a5b2",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/60-depth.json.gz",
+            "sha256": "663111f1cfb841d7374537244f239ec5a09e677b85bf403fa75eaa3fd406a274"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0066-0",
+          "subject_sha256": "bf2974ccb65954b94937ed56403260ea7e08ae132f92acd027c4870000320cf2",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "57b42e7d39821cea602b4554efda8e1827a5abbde9623577f9da6b15bf54a5b2",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/60-depth.json.gz",
+            "sha256": "663111f1cfb841d7374537244f239ec5a09e677b85bf403fa75eaa3fd406a274"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0067-0",
+          "subject_sha256": "3e3abcb45508addb51c898d0ffcd7ff77337a01ac91a315bf555429a071ceae7",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "57b42e7d39821cea602b4554efda8e1827a5abbde9623577f9da6b15bf54a5b2",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/60-depth.json.gz",
+            "sha256": "663111f1cfb841d7374537244f239ec5a09e677b85bf403fa75eaa3fd406a274"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0068-0",
+          "subject_sha256": "07bcd67a04e807a5e16deb0afd2cff6e7081c3956d57d7d7560004eded72b38b",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "57b42e7d39821cea602b4554efda8e1827a5abbde9623577f9da6b15bf54a5b2",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/60-depth.json.gz",
+            "sha256": "663111f1cfb841d7374537244f239ec5a09e677b85bf403fa75eaa3fd406a274"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0069-0",
+          "subject_sha256": "17cec1afbb67b60118b2b636c7d3d5d90f50d9ea99065b246d72a95d9666ddfe",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "57b42e7d39821cea602b4554efda8e1827a5abbde9623577f9da6b15bf54a5b2",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/60-depth.json.gz",
+            "sha256": "663111f1cfb841d7374537244f239ec5a09e677b85bf403fa75eaa3fd406a274"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0070-0",
+          "subject_sha256": "56ac598b31c1d8e95a6c49a4dc5a0d62e9d54221d5cd957693fbecccf7431297",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "57b42e7d39821cea602b4554efda8e1827a5abbde9623577f9da6b15bf54a5b2",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/60-depth.json.gz",
+            "sha256": "663111f1cfb841d7374537244f239ec5a09e677b85bf403fa75eaa3fd406a274"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0071-0",
+          "subject_sha256": "cdb705362d9bc268f276225f265fdf616e4357fe9ae112d873f857063441801e",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "57b42e7d39821cea602b4554efda8e1827a5abbde9623577f9da6b15bf54a5b2",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/60-depth.json.gz",
+            "sha256": "663111f1cfb841d7374537244f239ec5a09e677b85bf403fa75eaa3fd406a274"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0072-0",
+          "subject_sha256": "dbbcbb7644c142dd355e8efc76e7e5360dc3f5fd6dd85070ff5c83a36ca593c6",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "beecb79a465e02f013b7329a01e65e574085e24196914aa2c453afabdc9b4040",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/65-2x1.json.gz",
+            "sha256": "45adbf14178e40b4e25eb425a60ae5a88a61a678913692ec95b14fd536132055"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0073-0",
+          "subject_sha256": "2dec8f3d9a2e7e7b98f31b3d0cfff0ac42e428d0ac3a1611ccabf622a6e1f0bf",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "beecb79a465e02f013b7329a01e65e574085e24196914aa2c453afabdc9b4040",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/65-2x1.json.gz",
+            "sha256": "45adbf14178e40b4e25eb425a60ae5a88a61a678913692ec95b14fd536132055"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0074-0",
+          "subject_sha256": "480a156dd82d43aad81dc11ed4ffc2caaee47dfb17c013c4c63a6cc709ae713f",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "24932075fad903c0d61eeefdbe4fb14b2e4d5dd5c3a7b646c5897c89607d81c1",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/65-depth.json.gz",
+            "sha256": "511a8c162d862bae46e57e2d45a3f9afdffad92b6fc07b6c7175848dd83dfe0d"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0075-0",
+          "subject_sha256": "63489c4c99952b7e768c4d1eac5b65e209b3b6ca999a0667133db8099d3606dd",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "24932075fad903c0d61eeefdbe4fb14b2e4d5dd5c3a7b646c5897c89607d81c1",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/65-depth.json.gz",
+            "sha256": "511a8c162d862bae46e57e2d45a3f9afdffad92b6fc07b6c7175848dd83dfe0d"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0076-0",
+          "subject_sha256": "08d5c97f7ed8d4dec65b9fa92572241350d98466ee5ccdf44aa9ad294fcee1c3",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "24932075fad903c0d61eeefdbe4fb14b2e4d5dd5c3a7b646c5897c89607d81c1",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/65-depth.json.gz",
+            "sha256": "511a8c162d862bae46e57e2d45a3f9afdffad92b6fc07b6c7175848dd83dfe0d"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0077-0",
+          "subject_sha256": "4db62bd5933cb4638aae5c5c5006649b99ddaaee830d1e0957edb93601e6a9bb",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "24932075fad903c0d61eeefdbe4fb14b2e4d5dd5c3a7b646c5897c89607d81c1",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/65-depth.json.gz",
+            "sha256": "511a8c162d862bae46e57e2d45a3f9afdffad92b6fc07b6c7175848dd83dfe0d"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0078-0",
+          "subject_sha256": "11cee1f8f9f6e7832edce77587846801bb7472f7f5bf824150980d6aac1bfdd5",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "24932075fad903c0d61eeefdbe4fb14b2e4d5dd5c3a7b646c5897c89607d81c1",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/65-depth.json.gz",
+            "sha256": "511a8c162d862bae46e57e2d45a3f9afdffad92b6fc07b6c7175848dd83dfe0d"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0079-0",
+          "subject_sha256": "585b9be92777f258ad7543ba4e289ddd86787d43ef7bd16cb7262f123f33778e",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "24932075fad903c0d61eeefdbe4fb14b2e4d5dd5c3a7b646c5897c89607d81c1",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/65-depth.json.gz",
+            "sha256": "511a8c162d862bae46e57e2d45a3f9afdffad92b6fc07b6c7175848dd83dfe0d"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0080-0",
+          "subject_sha256": "827323497bbccf90452050c889c2fc82df0e9a926a501d3de4a7b0664dcc86ef",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "24932075fad903c0d61eeefdbe4fb14b2e4d5dd5c3a7b646c5897c89607d81c1",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/65-depth.json.gz",
+            "sha256": "511a8c162d862bae46e57e2d45a3f9afdffad92b6fc07b6c7175848dd83dfe0d"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0081-0",
+          "subject_sha256": "e25ca03f081b5edaeea811a0bd5feae4bbeaf908de5f8d38517c3bac39563e22",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "24932075fad903c0d61eeefdbe4fb14b2e4d5dd5c3a7b646c5897c89607d81c1",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/65-depth.json.gz",
+            "sha256": "511a8c162d862bae46e57e2d45a3f9afdffad92b6fc07b6c7175848dd83dfe0d"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0082-0",
+          "subject_sha256": "b7e6ae81bd768a26d2e0b9e01f4c1ff90624c23c81f23ba23d5ddf6b578a7681",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "24932075fad903c0d61eeefdbe4fb14b2e4d5dd5c3a7b646c5897c89607d81c1",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/65-depth.json.gz",
+            "sha256": "511a8c162d862bae46e57e2d45a3f9afdffad92b6fc07b6c7175848dd83dfe0d"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0083-0",
+          "subject_sha256": "389f3d0d94037982eae55d9b003818e84869e66c043057224417c9c1bb14b428",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "24932075fad903c0d61eeefdbe4fb14b2e4d5dd5c3a7b646c5897c89607d81c1",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/65-depth.json.gz",
+            "sha256": "511a8c162d862bae46e57e2d45a3f9afdffad92b6fc07b6c7175848dd83dfe0d"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0084-0",
+          "subject_sha256": "a98c411a1fd8ef06b6be4ef16bfa3d5aaa98c7e2a1c2e6bc76d289f2b232ec18",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "24932075fad903c0d61eeefdbe4fb14b2e4d5dd5c3a7b646c5897c89607d81c1",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/65-depth.json.gz",
+            "sha256": "511a8c162d862bae46e57e2d45a3f9afdffad92b6fc07b6c7175848dd83dfe0d"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0085-0",
+          "subject_sha256": "b03229271f05817aabef9065db2a3e808741beea5f37dc6c18f0ede7d3345065",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "24932075fad903c0d61eeefdbe4fb14b2e4d5dd5c3a7b646c5897c89607d81c1",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/65-depth.json.gz",
+            "sha256": "511a8c162d862bae46e57e2d45a3f9afdffad92b6fc07b6c7175848dd83dfe0d"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0086-0",
+          "subject_sha256": "bc8f56064d0f00609d3fbc499c42d86f95b674d11087282935842ad7b4acf8db",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "24932075fad903c0d61eeefdbe4fb14b2e4d5dd5c3a7b646c5897c89607d81c1",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/65-depth.json.gz",
+            "sha256": "511a8c162d862bae46e57e2d45a3f9afdffad92b6fc07b6c7175848dd83dfe0d"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0087-0",
+          "subject_sha256": "0e6e9d7a344e55b663e38f8e5352a3fb42263ac2d08ad4c88475aa43c7cd5608",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "24932075fad903c0d61eeefdbe4fb14b2e4d5dd5c3a7b646c5897c89607d81c1",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/65-depth.json.gz",
+            "sha256": "511a8c162d862bae46e57e2d45a3f9afdffad92b6fc07b6c7175848dd83dfe0d"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0088-0",
+          "subject_sha256": "50644cccfb6e99dcfc8d68d8cc7e9af6270245992a93d8f8cbed823056b6ee71",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "24932075fad903c0d61eeefdbe4fb14b2e4d5dd5c3a7b646c5897c89607d81c1",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/65-depth.json.gz",
+            "sha256": "511a8c162d862bae46e57e2d45a3f9afdffad92b6fc07b6c7175848dd83dfe0d"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0089-0",
+          "subject_sha256": "e127e24d0c8fb7fa843f009b47879a7f82e5c9febdc0ef3e6d7d7eef1607b1dc",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "24932075fad903c0d61eeefdbe4fb14b2e4d5dd5c3a7b646c5897c89607d81c1",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/65-depth.json.gz",
+            "sha256": "511a8c162d862bae46e57e2d45a3f9afdffad92b6fc07b6c7175848dd83dfe0d"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0090-0",
+          "subject_sha256": "488c5736e44d1cee01d68b8b59f3390f5416ab9b8b98603f7ba973f66ecd4c45",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "e063a0c5f164032a72f3dcef6db61c578e72389c9953005acce1d95417c9ab75",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/70-2x1.json.gz",
+            "sha256": "fc8f9f84f61103d9f3ca6c03eea04bfb1ef1d2e559196cacb127a1767d48c859"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0091-0",
+          "subject_sha256": "29a100d52f5ce1ada8276cb4557f37dd8aec6d806cec95138ba0eab8da598aec",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "e063a0c5f164032a72f3dcef6db61c578e72389c9953005acce1d95417c9ab75",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/70-2x1.json.gz",
+            "sha256": "fc8f9f84f61103d9f3ca6c03eea04bfb1ef1d2e559196cacb127a1767d48c859"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0092-0",
+          "subject_sha256": "c5d4cc3b4507a7acd23253a03d6820ce1071045a9bc54056980fa6a85e484df1",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "f22b213568a72af70d2041d3103e82ae54312495b94c03c5ea6b34dabfc5aab7",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/70-depth.json.gz",
+            "sha256": "4ff4143d5f2e30e2a2b12554a7515bbbc96f1220caa34957b7f5b4451de59764"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0093-0",
+          "subject_sha256": "7caac545e9770e7e4340a1630176aef2441a164cbd9451ca0af6d2ebdc3113e5",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "f22b213568a72af70d2041d3103e82ae54312495b94c03c5ea6b34dabfc5aab7",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/70-depth.json.gz",
+            "sha256": "4ff4143d5f2e30e2a2b12554a7515bbbc96f1220caa34957b7f5b4451de59764"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0094-0",
+          "subject_sha256": "9abcb6dc320031f8970ca44b393ad8370abf3ca1d3308d32f80a84be744b1f7e",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "f22b213568a72af70d2041d3103e82ae54312495b94c03c5ea6b34dabfc5aab7",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/70-depth.json.gz",
+            "sha256": "4ff4143d5f2e30e2a2b12554a7515bbbc96f1220caa34957b7f5b4451de59764"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0095-0",
+          "subject_sha256": "4a352a6ad0c4917934ff79978d4692345e3e48164a28c255771898b95df5aabb",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "f22b213568a72af70d2041d3103e82ae54312495b94c03c5ea6b34dabfc5aab7",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/70-depth.json.gz",
+            "sha256": "4ff4143d5f2e30e2a2b12554a7515bbbc96f1220caa34957b7f5b4451de59764"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0096-0",
+          "subject_sha256": "2498beb2ff826ce41eaa11a4ff9f001839e57a70f74484f42cc4ebbc15204f1c",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "f22b213568a72af70d2041d3103e82ae54312495b94c03c5ea6b34dabfc5aab7",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/70-depth.json.gz",
+            "sha256": "4ff4143d5f2e30e2a2b12554a7515bbbc96f1220caa34957b7f5b4451de59764"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0097-0",
+          "subject_sha256": "69250a4a74634011d743d15d8ee593511e50a8ccba931f4db91f35df8aff32df",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "f22b213568a72af70d2041d3103e82ae54312495b94c03c5ea6b34dabfc5aab7",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/70-depth.json.gz",
+            "sha256": "4ff4143d5f2e30e2a2b12554a7515bbbc96f1220caa34957b7f5b4451de59764"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0098-0",
+          "subject_sha256": "3f524fd12c82705d975fc6104fd63caedc6416c11994cb6e976259e601c8d13c",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "f22b213568a72af70d2041d3103e82ae54312495b94c03c5ea6b34dabfc5aab7",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/70-depth.json.gz",
+            "sha256": "4ff4143d5f2e30e2a2b12554a7515bbbc96f1220caa34957b7f5b4451de59764"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0099-0",
+          "subject_sha256": "8f87fdc00370f380cc2adc6d69469c615d9faf097348537deb921d6719b4e8e1",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "f22b213568a72af70d2041d3103e82ae54312495b94c03c5ea6b34dabfc5aab7",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/70-depth.json.gz",
+            "sha256": "4ff4143d5f2e30e2a2b12554a7515bbbc96f1220caa34957b7f5b4451de59764"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0100-0",
+          "subject_sha256": "db76db7b50ca9934506b41a47f4bce308b0d9f472d979b99d0f3a7290a32014d",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "f22b213568a72af70d2041d3103e82ae54312495b94c03c5ea6b34dabfc5aab7",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/70-depth.json.gz",
+            "sha256": "4ff4143d5f2e30e2a2b12554a7515bbbc96f1220caa34957b7f5b4451de59764"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0101-0",
+          "subject_sha256": "708a55b94afab4ef037f794b10e84e082f561373d8d578ebeffe50e0d7e65b7a",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "f22b213568a72af70d2041d3103e82ae54312495b94c03c5ea6b34dabfc5aab7",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/70-depth.json.gz",
+            "sha256": "4ff4143d5f2e30e2a2b12554a7515bbbc96f1220caa34957b7f5b4451de59764"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0102-0",
+          "subject_sha256": "946299767148a601fdf6ca718848515cd922cc152c87dd6a421a367539457baa",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "f22b213568a72af70d2041d3103e82ae54312495b94c03c5ea6b34dabfc5aab7",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/70-depth.json.gz",
+            "sha256": "4ff4143d5f2e30e2a2b12554a7515bbbc96f1220caa34957b7f5b4451de59764"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0103-0",
+          "subject_sha256": "cdb402f433a1b5c351478be73751f34779785e2df017c8ca3d4d6185a03e3996",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "f22b213568a72af70d2041d3103e82ae54312495b94c03c5ea6b34dabfc5aab7",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/70-depth.json.gz",
+            "sha256": "4ff4143d5f2e30e2a2b12554a7515bbbc96f1220caa34957b7f5b4451de59764"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0104-0",
+          "subject_sha256": "1e25ba3661a7dd9ab10f8b3bb60cb7ea7b1ea55aedee6b3f46a63e28061c1699",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "f22b213568a72af70d2041d3103e82ae54312495b94c03c5ea6b34dabfc5aab7",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/70-depth.json.gz",
+            "sha256": "4ff4143d5f2e30e2a2b12554a7515bbbc96f1220caa34957b7f5b4451de59764"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0105-0",
+          "subject_sha256": "c2381cf41631e514283871106902edcea31b4d5f86f5e8b16a37f1edb76d22ac",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "f22b213568a72af70d2041d3103e82ae54312495b94c03c5ea6b34dabfc5aab7",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/70-depth.json.gz",
+            "sha256": "4ff4143d5f2e30e2a2b12554a7515bbbc96f1220caa34957b7f5b4451de59764"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0106-0",
+          "subject_sha256": "8109346e225f81abfc3e2cbc6004357a1131692977417d0fb4b9aea66ad4aa86",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "f22b213568a72af70d2041d3103e82ae54312495b94c03c5ea6b34dabfc5aab7",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/70-depth.json.gz",
+            "sha256": "4ff4143d5f2e30e2a2b12554a7515bbbc96f1220caa34957b7f5b4451de59764"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0107-0",
+          "subject_sha256": "82944391c6832a11f3a0b665642201ebccd56cfc2a7606abf0842f596b3a5466",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "f22b213568a72af70d2041d3103e82ae54312495b94c03c5ea6b34dabfc5aab7",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/70-depth.json.gz",
+            "sha256": "4ff4143d5f2e30e2a2b12554a7515bbbc96f1220caa34957b7f5b4451de59764"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0108-0",
+          "subject_sha256": "697b9214d631cb49e00c18419c3013720679e92c94734b921615904db079a287",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "3ed6c6a3d99453195f10100e30d60471f9d64a7fb4544017cc5e362896b21b16",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/75-2x1.json.gz",
+            "sha256": "c59da45b1d3c5c56034f1c2feab9367e2a8ec1e36e1786fc7374e169d6b1e658"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0109-0",
+          "subject_sha256": "a381273a925546d0bc7378fce9aa0280d373a27f939ff94312bdbf067f232c16",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "3ed6c6a3d99453195f10100e30d60471f9d64a7fb4544017cc5e362896b21b16",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/75-2x1.json.gz",
+            "sha256": "c59da45b1d3c5c56034f1c2feab9367e2a8ec1e36e1786fc7374e169d6b1e658"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0110-0",
+          "subject_sha256": "8d5a1fb6a3f75bfe1b5ae68b10fac1917e5835c945e989d93bd43a37c97a886b",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "1df7b810249c5d55a69f4b00aecca3ddc19e37f8d8f6c4d99180fcbbb33a90b6",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/75-depth.json.gz",
+            "sha256": "b16d25d63093b0f0281a2cda3bb07950c17099340850a1f3765ec9b702a3f5d2"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0111-0",
+          "subject_sha256": "b4b39a76ab280000416aa7c6aa17e84ec447e6a05e105cf2d32e58e526b9cce5",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "1df7b810249c5d55a69f4b00aecca3ddc19e37f8d8f6c4d99180fcbbb33a90b6",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/75-depth.json.gz",
+            "sha256": "b16d25d63093b0f0281a2cda3bb07950c17099340850a1f3765ec9b702a3f5d2"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0112-0",
+          "subject_sha256": "a5921fcabf50f207f1ae257ac4c6bee66e9ba5212f9131c7b87b83412153b02d",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "1df7b810249c5d55a69f4b00aecca3ddc19e37f8d8f6c4d99180fcbbb33a90b6",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/75-depth.json.gz",
+            "sha256": "b16d25d63093b0f0281a2cda3bb07950c17099340850a1f3765ec9b702a3f5d2"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0113-0",
+          "subject_sha256": "714e598906f12900c109447bb79cf1e5176e4bd00eff576bd798464cb71fa7a1",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "1df7b810249c5d55a69f4b00aecca3ddc19e37f8d8f6c4d99180fcbbb33a90b6",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/75-depth.json.gz",
+            "sha256": "b16d25d63093b0f0281a2cda3bb07950c17099340850a1f3765ec9b702a3f5d2"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0114-0",
+          "subject_sha256": "b979182519e2513cb840a479e666b84724dccf7f6059494955f27f81548401c9",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "1df7b810249c5d55a69f4b00aecca3ddc19e37f8d8f6c4d99180fcbbb33a90b6",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/75-depth.json.gz",
+            "sha256": "b16d25d63093b0f0281a2cda3bb07950c17099340850a1f3765ec9b702a3f5d2"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0115-0",
+          "subject_sha256": "a2d343f10d0d5e8a1748845731b7e428c83d629975ab1fe3a5643a62f37fd38d",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "1df7b810249c5d55a69f4b00aecca3ddc19e37f8d8f6c4d99180fcbbb33a90b6",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/75-depth.json.gz",
+            "sha256": "b16d25d63093b0f0281a2cda3bb07950c17099340850a1f3765ec9b702a3f5d2"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0116-0",
+          "subject_sha256": "09fb776726e59502e8a06b17f3ff9612f47f7f18d16cb5b94582188a72c1d9e6",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "1df7b810249c5d55a69f4b00aecca3ddc19e37f8d8f6c4d99180fcbbb33a90b6",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/75-depth.json.gz",
+            "sha256": "b16d25d63093b0f0281a2cda3bb07950c17099340850a1f3765ec9b702a3f5d2"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0117-0",
+          "subject_sha256": "5898821748fd10214e0965956aefa96c4efa93c4892c4996186cc31a1fa1c961",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "1df7b810249c5d55a69f4b00aecca3ddc19e37f8d8f6c4d99180fcbbb33a90b6",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/75-depth.json.gz",
+            "sha256": "b16d25d63093b0f0281a2cda3bb07950c17099340850a1f3765ec9b702a3f5d2"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0118-0",
+          "subject_sha256": "be93c377a1c8942d9a860a963bc86869f2c746edd4742eaecedbd1a3b09cc9b9",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "1df7b810249c5d55a69f4b00aecca3ddc19e37f8d8f6c4d99180fcbbb33a90b6",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/75-depth.json.gz",
+            "sha256": "b16d25d63093b0f0281a2cda3bb07950c17099340850a1f3765ec9b702a3f5d2"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0119-0",
+          "subject_sha256": "327cedfa8f3e9485c54058d0bfb1f9690eff584e0521ca9419bde68952684f3f",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "1df7b810249c5d55a69f4b00aecca3ddc19e37f8d8f6c4d99180fcbbb33a90b6",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/75-depth.json.gz",
+            "sha256": "b16d25d63093b0f0281a2cda3bb07950c17099340850a1f3765ec9b702a3f5d2"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0120-0",
+          "subject_sha256": "f77d8c07ff7a2d4a95d908e913f279d8e3059f865557f57f66e502c8217e1fd0",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "1df7b810249c5d55a69f4b00aecca3ddc19e37f8d8f6c4d99180fcbbb33a90b6",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/75-depth.json.gz",
+            "sha256": "b16d25d63093b0f0281a2cda3bb07950c17099340850a1f3765ec9b702a3f5d2"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0121-0",
+          "subject_sha256": "db15970289f3307b903c2de777214c7f2585a5e1fb834b049ee5c9dcf8cb4f31",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "1df7b810249c5d55a69f4b00aecca3ddc19e37f8d8f6c4d99180fcbbb33a90b6",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/75-depth.json.gz",
+            "sha256": "b16d25d63093b0f0281a2cda3bb07950c17099340850a1f3765ec9b702a3f5d2"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0122-0",
+          "subject_sha256": "a1359cb1b0a7bbf8160b437bd1903728a74399cad18f1be020aac233df77403a",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "1df7b810249c5d55a69f4b00aecca3ddc19e37f8d8f6c4d99180fcbbb33a90b6",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/75-depth.json.gz",
+            "sha256": "b16d25d63093b0f0281a2cda3bb07950c17099340850a1f3765ec9b702a3f5d2"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0123-0",
+          "subject_sha256": "c6932e1c32cb66e0cf7df9ddc1db2801f36493c5302bef7a106d685b03a85419",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "1df7b810249c5d55a69f4b00aecca3ddc19e37f8d8f6c4d99180fcbbb33a90b6",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/75-depth.json.gz",
+            "sha256": "b16d25d63093b0f0281a2cda3bb07950c17099340850a1f3765ec9b702a3f5d2"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0124-0",
+          "subject_sha256": "b6d85cdaf5f668cb9bc30e104cb8f450aabb4ceb6322f7698e9a3be6148c03be",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "1df7b810249c5d55a69f4b00aecca3ddc19e37f8d8f6c4d99180fcbbb33a90b6",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/75-depth.json.gz",
+            "sha256": "b16d25d63093b0f0281a2cda3bb07950c17099340850a1f3765ec9b702a3f5d2"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0125-0",
+          "subject_sha256": "7f0058951dc248e8fb42f20ba647dbc2ec7270e80b3a863a1f430098688914cb",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "1df7b810249c5d55a69f4b00aecca3ddc19e37f8d8f6c4d99180fcbbb33a90b6",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/75-depth.json.gz",
+            "sha256": "b16d25d63093b0f0281a2cda3bb07950c17099340850a1f3765ec9b702a3f5d2"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0126-0",
+          "subject_sha256": "d87eddbfc8613b72ae163a0e8ed80afdeabc331a2412908802d5d5febfa229e0",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "0c8822e7c86d44164b6418ea24c87cc7f304d44747e281fcc9c4f1cb16256ae2",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/80-2x1.json.gz",
+            "sha256": "c7987ce99fe3315ccd429446b8d49585d9d7235c9060dfbac817a1271bc2b7c4"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0127-0",
+          "subject_sha256": "793f7ab3d3cfb05a74ad0c99ea27ceb9fdb4d039b37ae7bc4983975d7f01af5d",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "0c8822e7c86d44164b6418ea24c87cc7f304d44747e281fcc9c4f1cb16256ae2",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/80-2x1.json.gz",
+            "sha256": "c7987ce99fe3315ccd429446b8d49585d9d7235c9060dfbac817a1271bc2b7c4"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0128-0",
+          "subject_sha256": "58d16e8d7da0fc50aa4549de48bc08b0cda2d8f411545165424434b459684473",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "6916f36b2ed57618ef00e98010850cda4028197678820174d0542ef9a1943199",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/80-depth.json.gz",
+            "sha256": "447958adf8e146a66ef3aaa216c5f10432929de77069249b6b807a2f64ab2bff"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0129-0",
+          "subject_sha256": "049f8c2beea964be8438c5f8c091901a740ad87c83be07a332f73b781423eb17",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "6916f36b2ed57618ef00e98010850cda4028197678820174d0542ef9a1943199",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/80-depth.json.gz",
+            "sha256": "447958adf8e146a66ef3aaa216c5f10432929de77069249b6b807a2f64ab2bff"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0130-0",
+          "subject_sha256": "ef42d371d1794b649140e6b5fac2d4cd5add85b054c4a01b53d24868978b9edf",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "6916f36b2ed57618ef00e98010850cda4028197678820174d0542ef9a1943199",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/80-depth.json.gz",
+            "sha256": "447958adf8e146a66ef3aaa216c5f10432929de77069249b6b807a2f64ab2bff"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0131-0",
+          "subject_sha256": "c7d511922c8ee75f544e75e7d7d0bee0b719902f24e407549f9f6be9fa12f1a3",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "6916f36b2ed57618ef00e98010850cda4028197678820174d0542ef9a1943199",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/80-depth.json.gz",
+            "sha256": "447958adf8e146a66ef3aaa216c5f10432929de77069249b6b807a2f64ab2bff"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0132-0",
+          "subject_sha256": "c3603eaa41bf245d1f7554d2a7ff5f43fd32887c7cf11dd99e6c9b69ec6321f8",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "6916f36b2ed57618ef00e98010850cda4028197678820174d0542ef9a1943199",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/80-depth.json.gz",
+            "sha256": "447958adf8e146a66ef3aaa216c5f10432929de77069249b6b807a2f64ab2bff"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0133-0",
+          "subject_sha256": "7da5a1c44afa005f60010ab814e9e397830640864809e6fd524b6d6082725dd0",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "6916f36b2ed57618ef00e98010850cda4028197678820174d0542ef9a1943199",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/80-depth.json.gz",
+            "sha256": "447958adf8e146a66ef3aaa216c5f10432929de77069249b6b807a2f64ab2bff"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0134-0",
+          "subject_sha256": "721ec0711e7cdd4d3b924cf11d5772c6c14bdfbf75cdec6e4992b5844a68fd9c",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "6916f36b2ed57618ef00e98010850cda4028197678820174d0542ef9a1943199",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/80-depth.json.gz",
+            "sha256": "447958adf8e146a66ef3aaa216c5f10432929de77069249b6b807a2f64ab2bff"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0135-0",
+          "subject_sha256": "a16e63efaeabb6e22122d4a4acfcf889c5bf7f7fbd4755014d3f13de3edc1fd0",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "6916f36b2ed57618ef00e98010850cda4028197678820174d0542ef9a1943199",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/80-depth.json.gz",
+            "sha256": "447958adf8e146a66ef3aaa216c5f10432929de77069249b6b807a2f64ab2bff"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0136-0",
+          "subject_sha256": "ccd93b62cb60686ce20ef7f1c5b378d0b613492a48a0b3906d351fc294b474d9",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "6916f36b2ed57618ef00e98010850cda4028197678820174d0542ef9a1943199",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/80-depth.json.gz",
+            "sha256": "447958adf8e146a66ef3aaa216c5f10432929de77069249b6b807a2f64ab2bff"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0137-0",
+          "subject_sha256": "3fa4a48047eb662fbde8924c22bc3b704f05c75fbb80ae77d10257cf247d298d",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "6916f36b2ed57618ef00e98010850cda4028197678820174d0542ef9a1943199",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/80-depth.json.gz",
+            "sha256": "447958adf8e146a66ef3aaa216c5f10432929de77069249b6b807a2f64ab2bff"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0138-0",
+          "subject_sha256": "6ceeabcce8ccbb481d0c3b11110ff7aa8214398b5620f7958b6169eebda75acf",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "6916f36b2ed57618ef00e98010850cda4028197678820174d0542ef9a1943199",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/80-depth.json.gz",
+            "sha256": "447958adf8e146a66ef3aaa216c5f10432929de77069249b6b807a2f64ab2bff"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0139-0",
+          "subject_sha256": "b1bab04f23e950351c94f4883592056f51b9e9f63be765d4f6581cc81bfd9562",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "6916f36b2ed57618ef00e98010850cda4028197678820174d0542ef9a1943199",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/80-depth.json.gz",
+            "sha256": "447958adf8e146a66ef3aaa216c5f10432929de77069249b6b807a2f64ab2bff"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0140-0",
+          "subject_sha256": "b97450eb5fb66bc07dc36df3bc605abf32cfc5df9076991845550ce269c28697",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "6916f36b2ed57618ef00e98010850cda4028197678820174d0542ef9a1943199",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/80-depth.json.gz",
+            "sha256": "447958adf8e146a66ef3aaa216c5f10432929de77069249b6b807a2f64ab2bff"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0141-0",
+          "subject_sha256": "6928d7f1b10ad7ff592383eba8c4476eb1482205253b2da839d651bd056a42cc",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "6916f36b2ed57618ef00e98010850cda4028197678820174d0542ef9a1943199",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/80-depth.json.gz",
+            "sha256": "447958adf8e146a66ef3aaa216c5f10432929de77069249b6b807a2f64ab2bff"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0142-0",
+          "subject_sha256": "5c9d0829b5568178e2de99cc3c74c19e570089d6b44f97712367ec698dbed87d",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "6916f36b2ed57618ef00e98010850cda4028197678820174d0542ef9a1943199",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/80-depth.json.gz",
+            "sha256": "447958adf8e146a66ef3aaa216c5f10432929de77069249b6b807a2f64ab2bff"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0143-0",
+          "subject_sha256": "f566589a993283e09236347fb2135e6a04752cb1fa8238528203445d545cb4d2",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "6916f36b2ed57618ef00e98010850cda4028197678820174d0542ef9a1943199",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/80-depth.json.gz",
+            "sha256": "447958adf8e146a66ef3aaa216c5f10432929de77069249b6b807a2f64ab2bff"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0144-0",
+          "subject_sha256": "490e4846865e729cc6ba1bc53e0513352ebb250803bf6b5a41b8053795e51afa",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "43793df69d41e956d364d98113bbdc73f69aa9de39cfe216865cf191f4e03c41",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/85-2x1.json.gz",
+            "sha256": "03e9fd3986b052962abe1e4576bbde2857dd1206c5d38a23c2990bfb96fa1a67"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0145-0",
+          "subject_sha256": "b1712a1eb6d2bec11846dacd9c616989d99a2b7657a10e5c1a941fde9a8f94c3",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "43793df69d41e956d364d98113bbdc73f69aa9de39cfe216865cf191f4e03c41",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/85-2x1.json.gz",
+            "sha256": "03e9fd3986b052962abe1e4576bbde2857dd1206c5d38a23c2990bfb96fa1a67"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0146-0",
+          "subject_sha256": "28742857b08c63c5dc6b36b16ccb03efdcad111e46005b205121df1007206a56",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "5630af94d0aa1f156663cd6d343786eb93b87936e4bad4dd6ca8c81fa33f6505",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/85-depth-repair.json.gz",
+            "sha256": "0ee099169a98e63ecbeb17fd58ddfcfc920e1ddfccadf88bfd42a187c489c11a"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0147-0",
+          "subject_sha256": "70f4c38281c8f7837ce54f01fb03d3f5c4f2ebded6b93ee226f4be1c4a30a654",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "5630af94d0aa1f156663cd6d343786eb93b87936e4bad4dd6ca8c81fa33f6505",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/85-depth-repair.json.gz",
+            "sha256": "0ee099169a98e63ecbeb17fd58ddfcfc920e1ddfccadf88bfd42a187c489c11a"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0148-0",
+          "subject_sha256": "9d32d029526c4715d8cdf8cfc9c19dc7a428d7706e48834253cf9db692e362d8",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "5630af94d0aa1f156663cd6d343786eb93b87936e4bad4dd6ca8c81fa33f6505",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/85-depth-repair.json.gz",
+            "sha256": "0ee099169a98e63ecbeb17fd58ddfcfc920e1ddfccadf88bfd42a187c489c11a"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0149-0",
+          "subject_sha256": "259adf2e73cc8a9e49a2a44f4e038f42cb90f570ec679792d03106c2ef873121",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "5630af94d0aa1f156663cd6d343786eb93b87936e4bad4dd6ca8c81fa33f6505",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/85-depth-repair.json.gz",
+            "sha256": "0ee099169a98e63ecbeb17fd58ddfcfc920e1ddfccadf88bfd42a187c489c11a"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0150-0",
+          "subject_sha256": "6bd663d031010e2afef535f24a20c0c9fa681a39333cd191c0f65fcbe4814d1c",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "5630af94d0aa1f156663cd6d343786eb93b87936e4bad4dd6ca8c81fa33f6505",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/85-depth-repair.json.gz",
+            "sha256": "0ee099169a98e63ecbeb17fd58ddfcfc920e1ddfccadf88bfd42a187c489c11a"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0151-0",
+          "subject_sha256": "2136ea7c90692fbbad6ee0695401e35c8f4a3f4027173c0de47dbb321fdc474d",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "5630af94d0aa1f156663cd6d343786eb93b87936e4bad4dd6ca8c81fa33f6505",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/85-depth-repair.json.gz",
+            "sha256": "0ee099169a98e63ecbeb17fd58ddfcfc920e1ddfccadf88bfd42a187c489c11a"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0152-0",
+          "subject_sha256": "b44f8901454fe21938874770efbca5a5492dd7010ac32013dc2d8d14d056f1b7",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "5630af94d0aa1f156663cd6d343786eb93b87936e4bad4dd6ca8c81fa33f6505",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/85-depth-repair.json.gz",
+            "sha256": "0ee099169a98e63ecbeb17fd58ddfcfc920e1ddfccadf88bfd42a187c489c11a"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0153-0",
+          "subject_sha256": "5bf2804868ac5f33116c325f91c1c2a4833f2e39edbb689bbce14f1fda08acc4",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "5630af94d0aa1f156663cd6d343786eb93b87936e4bad4dd6ca8c81fa33f6505",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/85-depth-repair.json.gz",
+            "sha256": "0ee099169a98e63ecbeb17fd58ddfcfc920e1ddfccadf88bfd42a187c489c11a"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0154-0",
+          "subject_sha256": "e4df59f5482b06a848d749815019108ec3f2c76027314a40753859f26a554d19",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "5630af94d0aa1f156663cd6d343786eb93b87936e4bad4dd6ca8c81fa33f6505",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/85-depth-repair.json.gz",
+            "sha256": "0ee099169a98e63ecbeb17fd58ddfcfc920e1ddfccadf88bfd42a187c489c11a"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0155-0",
+          "subject_sha256": "b748ab2f67b5aa4826d135a743872cf1767b964976e044b32ae6f3e20a4c8f50",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "5630af94d0aa1f156663cd6d343786eb93b87936e4bad4dd6ca8c81fa33f6505",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/85-depth-repair.json.gz",
+            "sha256": "0ee099169a98e63ecbeb17fd58ddfcfc920e1ddfccadf88bfd42a187c489c11a"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0156-0",
+          "subject_sha256": "961f1f91c217df73e374564d642ba8afe25630d65248a0725cd11657e882f9ef",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "5630af94d0aa1f156663cd6d343786eb93b87936e4bad4dd6ca8c81fa33f6505",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/85-depth-repair.json.gz",
+            "sha256": "0ee099169a98e63ecbeb17fd58ddfcfc920e1ddfccadf88bfd42a187c489c11a"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0157-0",
+          "subject_sha256": "f4c5038c2be297dd4456e9bde31b2ac1ae71dfa5dd92d8a177beabe965978358",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "5630af94d0aa1f156663cd6d343786eb93b87936e4bad4dd6ca8c81fa33f6505",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/85-depth-repair.json.gz",
+            "sha256": "0ee099169a98e63ecbeb17fd58ddfcfc920e1ddfccadf88bfd42a187c489c11a"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0158-0",
+          "subject_sha256": "d8dc430bb2d12e49e40807f04005f15b5eb4eb54fbc7f1286b1cef575381c23c",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "5630af94d0aa1f156663cd6d343786eb93b87936e4bad4dd6ca8c81fa33f6505",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/85-depth-repair.json.gz",
+            "sha256": "0ee099169a98e63ecbeb17fd58ddfcfc920e1ddfccadf88bfd42a187c489c11a"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0159-0",
+          "subject_sha256": "d8010e5afe2d36a1b58918c65ca84eba6e70b23e260ddc46d8807bb777db91dc",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "5630af94d0aa1f156663cd6d343786eb93b87936e4bad4dd6ca8c81fa33f6505",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/85-depth-repair.json.gz",
+            "sha256": "0ee099169a98e63ecbeb17fd58ddfcfc920e1ddfccadf88bfd42a187c489c11a"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0160-0",
+          "subject_sha256": "442bbce63bf5362e4aff4583182e33310b049e8487c748e4865d569263d92d41",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "5630af94d0aa1f156663cd6d343786eb93b87936e4bad4dd6ca8c81fa33f6505",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/85-depth-repair.json.gz",
+            "sha256": "0ee099169a98e63ecbeb17fd58ddfcfc920e1ddfccadf88bfd42a187c489c11a"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0161-0",
+          "subject_sha256": "07a80e2f27b8dad84dd3f0486b497f07f580a08ca0614d8f85f78a5fda3b7da1",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "5630af94d0aa1f156663cd6d343786eb93b87936e4bad4dd6ca8c81fa33f6505",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/85-depth-repair.json.gz",
+            "sha256": "0ee099169a98e63ecbeb17fd58ddfcfc920e1ddfccadf88bfd42a187c489c11a"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0162-0",
+          "subject_sha256": "340a43589ce543afd47efc490e0cfda4d02b0e131571b5da04368bb9895d0521",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "0c933d29ff0f082c94bc7fbd5bfca5e84de07ea5616d3a8d1d5ca6fa8bc8b5cd",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/90-2x1.json.gz",
+            "sha256": "763d56cd7d45a93ad692f6703e0b81f0c46b47f4a0be0132959f528a6a25ea5e"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0163-0",
+          "subject_sha256": "ae3cb56dad941f75e1cb80830363c67cd47beccf6a374138311401745d4f8f28",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "0c933d29ff0f082c94bc7fbd5bfca5e84de07ea5616d3a8d1d5ca6fa8bc8b5cd",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/90-2x1.json.gz",
+            "sha256": "763d56cd7d45a93ad692f6703e0b81f0c46b47f4a0be0132959f528a6a25ea5e"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0164-0",
+          "subject_sha256": "9e78fcf8c8a1d998b9733c8978921f8a79080d864a3fdd5863893a86f48d60bb",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "bfab1fd8c194652288ea62104a8f7988c3c2f8507573fe4abfbfc65d08b2331d",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/90-depth.json.gz",
+            "sha256": "89cd7cc8c01c66e89b7e484b87e19f668d9630913464de5504cbd5cefea5059a"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0165-0",
+          "subject_sha256": "656067bca6ce99201f23cda9836053b311fb6350759c0d28015152aa3aeec793",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "bfab1fd8c194652288ea62104a8f7988c3c2f8507573fe4abfbfc65d08b2331d",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/90-depth.json.gz",
+            "sha256": "89cd7cc8c01c66e89b7e484b87e19f668d9630913464de5504cbd5cefea5059a"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0166-0",
+          "subject_sha256": "aedb3ed93098cecf9af06f3e8a421509e2386b28c30ae9194d8233292a593990",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "bfab1fd8c194652288ea62104a8f7988c3c2f8507573fe4abfbfc65d08b2331d",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/90-depth.json.gz",
+            "sha256": "89cd7cc8c01c66e89b7e484b87e19f668d9630913464de5504cbd5cefea5059a"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0167-0",
+          "subject_sha256": "af0e84dcafa65cf47de79373ead2fa74993947c7d1c69ac88c5cea3c1a12f0ef",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "bfab1fd8c194652288ea62104a8f7988c3c2f8507573fe4abfbfc65d08b2331d",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/90-depth.json.gz",
+            "sha256": "89cd7cc8c01c66e89b7e484b87e19f668d9630913464de5504cbd5cefea5059a"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0168-0",
+          "subject_sha256": "df972e122004ae841858be18c942474df5303f2e82b4d177a57ee366d51793f2",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "bfab1fd8c194652288ea62104a8f7988c3c2f8507573fe4abfbfc65d08b2331d",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/90-depth.json.gz",
+            "sha256": "89cd7cc8c01c66e89b7e484b87e19f668d9630913464de5504cbd5cefea5059a"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0169-0",
+          "subject_sha256": "8905bfbe2980cc69e754d5862fee4208a50ca73ae86c05b03a1529a380568c0a",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "bfab1fd8c194652288ea62104a8f7988c3c2f8507573fe4abfbfc65d08b2331d",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/90-depth.json.gz",
+            "sha256": "89cd7cc8c01c66e89b7e484b87e19f668d9630913464de5504cbd5cefea5059a"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0170-0",
+          "subject_sha256": "7eaa39a632c45940ad1a657de0c1eb328e52e74064b33b61e731da113bc21bb4",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "bfab1fd8c194652288ea62104a8f7988c3c2f8507573fe4abfbfc65d08b2331d",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/90-depth.json.gz",
+            "sha256": "89cd7cc8c01c66e89b7e484b87e19f668d9630913464de5504cbd5cefea5059a"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0171-0",
+          "subject_sha256": "8e42ad610842f245a3724eab0bed4d54609d1833609c7f3eeca4501983cc730f",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "bfab1fd8c194652288ea62104a8f7988c3c2f8507573fe4abfbfc65d08b2331d",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/90-depth.json.gz",
+            "sha256": "89cd7cc8c01c66e89b7e484b87e19f668d9630913464de5504cbd5cefea5059a"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0172-0",
+          "subject_sha256": "69805489eb98833da3e8dc76e497ffb529bd32603b2d9a20bf96097fce0ab5af",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "bfab1fd8c194652288ea62104a8f7988c3c2f8507573fe4abfbfc65d08b2331d",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/90-depth.json.gz",
+            "sha256": "89cd7cc8c01c66e89b7e484b87e19f668d9630913464de5504cbd5cefea5059a"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0173-0",
+          "subject_sha256": "1f6a098fe6bf1d3f79c6fe51f07de8ba1c5029dac6cde8e7aa60facb3fb703b4",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "bfab1fd8c194652288ea62104a8f7988c3c2f8507573fe4abfbfc65d08b2331d",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/90-depth.json.gz",
+            "sha256": "89cd7cc8c01c66e89b7e484b87e19f668d9630913464de5504cbd5cefea5059a"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0174-0",
+          "subject_sha256": "b18d37e39c36cf3527d36044c378eaaeaf6acc60ea9389993220b7f32418d12e",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "bfab1fd8c194652288ea62104a8f7988c3c2f8507573fe4abfbfc65d08b2331d",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/90-depth.json.gz",
+            "sha256": "89cd7cc8c01c66e89b7e484b87e19f668d9630913464de5504cbd5cefea5059a"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0175-0",
+          "subject_sha256": "11a7bc490dc8d92f3d4a7179c1aed487e9077f64b5f2c2049ebbd41c48fa735c",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "bfab1fd8c194652288ea62104a8f7988c3c2f8507573fe4abfbfc65d08b2331d",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/90-depth.json.gz",
+            "sha256": "89cd7cc8c01c66e89b7e484b87e19f668d9630913464de5504cbd5cefea5059a"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0176-0",
+          "subject_sha256": "955ddce0d44fa1a73d5f85030cf9a8a615f804dfb3fa80f9571f50b6a4635fe2",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "bfab1fd8c194652288ea62104a8f7988c3c2f8507573fe4abfbfc65d08b2331d",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/90-depth.json.gz",
+            "sha256": "89cd7cc8c01c66e89b7e484b87e19f668d9630913464de5504cbd5cefea5059a"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0177-0",
+          "subject_sha256": "9b4c9d71410ce293cb6078f3f135e4a3eeb05b7cd7f7f7eb55e450e3e16485af",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "bfab1fd8c194652288ea62104a8f7988c3c2f8507573fe4abfbfc65d08b2331d",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/90-depth.json.gz",
+            "sha256": "89cd7cc8c01c66e89b7e484b87e19f668d9630913464de5504cbd5cefea5059a"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0178-0",
+          "subject_sha256": "e4e1f0b41d76e44a14302f798b067977821a5cb3531926d7cc9b9724b41a2aff",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "bfab1fd8c194652288ea62104a8f7988c3c2f8507573fe4abfbfc65d08b2331d",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/90-depth.json.gz",
+            "sha256": "89cd7cc8c01c66e89b7e484b87e19f668d9630913464de5504cbd5cefea5059a"
+          },
+          "conversion": null,
+          "validations": []
+        },
+        {
+          "template_id": "template-0179-0",
+          "subject_sha256": "640f0d390735236452360f893b2cb58c64b8c338276774909af76fb5eda2b452",
+          "origin": "ring-repair",
+          "representation": "atomistic-nm-v1",
+          "construction_sha256": "bfab1fd8c194652288ea62104a8f7988c3c2f8507573fe4abfbfc65d08b2331d",
+          "process": {
+            "path": ".development-artifacts/corner-lookup/donors/90-depth.json.gz",
+            "sha256": "89cd7cc8c01c66e89b7e484b87e19f668d9630913464de5504cbd5cefea5059a"
+          },
+          "conversion": null,
+          "validations": []
+        }
+      ]
+    }
+  ]
+}

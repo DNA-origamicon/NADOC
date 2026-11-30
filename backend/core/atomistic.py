@@ -2005,6 +2005,21 @@ def build_atomistic_model(
     if fast_bridges is None:
         fast_bridges = native_geometry
 
+    # Background Corner results are disposable derived coordinates, never part
+    # topology or atomistic references. Only the identical canonical request may
+    # reuse the checked model; custom trajectory/export overrides retain their
+    # explicit positioning paths.
+    if (_corner_seam_placement and apply_design_geometry and not close_backbone
+            and not relaxed_oxdna_phase and measured_positioning
+            and _two_base_default and _two_base_phosphate_clearance
+            and all(value is None for value in (exclude_helix_ids,nuc_pos_override,
+                nuc_frame_override,axis_override,frame_override,xb_pos_override,
+                ext_pos_override,frame_sink,_extra_base_placement_sink))):
+        from backend.library.corner_runtime_store import validated_model
+        cached_corner = validated_model(design)
+        if cached_corner is not None:
+            return _append_protein_atoms(cached_corner, design) if include_proteins else cached_corner
+
     # frame_sink requires the full per-nucleotide loop (the cached-reference fast
     # path never computes per-nucleotide frames), so requesting one forces it.
     #
@@ -2383,6 +2398,10 @@ def build_atomistic_model(
                     # silently left them on 1ZEW geometry while everything else moved.
                     _mt = _native_local_defs(residue, dir_str)
                     _sugar_defs, _base_defs = _mt[: len(_SUGAR)], _mt[len(_SUGAR) :]
+                    corner_world = None
+                    if corner_links:
+                        from backend.core.corner_atom_stamp import local_coordinates, stamp
+                        corner_world = stamp(origin, R, local_coordinates(residue, dir_str))
 
                     # Record the per-nucleotide rigid frame (UNDEFORMED — the
                     # deformation/cluster post-pass below runs after this loop) so a
@@ -2400,9 +2419,12 @@ def build_atomistic_model(
                     # geometry swings on crossover/skip designs. Keep it per-atom
                     # so the display stays byte-identical (test_atomistic_batch_stamp).
                     sugar_name_to_serial: dict[str, int] = {}
-                    for atom_name, element, n, y, z_local in _sugar_defs:
-                        local = _np.array([n, y, z_local])
-                        world = origin + R @ local
+                    for atom_index, (atom_name, element, n, y, z_local) in enumerate(_sugar_defs):
+                        if corner_world is None:
+                            local = _np.array([n, y, z_local])
+                            world = origin + R @ local
+                        else:
+                            world = corner_world[atom_index]
                         atoms.append(
                             Atom(
                                 serial=serial,
@@ -2433,9 +2455,12 @@ def build_atomistic_model(
                     _, base_bond_defs = tmpl_dict[residue]
                     base_atoms_def = _base_defs
                     base_name_to_serial: dict[str, int] = {**sugar_name_to_serial}
-                    for atom_name, element, n, y, z_local in base_atoms_def:
-                        local = _np.array([n, y, z_local])
-                        world = origin + R @ local
+                    for atom_index, (atom_name, element, n, y, z_local) in enumerate(base_atoms_def):
+                        if corner_world is None:
+                            local = _np.array([n, y, z_local])
+                            world = origin + R @ local
+                        else:
+                            world = corner_world[len(_SUGAR) + atom_index]
                         atoms.append(
                             Atom(
                                 serial=serial,

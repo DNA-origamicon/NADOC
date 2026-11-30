@@ -1,3 +1,4 @@
+import {drawEMVolumes} from '../em_volume.js'
 import * as THREE from 'three'
 import { Pass } from 'three/addons/postprocessing/Pass.js'
 import { traceOutputKey, createTraceOutputCache } from './path_trace_output.js'
@@ -6,7 +7,7 @@ import { createTraceMetrics } from './trace_metrics.js'
 import { createTraceWorkProgress } from './trace_work_progress.js'
 import { geometryLoads } from '../geometry_loads.js'
 
-export const TRACE_DEFAULTS=Object.freeze({pathTracing:false,pathTraceInteractive:true,pathTraceDenoise:true,pathTraceSamples:64,pathTraceExportBackend:'webgl',pathTracePreviewBackend:'webgl'})
+export const TRACE_DEFAULTS=Object.freeze({pathTracing:false,pathTraceInteractive:true,pathTraceDenoise:true,pathTraceAdaptive:false,pathTraceSamples:64,pathTraceExportBackend:'webgl',pathTracePreviewBackend:'webgl'})
 export const traceSamples=value=>Math.max(1,Math.min(512,Math.round(Number(value)||64)))
 const loadEngine=backend=>backend==='optix'?import('./path_trace_native_preview.js').then(m=>m.createNativeTracePreviewEngine):import('./path_trace_engine.js').then(m=>m.createTraceEngine)
 
@@ -19,7 +20,7 @@ export function createTracePreview({scene,camera,renderer,settings,isActive,load
   let completedSamples=0,lastCpuMs=0
   let metricsEnabled=false,moving=false,sceneStamp=null,viewStamp=null,motionChangedAt=0
   const motion=createTraceMotion(),identityCamera=new THREE.Camera()
-  const tracingSettings=()=>Object.fromEntries(Object.entries(settings).filter(([key])=>!['pathTraceSamples','pathTraceExportBackend','pathTraceDenoise'].includes(key)))
+  const tracingSettings=()=>Object.fromEntries(Object.entries(settings).filter(([key])=>!['pathTraceSamples','pathTraceExportBackend','pathTraceDenoise','pathTraceAdaptive'].includes(key)))
   const sceneSignature=()=>fingerprint?fingerprint():traceOutputKey({scene,camera:identityCamera,settings:tracingSettings(),
     width:renderer.domElement.width,height:renderer.domElement.height,viewHeight:renderer.getSize(new THREE.Vector2()).y,ignoreTraceLighting:true})
   function completed(){
@@ -137,6 +138,7 @@ export function createTracePreview({scene,camera,renderer,settings,isActive,load
       if(traced){
         try{
           engine.draw(this.renderToScreen?null:read,{denoise:settings.pathTraceDenoise!==false})
+          drawEMVolumes(r,scene,camera,this.renderToScreen?null:read)
           if(engine.ready?.()??true){
             if(settings.pathTracePreviewBackend!=='optix')work.event({stage:'tracing',fraction:engine.samples/traceSamples(settings.pathTraceSamples),label:`Sampling · ${Math.floor(engine.samples)} / ${traceSamples(settings.pathTraceSamples)}`})
             if(engine.samples>=traceSamples(settings.pathTraceSamples))work.event({stage:'display',fraction:1,label:'Image ready'})
@@ -151,6 +153,7 @@ export function createTracePreview({scene,camera,renderer,settings,isActive,load
   return {
     pass:raster=>new TracePass(raster), stop,
     setMetricsEnabled(value){metricsEnabled=!!value},
+    setAdaptive(value){settings.pathTraceAdaptive=!!value;outputCache.clear()},
     setDenoise(value){settings.pathTraceDenoise=!!value;outputCache.clear();if(error)stop()},
     setInteractive(value){settings.pathTraceInteractive=!!value;stop()},
     setEnabled(value){settings.pathTracing=!!value;stop()},

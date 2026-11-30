@@ -175,3 +175,20 @@ def test_stale_revision_is_rejected(origami):
         )
     assert error.value.status_code == 409
     assert assembly_state.get_or_404() is assembly
+
+
+def test_pattern_edit_replays_new_recorded_command_suffix(origami):
+    from backend.api.assembly import patch_instance, PatchInstanceRequest, undo_assembly
+    command('linear-pattern', [origami], instances=3, spacing=20, direction='X')
+    copied = assembly_state.get_or_404().instances[-1].id
+    patch_instance(copied, PatchInstanceRequest(name='Renamed copy'))
+    before = assembly_state.get_or_404()
+    assert before.feature_log[-1].params['command_version'] == 1
+    edit_assembly_feature(1, EditAssemblyFeatureRequest(params={'spacing': 30}))
+    edited = assembly_state.get_or_404()
+    copy = next(i for i in edited.instances if i.id == copied)
+    assert copy.name == 'Renamed copy'
+    assert copy.transform.to_array()[0, 3] == 70
+    assert [e.id for e in edited.feature_log] == [e.id for e in before.feature_log]
+    undo_assembly()
+    assert assembly_state.get_or_404().instances == before.instances

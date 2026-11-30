@@ -5,7 +5,6 @@ from time import monotonic
 from fastapi import HTTPException
 
 from backend.api.corner_guide import corner_guide
-from backend.api.corner_projection_worker import project_corner_in_worker
 from backend.api.part_corner_commands import CornerCommand, CornerRequest, observe_evaluation
 from backend.api.part_recipe_edit import prepare_change
 
@@ -28,6 +27,7 @@ def evaluate_corner_edit(source, inputs, feature_id, *, on_progress=None, on_gui
     deadline = started + 120
     rebuilding = False
     fit_started = None
+    detail = ''
 
     def checkpoint():
         check()
@@ -54,6 +54,7 @@ def evaluate_corner_edit(source, inputs, feature_id, *, on_progress=None, on_gui
             remaining = 0.
         if on_progress:
             on_progress({'stage': stage, 'percent': percent, 'done': done, 'total': total,
+                         'detail': detail,
                          'elapsed_seconds': elapsed,
                          'remaining_seconds': remaining})
 
@@ -82,9 +83,12 @@ def evaluate_corner_edit(source, inputs, feature_id, *, on_progress=None, on_gui
     with observe_evaluation(operation_id, progress, checkpoint):
         candidate, validation = prepare_change(source, source, index, checkpoint,
             params=request.model_dump(mode='json'), input_binder=bind)
-    status('Projecting Full preview including later features', 3)
-    component = project_corner_in_worker(candidate, on_progress=lambda done, total:
-        status('Fitting approved scaffold and staple geometry', 3 + .99 * done / total if total else 3))
-    status('Full corner preview ready', 4)
+    from backend.api.corner_background_geometry import geometry
+    from backend.api.corner_preview_projection import display_topology
+    component = {**geometry(candidate),'display_topology':display_topology(candidate),
+                 'component_kind':'corner-preview-dna','component_version':1,
+                 'provisional':True,'representation':'native-full-v1','units':'nm','seam_inserts':[]}
+    detail = 'Corner shape ready. Molecular placement will be checked after Apply.'
+    status('Corner preview ready', 4)
     return {'candidate': component, 'feature_id': feature_id,
             'junction_review_required': True, '_validation': validation}, candidate

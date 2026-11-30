@@ -28,10 +28,12 @@ it('does not mistake an interrupted stream or a server rejection for a ready pre
 it.each([undefined, 'feature-1'])('sends the ready-preview token when applying %s', async featureId => {
   const source = { docId: 'test-doc', featureId, expected_design_id: 'part', expected_revision: 3 }
   const parameters = { cluster_id: 'c', position_bp: 84, angle_deg: 90, direction_deg: 15 }
-  const result = await applyCorner(source, parameters, 'prepared-token')
+  const progress = []
+  const result = await applyCorner(source, parameters, 'prepared-token', { onProgress: event => progress.push(event) })
   expect(_request).toHaveBeenLastCalledWith(featureId ? 'PATCH' : 'POST',
     featureId ? '/design/corner/feature-1' : '/design/corner',
     { ...parameters, expected_design_id: 'part', expected_revision: 3, preview_token: 'prepared-token' },
     { docId: 'test-doc' })
   expect(result.corner.reused_preview).toBe(true)
+  expect(progress.map(event => event.percent)).toEqual([25, 75, 100])
 })

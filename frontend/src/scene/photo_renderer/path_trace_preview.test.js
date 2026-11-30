@@ -2,6 +2,7 @@ import { it,expect,vi } from 'vitest'
 import * as THREE from 'three'
 import { createTracePreview } from './path_trace_preview.js'
 import { createGeometryLoads } from '../geometry_loads.js'
+import { makeMultiscaleControls } from '../multiscale_controls.js'
 const flush=()=>new Promise(resolve=>setTimeout(resolve,0))
 function setup(load,buffer=[100,100],maxTextureSize=8192,prepare=()=>{},realFingerprint=false){
   let clock=0,key='a'
@@ -13,6 +14,23 @@ function setup(load,buffer=[100,100],maxTextureSize=8192,prepare=()=>{},realFing
   return {mode,render,raster,geometry,scene,camera,settings,advance(ms=250){clock+=ms},change(){key+='x'}}
 }
 const engine=()=>({samples:0,emSamples:8,step(){this.samples++},draw:vi.fn(),dispose:vi.fn()})
+it('starts and resumes refinement with idle multiscale controls at an oblique pose',async()=>{
+  const create=vi.fn(async()=>engine()),d=setup(async()=>create,[100,100],8192,()=>{},true)
+  d.camera.position.set(-17.53329604780619,15.150513425916278,3.3223355484898054)
+  d.camera.up.set(.042066950499517426,.9958614522516052,.08056264391760905)
+  const controls=makeMultiscaleControls(d.camera,document.createElement('canvas'),
+    new THREE.Vector3(-3.1369699771874773,13.659682618594967,14.233737581816875),()=>new Float64Array())
+  try{
+    for(let pose=0;pose<2;pose++){
+      if(pose)d.camera.position.x+=2
+      for(let frame=0;frame<60;frame++){
+        controls.update();d.advance(16);d.render();await flush()
+      }
+      expect(d.mode.getStatus()).toMatchObject({state:'tracing',samples:2,error:''})
+      expect(create).toHaveBeenCalledTimes(pose+1)
+    }
+  }finally{controls.dispose();d.mode.stop()}
+})
 it('synchronizes new mesh materials before fingerprinting the tracing snapshot',async()=>{
   const e=engine(),create=vi.fn(async()=>e),prepare=vi.fn(()=>d.change())
   const d=setup(async()=>create,[100,100],8192,prepare)

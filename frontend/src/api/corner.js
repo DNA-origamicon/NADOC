@@ -45,12 +45,20 @@ export async function previewCorner(source, parameters, { signal, onEvent }) {
   return readCornerStream(response, onEvent)
 }
 
-export async function applyCorner(source, parameters, previewToken) {
+export async function applyCorner(source, parameters, previewToken, { onProgress = () => {} } = {}) {
   const { docId, featureId, ...identity } = source
+  onProgress({ percent: 25, stage: 'Committing Corner and feature history',
+    detail: 'Reusing the prepared preview. Waiting for the server to confirm the change.' })
   const response = await _request(featureId ? 'PATCH' : 'POST',
     featureId ? `/design/corner/${encodeURIComponent(featureId)}` : '/design/corner',
     { ...identity, ...parameters, preview_token: previewToken }, { docId })
   if (!response) throw new Error(lastErrorMessage() || 'Corner could not be applied.')
-  if (getDocId() === docId) await _syncFromDesignResponse(response)
+  onProgress({ percent: 75, stage: 'Updating design and visualization',
+    detail: 'Corner committed. Transferring the prepared display into the editor.' })
+  if (getDocId() === docId) {
+    await new Promise(resolve => setTimeout(resolve, 0))
+    if (getDocId() === docId) await _syncFromDesignResponse(response, { persistAfterPaint: true })
+  }
+  onProgress({ percent: 100, stage: 'Corner applied', detail: 'Feature history and display updated.' })
   return response
 }

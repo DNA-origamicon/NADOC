@@ -17,6 +17,7 @@ from backend.core.part_history_contract import assess_part_history
 
 @pytest.mark.slow
 def test_preview_commits_exact_candidate_once_without_rebuilding_and_preserves_replay(monkeypatch):
+    monkeypatch.setattr("backend.api.corner_background.ensure", lambda design, **kw: "queued-test")
     with hb.scratch_session(LatticeType.HONEYCOMB):
         hb.create_bundle([[0, 0], [0, 1]], 84, lattice=LatticeType.HONEYCOMB, separate_fresh_extrusions=False)
         source, revision = state.copy_for_persist()

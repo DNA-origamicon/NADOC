@@ -1,0 +1,6 @@
+{
+  "abi": 1,
+  "source_sha256": "cf98e96ddabcc95519af3c45d7e49b420acc303c0a33979be6bcc5034cff20bc",
+  "binary_sha256": "6488a7135f3a9431b75ffa4ff1e3e6ff357542475e6880b319cd3107f2633996",
+  "target": "wasm32"
+}

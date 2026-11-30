@@ -13,16 +13,18 @@ export function initCornerTool({ store, selectionManager, scene, designRenderer,
 }) {
   let picker = null, source = null, sourceDesign = null, cluster = null, values = null
   let controller = null, timer = null, generation = 0, ready = false, applying = false, opened = false
-  let previewToken = null, saveHold = null
+  let previewToken = null, saveHold = null, committing = false, lastProgress = null
   const preview = makePreview({ scene, getLiveRoot: () => designRenderer.getDisplayGeometry()?.root })
   const popup = makePopup({ onChange: change, onInvalid: invalidate, onSelect: select,
     onCancel: cancel, onApply: apply })
   function invalidate() {
-    generation++; ready = false; previewToken = null; clearTimeout(timer); timer = null
+    popup.score?.();
+    generation++; ready = false; previewToken = null; lastProgress = null; clearTimeout(timer); timer = null
     controller?.abort(); controller = null; preview.clear()
   }
   function cancel({ force = false } = {}) {
     if (applying && !force) return
+    if (!committing) applying = false
     invalidate(); picker?.cancel(); picker = null; opened = false
     source = null; sourceDesign = null; cluster = null; popup.hide(); popup.setBusy(false)
     saveHold?.release(); saveHold = null
@@ -71,6 +73,7 @@ export function initCornerTool({ store, selectionManager, scene, designRenderer,
   function change(next) {
     invalidate(); values = next
     if (!source || !cluster) return
+    popup.score?.({ pending: true, coverage: 'Checking exact lookup coverage…', routing: 'Checking native routing…', geometry: 'Pending — full geometry validation starts after Apply.', geometry_pending: true })
     popup.calculating(null, 'Preparing cylinder preview…')
     const epoch = generation
     timer = setTimeout(async () => {
@@ -78,36 +81,63 @@ export function initCornerTool({ store, selectionManager, scene, designRenderer,
       try {
         await calculate(source, parameters(), { signal: controller.signal, onEvent: event => {
           if (epoch !== generation || !opened) return
+          if (event.type === 'score') popup.score?.(event.score)
           if (event.type === 'guide') preview.guide(event.guide)
           if (event.type === 'progress') {
             const eta = event.remaining_seconds
-            popup.calculating(event.percent, `${event.stage}${Number.isFinite(eta) && eta > .1 ? ` · ~${eta.toFixed(1)} s remaining` : ''}`)
+            lastProgress = { ...event, message: `${event.stage}${Number.isFinite(eta) && eta > .1 ? ` · ~${eta.toFixed(1)} s remaining` : ''}` }
+            showPreparation()
           }
           if (event.type === 'ready') {
             if (!event.preview_token) throw new Error('Corner preview has no prepared result. Reopen the tool.')
-            preview.full(event.candidate); previewToken = event.preview_token; ready = true
-            popup.ready('Full corner preview ready.')
+            // Apply will build the live scene; avoid constructing it twice.
+            if (!applying) preview.full(event.candidate)
+            previewToken = event.preview_token; ready = true
+            popup.score?.({ pending: true, coverage: 'Checking exact lookup coverage…',
+              routing: 'Passed native preview routing checks.', motif: 'Checking donor consistency…',
+              geometry: 'Pending — full geometry validation starts after Apply.', geometry_pending: true })
+            popup.ready('Corner shape ready. Placement will be checked after Apply.')
+            // Lookup advice must never hold up an already requested Apply.
+            if (applying) void finishApply()
           }
         } })
+        if (epoch === generation && opened && applying && ready) await finishApply()
       } catch (error) {
         if (epoch !== generation || error.name === 'AbortError') return
-        ready = false; preview.clear(); popup.error(error.message)
+        applying = false; ready = false; preview.clear(); popup.setBusy(false); popup.error(error.message); popup.score?.({ routing: error.message, coverage: 'Unavailable for these inputs.', geometry: 'Not assessed.' })
       }
     }, debounceMs)
   }
+  function showPreparation() {
+    if (!lastProgress) return
+    const percent = applying && Number.isFinite(lastProgress.percent) ? .8 * lastProgress.percent : lastProgress.percent
+    popup.calculating(percent, lastProgress.message, lastProgress.detail || '')
+  }
   async function apply() {
-    if (!ready || applying || !source) return
+    if (applying || !source || !cluster) return
     if (store.getState().currentDesign !== sourceDesign) { cancel(); return }
+    applying = true; popup.setBusy(true)
+    if (ready) await finishApply()
+    else showPreparation()
+    // Otherwise the live preparation stream continues in this popup and commits
+    // only its matching, completed result. Repeated Apply clicks cannot enqueue.
+  }
+  async function finishApply() {
+    if (committing || !applying || !ready) return
     const epoch = generation
-    applying = true; popup.setBusy(true); popup.calculating(null, source.featureId ? 'Updating Corner…' : 'Applying Corner…')
+    committing = true
+    controller?.abort() // Lookup advice is optional once the prepared result is applied.
+    popup.calculating(80, 'Applying Corner', 'Placement checking will continue in the background.')
     try {
-      await commit(source, parameters(), previewToken)
+      await commit(source, parameters(), previewToken, { onProgress: event => {
+        if (epoch === generation && opened) popup.calculating(80 + .2 * event.percent, event.stage, event.detail)
+      } })
       applying = false; if (epoch === generation) cancel()
     } catch (error) {
       applying = false
       if (epoch !== generation) return
-      ready = false; preview.clear(); popup.setBusy(false); popup.error(error.message)
-    }
+      ready = false; preview.clear(); popup.setBusy(false); popup.error(error.message); popup.score?.({ routing: error.message, coverage: 'Unavailable for these inputs.', geometry: 'Not assessed.' })
+    } finally { committing = false }
   }
   function open() {
     if (applying) return

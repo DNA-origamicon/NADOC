@@ -1,0 +1,774 @@
+{
+  "schema": "nadoc-corner-historical-archive-v1",
+  "status": "historical_evidence_not_current_provider_certification",
+  "files": [
+    {
+      "file": "corner-angle-5deg/numeric-clouds.npz",
+      "original_path": ".development-artifacts/corner-angle-5deg/numeric-clouds.npz",
+      "sha256": "263ac84c7396755fb15dbb9afeda51c52650d9c69c3d6bad3207ee5c13f817f8",
+      "bytes": 1503247
+    },
+    {
+      "file": "corner-angle-5deg/scan.json",
+      "original_path": ".development-artifacts/corner-angle-5deg/scan.json",
+      "sha256": "8040205068c313aaad9ad52019db2ca158e5b86ea5b9e596447fef59edd7fc21",
+      "bytes": 8110163
+    },
+    {
+      "file": "corner-fast-fit/hc2-rejected.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/hc2-rejected.json.gz",
+      "sha256": "5802d7b06b3ba3b78daff7f06ff434ff44bb915863a04b21b37d479f6156ddbd",
+      "bytes": 914342
+    },
+    {
+      "file": "corner-fast-fit/hc2.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/hc2.json.gz",
+      "sha256": "1f191bc6559b3a0568f9a2b38a1b557b4aac203ced82f1f340f15daa53660a8e",
+      "bytes": 898837
+    },
+    {
+      "file": "corner-fast-fit/phases/honeycomb-64.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/phases/honeycomb-64.json.gz",
+      "sha256": "acfbee5de0a0ecca5593c95d967fde9300da6dbe9403232f3ba109bad0476ba1",
+      "bytes": 919201
+    },
+    {
+      "file": "corner-fast-fit/phases/honeycomb-65.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/phases/honeycomb-65.json.gz",
+      "sha256": "771913987c7ceb844fcfc05b218426de9bfa26323db2221676a38eba62679ea1",
+      "bytes": 919932
+    },
+    {
+      "file": "corner-fast-fit/phases/honeycomb-66.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/phases/honeycomb-66.json.gz",
+      "sha256": "25291d5ca8969da6c4ccdae2fd3b27f9cea64aa8aa9e9e54a778ee1d27693a6d",
+      "bytes": 918332
+    },
+    {
+      "file": "corner-fast-fit/phases/honeycomb-67.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/phases/honeycomb-67.json.gz",
+      "sha256": "28e4f19e2e04849a2d3d26a2ba66cc1587f2cf396d4063db96b5fd14f6042d79",
+      "bytes": 918623
+    },
+    {
+      "file": "corner-fast-fit/phases/honeycomb-68.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/phases/honeycomb-68.json.gz",
+      "sha256": "d5f27d2e5cbdd129c7cb7a901bf1cb8b169d12c8751332ee3fded88021b4bd2f",
+      "bytes": 916318
+    },
+    {
+      "file": "corner-fast-fit/phases/honeycomb-69.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/phases/honeycomb-69.json.gz",
+      "sha256": "45fac439cba0b93e07f327473edb622e275b712afd5a0f74ad781f97e989f98a",
+      "bytes": 920241
+    },
+    {
+      "file": "corner-fast-fit/phases/honeycomb-70.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/phases/honeycomb-70.json.gz",
+      "sha256": "40e9809a0ba03286be917e8bcf47070fa336b6a114aa692cbb5a9923400f46a9",
+      "bytes": 916065
+    },
+    {
+      "file": "corner-fast-fit/phases/honeycomb-71.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/phases/honeycomb-71.json.gz",
+      "sha256": "a72ca48d99c26f0364547e6e4636abc385f17c81a2f849563d6b8e84d60e7a50",
+      "bytes": 911713
+    },
+    {
+      "file": "corner-fast-fit/phases/honeycomb-72.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/phases/honeycomb-72.json.gz",
+      "sha256": "6c3f81782d7824356f918d537d8652172c90a25c927d9c4c67f4774f0943d9e7",
+      "bytes": 913671
+    },
+    {
+      "file": "corner-fast-fit/phases/honeycomb-73.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/phases/honeycomb-73.json.gz",
+      "sha256": "a252d328acb329e76175a72f9cc1b1792a6f1d091e2391595fedd338940406b5",
+      "bytes": 914414
+    },
+    {
+      "file": "corner-fast-fit/phases/honeycomb-74.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/phases/honeycomb-74.json.gz",
+      "sha256": "324bd88664cf28f3d4c1f55a8e5a9fb1b09361e60c13d5831e862662d4de74c2",
+      "bytes": 914292
+    },
+    {
+      "file": "corner-fast-fit/phases/honeycomb-75.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/phases/honeycomb-75.json.gz",
+      "sha256": "28b103b66215fe34f47aefffdd3c98b6bf1429826df1e01e380de48e9cd02565",
+      "bytes": 916849
+    },
+    {
+      "file": "corner-fast-fit/phases/honeycomb-76.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/phases/honeycomb-76.json.gz",
+      "sha256": "3ea633dc2ac7c2b2e858452dd03f987f4b00679b99067fe04afb4b685b62b5ec",
+      "bytes": 913280
+    },
+    {
+      "file": "corner-fast-fit/phases/honeycomb-77.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/phases/honeycomb-77.json.gz",
+      "sha256": "27cc5fb774ac054526ecab56dfa9eaa3823ea9f983442bf1ba0b616901a5d1e4",
+      "bytes": 913136
+    },
+    {
+      "file": "corner-fast-fit/phases/honeycomb-78.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/phases/honeycomb-78.json.gz",
+      "sha256": "e3caa19175bff3db1c0aa5d7b7f65e10744df1eeac8242dd30753e7d6f5fd5df",
+      "bytes": 912780
+    },
+    {
+      "file": "corner-fast-fit/phases/honeycomb-79.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/phases/honeycomb-79.json.gz",
+      "sha256": "924828810f0fb446045272f05ce061ad3a0dda78c4b13728d73c062ee15d2ee1",
+      "bytes": 913159
+    },
+    {
+      "file": "corner-fast-fit/phases/honeycomb-80.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/phases/honeycomb-80.json.gz",
+      "sha256": "96dc5ff97a9ecda69ba411e37827b59d09672056c4912fa1f5a924d75fac80a9",
+      "bytes": 913168
+    },
+    {
+      "file": "corner-fast-fit/phases/honeycomb-81.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/phases/honeycomb-81.json.gz",
+      "sha256": "6a900300c720fcafac85f3494ec35a5f1f3f3a6dce6aa511497272050a209e6d",
+      "bytes": 912164
+    },
+    {
+      "file": "corner-fast-fit/phases/honeycomb-82.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/phases/honeycomb-82.json.gz",
+      "sha256": "069166bfbe4653683aeeb6c6f5c5ca4a0c23f39f85d6ca77d0a811865d6746aa",
+      "bytes": 906989
+    },
+    {
+      "file": "corner-fast-fit/phases/honeycomb-83.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/phases/honeycomb-83.json.gz",
+      "sha256": "0e17243b8c3bc5a58e317df991ca1b717d987127a0434c5b31fd1fd97592ac23",
+      "bytes": 909616
+    },
+    {
+      "file": "corner-fast-fit/phases/honeycomb-84.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/phases/honeycomb-84.json.gz",
+      "sha256": "0b72c9be244dfc50e3c1f06a9d49b3f1794207421d3bdbef6be314f24e458b55",
+      "bytes": 910174
+    },
+    {
+      "file": "corner-fast-fit/phases/square-64.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/phases/square-64.json.gz",
+      "sha256": "c05d5cd904e3e08df278fcdfe4f8a08f5a2123c19584c526de053ac37bf26968",
+      "bytes": 928712
+    },
+    {
+      "file": "corner-fast-fit/phases/summary.json",
+      "original_path": ".development-artifacts/corner-fast-fit/phases/summary.json",
+      "sha256": "4456cdb47db07cc2bdc263223690dc56ed342c2c76fddad2f9a8d306ba954ea4",
+      "bytes": 11120
+    },
+    {
+      "file": "corner-fast-fit/screened-phases/honeycomb-64.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/screened-phases/honeycomb-64.json.gz",
+      "sha256": "83899eb07cba0144b4328d2bb30f4036130a8b07d86b047e6bf446653b67395e",
+      "bytes": 919441
+    },
+    {
+      "file": "corner-fast-fit/screened-phases/honeycomb-65.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/screened-phases/honeycomb-65.json.gz",
+      "sha256": "a00572d52e73e899c695f4192b1537c671df58b495014718621143f4c4ce779b",
+      "bytes": 920059
+    },
+    {
+      "file": "corner-fast-fit/screened-phases/honeycomb-66.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/screened-phases/honeycomb-66.json.gz",
+      "sha256": "a6dd02567cddd64f27be855ad3494868cfbb71f2b28b117ad5a74def193a3449",
+      "bytes": 918606
+    },
+    {
+      "file": "corner-fast-fit/screened-phases/honeycomb-67.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/screened-phases/honeycomb-67.json.gz",
+      "sha256": "eee345d6a72a3ebbeebecd065908c5ba91b4af3a301437601f51e0d76d77378b",
+      "bytes": 918651
+    },
+    {
+      "file": "corner-fast-fit/screened-phases/honeycomb-68.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/screened-phases/honeycomb-68.json.gz",
+      "sha256": "8966ed7e83a6c4c3db834c28d59bf02b0aa0e06363eafe860297ae7a69f0a7b9",
+      "bytes": 916312
+    },
+    {
+      "file": "corner-fast-fit/screened-phases/honeycomb-69.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/screened-phases/honeycomb-69.json.gz",
+      "sha256": "6b9f9845840b354f2aece5a3a65cbc733f158723a00381c1d94e98f787707b11",
+      "bytes": 920279
+    },
+    {
+      "file": "corner-fast-fit/screened-phases/honeycomb-70.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/screened-phases/honeycomb-70.json.gz",
+      "sha256": "a0f216497a1a35aea67442f6aa24fe25637215a9574d8a41880d4cf4d52c0abb",
+      "bytes": 916185
+    },
+    {
+      "file": "corner-fast-fit/screened-phases/honeycomb-71.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/screened-phases/honeycomb-71.json.gz",
+      "sha256": "f97f563cb92f4ce2068becb19e3009255d0b00e657af6a069624bb1f7383a9d9",
+      "bytes": 911797
+    },
+    {
+      "file": "corner-fast-fit/screened-phases/honeycomb-72.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/screened-phases/honeycomb-72.json.gz",
+      "sha256": "1652d3fd7a1177f0764f448eb0907c50452f3007a15aec396e76c26b954755eb",
+      "bytes": 913931
+    },
+    {
+      "file": "corner-fast-fit/screened-phases/honeycomb-73.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/screened-phases/honeycomb-73.json.gz",
+      "sha256": "03782f9bd04d91ddaf79c440dc17ecff1e2cf12947957fc29e49d37f394eb802",
+      "bytes": 898840
+    },
+    {
+      "file": "corner-fast-fit/screened-phases/honeycomb-74.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/screened-phases/honeycomb-74.json.gz",
+      "sha256": "f67997e58fd7b5e7dc54ef5abc3563b33565bbf0340518978838b8bdaf8f3c97",
+      "bytes": 914550
+    },
+    {
+      "file": "corner-fast-fit/screened-phases/honeycomb-75.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/screened-phases/honeycomb-75.json.gz",
+      "sha256": "240edb5518e80a5da6d0deeacfa17549dc488af45d137a1e8a8ad52b65e5cee4",
+      "bytes": 900942
+    },
+    {
+      "file": "corner-fast-fit/screened-phases/honeycomb-76.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/screened-phases/honeycomb-76.json.gz",
+      "sha256": "c5fbc4c3cfd6dbcadf7f870f4fe82e4a4200dd88280267ec282d62e666ff2320",
+      "bytes": 913314
+    },
+    {
+      "file": "corner-fast-fit/screened-phases/honeycomb-77.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/screened-phases/honeycomb-77.json.gz",
+      "sha256": "a6d5f5212c127d5798a6eb319ef7c903a853b9bf2f70d6152e68f4fa3fad3c7b",
+      "bytes": 913292
+    },
+    {
+      "file": "corner-fast-fit/screened-phases/honeycomb-78.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/screened-phases/honeycomb-78.json.gz",
+      "sha256": "e8d41fcd90b73a66fba129d8004ad763096dd79af28d5e77efd31287baa52a15",
+      "bytes": 912810
+    },
+    {
+      "file": "corner-fast-fit/screened-phases/honeycomb-79.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/screened-phases/honeycomb-79.json.gz",
+      "sha256": "16a12aa322ae7e88e085d585eea273b6c5caf3ae621e53e223bc4debb323d413",
+      "bytes": 913397
+    },
+    {
+      "file": "corner-fast-fit/screened-phases/honeycomb-80.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/screened-phases/honeycomb-80.json.gz",
+      "sha256": "6188aafb73d919f85ab0f6b2f46d712d2f83a804fb7ee555698455a24dea28af",
+      "bytes": 895645
+    },
+    {
+      "file": "corner-fast-fit/screened-phases/honeycomb-81.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/screened-phases/honeycomb-81.json.gz",
+      "sha256": "b34cc5419b8852c414502f9db4811308af232509d2f222f7f15a99d6dd62cc43",
+      "bytes": 897446
+    },
+    {
+      "file": "corner-fast-fit/screened-phases/honeycomb-82.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/screened-phases/honeycomb-82.json.gz",
+      "sha256": "1a8e5f1e9c598e1e60692130a62fa25449d56307319f73cf9925677ec26472a0",
+      "bytes": 906901
+    },
+    {
+      "file": "corner-fast-fit/screened-phases/honeycomb-83.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/screened-phases/honeycomb-83.json.gz",
+      "sha256": "444083d6c00c8994114607d6197b36b42c242a2c2f4163e3646bf646e75cb1e0",
+      "bytes": 909846
+    },
+    {
+      "file": "corner-fast-fit/screened-phases/honeycomb-84.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/screened-phases/honeycomb-84.json.gz",
+      "sha256": "9be9b81ab3d346b6fdf4e651528060352b88ff37c91f835cfd52a8de1137b188",
+      "bytes": 910331
+    },
+    {
+      "file": "corner-fast-fit/screened-phases/square-64.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/screened-phases/square-64.json.gz",
+      "sha256": "48142b9728810517702737ccc2e0e66b194fb52e4687bbe8fd561246eb56a4d9",
+      "bytes": 928645
+    },
+    {
+      "file": "corner-fast-fit/screened-phases/square-65.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/screened-phases/square-65.json.gz",
+      "sha256": "da3eab0e6df29e73e5ae053a8cb712d7c6617364b5f3cd7667e201dc029c806b",
+      "bytes": 926290
+    },
+    {
+      "file": "corner-fast-fit/screened-phases/square-66.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/screened-phases/square-66.json.gz",
+      "sha256": "be7dfc2de06d1b5ac456fdaaebbdde4acc502e158c98a02035167d94f24a4cd9",
+      "bytes": 922173
+    },
+    {
+      "file": "corner-fast-fit/screened-phases/square-67.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/screened-phases/square-67.json.gz",
+      "sha256": "831f04adc793d0c747cceefb210f231a57a856fd1e47a33db2546205ae125f3e",
+      "bytes": 924332
+    },
+    {
+      "file": "corner-fast-fit/screened-phases/square-68.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/screened-phases/square-68.json.gz",
+      "sha256": "301ce5a21262d5ec7376a8c6e2bc4f577149ed0171c1ad36d20e60c21a9722e8",
+      "bytes": 907447
+    },
+    {
+      "file": "corner-fast-fit/screened-phases/square-69.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/screened-phases/square-69.json.gz",
+      "sha256": "02edb0c12a7c8731b87dccf5a2e406c5e27907766229079e8036d5b257211863",
+      "bytes": 926001
+    },
+    {
+      "file": "corner-fast-fit/screened-phases/square-70.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/screened-phases/square-70.json.gz",
+      "sha256": "9ca9a132896a4363af2bac4a8c7f8275bd11cc7206eec2b35817646c411738af",
+      "bytes": 910931
+    },
+    {
+      "file": "corner-fast-fit/screened-phases/square-71.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/screened-phases/square-71.json.gz",
+      "sha256": "db745f0aaedeba56f54784b5311ee6d473b545cc0065056d76bdc74a4860d0a9",
+      "bytes": 921510
+    },
+    {
+      "file": "corner-fast-fit/screened-phases/square-72.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/screened-phases/square-72.json.gz",
+      "sha256": "cdf69953a1001407cd9113485051ae1ff2bf5f56a2fdc56dc738a8dffc99a1c8",
+      "bytes": 924043
+    },
+    {
+      "file": "corner-fast-fit/screened-phases/square-73.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/screened-phases/square-73.json.gz",
+      "sha256": "41fa290e361ab918666f07cd27f4b8ba4a693263484d13730705b370e77d30ef",
+      "bytes": 923063
+    },
+    {
+      "file": "corner-fast-fit/screened-phases/square-74.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/screened-phases/square-74.json.gz",
+      "sha256": "199597146cbda53a37b162c7fb58fb350fcf2da3acad1ceaf5e7057fc481c034",
+      "bytes": 905877
+    },
+    {
+      "file": "corner-fast-fit/screened-phases/square-75.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/screened-phases/square-75.json.gz",
+      "sha256": "72a79b6af3b25af22f0fef0d7ae23688de45ad95340fdbd542e97ce96572fb0a",
+      "bytes": 924489
+    },
+    {
+      "file": "corner-fast-fit/screened-phases/square-76.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/screened-phases/square-76.json.gz",
+      "sha256": "56f76b539c1c1736b92d1811d1ff38e9a37018c53bbca6290b29e9b494e05847",
+      "bytes": 907098
+    },
+    {
+      "file": "corner-fast-fit/screened-phases/square-77.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/screened-phases/square-77.json.gz",
+      "sha256": "178eafc3fdf10d751ba9505f105c03598a1d4e6507c92cdf856300cc36c567d5",
+      "bytes": 916059
+    },
+    {
+      "file": "corner-fast-fit/screened-phases/square-78.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/screened-phases/square-78.json.gz",
+      "sha256": "3610148ddcca3b7bc15bc9404aac53bd7abf0f2577278964ba60e3b77798fa19",
+      "bytes": 917572
+    },
+    {
+      "file": "corner-fast-fit/screened-phases/square-79.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/screened-phases/square-79.json.gz",
+      "sha256": "a4d5ac3712ea24bf57fcddabbdda44a77b7d7e6bba9ef3e367a897c101f8ea53",
+      "bytes": 919904
+    },
+    {
+      "file": "corner-fast-fit/screened-phases/square-80.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/screened-phases/square-80.json.gz",
+      "sha256": "65f9d5c55d14203ebe41ea9fa09069781b5734b7ef47e2d29f61b4691547dce1",
+      "bytes": 925092
+    },
+    {
+      "file": "corner-fast-fit/screened-phases/square-81.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/screened-phases/square-81.json.gz",
+      "sha256": "20124ef7c042fdbaf8fd66c5f08bb81e7604bc90be7f60b5d3ee1d6c62cde7f9",
+      "bytes": 923815
+    },
+    {
+      "file": "corner-fast-fit/screened-phases/square-82.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/screened-phases/square-82.json.gz",
+      "sha256": "e8a011b296bf9b6f310f0789eba73d3f529f8572486ad147727ee7c24dd84040",
+      "bytes": 923028
+    },
+    {
+      "file": "corner-fast-fit/screened-phases/square-83.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/screened-phases/square-83.json.gz",
+      "sha256": "7cf56d9ea379d8b54f73215dcaedc9cf901bfa635cd75e552e743e5058fdc7aa",
+      "bytes": 922596
+    },
+    {
+      "file": "corner-fast-fit/screened-phases/square-84.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/screened-phases/square-84.json.gz",
+      "sha256": "59805b30d1b94942b0f23013376a459c7c9ebd6b98e43dad05ca033dc0012015",
+      "bytes": 919609
+    },
+    {
+      "file": "corner-fast-fit/screened-phases/square-85.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/screened-phases/square-85.json.gz",
+      "sha256": "44a8fae8d8fe1ef7e337e2636757d695c70dd716dc26a4311612453a044a64eb",
+      "bytes": 902324
+    },
+    {
+      "file": "corner-fast-fit/screened-phases/square-86.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/screened-phases/square-86.json.gz",
+      "sha256": "4adb06ebd4dbf482d11d763d771da4715eedffd78261abb467d607b5f983ee44",
+      "bytes": 920814
+    },
+    {
+      "file": "corner-fast-fit/screened-phases/square-87.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/screened-phases/square-87.json.gz",
+      "sha256": "0ae2414d9e2d9b280c2c2f763afc0503fb99c109b5075bf6095d5d88feebc308",
+      "bytes": 903379
+    },
+    {
+      "file": "corner-fast-fit/screened-phases/square-88.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/screened-phases/square-88.json.gz",
+      "sha256": "df36383509ce83282155225399682b7b27c65d6c83897bf36000f7ddabad585e",
+      "bytes": 914462
+    },
+    {
+      "file": "corner-fast-fit/screened-phases/square-89.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/screened-phases/square-89.json.gz",
+      "sha256": "3a4328b2ee25fba59301c4d844115dcb81381823f0606c034c2ad7e235865366",
+      "bytes": 918233
+    },
+    {
+      "file": "corner-fast-fit/screened-phases/square-90.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/screened-phases/square-90.json.gz",
+      "sha256": "ad22e17cafc1d2447723c4bedd67cb02ff9894d21aa50ce08cd38399ca2ea336",
+      "bytes": 918427
+    },
+    {
+      "file": "corner-fast-fit/screened-phases/square-91.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/screened-phases/square-91.json.gz",
+      "sha256": "eb9d8828aabdcbbd08b9b888862f19e951468e55f94c99c4d5e65d09bb28c713",
+      "bytes": 921862
+    },
+    {
+      "file": "corner-fast-fit/screened-phases/square-92.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/screened-phases/square-92.json.gz",
+      "sha256": "0e137cec573be381606df40a12355e7637f9b5726ed4ceac78b12a4a4e240173",
+      "bytes": 920612
+    },
+    {
+      "file": "corner-fast-fit/screened-phases/square-93.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/screened-phases/square-93.json.gz",
+      "sha256": "053b7753ae47ca9f68eec6ab6bd51f1523d23ab7694f32d3aedf399f010fe176",
+      "bytes": 919448
+    },
+    {
+      "file": "corner-fast-fit/screened-phases/square-94.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/screened-phases/square-94.json.gz",
+      "sha256": "6c1464f6277dee7407522b0e2e1a268ea4f7a8b7b46a8ae5290f41d747f99599",
+      "bytes": 919893
+    },
+    {
+      "file": "corner-fast-fit/screened-phases/square-95.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/screened-phases/square-95.json.gz",
+      "sha256": "8d72b257af013177042bafb1cf0ceac768b216d505f6adc2b45e16c02e2604f7",
+      "bytes": 916823
+    },
+    {
+      "file": "corner-fast-fit/screened-phases/summary.json",
+      "original_path": ".development-artifacts/corner-fast-fit/screened-phases/summary.json",
+      "sha256": "0d087720a725e287be25c61938ba49bac58b512f09f5c994619e5443d1e0cbe6",
+      "bytes": 44055
+    },
+    {
+      "file": "corner-fast-fit/six-hb.json.gz",
+      "original_path": ".development-artifacts/corner-fast-fit/six-hb.json.gz",
+      "sha256": "6783973c4231971f8faec21f4ec8538a8374ef897209d57fcbebfa2e9505f807",
+      "bytes": 2615889
+    },
+    {
+      "file": "corner-lookup/donors/45-2x1.json.gz",
+      "original_path": ".development-artifacts/corner-lookup/donors/45-2x1.json.gz",
+      "sha256": "79c3332eee5b9e3bc69aa33bb00f7790f714efd9fb92cb127e7a6b72a259bbe6",
+      "bytes": 1136534
+    },
+    {
+      "file": "corner-lookup/donors/45-depth.json.gz",
+      "original_path": ".development-artifacts/corner-lookup/donors/45-depth.json.gz",
+      "sha256": "8b8c3676a12be007e3ed3de900d6725a331c4c660cca4cf7462041a0d348490a",
+      "bytes": 8258068
+    },
+    {
+      "file": "corner-lookup/donors/50-2x1.json.gz",
+      "original_path": ".development-artifacts/corner-lookup/donors/50-2x1.json.gz",
+      "sha256": "e03d18133fd1594e3f08625f81e9dde2925d4c6465573d34010260bec0e3e75e",
+      "bytes": 1141947
+    },
+    {
+      "file": "corner-lookup/donors/50-depth.json.gz",
+      "original_path": ".development-artifacts/corner-lookup/donors/50-depth.json.gz",
+      "sha256": "062d87cee3980e5b9437415567ca0714bf46cffbd46c51be4be87ad4dce84d7e",
+      "bytes": 8289229
+    },
+    {
+      "file": "corner-lookup/donors/55-2x1.json.gz",
+      "original_path": ".development-artifacts/corner-lookup/donors/55-2x1.json.gz",
+      "sha256": "49d9468a6e277ca506c1f52b0857351599240e19e418a1508baeb9416fb40a88",
+      "bytes": 1141264
+    },
+    {
+      "file": "corner-lookup/donors/55-depth.json.gz",
+      "original_path": ".development-artifacts/corner-lookup/donors/55-depth.json.gz",
+      "sha256": "4d39d9413d736874a1e707ccea2adf64357b6f6b8ad541b458344da9bbb01d7c",
+      "bytes": 8265191
+    },
+    {
+      "file": "corner-lookup/donors/60-2x1.json.gz",
+      "original_path": ".development-artifacts/corner-lookup/donors/60-2x1.json.gz",
+      "sha256": "3f9a373254bb9529a400224a4be1725a6193e9ea19ed9283db8b68c27db42d90",
+      "bytes": 1130308
+    },
+    {
+      "file": "corner-lookup/donors/60-depth.json.gz",
+      "original_path": ".development-artifacts/corner-lookup/donors/60-depth.json.gz",
+      "sha256": "663111f1cfb841d7374537244f239ec5a09e677b85bf403fa75eaa3fd406a274",
+      "bytes": 8228387
+    },
+    {
+      "file": "corner-lookup/donors/65-2x1.json.gz",
+      "original_path": ".development-artifacts/corner-lookup/donors/65-2x1.json.gz",
+      "sha256": "45adbf14178e40b4e25eb425a60ae5a88a61a678913692ec95b14fd536132055",
+      "bytes": 1138898
+    },
+    {
+      "file": "corner-lookup/donors/65-depth.json.gz",
+      "original_path": ".development-artifacts/corner-lookup/donors/65-depth.json.gz",
+      "sha256": "511a8c162d862bae46e57e2d45a3f9afdffad92b6fc07b6c7175848dd83dfe0d",
+      "bytes": 8266702
+    },
+    {
+      "file": "corner-lookup/donors/70-2x1.json.gz",
+      "original_path": ".development-artifacts/corner-lookup/donors/70-2x1.json.gz",
+      "sha256": "fc8f9f84f61103d9f3ca6c03eea04bfb1ef1d2e559196cacb127a1767d48c859",
+      "bytes": 1136102
+    },
+    {
+      "file": "corner-lookup/donors/70-depth.json.gz",
+      "original_path": ".development-artifacts/corner-lookup/donors/70-depth.json.gz",
+      "sha256": "4ff4143d5f2e30e2a2b12554a7515bbbc96f1220caa34957b7f5b4451de59764",
+      "bytes": 8250588
+    },
+    {
+      "file": "corner-lookup/donors/75-2x1.json.gz",
+      "original_path": ".development-artifacts/corner-lookup/donors/75-2x1.json.gz",
+      "sha256": "c59da45b1d3c5c56034f1c2feab9367e2a8ec1e36e1786fc7374e169d6b1e658",
+      "bytes": 1135548
+    },
+    {
+      "file": "corner-lookup/donors/75-depth.json.gz",
+      "original_path": ".development-artifacts/corner-lookup/donors/75-depth.json.gz",
+      "sha256": "b16d25d63093b0f0281a2cda3bb07950c17099340850a1f3765ec9b702a3f5d2",
+      "bytes": 8199986
+    },
+    {
+      "file": "corner-lookup/donors/80-2x1.json.gz",
+      "original_path": ".development-artifacts/corner-lookup/donors/80-2x1.json.gz",
+      "sha256": "c7987ce99fe3315ccd429446b8d49585d9d7235c9060dfbac817a1271bc2b7c4",
+      "bytes": 1128488
+    },
+    {
+      "file": "corner-lookup/donors/80-depth.json.gz",
+      "original_path": ".development-artifacts/corner-lookup/donors/80-depth.json.gz",
+      "sha256": "447958adf8e146a66ef3aaa216c5f10432929de77069249b6b807a2f64ab2bff",
+      "bytes": 8194398
+    },
+    {
+      "file": "corner-lookup/donors/85-2x1.json.gz",
+      "original_path": ".development-artifacts/corner-lookup/donors/85-2x1.json.gz",
+      "sha256": "03e9fd3986b052962abe1e4576bbde2857dd1206c5d38a23c2990bfb96fa1a67",
+      "bytes": 1128219
+    },
+    {
+      "file": "corner-lookup/donors/85-depth-repair.json.gz",
+      "original_path": ".development-artifacts/corner-lookup/donors/85-depth-repair.json.gz",
+      "sha256": "0ee099169a98e63ecbeb17fd58ddfcfc920e1ddfccadf88bfd42a187c489c11a",
+      "bytes": 8231028
+    },
+    {
+      "file": "corner-lookup/donors/90-2x1.json.gz",
+      "original_path": ".development-artifacts/corner-lookup/donors/90-2x1.json.gz",
+      "sha256": "763d56cd7d45a93ad692f6703e0b81f0c46b47f4a0be0132959f528a6a25ea5e",
+      "bytes": 1071889
+    },
+    {
+      "file": "corner-lookup/donors/90-depth.json.gz",
+      "original_path": ".development-artifacts/corner-lookup/donors/90-depth.json.gz",
+      "sha256": "89cd7cc8c01c66e89b7e484b87e19f668d9630913464de5504cbd5cefea5059a",
+      "bytes": 7853035
+    },
+    {
+      "file": "corner-lookup/donors-subunits/45-2x3.json.gz",
+      "original_path": ".development-artifacts/corner-lookup/donors-subunits/45-2x3.json.gz",
+      "sha256": "5f0c414d74d68f407e50f2d44229bd6eb7729bf047a6da1de97c8fa9921630ff",
+      "bytes": 3158424
+    },
+    {
+      "file": "corner-lookup/donors-subunits/50-2x3.json.gz",
+      "original_path": ".development-artifacts/corner-lookup/donors-subunits/50-2x3.json.gz",
+      "sha256": "c4112fc2a895c4416dc795238adcfb048b61598c209bbaa42c3d8118d2e145b8",
+      "bytes": 3172874
+    },
+    {
+      "file": "corner-lookup/donors-subunits/50-3x6.json.gz",
+      "original_path": ".development-artifacts/corner-lookup/donors-subunits/50-3x6.json.gz",
+      "sha256": "f7490e914c13f2877f9da43f312887138a42ce5eba6941840c9f1a90f0a1465d",
+      "bytes": 9319408
+    },
+    {
+      "file": "corner-lookup/donors-subunits/55-2x3.json.gz",
+      "original_path": ".development-artifacts/corner-lookup/donors-subunits/55-2x3.json.gz",
+      "sha256": "34392dd10bdcc80f91a0ac4559e39692bc85901086fe66aa715bc6d290f441bd",
+      "bytes": 3170140
+    },
+    {
+      "file": "corner-lookup/donors-subunits/60-2x3.json.gz",
+      "original_path": ".development-artifacts/corner-lookup/donors-subunits/60-2x3.json.gz",
+      "sha256": "a102b773449fc2c2ac9e876f1ffcba426860099a05ecca3281e110ee26570374",
+      "bytes": 3163938
+    },
+    {
+      "file": "corner-lookup/donors-subunits/60-3x6.json.gz",
+      "original_path": ".development-artifacts/corner-lookup/donors-subunits/60-3x6.json.gz",
+      "sha256": "8f045d3d65daa40b8fa187ffe945e460f0c7086d73cc398f390e050ecd4495b5",
+      "bytes": 9287718
+    },
+    {
+      "file": "corner-lookup/donors-subunits/65-2x3.json.gz",
+      "original_path": ".development-artifacts/corner-lookup/donors-subunits/65-2x3.json.gz",
+      "sha256": "59ff4a73566489a71918a3b31bce8cc1ffd9cecba2a36afdcae72867c4d8eea2",
+      "bytes": 3176047
+    },
+    {
+      "file": "corner-lookup/donors-subunits/70-2x3.json.gz",
+      "original_path": ".development-artifacts/corner-lookup/donors-subunits/70-2x3.json.gz",
+      "sha256": "a1e21d020d9c4465f9f718b8e90f58b63311307380ea9a88731b7686a2ef41c5",
+      "bytes": 3171049
+    },
+    {
+      "file": "corner-lookup/donors-subunits/75-2x3.json.gz",
+      "original_path": ".development-artifacts/corner-lookup/donors-subunits/75-2x3.json.gz",
+      "sha256": "1e3e306b4c76d4b1eee586d6139034c29a290a3101ebc6f1758799206f4fe768",
+      "bytes": 3171762
+    },
+    {
+      "file": "corner-lookup/donors-subunits/80-2x3.json.gz",
+      "original_path": ".development-artifacts/corner-lookup/donors-subunits/80-2x3.json.gz",
+      "sha256": "b8a60c6bba1b4e3bb46f2d3c2bc108150c43943fd56f7649028db77e0c597717",
+      "bytes": 3168270
+    },
+    {
+      "file": "corner-lookup/donors-subunits/85-2x3.json.gz",
+      "original_path": ".development-artifacts/corner-lookup/donors-subunits/85-2x3.json.gz",
+      "sha256": "1de93ab1d5661d65fbcf2f3aa5d3e89f05be3788a5e562875e4f86e9d0388e5f",
+      "bytes": 3151412
+    },
+    {
+      "file": "corner-lookup/donors-subunits/90-2x3.json.gz",
+      "original_path": ".development-artifacts/corner-lookup/donors-subunits/90-2x3.json.gz",
+      "sha256": "c8d875af4d32d9c904be281597b414a1f5db05a0a5c7a372a9b5076ca7fa769e",
+      "bytes": 3007651
+    },
+    {
+      "file": "corner-lookup/lookup-2hb.json.gz",
+      "original_path": ".development-artifacts/corner-lookup/lookup-2hb.json.gz",
+      "sha256": "d72831fe8118a0666ab4b180f70b8c370c20ea0994aede58e09e21498f96c906",
+      "bytes": 1134952
+    },
+    {
+      "file": "corner-lookup/lookup-85-contact.json.gz",
+      "original_path": ".development-artifacts/corner-lookup/lookup-85-contact.json.gz",
+      "sha256": "05999208bcae5d26025be2d6b067a41ed1f96b708682ab1af106a2ff1bb60e24",
+      "bytes": 8201676
+    },
+    {
+      "file": "corner-lookup/lookup-85.json.gz",
+      "original_path": ".development-artifacts/corner-lookup/lookup-85.json.gz",
+      "sha256": "ed2f1ce9fe4d117c97a6bbc5188ba80fbd622949d66368070124249887a009e2",
+      "bytes": 8141060
+    },
+    {
+      "file": "corner-lookup/phase-sweep.json",
+      "original_path": ".development-artifacts/corner-lookup/phase-sweep.json",
+      "sha256": "5e3c3d1f4528237780c8a08b69fa88855440d1d9e4f39b4152b21b4174ca9e32",
+      "bytes": 79490
+    },
+    {
+      "file": "corner-lookup/sources-subunits-preferred.json",
+      "original_path": ".development-artifacts/corner-lookup/sources-subunits-preferred.json",
+      "sha256": "8b8482d138be31c4f34f137815d8ef67486aad8471f3e74de68e5f19360108d4",
+      "bytes": 169971
+    },
+    {
+      "file": "corner-lookup/sources-subunits.json",
+      "original_path": ".development-artifacts/corner-lookup/sources-subunits.json",
+      "sha256": "36f423d055f9fc7ddadf8d41abb8cdb837e2e6a12431f631b03015811b41eab6",
+      "bytes": 169941
+    },
+    {
+      "file": "corner-lookup/sources.json",
+      "original_path": ".development-artifacts/corner-lookup/sources.json",
+      "sha256": "8982e4e357c26baf785cf239002aa6868b2785dcc20061a529ee3b39723d183e",
+      "bytes": 110586
+    },
+    {
+      "file": "corner-lookup/summary.json",
+      "original_path": ".development-artifacts/corner-lookup/summary.json",
+      "sha256": "b02bea87521fae10eefabda6f90f177331c43227f678607511d45b027f4430eb",
+      "bytes": 42874
+    },
+    {
+      "file": "corner-lookup/table/numeric-clouds.npz",
+      "original_path": ".development-artifacts/corner-lookup/table/numeric-clouds.npz",
+      "sha256": "34529917295bd1feed1b15a6a0393cebebc67372233425730d389b68fb31f856",
+      "bytes": 860188
+    },
+    {
+      "file": "corner-lookup/table/scan.json",
+      "original_path": ".development-artifacts/corner-lookup/table/scan.json",
+      "sha256": "f2232c115b28a319398487e0752eebb8749b9a6ac230c46829ff97cce24fb880",
+      "bytes": 4530002
+    },
+    {
+      "file": "corner-lookup/table-subunits/numeric-clouds.npz",
+      "original_path": ".development-artifacts/corner-lookup/table-subunits/numeric-clouds.npz",
+      "sha256": "5c795f6b2fda5dd8713617e5d940be0ebafc721ba42f2fe55b4c70a459d652ee",
+      "bytes": 1319103
+    },
+    {
+      "file": "corner-lookup/table-subunits/scan.json",
+      "original_path": ".development-artifacts/corner-lookup/table-subunits/scan.json",
+      "sha256": "1428ca10041a0975061705af07372cd59c05864eb378b718e42c5b06efee2c62",
+      "bytes": 6949873
+    },
+    {
+      "file": "corner-lookup/table-subunits-preferred/numeric-clouds.npz",
+      "original_path": ".development-artifacts/corner-lookup/table-subunits-preferred/numeric-clouds.npz",
+      "sha256": "4f9437dc85a7051eee7435f042ec0da3379172d9f29a7e123b17ade3382a343c",
+      "bytes": 1319103
+    },
+    {
+      "file": "corner-lookup/table-subunits-preferred/scan.json",
+      "original_path": ".development-artifacts/corner-lookup/table-subunits-preferred/scan.json",
+      "sha256": "2a17c55394f86663236bbadac6a368ef70626165a56172b983c14603e3d6661d",
+      "bytes": 6950367
+    }
+  ]
+}

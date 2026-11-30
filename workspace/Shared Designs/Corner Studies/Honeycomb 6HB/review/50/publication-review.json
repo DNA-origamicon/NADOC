@@ -1,0 +1,22 @@
+{
+  "schema": "nadoc-design-bond-review-v1",
+  "design_sha256": "02e3174acab0ef02eefb93ed7c7bd96e8cbc5c119d23db7cac5bb183f2caf6fb",
+  "report_sha256": "cc5828aedbd9ad5cff33e34cbed57418a065bd0354ab8abe7027e098cd61839f",
+  "reviewer": "Codex \u2014 native HC 6HB angle-series inspection",
+  "reviewed_at": "2026-11-29T02:00:51.806490+00:00",
+  "decision": "reviewed-for-publication",
+  "rationale": "Inspected this exact native 50 degree HC 6HB whole-bundle and seam-detail image in the ten-angle montage, its full bond report and all twelve junctions in junction-census.json. Native Extrude, Make Cluster and Corner construct two arms whose recorded sweep tangents differ by 50.000000 degrees. The six reciprocal seam pairs join viewer labels 0\u20136, 1\u20137, 2\u20138, 3\u20139, 4\u201310 and 5\u201311. All 12 forced records map to these intentional cut-and-rejoined Corner seams; there are no unmatched records or substituted ordinary crossovers. Forced seam insert-chain edges account for 40/1990 all backbone edges and 40/40 interhelix edges. All 1990 edges have measured geometry, with zero above the 1.2 nm Full O5 endpoint envelope; largest reported separation 0.785183 nm. The unchanged native atomistic model passes ring-piercing, severe-contact, covalent-bond and bridge-angle screens. These inspected intentional seams explain the high interhelix forced fraction. No repair or replacement placements were applied.",
+  "limitations": "Geometry study with unknown sequences, one phase and direction, no scaffold/staple origami routing or NAMD/oxDNA qualification. Screened geometry is not physical relaxation or thermodynamic validation.",
+  "evidence": [
+    {
+      "kind": "visual",
+      "path": "native-inspection.png",
+      "sha256": "2b9dd0b02c843afef35b89c9443a2445e714a33072fb144b13f0688d683300e5"
+    },
+    {
+      "kind": "bond-report",
+      "path": "bond-report.json",
+      "sha256": "421945993ecab6750e8f760cf5b365db6d66e2a14202782c6061840bc362b20f"
+    }
+  ]
+}

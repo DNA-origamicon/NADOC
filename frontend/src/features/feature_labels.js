@@ -3,9 +3,10 @@ const names = new Map()
 function family(name, kinds) { for (const kind of kinds.split(' ')) names.set(kind, name) }
 family('Annotations', 'annotations-state')
 family('Corner', 'corner')
+family('Bevel', 'bevel')
 family('View Volumes', 'view-volumes-state')
 family('Extrude', 'bundle-create extrude-segment extrude-continuation extrude-deformed-continuation extrude-frame overhang-extrude')
-family('Move/Rotate', 'cluster_op cluster-pose placement-poses nucleotide-transform nucleotide-transform-batch nucleotide-transform-delete assembly-transform-group assembly-transform-instance assembly-transform-instance-cluster')
+family('Move/Rotate', 'cluster_op cluster-pose placement-poses nucleotide-transform nucleotide-transform-batch nucleotide-transform-delete assembly-transform-group assembly-transform-instance assembly-propagate-fk assembly-transform-instance-cluster')
 family('Bend', 'bend')
 family('Twist', 'twist')
 family('Sweep', 'sweep')
@@ -33,12 +34,14 @@ family('Linker', 'linker-add linker-patch linker-delete')
 family('Flexible Segment', 'flexible-segment-mark flexible-segment-unmark flexible-relax')
 family('Loop', 'strand-loop-set')
 family('Loop/Skip', 'apply-loop-skips autorefine-skips cando-autorefine-marks')
-family('Joint', 'joint-place joint-update joint-delete assembly-add-joint assembly-delete-joint')
-family('Mate', 'assembly-create-mate')
+family('Joint', 'joint-place joint-update joint-delete assembly-add-joint assembly-patch-joint assembly-delete-joint')
+family('Mate', 'assembly-create-mate assembly-refresh-mate')
+family('Instance', 'assembly-patch-instance')
+family('Source Revision', 'assembly-replace-instance-source')
 family('Connector', 'assembly-add-connector assembly-delete-connector')
 family('Part', 'assembly-add-instance assembly-delete-instance assembly-duplicate-instance')
-family('Gear', 'assembly-create-gear assembly-delete-gear')
-family('Belt', 'assembly-create-belt assembly-delete-belt assembly-create-belt-rider assembly-delete-belt-rider')
+family('Gear', 'assembly-create-gear assembly-patch-gear assembly-resolve-gear assembly-delete-gear')
+family('Belt', 'assembly-create-belt assembly-patch-belt assembly-delete-belt assembly-create-belt-rider assembly-delete-belt-rider')
 family('Overhang Connection', 'assembly-overhang-bind assembly-overhang-bind-patch assembly-overhang-unbind assembly-overhang-connection-add assembly-overhang-connection-patch assembly-overhang-connection-delete assembly-overhang-connection-relax')
 family('Import', 'aptamer-import cadnano-import scadnano-import dna-pdb-import protein-import')
 family('Protein Attachment', 'protein-attach protein-attach-patch protein-attach-delete protein-conjugate')
@@ -88,9 +91,9 @@ export function featureLabels(log, prefix = 'F') {
     const ordinal = (counts.get(name) ?? 0) + 1
     counts.set(name, ordinal)
     let raw = String(entry.label ?? entry.name ?? '').trim()
-    if (entry.op_kind === 'corner' && Number.isFinite(entry.params?.angle_deg)
-        && Number.isInteger(entry.params?.position_bp) && /^Corner: [\d.]+° at -?\d+ bp$/.test(raw)) {
-      raw = `Corner: ${entry.params.angle_deg}° at ${entry.params.position_bp} bp`
+    if (['corner', 'bevel'].includes(entry.op_kind) && Number.isFinite(entry.params?.angle_deg)
+        && Number.isInteger(entry.params?.position_bp) && /^(?:Corner|Bevel): [\d.]+° at -?\d+ bp$/.test(raw)) {
+      raw = `${entry.op_kind === 'bevel' ? 'Bevel' : 'Corner'}: ${entry.params.angle_deg}° at ${entry.params.position_bp} bp`
     }
     const detail = [entry.op_kind, entry.op_subtype, entry.feature_type, name].includes(raw) ? '' : raw
     return `${prefix}${index + 1}: ${name} ${ordinal}${detail ? ` [${detail}]` : ''}`

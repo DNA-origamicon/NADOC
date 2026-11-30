@@ -1,0 +1,4 @@
+# Matching the application's uv.lock; Python 3.12, Linux C++17 compiler.
+numpy==2.4.3
+scipy==1.17.1
+orjson==3.11.8

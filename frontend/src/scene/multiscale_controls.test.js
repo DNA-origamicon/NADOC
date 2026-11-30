@@ -3,6 +3,26 @@ import { MOUSE, PerspectiveCamera, Vector3 } from 'three'
 import { makeMultiscaleControls } from './multiscale_controls.js'
 import { attachMouseBindings } from '../viewer/mouse_bindings.js'
 
+it('keeps an idle oblique camera exactly stable while correcting a changed pan basis', () => {
+  const canvas = document.createElement('canvas'), camera = new PerspectiveCamera(35, 1912 / 1185, .1, 2000)
+  camera.position.set(-17.53329604780619, 15.150513425916278, 3.3223355484898054)
+  camera.up.set(.042066950499517426, .9958614522516052, .08056264391760905)
+  const controls = makeMultiscaleControls(camera, canvas,
+    new Vector3(-3.1369699771874773, 13.659682618594967, 14.233737581816875), () => new Float64Array())
+  try {
+    for (let pose = 0; pose < 2; pose++) {
+      if (pose) camera.position.x += 2
+      controls.update(); camera.updateMatrixWorld()
+      const matrix = camera.matrixWorld.clone()
+      expect(Math.abs(camera.up.dot(camera.position.clone().sub(controls.target).normalize()))).toBeLessThan(1e-12)
+      for (let i = 0; i < 120; i++) {
+        controls.update(); camera.updateMatrixWorld()
+        expect(camera.matrixWorld.equals(matrix)).toBe(true)
+      }
+    }
+  } finally { controls.dispose() }
+})
+
 function navigate(distance, remapped) {
   const canvas = document.createElement('canvas')
   canvas.setPointerCapture = () => {}; canvas.releasePointerCapture = () => {}

@@ -1,0 +1,22 @@
+{
+  "schema": "nadoc-design-bond-review-v1",
+  "design_sha256": "2580059114b233d4429e8730b43747b8176a539b3192b9939cc10404c9332cf9",
+  "report_sha256": "94a5cf85c984cb14f566a046fe4a28a1736126473287ab7b9d1e4ae9158deef1",
+  "reviewer": "Codex \u2014 square Corner template study",
+  "reviewed_at": "2026-11-28T19:36:54.350632+00:00",
+  "decision": "reviewed-for-publication",
+  "rationale": "Inspected native-inspection.png whole structure and seam closeup and complete bond-report.json. Native Extrude, Make Cluster and Corner commands construct the square 16-helix bundle with a 90-degree Corner at bp100, with four colored 2x2 blocks along the hinge. All 32 matched forced-ligation records are intentional Corner seams; all 112 interhelix insert-chain edges are forced, comprising 1.7610% of the 6360 backbone edges. There are no unmatched records. No ordinary crossover was replaced. Every backbone edge is measured, none exceeds the 1.2 nm Full-view envelope, and the maximum separation is 0.7663865 nm. Native atom diagnostics find no contacts below 0.08 nm and no ring piercings. Corresponding fixed anchors match to floating-point precision after rigid alignment. The native fitted results are not identical across repeated blocks, and numerical template trials do not alter the delivered native model. Intentional orthogonal Corner connections account for the forced-junction review trigger.",
+  "limitations": "Single angle, phase and cross-section study, not a routed origami or a simulation qualification. Many first-pass native fits reach the 400-iteration cap. A common numerical starting point does not establish a globally clash-free assembled replacement.",
+  "evidence": [
+    {
+      "kind": "visual",
+      "path": "native-inspection.png",
+      "sha256": "6fe99043f8ba3b58ca53bf6a6f89fa023f4ff0995dfad3ce5b6a01c45331906a"
+    },
+    {
+      "kind": "bond-report",
+      "path": "bond-report.json",
+      "sha256": "e90d872ccb5773afe6f1d1c046e28b81e924145f13aa44a6518958946352d892"
+    }
+  ]
+}

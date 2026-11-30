@@ -44,7 +44,7 @@ export async function createWebGPUExport() {
   quad.geometry=quad.geometry.clone()
   const uv=quad.geometry.attributes.uv
   for(let i=0;i<uv.count;i++)uv.setY(i,1-uv.getY(i))
-  let scene=null,camera=null,samples=0,disposed=false
+  let scene=null,camera=null,samples=0,disposed=false,lighting=null
   let lost=''
   device.lost.then(info=>{if(!disposed)lost=info.message||'device lost'})
   async function checked(operation){
@@ -59,11 +59,22 @@ export async function createWebGPUExport() {
   }
   function releaseScene(){scene?.traverse(o=>{o.geometry?.dispose();for(const m of [].concat(o.material??[])){for(const v of Object.values(m))if(v?.isTexture)v.dispose();m.dispose()}});scene?.environment?.dispose();scene=null}
   return {
-    async update(sceneJSON,cameraJSON,signal){
+    async update(sceneJSON,cameraJSON,signal,{smoothEM=false}={}){
+      tracer.maxTransparentBounces=smoothEM?160:5
       signal?.throwIfAborted();releaseScene()
-      scene=new THREE.ObjectLoader().parse(sceneJSON);camera=new THREE.ObjectLoader().parse(cameraJSON)
+      scene=new THREE.ObjectLoader().parse(sceneJSON);camera=new THREE.ObjectLoader().parse(cameraJSON);lighting=null
       buildSignal=signal
       try{await checked(async()=>{await tracer.setSceneAsync(scene,camera);checkWebGPUStorage(tracer._bvhData.storage,device.limits)});signal?.throwIfAborted();samples=0}finally{buildSignal=null}
+    },
+    async updateLighting(lightsJSON,rotation){
+      if(lighting)scene.remove(lighting)
+      else {
+        const lights=[];scene.traverse(o=>{if(o.isLight)lights.push(o)})
+        for(const light of lights){light.removeFromParent();light.target?.removeFromParent()}
+      }
+      lighting=new THREE.ObjectLoader().parse(lightsJSON);scene.add(lighting)
+      scene.environmentRotation.fromArray(rotation);scene.updateMatrixWorld(true)
+      await checked(async()=>{tracer.updateLights();tracer.updateEnvironment()});samples=0
     },
     reset(cameraJSON,w,h){camera=new THREE.ObjectLoader().parse(cameraJSON);tracer.setCamera(camera);tracer.setSize(w,h);target.setSize(w,h);tracer.reset();samples=0},
     get samples(){return samples},

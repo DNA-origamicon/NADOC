@@ -17,7 +17,7 @@ function setup(options = {}) {
   const requests = []
   const calculate = vi.fn((source, parameters, options) => {
     requests.push({ source, parameters, ...options })
-    return new Promise(() => {})
+    return new Promise((resolve, reject) => { Object.assign(requests.at(-1), { resolve, reject }) })
   })
   const commit = vi.fn(async () => {}), showToast = vi.fn()
   tool = initCornerTool({ store, selectionManager: { clearSelection: selection.clear, setSelectionLevel: selection.setLevel },
@@ -53,7 +53,7 @@ it('picks a cluster, shows cylinder then Full preview and commits the frozen sou
   expect(d.preview.full).toHaveBeenCalledWith({ geometry: 'full' })
   document.querySelector('.def-btn.primary').click()
   await Promise.resolve()
-  expect(d.commit).toHaveBeenCalledWith(request.source, request.parameters, 'prepared-corner')
+  expect(d.commit).toHaveBeenCalledWith(request.source, request.parameters, 'prepared-corner', expect.objectContaining({ onProgress: expect.any(Function) }))
   expect(request.signal.aborted).toBe(true)
 })
 it('aborts stale previews, ignores late Full results, and releases everything on document change', async () => {
@@ -64,7 +64,7 @@ it('aborts stale previews, ignores late Full results, and releases everything on
   expect(stale.signal.aborted).toBe(true)
   stale.onEvent({ type: 'ready', preview_token: 'prepared-corner', candidate: {} })
   expect(d.preview.full).not.toHaveBeenCalled()
-  expect(document.querySelector('.def-btn.primary').disabled).toBe(true)
+  expect(document.querySelector('.def-btn.primary').disabled).toBe(false)
   await vi.advanceTimersByTimeAsync(100)
   expect(d.requests[1].parameters.angle_deg).toBe(75)
   d.store.setState({ currentDesign: { id: 'other' } })
@@ -91,7 +91,7 @@ it('edits a recorded Corner by feature identity without selecting or creating an
   d.commit.mockImplementation(() => new Promise(resolve => { complete = resolve }))
   document.querySelector('.def-btn.primary').click()
   expect(document.querySelector('fieldset').disabled).toBe(true)
-  expect(d.commit).toHaveBeenCalledWith(request.source, request.parameters, 'prepared-corner')
+  expect(d.commit).toHaveBeenCalledWith(request.source, request.parameters, 'prepared-corner', expect.objectContaining({ onProgress: expect.any(Function) }))
   d.store.setState({ currentDesign: { id: 'other' } })
   expect(document.getElementById('corner-panel').style.display).toBe('none')
   complete(); await Promise.resolve()
@@ -107,10 +107,11 @@ it('invalidates the completed result when a parameter changes and applies only i
   expect(d.commit).not.toHaveBeenCalled()
   await vi.advanceTimersByTimeAsync(100)
   d.requests[1].onEvent({ type: 'ready', preview_token: 'replacement', candidate: {} })
+  d.requests[1].resolve()
   document.querySelector('.def-btn.primary').click()
   await Promise.resolve()
   expect(d.commit).toHaveBeenCalledWith(d.requests[1].source,
-    { cluster_id: 'c', position_bp: 84, angle_deg: 75, direction_deg: 0 }, 'replacement')
+    { cluster_id: 'c', position_bp: 84, angle_deg: 75, direction_deg: 0 }, 'replacement', expect.objectContaining({ onProgress: expect.any(Function) }))
 })
 
 it('drains an in-flight save before capturing the source and releases the save hold on close', async () => {
@@ -140,4 +141,75 @@ it('releases a pending save hold on document reset and ignores its late completi
   expect(release).toHaveBeenCalledOnce()
   expect(d.requests).toHaveLength(0)
   expect(document.getElementById('corner-panel').style.display).toBe('none')
+})
+
+it('Apply during preparation freezes inputs, follows stages and commits exactly once when ready', async () => {
+  const d = setup(); await selected(d)
+  const request = d.requests[0]
+  const button = document.querySelector('.def-btn.primary')
+  expect(button.disabled).toBe(false)
+  button.click(); button.click()
+  expect(document.querySelector('fieldset').disabled).toBe(true)
+  expect(d.commit).not.toHaveBeenCalled()
+  request.onEvent({ type: 'progress', percent: 40, stage: 'Fitting geometry', detail: 'No complete cached placement' })
+  expect(document.querySelector('progress').value).toBe(32)
+  expect(document.querySelector('[data-ref=corner-progress-detail]').textContent).toContain('No complete cached')
+  let finish
+  d.commit.mockImplementation((...args) => {
+    args[3].onProgress({ percent: 75, stage: 'Updating visualization', detail: 'Prepared result reused' })
+    return new Promise(resolve => { finish = resolve })
+  })
+  request.onEvent({ type: 'ready', preview_token: 'complete', candidate: {} })
+  expect(d.commit).toHaveBeenCalledOnce()
+  request.resolve(); await Promise.resolve()
+  expect(d.commit).toHaveBeenCalledOnce()
+  expect(document.querySelector('progress').value).toBe(95)
+  expect(document.querySelector('[role=status]').textContent).toContain('Updating visualization')
+  finish(); await Promise.resolve(); await Promise.resolve()
+  expect(document.getElementById('corner-panel').style.display).toBe('none')
+})
+
+it('document reset while Apply waits prevents a late ready result from committing', async () => {
+  const d = setup(); await selected(d)
+  document.querySelector('.def-btn.primary').click()
+  window.dispatchEvent(new Event('nadoc:document-reset'))
+  d.requests[0].onEvent({ type: 'ready', preview_token: 'late', candidate: {} })
+  d.requests[0].resolve(); await Promise.resolve()
+  expect(d.commit).not.toHaveBeenCalled()
+  tool.open()
+  expect(document.getElementById('corner-panel').style.display).not.toBe('none')
+})
+
+it('a failed preparation after Apply restores editable inputs and never commits', async () => {
+  const d = setup(); await selected(d)
+  document.querySelector('.def-btn.primary').click()
+  d.requests[0].reject(new Error('Corner search failed'))
+  await Promise.resolve(); await Promise.resolve()
+  expect(d.commit).not.toHaveBeenCalled()
+  expect(document.querySelector('[role=status]').textContent).toBe('Corner search failed')
+  expect(document.querySelector('fieldset').disabled).toBe(false)
+  expect(document.querySelector('.def-btn.primary').disabled).toBe(true)
+  const field = document.getElementById('corner-angleDeg')
+  field.value = '75'; field.dispatchEvent(new Event('input'))
+  expect(document.querySelector('.def-btn.primary').disabled).toBe(false)
+})
+
+it('discards stale scores and applies without waiting for lookup advice to finish', async () => {
+  const d = setup(); await selected(d)
+  const stale = d.requests[0]
+  stale.onEvent({ type: 'score', score: { value: 100, coverage: '4/4 pairs' } })
+  expect(document.querySelector('.corner-score').textContent).toBe('Score: 100%')
+  const field = document.getElementById('corner-positionBp')
+  field.value = '85'; field.dispatchEvent(new Event('input'))
+  expect(document.querySelector('.corner-score').textContent).toBe('Score: —')
+  stale.onEvent({ type: 'score', score: { value: 100 } })
+  expect(document.querySelector('.corner-score').textContent).toBe('Score: —')
+  await vi.advanceTimersByTimeAsync(100)
+  document.querySelector('.def-btn.primary').click()
+  const request = d.requests[1]
+  request.onEvent({ type: 'ready', preview_token: 'ready-before-score', candidate: {} })
+  // The stream promise deliberately remains unresolved (advice still pending).
+  await Promise.resolve()
+  expect(d.commit).toHaveBeenCalledOnce()
+  expect(request.signal.aborted).toBe(true)
 })

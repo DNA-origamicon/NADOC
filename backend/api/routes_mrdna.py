@@ -201,6 +201,8 @@ async def create_mrdna_job(body: CreateMrdnaJobRequest) -> dict:
     from backend.core.solver_resources import check_resources
     check_resources("mrdna", design, body, _workspace())
     design = design.without_reference_geometry()
+    from backend.api.corner_background import require_validated
+    require_validated(design)
     from backend.core.streptavidin import require_coating_simulation_support
     try:
         require_coating_simulation_support(design, 'mrDNA')

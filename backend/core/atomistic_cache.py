@@ -75,6 +75,7 @@ def build_atomistic_model_cached(
     fast_bridges: bool = True,
     measured_positioning: bool = True,
     strand_loop_display: bool = False,
+    retain: bool = True,
 ):
     """``build_atomistic_model(design)`` with a bounded cache + single-flight build.
 
@@ -89,6 +90,11 @@ def build_atomistic_model_cached(
     require_native_full_option(measured_positioning)
 
     from backend.core.strand_loop_atoms import VERSION as LOOP_ATOMS_VERSION
+    from backend.library.corner_runtime_store import validated_model
+    checked_corner = validated_model(design) if not strand_loop_display else None
+    if checked_corner is not None:
+        return checked_corner
+
     base_key = fingerprint if fingerprint is not None else atomistic_fingerprint(design)
     # Bridge construction changes coordinates, so keep exact and interpolated
     # models in distinct cache entries. The placement authority version prevents
@@ -118,18 +124,27 @@ def build_atomistic_model_cached(
         from backend.core.memory_budget import reserve
         from backend.core.memory_sizes import retained_bytes
         from backend.core.sequences import strand_nucleotide_count
+        from backend.core.corner_seam_dependencies import capture_dependencies, remember_model_dependencies
 
         nucleotides = sum(strand_nucleotide_count(s, design) for s in design.strands)
         # Heavy-atom Python models plus placement temporaries; no solvent atoms.
         allowance = 128 * 1024**2 + nucleotides * 32 * 4096
         with reserve(allowance, label='Atomistic model construction'):
-            model = build_atomistic_model(
-                design,
-                fast_bridges=fast_bridges,
-                measured_positioning=measured_positioning,
-                **({"strand_loop_display": True} if strand_loop_display else {}),
-            )
-            charge = int(retained_bytes(model) * 1.25)
+            with capture_dependencies() as trace:
+                model = build_atomistic_model(
+                    design,
+                    fast_bridges=fast_bridges,
+                    measured_positioning=measured_positioning,
+                    **({"strand_loop_display": True} if strand_loop_display else {}),
+                )
+            remember_model_dependencies(model, trace)
+            # Full's Corner projection retains only exact seam landmarks and
+            # dependency certificates. Keeping hundreds of thousands of atom
+            # objects too adds repeated cyclic-GC scans to ordinary UI edits.
+            charge = int(retained_bytes(model) * 1.25) if retain else 0
+
+        if not retain:
+            return model
 
         with _registry_lock:
             if charge > _CACHE_MAX_BYTES:

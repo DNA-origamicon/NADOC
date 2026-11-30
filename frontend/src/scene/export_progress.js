@@ -99,7 +99,7 @@ export const PHASE_ORDER = [
  * @param {boolean} [spec.hasTrajectory]  animation references ≥1 trajectory keyframe
  * @param {boolean} [spec.hasHeavyFrames] a heavy rep (surface/atomistic) is visible,
  *                                        so trajectory frames must be prebuilt
- * @param {string}  [spec.format]         'gif' | 'webm' — names the encode phase
+ * @param {string}  [spec.format]         'gif' | 'webm' | 'mp4' — names the encode phase
  * @returns {Array<{key:string,label:string,weight:number}>} weights summing to 1
  */
 export function planExportPhases({
@@ -116,7 +116,7 @@ export function planExportPhases({
   return keys.map(k => ({
     key:    k,
     label:  k === 'encode'
-      ? `Encoding ${format === 'gif' ? 'GIF' : 'WebM'}`
+      ? `Encoding ${format === 'gif' ? 'GIF' : format === 'mp4' ? 'MP4' : 'WebM'}`
       : PHASE_LABELS[k],
     weight: PHASE_WEIGHTS[k] / total,
     hint:   PHASE_HINTS[k] ?? null,

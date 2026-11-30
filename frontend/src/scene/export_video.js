@@ -1,12 +1,15 @@
+import { withFrameLookahead } from './animation_frame_ahead.js'
+import { yieldTask as _yield } from '../shared/yield_task.js'
+import { withVideoDestination } from './video_destination.js'
 import { traceVideoProgress } from './photo_renderer/path_trace_progress.js'
 import { settleZoomVolumes, drawZoomVolumes } from './zoom_volume_export.js'
 import { settleEMExport, hasVisibleEM } from './em_export.js'
-import { encodeWebM } from './encode_webm.js'
+import { encodeVideo } from './encode_video.js'
 import { assertPlacementExportSafe } from '../viewer/placement_scene_guard.js'
 import { withMediaExport } from '../shared/media_export_activity.js'
 
-export function exportVideo(options) { return withMediaExport(() => captureVideo(options)) }
-export function exportPhotoVideo(options) { return withMediaExport(() => capturePhotoVideo(options)) }
+export function exportVideo(options) { return withMediaExport(() => withVideoDestination(options, captureVideo)) }
+export function exportPhotoVideo(options) { return withMediaExport(() => withVideoDestination(options, capturePhotoVideo, { photo: true })) }
 
 /**
  * Client-side video / GIF export for NADOC animations.
@@ -15,6 +18,7 @@ export function exportPhotoVideo(options) { return withMediaExport(() => capture
  * deterministic regardless of machine speed.
  *
  * Formats
+ *   'mp4'  — WebCodecs H.264 + MP4 muxing for presentation playback
  *   'webm' — WebCodecs + WebM muxing with explicit animation timestamps
  *   'gif'  — gifenc (pure-JS quantizer, no worker required)
  *
@@ -30,7 +34,7 @@ export function exportPhotoVideo(options) { return withMediaExport(() => capture
  *   export bar (see scene/export_progress.js). Every long step reports through this;
  *   `onProgress` remains the per-frame-only callback it always was.
  */
-async function captureVideo({ animation, renderer, scene, camera, player, options = {}, onProgress, onPhase, signal }) {
+async function captureVideo({ animation, renderer, scene, camera, player, options = {}, onProgress, onPhase, signal, videoDestination }) {
   assertPlacementExportSafe(scene)
   const { format = 'webm', fps: fpsOpt, resolution = 'current' } = options
   const fps = Math.max(1, Math.min(60, fpsOpt ?? animation.fps ?? 30))
@@ -66,7 +70,7 @@ async function captureVideo({ animation, renderer, scene, camera, player, option
     if (format === 'gif') {
       await _captureGIF({ animation, canvas, renderer, scene, camera, player, fps, totalDur, onProgress, onPhase, signal })
     } else {
-      await _captureWebM({ animation, canvas, renderer, scene, camera, player, fps, totalDur, onProgress, onPhase, signal })
+      await _captureEncoded({ animation, canvas, renderer, scene, camera, player, fps, totalDur, onProgress, onPhase, signal, videoDestination, format, onArtifact, onFrameTiming })
     }
   } finally {
     player.stop()
@@ -84,7 +88,7 @@ async function captureVideo({ animation, renderer, scene, camera, player, option
  * Render an animation as a video using the photo-mode renderer for each
  * frame. Mirrors `exportVideo` but uses `photoRenderer.renderToBlob(w, h)`
  * to produce tiled high-resolution frames (same path as the Export PNG
- * button), then encodes them with timestamped WebCodecs (WebM) or gifenc (GIF).
+ * button), then encodes them with timestamped WebCodecs (MP4/WebM) or gifenc (GIF).
  *
  * The active Appearance renderer is used, including offline per-frame GPU
  * path tracing when enabled. Capture awaits the configured sample count.
@@ -99,7 +103,7 @@ async function captureVideo({ animation, renderer, scene, camera, player, option
  * @param {function} [opts.onProgress]  — (frac, {frame, frames}) => void
  * @param {AbortSignal} [opts.signal]
  */
-async function capturePhotoVideo({ animation, player, photoRenderer, width, height, options = {}, onProgress, onPhase, signal }) {
+async function capturePhotoVideo({ animation, player, photoRenderer, width, height, options = {}, onProgress, onPhase, signal, videoDestination, onArtifact, onFrameTiming }) {
   assertPlacementExportSafe()
   const { format = 'webm', fps: fpsOpt } = options
   const fps = Math.max(1, Math.min(60, fpsOpt ?? animation.fps ?? 30))
@@ -125,23 +129,22 @@ async function capturePhotoVideo({ animation, player, photoRenderer, width, heig
   // map, and builds the RenderPass/FigurePass(silhouette)/SMAA/Output chain —
   // all synchronous, and on a large scene with shadows on it is seconds.
   onPhase?.('session')
-  const session = photoRenderer.beginFrameSession(width, height, { followMotion: true, signal })
-
+  let session
   try {
+    session = photoRenderer.beginFrameSession(width, height, { followMotion: true, signal })
     // Photo mode owns the lens (and dollied the camera to preserve framing when
     // it was set), so camera poses drive position/target/up only — otherwise the
     // publication lens snaps to whatever FOV the pose was captured at. Inside
     // the try so the session is disposed even if this throws.
     player.setLockFov?.(true)
     if (format === 'gif') {
-      await _captureGIFPhoto({ animation, player, session, w: width, h: height, fps, totalDur, onProgress, onPhase, signal })
+      await _captureGIFPhoto({ animation, player, session, w: width, h: height, fps, totalDur, onProgress, onPhase, signal, onArtifact, onFrameTiming })
     } else {
-      await _captureWebMPhoto({ animation, player, session, w: width, h: height, fps, totalDur, onProgress, onPhase, signal })
+      await _captureEncodedPhoto({ animation, player, session, w: width, h: height, fps, totalDur, onProgress, onPhase, signal, videoDestination, format, onArtifact, onFrameTiming })
     }
   } finally {
     player.setLockFov?.(false)
-    await session.dispose()
-    player.stop()
+    try { await session?.dispose() } finally { player.stop() }
   }
 }
 
@@ -172,29 +175,33 @@ async function _frameToCanvas(session, w, h, scratch, ctx) {
 }
 
 /** Shared photo frame path for release videos and compiled presentation clips. */
-export function photoVideoFrame({ player, session, canvas, ctx, w, h, onPhase, frames }) {
+export function photoVideoFrame({ player, session, canvas, ctx, w, h, onPhase, frames, onFrameTiming }) {
   let frame=0
-  return async t => {
+  return async (t, ahead) => {
+    const started=performance.now()
     if(onPhase)session.setProgressCallback?.(info=>onPhase('capture',traceVideoProgress(info,frame,frames)))
     player.seekTo(t)
     if (await player.settleFrame?.() === false) throw new Error('Animation frame is not ready for export')
-    await _frameToCanvas(session, w, h, canvas, ctx)
-    _drawTextOverlay(ctx, player.getActiveTextOverlay?.(), w, h)
-    frame++
+    await withFrameLookahead(player, async () => {
+      await _frameToCanvas(session, w, h, canvas, ctx)
+      _drawTextOverlay(ctx, player.getActiveTextOverlay?.(), w, h)
+      onFrameTiming?.(frame,performance.now()-started,session.getDiagnostics?.())
+      frame++
+    }, ahead)
   }
 }
 
-async function _captureWebMPhoto({ animation, player, session, w, h, fps, totalDur, onProgress, onPhase, signal }) {
-  const scratch = Object.assign(document.createElement('canvas'), { width: w, height: h })
-  const ctx = scratch.getContext('2d', { willReadFrequently: true })
-  const blob = await encodeWebM({ canvas: scratch, fps, totalDur, onProgress, onPhase, signal,
-    renderFrame: photoVideoFrame({ player, session, canvas: scratch, ctx, w, h, onPhase, frames: Math.ceil(totalDur*fps) }),
+async function _captureEncodedPhoto({ animation, player, session, w, h, fps, totalDur, onProgress, onPhase, signal, videoDestination, format, onArtifact, onFrameTiming }) {
+  const scratch = Object.assign(document.createElement('canvas'), { width: w + (format === 'mp4' ? w % 2 : 0), height: h + (format === 'mp4' ? h % 2 : 0) })
+  const ctx = scratch.getContext('2d', { alpha: format !== 'mp4' })
+  const blob = await encodeVideo({ format, canvas: scratch, fps, totalDur, onProgress, onPhase, signal, writable: videoDestination,
+    renderFrame: photoVideoFrame({ player, session, canvas: scratch, ctx, w, h, onPhase, frames: Math.ceil(totalDur*fps), onFrameTiming }),
   })
   onPhase?.('save')
-  _download(blob, `${animation.name || 'animation'}-photo.webm`)
+  if (blob) { if(onArtifact)await onArtifact(blob);else _download(blob, `${animation.name || 'animation'}-photo.${format}`) }
 }
 
-async function _captureGIFPhoto({ animation, player, session, w, h, fps, totalDur, onProgress, onPhase, signal }) {
+async function _captureGIFPhoto({ animation, player, session, w, h, fps, totalDur, onProgress, onPhase, signal, onArtifact, onFrameTiming }) {
   const { GIFEncoder, quantize, applyPalette } = await import('gifenc')
   const scratch = Object.assign(document.createElement('canvas'), { width: w, height: h })
   const ctx = scratch.getContext('2d', { willReadFrequently: true })
@@ -204,6 +211,7 @@ async function _captureGIFPhoto({ animation, player, session, w, h, fps, totalDu
 
   let palette = null
   for (let i = 0; i <= frameCount; i++) {
+    const started=performance.now()
     if (signal?.aborted) { const e = new Error('Aborted'); e.name = 'AbortError'; throw e }
     const t = Math.min((i / frameCount) * totalDur, totalDur)
     session.setProgressCallback?.(info=>onPhase?.('capture',traceVideoProgress(info,i,frameCount+1)))
@@ -211,6 +219,7 @@ async function _captureGIFPhoto({ animation, player, session, w, h, fps, totalDu
     if (await player.settleFrame?.() === false) throw new Error('Trajectory ions / bounding box are not ready for export')
     await _frameToCanvas(session, w, h, scratch, ctx)
     _drawTextOverlay(ctx, player.getActiveTextOverlay?.(), w, h)
+    onFrameTiming?.(i,performance.now()-started,session.getDiagnostics?.())
     const { data } = ctx.getImageData(0, 0, w, h)
     if (!palette || session.requiresFreshPalette?.() || i % _PALETTE_EVERY === 0) palette = quantize(data, 256)
     const index = applyPalette(data, palette)
@@ -227,34 +236,36 @@ async function _captureGIFPhoto({ animation, player, session, w, h, fps, totalDu
   gif.finish()
   onPhase?.('save')
   await _yield()
-  _download(new Blob([gif.bytesView()], { type: 'image/gif' }), `${animation.name || 'animation'}-photo.gif`)
+  const blob=new Blob([gif.bytesView()], { type: 'image/gif' })
+  if(onArtifact)await onArtifact(blob);else _download(blob, `${animation.name || 'animation'}-photo.gif`)
 }
 
-// ── WebM via MediaRecorder + captureStream(0) ─────────────────────────────────
+// ── MP4 / WebM via timestamped WebCodecs ─────────────────────────────────
 
-async function _captureWebM({ animation, canvas, renderer, scene, camera, player, fps, totalDur, onProgress, onPhase, signal }) {
+async function _captureEncoded({ animation, canvas, renderer, scene, camera, player, fps, totalDur, onProgress, onPhase, signal, videoDestination, format }) {
   const w = canvas.width, h = canvas.height
-  const tmp = Object.assign(document.createElement('canvas'), { width: w, height: h })
-  const ctx = tmp.getContext('2d', { willReadFrequently: true })
-  const blob = await encodeWebM({ canvas: tmp, fps, totalDur, onProgress, onPhase, signal,
+  const tmp = Object.assign(document.createElement('canvas'), { width: w + (format === 'mp4' ? w % 2 : 0), height: h + (format === 'mp4' ? h % 2 : 0) })
+  const ctx = tmp.getContext('2d', { alpha: format !== 'mp4' })
+  const blob = await encodeVideo({ format, canvas: tmp, fps, totalDur, onProgress, onPhase, signal, writable: videoDestination,
     renderFrame: editorVideoFrame({ player, renderer, scene, camera, ctx, canvas, w, h }),
   })
   onPhase?.('save')
-  _download(blob, `${animation.name || 'animation'}.webm`)
+  if (blob) _download(blob, `${animation.name || 'animation'}.${format}`)
 }
 
 /** Shared frame composition for video export and offline presentation compilation. */
 export function editorVideoFrame({ player, renderer, scene, camera, ctx, canvas, w, h }) {
-  return async t => {
+  return async (t, ahead) => {
     player.seekTo(t)
     if (await player.settleFrame?.() === false) throw new Error('Animation frame is not ready for export')
-    await settleEMExport(scene)
-    renderer.render(scene, camera)
-    await settleZoomVolumes(scene)
-    _copyEditorFrame(ctx, canvas, w, h)
-    drawZoomVolumes(scene, ctx, w, h, camera)
-    _drawTextOverlay(ctx, player.getActiveTextOverlay?.(), w, h)
-    frame++
+    await withFrameLookahead(player, async () => {
+      await settleEMExport(scene)
+      renderer.render(scene, camera)
+      await settleZoomVolumes(scene)
+      _copyEditorFrame(ctx, canvas, w, h)
+      drawZoomVolumes(scene, ctx, w, h, camera)
+      _drawTextOverlay(ctx, player.getActiveTextOverlay?.(), w, h)
+    }, ahead)
   }
 }
 
@@ -394,28 +405,6 @@ function _wrapLines(ctx, text, maxWidth) {
     if (line) out.push(line)
   }
   return out
-}
-
-/**
- * Yield to the browser event loop so UI can update (progress bar, etc.).
- *
- * NOT `setTimeout(0)`. Nested timers are clamped to 4 ms once the nesting level
- * passes 5, and — the part that matters — a BACKGROUNDED tab throttles them to
- * ≥1 s, then to once per minute after five minutes hidden. An export the user
- * starts and then switches away from would spend a full second per frame inside
- * the yield alone; on a 300-frame export that is five hours of pure waiting.
- * A MessageChannel posts a task rather than arming a timer, so it is not subject
- * to either clamp while still giving the renderer a chance to paint.
- */
-const _yieldChan = typeof MessageChannel === 'function' ? new MessageChannel() : null
-const _yieldQueue = []
-if (_yieldChan) {
-  _yieldChan.port1.onmessage = () => { _yieldQueue.shift()?.() }
-  _yieldChan.port1.start?.()
-}
-function _yield() {
-  if (!_yieldChan) return new Promise(r => setTimeout(r, 0))
-  return new Promise((r) => { _yieldQueue.push(r); _yieldChan.port2.postMessage(0) })
 }
 
 /**

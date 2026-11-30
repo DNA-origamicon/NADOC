@@ -1,0 +1,22 @@
+{
+  "schema": "nadoc-design-bond-review-v1",
+  "design_sha256": "e2aba0d20a01e76a7f7d963f06a03a021cb4975afed168cf33a6b605916ee26e",
+  "report_sha256": "158e3260429fd27a41d1f863b3881348c1ea19f2c0e288185a2062425b6ad7b8",
+  "reviewer": "Codex \u2014 square Corner shared-publication recheck",
+  "reviewed_at": "2026-11-29T02:07:57.885677+00:00",
+  "decision": "reviewed-for-publication",
+  "rationale": "Fresh review of the actual saved file Square 2x8 - Corner 60deg - direction 0 - bp100 - along hinge.nadoc, preserving the older receipt in review/. Inspected the full native structure and seam detail in the eight-case montage, the complete current bond report, and all 32 recognized Corner links. The recorded arm tangents differ by 60.000000 degrees. All 32 forced records are intentional native Corner seam connections with zero unmatched records; junction-census.json identifies every endpoint by visible label. Native three-command construction independently replays without recovery snapshots and the physical-reference check passes. Forced seam chains contribute 116/6404 total backbone edges and 116/116 interhelix edges. All 6404 edges are measured, zero exceed 1.2 nm, and the largest Full O5 endpoint separation is 0.783374 nm. The current canonical native model passes severe-contact, ring-piercing, covalent-bond and bridge-angle checks. Intentional corner seams explain the high forced-junction fraction without relabeling bonds, changing placements or altering the saved design.",
+  "limitations": "One phase and direction for each construction. No origami routing or simulation qualification. This receipt does not retroactively validate historical candidate placements or waive their provider hashes.",
+  "evidence": [
+    {
+      "kind": "visual",
+      "path": "native-inspection.png",
+      "sha256": "4576ebb32c899ad6751933a68faa3d30115501563e9ff6f53fc03aa7453e5053"
+    },
+    {
+      "kind": "bond-report",
+      "path": "bond-report.json",
+      "sha256": "fd830417e1df292212dd36c207cf66d586e9ac6daa3b9e27ea32e8dbff8499ee"
+    }
+  ]
+}

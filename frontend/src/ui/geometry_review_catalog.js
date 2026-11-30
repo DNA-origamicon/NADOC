@@ -1,4 +1,4 @@
-// Prepared evidence only. Loading a review never runs a candidate fitting policy.
+// Prepared evidence plus an explicitly selected, isolated Corner evaluation.
 const attachmentURL = new URL('./geometry_review_data/platform-attachment.json.gz', import.meta.url).href
 const directURL = new URL('./geometry_review_data/direct-linker.json.gz', import.meta.url).href
 const nativeDirectURL = new URL('./geometry_review_data/direct-native.json.gz', import.meta.url).href
@@ -24,6 +24,27 @@ const loadCornerRenderer = () => import('./corner_placement_review.js')
 
 // Add future prepared issues here, using their own loader and content renderer.
 // Entries sharing a loader share one in-memory bundle until the workspace closes.
+async function reviewCurrentCorner({ signal, profile = 'screened-closure-v1' }) {
+  const { _request, currentRevisionWatermark } = await import('../api/client.js')
+  const { store } = await import('../state/store.js')
+  if (store.getState().assemblyActive) throw new Error('Open a part to review Corner placement.')
+  const source = store.getState().currentDesign
+  if (!source) throw new Error('Open a part containing a recorded Corner first.')
+  const result = await _request('POST', '/design/corner/placement-review', {
+    expected_design_id: source.id, expected_revision: currentRevisionWatermark(),
+    profile,
+  }, { signal })
+  if (!result) throw new Error(store.getState().lastError?.message || 'Corner review failed.')
+  return result
+}
+
+const loadPreparedCornerFit = id => async ({ signal }) => {
+  const { _request } = await import('../api/client.js')
+  const result = await _request('GET', `/corner-placement-reviews/${id}`, undefined, { signal })
+  if (!result) throw new Error('Local Corner review is unavailable or stale. Regenerate and replay its evidence.')
+  return result
+}
+
 export const geometryReviewCases = [
   { id: 'platform', title: 'Platform attachment — rejected draft / candidate', load: loadAttachment },
   { id: 'clear', title: '2HB — unchanged clean control', load: loadAttachment, control: 'clear' },
@@ -36,4 +57,21 @@ export const geometryReviewCases = [
   { id: 'corner-square', title: 'Corner — flat 1×8 square', load: loadCorner, loadRenderer: loadCornerRenderer, control: 'square' },
   { id: 'corner-hc2', title: 'Corner — 2HB honeycomb control', load: loadCorner, loadRenderer: loadCornerRenderer, control: 'hc2' },
   { id: 'corner-sq2', title: 'Corner — 2HB square control', load: loadCorner, loadRenderer: loadCornerRenderer, control: 'sq2' },
+  { id: 'corner-fast-fit-hc2', title: 'Faster fitting — prepared 2HB comparison', load: loadPreparedCornerFit('hc2'), loadRenderer: loadCornerRenderer },
+  { id: 'corner-fast-fit-rejected', title: 'Faster fitting — rejected 2HB trial (ring piercing)', load: loadPreparedCornerFit('hc2-rejected'), loadRenderer: loadCornerRenderer },
+  { id: 'corner-fast-fit-6hb', title: 'Faster fitting — prepared 6HB comparison', load: loadPreparedCornerFit('six-hb'), loadRenderer: loadCornerRenderer },
+  { id: 'corner-fast-fit', title: 'Review Corner Placement — faster fitting (current part)',
+    load: reviewCurrentCorner, loadRenderer: loadCornerRenderer },
+  { id: 'corner-exact-lookup', title: 'Review Corner Placement — exact lookup (current part)',
+    load: options => reviewCurrentCorner({ ...options, profile: 'exact-lookup-v1' }), loadRenderer: loadCornerRenderer },
+  { id: 'corner-repair-piercing', title: 'Review Corner Placement — repair ring piercing (current part)',
+    load: options => reviewCurrentCorner({ ...options, profile: 'repair-piercing-v1' }), loadRenderer: loadCornerRenderer },
+  { id: 'corner-lookup-2hb', title: 'Exact lookup — prepared square 2HB comparison',
+    load: loadPreparedCornerFit('lookup-2hb'), loadRenderer: loadCornerRenderer },
+  { id: 'corner-lookup-85-repair', title: 'Exact lookup — 85° ring-piercing repair',
+    load: loadPreparedCornerFit('lookup-85-repair'), loadRenderer: loadCornerRenderer },
+  { id: 'corner-lookup-85', title: 'Exact lookup — 85° complete bundle',
+    load: loadPreparedCornerFit('lookup-85'), loadRenderer: loadCornerRenderer },
+  { id: 'corner-lookup-85-contact', title: 'Exact lookup — rejected 85° 4×4 transfer (contact)',
+    load: loadPreparedCornerFit('lookup-85-contact'), loadRenderer: loadCornerRenderer },
 ]
