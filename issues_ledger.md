@@ -5722,3 +5722,36 @@ snapshot; only the later BVH build attaches `Promise.race`. Aborting during the
 snapshot rejects that unobserved promise even though snapshot cancellation is
 handled. Attach a rejection observer immediately, retaining the original rejected
 promise for the BVH race. Do not suppress page errors in the integration test.
+
+## ISSUE-289 — [x] Trajectory-only animation unnecessarily replayed build state −1 (2026-11-30)
+
+Plasmonic_test.nadoc animation 1 has four camera keyframes followed by a smooth
+oxDNA trajectory, with no feature-history pins. Adding that trajectory made the
+player bake the current history cursor anyway; the geometry-batch request returned
+409 and playback failed with “Build state -1 could not be prepared” before loading
+any simulation frames. Bake history only for explicit history pins. Existing
+history-replay validation remains unchanged; this is display/export, not authoring.
+
+Unpinned camera segments also need the complete design-display handoff after
+trajectory preparation paints its first saved frame. Restore through the shared
+controller's suspendToDesign path, retain its trajectory buffers, and restore the
+playback flag on resume so Smooth interpolation still applies. Focused regressions
+cover no-history-fetch playback, initial camera handoff, retained frames and resume.
+
+## ISSUE-290 — [x] Dedicated export must await unsmoothed trajectory pages (2026-11-30)
+
+The synchronous trajectory showFrame path can start a page fetch and return before
+painting it. Smooth keyframes already await their interpolation endpoints, but an
+unsmoothed keyframe's settle could finish before its saved frame was ready. The
+dedicated exporter now requests exact settlement through the shared player and
+controller's existing showFrameForExport path. Live playback retains its normal
+coarse-frame policy. A deferred-controller regression proves export settlement
+waits rather than capturing the previous displayed frame.
+
+## ISSUE-291 — [x] Appearance video progress hidden or stalled during local preparation (2026-11-30)
+
+Local export opened modal progress while its sidebar job stayed at zero during
+preparation. Connect the shared session to the local job card immediately,
+including within-frame native progress. Keep the footer visible while settings
+scroll. RunPod transfers show ETA before the first measured render frame.
+Cancel aborts local preparation as well as requesting worker cancellation.

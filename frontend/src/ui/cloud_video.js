@@ -31,7 +31,13 @@ export function initCloudVideo({anchor,getSpec,getLocalArgs,fetchImpl=fetch}) {
     if(!response.ok)throw new Error(typeof value.detail==='string'?value.detail:JSON.stringify(value.detail??value))
     return value
   }
-  let releaseNativePreview=null
+  let releaseNativePreview=null, localJobId=null, liveProgress=null, cancelLocal=null, rowsCache=[], pollVersion=0, pollInFlight=false
+  function paintJobs(){
+    const visible=rowsCache.filter(j=>!jobProgress(j).terminal)
+    jobHost.hidden=!visible.length
+    jobHost.innerHTML=visible.map(job=>videoJobCard(job.id===localJobId&&liveProgress?{...job,live_progress:liveProgress}:job)).join('')
+  }
+  function localJob(job){pollVersion++;localJobId=job.id;rowsCache=[...rowsCache.filter(j=>j.id!==job.id),job];paintJobs()}
   const nativeRange=initDedicatedRange(anchor)
   const history=initVideoHistory({anchor:button,api,refresh:jobs})
   const historyAccess=document.createElement('div');historyAccess.className='pxr-col'
@@ -62,8 +68,12 @@ export function initCloudVideo({anchor,getSpec,getLocalArgs,fetchImpl=fetch}) {
     }catch(error){if(current!==generation)return;busy=false;preview=null;paint();$('[data-message]').textContent=error.message}
   }
   async function jobs(){
+    if(pollInFlight)return
+    pollInFlight=true
+    const version=++pollVersion
     const localArgs=getLocalArgs?.();if(localArgs?.animation)nativeRange.describe(localArgs)
-    try{const {jobs:rows}=await api('');if(disposed)return
+    try{const {jobs:rows}=await api('');if(disposed||version!==pollVersion)return
+      rowsCache=rows
       history.update(rows)
       const visible=rows.filter(j=>!jobProgress(j).terminal)
       if(visible.some(j=>j.source==='dedicated')){
@@ -73,13 +83,14 @@ export function initCloudVideo({anchor,getSpec,getLocalArgs,fetchImpl=fetch}) {
         }
       }
       else {releaseNativePreview?.();releaseNativePreview=null}
-      jobHost.hidden=!visible.length
-      jobHost.innerHTML=visible.map(job=>videoJobCard(job)).join('')
-    }catch(error){$('[data-jobs]').textContent=error.message}
+      paintJobs()
+    }catch(error){if(!disposed)$('[data-jobs]').textContent=error.message}
+    finally{pollInFlight=false}
   }
   async function action(event){
     const node=event.target.closest('[data-stop],[data-resume],[data-local]');if(!node)return
     node.disabled=true
+    if(node.dataset.stop===localJobId)cancelLocal?.()
     try{await api(`/${node.dataset.stop??node.dataset.resume??node.dataset.local}/${node.dataset.stop?'cancel':node.dataset.local?'finish-local':'resume'}`,{method:'POST'});await jobs()}
     catch(error){node.closest('.cloud-job').querySelector('[data-job-error]').textContent=error.message;node.disabled=false}
   }
@@ -102,10 +113,10 @@ export function initCloudVideo({anchor,getSpec,getLocalArgs,fetchImpl=fetch}) {
   $('[data-budget]').addEventListener('input',gate)
   button.onclick=open
   void jobs();timer=setInterval(jobs,3000)
-  return {open,renderLocal:(args,render)=>{
+  return {open,updateLocalProgress(update,onCancel){liveProgress=update;cancelLocal=onCancel;paintJobs()},endLocalProgress(){liveProgress=null;cancelLocal=null;localJobId=null;void jobs()},renderLocal:(args,render)=>{
     const reason=dedicatedEligibility(args),range=nativeRange.read()
-    if(!reason)return renderDedicatedVideo(args,{getSpec,fetchImpl,onChanged:jobs,range})
+    if(!reason)return renderDedicatedVideo(args,{getSpec,fetchImpl,onChanged:jobs,onJob:localJob,range})
     if(range.start||range.count!=null)throw new Error(`${reason}. Clear the Native OptiX frame range to render the full animation.`)
-    return withVideoHistory(args,render,{getSpec,fetchImpl,onChanged:jobs})
+    return withVideoHistory(args,render,{getSpec,fetchImpl,onChanged:jobs,onJob:localJob})
   },dispose(){disposed=true;releaseNativePreview?.();clearInterval(timer);generation++;history.dispose();historyAccess.remove();nativeRange.dispose();dialog.remove();button.remove();jobHost.remove()}}
 }

@@ -4386,3 +4386,31 @@ frames and 50/50 crossfades export through WebGL and OptiX; stale poses reject.
 OptiX reports the expected 56,576 first-frame and 109,625 crossfade cells. The
 regression uses synthetic oxDNA moving-core and NAMD fixed-sphere inputs with
 real EM jobs, no authored documents. Browser scratch and sessions cleaned.
+
+## ISSUE-289 — [x] Camera/trajectory animation prepares only its actual channels
+
+Removed unnecessary historical geometry baking for unpinned animations. Camera
+segments restore the design display after trajectory preparation; entering the
+trajectory resumes the shared controller and its smooth-playback state. No saved
+part, simulation coordinates, or history replay gate is changed. Restore the design
+before capturing cluster bases too, so Stop cannot reinstate prepared trajectory
+coordinates. The real Plasmonic check measures zero nucleotide-position delta
+after Stop.
+
+## ISSUE-290 — [x] Await exact trajectory frames for dedicated exports
+
+Pass exact settlement from native video capture through the shared animation
+player. Unsmoothed keyframes await the controller's saved-frame preparation;
+Smooth keyframes retain their existing adjacent-endpoint interpolation path.
+
+## ISSUE-291 — [x] Unified local/RunPod Appearance progress footer
+
+Local creation publishes the card immediately; preparation and native frame
+fractions update the same bar as RunPod. Serialized polling avoids stale responses
+replacing new jobs. Transfer ETA no longer depends on a rendered frame. The footer
+uses NADOC colors and stays visible at 900px and 720px window heights.
+118 focused tests pass. A browser check exercises real sidebar orchestration with
+mocked GPU/job receipts: preparation, upload, setup, rendering, changing ETA,
+encoding, download, verification, stopping and cancellation. Visual inspection
+confirms readable layout and no horizontal overflow at both heights. No rental
+was made; actual full-animation native validation is documented separately.

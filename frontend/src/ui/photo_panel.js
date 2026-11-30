@@ -904,22 +904,20 @@ export function initPhotoPanel(photoMode, { onExit, store, player, exportPhotoVi
     els.videoBtn.disabled = true
     els.videoBtn.textContent = 'Rendering…'
 
-    // One session owns the popup for the whole run — the bake that happens inside
-    // exportPhotoVideo's `player.play()` (geometry, trajectory download, surface
-    // frame prebuild) reports into these same phases via the animation panel's
-    // player-event handler. Before this it opened a SECOND op-progress on top,
-    // which retitled this popup and replaced its Cancel with the bake's.
+    // Preparation and rendering share one inline progress session. Player bake
+    // events report into these phases instead of opening a second progress UI.
     const cancelCtl = new AbortController()
     const removeCancel = showExportCancel(els.videoBtn, () => { cancelCtl.abort(); player.cancelBake?.() })
     const session = beginExportSession({
       header: 'Exporting Video',
+      ui: {}, // Appearance owns inline progress; preserve the shared bake session.
       phases: planExportPhases({
         hasTrajectory:  trajectoryJobs(anim).size > 0,
         hasHeavyFrames: player.hasHeavyRep?.() ?? false,
         format,
       }),
       onCancel: () => { cancelCtl.abort(); player.cancelBake?.() },
-      onStatus: (u) => { if (els.videoNote) els.videoNote.textContent = u.text },
+      onStatus: (u) => { cloudVideo.updateLocalProgress(u, () => { cancelCtl.abort(); player.cancelBake?.() }); if (els.videoNote) els.videoNote.textContent = u.text },
     })
     try {
       await cloudVideo.renderLocal({
@@ -947,6 +945,7 @@ export function initPhotoPanel(photoMode, { onExit, store, player, exportPhotoVi
     } finally {
       removeCancel()
       endExportSession()
+      cloudVideo.endLocalProgress()
       els.videoBtn.disabled = false
       els.videoBtn.textContent = label
     }

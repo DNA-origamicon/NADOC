@@ -21,3 +21,21 @@
 .video-history [data-directory]{width:100%;box-sizing:border-box;margin:8px 0}
 .video-job-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .video-history [data-delete-review]{border:1px solid var(--color-danger,#f85149);padding:12px;margin-top:12px}
+
+/* One progress area at the bottom of Appearance for local and remote exports. */
+.cloud-video-jobs{position:sticky;bottom:0;z-index:3;box-sizing:border-box;max-height:45vh;overflow:auto;padding:0 14px;background:var(--color-bg-surface,#161b22);border-top:1px solid var(--color-border-default);box-shadow:0 -4px 12px #0002}
+.cloud-video-jobs[hidden]{display:none}
+.cloud-video-jobs .cloud-job:first-child{border-top:0}
+.cloud-job progress{display:block;height:8px;border:0;border-radius:4px;overflow:hidden;accent-color:var(--color-accent-primary,#58a6ff)}
+.cloud-job progress::-webkit-progress-bar{background:var(--color-bg-raised,#30363d);border-radius:4px}
+.cloud-job progress::-webkit-progress-value{background:var(--color-accent-primary,#58a6ff);border-radius:4px}
+.cloud-job progress::-moz-progress-bar{background:var(--color-accent-primary,#58a6ff);border-radius:4px}
+.video-job-stage{margin-top:4px;font-weight:600}
+.video-job-detail,.video-job-eta{margin-top:4px}
+.video-job-eta{color:var(--color-text-secondary)}
+#tab-content-photo:has([data-jobs] [data-live]) .photo-export-cancel{display:none}
+#left-panel:has(#tab-content-photo:not([hidden])){overflow:hidden}
+#left-panel #tab-content-photo:not([hidden]){display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden}
+#tab-content-photo > #photo-settings{flex:1;min-height:0;overflow:auto}
+#tab-content-photo > :not(#photo-settings){flex-shrink:0}
+.sidebar-column[data-panel-type="photo"] > .sidebar-column-body{display:flex;flex-direction:column;overflow:hidden}

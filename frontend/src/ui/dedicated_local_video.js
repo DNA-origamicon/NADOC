@@ -31,7 +31,7 @@ export function initDedicatedRange(anchor) {
   return {describe:args=>{hint.textContent=dedicatedEligibility(args)||'Dedicated Native OptiX renderer · resumable local video'},read:()=>({start:Number(host.querySelector('[data-native-start]').value),count:host.querySelector('[data-native-count]').value===''?null:Number(host.querySelector('[data-native-count]').value)}),dispose:()=>{host.remove();hint.remove()}}
 }
 
-export async function renderDedicatedVideo(args,{fetchImpl=fetch,onChanged=()=>{},range={start:0,count:null},getSpec=async()=>null}={}) {
+export async function renderDedicatedVideo(args,{fetchImpl=fetch,onChanged=()=>{},onJob=()=>{},range={start:0,count:null},getSpec=async()=>null}={}) {
   const signal=args.signal
   const api=async(path,options={},abortable=true)=>{
     const response=await fetchImpl(`/api/video-jobs${path}`,{...options,...(abortable?{signal}:{})})
@@ -59,6 +59,7 @@ export async function renderDedicatedVideo(args,{fetchImpl=fetch,onChanged=()=>{
       width:args.width,height:args.height,fps,frames:count,format:args.options.format,
       render_backend:'optix-dedicated',render_device:'Starting local GPU',samples:s.pathTraceSamples??16,
       em_wavelength:spec?.em?.wavelength_nm??null,calibration_spec:spec?{...spec,start_frame:start,frame_count:count}:null},false)
+    onJob(job)
     signal?.throwIfAborted()
     heartbeat=setInterval(()=>{void post(`/dedicated/${job.id}/heartbeat`).catch(()=>{})},30000)
     onChanged()
@@ -87,7 +88,7 @@ export async function renderDedicatedVideo(args,{fetchImpl=fetch,onChanged=()=>{
           signal?.throwIfAborted();current={index:start+ordinal,tiles:[]}
           args.onPhase?.('session',{done:ordinal,total:count,detail:`Preparing frame ${ordinal+1}/${count} for Native OptiX`})
           args.player.seekTo((start+ordinal)/fps)
-          if(await args.player.settleFrame?.()===false)throw new Error('Animation frame is not ready')
+          if(await args.player.settleFrame?.({exact:true})===false)throw new Error('Animation frame is not ready')
           if(args.player.getActiveTextOverlay?.()?.text)throw new Error('Animation text requires the browser exporter')
           await session.settleOverlays?.();await session.renderFrameToCanvas();frames.push(current)
         }
@@ -103,7 +104,7 @@ export async function renderDedicatedVideo(args,{fetchImpl=fetch,onChanged=()=>{
       signal?.throwIfAborted()
       const row=await api(`/${job.id}`)
       const phase=row.status==='encoding'?'encode':row.status==='verifying'?'save':'capture'
-      args.onPhase?.(phase,{done:row.completed_frames,total:count,detail:row.detail})
+      args.onPhase?.(phase,{done:row.completed_frames+(row.progress?.partial?.frameFraction??0),total:count,detail:row.detail})
       if(row.status==='completed'){onChanged();return row}
       if(row.status==='cancelled')throw new DOMException('Cancelled','AbortError')
       if(row.status==='failed')throw new Error(row.error??'Native rendering failed')

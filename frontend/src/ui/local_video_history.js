@@ -5,7 +5,7 @@ export function localVideoDevice() {
   return ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):'unknown'
 }
 
-export async function withVideoHistory(args,render,{getSpec,fetchImpl=fetch,onChanged=()=>{}}) {
+export async function withVideoHistory(args,render,{getSpec,fetchImpl=fetch,onChanged=()=>{},onJob=()=>{}}) {
   const controller=new AbortController(),abort=()=>controller.abort(args.signal?.reason)
   args.signal?.addEventListener('abort',abort,{once:true})
   if(args.signal?.aborted)abort()
@@ -28,6 +28,7 @@ export async function withVideoHistory(args,render,{getSpec,fetchImpl=fetch,onCh
     job=await request('/local',{name:args.animation.name??'Animation',design_name:spec?.document?.name??'NADOC',format,width:args.width,height:args.height,fps,frames,
       render_backend:backend,render_device:localVideoDevice(),em_wavelength:spec?.em?.wavelength_nm??null,samples:settings.pathTraceSamples??16,
       calibration_spec:spec?{...spec,width:args.width,height:args.height,fps,frame_count:frames,start_frame:0,format}:null})
+    onJob(job)
     const progress=()=>{progressChain=progressChain.then(async()=>{
       if(finished||signal.aborted)return
       const row=await request(`/${job.id}/local-progress`,{completed_frames:done,detail,status,measured_frame_seconds:Object.keys(timings).length?Object.values(timings).reduce((a,b)=>a+b,0)/Object.keys(timings).length:null})

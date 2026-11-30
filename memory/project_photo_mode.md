@@ -27,8 +27,9 @@ tracing. Native replay needs no browser/HTTP: persistent OptiX, headless ModernG
 shared camera EM integration/denoise/grade, PNG checkpoints and FFmpeg MP4/WebM.
 Hash-checked resume and cancellation retain completed frames. Compatible output
 up to2048 per axis combines tiles; larger output retains original bounded tiles.
-Field cache has two-entry/128MiB target,256MiB maximum single field. It is not an
-independent .nadoc evaluator or the normal sidebar/RunPod exporter. Figure effects,
+Field cache has two-entry/128MiB target,256MiB maximum single field. The Appearance
+sidebar uses this worker for local Native OptiX MP4/WebM exports. It is not an
+independent .nadoc evaluator or the RunPod exporter. Figure effects,
 annotations/insets and original-field recomputation in the movie runner remain
 outside this CLI's supported scope. Shared C++/WASM EM preparation remains intact.
 
@@ -1540,3 +1541,32 @@ Scene/camera/material packaging, native camera EM compositor, movie scheduling
 and encoding/recovery are now in the local experimental CLI. UI integration and
 cloud deployment remain separate work. No paid
 cloud jobs, user molecular files or frontend main.js changed (task LOC delta0).
+
+
+## Full camera/trajectory native export (2026-11-30)
+
+ISSUE-289/290: unpinned camera/trajectory animation must not bake feature history.
+Plasmonic animation 1 otherwise failed at cursor -1 with HTTP 409 before loading
+its trajectory. Shared player now bakes only explicit history pins, restores the
+design display before capturing cluster restoration bases, and hands simulation
+ownership back on camera segments. Resume preserves the smooth-playback flag and
+cached trajectory data. Native capture requests exact settlement; unsmoothed
+trajectory pages must finish loading before capture, while smooth interpolation
+awaits both endpoints as before.
+
+104 focused frontend tests pass. Real read-only Plasmonic playback reaches 13s;
+Stop restores nucleotide positions exactly. Sidebar Native OptiX exports all
+390 frames at 720p/30 fps/1 spp, without EM, on RTX 2080 SUPER; full decode and
+history metadata checks pass. Source hash unchanged. This is correctness evidence,
+not a high-quality benchmark: browser scene preparation remains costly for moving
+geometry. See native/dedicated_renderer/README.md for inputs and verification.
+No molecular files or main.js changed in this task (LOC delta 0).
+
+## Inline export progress (2026-11-30)
+
+ISSUE-291: local and RunPod exports share the Appearance footer. Live local session
+updates overlay persisted job progress; Cancel aborts preparation and the worker.
+Settings scroll independently of the visible footer. Transfer ETA works before
+any rendered frame. Browser checks cover stages, changing estimates and cancellation
+with mocked rental responses; visual checks at 1440×900 and 1440×720 pass,
+plus 118 focused unit tests.

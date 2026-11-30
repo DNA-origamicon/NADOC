@@ -455,6 +455,25 @@ describe('initTrajectoryKeyframes.show', () => {
 })
 
 describe('initTrajectoryKeyframes.suspend', () => {
+  it('restores the design during an unpinned camera introduction and resumes smooth playback', async () => {
+    const ox = makeCtrl()
+    const tk = initTrajectoryKeyframes({ getController: () => ox })
+    await tk.prepare(anim(trajKf('A')))
+    tk.setPlaying(true)
+    // Preparing a job paints its first frame even before show() is called.
+    tk.suspend({ restoreDisplay: true })
+    tk.suspend({ restoreDisplay: true })
+    expect(ox.suspended).toBe(1)
+    expect(ox.isActive()).toBe(false)
+    ox.playing = false // suspendToDesign in the real controller stops its clock
+    tk.show('A', 'oxdna', 5)
+    await tk.settle()
+    expect(ox.loads).toEqual(['A'])
+    expect(ox.resumed).toBe(1)
+    expect(ox.playing).toBe(true)
+    expect(ox.shown.at(-1)).toBe(5)
+    tk.release()
+  })
   it('hands the heavy rep back to the design and forces the next frame to re-apply', async () => {
     const ox = makeCtrl()
     const tk = initTrajectoryKeyframes({ getController: () => ox })
@@ -713,5 +732,22 @@ it('settles smooth subframes through the simulation controller and restores exac
   await tk.settle()
   expect(ctrl.showInterpolatedFrame).not.toHaveBeenCalled()
   expect(ctrl.showFrame).toHaveBeenLastCalledWith(11)
+  tk.release()
+})
+
+it('waits for exact unsmoothed export frames instead of capturing a pending page', async () => {
+  const ctrl = makeCtrl()
+  let finish
+  ctrl.showFrameForExport = vi.fn(() => new Promise(resolve => { finish = resolve }))
+  const tk = initTrajectoryKeyframes({ getController: () => ctrl })
+  await tk.prepare(anim(trajKf('A')))
+  tk.show('A', 'oxdna', 75)
+  let settled = false
+  const task = tk.settle({ exact: true }).then(value => { settled = true; return value })
+  await Promise.resolve()
+  expect(ctrl.showFrameForExport).toHaveBeenCalledWith(75)
+  expect(settled).toBe(false)
+  finish(true)
+  expect(await task).toBe(true)
   tk.release()
 })

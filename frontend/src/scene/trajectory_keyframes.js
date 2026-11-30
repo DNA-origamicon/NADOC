@@ -120,6 +120,7 @@ export function initTrajectoryKeyframes({
   let _swapping  = null
   let _requested = null
   let _generation = 0
+  let _playing = false
   let _companionSetup = null
   let _companionJob = null
 
@@ -176,7 +177,9 @@ export function initTrajectoryKeyframes({
     const { engine, scope, stride } = spec
     _remember(ctrl)
     _specs.set(jobId, spec)
-    if (ctrl.prepareTrajectory) {
+    const held = ctrl.activeJobId?.() === jobId && ctrl.mode?.() === 'trajectory'
+      && (ctrl.trajSpecMatches?.(spec) ?? true) && Number(ctrl.trajectoryInfo?.()?.total) > 0
+    if (ctrl.prepareTrajectory && !held) {
       const stop = _pollLoad(jobId, engine, p => onProgress?.({ ...spec, ...p }))
       try {
         await ctrl.prepareTrajectory(jobId, spec, {
@@ -227,6 +230,7 @@ export function initTrajectoryKeyframes({
     }
     _variantFrames.set(variantKey(jobId, spec), _frames.get(jobId))
     _loaded.set(ctrl, jobId)
+    ctrl.setPlaying?.(_playing)
     _lastJob = null; _lastFrame = -1   // the model just moved under us
     _companionJob = null              // the same job may now hold a different range
 
@@ -475,22 +479,30 @@ export function initTrajectoryKeyframes({
    * on the wrong atom. Edge-triggered, so the common all-trajectory and no-trajectory
    * animations never pay for it.
    */
-  function suspend() {
-    if (_lastJob === null && _lastFrame < 0) return   // nothing of ours is showing
+  function suspend({ restoreDisplay = false } = {}) {
+    // Preparation itself can paint the first saved frame before show(). Camera
+    // segments without history pins have no geometry lerp to restore the design.
+    if (_lastJob === null && _lastFrame < 0 &&
+        !(restoreDisplay && [..._loaded.keys()].some(ctrl => ctrl.isActive?.()))) return
     invalidate()
-    for (const ctrl of _loaded.keys()) ctrl.releaseHeavyToDesign?.()
+    for (const ctrl of _loaded.keys()) {
+      if (restoreDisplay && ctrl.suspendToDesign) ctrl.suspendToDesign()
+      else ctrl.releaseHeavyToDesign?.()
+    }
     getCompanion?.('namd')?.setEnabled?.(false, 'traj')
   }
 
   /** Tell the controllers playback is running: while it is, heavy reps are forced to the
    *  pre-built coarse grid (a per-frame exact rebuild would stall the loop). */
   function setPlaying(on) {
+    _playing = !!on
     for (const ctrl of _prev.keys()) ctrl.setPlaying?.(!!on)
   }
 
   /** Abandon an in-flight prepare: aborts a trajectory download in transfer and stops a
    *  grinding prebuild. Leaves whatever landed in place — release() does the restoring. */
   function cancel() {
+    _playing = false
     smoothing.clear()
     _generation++
     _requested = null
@@ -571,7 +583,7 @@ export function initTrajectoryKeyframes({
     show(jobId, engine, frameIdx, companions)
   }
 
-  async function settle() {
+  async function settle({ exact = false } = {}) {
     const generation = _generation
     if (_swapping) await _swapping
     if (generation !== _generation) return false
@@ -579,7 +591,7 @@ export function initTrajectoryKeyframes({
       const request = _requested
       _requested = null
       show(request.jobId, request.engine, request.frameIdx, request.companions, request.spec, request.sample)
-      if (_swapping) return settle()
+      if (_swapping) return settle({ exact })
     }
     if (_companionSetup) await _companionSetup
     if (_lastJob == null || _lastFrame < 0) return true
@@ -587,6 +599,11 @@ export function initTrajectoryKeyframes({
     if (await companion?.settleFrame?.(_lastFrame) === false) return false
     if (generation !== _generation) return false
     const ctrl = getController?.(_specs.get(_lastJob)?.engine)
+    if (exact && !show._smooth) {
+      const job = _lastJob, frame = _lastFrame
+      const ready = await ctrl?.showFrameForExport?.(frame)
+      if (ready === false || generation !== _generation || job !== _lastJob || frame !== _lastFrame) return false
+    }
     return smoothing.settle(ctrl, companion, ctrl?.trajectoryMarkers?.() ?? [])
   }
 

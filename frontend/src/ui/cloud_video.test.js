@@ -93,3 +93,10 @@ it('keeps video history available when Appearance controls are disabled',async()
  expect(document.getElementById('photo-video-history-btn').closest('fieldset')).toBeNull()
  ui.dispose();expect(document.querySelector('#tab-content-photo > .pxr-col')).toBeNull()
 })
+
+it('uses live local preparation progress and reports transfer ETA before any rendered frame',()=>{
+ const p=jobProgress({status:'preparing',source:'dedicated',execution_target:'local',frames:100,completed_frames:0,live_progress:{fraction:.35,text:'Preparing frame 35/100'}})
+ expect(p.fraction).toBe(.35);expect(p.detail).toBe('Preparing frame 35/100')
+ const transfer=jobProgress({status:'uploading',frames:100,transfer:{done:2e6,total:10e6,bytes_per_second:1e6}})
+ expect(transfer.eta).toBe('Transfer ~8 s remaining')
+})

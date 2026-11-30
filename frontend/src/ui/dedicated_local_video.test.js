@@ -27,7 +27,7 @@ it('range controls use optional count and clean up on dispose',()=>{
 })
 function setup(){
  const a=args(),calls=[],seeks=[];let options
- a.player={play:vi.fn(),pause:vi.fn(),stop:vi.fn(),seekTo:t=>seeks.push(t),settleFrame:async()=>true,setLockFov:vi.fn()}
+ a.player={play:vi.fn(),pause:vi.fn(),stop:vi.fn(),seekTo:t=>seeks.push(t),settleFrame:vi.fn(async()=>true),setLockFov:vi.fn()}
  const session={dispose:vi.fn(),renderFrameToCanvas:async()=>{
   await options.packageRequest({width:4,height:4})
   await options.captureTile({depth:new Uint8Array(4),cells:[],shaders:{},tileView:{},settings:{}})
@@ -37,8 +37,10 @@ function setup(){
  return {a,calls,seeks,session,fetchImpl}
 }
 it('prepares selected frames, submits before polling and always restores the player',async()=>{
- const s=setup();await renderDedicatedVideo(s.a,{fetchImpl:s.fetchImpl,range:{start:45,count:2}})
+ const s=setup(),onJob=vi.fn();await renderDedicatedVideo(s.a,{fetchImpl:s.fetchImpl,onJob,range:{start:45,count:2}})
+ expect(onJob).toHaveBeenCalledWith({id:'job'})
  expect(s.seeks).toEqual([1.5,46/30]);expect(s.session.dispose).toHaveBeenCalledOnce();expect(s.a.player.stop).toHaveBeenCalledOnce()
+ expect(s.a.player.settleFrame).toHaveBeenCalledWith({exact:true})
  const manifest=JSON.parse(s.calls.find(([p])=>p.endsWith('/start'))[1].body)
  expect(manifest.frames.map(f=>f.index)).toEqual([45,46]);expect(manifest.frames[0].tiles).toHaveLength(1)
  expect(s.calls.at(-1)[0]).toBe('/api/video-jobs/job')

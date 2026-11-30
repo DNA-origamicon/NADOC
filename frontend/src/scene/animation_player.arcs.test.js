@@ -257,6 +257,36 @@ describe('trajectory ownership — stop() releases only what it took', () => {
                             trajectory_engine: 'oxdna', trajectory_scope: 'job',
                             trajectory_frame_start: 0, trajectory_frame_end: 9 })
 
+  it('plays an unpinned camera/trajectory timeline without replaying construction history', async () => {
+    const fetchGeometry = vi.fn(async () => { throw new Error('Historical replay unavailable') })
+    const h = makeHarness({ design: design(-1), fetchGeometry })
+    h.trajectoryKeyframes.prepare.mockResolvedValue(new Map([['J1', 10]]))
+    h.trajectoryKeyframes.frameCount = () => 10
+    try {
+      await h.player.play({ keyframes: [kf(), trajKf()] })
+      h.player.pause()
+      h.player.seekTo(0.5)
+      h.player.seekTo(3.5)
+      expect(await h.player.settleFrame()).toBe(true)
+      expect(fetchGeometry).not.toHaveBeenCalled()
+      expect(h.calls.lerp).toHaveLength(0)
+      expect(h.trajectoryKeyframes.show).toHaveBeenCalled()
+    } finally { h.player.stop() }
+    expect(h.trajectoryKeyframes.release).toHaveBeenCalledOnce()
+  })
+
+  it('captures design cluster restore bases after handing prepared trajectory geometry back', async () => {
+    const cluster = { id: 'c', helix_ids: HELICES, translation: [0, 0, 0], rotation: [0, 0, 0, 1], pivot: [0, 0, 0] }
+    const h = makeHarness({ design: design(-1), clusterTransforms: [cluster] })
+    h.trajectoryKeyframes.prepare.mockResolvedValue(new Map([['J1', 10]]))
+    try {
+      await h.player.play({ keyframes: [kf(), trajKf()] })
+      expect(h.trajectoryKeyframes.suspend).toHaveBeenCalledWith({ restoreDisplay: true })
+      expect(h.trajectoryKeyframes.suspend.mock.invocationCallOrder[0])
+        .toBeLessThan(h.helixCtrl.captureClusterBase.mock.invocationCallOrder[0])
+    } finally { h.player.stop() }
+  })
+
   it('does not release a hold it never took (no play at all)', () => {
     const h = makeHarness({ design: design(3) })
     h.player.stop()

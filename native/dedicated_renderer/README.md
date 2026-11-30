@@ -63,6 +63,14 @@ runs at a time; a busy-worker failure retains the package for **Finish locally**
 No RunPod job is created by **Render locally**. Dedicated timings are stored under
 `optix-dedicated`, separately from the older browser/RunPod pipeline.
 
+Camera/trajectory timelines without construction-history pins do not replay the
+part's feature history. Camera segments show the design; entering the trajectory
+resumes the shared simulation controller and its smooth-playback state. Dedicated
+capture awaits exact saved frames for unsmoothed keyframes and the adjacent saved
+endpoints for smooth interpolation. All referenced simulation data must remain
+accessible until graphics preparation finishes. Once prepared, the native worker
+needs only the captured package.
+
 ## Capture the matched Plasmonic benchmark
 
 Use the previous pilot's captured Appearance settings or deliberately capture a new
@@ -223,3 +231,37 @@ The retained verification clip and receipts are under
 `.development-artifacts/dedicated-sidebar/`; test workspaces, jobs, PNG checkpoints,
 native scratch and browser credentials are removed. These recovery runs include
 intentional restarts and are not fresh speed benchmarks.
+
+
+### Complete camera/trajectory animation verification
+
+November 30, 2026: `plasmonic_trajectory_video.spec.js` verifies the updated
+Plasmonic animation 1 (source SHA-256
+`69f2d5fa52f0a1446eb7065dabdf5e24e9173b22b6177ebf69858b36de07c4d2`).
+Four camera keyframes are followed by the saved 500-frame oxDNA job
+`3d340d630c1b`, smoothly sampled over the final transition. Ordinary playback
+reaches 13 seconds, endpoint seeks settle, and Stop restores the measured
+nucleotide coordinates exactly. The actual Appearance sidebar exports all 390
+frames to H.264 MP4 at 1280×720/30 fps on an RTX 2080 SUPER. Every encoded frame
+is decoded before publication; video history opens the 13-second movie.
+This functional test uses one sample per pixel, without EM, not final-quality
+rendering or a fresh EM performance comparison.
+
+The opt-in spec needs `NADOC_TRAJECTORY_VIDEO_TEST=1`; additionally set
+`NADOC_TRAJECTORY_NATIVE_TEST=1` for the complete movie. Use the isolated smoke
+configuration and resource guard, a disposable workspace with an archive-index
+reference to the existing job, and detached-worker cleanup. Source files remain
+read-only. Disable bulk Playwright traces for this test: retaining scene uploads
+caused multi-gigabyte test-process growth and resource throttling. The local
+launcher is `.development-artifacts/trajectory-video/check.py`. Compact receipts
+are retained there; temporary graphics, movie and extracted images are removed
+after review. This run took about 46 minutes from export submission, including
+about 15 minutes in the native frame loop; changing geometry still requires
+expensive browser preparation and native scene reconstruction.
+
+Local exports report preparation and native frame progress in the same Appearance
+footer as RunPod, without a separate modal. The footer stays visible while settings
+scroll; Cancel stops preparation and requests worker cancellation.
+`video_progress_layout.spec.js` checks both flows and changing estimates with
+staged backend receipts (no rental), at 900px and 720px window heights. This UI
+check supplements the real native movie check above.
