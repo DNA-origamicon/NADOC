@@ -98,7 +98,7 @@ def test_grid_ring_saved_history_replays_entire_origami(origami):
     assert source["feature_log"]
     assert all(i.source.design.model_dump() == source for i in reopened.instances)
     # Edit an earlier pattern with an independent later ring; stable IDs survive.
-    edit_assembly_feature(1, EditAssemblyFeatureRequest(params={"spacing": -40}))
+    edit_assembly_feature(1, EditAssemblyFeatureRequest(params={"parameters": {**result.feature_log[1].params["inputs"]["parameters"], "spacing": -40}}))
     edited = assembly_state.get_or_404()
     assert edited.instances[1].transform.to_array()[0, 3] == -30
     assert [i.id for i in edited.instances] == [i.id for i in result.instances]
@@ -122,7 +122,7 @@ def test_invalid_and_dependent_edits_are_atomic(origami):
     )
     before = assembly_state.get_or_404()
     with pytest.raises(HTTPException):
-        edit_assembly_feature(1, EditAssemblyFeatureRequest(params={"instances": 2}))
+        edit_assembly_feature(1, EditAssemblyFeatureRequest(params={"parameters": {**before.feature_log[1].params["inputs"]["parameters"], "instances": 2}}))
     assert assembly_state.get_or_404() is before
 
 
@@ -184,7 +184,7 @@ def test_pattern_edit_replays_new_recorded_command_suffix(origami):
     patch_instance(copied, PatchInstanceRequest(name='Renamed copy'))
     before = assembly_state.get_or_404()
     assert before.feature_log[-1].params['command_version'] == 1
-    edit_assembly_feature(1, EditAssemblyFeatureRequest(params={'spacing': 30}))
+    edit_assembly_feature(1, EditAssemblyFeatureRequest(params={'parameters': {**before.feature_log[1].params['inputs']['parameters'], 'spacing': 30}}))
     edited = assembly_state.get_or_404()
     copy = next(i for i in edited.instances if i.id == copied)
     assert copy.name == 'Renamed copy'
@@ -192,3 +192,15 @@ def test_pattern_edit_replays_new_recorded_command_suffix(origami):
     assert [e.id for e in edited.feature_log] == [e.id for e in before.feature_log]
     undo_assembly()
     assert assembly_state.get_or_404().instances == before.instances
+
+
+def test_legacy_pattern_params_still_replay(origami):
+    before = assembly_state.get_or_404()
+    command('linear-pattern', [origami], instances=3, spacing=20, direction='X')
+    result = assembly_state.get_or_404()
+    recorded = result.feature_log[-1].params
+    legacy = {**recorded['inputs']['parameters'],
+              'instance_ids': recorded['inputs']['instance_ids'],
+              'id_seed': recorded['id_seed']}
+    replayed = _replay_assembly_op(before, 'assembly-linear-pattern', legacy)
+    assert replayed.instances == result.instances

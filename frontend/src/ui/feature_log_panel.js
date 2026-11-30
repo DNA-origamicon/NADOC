@@ -1936,15 +1936,16 @@ export function initFeatureLogPanel(store, { api, onEditFeature, onEditSweep, on
         ].join(';')
         editBtn.addEventListener('click', async e => {
           e.stopPropagation()
-          if (entry.op_kind === 'assembly-linear-pattern' || entry.op_kind === 'assembly-circular-pattern') {
-            await editPatternFeature({ ...entry, op_kind: entry.op_kind.replace('assembly-', '') }, {
-              onSave: params => api.editAssemblyFeature(i, params),
-            })
-            return
-          }
           if (recordedEditable) {
             try { await editAssemblyHistoryFeature({ store, api, source: assembly, rowIndex: i }) }
             catch (error) { showPersistentToast(error.message) }
+            return
+          }
+          if (entry.op_kind === 'assembly-linear-pattern' || entry.op_kind === 'assembly-circular-pattern') {
+            await editPatternFeature({ ...entry, op_kind: entry.op_kind.replace('assembly-', '') }, {
+              onSave: params => api.editAssemblyFeature(i, params),
+              isCurrent: () => store.getState().currentAssembly === assembly,
+            })
             return
           }
           const newParams = await _promptEditAssemblyEntry(entry)

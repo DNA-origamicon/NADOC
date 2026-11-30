@@ -53,8 +53,11 @@ test('whole origami linear and circular patterns, history edit, undo, reload', a
   await expect.poll(count).toBe(9)
   await page.locator('.left-tab-btn[data-tab="feature-log"]').click()
   await page.locator('#feature-log-panel-body button[title="Edit F2"]').click()
-  await page.getByRole('spinbutton', { name: 'Instances 1', exact: true }).fill('2')
+  await page.getByRole('spinbutton', { name: 'Parameters / Instances', exact: true }).fill('2')
   await page.getByRole('button', { name: 'Save', exact: true }).click()
+  const apply = page.getByRole('dialog', { name: 'Apply edit F2', exact: true })
+  await apply.getByRole('button', { name: 'Apply edit', exact: true }).click()
+  await expect(apply).not.toBeVisible({ timeout: 30000 })
   await expect.poll(count).toBe(7)
   await page.evaluate(async () => {
     const api = await import('/src/api/client.js')

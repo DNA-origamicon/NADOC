@@ -1,11 +1,11 @@
 """Assembly-owned pattern commands using the same parameters as part patterns."""
 
-import uuid
 
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
 from backend.api import assembly_state
+from backend.api.assembly_command_replay import command_params, output_id
 from backend.api.assembly import (
     _apply_assembly_mutation_with_feature_log,
     _assembly_response,
@@ -53,19 +53,38 @@ def create_pattern(kind, body):
         or assembly.feature_log_cursor != -1
     ):
         raise HTTPException(409, "The assembly changed. Reopen the pattern tool.")
+    request = RecordedPatternRequest(instance_ids=body.instance_ids, parameters=body.parameters)
+    return record_pattern(kind, request)
+
+
+class RecordedPatternRequest(BaseModel):
+    instance_ids: list[str] = Field(min_length=1)
+    parameters: dict
+
+
+def record_pattern(kind, body):
+    assembly = assembly_state.get_or_404()
     try:
         params = validate_parameters(kind, body.parameters, body.instance_ids)
-        params.update(instance_ids=body.instance_ids, id_seed=str(uuid.uuid4()))
+        body = RecordedPatternRequest(instance_ids=body.instance_ids, parameters=dict(params))
+        seed = output_id("id_seed")
+        params.update(instance_ids=body.instance_ids, id_seed=seed)
         mutated = pattern_assembly(assembly, f"assembly-{kind}", params)
     except ValueError as error:
         raise HTTPException(422, str(error)) from error
     result = _apply_assembly_mutation_with_feature_log(
-        mutated,
-        op_kind=f"assembly-{kind}",
-        label=pattern_label(kind, params),
-        params=params,
+        mutated, op_kind=f"assembly-{kind}", label=pattern_label(kind, params),
+        params={**command_params(body), "id_seed": seed},
     )
     return _assembly_response(result)
+
+
+def record_linear_pattern(body: RecordedPatternRequest):
+    return record_pattern("linear-pattern", body)
+
+
+def record_circular_pattern(body: RecordedPatternRequest):
+    return record_pattern("circular-pattern", body)
 
 
 @router.post("/assembly/linear-pattern")
