@@ -126,7 +126,7 @@ def test_metadata_cache_keys_manifest_files_and_keeps_frame_state_private(tmp_pa
         (tmp_path/name).write_text('original')
     monkeypatch.setenv('NADOC_MD_PLAYBACK_CACHE_DIR',str(tmp_path/'cache'))
     class Prefix:
-        def __init__(self,*args): self.ends=np.array([3])
+        def __init__(self,*args): self.ends=np.array([3]); self.readers=[]
     monkeypatch.setattr(mt,'_DcdPrefixChain',Prefix)
     built=[]
     def build(*args):

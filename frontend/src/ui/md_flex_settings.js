@@ -3,7 +3,8 @@ import { defaultFlexRange, validateFlexRange } from './md_flex_range.js'
 export { defaultFlexRange, validateFlexRange, flexRangeQuery } from './md_flex_range.js'
 
 /** Own drafts separately from applied per-job settings. Cancel never starts work. */
-export function initMdFlexSettings({ button, getJobId, getCounts, onApply }) {
+export function initMdFlexSettings({ button, getJobId, getCounts, onApply, title = 'Flexibility map settings', dialogId = 'md-flex-settings-dialog',
+  defaultRange = defaultFlexRange, frameLabel = 'Available frames', doc = document }) {
   const applied = new Map()
   let dialog = null, generation = 0
   const close = () => { generation++; dialog?.remove(); dialog = null }
@@ -16,21 +17,22 @@ export function initMdFlexSettings({ button, getJobId, getCounts, onApply }) {
     try { counts = await getCounts(jobId, { refetch: true }) } catch { counts = null } finally { button.disabled = false }
     if (epoch !== generation || jobId !== getJobId()) return
     const total = counts?.reduce((sum, count) => sum + count, 0) || 0
-    const values = applied.get(jobId) || defaultFlexRange(total)
-    dialog = document.createElement('dialog')
-    dialog.id = 'md-flex-settings-dialog'
-    dialog.setAttribute('aria-label', 'Flexibility map settings')
+    const values = applied.get(jobId) || defaultRange(total)
+    dialog = doc.createElement('dialog')
+    dialog.id = dialogId
+    dialog.setAttribute('aria-label', title)
     dialog.className = 'modal modal--sm md-flex-settings'
     dialog.innerHTML = `<form>
-      <div class="modal__header"><span class="modal__title">Flexibility map settings</span>
+      <div class="modal__header"><span class="modal__title"></span>
         <button class="modal__close" type="button" data-close aria-label="Close">×</button></div>
       <div class="modal__body">
-        <p class="md-flex-settings__hint" id="md-flex-range-help">Frames are numbered from 1; End is included.<br>Available frames: <span data-total></span></p>
+        <p class="md-flex-settings__hint" id="${dialogId}-help">Frames are numbered from 1; End is included.<br>${frameLabel}: <span data-total></span></p>
         ${['start', 'end', 'interval'].map(key => `<label class="md-flex-settings__field">${key[0].toUpperCase() + key.slice(1)}
-          <input class="input input--sm" name="${key}" aria-label="${key[0].toUpperCase() + key.slice(1)}" aria-describedby="md-flex-range-help" type="number" min="1" step="1" required></label>`).join('')}
+          <input class="input input--sm" name="${key}" aria-label="${key[0].toUpperCase() + key.slice(1)}" aria-describedby="${dialogId}-help" type="number" min="1" step="1" required></label>`).join('')}
         <p class="md-flex-settings__error" data-error role="alert"></p>
       </div>
       <div class="modal__actions"><button class="btn btn--sm" type="button" data-cancel>Cancel</button><button class="btn btn--sm btn--primary" type="submit" data-apply>Apply</button></div></form>`
+    dialog.querySelector('.modal__title').textContent = title
     dialog.querySelector('[data-total]').textContent = total.toLocaleString()
     for (const [key, value] of Object.entries(values)) dialog.querySelector(`[name="${key}"]`).value = value
     for (const key of ['start', 'end']) dialog.querySelector(`[name="${key}"]`).max = total
@@ -49,7 +51,7 @@ export function initMdFlexSettings({ button, getJobId, getCounts, onApply }) {
       close()
       onApply(range)
     }
-    document.body.append(dialog)
+    doc.body.append(dialog)
     dialog.showModal()
     dialog.querySelector('[name="start"]').focus()
   }

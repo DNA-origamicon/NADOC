@@ -28,7 +28,8 @@ function setup(fetchResult = async()=>result) {
   document.body.innerHTML = ['photoproduct-toggle','uv-interstrand','uv-intrastrand','uv-tt-only'].map(id=>`<input id="md-jobs-${id}" type="checkbox">`).join('')
     + ['uv-options','photoproduct-status','photoproduct-progress','photoproduct-progress-fill','photoproduct-progress-label'].map(id=>`<div id="md-jobs-${id}"></div>`).join('')
   for (const id of ['uv-interstrand','uv-intrastrand']) document.getElementById(`md-jobs-${id}`).checked=true
-  const api={getMdPhotoproductLikelihood:vi.fn(fetchResult),getMdPhotoproductProgress:vi.fn(async()=>({})),cancelMdAnalysis:vi.fn(async()=>({}))}
+  document.body.insertAdjacentHTML('beforeend', '<button id="md-jobs-uv-settings">⚙</button>')
+  const api={getMdUvFrameCounts:vi.fn(async()=>({counts:[1000]})),getMdPhotoproductLikelihood:vi.fn(fetchResult),getMdPhotoproductProgress:vi.fn(async()=>({})),cancelMdAnalysis:vi.fn(async()=>({}))}
   const display={displayPhotoproduct:vi.fn(()=>({ok:true})),recolorPhotoproduct:vi.fn(),mode:()=> 'photoproduct',stopAndRestore:vi.fn()}
   const scale={show:vi.fn(),hide:vi.fn()}
   const c=initUvCrosslinking({api,getJobId:()=> 'job',getDisplay:()=>display,getScale:()=>scale,activate:()=>true})
@@ -62,5 +63,25 @@ it('pauses on off and ignores stale responses after rapid reactivation',async()=
   toggle.checked=true
   await c.refresh()
   expect(display.displayPhotoproduct).toHaveBeenCalledTimes(1)
+  c.dispose()
+})
+
+it('uses the identical range popup, cancels drafts and passes applied selection to analysis', async()=>{
+  HTMLDialogElement.prototype.showModal = function () { this.open = true }
+  const {c,api}=setup()
+  await c.settings.open()
+  expect(document.querySelector('#md-uv-settings-dialog').className).toContain('md-flex-settings')
+  expect(document.querySelector('[name=start]').value).toBe('1')
+  expect(document.querySelector('[name=end]').value).toBe('1000')
+  document.querySelector('[name=start]').value='900'
+  document.querySelector('[data-cancel]').click()
+  expect(api.getMdPhotoproductLikelihood).not.toHaveBeenCalled()
+  await c.settings.open()
+  document.querySelector('[name=start]').value='901'
+  document.querySelector('[name=end]').value='1000'
+  document.querySelector('[name=interval]').value='5'
+  document.querySelector('form').dispatchEvent(new Event('submit', {cancelable:true}))
+  await vi.waitFor(()=>expect(api.getMdPhotoproductLikelihood).toHaveBeenCalledTimes(1))
+  expect(api.getMdPhotoproductLikelihood.mock.calls[0][1].frameRange).toEqual({start:901,end:1000,interval:5})
   c.dispose()
 })

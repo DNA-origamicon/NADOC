@@ -700,15 +700,23 @@ async def get_md_job_rmsf(job_id: str, request: Request, frame_range: dict = Dep
 
 
 @router.get("/md/jobs/{job_id}/photoproduct-likelihood")
-async def get_md_photoproduct_likelihood(job_id: str, request: Request) -> dict:
+async def get_md_photoproduct_likelihood(job_id: str, request: Request,
+                                       frame_range: dict = Depends(flex_range_query)) -> dict:
     from backend.api.md_uv_crosslinking import result
-    return await result(job_id, request)
+    return await result(job_id, request, frame_range)
 
 
 @router.get("/md/jobs/{job_id}/photoproduct-progress")
-async def get_md_photoproduct_progress(job_id: str) -> dict:
+async def get_md_photoproduct_progress(job_id: str,
+                                     frame_range: dict = Depends(flex_range_query)) -> dict:
     from backend.api.md_uv_crosslinking import progress
-    return await progress(job_id)
+    return await progress(job_id, frame_range)
+
+
+@router.get("/md/jobs/{job_id}/photoproduct-frames")
+async def get_md_photoproduct_frames(job_id: str) -> dict:
+    from backend.api.md_uv_crosslinking import frame_counts
+    return await frame_counts(job_id)
 
 
 from backend.api.routes_oxdna import OccupancySelection  # noqa: E402  (shared vocabulary)

@@ -30,7 +30,7 @@ def _design_digest(path, size, mtime_ns):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def cache_spec(job_dir, topology, trajectories, design):
+def cache_spec(job_dir, topology, trajectories, design, frame_range=None):
     """Cheap cache lookup; never opens a trajectory or builds molecular geometry."""
     paths = [Path(topology), *map(Path, trajectories)]
     if isinstance(design, (str,Path)):
@@ -42,6 +42,8 @@ def cache_spec(job_dir, topology, trajectories, design):
     source = dict(schema=SCHEMA, files=[dict(name=p.name, size=p.stat().st_size,
                   mtime_ns=p.stat().st_mtime_ns) for p in paths],
                   design_sha256=digest)
+    if frame_range is not None:
+        source['frame_range'] = frame_range
     key = hashlib.sha256(json.dumps(source, sort_keys=True).encode()).hexdigest()
     folder = Path(job_dir) / 'analysis' / 'uv_crosslinking' / key
     return folder, source
@@ -92,7 +94,7 @@ def read_result(folder):
     return dict(ready=done > 0, complete=done == total and total > 0,
                 preliminary=done < total, n_sampled_frames=done, n_total_frames=total,
                 n_candidates=len(pairs), sites=sites, pairs=pairs, note=NOTE,
-                source=state.get('source'), schema=SCHEMA)
+                source=state.get('source'), frame_range=state.get('frame_range'), schema=SCHEMA)
 
 
 def progress(folder):
@@ -113,7 +115,7 @@ def progress(folder):
                 message='Analysis saved' if complete else 'Screening pyrimidine pairs · progress saved')
 
 
-def pyrimidine_sites(universe, design, package):
+def pyrimidine_sites(universe, design, package, *, records=None):
     from backend.core.atomistic_to_nadoc import build_namd_coarse_reference, load_segid_chain_map
     from backend.core.chain_ids import alphabetic_chain_id
     segmap = load_segid_chain_map(Path(package))
@@ -123,26 +125,32 @@ def pyrimidine_sites(universe, design, package):
     strands = {alphabetic_chain_id(i): s for i,s in enumerate(design.strands)}
     helix_labels = {h.id: str(h.label) if h.label not in (None,'') else str(i)
                     for i,h in enumerate(design.helices)}
+    if records is None:
+        records = []
+        for residue in universe.residues:
+            base = PYRIMIDINES.get(str(residue.resname).upper())
+            if not base or residue.segid not in segmap:
+                continue
+            c5, c6 = (residue.atoms.select_atoms('name '+n) for n in ('C5','C6'))
+            if len(c5)!=1 or len(c6)!=1:
+                raise ValueError(f'Missing C5/C6 atoms at {residue.segid}:{residue.resid}')
+            # Saturated CPD carbons bonded to another residue are not reactants.
+            formed = False
+            if hasattr(universe, 'bonds'):
+                for atom in (c5[0],c6[0]):
+                    formed |= any(a.resindex != atom.resindex and a.name in ('C5','C6')
+                                  for a in atom.bonded_atoms)
+            if formed:
+                continue
+            records.append(dict(segid=str(residue.segid), resid=int(residue.resid), base=base,
+                                c5_serial=int(c5[0].index), c6_serial=int(c6[0].index)))
     sites = []
-    for residue in universe.residues:
-        base = PYRIMIDINES.get(str(residue.resname).upper())
-        if not base or residue.segid not in segmap:
-            continue
-        c5, c6 = (residue.atoms.select_atoms('name '+n) for n in ('C5','C6'))
-        if len(c5)!=1 or len(c6)!=1:
-            raise ValueError(f'Missing C5/C6 atoms at {residue.segid}:{residue.resid}')
-        # Saturated CPD carbons bonded to another residue are not reactants.
-        formed = False
-        if hasattr(universe, 'bonds'):
-            for atom in (c5[0],c6[0]):
-                formed |= any(a.resindex != atom.resindex and a.name in ('C5','C6')
-                              for a in atom.bonded_atoms)
-        if formed:
-            continue
-        chain = segmap[residue.segid]
-        key = mapping.get((chain,int(residue.resid)))
+    for record in records:
+        segid, resid, base = record['segid'], record['resid'], record['base']
+        chain = segmap[segid]
+        key = mapping.get((chain,int(resid)))
         if key is None:
-            raise ValueError(f'Unmapped pyrimidine {residue.segid}:{residue.resid}')
+            raise ValueError(f'Unmapped pyrimidine {segid}:{resid}')
         display_key = ':'.join(map(str,key))
         label = display_key
         if key[0] == '__xb__':
@@ -168,9 +176,9 @@ def pyrimidine_sites(universe, design, package):
             kind = 'OH' if dom.overhang_id else ('Scaffold' if strand.strand_type.value=='scaffold' else 'Staple')
             token = f'{key[1]}+loop{key[3]}' if len(key)>3 and key[3] else str(key[1])
             label = f'{kind} - {hi}[{token}]'
-        sites.append(dict(id=f'{residue.segid}:{residue.resid}', segid=str(residue.segid),
-                          resid=int(residue.resid), base=base, label=label, display_key=display_key,
-                          c5_serial=int(c5[0].index), c6_serial=int(c6[0].index)))
+        sites.append(dict(id=f'{segid}:{resid}', segid=str(segid),
+                          resid=int(resid), base=base, label=label, display_key=display_key,
+                          c5_serial=record['c5_serial'], c6_serial=record['c6_serial']))
     return sites
 
 
@@ -200,10 +208,11 @@ def accumulate_frame(db, positions, box, sites, frame):
         _put(db,'done',frame+1)
 
 
-def analyze(topology, trajectories, design, folder, source, *, frame_limit=None):
+def analyze(topology, trajectories, design, folder, source, *, frame_limit=None, frame_range=None, reader_mode="auto"):
     """Resume from the first uncommitted frame; the limit supports bounded workers/tests."""
     import fcntl
-    import MDAnalysis as mda
+    from backend.core.uv_frame_source import frame_source
+    from backend.core.uv_frame_range import selected_frames
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
     with (folder/'writer.lock').open('a') as lock:
@@ -214,24 +223,30 @@ def analyze(topology, trajectories, design, folder, source, *, frame_limit=None)
         if isinstance(design,(str,Path)):
             from backend.core.models import Design
             design = Design.model_validate_json(Path(design).read_text())
-        u = mda.Universe(str(topology),list(map(str,trajectories)))
-        sites = pyrimidine_sites(u,design,Path(topology).parent)
-        db = _connect(folder)
+        reader, sites = frame_source(topology, trajectories, design, mode=reader_mode)
+        db = None
         try:
+            indices = selected_frames(reader.n_frames, frame_range)
+            db = _connect(folder)
             with db:
                 _put(db,'sites',sites)
-                _put(db,'total',len(u.trajectory))
+                _put(db,'total',len(indices))
+                _put(db,'frame_range',dict(start=indices.start+1, end=indices.stop, interval=indices.step))
                 _put(db,'source',source)
             done = cached['n_sampled_frames'] if cached else 0
-            stop = len(u.trajectory) if frame_limit is None else min(len(u.trajectory),done+frame_limit)
-            for frame in range(done,stop):
-                ts = u.trajectory[frame]
-                accumulate_frame(db,ts.positions,ts.dimensions,sites,frame)
+            stop = len(indices) if frame_limit is None else min(len(indices),done+frame_limit)
+            from backend.core.md_read_ahead import read_ahead
+            ctx = {'dcd_prefix': reader}
+            with read_ahead(ctx, indices[done:stop]):
+                for sample in range(done, stop):
+                    positions, box = ctx['dcd_prefix'].frame(indices[sample])
+                    accumulate_frame(db, positions, box, sites, sample)
         finally:
-            db.close()
-            u.trajectory.close()
+            if db is not None:
+                db.close()
+            reader.close()
     return read_result(folder)
 
 
 def md_uv_crosslinking(topology, trajectories, design, folder, source):
-    return analyze(topology,trajectories,design,folder,source)
+    return analyze(topology,trajectories,design,folder,source, frame_range=source.get('frame_range'))

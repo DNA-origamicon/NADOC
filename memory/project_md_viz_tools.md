@@ -21,6 +21,34 @@ overlays, alignment, and atomistic/surface representations. Detailed incident hi
 
 ## Current state
 
+- UV analysis acceleration and frame settings (2026-11-30): streaming PSF
+  metadata + raw reactive-prefix reads/cache replace solvent-wide loading for
+  PSF/DCD jobs; original geometry and per-frame SQLite commits remain unchanged.
+  Construct4 P1 final 200 frames: cold full-reader reference 17.94 s, prefix 3.70 s,
+  compact cache 0.562 s; all sites/pair statistics exactly match. Shared flex-popup
+  gear selects production Start/End/Interval, preserving the all-production default;
+  selections key results/cursors/progress separately, full range reuses old caches.
+  18 backend and nine frontend tests pass; UV browser flow includes the popup,
+  cancellation, request selection and narrow viewport. See
+  `docs/performance/construct4_uv_2026-11-30.md` and `docs/uv_crosslinking_analysis.md`.
+
+- Persistent raw MD prefix cache (2026-11-30): normal playback contexts now cache
+  exact float32 DCD prefixes/float64 boxes under each job's `analysis_cache/dna_prefix`.
+  Partial blocks ≤32 frames/8 MiB, disk cap 512 MiB, atomic merges, source identity
+  invalidation and corruption/space fallback; existing background preparation fills
+  it opportunistically. Flex uses bounded read-ahead with same-frame reuse.
+  Construct4 P1 final 200 frames: cold full worker 3.427 → 0.301 s after cache
+  creation (3.483 s once); warm 0.264 → 0.280 s. Python outputs are exactly equal.
+  Forty focused tests pass. No full-trajectory scan or native-worker activation.
+  See `docs/performance/construct4_flex_io_2026-11-30.md` for methodology/limits.
+
+- Compiled flex benchmark (2026-11-30): isolated C++/LAPACK pose-first PBC
+  executable in `native/trajectory_flex/`, not enabled in application dispatch.
+  Construct4 Alpine P1 `d115818897b3`, final 200/10,000 frames: cached full
+  worker 269 → 197 ms (1.36×), RMSF difference ≤1.29e-13 nm. Initial observed
+  read was 93% disk I/O; warm timings must not be called cold-loading speedups.
+  Ten focused tests pass. See `docs/performance/construct4_native_flex_2026-11-30.md`.
+
 - Flex-map admission and settings (2026-11-28): interactive MD analysis advertises
   foreground demand before waiting for the exclusive activity slot, allowing
   unattended trajectory precomputation to yield. Previously a request could wait

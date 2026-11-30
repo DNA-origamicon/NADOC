@@ -76,7 +76,9 @@ def playback_context(topology, paths, coordinate, design):
     else:
         _TABLES.move_to_end(key)
     ctx = dict(ctx)  # only static tables are shared; readers/alignment state are private
-    prefix = _DcdPrefixChain(paths, ctx.pop('prefix_atoms'))
+    from backend.core.md_prefix_cache import cache_prefix_chain
+
+    prefix = cache_prefix_chain(_DcdPrefixChain(paths, ctx.pop('prefix_atoms')))
     ctx.update(dcd_prefix=prefix, n_frames=int(prefix.ends[-1]), universe=None,
                R_prev=None, prev_frame_idx=-999, playback_only=True)
     return ctx

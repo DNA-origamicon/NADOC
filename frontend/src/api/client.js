@@ -3655,11 +3655,13 @@ export const getMdAtomisticModel = (id) =>
 export const getMdCpdPairs = (id) =>
   _oxdnaJSON('GET', `/md/jobs/${id}/cpd-pairs`)
 /** Saved/resumable pyrimidine-pair geometric opportunities for the UV map. */
-export const getMdPhotoproductLikelihood = (id, { signal } = {}) =>
-  _oxdnaJSON('GET', `/md/jobs/${id}/photoproduct-likelihood`,
+export const getMdPhotoproductLikelihood = (id, { signal, frameRange } = {}) =>
+  _oxdnaJSON('GET', `/md/jobs/${id}/photoproduct-likelihood${flexRangeQuery(frameRange)}`,
     undefined, { signal })
-export const getMdPhotoproductProgress = (id) =>
-  _oxdnaJSON('GET', `/md/jobs/${id}/photoproduct-progress`)
+export const getMdPhotoproductProgress = (id, frameRange) =>
+  _oxdnaJSON('GET', `/md/jobs/${id}/photoproduct-progress${flexRangeQuery(frameRange)}`)
+export const getMdUvFrameCounts = (id) =>
+  _oxdnaJSON('GET', `/md/jobs/${id}/photoproduct-frames`)
 /** Start a background pass measuring (d_mid, eta, k) for the weld pairs over the WHOLE
  *  trajectory → {trace_id}. The overlay answers "how close now"; this answers "did they
  *  ever get close". Poll with getMdCpdTrace. */
