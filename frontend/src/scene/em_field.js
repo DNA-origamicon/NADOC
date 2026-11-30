@@ -1,3 +1,4 @@
+import {warmCompiledVolumes} from './em_compiled.js'
 import {volumeGrid} from './em_volume_data.js'
 import {createEMVolume,updateVolumeColors} from './em_volume.js'
 /** Derived optical volume only; never changes molecular geometry or materials. */
@@ -57,6 +58,7 @@ export function prepareEMField(result, options) {
 }
 
 export function createEMFieldOverlay(scene) {
+  void warmCompiledVolumes()
   const root = new THREE.Group()
   root.name = 'experimental-em-field'
   root.userData.emField = true

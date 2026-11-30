@@ -9,7 +9,7 @@ export function traceOutputKey({scene,camera,settings,width,height,viewHeight,ig
   scene.updateMatrixWorld(true);camera.updateMatrixWorld(true)
   const extra=[],materials=new Set()
   scene.traverseVisible(o=>{
-    if(ignoreEM){for(let parent=o;parent;parent=parent.parent)if(parent.userData?.emField||parent.userData?.emSamples||parent.userData?.emLight)return}
+    if(ignoreEM){for(let parent=o;parent;parent=parent.parent)if(parent.userData?.emField||parent.userData?.emSamples||parent.userData?.emLight||parent.userData?.emVolume)return}
     if(ignoreTraceLighting&&o.isAmbientLight)extra.push(o.color.toArray(),o.intensity)
     if(ignoreTraceLighting && (o.isLight || o.userData?.photoLightRig || o.userData?.photoFloor))return
     if(o.target){o.target.updateMatrixWorld(true);extra.push(o.target.matrixWorld.toArray())}

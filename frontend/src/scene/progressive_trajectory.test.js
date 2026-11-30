@@ -13,6 +13,24 @@ function dependencies(budgetBytes) {
   }
 }
 
+it('lookahead skips work without spare capacity and never evicts the current page', async () => {
+  const {createTrajectoryMemory} = await import('./trajectory_memory.js')
+  for (const budget of [512, 1024]) {
+    const memory = createTrajectoryMemory(budget), options = dependencies(budget)
+    const stream = await loadProgressiveTrajectory({...options, memory})
+    try {
+      await stream.ensure(0)
+      expect(await stream.prepareAhead(8)).toBe(budget === 1024)
+      expect(stream.resp.frames[0]).toBeDefined()
+      expect(options.evict).not.toHaveBeenCalled()
+      const calls = options.downloads.get.mock.calls.length
+      expect(await stream.prepareAhead(24, {signal: AbortSignal.abort()})).toBe(false)
+      expect(options.downloads.get).toHaveBeenCalledTimes(calls)
+    } finally {stream.dispose()}
+    expect(memory.stats().bytes).toBe(0)
+  }
+})
+
 it('evicts old pages and reloads exact frames while staying within the budget', async () => {
   const options = dependencies(512)
   const stream = await loadProgressiveTrajectory(options)

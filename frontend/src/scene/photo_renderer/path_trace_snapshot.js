@@ -1,3 +1,4 @@
+import { yieldTask } from '../../shared/yield_task.js'
 import * as THREE from 'three'
 import { bakePreparedAssemblyInstances } from '../prepared_assembly_instances.js'
 import { preparedImpostorSpec } from '../impostor_material.js'
@@ -8,13 +9,20 @@ import { checkTraceGeometry } from './path_trace_limits.js'
 
 const volumeLight=o=>o.userData.emLight&&o.parent?.parent?.children.some(child=>child.userData.emVolume)
 
+function cloneTraceLight(object){
+  const light=object.clone()
+  // WebGPU sorts lights by UUID. Preserve source order across disposable
+  // snapshots so a retained scene and a rebuild use the same sampling sequence.
+  light.uuid=object.uuid;light.position.setFromMatrixPosition(object.matrixWorld)
+  if(object.target){light.target=object.target.clone();light.target.position.setFromMatrixPosition(object.target.matrixWorld);light.target.updateMatrixWorld()}
+  return light
+}
+
 export function traceLights(scene){
   const lights=[]
   scene.traverseVisible(object=>{
     if(!object.isLight || (object.userData.emLight&&!volumeLight(object)) || object.isAmbientLight || object.isHemisphereLight)return
-    const light=object.clone();light.position.setFromMatrixPosition(object.matrixWorld)
-    if(object.target){light.target=object.target.clone();light.target.position.setFromMatrixPosition(object.target.matrixWorld);light.target.updateMatrixWorld()}
-    lights.push(light)
+    lights.push(cloneTraceLight(object))
   })
   return lights
 }
@@ -175,9 +183,7 @@ function* snapshotSteps(scene, camera, viewHeight, { maxTextureSize = Infinity, 
         totalWork+=(geometry.attributes.position?.count??0)*(mesh.isInstancedMesh?mesh.count:1)
         jobs.push(()=>bake(mesh,geometry,mesh.material,spec?.radius ?? 1))
       } else if (object.isLight && (!object.userData.emLight||volumeLight(object)) && !object.isAmbientLight && !object.isHemisphereLight) {
-        const light = object.clone(); light.position.setFromMatrixPosition(object.matrixWorld)
-        if(object.target) { light.target=object.target.clone(); light.target.position.setFromMatrixPosition(object.target.matrixWorld); light.target.updateMatrixWorld() }
-        root.add(light)
+        root.add(cloneTraceLight(object))
       }
       object.children.forEach(visit)
     }
@@ -210,7 +216,7 @@ export async function traceSnapshotAsync(scene,camera,viewHeight,options={}){
       const next=steps.next()
       if(next.done){options.onProgress?.(1);return next.value}
       options.onProgress?.(next.value)
-      if(performance.now()-last>16){await new Promise(resolve=>setTimeout(resolve,0));last=performance.now()}
+      if(performance.now()-last>16){await yieldTask();last=performance.now()}
     }
   }catch(error){try{steps.throw(error)}catch{/* generator releases owned geometry */}throw error}
 }

@@ -379,6 +379,8 @@ async def reap_orphan_pods(
     killed: list[str] = []
     adoptable: list[MdJob] = []
     tracked = set(_PODS.values())
+    from backend.video.recovery import claimed_pods as video_claimed_pods
+    tracked.update(video_claimed_pods(workspace_dir))
     claimed = _claimed_pods(workspace_dir) if workspace_dir else {}
     for pod in await client.list_pods():
         name = str(pod.raw.get("name") or "")
@@ -389,6 +391,11 @@ async def reap_orphan_pods(
         # view; its creator remains responsible for supervision and teardown.
         if is_foreign_pod(name):
             log.info("runpod: leaving foreign NADOC pod %s (%s) alone", pod.id, name)
+            continue
+        # Video rentals belong to detached controllers and their watchdogs. Another
+        # workspace cannot prove orphanhood from the absence of a local receipt.
+        # Video recovery reconciles exact job ownership; simulations must not reap it.
+        if re.fullmatch(r"nadoc-i-[A-Za-z0-9_]+-video-[a-f0-9]{32}", name):
             continue
         # is_DESTROYED, not is_terminated: an EXITED pod is a stopped container that is
         # still on the account and still billing for its disk. Skipping those is what

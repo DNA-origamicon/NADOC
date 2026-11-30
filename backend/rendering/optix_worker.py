@@ -19,6 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from optix_emitters import expand_cloud, cloud_update_kind, cloud_emission, cloud_illumination
 from optix_sampling import configure_sampling, configure_emission, configure_sample_chunk
 from optix_volumes import NativeVolumes
+from optix_pixels import read_render_pixels
 
 
 def unpack(value, dtype="<f4"):
@@ -207,7 +208,7 @@ def lights_scene(lights):
             light.spot_size, light.spot_blend = 2 * entry["angle"], entry["penumbra"]
 
 
-def render(data, output, retained, update_scene=True, emitter_retained=None, emitter_specs=None, volumes=None):
+def render(data, output, retained, update_scene=True, emitter_retained=None, emitter_specs=None, volumes=None, *, pixel_pipe=False):
     bpy.context.scene.cycles.transparent_max_bounces = 160 if data.get("smoothEM") else 5
     emitter_retained = {} if emitter_retained is None else emitter_retained
     emitter_specs = {} if emitter_specs is None else emitter_specs
@@ -271,8 +272,9 @@ def render(data, output, retained, update_scene=True, emitter_retained=None, emi
         for mat in list(bpy.data.materials):
             if mat.users == 0:
                 bpy.data.materials.remove(mat)
+    volume_updates = {}
     if volumes is not None and (update_scene or "volumes" in data):
-        volumes.update(data.get("volumes", []), report)
+        volume_updates = volumes.update(data.get("volumes", []), report)
     width, height = data["width"], data["height"]
     scene.render.resolution_x, scene.render.resolution_y = width, height
     scene.render.resolution_percentage = 100
@@ -287,24 +289,17 @@ def render(data, output, retained, update_scene=True, emitter_retained=None, emi
     camera.data.ortho_scale = 2 / projection[0]
     camera.data.shift_x = projection[8] / 2 if camera.data.type == "PERSP" else -projection[12] / 2
     camera.data.shift_y = (projection[9] if camera.data.type == "PERSP" else -projection[13]) / (2 * width / height)
-    exr = str(Path(output).with_suffix(".exr"))
-    scene.render.filepath = exr
     bpy.context.view_layer.update()
     report("acceleration", "Building OptiX acceleration structures")
     prepared = time.perf_counter()
     try:
-        bpy.ops.render.render(write_still=True)
+        bpy.ops.render.render(write_still=False)
     finally:
         if volumes is not None:
             volumes.release_retired()
     rendered = time.perf_counter()
     report("readback", "Reading OptiX pixels", 0)
-    image = bpy.data.images.load(exr, check_existing=False)
-    pixels = np.empty(width * height * 4, dtype=np.float32)
-    report("readback", "Loaded rendered EXR · copying pixels", 1 / 3)
-    image.pixels.foreach_get(pixels)
-    bpy.data.images.remove(image)
-    Path(exr).unlink()
+    pixels, readback_mode = read_render_pixels(output, width, height, report)
     rgba = pixels.reshape(-1, 4)
     stats = {"alpha_max": float(rgba[:, 3].max()), "color_max": float(rgba[:, :3].max()),
              "camera_z": float(camera.matrix_world.translation.z), "meshes": len(retained)}
@@ -315,14 +310,15 @@ def render(data, output, retained, update_scene=True, emitter_retained=None, emi
         rgba[:, :3] += (1 - rgba[:, 3:4]) * rgb
         rgba[:, 3] = 1
     report("readback", "Compositing complete · writing pixels", 2 / 3)
-    pixels.tofile(output)
+    if not pixel_pipe:
+        pixels.tofile(output)
     report("readback", "Native pixel output ready", 1)
     stats["em_volume_cells"] = volumes.cell_count if volumes is not None else 0
-    stats.update(em_updates=emitter_updates, scene_reused=not update_scene, em_clouds=len(emitter_retained), em_updated="emitters" in data, samples=data["samples"],
+    stats.update(cpu_threads=scene.render.threads, adaptive_sampling=scene.cycles.use_adaptive_sampling, adaptive_threshold=scene.cycles.adaptive_threshold if scene.cycles.use_adaptive_sampling else None, adaptive_min_samples=scene.cycles.adaptive_min_samples if scene.cycles.use_adaptive_sampling else None, sample_budget=data["samples"], pixel_readback=readback_mode, pixel_delivery="pipe" if pixel_pipe else "file", em_volume_updates=volume_updates, em_updates=emitter_updates, scene_reused=not update_scene, em_clouds=len(emitter_retained), em_updated="emitters" in data, samples=data["samples"],
                  prepare_ms=(prepared-started)*1000, render_ms=(rendered-prepared)*1000,
                  readback_ms=(time.perf_counter()-rendered)*1000,
                  worker_ms=(time.perf_counter()-started)*1000)
-    return stats
+    return (stats, pixels) if pixel_pipe else stats
 
 
 def main():
@@ -353,7 +349,10 @@ def main():
     scene.cycles.use_adaptive_sampling = False
     scene.render.use_persistent_data = True
     scene.render.threads_mode = "FIXED"
-    scene.render.threads = 2
+    threads = int(sys.argv[sys.argv.index("--") + 2]) if "--" in sys.argv and len(sys.argv) > sys.argv.index("--") + 2 else 2
+    if not 1 <= threads <= 64:
+        raise ValueError("Invalid native CPU thread budget")
+    scene.render.threads = threads
     scene.render.image_settings.file_format = "OPEN_EXR"
     scene.render.image_settings.color_mode = "RGBA"
     scene.render.image_settings.color_depth = "32"
@@ -363,7 +362,7 @@ def main():
     scene.collection.objects.link(camera)
     scene.camera = camera
     camera.data.clip_start, camera.data.clip_end = .00001, 1e8
-    capabilities = configure_sampling(scene, bpy.app.version_string)
+    capabilities = {**configure_sampling(scene, bpy.app.version_string), "pixel_pipe": True}
     print("NADOC_READY " + json.dumps({"device": devices[0].name, "capabilities": capabilities}), flush=True)
     retained = {}
     emitter_retained = {}
@@ -375,9 +374,15 @@ def main():
             command = json.loads(line)
             report("decode", "Reading / decoding transferred scene")
             data, next_state, update_scene = resolve_frame(json.loads(Path(command["input"]).read_text()), scene_state)
-            stats = render(data, command["output"], retained, update_scene, emitter_retained, emitter_specs, volumes)
+            pipe = command.get("pixel_pipe", False)
+            result = render(data, command["output"], retained, update_scene, emitter_retained, emitter_specs, volumes, pixel_pipe=pipe)
+            stats, pixels = result if pipe else (result, None)
             stats.update(capabilities)
             scene_state = next_state
+            if pipe:
+                print("NADOC_FRAME " + str(pixels.nbytes), flush=True)
+                sys.stdout.buffer.write(memoryview(pixels).cast('B'))
+                sys.stdout.buffer.flush()
             print("NADOC_DONE " + json.dumps(stats), flush=True)
         except Exception as error:
             print("NADOC_ERROR " + str(error), flush=True)

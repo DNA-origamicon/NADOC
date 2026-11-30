@@ -75,3 +75,5 @@ def instances(owner, mesh, points, values, maximum, generation, report):
         last = node.outputs['Instances']
     links.new(last, output.inputs['Geometry'])
     modifier = obj.modifiers.new('Adaptive EM cells', 'NODES'); modifier.node_group = tree
+
+    return seeds

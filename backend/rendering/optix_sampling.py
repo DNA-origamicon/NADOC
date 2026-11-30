@@ -25,10 +25,17 @@ def configure_sample_chunk(cycles, data):
     total = data.get('sample_total', count)
     if any(type(v) is not int for v in (count, offset, total)) or not 0 <= offset < total <= 512 or not 1 <= count <= total - offset:
         raise ValueError('Invalid OptiX sample subset')
+    adaptive = data.get('adaptive_sampling', False)
+    if type(adaptive) is not bool or (adaptive and (offset or count != total)):
+        raise ValueError('Adaptive OptiX sampling requires one complete frame solve')
+    cycles.use_adaptive_sampling = adaptive
+    if adaptive:
+        cycles.adaptive_threshold = .01
+        cycles.adaptive_min_samples = min(32, count)
     cycles.sample_offset = offset
     if hasattr(cycles, 'use_sample_subset'):
         cycles.samples = total
-        cycles.use_sample_subset = True
+        cycles.use_sample_subset = not adaptive
         cycles.sample_subset_length = count
     else:
         cycles.samples = count

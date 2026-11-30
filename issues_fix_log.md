@@ -4329,3 +4329,60 @@ historical-prefix and child controls, legacy embedded part-context paths, remain
 silent recording/source admission/update paths, scale qualification and complete
 replay coverage. Dedicated verification UI and repair workflows remain deferred;
 internal verification remains critical. Persistent goal is paused, not complete.
+
+## ISSUE-283 — [x] Bundle and build Smooth EM in RunPod video runtime
+
+Added C++ sources to the runtime allowlist and an explicit compiled-kernel
+bootstrap stage. Package content and shell syntax checked locally; native builds
+also pass from the extracted standalone EM runtime. Cloud installation remains
+to be exercised on the next authorized RunPod run.
+
+## ISSUE-284 — [ ] Cloud video benchmark scene reproducibility
+
+Profiling exposed 241 versus 7 native meshes from identical frozen inputs across
+worker startups. Root cause remains open. Invalid comparisons excluded; preserved
+full logs and decoded-image comparison. No GPU-ranking calibration imported.
+
+Local dedicated-renderer diagnosis identifies the extra234 meshes as display
+axis cylinders; the remaining7 meshes and EM fields match byte for byte. Export
+now waits for tracked geometry loads/deformation display transitions. Fresh
+normal/native and package-only captures both produce7 meshes with identical
+lights/fields. This bounds the local comparison but does not establish the root
+cause of every historical cloud mismatch. The issue remains open. Renumbered
+from the duplicate278, already assigned to Corner status handling.
+
+## ISSUE-279 — [partial] MP4 preserves partial final-frame duration
+
+The shared encoder omits the MP4 fixed-FPS track hint at partial endpoints.
+A real three-frame H.264 clip now decodes at 0/.1/.2 s with total duration .25 s.
+WebM's existing partial-endpoint rounding is documented and remains open; it
+needs explicit video BlockDuration support rather than the MP4 metadata fix.
+
+## ISSUE-280 — [x] Isolate simulation reaping from video ownership
+
+Signed video pods are never terminated by the simulation orphan reaper; video
+controllers/watchdogs and exact-job recovery own cleanup. Normal and smoke
+Playwright servers disable RunPod autoconnect. Eleven focused reaper tests pass,
+including a live video job whose receipt belongs to another workspace.
+
+Recovery verified: the attended job completed locally from its 31 retained cloud
+frames, rendering only indices 31–34. FFprobe counts 35 frames at 2560×1440 over 7 s;
+output checksum matches the worker receipt. No additional cloud spending.
+Incident and recovery receipts: `.development-artifacts/video-recovery-incident/`.
+
+## ISSUE-281 — [x] Preserve successful worker completion across checkpoint polling
+
+Read the exit marker before the atomic progress receipt. Completion while frames
+are being downloaded can no longer combine a new exit with an old progress state.
+Focused completion-between-reads regression passed. Fresh benchmark retries retain
+the original total budget; failed trial costs remain reported.
+
+## ISSUE-282 — [x] Include Smooth EM in export palette refresh detection
+
+`hasVisibleEM` now includes populated visible Smooth EM volumes, respecting hidden
+parents and material opacity/visibility. Five export registration/palette tests
+and the actual raster frame-session predicate pass. Real calculated trajectory
+frames and 50/50 crossfades export through WebGL and OptiX; stale poses reject.
+OptiX reports the expected 56,576 first-frame and 109,625 crossfade cells. The
+regression uses synthetic oxDNA moving-core and NAMD fixed-sphere inputs with
+real EM jobs, no authored documents. Browser scratch and sessions cleaned.

@@ -10,4 +10,6 @@ def resolve_frame(data, previous):
         raise ValueError("An environment change requires a complete OptiX scene update")
     if ("lights" in data) != ("rotation" in data):
         raise ValueError("OptiX lights and rotation must be updated together")
-    return {**previous, **data}, previous, False
+    updates = {key: data[key] for key in ("background", "transparent", "smoothEM") if key in data}
+    state = {**previous, **updates} if updates else previous
+    return {**state, **data}, state, False

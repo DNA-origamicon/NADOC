@@ -20,3 +20,18 @@ def test_legacy_offset_and_invalid_subsets():
     for change in [dict(sample_offset=-1), dict(sample_offset=15), dict(sample_total=513), dict(samples=True)]:
         with pytest.raises(ValueError, match='subset'):
             configure_sample_chunk(cycles, dict(samples=3, sample_offset=1, sample_total=16) | change)
+
+
+def test_adaptive_is_one_complete_solve_and_fixed_frames_reset_policy():
+    cycles = SimpleNamespace(use_sample_subset=True)
+    configure_sample_chunk(cycles, dict(samples=256, adaptive_sampling=True))
+    assert cycles.use_adaptive_sampling and not cycles.use_sample_subset
+    assert cycles.adaptive_min_samples == 32 and cycles.adaptive_threshold == .01
+    assert cycles.samples == 256
+    configure_sample_chunk(cycles, dict(samples=8, adaptive_sampling=True))
+    assert cycles.adaptive_min_samples == 8
+    for change in [dict(sample_offset=1, sample_total=257), dict(sample_total=512), dict(adaptive_sampling='true')]:
+        with pytest.raises(ValueError, match='Adaptive'):
+            configure_sample_chunk(cycles, dict(samples=256, adaptive_sampling=True) | change)
+    configure_sample_chunk(cycles, dict(samples=4, sample_total=16))
+    assert not cycles.use_adaptive_sampling and cycles.use_sample_subset

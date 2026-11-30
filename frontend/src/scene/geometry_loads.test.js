@@ -1,5 +1,5 @@
 import {it,expect} from 'vitest'
-import {createGeometryLoads} from './geometry_loads.js'
+import {createGeometryLoads,settleGeometryLoads} from './geometry_loads.js'
 
 it('waits for independent geometry owners and ignores obsolete completions',()=>{
   const loads=createGeometryLoads(),a={},b={}
@@ -7,6 +7,16 @@ it('waits for independent geometry owners and ignores obsolete completions',()=>
   old();other();expect(loads.getState().busy).toBe(true)
   latest();expect(loads.getState()).toEqual({busy:false,revision:5})
   latest();expect(loads.getState().revision).toBe(5)
+})
+
+it('export waits for geometry and supports cancellation',async()=>{
+  const loads=createGeometryLoads(),done=loads.begin({})
+  let settled=false
+  const pending=settleGeometryLoads({loads}).then(()=>{settled=true})
+  await Promise.resolve();expect(settled).toBe(false)
+  done();await pending;expect(settled).toBe(true)
+  const abort=new AbortController();abort.abort()
+  await expect(settleGeometryLoads({loads,signal:abort.signal})).rejects.toThrow()
 })
 it('releases synchronous failures, async failures and explicitly cancelled owners',async()=>{
   const loads=createGeometryLoads(),owner={}

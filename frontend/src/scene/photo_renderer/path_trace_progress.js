@@ -1,8 +1,8 @@
-/** Fractions count actual completed tile samples, never elapsed-time guesses. */
-export function traceSampleProgress(tile,tiles,samples,target) {
+/** Fixed samples or adaptive budget progress; a completed solve finishes its tile. */
+export function traceSampleProgress(tile,tiles,samples,target,adaptive=false) {
   const done=Math.max(0,Math.min(target,samples))
   return {stage:'tracing',fraction:(tile+done/target)/tiles,
-    label:`Path tracing · tile ${tile+1}/${tiles} · ${Math.floor(done)}/${target} samples`,
+    label:adaptive?`Adaptive tracing · tile ${tile+1}/${tiles} · up to ${target} samples`:`Path tracing · tile ${tile+1}/${tiles} · ${Math.floor(done)}/${target} samples`,
     tile:tile+1,tiles,samples:done,target}
 }
 

@@ -17,3 +17,14 @@ export function createGeometryLoads() {
 }
 
 export const geometryLoads=createGeometryLoads()
+
+/** Export must await display transitions as well as asynchronous geometry loads. */
+export async function settleGeometryLoads({signal,loads=geometryLoads,timeout=60000}={}){
+  const start=performance.now()
+  while(loads.getState().busy){
+    signal?.throwIfAborted()
+    if(performance.now()-start>timeout)throw new Error('Display geometry did not finish preparing for export.')
+    await new Promise(resolve=>setTimeout(resolve,16))
+  }
+  signal?.throwIfAborted()
+}

@@ -10,10 +10,14 @@ from backend.api import routes_optix_export as routes
 
 
 def test_persistent_worker_and_cleanup(tmp_path, monkeypatch):
+    monkeypatch.setenv("NADOC_OPTIX_THREADS", "8")
+    monkeypatch.setenv("NADOC_OPTIX_PROFILE_DIR", str(tmp_path))
     worker = tmp_path / "worker"
     worker.write_text("""#!/usr/bin/env python3
-import json,sys
+import json,sys,os
 from pathlib import Path
+assert sys.argv[sys.argv.index("--threads")+1] == "8"
+assert sys.argv[-1] == "8" and os.environ["OMP_NUM_THREADS"] == "8"
 print('NADOC_READY {"device":"test protocol only"}',flush=True)
 for line in sys.stdin:
  c=json.loads(line);d=json.loads(Path(c['input']).read_text())
@@ -36,6 +40,9 @@ for line in sys.stdin:
             await session.close()
         assert not session.root.exists()
         assert session.process.returncode is not None
+        profile=[json.loads(line) for line in (tmp_path/"native-worker.jsonl").read_text().splitlines()]
+        assert any(row["message"].startswith("NADOC_READY") for row in profile)
+        assert all(row["session"]==session.id and row["time"]>0 for row in profile)
     asyncio.run(exercise())
 
 
@@ -43,6 +50,41 @@ def test_unavailable_runtime_does_not_fallback(monkeypatch):
     monkeypatch.setenv("NADOC_BLENDER", "/not/a/blender")
     with pytest.raises(RuntimeError, match="no fallback"):
         optix_service.blender_executable()
+
+
+@pytest.mark.parametrize('wrong_length', [False, True])
+def test_binary_pixel_pipe_and_length_guard(tmp_path, monkeypatch, wrong_length):
+    worker = tmp_path / 'worker'
+    worker.write_text('''#!/usr/bin/env python3
+import json,sys
+from pathlib import Path
+print('NADOC_READY {"device":"test pipe","capabilities":{"pixel_pipe":true}}',flush=True)
+for line in sys.stdin:
+ c=json.loads(line); d=json.loads(Path(c['input']).read_text())
+ assert c['pixel_pipe'] and not Path(c['output']).exists()
+ n=d['width']*d['height']*16
+ print('NADOC_FRAME '+str(n+int(d.get('wrong_length',False))),flush=True)
+ sys.stdout.buffer.write(bytes(n));sys.stdout.buffer.flush()
+ print('NADOC_DONE {"pixel_delivery":"pipe"}',flush=True)
+''')
+    worker.chmod(0o700)
+    monkeypatch.setattr(optix_service, 'blender_executable', lambda: str(worker))
+
+    async def exercise():
+        session = await optix_service.OptixSession().start()
+        try:
+            if wrong_length:
+                with pytest.raises(RuntimeError, match='pipe length'):
+                    await session.render(dict(width=4, height=3, wrong_length=True))
+            else:
+                for _ in range(2):
+                    assert await session.render(dict(width=4, height=3)) == bytes(192)
+                    assert session.stats['pixel_delivery'] == 'pipe'
+                    assert not (session.root / 'frame.rgba').exists()
+        finally:
+            await session.close()
+        assert not session.root.exists()
+    asyncio.run(exercise())
 
 
 def test_disconnect_during_startup_closes_owned_worker(monkeypatch):
@@ -188,3 +230,19 @@ def test_admission_reclaims_expired_unclaimed_and_dead_workers_but_keeps_live_wo
         finally:
             routes.sessions.clear()
     asyncio.run(exercise())
+
+
+@pytest.mark.parametrize('value', ['0','65','-1','all','2.5'])
+def test_native_cpu_budget_rejects_invalid_values(monkeypatch,value):
+    from backend.rendering.optix_resources import render_threads
+    monkeypatch.setenv('NADOC_OPTIX_THREADS',value)
+    with pytest.raises(ValueError,match='1 to 64'):
+        render_threads()
+
+
+def test_native_cpu_budget_preserves_desktop_default(monkeypatch):
+    from backend.rendering.optix_resources import render_threads
+    monkeypatch.delenv('NADOC_OPTIX_THREADS',raising=False)
+    assert render_threads()==2
+    monkeypatch.setenv('NADOC_OPTIX_THREADS','16')
+    assert render_threads()==16

@@ -148,8 +148,8 @@ def solve(payload, *, reference=False, arrays=False):
     # Probe convergence stays on the qualified CPU path; tiny GPU launches would
     # add overhead and should not change the selected truncation order.
     probe_field = evaluate_field
-    if compute == 'gpu':
-        from backend.physics.em_field_evaluator import exterior_electric_field as cpu_field
+    if optimized:
+        from backend.physics.em_field_evaluator import exterior_electric_field_reference as cpu_field
         probe_field = (lambda cluster, points: coated_field(cluster, points, thicknesses,
                        shell['refractive_index'], cpu_field)) if coated else cpu_field
     source = miepy.sources.plane_wave([1, 0] if polarization == 'parallel' else [0, 1])
@@ -198,11 +198,14 @@ def solve(payload, *, reference=False, arrays=False):
         raise ValueError('Non-finite electric field encountered. No field map was published.')
     peak = int(np.argmax(values))
     field_seconds = time.monotonic() - field_started
+    from backend.physics.em_native import runtime as native_runtime
+    native_cpu = optimized and compute == 'cpu' and native_runtime() is not None
     canonical = json.dumps(payload, sort_keys=True, separators=(',', ':'))
     return {
         'quantity': '|E_total|²/|E_incident|²', 'wavelength_nm': wavelength, 'medium_index': 1.333,
         'solver': f'MiePy {solver_version} generalized multiparticle Mie',
         'field_evaluator': ('nadoc-cuda-exterior-vsh-v1' if compute == 'gpu' else
+                            'nadoc-native-exterior-vsh-v1' if native_cpu else
                             'nadoc-exterior-vsh-v1' if optimized else 'miepy-reference'),
         'compute_backend': compute, 'compute_device': device,
         'timing_seconds': {'preparation': preparation_seconds, 'convergence': convergence_seconds,

@@ -9,7 +9,7 @@ function normalizeFrames(result) {
 
 /** Exact pages are disposable; their source frames remain on disk. */
 export async function loadProgressiveTrajectory({ jobId, spec, downloads, metadata,
-  signal, onProgress, live, heavy, evict, memory = trajectoryMemory,
+  signal, onProgress, live, heavy, evict, canPrepareAhead = () => true, memory = trajectoryMemory,
   budgetBytes = memory.stats().limitBytes }) {
   const firstPageSize = 8, pageSize = 16
   const firstSpec = { ...spec, frameStart: 0, frameEnd: firstPageSize - 1 }
@@ -75,6 +75,12 @@ export async function loadProgressiveTrajectory({ jobId, spec, downloads, metada
   bytesPerFrame = trajectoryStorageBytes(seed.frames) / seed.frames.length
   signal?.addEventListener('abort', dispose, { once: true })
   return { resp, ...stream, status, dispose,
+    prepareAhead: async (index, {signal: aheadSignal} = {}) => {
+      // Speculation must not evict the frame currently being rendered.
+      const next = pageSize * bytesPerFrame
+      if (aheadSignal?.aborted || !isLive() || !canPrepareAhead() || status().bytes + next > budgetBytes || memory.stats().bytes + next > memory.stats().limitBytes) return false
+      return stream.ensure(index)
+    },
     fill: async (onProgress = () => {}) => {
       const report = () => { if (isLive()) onProgress(status()) }
       report()

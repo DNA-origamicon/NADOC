@@ -9,15 +9,17 @@ import { traceSamples } from './path_trace_preview.js'
 import { traceOutputKey } from './path_trace_output.js'
 import { traceSampleProgress } from './path_trace_progress.js'
 import { settleEMExport } from '../em_export.js'
+import { settleGeometryLoads } from '../geometry_loads.js'
 import { settleZoomVolumes, drawZoomVolumes } from '../zoom_volume_export.js'
 import { syncSceneAnnotations, drawSceneAnnotations } from '../annotation_overlay.js'
 import { assertPlacementExportSafe } from '../../viewer/placement_scene_guard.js'
 import { traceExportError } from './path_trace_errors.js'
 
-const nextTask=()=>new Promise(resolve=>setTimeout(resolve,0))
+import { yieldTask as nextTask } from '../../shared/yield_task.js'
 /** Offline accumulation, with exact-match reuse of completed output/preview. */
-export function createTraceFrameSession({scene,camera,renderer:liveRenderer,settings,width,height,grading,preview,syncFrame,figureParams,cueRange,signal,onProgress}) {
-  const canvas=Object.assign(document.createElement('canvas'),{width,height}),ctx=canvas.getContext('2d',{willReadFrequently:true})
+export function createTraceFrameSession({scene,camera,renderer:liveRenderer,settings,width,height,grading,preview,syncFrame,figureParams,cueRange,signal,onProgress,profile=false,captureTile,packageRequest}) {
+  if(packageRequest&&(!captureTile||settings.pathTraceExportBackend!=='optix'))throw new Error('Dedicated packaging requires an OptiX scene and a capture sink.')
+  const canvas=Object.assign(document.createElement('canvas'),{width,height}),ctx=canvas.getContext('2d')
   const renderer=new THREE.WebGLRenderer({alpha:true,preserveDrawingBuffer:true})
   renderer.toneMapping=THREE.ACESFilmicToneMapping
   const denoise=settings.pathTraceDenoise!==false,halo=denoise?TRACE_DENOISE_HALO:0
@@ -52,19 +54,22 @@ export function createTraceFrameSession({scene,camera,renderer:liveRenderer,sett
   async function renderFrameToCanvas(){
     check();if(busy)throw new Error('A path-traced frame is already rendering.')
     busy=true
+    const profiling=profile,profileStart=performance.now(),profileTiles=[]
+    let profilePrepared=0
     let stage='preparing EM data'
     const phase=async(label,key='prepare',fraction=null)=>{stage=label[0].toLowerCase()+label.slice(1);report?.({stage:key,label,fraction});await nextTask();check()}
     try {
       await phase('Preparing EM data');await settleEMExport(scene)
       await phase('Preparing zoom insets');await settleZoomVolumes(scene);check()
       await phase('Preparing the scene')
+      await settleGeometryLoads({signal:controller.signal})
       assertPlacementExportSafe(scene);syncSceneAnnotations(scene);syncFrame()
       frameCamera.copy(camera);frameCamera.aspect=width/height;frameCamera.clearViewOffset();frameCamera.updateProjectionMatrix();frameCamera.updateMatrixWorld(true)
       renderer.toneMappingExposure=settings.exposure
       const viewHeight=liveRenderer.getSize(new THREE.Vector2()).y,target=traceSamples(settings.pathTraceSamples)
       const keyOptions={scene,camera:frameCamera,settings:{...settings,pathTraceExportBackend:backend,pathTraceDenoise:denoise},width,height,viewHeight}
-      const key=traceOutputKey(keyOptions),cached=preview.outputCache?.get(key)
-      const solved=!cached && preview.completedFrame?.({camera:frameCamera,width,height,backend,samples:target})
+      const key=traceOutputKey(keyOptions),cached=!captureTile&&preview.outputCache?.get(key)
+      const solved=!captureTile && !cached && !(backend==='optix'&&settings.pathTraceAdaptive) && preview.completedFrame?.({camera:frameCamera,width,height,backend,samples:target})
       ctx.clearRect(0,0,width,height)
       if(cached){
         report?.({stage:'reused',label:'Reusing completed export',fraction:1})
@@ -81,17 +86,20 @@ export function createTraceFrameSession({scene,camera,renderer:liveRenderer,sett
       }else{
         await preview.releaseEngineForExport?.()
         await phase('Loading the renderer')
-        const createTraceEngine=backend==='webgpu'?(await import('./path_trace_webgpu.js')).createWebGPUTraceEngine:
+        const createTraceEngine=packageRequest?(await import('./dedicated_package_engine.js')).createDedicatedPackageEngine:
+          backend==='webgpu'?(await import('./path_trace_webgpu.js')).createWebGPUTraceEngine:
           backend==='optix'?(await import('./path_trace_optix.js')).createOptixTraceEngine:
           (await import('./path_trace_engine.js')).createTraceEngine
         await phase('Initializing the renderer and scene')
+        const adaptive=backend==='optix'&&settings.pathTraceAdaptive===true
         let tile=0
-        const options={scene,camera:frameCamera,renderer,width:tw,height:th,viewHeight,settings:{...settings},signal:controller.signal,
+        const options={offline:true,scene,camera:frameCamera,renderer,width:tw,height:th,viewHeight,settings:{...settings},signal:controller.signal,packageRequest,
           onProgress:fraction=>report?.({stage:'geometry',label:`Building tracing geometry · ${Math.round(fraction*100)}%`,fraction}),
-          onStatus:info=>report?.(info.stage==='tracing'?{...traceSampleProgress(tile,nx*ny,info.samples,target),native:true}:info)}
+          onStatus:info=>report?.(info.stage==='tracing'?{...traceSampleProgress(tile,nx*ny,info.samples,target,adaptive),native:true}:info)}
         if(engine)await engine.update(options)
         else engine=await createTraceEngine(options)
         drawable=engine
+        profilePrepared=performance.now()-profileStart
         for(let y=0;y<ny;y++)for(let x=0;x<nx;x++) {
           tile=y*nx+x;stage=`rendering tile ${tile+1} of ${nx*ny}`
           check();const tileView=traceDenoiseTile(x,y,width,height,tw,th,halo)
@@ -99,13 +107,18 @@ export function createTraceFrameSession({scene,camera,renderer:liveRenderer,sett
           renderer.setSize(rw,rh,false);composer.setSize(rw,rh)
           frameCamera.setViewOffset(width,height,tileView.x,tileView.y,rw,rh);frameCamera.updateProjectionMatrix()
           engine.reset(frameCamera,rw,rh)
-          report?.(traceSampleProgress(tile,nx*ny,0,target))
-          while(engine.samples<target) {check();await engine.advance(target);report?.(traceSampleProgress(tile,nx*ny,engine.samples,target));await nextTask()}
+          report?.(traceSampleProgress(tile,nx*ny,0,target,adaptive))
+          const tileStarted=performance.now()
+          while(engine.samples<target) {check();await engine.advance(target);report?.(traceSampleProgress(tile,nx*ny,engine.samples,target,adaptive));await nextTask()}
           while(!engine.ready()){check();await nextTask()}
           await engine.prepareDraw?.();check()
+          const tileRendered=performance.now()
           if(denoise)await phase(`Denoising tile ${tile+1} of ${nx*ny}`,'denoise',(tile+1)/(nx*ny))
           draw();ctx.drawImage(renderer.domElement,tileView.cropX,tileView.cropY,tileView.coreWidth,tileView.coreHeight,
             tileView.left,tileView.top,tileView.coreWidth,tileView.coreHeight)
+          const captureStarted=performance.now()
+          await captureTile?.({renderer,scene,camera:frameCamera,tileView,settings,figureEnabled:figure.enabled})
+          if(profiling)profileTiles.push({tile,width:rw,height:rh,native:{...engine.diagnostics},advance_ms:tileRendered-tileStarted,composite_ms:captureStarted-tileRendered,capture_ms:performance.now()-captureStarted})
         }
         diagnostics={...engine.diagnostics,reused:false}
       }
@@ -116,6 +129,7 @@ export function createTraceFrameSession({scene,camera,renderer:liveRenderer,sett
       await phase('Compositing the image','composite',1)
       drawSceneAnnotations(scene,ctx,width,height,frameCamera);drawZoomVolumes(scene,ctx,width,height,frameCamera)
       assertPlacementExportSafe(scene);check()
+      if(profiling)diagnostics={...diagnostics,profile:{prepared_ms:profilePrepared,total_ms:performance.now()-profileStart,tiles:profileTiles}}
       report?.({stage:'complete',label:'Image rendered',fraction:1})
       return canvas
     }catch(error){

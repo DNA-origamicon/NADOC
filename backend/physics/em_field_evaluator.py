@@ -14,6 +14,12 @@ from scipy.special import lpmv
 
 
 def exterior_electric_field(cluster, points):
+    from backend.physics.em_native import exterior
+    native = exterior(cluster, points, exterior_electric_field_reference)
+    return native if native is not None else exterior_electric_field_reference(cluster, points)
+
+
+def exterior_electric_field_reference(cluster, points):
     """Evaluate a sphere cluster at exterior Cartesian points, shape (3,N)."""
     from miepy.vsh import special
 

@@ -1,3 +1,4 @@
+import { prefetchAnimationFrame } from './animation_frame_ahead.js'
 import { createPresentationAnimation } from './presentation_checkpoint_animation.js'
 import { sweepAnimationReveal, revealSweepSurface } from './sweep_animation_reveal.js'
 import { createFeatureAtomisticDisplay } from './feature_atomistic_display.js'
@@ -1423,5 +1424,5 @@ export function initAnimationPlayer({ camera, controls, getCameraPoses, getDesig
         || getSurfaceRenderer?.()?.getMode?.()   !== 'off'
   }
 
-  return { getCapturedFeatureIndex: () => presentation.getFeatureIndex(), assertExportSampling: fps => assertFeatureSampling(_schedule, fps), play, pause, resume, stop, seekTo, settleFrame, cancelBake, setBounce, getBounce, setLoopMode, getLoopMode, setDisablePoses, getDisablePoses, setLockFov, getLockFov, isPlaying, getDirection, getCurrentTime, getTotalDuration, getActiveTextOverlay, hasHeavyRep, getKeyframeRange: id => { const s = _schedule.find(s => s.kfId === id); return s ? { start: s.startT, end: s.endT } : null } }
+  return { prefetchFrame: (time, options) => prefetchAnimationFrame(_schedule, time, trajectoryKeyframes, options), getCapturedFeatureIndex: () => presentation.getFeatureIndex(), assertExportSampling: fps => assertFeatureSampling(_schedule, fps), play, pause, resume, stop, seekTo, settleFrame, cancelBake, setBounce, getBounce, setLoopMode, getLoopMode, setDisablePoses, getDisablePoses, setLockFov, getLockFov, isPlaying, getDirection, getCurrentTime, getTotalDuration, getActiveTextOverlay, hasHeavyRep, getKeyframeRange: id => { const s = _schedule.find(s => s.kfId === id); return s ? { start: s.startT, end: s.endT } : null } }
 }

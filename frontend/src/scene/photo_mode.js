@@ -1142,11 +1142,11 @@ export function createPhotoMode(sceneCtx) {
    *   frustum every frame, for callers stepping an animation. Stills leave it off.
    * @returns {{renderFrame: () => Promise<Blob>, dispose: () => void, tiles: number}}
    */
-  function beginFrameSession(width, height, { followMotion = false, signal, onProgress } = {}) {
+  function beginFrameSession(width, height, { followMotion = false, signal, onProgress, profile = false, captureTile, packageRequest } = {}) {
     assertPlacementExportSafe(scene)
     if (!_active) throw new Error('photo: beginFrameSession requires the mode to be active')
     if (_settings.pathTracing) return createTraceFrameSession({ scene, camera, renderer, settings: _settings, width, height,
-      grading: _grading, preview: _tracing, syncFrame: () => _syncForOfflineFrame(followMotion), figureParams: _figureParams, cueRange: _pushCueRangeTo, signal, onProgress })
+      grading: _grading, preview: _tracing, syncFrame: () => _syncForOfflineFrame(followMotion), figureParams: _figureParams, cueRange: _pushCueRangeTo, signal, onProgress, profile, captureTile, packageRequest })
 
     const probeCanvas = document.createElement('canvas')
     const probeR = new THREE.WebGLRenderer({ canvas: probeCanvas, alpha: true })
@@ -1619,7 +1619,9 @@ export function createPhotoMode(sceneCtx) {
 
   return {
     activate, deactivate,
+    holdTracePreview: _tracing.beginExport,
     setTraceDenoise: _tracing.setDenoise,
+    setTraceAdaptive: _tracing.setAdaptive,
     setPathTracePreviewBackend: _tracing.setPreviewBackend,
     setTraceInteractive: _tracing.setInteractive,
     setTraceMetricsEnabled: _tracing.setMetricsEnabled,
@@ -1667,6 +1669,7 @@ export function initPhotoMode({
   store, sceneCtx, designRenderer, assemblyRenderer,
   assemblyJointRenderer, bluntEnds, originAxes,
   player, exportPhotoVideo, trajectoryKeyframes = null,
+  getCloudRepresentation = () => 'full',
 }) {
   const mode = createPhotoMode({
     ...sceneCtx,
@@ -1677,16 +1680,17 @@ export function initPhotoMode({
       ? assemblyRenderer?.getBoundingBox?.()
       : null,
   })
-  let _panel = null
+  // History and detached job progress must exist even before lighting is enabled.
+  const _panel = initPhotoPanel(mode, {
+    onExit: exit,
+    store, player, exportPhotoVideo, trajectoryKeyframes,
+    scene: sceneCtx.scene,
+    getCloudView: () => ({representation:getCloudRepresentation(), initial_camera:{position:sceneCtx.camera.position.toArray(), target:sceneCtx.controls.target.toArray(), up:sceneCtx.camera.up.toArray(), fov:sceneCtx.camera.fov}}),
+  })
   let _savedOriginAxesVisible = null
 
   async function enter() {
     if (mode.isActive()) return
-    if (!_panel) _panel = initPhotoPanel(mode, {
-      onExit: exit,
-      store, player, exportPhotoVideo, trajectoryKeyframes,
-    })
-
     _panel.applyActiveProfile()
     const approval=confirmEMRender({scene:sceneCtx.scene,mode})
     if(approval?.then&&await approval==='cancel'){syncLightingControl();return}

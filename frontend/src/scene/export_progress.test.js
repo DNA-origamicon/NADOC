@@ -58,6 +58,7 @@ describe('planExportPhases', () => {
     const webm = planExportPhases({ format: 'webm' }).find(p => p.key === 'encode')
     expect(gif.label).toBe('Encoding GIF')
     expect(webm.label).toBe('Encoding WebM')
+    expect(planExportPhases({ format: 'mp4' }).find(p => p.key === 'encode').label).toBe('Encoding MP4')
   })
 
   it('gives the full workflow no phase worth more than half the bar', () => {

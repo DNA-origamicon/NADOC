@@ -14,6 +14,8 @@ for(const backend of ['raster','webgl','optix','webgpu'])test(`adaptive smooth E
  const result=await page.evaluate(async backend=>{
   const T=await import('/node_modules/.vite/deps/three.js')
   const {initEMAnalysis}=await import('/src/ui/em_analysis.js')
+  const {warmCompiledVolumes}=await import('/src/scene/em_compiled.js')
+  if(!await warmCompiledVolumes())throw new Error('Compiled Smooth EM asset failed to load')
   const {saveEMColors}=await import('/src/ui/em_color_settings.js')
   saveEMColors({colorMinimum:.1,maximum:100,colormap:'plasma'})
   const {createPhotoMode}=await import('/src/scene/photo_mode.js')
@@ -47,6 +49,7 @@ for(const backend of ['raster','webgl','optix','webgpu'])test(`adaptive smooth E
   panel.style.display='none'
   const root=scene.getObjectByName('experimental-em-field'),meshes=root.children.filter(o=>o.isMesh),initial=meshes.length
   if(!initial)throw new Error('Panel did not display smooth field')
+  if(!meshes.every(m=>m.userData.emPreparationBackend==='wasm-cpp'))throw new Error('Panel did not use compiled preparation')
   const mode=createPhotoMode({scene,camera,renderer,setRenderFn(){},resetRenderFn(){},setResizeCallback(){},clearResizeCallback(){}})
   let session
   try{

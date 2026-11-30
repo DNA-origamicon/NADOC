@@ -1,5 +1,27 @@
 # EM analysis
 
+The optional [compiled Smooth EM component](../native/smooth_em/README.md)
+accelerates CPU exterior-field evaluation with C++ and browser tetrahedral
+preparation with WebAssembly. It preserves existing sampling and interpolation.
+The browser asset ships with NADOC; native CPU acceleration needs the local build
+described there. GPU volume drawing and CUDA field evaluation remain separate.
+
+Adaptive Smooth EM connectivity is reused automatically when the **exact local
+sample coordinates and ordering** match. This applies to live recalculations and
+trajectory frame reads. Wavelength/polarization changes can reuse the mesh when
+sampling stays unchanged; changed particle positions or field-adaptive refinement
+produce a new mesh whenever their sample coordinates differ. Field values, masks
+and world poses are always taken from the current result. No field solve is skipped.
+
+The backend keeps at most four packed connectivity entries, bounded to 64 MiB of
+retained coordinate/index data per process. Least recently used entries are evicted;
+oversized entries work without being retained. There is no disk cache or archive
+modification. Both snapshot and trajectory responses serialize packed NumPy arrays
+off the API event loop, retaining the existing JSON array format. Results include
+`display_connectivity.cache_hit` and `timing_seconds.display_connectivity` for
+diagnostics. A cold/new grid still uses the original Qhull triangulation and its
+sample-retention checks; reuse does not approximate geometry or change connectivity.
+
 When a design contains nanoparticles, open **EM Analysis** on the right sidebar
 rail (or **Tools → Nanoparticles → EM Analysis…**), then use **Calculate 520 nm map**
 at the top. Simulation visualization gear buttons open the same panel's settings. The wavelength input directly below
@@ -977,6 +999,22 @@ phase. The status identifies it as such. Pause and exact scrubbing return to
 calculated saved-frame data. The pose check uses the actual molecular interpolation
 coordinates; unrelated pose changes still clear the overlay. No interpolated
 field is written to the scientific archive or molecular history.
+
+Local Appearance exports wait for the saved field or both interpolation endpoints
+before capturing a frame, even without a viewport animation tick. Missing analysis
+or a mismatched nanoparticle pose blocks capture instead of exporting an old field.
+Smooth volumes trigger fresh video palettes as point clouds do. Both WebGL and
+native OptiX exports consume the prepared trajectory data; OptiX receives the
+original tetrahedra and crossfade weights for reflected-ray volume emission in
+addition to the camera-view compositor.
+
+Regression workflow: `frontend/e2e/em_trajectory_render.spec.js` uses real EM
+trajectory jobs with synthetic moving-core oxDNA and fixed-sphere NAMD player
+inputs (no molecular document or simulation is authored). It exercises compiled
+WASM preparation, saved frames, midpoint crossfade, stale-pose rejection and
+local Appearance exports. OptiX is opt-in with `NADOC_TEST_OPTIX=1`. Native
+diagnostics must match the prepared cell counts. Run in an isolated workspace;
+job/session disposal and API shutdown remove temporary archives and render data.
 
 The active field pair and pending endpoint reads are protected from cache eviction.
 The memory allowance may be exceeded by that small working set for very large

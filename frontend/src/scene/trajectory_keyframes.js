@@ -593,6 +593,18 @@ export function initTrajectoryKeyframes({
   /** True when this module is holding a controller for preview (nothing is playing). */
   function isPreviewing() { return _prev.size > 0 }
 
+  async function prefetchFrames(jobId, engine, indices, spec, {signal} = {}) {
+    const ctrl = getController?.(engine)
+    // Job switches belong to foreground playback, never speculative preparation.
+    if (!ctrl || ctrl.activeJobId?.() !== jobId || ctrl.trajSpecMatches?.(spec) === false) return false
+    const generation = _generation
+    for (const index of indices) {
+      if (signal?.aborted || generation !== _generation) return false
+      if (await ctrl.prefetchRenderFrame?.(index, {signal}) === false) return false
+    }
+    return generation === _generation && !signal?.aborted
+  }
+
   function readiness(animation) {
     const states = []
     for (const kf of animation?.keyframes ?? []) {
@@ -604,7 +616,7 @@ export function initTrajectoryKeyframes({
     return states
   }
 
-  return { readiness, recordMetadata, markers: engine => getController?.(engine)?.trajectoryMarkers?.() ?? [],
+  return { prefetchFrames, readiness, recordMetadata, markers: engine => getController?.(engine)?.trajectoryMarkers?.() ?? [],
     prepare, prefetch, retain, prepareCompanions, cancelPreparation, frameCount, heavyBake, show, invalidate, suspend, setPlaying, cancel, release,
     hasJobs, previewLoad, previewShow, isPreviewing, settle,
   }

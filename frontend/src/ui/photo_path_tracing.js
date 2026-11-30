@@ -10,6 +10,9 @@ export function initPhotoPathTracing({mode,changed,root=document}) {
   const workProgress=initPhotoTraceProgress(root)
   const toggle=root.getElementById('photo-path-tracing'),samples=root.getElementById('photo-path-samples')
   const backend=root.getElementById('photo-trace-backend'),interactive=root.getElementById('photo-trace-interactive')
+  const adaptive=root.getElementById('photo-trace-adaptive')
+  const selectAdaptive=()=>{mode.setTraceAdaptive?.(adaptive.checked);sync();changed()}
+  adaptive?.addEventListener('change',selectAdaptive)
   const denoise=root.getElementById('photo-trace-denoise')
   const previewBackend=root.getElementById('photo-trace-preview-backend')
   const selectPreviewBackend=()=>{mode.setPathTracePreviewBackend?.(previewBackend.value);sync();changed()}
@@ -50,6 +53,9 @@ export function initPhotoPathTracing({mode,changed,root=document}) {
   function sync(){
     const settings=mode.getSettings(),state=mode.getPathTracingStatus?.()
     workProgress.sync(state)
+    if(adaptive){adaptive.checked=!!settings.pathTraceAdaptive;adaptive.disabled=settings.pathTraceExportBackend!=='optix'}
+    const sampleLabel=root.querySelector('label[for="photo-path-samples"]')
+    if(sampleLabel)sampleLabel.textContent=settings.pathTraceAdaptive&&settings.pathTraceExportBackend==='optix'?'Max samples':'Trace samples'
     if(denoise)denoise.checked=settings.pathTraceDenoise!==false
     if(previewBackend){previewBackend.value=settings.pathTracePreviewBackend??'webgl';previewBackend.disabled=false}
     if(interactive)interactive.checked=settings.pathTraceInteractive!==false
@@ -66,7 +72,7 @@ export function initPhotoPathTracing({mode,changed,root=document}) {
   up?.addEventListener('click',increase);down?.addEventListener('click',decrease)
   backend?.addEventListener('change',selectBackend)
   sync()
-  return {sync,dispose(){previewBackend?.removeEventListener('change',selectPreviewBackend);denoise?.removeEventListener('change',selectDenoise);interactive?.removeEventListener('change',selectInteractive);toggle?.removeEventListener('change',enable);backend?.removeEventListener('change',selectBackend)
+  return {sync,dispose(){adaptive?.removeEventListener('change',selectAdaptive);previewBackend?.removeEventListener('change',selectPreviewBackend);denoise?.removeEventListener('change',selectDenoise);interactive?.removeEventListener('change',selectInteractive);toggle?.removeEventListener('change',enable);backend?.removeEventListener('change',selectBackend)
     samples?.removeEventListener('input',edit);samples?.removeEventListener('blur',quality);samples?.removeEventListener('keydown',key)
     up?.removeEventListener('mousedown',keepFocus);down?.removeEventListener('mousedown',keepFocus)
     up?.removeEventListener('click',increase);down?.removeEventListener('click',decrease)}}

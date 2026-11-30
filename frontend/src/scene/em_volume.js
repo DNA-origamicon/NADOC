@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import {normalizeEMColors,emColorRGB} from './em_colors.js'
 import {prepareVolumeCells} from './em_volume_data.js'
 import {volumeVertex,volumeFragment} from './em_volume_shader.js'
+import {acquireVolumeDepth} from './em_volume_depth.js'
 import {volumeViewKey} from './em_volume_cache.js'
 
 export function updateVolumeColors(mesh,options){
@@ -39,13 +40,13 @@ export function createEMVolume(result,grid,options={}){
  const screenGeometry=new THREE.PlaneGeometry(2,2)
  screenGeometry.boundingBox=cells.bounds;screenGeometry.boundingSphere=geometry.boundingSphere
  const mesh=new THREE.Mesh(screenGeometry,material);mesh.frustumCulled=false;mesh.renderOrder=1000;mesh.raycast=()=>{}
- mesh.userData.emSmooth=true;mesh.userData.emVolume=true;mesh.userData.emOpacity=1;mesh.userData.emCellCount=cells.count
+ mesh.userData.emSmooth=true;mesh.userData.emVolume=true;mesh.userData.emOpacity=1;mesh.userData.emCellCount=cells.count;mesh.userData.emPreparationBackend=cells.backend??'javascript'
  // Renderer-owned adaptive data, not document state or a serialized scene tag.
  mesh.emVolumeCells=cells.arrays
  updateVolumeColors(mesh,options)
  const hull=new THREE.Mesh(geometry,integrationMaterial),integrationScene=new THREE.Scene();hull.frustumCulled=false;integrationScene.add(hull)
  const targets=new WeakMap(),ownedTargets=new Set()
- const disposeEntry=entry=>{entry.depth.dispose();entry.image.dispose();ownedTargets.delete(entry)}
+ const disposeEntry=entry=>{entry.depth.release();entry.image.dispose();ownedTargets.delete(entry)}
  mesh.releaseEMVolumeRenderer=renderer=>{const entry=targets.get(renderer);if(entry){disposeEntry(entry);targets.delete(renderer)}}
  mesh.onBeforeRender=(renderer,renderScene,camera)=>{
   // Figure normal/depth passes must not see the screen-space composition quad.
@@ -53,15 +54,15 @@ export function createEMVolume(result,grid,options={}){
   let scene=mesh;while(scene.parent)scene=scene.parent
   const previous=renderer.getRenderTarget(),size=previous?new THREE.Vector2(previous.width,previous.height):renderer.getDrawingBufferSize(new THREE.Vector2())
   let entry=targets.get(renderer)
-  if(!entry){entry={depth:new THREE.WebGLRenderTarget(size.x,size.y,{depthTexture:new THREE.DepthTexture(size.x,size.y)}),image:new THREE.WebGLRenderTarget(size.x,size.y,{type:THREE.HalfFloatType,depthBuffer:false}),key:null};targets.set(renderer,entry);ownedTargets.add(entry)}
+  if(!entry){entry={depth:acquireVolumeDepth(scene,renderer),image:new THREE.WebGLRenderTarget(size.x,size.y,{type:THREE.HalfFloatType,depthBuffer:false}),key:null};targets.set(renderer,entry);ownedTargets.add(entry)}
   const key=volumeViewKey(scene,camera,size,palette,renderer)
   if(entry.key!==key){
-   const {depth,image}=entry
-   if(depth.width!==size.x||depth.height!==size.y){depth.setSize(size.x,size.y);image.setSize(size.x,size.y)}
+   const depth=entry.depth.get(camera,size),image=entry.image
+   if(image.width!==size.x||image.height!==size.y)image.setSize(size.x,size.y)
    const hidden=[],background=scene.background,autoClear=renderer.autoClear,viewport=renderer.getViewport(new THREE.Vector4()),scissor=renderer.getScissor(new THREE.Vector4()),scissorTest=renderer.getScissorTest(),clearColor=renderer.getClearColor(new THREE.Color()),clearAlpha=renderer.getClearAlpha()
    scene.traverseVisible(o=>{if(o.userData.emVolume){hidden.push(o);o.visible=false}})
    try{
-    scene.background=null;renderer.autoClear=true;renderer.setRenderTarget(depth);renderer.setScissorTest(false);renderer.render(scene,camera)
+    renderer.autoClear=true;renderer.setScissorTest(false)
     const u=integrationMaterial.uniforms;u.sceneDepth.value=depth.depthTexture;u.viewportSize.value.copy(size)
     u.inverseProjection.value.copy(camera.projectionMatrixInverse);u.cameraWorld.value.copy(camera.matrixWorld);u.weight.value=1
     renderer.setRenderTarget(image);renderer.setClearColor(0x000000,0);renderer.render(integrationScene,camera)

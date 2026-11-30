@@ -1,3 +1,6 @@
+import {showExportCancel} from './photo_export_cancel.js'
+import {initCloudVideo} from './cloud_video.js'
+import {captureEMCloud} from '../scene/em_export.js'
 import { exportPhotoImage } from './photo_image_export.js'
 import { initPhotoPathTracing } from './photo_path_tracing.js'
 /**
@@ -156,7 +159,7 @@ export function formatShadowStatus(status) {
  * @param {object}       [deps.player]           — initAnimationPlayer, driven frame-by-frame
  * @param {function}     [deps.exportPhotoVideo] — from scene/export_video.js
  */
-export function initPhotoPanel(photoMode, { onExit, store, player, exportPhotoVideo, trajectoryKeyframes = null } = {}) {
+export function initPhotoPanel(photoMode, { onExit, store, player, exportPhotoVideo, trajectoryKeyframes = null, scene = null, getCloudView = () => ({}) } = {}) {
   const $ = (id) => document.getElementById(id)
 
   const els = {
@@ -257,6 +260,7 @@ export function initPhotoPanel(photoMode, { onExit, store, player, exportPhotoVi
     if (settings.bgType !== undefined || settings.bgColor !== undefined) {
       photoMode.setBackground(settings.bgType, settings.bgColor)
     }
+    call('pathTraceAdaptive', 'setTraceAdaptive')
     call('pathTraceDenoise', 'setTraceDenoise')
     call('pathTracePreviewBackend', 'setPathTracePreviewBackend')
     call('pathTraceInteractive', 'setTraceInteractive')
@@ -783,7 +787,7 @@ export function initPhotoPanel(photoMode, { onExit, store, player, exportPhotoVi
     els.exportBtn.textContent = 'Rendering…'
     try {
       const s = photoMode.getSettings()
-      await exportPhotoImage(photoMode, s.exportWidth, s.exportHeight)
+      await exportPhotoImage(photoMode, s.exportWidth, s.exportHeight, {anchor:els.exportBtn})
     } catch (err) {
       console.error('[photo] export failed:', err)
       if (els.exportNote) els.exportNote.textContent = err?.name === 'AbortError' ? 'Cancelled.' : `Export failed: ${err.message}`
@@ -813,6 +817,15 @@ export function initPhotoPanel(photoMode, { onExit, store, player, exportPhotoVi
   function _videoSize() {
     return VIDEO_RES_PRESETS[els.videoRes?.value] ?? VIDEO_RES_PRESETS['1080p']
   }
+
+  const cloudVideo = initCloudVideo({anchor:els.videoBtn,
+    getLocalArgs:()=>{const state=store?.getState?.()??{};return {animation:_selectedAnim(),photoRenderer:photoMode,options:{format:els.videoFormat?.value},localContext:{document:state.assemblyActive?state.currentAssembly:state.currentDesign,scene}}},
+    getSpec:async()=> {
+    const animation=_selectedAnim(), state=store.getState(), [width,height]=_videoSize()
+    if(!animation||!photoMode.isActive())throw new Error('Enable Appearance and select an animation.')
+    const fps=Number(els.videoFps?.value)||animation.fps||30
+    return {document:structuredClone(state.assemblyActive?state.currentAssembly:state.currentDesign), animation:structuredClone(animation), appearance:photoMode.getSettings(), ...getCloudView(), coloring_mode:state.coloringMode??'strand', ...await captureEMCloud(scene), width,height,fps,start_frame:0,frame_count:Math.ceil(animationDuration(animation)*fps),format:els.videoFormat?.value==='webm'?'webm':'mp4'}
+  }})
 
   function _refreshVideoNote() {
     if (!els.videoNote) return
@@ -897,6 +910,7 @@ export function initPhotoPanel(photoMode, { onExit, store, player, exportPhotoVi
     // player-event handler. Before this it opened a SECOND op-progress on top,
     // which retitled this popup and replaced its Cancel with the bake's.
     const cancelCtl = new AbortController()
+    const removeCancel = showExportCancel(els.videoBtn, () => { cancelCtl.abort(); player.cancelBake?.() })
     const session = beginExportSession({
       header: 'Exporting Video',
       phases: planExportPhases({
@@ -908,10 +922,11 @@ export function initPhotoPanel(photoMode, { onExit, store, player, exportPhotoVi
       onStatus: (u) => { if (els.videoNote) els.videoNote.textContent = u.text },
     })
     try {
-      await exportPhotoVideo({
+      await cloudVideo.renderLocal({
         animation: anim,
         player,
         photoRenderer: photoMode,
+        localContext: {document:store.getState().assemblyActive?store.getState().currentAssembly:store.getState().currentDesign,scene},
         width, height,
         options: { format, fps: Number.isFinite(fpsVal) && fpsVal > 0 ? fpsVal : undefined },
         signal: cancelCtl.signal,
@@ -919,7 +934,7 @@ export function initPhotoPanel(photoMode, { onExit, store, player, exportPhotoVi
           if (info?.total != null) session.tick(key, info.done, info.total, info.detail)
           else session.begin(key)
         },
-      })
+      }, exportPhotoVideo)
       session.finish()
       if (els.videoNote) els.videoNote.textContent = 'Done.'
     } catch (err) {
@@ -930,6 +945,7 @@ export function initPhotoPanel(photoMode, { onExit, store, player, exportPhotoVi
         if (els.videoNote) els.videoNote.textContent = err?.name === 'AbortError' ? 'Cancelled.' : `Export failed: ${err.message}`
       }
     } finally {
+      removeCancel()
       endExportSession()
       els.videoBtn.disabled = false
       els.videoBtn.textContent = label
@@ -957,6 +973,7 @@ export function initPhotoPanel(photoMode, { onExit, store, player, exportPhotoVi
     onEnter: ({applyProfile=true}={}) => { if(applyProfile)_applyProfile(loadPhotoProfiles()[_activeProfileName()]); else {syncToState();_schedulePersist()} _refreshAnimList(); _startStatusPolling() },
     onExit:  () => { _stopStatusPolling() },
     dispose: () => {
+      cloudVideo.dispose()
       artControls?.dispose()
       traceControls?.dispose()
       _stopStatusPolling()

@@ -6,7 +6,8 @@ import os
 from pathlib import Path
 import sys
 
-from backend.rendering.em_interpolation import with_display_tetrahedra
+from backend.rendering.em_interpolation import encode_display_result
+from starlette.responses import Response
 
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field
@@ -87,7 +88,8 @@ async def run_solver(payload, request):
                 raise HTTPException(500, 'EM solver failed without a valid result.') from None
             if process.returncode or 'error' in result:
                 raise HTTPException(422, result.get('error', 'EM solver failed.'))
-            return await asyncio.to_thread(with_display_tetrahedra, result)
+            body = await asyncio.to_thread(encode_display_result, result)
+            return Response(body, media_type='application/json')
         except TimeoutError:
             raise HTTPException(504, 'EM analysis exceeded the 180 second experimental limit. Try the coarser grid.') from None
         finally:

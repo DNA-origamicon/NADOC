@@ -12,3 +12,9 @@ export function nativeTraceVolumes(scene){
  })
  return volumes
 }
+
+/** Content signature for field-only updates; never stringify large binary arrays. */
+export function nativeVolumeKey(volumes){
+ const hash=bytes=>{let a=2166136261,b=5381;for(const v of bytes){a=Math.imul(a^v,16777619);b=Math.imul(b,33)^v}return [bytes.length,a>>>0,b>>>0]}
+ return JSON.stringify(volumes.map(v=>({...v,positions:v.positions.map(hash),values:hash(v.values),palette:hash(v.palette)})))
+}

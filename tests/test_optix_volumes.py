@@ -20,6 +20,23 @@ def test_volume_transport_retains_peak_and_validates_transfer():
         decode_volume({**spec, 'positions': spec['positions'][:3]})
 
 
+def test_field_revisions_separate_geometry_values_and_transfer():
+    from backend.rendering.optix_volume_updates import volume_keys
+    source = fixture()
+    before = volume_keys(source)
+    source['weight'] = .2
+    after = volume_keys(source)
+    assert after[:2] == before[:2] and after[2] != before[2]
+    before = after
+    source['values'][0] = 50
+    after = volume_keys(source)
+    assert after[0] == before[0] and after[1] != before[1] and after[2] == before[2]
+    before = after
+    source['positions'][0][0] += 1
+    after = volume_keys(source)
+    assert after[0] != before[0] and after[1:] == before[1:]
+
+
 def test_affine_cells_preserve_shear_and_translation():
     from backend.rendering.optix_volume_instances import affine_transforms
     points = [np.array([p]) for p in [(3, 2, 4), (2, 5, 4), (1, 3, 8), (1, 2, 4)]]

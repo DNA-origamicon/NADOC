@@ -1,5 +1,6 @@
 /** Rendering-only tetrahedra. Original sample values, linear interpolation, no splatting. */
 import * as THREE from 'three'
+import {prepareCompiledVolumes} from './em_compiled.js'
 import {adaptiveEMGrid} from './em_tetrahedra.js'
 const row=(a,i,n)=>ArrayBuffer.isView(a)?a.subarray(i*n,(i+1)*n):a[i]
 export function volumeGrid(result){
@@ -14,6 +15,13 @@ export function volumeGrid(result){
  return {positions,tetrahedra,values:Float64Array.from(result.intensity,(v,i)=>result.outside[i]&&Number.isFinite(v)?Math.max(0,v):0)}
 }
 export function prepareVolumeCells(result,grid,minimum=3){
+ const compiled=prepareCompiledVolumes(result,grid,minimum)
+ if(!compiled)return prepareVolumeCellsReference(result,grid,minimum)
+ const bounds=new THREE.Box3(),p=new THREE.Vector3()
+ for(const key of ['p0','p1','p2','p3'])for(let i=0;i<compiled.arrays[key].length;i+=3)bounds.expandByPoint(p.fromArray(compiled.arrays[key],i))
+ return {...compiled,bounds}
+}
+export function prepareVolumeCellsReference(result,grid,minimum=3){
  const arrays={p0:[],p1:[],p2:[],p3:[],b0:[],b1:[],b2:[],values:[]},bounds=new THREE.Box3(),matrix=new THREE.Matrix4()
  const count=ArrayBuffer.isView(grid.tetrahedra)?grid.tetrahedra.length/4:grid.tetrahedra.length
  const world=i=>{const p=row(grid.positions,i,3);return new THREE.Vector3(...result.origin_nm.map((v,a)=>v+p.reduce((s,x,b)=>s+x*result.basis[b][a],0)))}

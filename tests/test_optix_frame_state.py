@@ -40,3 +40,12 @@ def test_smooth_glow_transparency_budget_survives_camera_only_frames():
     assert not changed and frame["smoothEM"] is True
     _, state, _ = resolve_frame(dict(meshes=[], background="#000000", transparent=False, smoothEM=False), state)
     assert state["smoothEM"] is False
+
+
+def test_field_removal_updates_retained_transparency_budget():
+    previous = {'smoothEM': True, 'background': '#000000'}
+    frame, state, changed = resolve_frame(dict(reuse_scene=True, volumes=[], smoothEM=False), previous)
+    assert not changed and frame['volumes'] == [] and state['smoothEM'] is False
+    assert previous['smoothEM'] is True
+    frame, _, _ = resolve_frame(dict(reuse_scene=True), state)
+    assert frame['smoothEM'] is False and 'volumes' not in frame

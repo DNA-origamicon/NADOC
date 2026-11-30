@@ -5622,3 +5622,103 @@ No production fix or source-file mutation in this audit. Evidence and public
 command reproducer: `.development-artifacts/hinge-autoscaffold-check/`.
 Both tested legacy files lack recipe roots/proof contracts, so full construction
 replay remains unverified and no derived part was published.
+
+## ISSUE-279 — Partial video endpoint rounds to frame grid (2026-11-29)
+
+Browser encoding of 0.25 s at 10 fps yielded 0.20 s in new MP4 and 0.30 s in
+existing WebM. Fixed-FPS track metadata selects an MP4 timescale equal to FPS
+and rounds WebM packet durations; mocks did not expose muxer quantization.
+MP4 now omits that hint for partial endpoints and preserves the authored duration.
+WebM retains its prior behavior: omitting the hint alone gives a zero-duration
+last SimpleBlock because the writer does not serialize video BlockDuration.
+That pre-existing WebM partial-endpoint limitation remains open (less than one
+frame of rounding); full-frame WebM and MP4 regression coverage is retained.
+
+## ISSUE-280 — Test backend reaped a live video pod (2026-11-30)
+
+An isolated browser-test workspace still inherited the installation identity and
+stored RunPod key. Startup autoconnect found no local video receipt and the
+simulation orphan reaper terminated active video pod k77o8vp1tbfq18. User job
+dd559156a265474581778f3efacbde81 retained 31/35 frames. This was a development
+incident, not a provider failure. The user was informed immediately.
+Simulation reaping now leaves signed video rentals to their detached controller,
+watchdog, deadline and exact-job recovery. Both standard browser-test configs
+explicitly disable startup autoconnect. Regression coverage includes an empty
+second workspace and existing simulation orphan/adoption behavior.
+
+## ISSUE-281 — Cloud worker completion raced its controller poll (2026-11-30)
+
+A worker could finish encoding while the controller downloaded checkpoints from
+an earlier progress receipt. Reading the exit marker afterward paired a clean
+exit with stale nonterminal progress and discarded successful remote output.
+The A5000 and 4090 four-frame comparison trials exposed this. Controller polling
+now reads exit before progress, preserving the worker's write ordering. The
+focused asynchronous snapshot test covers completion between reads. Failed
+trial cost remains in the comparison ledger; retries use the remaining original
+combined $1 allowance, with fresh identical frames for fair timing.
+
+## ISSUE-282 — Smooth EM omitted from export palette refresh detection (2026-11-30)
+
+`hasVisibleEM` checked only point clouds. Smooth trajectory fields contain volume
+meshes, so the raster/video frame session could advertise that its palette did
+not need refreshing after field changes. Recognize visible populated Smooth EM
+volumes too, respecting material visibility/opacity and hidden ancestor groups.
+Reproduction/regression: em_export.test.js Smooth EM crossfade visibility case;
+real trajectory-to-Appearance export checks cover session integration.
+
+## ISSUE-283 — RunPod video runtime omitted compiled Smooth EM sources (2026-11-30)
+
+The production runtime allowlist included the build script but omitted
+`native/smooth_em`, and bootstrap never compiled it. A fresh worker could not
+use the new compiled preparation/evaluator. Include sources, install g++, build
+the library and require native EM after that stage. Bundle-content regression
+and shell syntax pass; no fresh paid RunPod bootstrap was launched for this fix.
+
+## ISSUE-284 — [ ] Cloud video benchmark scene reproducibility (2026-11-30)
+
+Identical frozen inputs previously yielded241 versus7 native meshes across starts.
+The extra234 are display axis cylinders; the remaining7 meshes and EM fields match
+byte for byte. Local export now waits for tracked geometry loads/deformation
+display transitions; fresh normal/native and package-only captures agree on7
+meshes, lights and fields. The historical cloud cause is not fully established,
+so prior mismatched GPU rankings remain invalid. This issue was mistakenly called
+278 in the profiling notes;278 already belongs to Corner status handling.
+
+## ISSUE-285 — [ ] Ordinary animation video export references undeclared callbacks (2026-11-30)
+
+Static inspection during dedicated Appearance sidebar integration found
+`captureVideo` in `frontend/src/scene/export_video.js` passing `onArtifact` and
+`onFrameTiming` into `_captureEncoded`, although neither identifier is declared in
+that function. Its non-GIF branch can therefore throw `ReferenceError` before
+encoding. The Appearance `capturePhotoVideo` branch declares these callbacks and
+is separate. Not changed in this task; reproduce the ordinary Animations-tab
+MP4/WebM route before fixing and add a focused regression.
+
+## ISSUE-286 — [x] Native video owner falsely considered dead after WSL clock shift (2026-11-30)
+
+Real sidebar validation observed the same live PID with `psutil.create_time()`
+changing by one second between the owner and API processes. A creation-time-only
+receipt triggered a false interrupted-job status. Dedicated jobs now record Linux
+`owner_start_ticks`, matching the existing cloud/local-recovery owners, and use
+the existing PID-plus-start-ticks identity check. Focused regression deliberately
+makes the wall-clock creation time wrong while preserving the live start ticks.
+
+## ISSUE-287 — [x] Video history absent until Appearance lighting enabled (2026-11-30)
+
+A real native export completed after browser reload, but video history could not
+be reopened: `initPhotoMode.enter()` lazily constructed the entire Appearance
+panel, and its history button inherited the lighting fieldset's disabled state.
+Initialize the controls/job polling at app startup and place history access
+outside that fieldset. A read-only browser test plays an actual previously
+rendered MP4 before and after reload while lighting remains off. No molecular
+state or rendering setting is changed merely to open history.
+
+## ISSUE-288 — [x] Pausing a building WebGL preview leaks an abort rejection (2026-11-30)
+
+The full native sidebar flow completed rendering, resume, reload, playback and
+download, but Playwright collected two unhandled `AbortError` events. The WebGL
+engine creates a cancellation promise before awaiting its asynchronous scene
+snapshot; only the later BVH build attaches `Promise.race`. Aborting during the
+snapshot rejects that unobserved promise even though snapshot cancellation is
+handled. Attach a rejection observer immediately, retaining the original rejected
+promise for the BVH race. Do not suppress page errors in the integration test.

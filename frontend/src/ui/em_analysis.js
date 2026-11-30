@@ -4,7 +4,7 @@ import {loadEMColors} from './em_color_settings.js'
 import { initEMSimulation } from './em_simulation.js'
 import * as THREE from 'three'
 import { createEMFieldOverlay } from '../scene/em_field.js'
-import { registerEMExport } from '../scene/em_export.js'
+import { registerEMExport, registerEMCloud } from '../scene/em_export.js'
 import { nanoparticlePoseMatrix } from '../scene/nanoparticle_display.js'
 import {EM_PANEL_HTML, updateEMPanel, prepareEMPanel} from './em_analysis_panel.js'
 import {registerEMClear} from '../scene/em_export.js'
@@ -44,6 +44,11 @@ export function initEMAnalysis({ scene, store, nanoparticleSubsystem, assemblyRe
   const standalone=()=>open(false)
   const availability = initEMTabAvailability({ store, rightSidebar, api })
   const capture = () => captureEMParticles({ state: store.getState(), nanoparticleSubsystem, assemblyRenderer })
+  const unregisterCloud = registerEMCloud(scene, () => {
+    if (!result || !panel) return null
+    const settings = Object.fromEntries(Object.keys(EM_DEFAULTS).map(key=>[key,panel.querySelector(`[data-${key}]`).value]))
+    return {em:{particles:capture(), ...opticalSettings(settings)}, overlay:{mode:settings.mode, slice:Number(settings.slice), minimum:Number(settings.minimum), dotSize:Number(settings['dot-size']), lighting:settings.lighting, ...loadEMColors()}}
+  })
   const fingerprint = () => JSON.stringify([store.getState().currentDesign?.id, store.getState().currentAssembly?.id,
     store.getState().assemblyActive, capture()])
   const status = text => { if (panel) panel.querySelector('[data-status]').textContent = text }
@@ -206,5 +211,5 @@ export function initEMAnalysis({ scene, store, nanoparticleSubsystem, assemblyRe
     captureSimulation:() => captureEMParticles({ state:{}, nanoparticleSubsystem }) }) : null
   railButton?.addEventListener('click',standalone)
   button?.addEventListener('click', open)
-  return { open, close, dispose() { availability.dispose(); unregisterClear(); unregisterExport(); simulation?.dispose(); cancel(); removeFrameCallback?.(check); overlay?.dispose(); panel?.remove(); panel=null; legend.dispose(); railButton?.removeEventListener('click',standalone); window.removeEventListener('nadoc:em-colors',redraw); button?.removeEventListener('click', open) } }
+  return { open, close, dispose() { availability.dispose(); unregisterCloud(); unregisterClear(); unregisterExport(); simulation?.dispose(); cancel(); removeFrameCallback?.(check); overlay?.dispose(); panel?.remove(); panel=null; legend.dispose(); railButton?.removeEventListener('click',standalone); window.removeEventListener('nadoc:em-colors',redraw); button?.removeEventListener('click', open) } }
 }

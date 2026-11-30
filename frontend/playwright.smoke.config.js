@@ -53,7 +53,7 @@ export default defineConfig({
       // Throwaway backend — NO --reload (avoids the WSL2 watcher wedge).
       command: `uv run uvicorn server_bootstrap:create_app --factory --port ${BACKEND_PORT} --host 127.0.0.1`,
       cwd: REPO_ROOT,
-      env: { NADOC_DISABLE_SESSION_CACHE: '1' },   // no .session autosave into shared workspace/
+      env: { NADOC_RUNPOD_AUTOCONNECT: '0', NADOC_DISABLE_SESSION_CACHE: '1' },   // no .session autosave into shared workspace/
       url: `http://127.0.0.1:${BACKEND_PORT}/docs`,
       reuseExistingServer: false,
       timeout: 60_000,

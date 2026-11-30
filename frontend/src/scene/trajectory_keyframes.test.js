@@ -55,6 +55,17 @@ const trajKf = (jobId, engine = 'oxdna', extra = {}) =>
 /** The default the UI now writes on every new oxDNA trajectory keyframe. */
 const fullKf = (jobId) => trajKf(jobId, 'oxdna', { trajectory_scope: 'job' })
 
+it('lookahead only prefetches the current job and resolution without seeking', async () => {
+  const ctrl = makeCtrl({jobId:'A', mode:'trajectory', active:true})
+  ctrl.prefetchRenderFrame = vi.fn(async () => true)
+  const api = initTrajectoryKeyframes({getController: () => ctrl})
+  expect(await api.prefetchFrames('B','oxdna',[3],{})).toBe(false)
+  expect(await api.prefetchFrames('A','oxdna',[3],{scope:'job'})).toBe(false)
+  expect(await api.prefetchFrames('A','oxdna',[3,4],{scope:'lineage'})).toBe(true)
+  expect(ctrl.prefetchRenderFrame.mock.calls.map(c => c[0])).toEqual([3,4])
+  expect(ctrl.showFrame).not.toHaveBeenCalled();expect(ctrl.loadTrajectory).not.toHaveBeenCalled()
+})
+
 describe('trajectoryJobs', () => {
   it('collects each referenced job once, in keyframe order', () => {
     const jobs = trajectoryJobs(anim(trajKf('A'), {}, trajKf('B', 'namd'), trajKf('A')))

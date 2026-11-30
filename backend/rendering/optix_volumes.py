@@ -9,8 +9,10 @@ import math
 import numpy as np
 try:
     from .optix_emitters import array
+    from .optix_volume_updates import volume_keys, update_attributes, update_material
 except ImportError:  # Standalone Blender worker.
     from optix_emitters import array
+    from optix_volume_updates import volume_keys, update_attributes, update_material
 
 
 def decode_volume(spec):
@@ -32,6 +34,7 @@ class NativeVolumes:
         self.generation = 0
         self.node_groups = []
         self.cell_count = 0
+        self.fields = []
 
     def clear(self):
         import bpy
@@ -46,6 +49,7 @@ class NativeVolumes:
                 collection.remove(item)
             data.clear()
         self.objects.clear()
+        self.fields.clear()
         self.roots.clear()
         self.cell_count = 0
         self.release_retired()
@@ -57,6 +61,26 @@ class NativeVolumes:
 
     def update(self, specs, report=lambda *args: None):
         import bpy
+        keys = [volume_keys(spec) for spec in specs]
+        if len(keys) == len(self.fields) and all(key == field['keys'] for key, field in zip(keys, self.fields)):
+            return {'unchanged': len(keys), 'attributes': 0, 'transforms': 0, 'builds': 0}
+        decoded = [decode_volume(spec) for spec in specs]
+        if len(specs) == len(self.fields) and all(field['seeds'] is not None and len(values) == field['count'] for field, (_, values, _) in zip(self.fields, decoded)):
+            stats = {'unchanged': 0, 'attributes': 0, 'transforms': 0, 'builds': 0}
+            for spec, key, field, (points, values, palette) in zip(specs, keys, self.fields, decoded):
+                if key == field['keys']:
+                    stats['unchanged'] += 1
+                    continue
+                geometry, intensities = key[0] != field['keys'][0], key[1] != field['keys'][1]
+                maximum = max(1, float(values.max()))
+                update_attributes(field['seeds'], points, values, maximum, geometry=geometry, intensities=intensities)
+                if intensities or key[2] != field['keys'][2]:
+                    update_material(field['material'], spec, palette, maximum, intensities=intensities,
+                                    palette_changed=key[2][0] != field['keys'][2][0])
+                    stats['attributes'] += 1
+                stats['transforms'] += int(geometry)
+                field['keys'] = key
+            return stats
         # Allocate the replacement while prior datablocks are still alive.
         # Cycles' persistent ID maps must not see recycled object/material
         # pointers as unchanged resources on a warm frame.
@@ -64,6 +88,7 @@ class NativeVolumes:
         previous = NativeVolumes()
         previous.node_groups, self.node_groups = self.node_groups, []
         previous.cell_count, self.cell_count = self.cell_count, 0
+        previous.fields, self.fields = self.fields, []
         previous.objects, previous.meshes, previous.materials = self.objects, self.meshes, self.materials
         previous.roots, self.roots = self.roots, []
         previous.collections, self.collections = self.collections, []
@@ -94,7 +119,8 @@ class NativeVolumes:
                         from optix_volume_nodes import instances
                     else:
                         from optix_volume_instances import instances
-                instances(self, mesh, points, values, maximum, self.generation * 1000 + field, report)
+                seeds = instances(self, mesh, points, values, maximum, self.generation * 1000 + field, report)
+                self.fields.append({'keys': keys[field], 'count': len(values), 'seeds': seeds, 'material': mat})
                 # Shadow paths cannot receive this reflection-only emission.
                 # Keep other visibility: Cycles needs their volume stack when a
                 # subsequent reflection starts inside an emitting cell.
@@ -108,6 +134,7 @@ class NativeVolumes:
             self.collections = previous.collections
             self.node_groups = previous.node_groups
             self.cell_count = previous.cell_count
+            self.fields = previous.fields
             raise
         # Keep retired IDs alive until Cycles has synchronized their removal.
         # Releasing them before render can alias cached Cycles resource IDs.
@@ -115,6 +142,7 @@ class NativeVolumes:
             if group.name in collection.children:
                 collection.children.unlink(group)
         self.retired.append(previous)
+        return {'unchanged': 0, 'attributes': 0, 'transforms': 0, 'builds': len(specs)}
 
     def material(self, spec, palette, maximum):
         import bpy
@@ -133,8 +161,10 @@ class NativeVolumes:
             else:
                 links.new(value, socket)
 
-        def math_node(operation, a, b=0):
+        def math_node(operation, a, b=0, name=None):
             n = node("Math"); n.operation = operation
+            if name:
+                n.name = name
             connect(a, n.inputs[0]); connect(b, n.inputs[1])
             return n.outputs[0]
 
@@ -153,7 +183,7 @@ class NativeVolumes:
         else:
             info = node("ObjectInfo")
             source = separate(info.outputs["Color"]) + [info.outputs["Alpha"]]
-        source = [math_node("MULTIPLY", v, maximum) for v in source]
+        source = [math_node("MULTIPLY", v, maximum, f"em_max_{i}") for i, v in enumerate(source)]
         xyz = separate(coords.outputs["Object"])
         # I = I3 + x*(I0-I3) + y*(I1-I3) + z*(I2-I3).
         intensity = source[3]
@@ -162,14 +192,14 @@ class NativeVolumes:
         low = math_node("MINIMUM", math_node("MINIMUM", source[0], source[1]), math_node("MINIMUM", source[2], source[3]))
         high = math_node("MAXIMUM", math_node("MAXIMUM", source[0], source[1]), math_node("MAXIMUM", source[2], source[3]))
         intensity = math_node("MINIMUM", high, math_node("MAXIMUM", low, intensity))
-        fraction = math_node("LOGARITHM", math_node("MAXIMUM", 1e-30, math_node("DIVIDE", intensity, spec["colorLow"])), spec["colorHigh"] / spec["colorLow"])
+        fraction = math_node("LOGARITHM", math_node("MAXIMUM", 1e-30, math_node("DIVIDE", intensity, spec["colorLow"], "em_low")), spec["colorHigh"] / spec["colorLow"], "em_range")
         fraction = math_node("MINIMUM", 1, math_node("MAXIMUM", 0, fraction))
         # Nine bounded ramps reproduce all 256 LUT entries exactly. Native
         # shader constants avoid stale generated-image caches on warm updates.
         color = None
         for start in range(0, 255, 31):
             end = min(255, start + 31)
-            ramp = node("ValToRGB")
+            ramp = node("ValToRGB"); ramp.name = f"em_palette_{start}"
             ramp.color_ramp.interpolation = "LINEAR"
             elements = ramp.color_ramp.elements
             elements[0].position = start / 255
@@ -189,8 +219,8 @@ class NativeVolumes:
                 color = mix.outputs[0]
         path = node("LightPath")
         reflected = math_node("MULTIPLY", path.outputs["Is Reflection Ray"], math_node("MAXIMUM", path.outputs["Is Glossy Ray"], path.outputs["Is Singular Ray"]))
-        strength = math_node("MULTIPLY", math_node("MAXIMUM", 0, math_node("SUBTRACT", intensity, 1)), .2 / 99 * spec["weight"])
-        strength = math_node("MULTIPLY", strength, math_node("GREATER_THAN", intensity, max(1, spec["minimum"])))
+        strength = math_node("MULTIPLY", math_node("MAXIMUM", 0, math_node("SUBTRACT", intensity, 1)), .2 / 99 * spec["weight"], "em_weight")
+        strength = math_node("MULTIPLY", strength, math_node("GREATER_THAN", intensity, max(1, spec["minimum"]), "em_cutoff"))
         membership = math_node("LESS_THAN", math_node("ADD", math_node("ADD", xyz[0], xyz[1]), xyz[2]), 1)
         for coordinate in xyz:
             membership = math_node("MULTIPLY", membership, math_node("GREATER_THAN", coordinate, 0))

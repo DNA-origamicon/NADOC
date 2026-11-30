@@ -28,7 +28,7 @@ vi.mock('gifenc', () => ({
   applyPalette: () => new Uint8Array(4),
 }))
 
-const { exportPhotoVideo, exportVideo } = await import('./export_video.js')
+const { exportPhotoVideo, exportVideo, editorVideoFrame } = await import('./export_video.js')
 
 // ── Fakes ────────────────────────────────────────────────────────────────────
 
@@ -91,7 +91,19 @@ const run = (over = {}) => exportPhotoVideo({
   ...over.rest,
 })
 
+it('renders ordinary WebM frames without an undefined frame counter', async () => {
+  const player = makePlayer(), canvas = document.createElement('canvas'), renderer = { render: vi.fn() }
+  const render = editorVideoFrame({ player, renderer, scene: {}, camera: {}, canvas, ctx: canvas.getContext('2d'), w: 10, h: 10 })
+  await render(0); await render(.1)
+  expect(player.seeks).toEqual([0, .1]); expect(renderer.render).toHaveBeenCalledTimes(2)
+})
+
 describe('exportPhotoVideo', () => {
+  it('stops the player if offscreen session allocation fails', async () => {
+    const player = makePlayer()
+    await expect(run({ player, photoRenderer: { beginFrameSession() { throw new Error('allocation failed') } } })).rejects.toThrow('allocation failed')
+    expect(player.stop).toHaveBeenCalledOnce()
+  })
   it('renders ceil(duration × fps) + 1 frames, spanning the whole timeline', async () => {
     const player = makePlayer(2)          // 2 s at 10 fps
     await run({ player })

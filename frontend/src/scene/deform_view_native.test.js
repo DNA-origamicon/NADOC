@@ -2,9 +2,26 @@ import { expect, it, vi, afterEach } from 'vitest'
 import { initDeformView } from './deform_view.js'
 import { getStraightGeometry } from '../api/client.js'
 import { store } from '../state/store.js'
+import {geometryLoads} from './geometry_loads.js'
 vi.mock('../api/client.js',()=>({getStraightGeometry:vi.fn(async()=>{})}))
 vi.mock('../state/store.js',()=>({store:{subscribe:vi.fn(),setState:vi.fn()}}))
 afterEach(()=>{vi.clearAllMocks();vi.unstubAllGlobals()})
+it('keeps exports waiting until the display transition restores axis visibility',async()=>{
+ let frame
+ vi.stubGlobal('requestAnimationFrame',fn=>{frame=fn;return 1})
+ vi.stubGlobal('cancelAnimationFrame',vi.fn())
+ const renderer={setAxisShaftMode:vi.fn(),applyDeformLerp:vi.fn()},view=initDeformView(renderer)
+ try{
+  await view.activate()
+  expect(geometryLoads.getState().busy).toBe(true)
+  expect(renderer.setAxisShaftMode).toHaveBeenLastCalledWith('hidden')
+  frame(performance.now()+501)
+  expect(renderer.setAxisShaftMode).toHaveBeenLastCalledWith('deformed')
+  expect(geometryLoads.getState().busy).toBe(false)
+  view.deactivate();expect(geometryLoads.getState().busy).toBe(true)
+  view.setT(.5);expect(geometryLoads.getState().busy).toBe(false)
+ }finally{view.dispose()}
+})
 it('applies the final native pose only after straight geometry is ready without animation frames',async()=>{
  let ready
  getStraightGeometry.mockImplementationOnce(()=>new Promise(resolve=>{ready=resolve}))
