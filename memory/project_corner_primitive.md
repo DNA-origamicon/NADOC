@@ -2049,3 +2049,25 @@ reuse the ordinary persisted Corner model. Existing loop geometry and placement
 formulas remain unchanged. Focused HC route/replay, legacy routing, failure
 atomicity, Join routing, loop response and Save As regressions pass. No new
 placement candidate or shared design was authored by the integration.
+
+## p8064 wheel routing applicability — November 30, 2026
+
+User requested applying the merged router and comparing every join. The exact
+saved full-wheel draft (SHA-256 `130d2b81969cd9a8709a7fcfbb0df546d86111f7a7d0c93d8eb5e2f6ac57ab77`)
+was inspected in a scratch document through the public seamed Autoscaffold route.
+Its 1,104 feature rows consume 2,115 scanner entries including routing-cluster
+parents/children. Removed the recognition helper's unrelated hard-coded 2,000
+scan cutoff; it now budgets the actual existing history, as Corner seam lookup
+already does. No routing algorithm or molecular-placement change.
+
+The wheel has Experimental Corner Join records, but no Corner-tool connections
+eligible for the v6 optimization. Ordinary routing protects its manually anchored
+single scaffold and reports no routable regions. All 136 forced seam records,
+218 ordinary crossovers, domains, sequences and geometry inputs remain identical.
+Only the scratch feature log and scaffold routing_seed (null to empty list)
+change. No candidate was published, source overwritten, geometry rebuilt or
+simulation launched. Adapting optimized routing to these Corner Join/continuation
+constructions remains separate work; do not clear forced bonds to force admission.
+Per-seam before/after report and reproducible native-command script:
+`.development-artifacts/wheel-routing-review-20261130/`. Two history-scan tests
+and five existing native/legacy Corner routing/replay checks passed.

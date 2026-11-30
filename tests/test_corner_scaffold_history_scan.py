@@ -1,0 +1,22 @@
+"""Corner recognition must inspect full histories, including grouped commands."""
+from types import SimpleNamespace as Row
+from backend.core.corner_scaffold_policy import native_corner_links
+
+
+def entry(identity, kind='metadata-update', params=None, suppressed=False):
+    return Row(id=identity, feature_type='snapshot', op_kind=kind,
+               params=params or {}, suppressed=suppressed)
+
+
+def test_long_grouped_history_finds_late_corner_without_accepting_join_or_suppressed_rows():
+    groups = [Row(id=f'g{i}', feature_type='routing-cluster', suppressed=False,
+                  children=[entry(f'f{i}')]) for i in range(1104)]
+    groups += [entry('corner', 'corner', {'operation_id': 'native', '_proof_version': 1}),
+               entry('join', 'cluster-join', {'operation_id': 'join', '_proof_version': 1}),
+               entry('hidden', 'corner', {'operation_id': 'hidden', '_proof_version': 1}, True)]
+    links = [Row(id=f'{name}:seam:'+'a'*24) for name in ['native','join','hidden']]
+    assert native_corner_links(Row(feature_log=groups, forced_ligations=links)) == (links[0],)
+
+
+def test_empty_history_has_no_native_corner_links():
+    assert native_corner_links(Row(feature_log=[], forced_ligations=[])) == ()
