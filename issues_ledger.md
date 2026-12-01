@@ -5755,3 +5755,49 @@ preparation. Connect the shared session to the local job card immediately,
 including within-frame native progress. Keep the footer visible while settings
 scroll. RunPod transfers show ETA before the first measured render frame.
 Cancel aborts local preparation as well as requesting worker cancellation.
+
+## ISSUE-292 — [x] In-progress video history cannot preview completed checkpoints (2026-11-30)
+
+Add an explicit Preview so far action for native and RunPod jobs with saved frames.
+Encode only on request; cache the result separately from the final movie and
+renderer receipts. Disable another encode until the available completed prefix
+exceeds the cached preview count. Cached playback does not encode again.
+
+## ISSUE-293 — [x] Cancelled video history hides saved-output actions (2026-11-30)
+
+Completed-only card actions hid Open folder even though the backend could open a
+cancelled job's directory. Terminal unfinished jobs now expose the existing styled
+folder action. Dedicated/RunPod checkpoint jobs also offer Download video so far:
+encode the completed prefix on request or reuse its cached MP4, with a partial_
+filename. Jobs without frames have the download button disabled.
+
+## ISSUE-294 — [x] Static EM disappears when animation enters a trajectory (2026-11-30)
+
+Read-only diagnosis of cancelled Plasmonic job 02c77437a78c4323bca4e0371f501d87:
+the captured package explicitly changes smoothEM to false, volumes to empty and
+camera cells to empty at frame 211 (7.033 seconds). Rendering faithfully consumes
+that package; it did not lose the EM in OptiX. Static em_analysis invalidates a
+field when the nanoparticle fingerprint changes. Simulation EM is a separate
+batch workflow, enabled/calculated from simulation controls; animation keyframes
+persist trajectory range/smoothing/ions/box but no EM intent or prepared fields.
+The simulation export guard returns when its visualization toggle is off; after
+static invalidation there is no remaining EM requirement to reject export.
+
+Recommended extension: per-trajectory Include EM analysis with persisted optical
+settings and explicit preparation of the selected saved-frame range, reusing the
+existing batch solver/cache/settlement and smooth endpoint blending. Presence of
+NPs alone is insufficient: validate supported gold spheres, trajectory particle
+mapping and optical limits. Export must fail with a useful preparation message
+when requested fields are missing, not silently omit EM. A checkbox alone or
+retaining a stale static field would not fix this. No trajectory EM batch was
+launched and no molecular document or existing package was changed by diagnosis.
+
+Resolved: trajectory keyframes now store an explicit **Include EM analysis** opt-in
+and a snapshot of the current optical settings. The control is disabled with an
+explanatory tooltip when the model has no nanoparticles. Playback/export prepares
+only the keyframe's selected source-frame interval as a trajectory batch, waits
+for the exact field (or both smooth-transition endpoints), verifies the displayed
+nanoparticle pose, and fails rather than rendering an EM-requested frame without
+its field. Reverse playback reuses the same ascending calculated interval. Fields
+are bounded by the existing frame cache and cancelled when the trajectory segment
+is left. This does not retain or reinterpret the invalid static field.

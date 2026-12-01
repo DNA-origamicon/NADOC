@@ -1,3 +1,4 @@
+import {initEMKeyframes} from './em_keyframes.js'
 import { EM_DEFAULTS, loadEMSettings, saveEMSettings, opticalSettings } from './em_settings.js'
 import {initEMLegend} from './em_legend.js'
 import {loadEMColors} from './em_color_settings.js'
@@ -209,7 +210,8 @@ export function initEMAnalysis({ scene, store, nanoparticleSubsystem, assemblyRe
   const simulation = simulationDisplays ? initEMSimulation({ scene, api, store, capture, openSettings:() => open(true),
     displays:simulationDisplays, addFrameCallback, removeFrameCallback,
     captureSimulation:() => captureEMParticles({ state:{}, nanoparticleSubsystem }) }) : null
+  const keyframes = simulationDisplays ? initEMKeyframes({scene,api,displays:simulationDisplays,onStart:invalidate,captureSimulation:()=>captureEMParticles({state:{},nanoparticleSubsystem})}) : null
   railButton?.addEventListener('click',standalone)
   button?.addEventListener('click', open)
-  return { open, close, dispose() { availability.dispose(); unregisterCloud(); unregisterClear(); unregisterExport(); simulation?.dispose(); cancel(); removeFrameCallback?.(check); overlay?.dispose(); panel?.remove(); panel=null; legend.dispose(); railButton?.removeEventListener('click',standalone); window.removeEventListener('nadoc:em-colors',redraw); button?.removeEventListener('click', open) } }
+  return { open, close, dispose() { availability.dispose(); unregisterCloud(); unregisterClear(); unregisterExport(); simulation?.dispose(); keyframes?.dispose(); cancel(); removeFrameCallback?.(check); overlay?.dispose(); panel?.remove(); panel=null; legend.dispose(); railButton?.removeEventListener('click',standalone); window.removeEventListener('nadoc:em-colors',redraw); button?.removeEventListener('click', open) } }
 }

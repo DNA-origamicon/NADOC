@@ -324,6 +324,7 @@ export function initAnimationPlayer({ camera, controls, getCameraPoses, getDesig
         const { start, end } = clampRange(kf.trajectory_frame_start, kf.trajectory_frame_end, nFrames)
         trajectory = { jobId: kf.trajectory_job_id, spec, engine: kf.trajectory_engine || 'oxdna',
                        frameStart: start, frameEnd: end, nFrames,
+                       em: kf.trajectory_include_em ? {settings:kf.trajectory_em_settings,start,end,keyframeId:kf.id} : null,
                        ions: !!kf.trajectory_show_ions, box: !!kf.trajectory_show_box, smooth: !!kf.trajectory_smooth_playback }
       }
 
@@ -916,7 +917,7 @@ export function initAnimationPlayer({ camera, controls, getCameraPoses, getDesig
             : frameAtProgress(seg.trajectory.frameStart, seg.trajectory.frameEnd, p),
         ))
         trajectoryKeyframes.show(seg.trajectory.jobId, seg.trajectory.engine, fIdx, {
-          ions: seg.trajectory.ions, box: seg.trajectory.box,
+          ions: seg.trajectory.ions, box: seg.trajectory.box, em:seg.trajectory.em,
         }, seg.trajectory.spec, seg.trajectory.smooth ? { start: seg.trajectory.frameStart, end: seg.trajectory.frameEnd, progress: p } : null)
       }
       return

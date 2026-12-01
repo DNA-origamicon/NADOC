@@ -4414,3 +4414,44 @@ mocked GPU/job receipts: preparation, upload, setup, rendering, changing ETA,
 encoding, download, verification, stopping and cancellation. Visual inspection
 confirms readable layout and no horizontal overflow at both heights. No rental
 was made; actual full-animation native validation is documented separately.
+
+## ISSUE-292 — [x] On-demand checkpoint previews
+
+A per-job preview lock prevents duplicate concurrent encodes. Snapshot completed
+PNG frames with temporary hard links, encode a CPU-only H.264 preview with one
+thread at up to 720p, then atomically publish a separate preview file and receipt.
+Renderer completion/cleanup cannot delete linked snapshot inputs. Failures retain
+the previous preview. The history popup preserves pending state across polling,
+opens playback on success, disables Preview so far until new frames arrive, and
+offers cached playback independently. No renderer checkpoint or job state changes.
+
+Verification: 3 real-encode preview tests, 10 existing video-history tests and
+12 frontend tests pass. The isolated browser exercise uses actual encoding and
+playback, verifies popup reopen/cache/new-frame behavior, and passed visual review.
+Test scratch and screenshot removed; the production renderer continues untouched.
+Six app startup checks also pass. The live backend exposes the new route; no
+preview was requested for the production job during verification. main.js LOC Δ: 0.
+
+## ISSUE-293 — [x] Folder and partial-video downloads for cancelled renders
+
+Terminal unfinished video cards now expose Open folder and, for checkpoint-backed
+jobs, Download video so far using the same btn styling as existing actions.
+Downloads request a separately cached, full-resolution H.264 encode then serve
+the MP4 as a partial_ attachment. The 720p preview cache remains separate. No new frames means no re-encode; no available frames disables download.
+Browser-streamed jobs cannot synthesize a partial movie without saved checkpoints.
+
+Verified with 4 actual-encode backend tests (including full-resolution cache),
+13 frontend tests, a real popup playback/download check, and 6 startup checks.
+Folder dispatch was mocked to avoid opening a desktop folder during tests. Visual
+review confirms matching buttons and wrapping; scratch and screenshots removed.
+
+## ISSUE-294 — [x] Keyframe-owned Smooth EM for trajectory video export
+
+Trajectory keyframes now persist an EM opt-in plus their optical settings and
+prepare the selected trajectory interval through the existing EM batch service.
+The shared player awaits the exact field before capture and shows cached endpoint
+crossfades for Smooth playback; pose mismatch or unavailable fields reject export
+instead of omitting EM. The control is unavailable without nanoparticles and
+explains why on hover. Focused backend persistence, 102 frontend tests, and the
+isolated Animation-panel browser exercise pass. No existing render job, design,
+or molecular state was changed. `main.js` LOC Δ: 0.

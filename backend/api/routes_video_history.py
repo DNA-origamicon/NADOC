@@ -214,3 +214,24 @@ def delete_video(job_id: str):
     history.output(job).unlink(missing_ok=True)
     (store.directory(job_id)/'thumbnail.jpg').unlink(missing_ok=True)
     return store.update(job_id,hidden=True,video_deleted=True)
+
+
+@router.post('/{job_id}/preview')
+async def preview_video(job_id: str, full_resolution: bool = False):
+    job_or_404(job_id)
+    from backend.video.preview import create
+    try:
+        return await asyncio.to_thread(create, job_id, full_resolution=full_resolution)
+    except (ValueError, OSError, subprocess.SubprocessError) as exc:
+        raise HTTPException(409, f'Preview unavailable: {exc}') from exc
+
+
+@router.get('/{job_id}/preview')
+def play_preview(job_id: str, download: bool = False, full_resolution: bool = False):
+    job_or_404(job_id)
+    path = store.directory(job_id) / ('partial.mp4' if full_resolution else 'preview.mp4')
+    if not path.is_file():
+        raise HTTPException(404, 'No preview has been requested yet')
+    name = history.filename({**store.read(job_id), 'format': 'mp4'})
+    return FileResponse(path, media_type='video/mp4', filename=f'partial_{name}' if download else None,
+                        headers={'Cache-Control': 'no-store'})

@@ -644,3 +644,28 @@ def test_trajectory_smooth_playback_create_patch_and_roundtrip():
     response = client.patch(f"{url}/{kf['id']}", json={'trajectory_smooth_playback': False})
     assert response.status_code == 200, response.text
     assert response.json()['design']['animations'][-1]['keyframes'][-1]['trajectory_smooth_playback'] is False
+
+
+def test_trajectory_keyframe_em_create_patch_and_roundtrip():
+    """A trajectory owns its EM opt-in and optical settings, including explicit disable."""
+    from backend.core.models import AnimationKeyframe
+
+    assert AnimationKeyframe().trajectory_include_em is False
+    design_state.set_design(_demo_design())
+    response = client.post('/api/design/animations', json={'name': 'EM trajectory'})
+    anim_id = response.json()['design']['animations'][-1]['id']
+    url = f'/api/design/animations/{anim_id}/keyframes'
+    settings = {'wavelength': 520, 'solver': 'multipole', 'sampling': 'field_adaptive'}
+    response = client.post(url, json={'is_trajectory': True, 'trajectory_include_em': True,
+                                      'trajectory_em_settings': settings})
+    assert response.status_code == 200, response.text
+    keyframe = response.json()['design']['animations'][-1]['keyframes'][-1]
+    assert keyframe['trajectory_include_em'] is True
+    assert keyframe['trajectory_em_settings'] == settings
+
+    response = client.patch(f"{url}/{keyframe['id']}",
+                            json={'trajectory_include_em': False, 'trajectory_em_settings': None})
+    assert response.status_code == 200, response.text
+    keyframe = response.json()['design']['animations'][-1]['keyframes'][-1]
+    assert keyframe['trajectory_include_em'] is False
+    assert keyframe['trajectory_em_settings'] is None

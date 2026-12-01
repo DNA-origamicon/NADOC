@@ -73,6 +73,8 @@ class CreateKeyframeBody(BaseModel):
     trajectory_show_ions: bool = False
     trajectory_show_box: bool = False
     trajectory_smooth_playback: bool = False
+    trajectory_include_em: bool = False
+    trajectory_em_settings: Optional[dict] = None
     spin_axis: Optional[str] = None
     spin_rotations: float = 0.0
     spin_invert: bool = False
@@ -109,6 +111,8 @@ class PatchKeyframeBody(BaseModel):
     trajectory_show_ions: Optional[bool] = None
     trajectory_show_box: Optional[bool] = None
     trajectory_smooth_playback: Optional[bool] = None
+    trajectory_include_em: Optional[bool] = None
+    trajectory_em_settings: Optional[dict] = None
     spin_axis: Optional[str] = None
     spin_rotations: Optional[float] = None
     spin_invert: Optional[bool] = None
@@ -215,6 +219,8 @@ def create_keyframe(anim_id: str, body: CreateKeyframeBody) -> dict:
         trajectory_show_ions=body.trajectory_show_ions,
         trajectory_show_box=body.trajectory_show_box,
         trajectory_smooth_playback=body.trajectory_smooth_playback,
+        trajectory_include_em=body.trajectory_include_em,
+        trajectory_em_settings=body.trajectory_em_settings,
         spin_axis=body.spin_axis,
         spin_rotations=body.spin_rotations,
         spin_invert=body.spin_invert,

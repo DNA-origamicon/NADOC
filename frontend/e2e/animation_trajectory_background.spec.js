@@ -24,9 +24,9 @@ test('trajectory scrubber and collapsed/expanded transport share bounded playbac
       trajectory_stride: 1, trajectory_frame_start: 10, trajectory_frame_end: 12,
       hold_duration_s: 2, transition_duration_s: 0, feature_log_index: null, easing: 'linear' }
     const animation = { id: 'anim', name: 'Trajectory', fps: 10, keyframes: [kf] }
-    const design = { animations: [animation], helices: [], strands: [], clusters: [], camera_poses: [],
+    const design = { animations: [animation], helices: [], strands: [], clusters: [], camera_poses: [], nanoparticles:[{id:'gold'}],
       feature_log: [], feature_log_cursor: -1, overhangs: [] }
-    const proof = window.proof = { downloads: [], companionRequests: [], frames: [], boxFrames: 0 }
+    const proof = window.proof = { downloads: [], companionRequests: [], frames: [], boxFrames: 0, kf }
     const scene = new THREE.Scene()
     scene.background = new THREE.Color('black')
     scene.add(new THREE.AmbientLight(0xffffff, 3))
@@ -113,6 +113,12 @@ test('trajectory scrubber and collapsed/expanded transport share bounded playbac
     }
   })
   await expect(page.locator('[data-role="trajectory-frame-end"]')).toHaveValue('12')
+  const includeEM = page.locator('[data-role="trajectory-include-em"]')
+  await expect(includeEM).toBeEnabled()
+  await includeEM.check()
+  await expect.poll(() => page.evaluate(() => window.proof && window.proof.kf?.trajectory_include_em)).toBe(true)
+  await includeEM.uncheck()
+  await expect.poll(() => page.evaluate(() => window.proof && window.proof.kf?.trajectory_include_em)).toBe(false)
   expect(await page.evaluate(() => window.proof.downloads)).toEqual([])
   const title = page.getByRole('button', { name: 'Keyframe 1', exact: true })
   await page.locator('#animation-panel').evaluate(el => { el.style.width = '600px' })

@@ -1,3 +1,4 @@
+import {createTrajectoryEMControl} from './trajectory_em_control.js'
 import { createTrajectoryTimeline } from './trajectory_keyframe_transport.js'
 import { initAnimationCompile } from './animation_compile.js'
 import { createKeyframeActions } from './keyframe_actions.js'
@@ -818,7 +819,7 @@ export function initAnimationPanel(store, { player, captureCurrentCamera, captur
     wrap.trajectoryTimeline = createTrajectoryTimeline({ keyframe: kf, bar, rangeInputs, rangeLabel: rangeLbl,
       downloadStatus, downloadBar, cancelPreparation, getFrameCount: () => _nFrames,
       refreshLabel: () => _setLabel(bar.getRange().start, bar.getRange().end, _nFrames) })
-    wrap.append(wrap.trajectoryTimeline.element, companionToggle('Smooth playback', 'trajectory_smooth_playback',
+    wrap.append(createTrajectoryEMControl(kf, _partMode ? _partDesign : store.getState().currentDesign, patch => _patchKfNoRebuild(kf, patch)), wrap.trajectoryTimeline.element, companionToggle('Smooth playback', 'trajectory_smooth_playback',
       'Interpolate between saved frames, including in pre-compiled presentations'), jobRow, resRow, downloadStatus, downloadBar, cancelPreparation, companionRow, heavyNote)
 
     let _nFrames = 0
@@ -1691,6 +1692,8 @@ export function initAnimationPanel(store, { player, captureCurrentCamera, captur
         k.trajectory_show_ions ? '1' : '0',
         k.trajectory_show_box ? '1' : '0',
         k.trajectory_smooth_playback ? '1' : '0',
+        k.trajectory_include_em ? '1' : '0', JSON.stringify(k.trajectory_em_settings),
+        (_partMode ? _partDesign : store.getState().currentDesign)?.nanoparticles?.length ?? 0,
         k.text_overlay?.text ?? '',
         JSON.stringify(k.binding_states ?? {}),
         JSON.stringify(k.annotation_ids ?? null),

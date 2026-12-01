@@ -1,3 +1,4 @@
+import {trajectoryEMService} from './trajectory_em_registry.js'
 import { initKeyframeSmoothing } from './keyframe_smoothing.js'
 import { initTrajectoryPreparationQueue } from './trajectory_preparation_queue.js'
 
@@ -120,6 +121,7 @@ export function initTrajectoryKeyframes({
   let _swapping  = null
   let _requested = null
   let _generation = 0
+  let _emRequest = null
   let _playing = false
   let _companionSetup = null
   let _companionJob = null
@@ -434,6 +436,7 @@ export function initTrajectoryKeyframes({
       _swap(ctrl, jobId, engine, spec)
       return
     }
+    _emRequest = {ctrl,options:companions?.em??null}
     const companion = getCompanion?.(engine)
     const companionSig = companions
       ? `${companions.ions ? 1 : 0}|${companions.box ? 1 : 0}` : '0|0'
@@ -464,6 +467,8 @@ export function initTrajectoryKeyframes({
   /** Drop the frame-change guard — something other than us moved the model, so the next
    *  show() must re-apply even if the index is unchanged. */
   function invalidate() {
+    if(_emRequest)trajectoryEMService(_emRequest.ctrl)?.suspend(_emRequest.ctrl)
+    _emRequest=null
     smoothing.clear()
     _lastJob = null; _lastFrame = -1; show._companionSig = null
     _companionJob = null; _companionSetup = null
@@ -502,6 +507,8 @@ export function initTrajectoryKeyframes({
   /** Abandon an in-flight prepare: aborts a trajectory download in transfer and stops a
    *  grinding prebuild. Leaves whatever landed in place — release() does the restoring. */
   function cancel() {
+    if(_emRequest)trajectoryEMService(_emRequest.ctrl)?.suspend(_emRequest.ctrl)
+    _emRequest=null
     _playing = false
     smoothing.clear()
     _generation++
@@ -604,7 +611,14 @@ export function initTrajectoryKeyframes({
       const ready = await ctrl?.showFrameForExport?.(frame)
       if (ready === false || generation !== _generation || job !== _lastJob || frame !== _lastFrame) return false
     }
-    return smoothing.settle(ctrl, companion, ctrl?.trajectoryMarkers?.() ?? [])
+    if(await smoothing.settle(ctrl, companion, ctrl?.trajectoryMarkers?.() ?? [])===false)return false
+    if(generation!==_generation)return false
+    if(_emRequest){
+      const service=trajectoryEMService(ctrl)
+      if(_emRequest.options&&!service)throw new Error('Trajectory EM analysis is unavailable. Open EM analysis and try again.')
+      if(service&&await service.settle(ctrl,_emRequest.options)===false)return false
+    }
+    return true
   }
 
   /** True when this module is holding a controller for preview (nothing is playing). */

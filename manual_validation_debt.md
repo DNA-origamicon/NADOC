@@ -433,6 +433,17 @@ section — open only the one being processed.
   crossfade appearance remain manual coverage. Intermediate fields are visual
   approximations, not independently solved Maxwell fields.
 
+- **MV-EM-KEYFRAME-EXPORT — Trajectory-keyframe EM movie (2026-11-30), PENDING.**
+  In Plasmonic_test.nadoc animation 1, enable **Include EM analysis** on the
+  moving-nanoparticle trajectory keyframe and export a short Appearance MP4.
+  Confirm that preparation progresses before capture, EM remains visible after
+  the trajectory begins, and the hotspot follows the particle motion without a
+  stale field. Also hover the disabled control in a no-nanoparticle design and
+  confirm its explanation is readable. Automated checks cover persistence,
+  selected-range batch preparation, reverse ranges, pose rejection, cache-backed
+  smooth endpoints, and the Animation-panel control; this visual/full-GPU check
+  remains manual.
+
 ## MV-PANELS-1 — Sidebar stack (layout accepted; broader real-file checks remain)
 
 **SETUP:** Open any part, optionally `small_plate.nadoc` as a real-file example.

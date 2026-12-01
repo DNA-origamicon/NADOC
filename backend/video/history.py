@@ -26,6 +26,7 @@ def output(job):
 
 
 def metadata(job):
+    from backend.video.preview import metadata as preview_metadata
     if 'width' not in job:
         try:
             spec=json.loads((store.directory(job['id'])/'input.json').read_text())
@@ -35,7 +36,7 @@ def metadata(job):
     job={k:v for k,v in job.items() if k not in ('frame_timings',)}
     if job.get('progress'):
         job['progress']={k:v for k,v in job['progress'].items() if k not in ('frame_timings','metrics','probe')}
-    return {**job,'filename':filename(job),'output_directory':str(output(job).parent),
+    return {**job,**preview_metadata(job),'filename':filename(job),'output_directory':str(output(job).parent),
             'has_video':job['status']=='completed' and output(job).is_file(),
             'has_thumbnail':(store.directory(job['id'])/'thumbnail.jpg').is_file()}
 

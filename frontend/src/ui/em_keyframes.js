@@ -1,0 +1,102 @@
+import {activeExportSession} from '../scene/export_progress.js'
+import {registerTrajectoryEM} from '../scene/trajectory_em_registry.js'
+import {registerEMExport,registerEMClear} from '../scene/em_export.js'
+import {createEMFieldOverlay,prepareEMField} from '../scene/em_field.js'
+import {collectTrajectoryEMFrames,trajectoryEMFrames} from './em_simulation.js'
+import {createEMFrameCache} from './em_frame_cache.js'
+import {sanitizeEMSettings,loadEMSettings,opticalSettings,displaySettings} from './em_settings.js'
+
+/** Keyframe-owned field preparation. Never writes molecular coordinates or documents. */
+export function initEMKeyframes({scene,api,displays,captureSimulation,overlayFactory=createEMFieldOverlay,onStart=()=>{},pollMs=500}) {
+ let current=null,overlay=null,generation=0,pendingCleanup=Promise.resolve()
+ const supports=ctrl=>!!ctrl&&Object.values(displays).some(get=>get()===ctrl)
+ async function request(method,path,body,signal){
+  let detail
+  const result=await api._request(method,path,body,{signal,suppressBusy:true,protectedRetry:false,timeoutMs:190000,
+   onError:(_,error)=>{detail=typeof error==='string'?error:error?.message}})
+  if(!result)throw new Error(detail||'Trajectory EM preparation failed. Check EM analysis settings and try again.')
+  return result
+ }
+ function report(options,text){
+  const session=activeExportSession(), state=session?.snapshot();if(state&&!state.finished)session.tick(state.key,state.done,state.total,text)
+  for(const node of document.querySelectorAll('[data-trajectory-em-status]'))if(node.dataset.trajectoryEmStatus===options.keyframeId)node.textContent=text
+ }
+ function suspend(ctrl){
+  if(ctrl&&current?.ctrl!==ctrl)return
+  generation++;const old=current;current=null;overlay?.clear()
+  old?.abort.abort();old?.cache?.dispose()
+  if(old?.id)pendingCleanup=pendingCleanup.then(()=>request('DELETE',`/em-analysis/trajectories/${old.id}`).catch(()=>{}))
+ }
+ async function prepare(entry,data,particles){
+  await pendingCleanup
+  const live=()=>current===entry&&!entry.abort.signal.aborted
+  // A keyframe may play backwards.  The solver receives the complete, ascending
+  // source interval; the animation player still chooses its display direction.
+  const requestedStart=entry.options.start??0,requestedEnd=entry.options.end??data.frames.length-1
+  const start=Math.max(0,Math.min(requestedStart,requestedEnd))
+  const end=Math.min(data.frames.length-1,Math.max(requestedStart,requestedEnd))
+  if(start>end)throw new Error('The selected trajectory EM range is unavailable.')
+  report(entry.options,'Preparing trajectory EM inputs…')
+  const frames=await collectTrajectoryEMFrames({...data,frames:data.frames.slice(start,end+1),
+   frameStart:(data.frameStart??0)+start*(data.frameStep??1),
+   readFrame:data.readFrame?i=>data.readFrame(start+i):undefined},particles,entry.stationary,live)
+  if(!live())return false
+  const job=await request('POST','/em-analysis/trajectories',{frames:frames.map(f=>({frame_index:f.frame_index,input:{particles:f.particles,...opticalSettings(entry.settings)}}))})
+  if(!live()){await request('DELETE',`/em-analysis/trajectories/${job.id}`).catch(()=>{});return false}
+  entry.id=job.id;entry.frames=new Map(frames.map(f=>[f.frame_index,f]));entry.ready=[]
+  entry.cache=createEMFrameCache({load:(index,ordinal,signal)=>request('GET',`/em-analysis/trajectories/${job.id}/frames/${ordinal}`,undefined,signal),
+   prepare:field=>{if(field.intensity)prepareEMField(field,displaySettings(entry.settings))}})
+  return true
+ }
+ async function settle(ctrl,options){
+  if(!options){suspend(ctrl);return true}
+  if(!supports(ctrl))throw new Error('Trajectory EM is unavailable for this display.')
+  const data=ctrl.emTrajectory?.()
+  if(!data?.frames)throw new Error('Load the selected trajectory before preparing EM.')
+  const settings=sanitizeEMSettings(options.settings??loadEMSettings())
+  const particles=captureSimulation()
+  const key=JSON.stringify([data.key,ctrl.activeJobId?.(),options.start,options.end,settings,particles.map(p=>[p.id,p.diameter_nm])])
+  if(current?.key!==key||current.ctrl!==ctrl){
+   suspend();onStart()
+   const entry={key,ctrl,options,settings,abort:new AbortController(),stationary:displays.md?.()===ctrl}
+   current=entry;entry.preparing=prepare(entry,data,particles)
+  }else current.options=options
+  const entry=current,token=generation
+  try{
+   if(!await entry.preparing||current!==entry)return false
+   const blend=data.transition&&data.transition.t>0&&data.transition.t<1?data.transition:null
+   const indices=blend?[blend.from,blend.to]:[data.currentIndex]
+   if(!indices.every(i=>entry.frames.has(i)))throw new Error('This trajectory frame is outside the selected EM analysis range.')
+   while(!indices.every(i=>entry.ready.includes(i))){
+    const progress=await request('GET',`/em-analysis/trajectories/${entry.id}`,undefined,entry.abort.signal)
+    if(current!==entry)return false
+    entry.ready=progress.frames
+    report(options,`EM analysis: ${progress.completed}/${progress.total} trajectory frames calculated`)
+    if(['failed','cancelled'].includes(progress.status))throw new Error(progress.error||'Trajectory EM calculation stopped.')
+    if(indices.every(i=>entry.ready.includes(i)))break
+    if(progress.status==='complete')throw new Error('Trajectory EM completed without the requested frame.')
+    await new Promise(resolve=>setTimeout(resolve,pollMs))
+    if(current!==entry)return false
+   }
+   entry.cache.protect(indices)
+   if(!await entry.cache.ensure(entry.ready,indices)||current!==entry)return false
+   const latest=ctrl.emTrajectory?.()
+   if(latest?.key!==data.key||latest.currentIndex!==data.currentIndex||JSON.stringify(latest.transition&&[latest.transition.from,latest.transition.to,latest.transition.t])!==JSON.stringify(data.transition&&[data.transition.from,data.transition.to,data.transition.t]))return false
+   const expected=blend?trajectoryEMFrames({...data,frames:[blend.frame]},entry.frames.get(blend.from).particles,entry.stationary)[0].particles:entry.frames.get(data.currentIndex).particles
+   const actual=captureSimulation()
+   if(actual.length!==expected.length||actual.some((p,i)=>p.id!==expected[i].id||p.diameter_nm!==expected[i].diameter_nm||p.center_nm.some((v,j)=>Math.abs(v-expected[i].center_nm[j])>1e-5)))throw new Error('Trajectory EM does not match the displayed nanoparticle positions.')
+   overlay??=overlayFactory(scene)
+   if(blend)overlay.showTransition(entry.cache.get(blend.from),entry.cache.get(blend.to),blend.t,displaySettings(settings))
+   else overlay.show(entry.cache.get(data.currentIndex),displaySettings(settings))
+   report(options,blend?'EM visual interpolation between calculated frames.':'EM field ready for this trajectory frame.')
+   return true
+  }catch(error){
+   if(token!==generation)return false
+   overlay?.clear();report(options,error.message);throw error
+  }
+ }
+ const unregister=registerTrajectoryEM({supports,settle,suspend})
+ const clear=registerEMClear(scene,()=>suspend())
+ const exportHook=registerEMExport(scene,async()=>{if(current&&await settle(current.ctrl,current.options)===false)throw new Error('Trajectory EM changed during export. Wait for preparation before exporting.')})
+ return {settle,suspend,dispose(){suspend();unregister();clear();exportHook();overlay?.dispose()}}
+}

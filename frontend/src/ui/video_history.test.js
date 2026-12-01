@@ -24,3 +24,33 @@ it('never offers cloud recovery for a failed browser render and escapes metadata
  const html=videoJobCard({...job,status:'failed',source:'browser',name:'<script>'},{history:true})
  expect(html).not.toContain('data-local');expect(html).toContain('&lt;script&gt;')
 })
+it('encodes previews only on request and waits for new frames before enabling another',async()=>{
+ document.body.innerHTML='<button id="anchor">Render</button>'
+ let release
+ const api=vi.fn(path=>path.endsWith('/preview')?new Promise(r=>{release=r}):Promise.resolve({directory:'/videos'}))
+ const ui=initVideoHistory({anchor:document.getElementById('anchor'),api,refresh:vi.fn()})
+ const active={...job,status:'rendering',source:'dedicated',preview_available_frames:2,preview_frames:0}
+ try{
+  ui.update([active]);await ui.open()
+  expect(api).toHaveBeenCalledTimes(1)
+  document.querySelector('[data-preview]').click()
+  ui.update([active]);expect(document.querySelector('[data-preview]').disabled).toBe(true)
+  release({preview_frames:2});await new Promise(r=>setTimeout(r,0))
+  expect(document.querySelector('video').src).toContain('/preview?frames=2')
+  expect(document.querySelector('[data-preview]').disabled).toBe(true)
+  document.querySelector('[data-preview-play]').click()
+  expect(api).toHaveBeenCalledTimes(2)
+  ui.update([{...active,preview_available_frames:3}])
+  expect(document.querySelector('[data-preview]').disabled).toBe(false)
+ }finally{ui.dispose();document.body.innerHTML=''}
+})
+
+it('offers matching folder and partial download buttons for cancelled checkpoints',()=>{
+ const html=videoJobCard({...job,status:'cancelled',source:'dedicated',completed_frames:10,preview_available_frames:10},{history:true})
+ const root=document.createElement('div');root.innerHTML=html
+ expect(root.querySelector('[data-folder]').className).toBe('btn')
+ expect(root.querySelector('[data-download-preview]').className).toBe('btn')
+ expect(root.querySelector('[data-download-preview]').disabled).toBe(false)
+ root.innerHTML=videoJobCard({...job,status:'cancelled',source:'dedicated',preview_available_frames:0},{history:true})
+ expect(root.querySelector('[data-download-preview]').disabled).toBe(true)
+})
