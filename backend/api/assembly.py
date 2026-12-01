@@ -43,6 +43,7 @@ GET   /debug/assembly-joint-transform/{joint_id}  preview joint transform at ang
 
 from __future__ import annotations
 
+import json
 import math
 import os
 import uuid as _uuid
@@ -129,6 +130,22 @@ def _assembly_response(assembly: Assembly) -> dict:
     full.pop("instances", None)
     from backend.core.assembly_source_identity import compact_sources
     sources, instances_v2 = compact_sources(assembly.instances)
+    # Source identity preserves portable authoring content; it is not a live
+    # geometry version. Supply the latter separately so unchanged file sources
+    # can reuse their display resources without trusting a saved hash/path.
+    geometry_versions = {}
+    for instance, entry in zip(assembly.instances, instances_v2, strict=True):
+        version_key = (entry["src_key"], json.dumps(entry.get("cluster_transform_overrides", []), sort_keys=True))
+        if version_key not in geometry_versions:
+            try:
+                geometry_versions[version_key] = (_geo_cache_key(instance)
+                    if instance.source.type == "file" else entry["src_key"])
+            except (OSError, ValueError):
+                # Missing/unreadable sources must remain inspectable in the
+                # assembly. Geometry reads report the error; no reuse proof.
+                geometry_versions[version_key] = None
+        if geometry_versions[version_key] is not None:
+            entry["geometry_source_key"] = geometry_versions[version_key]
     full["format_version"] = 2
     full["sources"] = sources
     full["instances_v2"] = instances_v2

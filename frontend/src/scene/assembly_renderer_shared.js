@@ -1,5 +1,6 @@
 import { assemblyAtomColorContext, assemblyAtomRGB, repaintAssemblyAtoms } from './assembly_atom_colors.js'
 import { geometryLoads } from './geometry_loads.js'
+import { recordOperationMetric } from '../shared/operation_metrics.js'
 import { registerPreparedAssemblyMaterial } from './prepared_assembly_instances.js'
 /**
  * Shared-instancing assembly renderer (path-to-thousands Phase 3b/3c onward).
@@ -3115,6 +3116,18 @@ export function _createSharedInstancingRenderer({ scene, store, api, prepareFull
   }
 
   async function _rebuild(assembly, current) {
+    const started = performance.now()
+    const stats = { instances: assembly.instances.length, sources: 0, fetched_sources: 0, built_sources: 0, reused_sources: 0 }
+    let status = 'failed'
+    try {
+      await _rebuildSources(assembly, current, stats)
+      status = current() ? 'complete' : 'superseded'
+    } finally {
+      recordOperationMetric('assembly.rebuild', started, { ...stats, status })
+    }
+  }
+
+  async function _rebuildSources(assembly, current, stats) {
     const groups = new Map()
     for (const inst of assembly.instances) {
       const key = _sharedSourceKey(inst)
@@ -3133,11 +3146,13 @@ export function _createSharedInstancingRenderer({ scene, store, api, prepareFull
         data: reuse ? { design: existing.design, nucleotides: existing.nucleotides, helix_axes: existing.helixAxes } : null }
     })
     const missing = plans.filter(plan => !plan.reuse)
+    stats.sources = plans.length
+    stats.fetched_sources = missing.length
     // Re-fetch only edited/new sources. A representation switch already has
     // all nucleotide coordinates in memory; it needs no geometry round-trip.
     let batch = null
     if (missing.length >= 3 || (missing.length && !api.getInstanceGeometry)) {
-      try { batch = await api.getAssemblyGeometry() }
+      try { batch = await api.getAssemblyGeometry(missing.map(plan => plan.instances[0].id)) }
       catch (error) { console.warn('[shared_renderer] batch geometry fetch failed:', error) }
       if (!current()) return
     }
@@ -3171,6 +3186,7 @@ export function _createSharedInstancingRenderer({ scene, store, api, prepareFull
     for (const plan of plans) {
       if (!plan.data) continue
       if (plan.reuse && (plan.existing.renderSignature === plan.signature || canReuseAssemblyRepresentation(plan.existing, plan.instances))) {
+        stats.reused_sources++
         applyAssemblyRepresentation(plan.existing, plan.instances)
         for (const inst of plan.instances) setLiveTransform(inst.id, _instMat4(inst.transform?.values))
         plan.existing.renderSignature = plan.signature
@@ -3178,6 +3194,7 @@ export function _createSharedInstancingRenderer({ scene, store, api, prepareFull
       }
       if (plan.existing) { _disposeSource(plan.existing); _sources.delete(plan.key) }
       const entry = await _buildSource(plan.key, plan.data, plan.instances)
+      stats.built_sources++
       if (!current()) { _disposeSource(entry); return }
       if (!entry) continue
       entry.geometryVersion = plan.version

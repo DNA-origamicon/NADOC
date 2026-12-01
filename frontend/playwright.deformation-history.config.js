@@ -8,6 +8,7 @@ if (!root || !path.isAbsolute(root)) throw new Error('Use scripts/run_deformatio
 export default defineConfig({
   testDir: './e2e', testMatch: process.env.NADOC_HISTORY_E2E_ASSETS === '1' ? ['asset_history.spec.js'] : process.env.NADOC_HISTORY_E2E_REPAIR === '1' ? ['core_repair.spec.js'] : process.env.NADOC_HISTORY_E2E_CONNECTIONS === '1' ? ['connection_history.spec.js', 'nanoparticle_history.spec.js'] : process.env.NADOC_HISTORY_E2E_TRANSFORMS === '1' ? ['transform_history.spec.js'] : process.env.NADOC_HISTORY_E2E_SEALED === '1' ? ['sealed_history.spec.js'] : ['feature_seek_representation.spec.js', 'deformation_history.spec.js', 'bend_release.spec.js', 'sweep_history.spec.js', 'extrude_history.spec.js', 'routing_history.spec.js', 'bend_preview_latency.spec.js', 'unpair_move.spec.js', 'cluster_history.spec.js', 'scadnano_import.spec.js', 'nanoparticle_history.spec.js', 'dna_pdb_import.spec.js', 'protein_import_history.spec.js'],
   ...(process.env.NADOC_HISTORY_E2E_ASSEMBLY === '1' ? { testMatch: ['assembly_history_contract.spec.js', 'assembly_input_editors.spec.js', 'assembly_atom_colors.spec.js'] } : {}),
+  ...(process.env.NADOC_HISTORY_E2E_ASSEMBLY_REFRESH === '1' ? { testMatch: ['assembly_refresh_metrics.spec.js'] } : {}),
   ...(process.env.NADOC_HISTORY_E2E_BEVEL === '1' ? { testMatch: ['bevel.spec.js'] } : {}),
   ...(process.env.NADOC_HISTORY_E2E_CORNER_FIT === '1' ? { testMatch: ['corner_fast_fit.spec.js'] } : {}),
   ...(process.env.NADOC_HISTORY_E2E_CORNER_PROGRESS === '1' ? { testMatch: ['corner_progress.spec.js'] } : {}),

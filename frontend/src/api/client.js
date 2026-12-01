@@ -1,4 +1,5 @@
 import { showSolverResourceDenial } from '../ui/solver_resource_denial.js'
+import { recordOperationMetric } from '../shared/operation_metrics.js'
 import { flexRangeQuery } from '../ui/md_flex_range.js'
 import { cancelHistoryPreview } from './history_preview.js'
 export { registerHistoryPreviewCanceller, cancelHistoryPreview } from './history_preview.js'
@@ -1062,7 +1063,8 @@ function _expandV2Instance(entry, sources) {
     if (k in entry) out[k] = entry[k]
   }
   // Runtime freshness evidence, not an authored/persisted PartInstance field.
-  if (entry.src_key != null) Object.defineProperty(out, 'geometrySourceKey', { value: entry.src_key })
+  const geometrySourceKey = entry.geometry_source_key ?? entry.src_key
+  if (geometrySourceKey != null) Object.defineProperty(out, 'geometrySourceKey', { value: geometrySourceKey })
   return out
 }
 
@@ -5078,12 +5080,22 @@ export async function getInstancePeriodicClosure(id, count = 4) {
  * — the per-instance entries share the same underlying decoded JS arrays,
  * so V8 doesn't carry N copies of identical nucleotide lists.
  */
-export async function getAssemblyGeometry() {
-  const json = await _request('GET', `/assembly/geometry?format=ndgb1`)
-  if (!json) return json
-  if (!json.sources) return json  // pre-Phase-3 shape passthrough (legacy)
-
-  return decodeAssemblyGeometry(json)
+export async function getAssemblyGeometry(instanceIds = null) {
+  const started = performance.now()
+  let status = 'failed', sources = 0
+  try {
+    const json = instanceIds === null
+      ? await _request('GET', `/assembly/geometry?format=ndgb1`)
+      : await _request('POST', `/assembly/geometry?format=ndgb1`, { instance_ids: instanceIds })
+    if (!json) return json
+    sources = Object.keys(json.sources ?? {}).length
+    const result = json.sources ? decodeAssemblyGeometry(json) : json
+    status = Object.keys(json.errors ?? {}).length ? 'partial' : 'complete'
+    return result
+  } finally {
+    recordOperationMetric('assembly.geometry_request_decode', started,
+      { status, requested_instances: instanceIds?.length ?? null, sources })
+  }
 }
 
 export async function saveAssemblyToWorkspace(filename) {

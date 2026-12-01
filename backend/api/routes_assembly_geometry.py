@@ -45,6 +45,7 @@ from backend.core.native_compact_geometry import native_compact_geometry
 
 from fastapi import APIRouter, Query
 from fastapi.responses import Response
+from pydantic import BaseModel, Field
 
 from backend.api import assembly_state
 from backend.api.native_geometry_response import native_geometry_response
@@ -240,8 +241,26 @@ def get_assembly_geometry(
     measured_positioning: bool = Query(True),
     wire_format: Literal["json", "ndgb1"] = Query("json", alias="format"),
 ) -> Response:
+    """Display geometry for all visible instances, deduplicated by source."""
+    return _assembly_geometry(measured_positioning, wire_format)
+
+
+class AssemblyGeometrySelection(BaseModel):
+    instance_ids: list[str] = Field(min_length=1, max_length=4096)
+
+
+@router.post("/assembly/geometry", status_code=200)
+def get_selected_assembly_geometry(
+    body: AssemblyGeometrySelection,
+    wire_format: Literal["json", "ndgb1"] = Query("json", alias="format"),
+) -> Response:
+    """Read-only display query for selected source representatives, including hidden ones."""
+    return _assembly_geometry(True, wire_format, set(body.instance_ids))
+
+
+def _assembly_geometry(measured_positioning, wire_format, instance_ids=None) -> Response:
     """
-    Batch geometry for all visible instances in one request.
+    Batch geometry for selected instances, or all visible instances if omitted.
 
     **Response shape (Phase-3 dedup):**
     ```
@@ -256,7 +275,7 @@ def get_assembly_geometry(
     The compact wire format is ~50% smaller than the per-nuc dict form
     and parses proportionally faster.
 
-    Invisible instances are omitted. The per-instance route
+    Invisible instances are omitted only for the unselected GET. The per-instance route
     ``/assembly/instances/{id}/geometry`` is unchanged in shape (it returns
     one ``nucleotides_compact`` directly).
     """
@@ -274,6 +293,9 @@ def get_assembly_geometry(
     sources: dict[str, dict] = {}
     instance_to_src: dict[str, str] = {}
     errors: dict[str, str] = {}
+    if instance_ids is not None:
+        known = {inst.id for inst in assembly.instances}
+        errors.update({iid: "Instance not found" for iid in sorted(instance_ids - known)})
 
     def _source_key_for(inst) -> str:
         # Reuse the geometry-cache key (file path + mtime suffix, or
@@ -283,7 +305,7 @@ def get_assembly_geometry(
         return display_geo_cache_key(base)
 
     for inst in assembly.instances:
-        if not inst.visible:
+        if (inst.id not in instance_ids if instance_ids is not None else not inst.visible):
             continue
         try:
             src_key = _source_key_for(inst)
