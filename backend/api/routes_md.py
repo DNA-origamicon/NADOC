@@ -21,6 +21,7 @@ from __future__ import annotations
 
 from backend.api.simulation_submodel import SubmodelSelection, read_selection, save_selection
 
+from backend.core.md_surface_sample import SurfaceSample
 from backend.core import simulation_runtime
 
 from backend.api.startup_cache import coalesce_job_reads
@@ -996,6 +997,7 @@ class MdFramesAtomisticBody(BaseModel):
 
 
 class MdFramesSurfaceBody(BaseModel):
+    sample: SurfaceSample | None = None
     detail: str = "coarse"
     frame_indices: list[int]
     probe_radius: float = 0.06
@@ -1226,6 +1228,7 @@ async def md_frames_surface_route(
             _traj_stride(body.stride),
             body.detail,
             binary,
+            body.sample.model_dump() if body.sample else None,
         ),
     )
     if binary:

@@ -34,3 +34,20 @@ it('does not paint an obsolete request after cancellation', async () => {
   expect(await work).toBe(false)
   expect(ctrl.showInterpolatedFrame).not.toHaveBeenCalled()
 })
+it('awaits remeshing for exported smooth samples, including exact knots', async () => {
+  let ready
+  const ctrl = { ensureInterpolationFrames: vi.fn(async()=>true), showInterpolatedFrame: vi.fn(),
+    showInterpolatedSurfaceForExport: vi.fn(()=>new Promise(r=>{ready=r})) }
+  const smooth=initKeyframeSmoothing()
+  smooth.set({jobId:'a',start:10,end:12,progress:.25})
+  let finished=false
+  const work=smooth.settle(ctrl,null,[],{exact:true}).then(v=>{finished=true;return v})
+  await vi.waitFor(()=>expect(ctrl.showInterpolatedSurfaceForExport).toHaveBeenCalled())
+  expect(finished).toBe(false)
+  expect(ctrl.showInterpolatedSurfaceForExport).toHaveBeenCalledWith(10,11,.5,{before:null,after:12})
+  ready(true);expect(await work).toBe(true)
+  ctrl.showInterpolatedSurfaceForExport.mockResolvedValue(true)
+  smooth.set({jobId:'a',start:10,end:12,progress:1})
+  await smooth.settle(ctrl,null,[],{exact:true})
+  expect(ctrl.showInterpolatedSurfaceForExport).toHaveBeenLastCalledWith(12,12,0,{before:null,after:null})
+})

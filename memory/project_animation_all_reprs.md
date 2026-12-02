@@ -22,6 +22,32 @@ All three representations are animated via the same pre-bake pipeline in `animat
 > "Trajectory keyframes". The player's private trajectory pipeline (`_bakedTrajectories`,
 > `_bakedTrajAtom`, `_bakedTrajSurf`, the fixed 40/20-frame caps) is **deleted**.
 
+## NAMD smooth surface exports (2026-12-02)
+
+Smooth NAMD movie export now remeshes the heavy atoms at each sampled time,
+using the same Catmull–Rom coordinate interpolation as atomistic playback.
+Previously export retained one mesh skinned to four nearby nucleotide frames;
+flexible ssDNA ends in `2hb_1xT` stretched that fixed connectivity into sheets.
+`md_surface_sample.py` preserves atom identity and never mutates trajectory data.
+The frames-surface route accepts a bounded sample with explicit spline neighbors;
+the shared controller awaits it through `exact_surface_sample.js` on exact export
+settling. Both native and browser video exporters request exact settling.
+Interactive smooth preview retains approximate skinning; oxDNA is unchanged.
+Exact surfaces now reuse the bounded, cancellable MD playback worker instead of
+spawning a fresh interpreter for each frame. Every mesh is still rebuilt; imports
+and topology are reused, and each request closes its DCD reader in a finally block.
+Four ABBA exports (10 frames each, 720p/64 samples) measured surface settling at
+4.24 s/frame before reuse versus 1.82 s/frame after; total clip export 173.4 s
+versus 128.5 s. All 24 surface payloads per run were byte-identical across all
+four runs. Estimated 150-frame duration drops from 20.8 to 14.5 minutes; this is
+a projection, not a measured full export. Evidence and reproducible harness:
+`.development-artifacts/surface-export-optimization-20261202/`.
+
+Verified five real app/Native OptiX MP4 samples spanning source times 1.667–3.000 s,
+including fractional trajectory samples, at the original 1280×720 / 64 samples.
+Decoded before/after frames at 2.000, 2.333 and 2.667 s show the scaffold-end
+sheets removed. Evidence summary: `.development-artifacts/surface-export-20261202/`.
+
 ## Progressive trajectory replay (2026-11-11)
 
 Reproduced `2hb_1xT.nadoc`: full playback reaches NAMD frame 50/50, then

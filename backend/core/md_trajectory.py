@@ -1622,6 +1622,7 @@ def md_frames_surface(
     stride: int | None = None,
     detail: str = "coarse",
     array_payload: bool = False,
+    sample: dict | None = None,
     **_ignore,
 ) -> dict:
     """Per-frame molecular surface from the NAMD DNA heavy atoms → surface-batch
@@ -1633,57 +1634,74 @@ def md_frames_surface(
     ctx = _build_md_nadoc_ctx(
         topology_path, seg_paths, coordinate_path, design, with_atoms=True
     )
-    n = ctx["n_frames"]
-    raw_of = composite_raw_frame_map(segments, max_frames, stride)
-    from backend.core.memory_sizes import retained_bytes
+    try:
+        n = ctx["n_frames"]
+        raw_of = composite_raw_frame_map(segments, max_frames, stride)
+        from backend.core.memory_sizes import retained_bytes
 
-    retained = 0
-    out: dict[str, dict] = {}
-    for idx in sorted(set(int(i) for i in frame_indices)):
-        if idx < 0 or idx >= len(raw_of):
-            continue
-        gidx = raw_of[idx]
-        if gidx >= n:
-            continue
-        atoms = [
-            _SurfAtom(
-                a["x"],
-                a["y"],
-                a["z"],
-                a["element"],
-                a.get("strand_id", ""),
-                a.get("helix_id", ""),
-                a.get("bp_index", 0),
-                a.get("direction", "FORWARD"),
-            )
-            for a in _extract_md_atoms_frame(ctx, gidx)
-        ]
-        if detail in {"chimerax", "continuous", "remeshed"}:
-            from backend.core.surface import figure_surface_from_atoms
-            mesh = figure_surface_from_atoms(atoms, probe_radius, local_remesh=detail != "continuous")
-        else:
-            mesh = compute_surface(
-                atoms,
-                grid_spacing=grid_spacing,
-                probe_radius=probe_radius,
-                radius_scale=1.2 * radius_inflate,
-            )
-            mesh = smooth_mesh(mesh, iterations=smooth)
-        # Mesh size is geometry-dependent; reject before expanding NumPy data
-        # into Python numbers and JSON. Include accumulated prior frames.
-        check_array_budget(retained + (mesh.vertices.size + mesh.faces.size) * (12 if array_payload else 96))
-        entry = {
-            "vertices": np.fromiter((round(float(v), 5) for v in mesh.vertices.ravel()), dtype=np.float64, count=mesh.vertices.size)
-            if array_payload else [round(float(v), 5) for v in mesh.vertices.ravel()],
-            "faces": mesh.faces.ravel() if array_payload else [int(f) for f in mesh.faces.ravel()],
-        }
-        # Per-vertex identity, so the NAMD surface honours per-cluster colour + opacity
-        # like every other surface. Without it the client has nothing to resolve against.
-        entry.update(vertex_index_tables(mesh, arrays=array_payload))
-        retained += 2 * retained_bytes(entry)
-        check_array_budget(retained)
-        out[str(idx)] = entry
-    return out
+        from backend.core.md_surface_sample import sample_atoms
+
+        def extract(index):
+            if index < 0 or index >= len(raw_of) or raw_of[index] >= n:
+                raise ValueError("Surface sample frame is outside the trajectory")
+            return _extract_md_atoms_frame(ctx, raw_of[index])
+
+        if sample is not None and len(frame_indices) != 1:
+            raise ValueError("An interpolated surface request needs one source frame")
+        retained = 0
+        out: dict[str, dict] = {}
+        for idx in sorted(set(int(i) for i in frame_indices)):
+            if idx < 0 or idx >= len(raw_of):
+                continue
+            gidx = raw_of[idx]
+            if gidx >= n:
+                continue
+            atoms = [
+                _SurfAtom(
+                    a["x"],
+                    a["y"],
+                    a["z"],
+                    a["element"],
+                    a.get("strand_id", ""),
+                    a.get("helix_id", ""),
+                    a.get("bp_index", 0),
+                    a.get("direction", "FORWARD"),
+                )
+                for a in sample_atoms(extract, idx, sample)
+            ]
+            if detail in {"chimerax", "continuous", "remeshed"}:
+                from backend.core.surface import figure_surface_from_atoms
+                mesh = figure_surface_from_atoms(atoms, probe_radius, local_remesh=detail != "continuous")
+            else:
+                mesh = compute_surface(
+                    atoms,
+                    grid_spacing=grid_spacing,
+                    probe_radius=probe_radius,
+                    radius_scale=1.2 * radius_inflate,
+                )
+                mesh = smooth_mesh(mesh, iterations=smooth)
+            # Mesh size is geometry-dependent; reject before expanding NumPy data
+            # into Python numbers and JSON. Include accumulated prior frames.
+            check_array_budget(retained + (mesh.vertices.size + mesh.faces.size) * (12 if array_payload else 96))
+            entry = {
+                "vertices": np.fromiter((round(float(v), 5) for v in mesh.vertices.ravel()), dtype=np.float64, count=mesh.vertices.size)
+                if array_payload else [round(float(v), 5) for v in mesh.vertices.ravel()],
+                "faces": mesh.faces.ravel() if array_payload else [int(f) for f in mesh.faces.ravel()],
+            }
+            # Per-vertex identity, so the NAMD surface honours per-cluster colour + opacity
+            # like every other surface. Without it the client has nothing to resolve against.
+            entry.update(vertex_index_tables(mesh, arrays=array_payload))
+            retained += 2 * retained_bytes(entry)
+            check_array_budget(retained)
+            out[str(idx)] = entry
+        return out
+    finally:
+        # Surface workers are reused; release this request's DCD handles even
+        # when meshing or memory admission fails. Cached topology stays reusable.
+        universe = ctx.get("universe")
+        if universe is not None:
+            universe.trajectory.close()
+
 
 
 def md_flex_analysis(analysis, args, progress_path):

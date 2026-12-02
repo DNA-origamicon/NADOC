@@ -39,7 +39,10 @@ _pending: dict[tuple[str, str], threading.Event] = {}
 _lock = threading.Lock()
 
 DEFAULT_TIMEOUT_S = 180.0
-_PLAYBACK = {"md_composite_trajectory_bin", "md_frames_atomistic_bin", "md_atomistic_model_bin"}
+# Exact surfaces retain imports/topology between frames, but still rebuild every
+# mesh. The existing single-worker pool preserves cancellation and idle expiry.
+_PLAYBACK = {"md_composite_trajectory_bin", "md_frames_atomistic_bin", "md_atomistic_model_bin",
+             "md_frames_surface"}
 _BULK = {'md_two_base_maps','md_flex_analysis','md_rmsf','md_rmsf_atomistic','md_rmsf_surface',
          'md_occupancy','md_photoproduct_likelihood','md_uv_crosslinking'}
 _INTERACTIVE = {'md_frames_solvent','md_atomistic_model','md_frames_atomistic'}

@@ -17,7 +17,7 @@ export function initKeyframeSmoothing() {
   return {
     set(request) { current = request },
     clear() { current = prepared = null },
-    async settle(ctrl, companion, markers = []) {
+    async settle(ctrl, companion, markers = [], { exact = false } = {}) {
       const request = current
       if (!request) return true
       const sample = trajectorySample(request.start, request.end, request.progress, markers)
@@ -40,7 +40,8 @@ export function initKeyframeSmoothing() {
       if (!ok) throw new Error('Could not prepare smooth trajectory frames')
       ctrl.showInterpolatedFrame(from, to, t, neighbors)
       companion?.showInterpolatedFrame?.(from, to, t, neighbors)
-      return true
+      if (exact && await ctrl.showInterpolatedSurfaceForExport?.(from, to, t, neighbors) === false) return false
+      return request === current
     },
   }
 }

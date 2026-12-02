@@ -79,7 +79,7 @@ def test_binary_routes_select_arrays_and_keep_legacy_json(monkeypatch):
     monkeypatch.setattr(health,'composite_trajectory_surface',build)
     monkeypatch.setattr(md,'_md_traj_inputs',lambda _:(None,None,[],None))
     async def analysis(*args,**kw):
-        seen.append(args[4][-1]);return frames
+        seen.append(args[4][-2]);return frames
     monkeypatch.setattr(md,'_run_md_analysis',analysis)
     async def exercise():
         for route,body,args in [(ox.oxdna_frames_surface,ox.OxdnaFramesSurfaceBody(frame_indices=[0]),{}),

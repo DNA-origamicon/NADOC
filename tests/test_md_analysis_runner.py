@@ -197,7 +197,8 @@ def test_playback_reuses_idle_interpreter_but_cancellation_kills_it(monkeypatch)
         pool.close()
 
 
-def test_distinct_views_and_jobs_share_one_trajectory_slot(monkeypatch):
+@pytest.mark.parametrize('operation', ['hypot', 'md_frames_surface'])
+def test_distinct_views_and_jobs_share_one_trajectory_slot(monkeypatch, operation):
     monkeypatch.setattr(R,'_INTERACTIVE',{'hypot'})
     running=0;maximum=0
     async def admitted(*args,timeout_s):
@@ -208,7 +209,7 @@ def test_distinct_views_and_jobs_share_one_trajectory_slot(monkeypatch):
         return args[4]
     monkeypatch.setattr(R,'_run_analysis_admitted',admitted)
     async def scenario():
-        return await asyncio.gather(*(R.run_analysis(str(i),'atoms','math','hypot',(i,)) for i in range(3)))
+        return await asyncio.gather(*(R.run_analysis(str(i),'atoms','math',operation,(i,)) for i in range(3)))
     assert asyncio.run(scenario())==[(0,),(1,),(2,)]
     assert maximum==1
 
