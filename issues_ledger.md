@@ -1,5 +1,22 @@
 # Issues & bugs ledger — "fix next issue" loop
 
+## ISSUE-278 — Cloud video scene differs between benchmark worker startups (2026-11-30)
+
+- **Observed:** identical frozen Plasmonic animation input produced 241 native
+  meshes on the first thread-profile worker and 7 on all five restarts. Decoded
+  videos visibly differ in DNA representation. Cameras/resolution/sample budget
+  agree. This is a rendering/export reproducibility defect, not molecular authoring.
+- **Evidence:** `.development-artifacts/video-runpod-profile/profile-results.tar.gz`,
+  `frame-stages.json`, `image-comparison.json`; full native/frame logs retained.
+  The transfer experiment also varies by startup; do not assume only cold boots.
+- **Status:** unresolved. Startup/document/representation settling is a candidate,
+  not a proven cause. No arbitrary delay or geometry alteration added as a fix.
+- **Containment:** exclude differing mesh-count runs from matched throughput claims;
+  do not use these campaigns to recalibrate GPU rankings. Resolve with explicit
+  document/representation completion and a scene-content fingerprint before further
+  cross-GPU ranking or compression speedup claims. Retain matched frame images.
+
+
 ## ISSUE-277 — Assembly autosave silently replaces recorded source revisions (2026-11-27)
 
 - **Observed:** running-app evaluation was correctly cancelled as source_changed;
@@ -240,6 +257,21 @@ and thus more emitted color. Unit checks cover the optical-path transmittance
 and invariance to contour subdivision. Default cutoff raised to 3; stored
 explicit choices retained. This remains an illustrative display transfer, not
 maximum-intensity projection or calibrated volume emission.
+
+
+## ASSEMBLY-SMOKE-FRAMING-20261126 — [ ] Assembly fixture setup exceeds smoke timeout
+
+Observed during smooth EM validation: `just smoke` passed 26 tests, skipped two
+opt-in cases, and timed out in `assembly_exit_cleanup.spec.js` before its exit
+action. A one-worker isolated retry also exceeded the unchanged 60 s limit at
+`helpers/scene_harness.js:434` (`assemblyInstanceCandidates`, called by
+`_enterAssemblyAndFrame`). The fixture had entered assembly mode; candidate
+raycast sampling did not finish in the available setup time. Root cause remains
+unestablished; no timing limit or assembly behavior was changed. This fixture
+does not enable EM. The four EM renderer flows and real-design console-error /
+session-close smoke checks passed. Standard teardown removed test parts, project
+revision stores, bridge credentials and reports on both runs. Investigate the
+candidate-search/setup cost separately; the full smoke gate is not green.
 
 
 ## PHOTO-EM-WORLD-20261126 — [x] Stale native environment pixels
@@ -605,6 +637,72 @@ Main.js task LOC delta 0; broader regression debt unchanged.
   regression, Appearance PNG workflow and 170 focused frontend tests pass.
 
 
+## ISSUE-267 — EM counts resident frames and stalls during trajectory playback (2026-11-24)
+
+- **Cause:** sparse trajectory arrays were enumerated only over resident pages;
+  the confirmation count and submitted analysis grew as streaming progressed.
+  Every playback advance also invalidated look-ahead and aborted demand. Large
+  adaptive fields incurred recursive FastAPI conversion on the event loop.
+- **Fix:** count the full selected trajectory; collect missing pages without
+  changing display or rebuilding DNA meshes. Preserve in-flight playback reads,
+  retain priority paused seeks, serialize NumPy directly in a thread, and store
+  compact float64 fields/byte masks under the existing memory allowance.
+- **Evidence:** on a saved Plasmonic field, app-default response preparation
+  median 794 → 23 ms; cache estimate six → 21 fields. Field-only software-WebGL
+  cached display ~2.1 ms. These are component timings, not full Run1 FPS.
+- **Validation:** 194 focused frontend tests, six API tests and the real-EM app
+  workflow pass. Read-only timings and limitations are recorded in
+  `.development-artifacts/em-playback-20261124/report.md`.
+
+
+## ISSUE-266 — Representation change cancels foreground trajectory load (2026-11-24)
+
+- **Cause:** the representation-change listener rebuilds Animation controls, which
+  prunes its trajectory cache. Empty animation retention also aborted an active
+  simulation visualization page download, producing “cancelled” and resetting
+  the trajectory radio before EM analysis could start. Browser abort-stack evidence
+  traced this through animation_panel → trajectory_keyframes → trajectory_downloads.
+- **Fix:** foreground page reads hold retention leases until settled. Animation
+  pruning preserves them; explicit cancellation still aborts them. No rendering
+  or molecular geometry changes.
+- **Validation:** focused download ownership regression and shared display tests;
+  running-app EM trajectory workflow exercises the representation transition.
+
+## ISSUE-265 — EM panel hides default-shell rejection (2026-11-24)
+
+- **Cause:** the shared API client returns null after HTTP rejection and supplies
+  details through `onError`. EM omitted that callback and replaced the actual
+  overlap rejection with “No EM result returned”. Default 20-nt shells require
+  13.65 nm clearance; the current Plasmonic part has a 4.55 nm metal gap.
+- **Fix:** retain rejection details, report actual gap and required shell clearance,
+  and offer explicit bare-mode recalculation for overlapping shells. Defaults
+  remain full coverage; no automatic shell clipping or molecular edits.
+- **Validation:** eight panel tests and ten backend shell tests pass. The isolated
+  browser verified untouched defaults reject with the actual explanation, explicit
+  bare-mode recovery computes a map, and coated recalculation/cleanup still work.
+  Source design hash unchanged; temporary root verified removed.
+
+
+## ISSUE-264 — Assembly-exit smoke waits for an absent optional popup (2026-11-24)
+
+- **Evidence:** `_overlayRects` in `frontend/e2e/helpers/scene_harness.js`
+  calls `locator('.tool-popup:visible').boundingBox()` with no existence check.
+  With no popup open, the assembly setup waits until the 60-second test timeout,
+  before reaching the assembly-exit assertion. Observed during the nanoparticle
+  attachment smoke run; the focused attachment browser workflow passes.
+- **Status:** open test-harness defect; timeout/guards unchanged.
+
+## ISSUE-263 — Repaired Plasmonic part cannot save against workspace revision (2026-11-24)
+
+- **Cause:** agent publication used an isolated revision store, leaving the
+  portable file head different from the existing workspace branch. Save correctly
+  rejected `branch_diverged`; this was not backend queue overload.
+- **Fix:** independently audited the 24-command repair, confirmed identical
+  authored state to the workspace parent, committed it as a child of that parent,
+  and republished through the structure guard. Prior revision is preserved.
+- **Prevention:** publication rejects a mismatched existing destination head.
+  Regression test passes; repeated save preparation of the reopened real part
+  passes. Receipt: `.development-artifacts/np-history/workspace-reconciliation.json`.
 
 ## ISSUE-270 — Autosave invalidates a ready Corner candidate (2026-11-23)
 
@@ -1708,6 +1806,19 @@ files carry all the state a cold session needs.
 - [x] Frontend: 10,267 passed / 1 skipped; final focused: 260 passed; direct app audit: passed; smoke: 25 passed; lint and diff checks passed.
 - Validation evidence: `.development-artifacts/wizard-numbers-20261110/`.
 ## ISSUE-179 — Smoke setup timeouts during local presentation validation (2026-11-10)
+
+- November 26 native-startup validation: isolated smoke again **26 passed / 2
+  skipped / 1 failed**, with the same 60 s `assemblyInstanceCandidates` fixture
+  timeout at `scene_harness.js:434`, before the exit assertion. Rendering-specific
+  native/WebGL/WebGPU/export checks pass; no timeout/guard was relaxed.
+
+- November 25 denoising validation: `just smoke` **26 passed / 2 skipped / 1
+  failed**. Assembly fixture setup exceeded 60 seconds in
+  `assemblyInstanceCandidates` (`scene_harness.js:434`), called from
+  `_enterAssemblyAndFrame`; the exit assertion was never reached. Path tracing
+  was not enabled in this flow. No timeout/guard was relaxed, and the unrelated
+  assembly renderer/harness was not changed. Six focused denoising/export
+  browser checks passed. Root cause of this setup timeout remains unverified.
 
 - November 14 exact-inset validation reproduced the scaffold-mesh setup timeout
   in `assembly_exit_cleanup`; the two real-P1 inset app checks passed.
@@ -5605,6 +5716,102 @@ Evidence: `.development-artifacts/scaffold-sequence-scope-validation.json`.
   fullscreen hit testing and rendered export pixels. Evidence and remaining broad
   validation debt: `.development-artifacts/zoom-volume-persistence/validation.json`.
 
+## MAGICDNA-SCAFFOLD-POINTER-20261126 — [x] Native crossover predecessor corruption
+
+Native MagicDNA 2 `ConvertScafSQ/HC` assigned the current bp to `Z0` before
+writing the preceding nucleotide pointer at each crossover. Actual native exports
+failed reciprocity (6HB: helix 1, bp 16). The reproducible exact-anchor patch in
+`tools/magicdna/prepare_matlab.py` preserves the previous bp until the pointer is
+written. Native MATLAB re-export now matches every directed site/edge for both
+6HB and 3×6 bundles. No geometry algorithm was changed. The package also omitted
+its default `Previous Mechanism/Hinge.mat`; restoring the existing upstream
+example fixes GUI startup. Details: `docs/magicdna_interchange.md`.
+
+## JOIN-CORNER-AUTOROUTE-20261128 — [ ] Seamless routing after a whole-face Join
+
+- Reproduction: Extrude two square 4HB precursors, Bevel their end faces, apply
+  Corner-style Join, then run seamless autoscaffold. Covered by
+  `tests/test_join_corner.py::test_whole_face_join_and_replay` for both cut sides.
+- The seamless router proposes changed forced-ligation seam records; the existing
+  routing-integrity guard rejects the route and retains the exact original design.
+  Join creation, independent replay and undo/redo work. This is not a successful
+  Join → autoscaffold workflow, and the guard must not be weakened to claim one.
+- Remaining work: seam-preserving autorouting and a separate policy for joining
+  already autoscaffolded bundles. User explicitly deferred the latter guards.
+  Native molecular placement and helix-phase constants are unchanged.
+
+## CORNER-FAST-FIT-20261128 — [~] Faster placement requires whole-model rejection and cold-operation qualification
+
+- Target: all relevant Corner operations below five seconds from a cold start.
+  Current production still misses this target; atom-build timing alone is not
+  an end-to-end result.
+- A nonplanar analytic seed plus local early-stop screen is implemented only in
+  the read-only Review Corner Placement path. Native honeycomb phases 73 and
+  75 bp introduced ring piercings despite acceptable bond lengths and no severe
+  contacts. The unguarded candidate is rejected for production.
+- A screened profile adds an independent whole-model veto and retains exact
+  Current placement whenever the trial contains a ring piercing, severe contact,
+  nonfinite coordinate or out-of-envelope flexible backbone bond. It remains a
+  review candidate pending demonstrated authorization. All 53 posed phase cases
+  now replay and pass final screens; 10 retain Current on veto. Sixteen native
+  operations fail straight-display construction, so the complete-operation gate
+  remains open.
+- The existing native command also fails to finish the straight display in
+  some phases (reproduced at HC 64 and 68 bp):
+  `crossover_extra_base_frame` divides by a zero norm; the local environment
+  then rejects nonfinite coordinates. Authoring has already been recorded before
+  response generation fails. Do not label these operations successful based on
+  posed-model results alone. No production geometry repair is included here.
+- The larger `corner_test` full A/B evidence exceeds the review's 64 MiB output
+  budget. No oversized or truncated review was delivered. This is separate from
+  ordinary compact display persistence.
+- Code, measurements and reproduction: `docs/corner_cold_load_performance.md`.
+  Local evidence: `.development-artifacts/corner-fast-fit/`. No simulation run,
+  part publication, geometry golden update or production fitter change.
+
+
+## CORNER-PATTERN-FIT-20261128 — [ ] Patterned Corner inserts bypass specialized recognition
+
+During the requested cross-section benchmark, the unchanged
+`workspace/corner_test.nadoc` contains 72 forced seam links with 200 inserted
+bases. `corner_insert_links` recognizes only the original 36 links / 100 bases;
+the Linear pattern copy has ordinary remapped connection IDs, which fail the
+recorded Corner operation-prefix/`:seam:` recognition. `atomistic.py` excludes
+only recognized IDs from the generic insert path. The copied half therefore
+does not use the same specialized Corner placement path as the original.
+
+This is a separate confound from cross-section scaling and requires an explicit
+placement/provenance review before changing dispatch. No geometry change is
+included in the benchmark. Native source history independently replays; replay
+alone does not establish equivalent placement of patterned seam atoms. Evidence:
+`.development-artifacts/corner-scaling/` and `scripts/benchmark_corner_cross_section.py`.
+
+## CORNER-SQUARE-PROJECTION-20261128 — [ ] Square Corner Straight projection can contain non-finite atoms
+
+The square template study reproduced a native direct-create response failure for
+16 helices, 203 bp, 90° Corner: 2 rows × 8 columns at direction 0°/bp101 and
+direction 90°/bp100 or bp101. `atomistic_helpers.py` divides by a zero frame-normal
+length during Straight projection reconstruction; `LocalEnvironment` subsequently
+rejects non-finite coordinates. The authoring mutation precedes this response
+failure, so a successful topology commit alone cannot count as a successful tool
+operation. No failed design was published and no geometry workaround was applied.
+The delivered controls use direction 0°/bp100, with 2×8 and 8×2 lattice occupancy;
+both complete native reconstruction and independently replay. Reproduce with
+`scripts/study_square_corner_units.py --direction 0 --position 101`, or
+`--direction 90 --position 100`. Same failure family as the earlier phase sweep.
+
+## ISSUE-278 — [x] Pending Corner search with no placement broke status polling (2026-11-28)
+
+The background Corner worker can persist `geometry: null` while an off-table fit
+has not produced a placement. The status route unpacked that value as a mapping,
+returning HTTP 500 during the search. The 2x3, 82-degree running-app check caught
+this through its console-error gate; the worker itself still finished screening.
+
+Status now omits absent geometry and leaves the existing provisional scene intact.
+Regression tests cover both null geometry and a retained provisional placement.
+The exact-lookup case did not encounter this intermediate state. This is a fix to
+response construction, with no topology, molecular placement or validation changes.
+
 ## HINGE-FLEX-MARKS-20261129 — [ ] Autoscaffold leaves flexible markers on removed scaffold strands
 
 Read-only compatibility audit of `workspace/Hinge_test.nadoc`: public seamed
@@ -5622,6 +5829,7 @@ No production fix or source-file mutation in this audit. Evidence and public
 command reproducer: `.development-artifacts/hinge-autoscaffold-check/`.
 Both tested legacy files lack recipe roots/proof contracts, so full construction
 replay remains unverified and no derived part was published.
+
 
 ## ISSUE-279 — Partial video endpoint rounds to frame grid (2026-11-29)
 
@@ -5683,6 +5891,17 @@ display transitions; fresh normal/native and package-only captures agree on7
 meshes, lights and fields. The historical cloud cause is not fully established,
 so prior mismatched GPU rankings remain invalid. This issue was mistakenly called
 278 in the profiling notes;278 already belongs to Corner status handling.
+
+**Root cause (2026-12-01).** Photo mode hides helix-axis cylinders through
+`designRenderer.setAxisArrowsVisible(false)`, which reached only the current helix
+controller. A design rebuild after photo-mode entry created a new controller with
+axes visible. Headless workers enter photo mode right after page load, so a later
+geometry rebuild restored the 234 axis cylinders (gray grid under the structure,
+thin lines from nanoparticles). `design_renderer.js` now records the requested
+visibility and re-applies it to every rebuilt controller (also preserving the
+View → Helical axes toggle across rebuilds). Verified in the isolated backend
+worker: Plasmonic animation 1 packages 7 meshes (was 241) and frames match the
+in-tab render. Earlier cloud GPU rankings recorded with the extra meshes stay invalid.
 
 ## ISSUE-285 — [ ] Ordinary animation video export references undeclared callbacks (2026-11-30)
 
@@ -5801,17 +6020,6 @@ nanoparticle pose, and fails rather than rendering an EM-requested frame without
 its field. Reverse playback reuses the same ascending calculated interval. Fields
 are bounded by the existing frame cache and cancelled when the trajectory segment
 is left. This does not retain or reinterpret the invalid static field.
-**Root cause (2026-12-01).** Photo mode hides helix-axis cylinders through
-`designRenderer.setAxisArrowsVisible(false)`, which reached only the current helix
-controller. A design rebuild after photo-mode entry created a new controller with
-axes visible. Headless workers enter photo mode right after page load, so a later
-geometry rebuild restored the 234 axis cylinders (gray grid under the structure,
-thin lines from nanoparticles). `design_renderer.js` now records the requested
-visibility and re-applies it to every rebuilt controller (also preserving the
-View → Helical axes toggle across rebuilds). Verified in the isolated backend
-worker: Plasmonic animation 1 packages 7 meshes (was 241) and frames match the
-in-tab render. Earlier cloud GPU rankings recorded with the extra meshes stay invalid.
-
 
 ## ISSUE-295 — [x] Local MP4/WebM export failed silently and needed the tab open (2026-12-01)
 

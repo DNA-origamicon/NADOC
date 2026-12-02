@@ -9,6 +9,24 @@ review_after: 2027-02-28
 
 # Assembly Feature Parity
 
+## Ownership correction — November 27, 2026
+
+**Assemblies must not edit parts.** Open the source part, edit it in its part
+editor, then update all referencing assembly instances. Assembly authoring owns
+whole-part placement, repetition and inter-part connections. Part deformation,
+construction and part-history editing are not assembly parity goals. Part-defined
+periodic seams may drive assembly polymerization. Read the binding
+[ownership rule and pattern audit correction](feedback_assembly_part_ownership.md).
+This supersedes conflicting guidance and historical goals below; existing
+selected-instance editing code does not establish desired product behavior.
+
+Input-editor implementation is in the user-approved isolated worktree
+`/home/joshua/NADOC-assembly-editors` (662fc1fd plus selected pattern changes from
+75d33dac). It contains typed historical inputs, named references, optional/null
+semantics and native linear/circular pattern replay. See that worktree's
+`docs/audits/assembly_feature_inputs_20261127.md` for scope and verification.
+No implementation commit or branch merge has been made in this shared checkout.
+
 ## Binding product rule
 
 Assembly mode is a different host and scaling regime, **not a reduced product tier**. Unless the user
@@ -51,23 +69,14 @@ memory statement means **unported work by default**, not a durable product restr
 the guard when implementing parity. Historical project notes yield to this canonical rule unless they
 record a still-valid concrete exception.
 
-## Mutation ownership: decide explicitly
+## Mutation ownership
 
-For features that mutate `Design` data, use the same mutation logic as the part editor. Assembly wiring
-must make the target semantics explicit:
-
-1. **Shared-source edit** — update the source `.nadoc`; refresh every instance referencing that source.
-   This is the default when assembly parts intentionally share a reusable definition.
-2. **Instance-only edit** — fork the source or use a true `.nass` instance override when the capability
-   has defined override semantics. Never pretend an instance-local change exists by mutating a shared
-   source invisibly.
-3. **Assembly-owned edit** — transforms, joints, groups, configurations, cross-part relationships, and
-   other genuinely assembly-level state belong in `.nass` and use assembly undo/history/persistence.
-
-If user intent does not distinguish shared-source from instance-only and the choice would materially
-change other instances, surface that choice. This is an ownership question, not a reason to omit the
-feature. Existing infrastructure already supports resolving an instance `Design`, replacing it through
-`PATCH /assembly/instances/{id}/design`, invalidating geometry, and re-resolving affected mates.
+Part-definition changes belong in the source part editor, followed by updating
+all assembly instances of that source. Do not offer shared-source or instance-only
+part mutations inside assemblies. Assembly-owned transforms, joints, groups,
+repetition, configurations and cross-part connections use assembly history.
+Historical selected-instance patch infrastructure below describes existing code,
+not an approved authoring workflow. Parity is bounded by this ownership rule.
 
 ## Permitted differences and required handling
 

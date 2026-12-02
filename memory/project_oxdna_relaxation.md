@@ -231,6 +231,12 @@ CG-to-atomistic handoff. Historical phases and experiments are in
   replaces the native placement. The seed's final global recenter preserves relative coordinates.
 - Atomistic display uses vectorized stamping and compact binary transport. Fine molecular surfaces
   are generated per strand to preserve geometric separation rather than only coloring one fused mesh.
+- Detailed surface optimization (2026-12-01): cached Numba kernels handle tiled voxel stamping,
+  edge connectivity, triangle refinement and face normals without fast math. Ordinary surface
+  stamping retains NumPy to avoid compiler-loading overhead. Tile assembly, smoothing-buffer
+  lifetime and binary packing avoid redundant copies. The reproducible read-only benchmark is
+  `scripts/benchmark_surface_compiled.py`; local before/after evidence is under
+  `.development-artifacts/surface-compiled/`. Resolution, shell ownership and wire bytes are preserved.
 - The three-tab job wizard has a pure validation oracle and a reusable Playwright driver. Regression
   coverage traverses every engine variant plus Local, Alpine, and RunPod UI paths using a disposable
   two-helix design. Local prepared-job creation is wired; Alpine and RunPod selection/preview are wired,

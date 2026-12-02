@@ -1,5 +1,27 @@
 # Issues fix log
 
+## ISSUE-283 — [x] Bundle and build Smooth EM in RunPod video runtime
+
+Added C++ sources to the runtime allowlist and an explicit compiled-kernel
+bootstrap stage. Package content and shell syntax checked locally; native builds
+also pass from the extracted standalone EM runtime. Cloud installation remains
+to be exercised on the next authorized RunPod run.
+
+## ISSUE-284 — [ ] Cloud video benchmark scene reproducibility
+
+Profiling exposed 241 versus 7 native meshes from identical frozen inputs across
+worker startups. Root cause remains open. Invalid comparisons excluded; preserved
+full logs and decoded-image comparison. No GPU-ranking calibration imported.
+
+Local dedicated-renderer diagnosis identifies the extra234 meshes as display
+axis cylinders; the remaining7 meshes and EM fields match byte for byte. Export
+now waits for tracked geometry loads/deformation display transitions. Fresh
+normal/native and package-only captures both produce7 meshes with identical
+lights/fields. This bounds the local comparison but does not establish the root
+cause of every historical cloud mismatch. The issue remains open. Renumbered
+from the duplicate278, already assigned to Corner status handling.
+
+
 ## ISSUE-277 — [x] Assembly save preserves recorded source revisions
 
 Removed silent inline-to-unpinned-file conversion from save. Save now persists
@@ -195,6 +217,11 @@ and invariance to contour subdivision. Default cutoff raised to 3; stored
 explicit choices retained. This remains an illustrative display transfer, not
 maximum-intensity projection or calibrated volume emission.
 
+
+## ASSEMBLY-SMOKE-FRAMING-20261126 — [ ] Pending
+
+Assembly smoke setup times out in candidate raycasting, including an isolated
+one-worker retry. See ledger dossier; no assembly fix or timeout increase made.
 
 ## PHOTO-EM-WORLD-20261126 — [x] Stale native environment pixels
 
@@ -914,6 +941,41 @@ and verified by the focused rerun. Lint passed. Smoke: 22 passed, 2 skipped,
 2 existing Create/Close Session failures. Temporary sessions/screenshots cleaned;
 Gerling source checksum unchanged. Feature `main.js` LOC Δ: 0.
 
+
+## 2026-11-24 — ISSUE-263: Plasmonic repair workspace save
+
+- [x] Reconciled the verified repair with its real workspace revision store,
+  preserving molecular state and the previous revision.
+- [x] Added a publication guard and regression test for destination branch
+  divergence; independently audited publication and repeated save preparation pass.
+
+## 2026-11-23 — ISSUE-261: Whole-preview Corner edit progress
+
+- [x] Reproduced premature completion; progress now includes source proof,
+  edited seams, later-feature replay/validation and Full projection.
+- [x] Two history/stream tests and the square-lattice app workflow pass. The
+  app checks monotonic completion and remaining-time estimates, plus actual
+  numeric arrows and history controls. No persisted test artifacts remain.
+
+## 2026-11-23 — ISSUE-260: Preserve Corner numeric increments
+
+- [x] Reproduced off-grid position snapping on both HC and square lattices.
+- [x] Native spinners now add 7/8 bp (or matching nm) and 15° from typed values.
+- [x] 13 focused frontend tests and the 6HB app workflow pass, including actual
+  arrow keys and history operations. Preview ready in 1.945 s, painted in 2.301 s.
+  Inspected preview; test part/revisions, browser captures, reports and bridge
+  credentials cleaned. No molecular placement changes.
+
+## 2026-11-23 — ISSUE-258: Corner source ownership at overlapping miter tips
+
+- [x] Reproduced ambiguous endpoint ownership using native Extrude → Auto
+  Scaffold → Make Cluster → Corner; added a regression for the exact failure.
+- [x] Preserve original endpoint ownership; v3 marks new tip sequence N and
+  leaves v1/v2 replay unchanged. Keep authored plane nicks unjoined.
+- [x] Focused backend/frontend checks and nicked/sequence-assigned routed 6HB
+  app checks pass. Routed preview ready in 1.687 s, painted in 2.040 s.
+- [x] Production molecular placement is unchanged. ISSUE-259 tracks the
+  isolated candidate and its separate required authorization.
 
 ## 2026-11-21 — ISSUE-257: Close Move/Rotate after attachment Apply
 
@@ -4061,6 +4123,7 @@ PC operations. Hidden graphics is not accepted as resolved desktop isolation.
 Curved 6HB build/export/reopen passed including preserved tolerance; complete
 independent replay and curved 3×6 remain unverified. No further native runs.
 
+
 ## ISSUE-274 continuation — Group post-state and polymer identity contracts (2026-11-27)
 
 Group moves now complete joint resolution and gear synchronization inside a
@@ -4330,26 +4393,33 @@ silent recording/source admission/update paths, scale qualification and complete
 replay coverage. Dedicated verification UI and repair workflows remain deferred;
 internal verification remains critical. Persistent goal is paused, not complete.
 
-## ISSUE-283 — [x] Bundle and build Smooth EM in RunPod video runtime
 
-Added C++ sources to the runtime allowlist and an explicit compiled-kernel
-bootstrap stage. Package content and shell syntax checked locally; native builds
-also pass from the extracted standalone EM runtime. Cloud installation remains
-to be exercised on the next authorized RunPod run.
+## 2026-11-28 — CORNER-FAST-FIT-20261128 (candidate only; target remains open)
 
-## ISSUE-284 — [ ] Cloud video benchmark scene reproducibility
+Implemented isolated Review Corner Placement with deterministic nonplanar seeds,
+analytic bridge gradients, local early stop and whole-model veto to exact Current
+placement. Completed 53 independently replayed native posed phase cases: ten
+fallbacks, no final severe contacts or ring piercings. Sixteen native straight
+responses still fail; no production molecular change or five-second claim.
+Prepared 6HB, 2HB fallback and rejected trial are inspectable in the app with
+preserved source process and versioned review journals. Human promotion review
+remains MV-CORNER-FAST-FIT-20261128.
 
-Profiling exposed 241 versus 7 native meshes from identical frozen inputs across
-worker startups. Root cause remains open. Invalid comparisons excluded; preserved
-full logs and decoded-image comparison. No GPU-ranking calibration imported.
+Validation completed: 13 focused backend tests, 11 frontend tests, the isolated
+Corner review app flow and all 29 smoke checks pass. The three prepared examples
+were visually inspected; the browser verifies four panels, focusing,
+representation switching and unchanged open-part state. `just lint` and focused
+candidate/script Ruff checks pass. Both isolated browser scratch roots were
+verified absent after cleanup. Task main.js LOC delta: 0. Broad regression and
+physical simulation qualification are not claimed.
 
-Local dedicated-renderer diagnosis identifies the extra234 meshes as display
-axis cylinders; the remaining7 meshes and EM fields match byte for byte. Export
-now waits for tracked geometry loads/deformation display transitions. Fresh
-normal/native and package-only captures both produce7 meshes with identical
-lights/fields. This bounds the local comparison but does not establish the root
-cause of every historical cloud mismatch. The issue remains open. Renumbered
-from the duplicate278, already assigned to Corner status handling.
+## ISSUE-278 — [x] Corner status tolerates an unavailable provisional placement
+
+Normalize the pending geometry payload to an empty mapping before building the
+status response. Null/retained-placement regression tests cover the off-table
+search phase; the fresh 82-degree browser rerun passes with no console errors.
+Its owned scratch root was verified absent after cleanup.
+
 
 ## ISSUE-279 — [partial] MP4 preserves partial final-frame duration
 

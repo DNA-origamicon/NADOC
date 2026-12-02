@@ -45,6 +45,17 @@ This explanation does not automatically resolve long bonds, incomplete geometry,
 source/provenance failures, or authorize molecular changes. Follow the
 [corner-motif review procedure](../docs/design_bond_review.md#intentional-corner-motifs-and-differently-oriented-clusters).
 
+D003 audit follow-up: the user explicitly approved the design for review/sharing.
+The recovered-20261104 file (SHA-256
+`c7bb0f69435dff5f2513d89617ef274f2308a4647b6cf5367b0ec453693f0d4c`)
+still has an unrecorded title change from its recipe-root name to `D003` before
+loadout initialization. Independent source replay matched the Main snapshot except
+for that name; the document journal and revision evidence passed separately.
+Do not interpret human geometry approval as permission to fabricate a historical
+rename or silently exempt metadata from replay. Known default-only cluster schema
+additions are a separate compatibility issue. Diagnostic evidence is local under
+`.development-artifacts/d003-human-review-20261123/`.
+
 ## Overhang and crossover semantics — November 22, 2026
 
 User correction following the rejected Gür 2016 reconstruction: **overhangs must

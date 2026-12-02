@@ -1,5 +1,27 @@
 # Manual Validation Debt — shift register
 
+- **MV-CLOUD-VIDEO-20261130 — PENDING:** Review long cloud MP4/WebM videos for
+  temporal quality with/without Smooth EM; calibrate estimator by scene, GPU and
+  cold-start cost. Three-frame 1080p production-flow checks cannot establish long
+  video throughput. PowerPoint playback remains the user check below. Portable
+  assembly/trajectory/feature dependencies and prebuilt container deployment are
+  separately unfinished capabilities, explicitly blocked during cloud review.
+
+- **MV-TRACE-REUSE-20261129 — PENDING:** Review a representative full Plasmonic
+  MP4 with and without Smooth EM, tracking peak RAM/VRAM and per-frame time.
+  Automated native fixtures verify field-only update pixels against rebuilds;
+  browser fixtures cover shared EM depth, WebGPU preparation and bounded video
+  lookahead. They do not establish long-run throughput or subjective flicker.
+  Native OptiX adaptive export is now opt-in; defaults remain fixed-sample.
+  Paired Plasmonic still-frame timing/quality evidence does not establish temporal
+  stability: inspect faint glow, reflections and flicker in moving video.
+
+- **MV-MP4-PPT-20261129 — PENDING:** User will confirm PowerPoint playback of
+  H.264 MP4 exported from Animation and Appearance. Check seeking, playback to
+  the final frame, native OptiX/EM video quality and representative 1080p/4K files.
+  Browser coverage verifies codec, decoded pixels, timestamps, odd-size padding
+  and streamed/Blob output. Real-disk long-run behavior remains separate debt.
+
 - **MV-EM-CONTROLS-20261127 — PENDING:** Review the shorter EM panel and native
   label hover-tooltip readability at normal sidebar width. Automated browser
   checks cover control placement, conditional fields, and all four rendering
@@ -110,6 +132,10 @@
   backend for a full movie. Check completed-view/repeat-export reuse with the
   actual scene, including changed texture/field settings, annotations and zoom
   insets; review native preparation/sample progress on a long tiled movie.
+  November 29: also review long streamed WebM exports to a real disk in Chrome/Edge,
+  cancellation while overwriting an existing file, disk-full errors, and background-tab
+  behavior. Browser tests use an in-memory seekable sink; GIF, compiled presentations
+  and browsers without the save picker still buffer encoded output in memory.
   Switch Full → atomistic with live tracing enabled on the full Plasmonic model;
   Review the colored strands again after the sampler correction: the November 25
   screenshot completed 128 samples but retained biased speckles. The focused
@@ -422,6 +448,13 @@ section — open only the one being processed.
   `authoring`); (b) through-lens check that the popup text and three buttons are readable and
   reachable. Fixture: any autostapled 6HB part. See
   `docs/audits/feature_history_20261014/session_handoff.md` (region autostaple).
+
+- **MV-EM-EXPORT-LIGHT — Full-scene EM export lighting (2026-11-25), PENDING.**
+  Inspect a full Run1 Appearance movie with glow and optional surface illumination
+  on the user's GPU, including dense DNA, close-gap hotspots, white/transparent
+  backgrounds and long trajectories. Automated optical-scene pixel checks cover
+  PNG tiling and encoded changing fields; hardware-specific throughput and
+  publication aesthetics remain manual. Illumination is illustrative.
 
 - **MV-EM-SMOOTH — Full Run1 GPU playback appearance (2026-11-25), PENDING.**
   In Plasmonic_test.nadoc, run trajectory EM and play Run1 with Smooth enabled.
@@ -1843,6 +1876,27 @@ at the new scale is 96.419–100%. Prior live completion debt is resolved by
 `.development-artifacts/vr-keyboard-border/live-05/`; through-lens feel/comfort
 remains open. Failed attempts and observation changes are retained in the parent
 review directory. No structures saved; workspace/credentials/viewer cleanup verified.
+
+## MV-CORNER-FAST-FIT-20261128 — PENDING molecular-placement review
+
+Inspect Current, Candidate and exact defects for the screened faster Corner
+candidate in Help → geometry Review. Pay particular attention to the 6HB bond
+changes and the 2HB case whose faster trial pierces a ring and must retain Current
+placement. Automated checks cover independent process replay, numeric screens,
+UI rendering/focus/representation and open-document immutability. They do not
+provide human geometry authorization or demonstrate NAMD relaxation/stability.
+The 53-case posed phase sweep is complete (10 fallbacks); 16 native straight-display
+failures and end-to-end cold-operation timings remain separate gates.
+Production placement and geometry goldens remain unchanged.
+
+## MV-72 — Video library desktop folder and PowerPoint playback
+
+The history popup, real local MP4 playback/download naming, controls and GPU
+relative-speed labels passed the browser flow. Check Open folder on the user's
+Windows/WSL desktop and confirm that PowerPoint opens the resulting MP4. The
+backend dispatches an explicit platform file-manager command; desktop-window
+presentation was not visually verified from the headless browser. No further
+rental is required for either check.
 
 ## MV-73 — Voxel-grid EM reflections and background local export (PARTLY DONE, 2026-12-02)
 

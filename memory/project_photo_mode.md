@@ -1611,3 +1611,20 @@ Settings scroll independently of the visible footer. Transfer ETA works before
 any rendered frame. Browser checks cover stages, changing estimates and cancellation
 with mocked rental responses; visual checks at 1440×900 and 1440×720 pass,
 plus 118 focused unit tests.
+
+## On-demand partial video previews (2026-11-30)
+
+ISSUE-292: history offers Preview so far for saved dedicated/RunPod PNG prefixes.
+POST /api/video-jobs/{id}/preview encodes only a newer prefix; GET serves the cached
+MP4. Separate preview.json/preview.mp4 avoid worker receipt races. Temporary hard
+links retain inputs across renderer cleanup; encoding uses one CPU thread, max
+1280×720, with per-job exclusion. Browser-streamed renders have no PNG checkpoints
+and are excluded. The UI disables duplicate requests until new saved frames arrive,
+and Play preview reuses the cached movie. Original render is never cancelled.
+
+Cancelled video actions (ISSUE-293): Open folder remains available for terminal
+unfinished jobs; Download video so far uses the same on-demand encoder with a separate full-resolution cache and a
+partial_ MP4 attachment (preview playback retains its 720p cache). No-frame jobs disable partial download. ISSUE-294 remains
+open: static EM invalidation at trajectory entry is not replaced by automatic
+trajectory EM. Keyframes currently have no persisted EM setting; simulation-panel
+EM batch preparation is separate. Do not retain the stale static field as a fix.

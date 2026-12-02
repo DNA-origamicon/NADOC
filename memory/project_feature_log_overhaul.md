@@ -9,6 +9,26 @@ originSessionId: 9f1bf930-958e-498b-bcf5-3b65f7fbdd52
 
 ## Current state and navigation
 
+
+November24 nanoparticle navigation and group provenance: cold numerical prefixes
+use `part_navigation_worker` rather than the synchronous executor that rejects
+fits. Suppressed histories use the same prefix replay; suppression from an earlier
+cursor reconstructs the complete recipe inside its existing job. Sidebar staple
+group edits now record `staple-groups-set` with exact identities/membership, fixing
+an unrecorded group change that blocked subsequent NP Apply. Server synchronization
+must never trigger a group autosave. See the current nanoparticle project head for
+the Plasmonic repair receipt and exact-state preservation.
+
+November23 caDNAno source capacity: the existing pinned import now admits
+500,000 source bytes, 16,384 array slots, 256 strands and a conservative
+1,024-domain bound. The 16,384-nucleotide ceiling, 32-helix/2,048-width bounds,
+source integrity checks and single-module restriction remain unchanged, as do
+importer geometry and routing. This admits the original Gür 2016 source through
+one replayable Import feature; shared scadnano transport retains its 100 KB cap.
+Repair uploads still have their separate 350 KB transport ceiling, so a larger
+embedded import can replay but cannot have its source replaced through that
+upload host. Boundary coverage lives in `tests/test_part_cadnano_capacity.py`.
+
 November17 Undo/Redo preview safety (ISSUE-215): client history entry points await
 Move/Rotate cancellation and display restoration before issuing the history
 request. Pending previews never become the base of a committed-pose delta.
