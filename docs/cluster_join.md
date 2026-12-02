@@ -15,10 +15,73 @@ editing a part. Join uses the shared draggable tool popup and the native 3D view
    routing and placement checks. Applying creates one undoable history entry.
 
 The first cluster stays fixed. The second cluster moves and rotates to face the
-first attachment. End-to-side, side-to-end, end-to-end, and side-to-side
-attachments use the same operation. Attachment sites come from usable edges in
-the actual scaffold path, so they occur at discrete nucleotide positions.
-Gap accepts 0.3–10 nm, roll ±180°, and tilt ±60°.
+first attachment. Gap accepts 0.3–10 nm, roll ±180°, and tilt ±60°.
+
+**End-to-end · Corner-style** is the default in the Join panel. It connects the
+whole selected face with a unique, polarity-compatible helix correspondence,
+then fuses both scaffold termini and compatible complementary terminal staples.
+Unequal, ambiguous or incompletely open faces are refused instead of partially
+connected. Existing interior routes and nicks remain intact. Closed strand cycles
+are refused rather than repaired by inserting an unrequested nick.
+
+**Unpaired bases per seam** defaults to **0–8 nt** for this method. Zero permits a
+direct connection when native backbone screening allows it. For each bounded
+terminal choice, the shortest native insert is evaluated using Corner's seam
+candidate evaluator and contour envelope, without the flexible bridge slack rule.
+Longer inserts remain candidates when the shortest ones clash. The search ranks
+total inserted nucleotides first, total absolute terminal edits
+second, and endpoint separation third. It checks up to 256 combined candidates;
+exhaustion is reported explicitly. This is not a complete steric/energy optimizer.
+
+Connections are explicit inline seam records, as in Corner, with no synthetic
+connector helices. Scaffold and staple inserts can differ in length. Ordinary
+native insert placement is retained: Corner's separate approved molecular fitting
+provider is not reassigned to Join, and identical atom placement is not claimed.
+
+**Maximum trim** and **Maximum extension** independently bound each duplex end
+(default 8 bp, range 0–32). Zero prevents that adjustment direction. Available
+native helix stations limit extensions. Complementary scaffold/staple termini
+must coincide; both terminal domains change together and retain at least two
+bases. Protected junctions, loop/skips, flexible marks, hidden bases and annotated
+overhangs constrain edits. The requested rigid pose is preserved.
+
+Recorded Bevel faces supply their current normal and occupied boundary. The
+selected Bevel parameters are copied into Join's history inputs. Picking one
+attachment selects its whole face for Corner-style joining. Free movement also
+requires one unambiguous complete face pair. This workflow targets joining before
+autoscaffold routing; an autoscaffold-specific eligibility policy is deferred.
+
+**Flexible bridges** supports end-to-side and other partial attachments, retaining
+its minimum 3 nt and slack rule. **Paired flexible ends** preserves the earlier
+four-bridge terminal-adjustment method and saved-history replay. Historical API
+requests with no method retain the flexible behavior; the panel explicitly sends
+the selected method and its bounds. Neither legacy method is whole-face routing.
+
+The preview lists each helix by its visible label, old/new terminal bp and signed
+length change. Green terminal overlays indicate extension, pink trimming, and
+purple bridges identify staples. Apply records the method, bounds, selections and
+bridge identities in one replayable Join feature. Affected sequences are cleared;
+unchanged strands retain their sequence and topology. Terminal and connector
+nucleotides are accounted separately, including every removed terminal nucleotide.
+
+The paired flexible method retains its earlier 256-candidate per-pair search and
+64 connection-set retry limit. No method guarantees a mechanical angle or changes
+helix phase constants. See the [source audit](magicdna_interchange.md#joincorner-source-audit--november-27-2026).
+
+Validation covers square-lattice Bevel start/end faces, previously routed ends,
+fixed/free pose behavior, trim-only and locked bounds, nucleotide accounting,
+undo/redo and independent replay. Honeycomb/curved end-to-end qualification and
+MagicDNA curved export remain separate work.
+
+Focused validation for this extension: 9 recorded square-bundle cases cover
+both trim directions, precursors and previously routed scaffolds, point-picking
+and free movement, bounds rejection, staple preservation, undo/redo and replay
+after serialization. Six contour/schema checks and 24 frontend checks pass.
+An isolated app workflow passes preview and Apply and checks that the ghost
+stops at occupied material; its preview was visually inspected. Test parts,
+revision stores, screenshots and isolated viewer credentials were removed and
+absence verified. No MATLAB run, simulation, curved-export round trip or
+honeycomb-specific beveled Join verification was performed in this extension.
 
 **Escape** first drops the second pick, then resets the first pick, then closes
 the tool. **Reset picks** starts another selection; **Refresh sites** reloads
@@ -204,3 +267,9 @@ This option supports honeycomb and square lattices. It is a bounded planar
 layout search, not an arbitrary spatial branch optimizer. Join's flexible ssDNA
 connections do not guarantee rigid branch angles. Existing curved and straight
 lattice branch modes remain available.
+
+Follow-on seamless autoscaffold currently attempts to rewrite these inline seams.
+The existing routing-integrity guard rejects that operation atomically and retains
+the joined design. A successful Join → seamless-autoscaffold workflow requires
+seam-preserving router integration; this change does not provide it. Tests cover
+that rejection and document preservation, not successful downstream autorouting.

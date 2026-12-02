@@ -120,9 +120,12 @@ descriptor. Compression and multipart uploads are unsupported here. One upload
 is admitted at a time; its read deadline is 15 seconds. Busy requests are not
 queued. Identical existing bytes return `source_unchanged` without a revision.
 
-Uploads have a global 350,000-byte ceiling and retain each command's smaller
-format/size contract: protein 250 KB, aptamer 150 KB, caDNAno 100 KB, quantum-dot
-catalog 65,536 bytes, coating coverage 4,096 bytes. Coating PDB still requires
+Uploads have a global 350,000-byte ceiling and also apply each command's
+format/size contract: protein 250 KB, aptamer 150 KB, caDNAno 500 KB, quantum-dot
+catalog 65,536 bytes, coating coverage 4,096 bytes. The repair transport ceiling
+still limits caDNAno replacement uploads to 350 KB; larger sources can be
+imported and replayed from their embedded bytes but not replaced here.
+Coating PDB still requires
 the exact pinned complete 1STP source. Existing source-table count/cumulative
 encoded-byte limits also apply. Unknown commands and arbitrary stored model
 output cannot become native construction through this endpoint.

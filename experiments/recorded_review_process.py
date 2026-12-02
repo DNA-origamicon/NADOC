@@ -63,7 +63,8 @@ def _reference(design, model, action):
 
 
 class Process:
-    def __init__(self, name, lattice='HONEYCOMB'):
+    def __init__(self, name, lattice='HONEYCOMB', *, executor=None):
+        self.executor = executor
         self.design = create_empty_part(name, lattice)
         self.assembly = None
 
@@ -183,7 +184,7 @@ class Process:
             with identity_scope(namespace), patch('uuid.uuid4', lambda: uuid.uuid5(namespace, str(next(counter)))):
                 updated = self.execute_diagnostic(params)
         else:
-            updated = execute(kind, before, params)
+            updated = (self.executor or execute)(kind, before, params)
         # Normalize the molecular/document state at every persisted boundary.
         # The prefix history is retained below, not reconstructed from outputs.
         # Serializing its accumulated recovery snapshots here makes a long
@@ -213,12 +214,12 @@ class Process:
                                            'implementation':implementation_pins()}, label)
 
 
-def verify(design):
+def verify(design, *, executor=None):
     if not design.feature_log or design.recipe_root is None or design.recipe_root.kind != 'empty':
         raise ProcessRequired('A populated structure needs its complete construction from an empty root')
     if design.feature_log_cursor != -1 or design.feature_log_sub_cursor is not None:
         raise ProcessRequired('Publish the complete process, not a historical cursor')
-    process = Process(design.recipe_root.initial_name, design.recipe_root.lattice_type)
+    process = Process(design.recipe_root.initial_name, design.recipe_root.lattice_type, executor=executor)
     process.design = root_design(design.recipe_root, input_sources=design.input_sources)
     process.design.id = design.id
     count = 0

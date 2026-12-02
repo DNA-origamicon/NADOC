@@ -33,6 +33,12 @@ claim that all crossover classes have identical lengths. Count edges exceeding
 Unmeasured or unsupported geometry is reported as incomplete and requires review,
 not silently counted as satisfactory. The report states its coverage explicitly.
 
+Junction inserts use the same native Full placement as the connection renderer,
+including strand traversal order and saved insert-residue poses. Every edge in
+the inserted chain is measured and retains the original junction classification.
+Photoproduct inserts remain unmeasured by this adapter because they have a
+separate placement authority; precursor coordinates must not certify a product.
+
 ## Import and agent workflow
 
 1. Preserve the original source, its digest, importer version and genuine

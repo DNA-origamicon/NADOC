@@ -148,3 +148,78 @@ checks, native MATLAB exact-array regression for both lattices, and Ruff checks.
 Both returned parts were visually inspected. Browser copies/project stores and
 review screenshots were removed; shared-file hashes remained unchanged in the
 final isolated check. No broad regression suite or scientific simulation was run.
+
+## Join/Corner source audit — November 27, 2026
+
+Read-only audit of the installed authors' free-form source; MATLAB was not run.
+The relevant construction stages are distinct:
+
+- `functions/FFCurve.m:1079` (`CalCurveLocal`) transports bundle orientation,
+  calculates complementary edge gradients, and adjusts axial register using
+  lattice periods (21 for HC, 32 for SQ). Its gradient calculation uses
+  0.34 nm rise and 2.5 nm spacing. These are MagicDNA's parameters, not permission
+  to change NADOC's constants. This routine rejects branched line models; general
+  assembly connectivity is a separate stage.
+- `class/hyperbundle.m:6145` constructs exposed side and paired terminal sites.
+  `SortDist` at line 7651 respects requested adjacency/counts, endpoint-type
+  restrictions and manually reserved sites, then ranks distances without reusing
+  sites. This is not simply nearest-neighbour ligation of arbitrary termini.
+- `functions/GUIAsignSSInfo3.m:383` displays the sum of the two endpoint ssDNA
+  contributions. Its export at line 649 stores original and adjusted endpoint
+  addresses plus bundle-end shifts. That differs from NADOC's added connector
+  domain, whose entire nucleotide count is bounded per directed bridge.
+- `functions/SearchStap.m:67` calls `ConnectStapleIf_0ntOnScaf` after initial
+  staple routing. `class/hyperbundle.m:5750` checks whether staple termini's
+  complementary scaffold addresses are consecutive in scaffold routing, excludes
+  scaffold boundaries, and merges staples in directed order. A later variant
+  operates on `StapList3`. The operation is route-driven; matching face normals
+  or geometric proximity alone does not authorize staple merging.
+
+Corner already preserves source strand ownership and directed traversal through
+its cut, with explicit scaffold and staple seam records. Independently beveled
+bundles lack that original cross-interface route. Unification should share end
+selection, directed connection planning, nucleotide accounting and validation,
+while distinguishing flexible scaffold bridges from an end-to-end seam with
+staple continuity. Corner's approved molecular provider is explicitly restricted
+to Corner-owned history; assigning a Corner-like ID to a Join is not valid reuse.
+
+On November 28 the user authorized bounded terminal adjustments and local
+rerouting. Join now offers a separate end-to-end method: integer terminal edits
+within user bounds, preserved requested poses, and directed scaffold and staple
+bridges. This is informed by MagicDNA's terminal adaptation, not a literal port
+of its lattice-register/zero-nt staple-fusion algorithm. NADOC retains its native
+phase and flexible placement providers; all four bridges obey the chosen nt
+bounds. See [Join behavior and scope](cluster_join.md). Curved MagicDNA export
+is not established by this implementation.
+
+Audited local SHA-256 values (the installed source includes the documented local
+interchange patches):
+
+| File | SHA-256 |
+|---|---|
+| `class/hyperbundle.m` | `a58d5da79e0081da599517150af6f5886430fecd38c7557eb1d6af664ef5be12` |
+| `functions/FFCurve.m` | `895f54e8c7fd06a0927ce37f79ab2175da785a55a403724e2b2a98c965ddf029` |
+| `functions/SearchStap.m` | `46e042d9dda4ac928d2f78ca0a08c88bddbe6502a47da67f75c0852d6a77b4c6` |
+| `functions/GUIAsignSSInfo3.m` | `1ae4b49dcbeb8e9fec4efb70bdcac0eb8e45753ff91baf34366b0db8eb7fff54` |
+
+## Whole-face Join follow-up — November 28, 2026
+
+The user authorized Corner-style end-to-end construction and compatible terminal
+staple fusion before autoscaffold routing. The new `corner` method establishes a
+complete polarity-compatible face correspondence, joins scaffold and staple paths
+with explicit inline seam inserts, and minimizes insert count over bounded terminal
+choices. Defaults are 0–8 nt; zero inserts are admitted when native screening passes.
+The previous `end_to_end` method remains available for paired flexible construction
+and exact replay. This shares Corner topology conventions and its native screening
+helper, not its separately approved molecular fitting provider. Special guards for
+already autoscaffolded bundles and curved export qualification remain deferred.
+
+Read-only MAT inspection found per-end clearance settings of 0/1 in the supplied
+FiveStarKnot example and 0/3 in CupidHeart. These are endpoint contributions, not
+measured final bridge lengths or evidence of mechanical rigidity. MATLAB was not run.
+
+Follow-on seamless autoscaffold currently attempts to rewrite these inline seams.
+The existing routing-integrity guard rejects that operation atomically and retains
+the joined design. A successful Join → seamless-autoscaffold workflow requires
+seam-preserving router integration; this change does not provide it. Tests cover
+that rejection and document preservation, not successful downstream autorouting.

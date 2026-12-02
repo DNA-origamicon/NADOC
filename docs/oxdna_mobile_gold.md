@@ -6,6 +6,16 @@ spherical gold cores, body-fixed grafts, and normal oxDNA2 DNA. Gold is never
 immobilized. The first supported chemistry is an **effective permanent short
 linker** for the existing `direct_thiol`/C3 design preset.
 
+An explicit experimental C6 profile is available to simulation exporters through
+`append_mobile_gold(..., c6_linkers={conjugation_id: C6Thiol()})`, using
+`backend.physics.oxdna_gold_linkers.C6Thiol`. Each assignment must refer to an
+`alkyl_thiol` conjugation. Generic alkyl designs are not automatically interpreted
+as C6, and the normal job UI does not infer these assignments. The provisional
+profile uses a 1.0 nm harmonic rest distance and stiffness 3 in oxDNA units;
+these are assumptions, not chemical calibration. The full per-graft profile is
+recorded in the export manifest. See the
+[Hartl AC benchmark and C6 validation](validation/hartl_ac_gold_2026-11-22.md).
+
 The engine also supports an experimental [rigid streptavidin–biotin–DNA coating](oxdna_mobile_strep.md).
 
 ## Use
@@ -116,7 +126,7 @@ no Au–S parameters were taken from it.
 
 Absolute diffusion kinetics, corona hydrodynamics, Au–S dissociation/exchange,
 surface adsorption, charge transfer, electrode potentials, and specific Au–DNA
-attractions are not qualified by this model. Alkyl/PEG/backfill, independently moving protein coatings,
+attractions are not qualified by this model. Unassigned alkyl/PEG/backfill, independently moving protein coatings,
 additional field/surface elements and deposition branches are rejected for now.
 Ordinary GPU DNA interactions remain oxDNA2; optional duplex relaxation traps
 are removed for unrestrained production, while graft potentials persist.
@@ -127,6 +137,14 @@ reconstruct the toy system's complete potential and mass-weighted kinetic energy
 Do not use stock CPU DNAnalysis for gold energy, virial or pressure analysis.
 
 ## Validation and cloud execution
+
+The [November 22 numerical qualification](validation/oxdna_mobile_gold_2026-11-22.md)
+passes current-build force/torque, periodic-image, collision, energy/restart and
+small-system equilibrium checks. The equilibrium study uses 128 independent
+one-nucleotide/core pair histories per timestep and an independent Boltzmann
+reference. One bounded sampling follow-up was needed; acceptance limits and
+production physics were unchanged. This does not clear the failed origami health
+gate or calibrate the effective linker, so `parameters_qualified` remains false.
 
 See [the retained validation report](validation/oxdna_mobile_gold_2026-09-15.md).
 Native mechanics checks, NVE sweeps, thermal sampling, generated-handle runs,
@@ -141,13 +159,14 @@ pod lifecycle/watchdog for any cloud attempt; GPU-only applies to failed attempt
 as well. The historical archive mount `/media/jojo/Archive` is absent on this
 machine, so a future cloud fetch destination must be resolved before rental.
 
-Reproduce native mechanics and sweeps:
+Reproduce the current native mechanics and equilibrium checks using guarded,
+recorded/replayed fixtures (explicit scientific authorization required):
 
 ```bash
-.venv/bin/python -m experiments.mobile_gold.validate --output experiments/mobile_gold/ws/gold_mechanics_new
-.venv/bin/python -m experiments.mobile_gold.sweep --output experiments/mobile_gold/ws/gold_sweep_new
-.venv/bin/python -m experiments.mobile_gold.benchmark --source workspace/3x6Sq_oxDNA.nadoc --output experiments/mobile_gold/ws/gold_timing_new
+.venv/bin/python -m experiments.mobile_gold.qualification_mechanics --output .development-artifacts/gold-mechanics-new
+.venv/bin/python -m experiments.mobile_gold.qualification_equilibrium --output .development-artifacts/gold-equilibrium-new
 ```
 
-All output directories are new and refused if already present. Benchmark sequences
-must be defined; the unsequenced `18hb_fixture.nadoc` is not a valid native input.
+Output directories must be new. The older campaign scripts and retained files
+document historical evidence; their direct fixture construction is superseded
+by the recorded authoring/publication path in the new qualification modules.

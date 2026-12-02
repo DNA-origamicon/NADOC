@@ -19,6 +19,19 @@ and place the particle in the 3D workspace. A gold nanosphere:
 Create, resize/move, and delete are snapshot-bearing Feature Log operations and
 can therefore be edited, reverted, or deleted through the normal history tools.
 
+## Full coverage through 100 nm
+
+The recorded gold workflow supports the manager's 100% coverage estimate through
+100 nm diameter: up to 3,142 strands for direct thiol. The public 10,000-strand
+manual-count cap is shared by corona creation and attachment. Attachment retains
+a separate 2,000,000-base whole-design resource guard and its existing four-anchor
+solver scope; coverage does not imply that all surface strands are attached.
+
+Large-corona previews show 128 labelled representative strands. The count applied
+to the design is exact. Attachment runs as a cancellable background job and can
+take tens of seconds at full coverage. Corona creation and attachment are still
+separate feature operations; a fitting failure leaves the created corona present.
+
 ## Thiolated ssDNA handles
 
 Open **Conjugate Manager** from the particle context menu. The manager can be
@@ -62,7 +75,17 @@ Automatic attachment and nanoparticle relaxation preserve the actual covalent
 overhang-root bond. The rigid fit pivots about its stationary atom and solves the
 axial roll to preserve both native viewer and export linker geometries. A fit that
 cannot reach the graft while preserving the root is refused without changing the
-design. Manual Move/Rotate remains free to stretch the root.
+design. Manual rigid transforms retain their existing molecular geometry semantics.
+
+Select a nanoparticle and use Move/Rotate to move its free conjugate strands with
+it. With applied overhang attachments (up to four), the same coupled tether solver
+used by cluster Move/Rotate treats each overhang/handle duplex as a rigid follower.
+Flexibility is at the host-root and nanoparticle conjugation connections; host DNA
+stays fixed. Numeric inputs and dragging use the same constrained preview. Apply
+records the NP and all follower transforms in one feature; Reset and Cancel restore
+the exact starting poses. The collision checkbox retains tether constraints when
+off; when on it uses the existing duplex-contact checks, not gold-core or atomistic
+sterics. These manual moves do not replace automatic root-preserving fitting.
 
 Clearance is advisory. The fit prefers greater separation among root-preserving
 poses, and reports DNA/protein/gold overlaps for the user to resolve before
@@ -114,3 +137,248 @@ Focused coverage lives in:
 - `frontend/src/ui/overhang_connections_panel.nanoparticle.test.js`;
 - `frontend/src/ui/nanoparticle_conjugate_logic.test.js`; and
 - `frontend/e2e/nanoparticle*.spec.js`.
+
+### Automatic distal placement
+
+A design may contain multiple uncoated gold nanoparticles and their conjugation
+layers. Fitting selects one particle's graft layer and up to four of its anchors;
+other particles, their bound DNA and their coronas remain stationary obstacles.
+Ownership checks still cover the complete document: duplicate target/handle
+ownership, unowned duplexes and multiple graft layers on one particle are refused.
+The 128-version and total geometry-work limits remain document-wide.
+
+Apply in Conjugate Manager, Attach to Overhang, and applying a saved connection
+version use the shared distal-placement kernel. It maximizes the minimum
+covalent-root-to-particle-center distance over all applied attachments, then
+maximizes the nearest surrounding DNA surface gap within 0.00002 nm of the best
+sampled distal distance. Root bonds and rigid duplexes are preserved. Core,
+duplex/host, duplex/corona and mutual duplex contacts constrain the search;
+failed placement leaves the source unchanged. Clearance uses nucleotide landmarks
+with a 0.25 nm envelope, not an atomistic force field or simulation qualification.
+
+Explicit fixed-center generator fits keep their center and solve the remaining
+orientation constraints. Native generators select roots near each particle’s
+transverse station as well as its axial station, preventing a corner attachment
+from being pulled through the host bundle. Already-feasible fixed-center poses
+need no further search because both distance objectives are constant there. Unapply, rename and manual Move/Rotate do not trigger this
+automatic placement. New saved-version applications refresh restored free carriers at the current
+particle pose before measuring their graft joints and record a numerical engine
+pin; historical topology-only application commands retain their recorded behavior.
+The fitting engine fingerprint still protects historical numerical results: this
+change does not silently migrate features authored under an older engine.
+
+The bounded deterministic multistart search returns a feasible sampled optimum,
+not a proof of the global maximum. Dense or incompatible graft/anchor layouts can
+fail without committing a partial connection. Exact molecular-clearance results
+are memoized within each search (128 poses, no rounding or reuse across edits).
+Once a feasible solution reaches the geometric distance upper bound, remaining
+starts optimize clearance directly in the same distal band. Optimizer convergence
+uses 1e-8; the independent closure, contact and covalent-root acceptance thresholds
+are unchanged. For a single tether, the fully extended center is constructed
+exactly from the graft rotation; only rotation and clearance need numerical
+optimization. If full extension is obstructed, the general solver remains the
+fallback. General searches first spend at most 100 iterations on every start;
+if none yields a feasible placement, a recovery pass retains the original
+500-iteration distance / 200-iteration clearance budgets. Clearance refinement
+still follows accepted distance searches. History replay executes the recorded
+operations. The bounded search can select a different feasible local optimum.
+
+On the 20 nm, 63-handle `Plasmonic_test.nadoc` inputs, complete backend append
+evaluations fell from about 42 to 8 seconds for the first attachment and 83 to
+24 seconds for the second (previous optimization: 19/46 seconds), including replay
+of the first attachment. Independent replay verified the resulting history in
+22 seconds. These are
+local wall-clock measurements, not a universal deadline; maximum-density and
+incompatible layouts remain unqualified for sub-minute interaction.
+
+### Earlier isolated review evidence
+
+The following artifacts document the earlier candidate and are not refreshed
+production-output goldens. Their recorded Current/Candidate labels refer to the
+implementation at the time the evidence was generated.
+
+### Proposed maximum-distance attachment (isolated review)
+
+**Help → geometry Review → Gold attachment — maximum anchor distance** compares
+current automatic placement with a native-operation candidate on a 20 nm gold
+particle carrying 32 strands and a single 12-base overhang. Both branches retain
+the shared Create Bundle, Extrude, sequence assignment, Add Gold Nanoparticle and
+Conjugate DNA history. Current runs Attach to Overhang normally; Candidate uses
+Move/Rotate to place the free particle on the maximum-distance sphere, then
+Attach to Overhang with its center fixed. Each saved branch is independently
+replayed before the read-only evidence is written.
+
+The candidate searches 128 sphere directions and accepts only a closed graft,
+unchanged viewer/export covalent root lengths, and nonnegative existing core and
+duplex landmark clearances. This example reaches the single-link upper bound:
+12.919404 → 15.073183 nm root-to-center distance, with core clearance improving
+from −7.935603 to +0.718485 nm. Exact atom defects are displayed separately; this
+is not a simulation qualification. Multiple anchors and a shorter-distance
+fallback when every sampled maximum-distance pose is blocked remain outside this
+candidate. Production integration is described above.
+
+The retained evidence predates production integration. Its generator scripts
+would now call the updated fitter; do not regenerate these historical comparisons
+as a substitute for production regression checks.
+
+### Multiple-anchor distance candidate
+
+The isolated search now supports **two through four fixed overhang/handle pairs**,
+matching the current ordinary fitting contract. It maximizes the minimum
+root-to-gold-center distance, with simultaneous rigid-link closure and core
+exclusion constraints. A second constrained stage includes each duplex against
+its host DNA and free corona, duplex–duplex contacts, core contacts, and the
+export-root roll constraint. The exact native commands then rebuild and check
+every candidate; measured acceptance requires every closure below 0.02 nm,
+nonnegative core/duplex landmark clearance, and viewer/export root-length changes
+below 1e-7 nm. No connection can be discarded or exchanged to improve the score.
+
+**Help → geometry Review → Gold attachment — four anchors** shows the comparison.
+Current uses Apply Connection for the four selected pairs and existing collective
+Relax. Candidate starts from the same authored helices, overhangs, sequences and
+corona, records Move/Rotate for the jointly selected free-particle pose, and then
+uses the same Apply Connection and Relax tools. Both saved histories independently
+replay. The fixture uses a 20 nm gold sphere, 128 handles, four 20-base overhangs
+and four independently authored host duplexes.
+
+Nearest-anchor distance improves from **16.973822 to 17.167133 nm**. Every root
+bond is preserved; maximum closure error is below 0.000001 nm and minimum duplex
+clearance is 0.324386 nm. Both atomistic comparisons have zero inter-strand clashes
+and zero ring piercings; native thiol-linker intramolecular atom flags remain
+visible (45 → 47). These are landmark-constrained geometric placements, not
+simulation qualification. The nonconvex search returns its best verified sampled
+pose, not a certificate of a global maximum. No production fitting source is
+changed by this review.
+
+An already-valid native fit is retained if sampled candidates cannot improve its
+nearest-anchor distance. The review’s **Focus attachments** control frames all
+four root/joint pairs; yellow circles mark roots and colored lines mark links.
+
+Reverting a feature whose retained history includes numerical fitting runs as a
+cancellable, bounded evaluation job. It independently replays the retained
+commands before publishing one undoable change; saved snapshots do not replace
+that replay. Older fitting-engine references still require the explicit numerical
+repair operation before replay.
+
+Fitting jobs retain recorded document operations, including names assigned when
+opening or saving a copy. These are replay inputs; omitting them can reject an
+otherwise valid attachment with a metadata mismatch. To add another attachment
+to an existing corona, use the particle’s **Attach to overhang** action and pick
+the next overhang.
+
+### Attachment latency (November 23, 2026)
+
+Automatic attachment should find a usable, root-preserving configuration promptly;
+maximizing distance and clearance to numerical precision is not the user's target
+for a simulation starting structure. Measure the complete Attach to Overhang
+operation separately from its rigid-body kernel and independent history replay.
+A failed bounded search means no placement was found within its budget, not a
+proof that the connection is impossible. Never silently return stretched roots.
+
+The Gür first-site profile found 14 atomistic rebuilds in one attachment. Root
+queries now stamp only the relevant staple strand while retaining full design
+context. Scaffold, extra-base, extension and physical-reference cases retain the
+established full path. Anchor readers use scoped geometry; collision checks still
+see the whole structure. Thiol-linker assembly indexes atoms by strand instead
+of rescanning every atom for every carrier. These optimizations leave the
+production placement objective and its acceptance checks unchanged.
+
+For the first Gür particle's three sequential attachments, measured command
+latencies fell from 18.57 / 29.07 / 38.94 seconds in the retained build to
+5.16 / 8.52 / 8.39 seconds. The final particle pose is bitwise identical to that
+build; all six viewer/export root endpoint comparisons match full atom emission
+exactly. These are single-run workstation measurements, not a latency guarantee
+or a full eight-particle benchmark. Evidence and scripts are under
+`.development-artifacts/attachment-speed-20261123/`.
+
+The isolated bounded first-feasible experiment took approximately 0.003 / 0.228 /
+1.123 seconds for the corresponding one-, two- and three-anchor numerical inputs.
+These exclude geometry preparation, molecular postchecks and replay. Each input
+comes from the current production trajectory: this does **not** establish that
+three sequential candidate placements succeed. It is not the production fitter
+and cannot yet be used as a simulation-qualified or published authoring result.
+The end-to-end effectively-instant target remains unmet. The next work is a
+prepared rigid-body/obstacle context with incremental updates, followed by a
+complete sequential candidate check; do not launch another minutes-long full
+array rebuild to benchmark a small solver change.
+
+#### 200 ms operation budget: follow-up investigation
+
+The user's target is **200 ms for the complete operation**, including dependency
+preparation, rigid fitting, emitted-geometry validation and feature recording.
+A quick HTTP acknowledgement or a sub-200-ms solver alone does not satisfy it.
+Measure cold/warm latency separately and report maximum as well as median/p95.
+No universal worst-case latency or feasibility guarantee has been established.
+
+Relevant primary sources and their application here:
+
+- [Box2D Solver2D (Catto, 2024)](https://box2d.org/posts/2024/02/solver2d/)
+  describes warm starting, small iteration budgets, and storing contact anchors
+  in body-local coordinates so substeps need not recreate contacts. NADOC should
+  prepare immutable local rigid clouds and collision structures once, updating
+  only affected bodies with explicit invalidation after topology/geometry edits.
+- [Detailed Rigid Body Simulation with Extended Position Based Dynamics
+  (Müller et al., 2020)](https://doi.org/10.1111/cgf.14105) solves rigid-body
+  constraints at the position level with updated constraint directions. This
+  motivates local rigid corrections, but does not authorize softening NADOC's
+  covalent root constraints.
+- [FABRIK, author project and publications](https://andreasaristidou.com/FABRIK)
+  uses point-on-line updates for inverse kinematics, with extensions to multiple
+  effectors and closed loops. Independent tether solves cannot enforce the
+  shared rigid sphere and all molecular exclusions; any use needs a coupled
+  rigid-body projection and final native checks.
+
+An isolated block-projection experiment failed the two/three-anchor cases; it
+was not promoted. The more successful candidate reduces export-root feasibility
+analytically. Let `j` be the original root-to-joint vector, `m`/`f` the moving/
+fixed export-bond endpoint vectors relative to the viewer pivot, and `L=|j|`.
+For a target unit joint direction `n`, define `alpha=(m·j)/(|m|L)` and
+`k=(|m|²+|f|²-bond_length²)/(2|m||f|)`. Existence of an axial roll preserving the
+export bond is equivalent, for nondegenerate vectors and fixed link length, to:
+
+```
+k*alpha - sqrt((1-k²)*(1-alpha²)) <= n·(f/|f|)
+    <= k*alpha + sqrt((1-k²)*(1-alpha²))
+```
+
+These cheap bounds plus analytic rigid-pose derivatives avoid molecular cloud
+queries during the initial solve. Full native virtual-cloud collision checks
+and a short constrained polish follow. The experiment stops at the first
+feasible candidate instead of ranking every start. It remains isolated: its
+changed pose-selection policy has not passed sequential emitted-geometry/A-B
+qualification and is not the production fitter.
+
+On the three separately captured Gür production inputs, 20 repeats per input
+had solver median/p95/max times of **4.9/5.8/6.2**, **10.5/11.5/11.6**, and
+**87.8/90.7/91.1 ms**, respectively. Maximum link error was below `8e-12 nm`;
+virtual-cloud constraints passed within floating-point roundoff. These values
+exclude preparation, real pose emission, root postchecks and feature recording.
+They are not sequential candidate attachments or an eight-particle benchmark.
+6000 random-direction tests matched the existing axial-roll feasibility oracle;
+16 derivative checks had maximum discrepancy `1.22e-9`. Nearest-contact distance
+is nonsmooth at contact ties; derivative checks freeze the selected nearest
+contact there instead of comparing against a central difference across contacts.
+
+Production changes retain the existing placement policy: sparse atom generation
+now avoids unrelated bp/sequence work, helix-scoped pairing queries avoid whole-
+design occupancy walks, and an invocation-local result reuses already-emitted
+geometry/root readings for the exact checked design. The cache is never persisted
+or reused after another edit. All existing closure/root/collision checks remain.
+16 sparse-position tests, 19 root/geometry tests and 18 attachment/replay tests
+passed. Broad-suite and live-app performance qualification are not claimed.
+
+Evidence, numerical fixtures, rejected experiments, timings and the exact-output
+Gür regression are under `.development-artifacts/attachment-200ms-20261123/`.
+The operation budget remains **unmet**. Required next qualification is a prepared
+collision/rigid-body context with explicit invalidation, then three sequential
+candidate attachments checked against actual emitted native geometry. A bounded
+search that runs out of budget must report unresolved placement; it must not
+claim impossibility, bypass root checks, or continue an unbounded hidden search.
+
+The final instrumented complete-command run measured **3.509/6.074/6.132 s**,
+with **2.339/4.723/4.235 s** inside the current production solver. Work outside
+that solver therefore still costs **1.170/1.351/1.897 s**: simply substituting
+the fast candidate cannot meet 200 ms. An immediately preceding uninstrumented
+run was 3.696/5.958/5.308 s; these are workstation observations, not stable timing
+bounds. Six viewer/export endpoint pairs and scoped/full anchor readings matched
+exactly; the final NP pose remained bitwise equal to the retained original build.

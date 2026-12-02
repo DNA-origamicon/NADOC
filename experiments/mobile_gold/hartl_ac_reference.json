@@ -1,0 +1,60 @@
+{
+  "publication": "Hartl et al., Nano Letters 18, 2609–2615 (2018)",
+  "doi": "10.1021/acs.nanolett.8b00412",
+  "supplement_doi": "10.1021/acs.nanolett.8b00412.s001",
+  "supplement_url": "https://ndownloader.figshare.com/files/10664101",
+  "supplement_sha256": "27ea861a54798cac0620f66a658e6f907a419a939c40c3bf07aba92f34c51f8e",
+  "source_location": "Supporting Tables S1 and S2, page S8; Note S1, pages S2–S4",
+  "observable": "gold core center-to-center distance",
+  "units": "nm",
+  "conditions": {
+    "buffer": "1x TAE, 11 mM MgCl2",
+    "temperature": "No numerical SAXS temperature specified in supplement; do not infer exact 300 K",
+    "scaffold": "p8064",
+    "attachments_per_site": 3,
+    "thiol_end": "5p",
+    "thiol_spacer": "C6",
+    "nominal_gold_diameter_nm": 10.0,
+    "measured_approximate_strands_per_particle": 77,
+    "loading_scope": "Approximate bulk measurement; separate T19/T8 loading distributions not supplied"
+  },
+  "variants": {
+    "T19": {
+      "origami_extension": "AAAAAAAAAAAAAAA",
+      "gold_strand": "TTTTTTTTTTTTTTTTTTT",
+      "core_radius_nm": 4.24,
+      "relative_radius_sd": 0.094,
+      "shell_thickness_nm": 5.71,
+      "distances": {
+        "extended_saxs": {"value": 26.22, "reported_error": 0.08, "error_kind": "reported fit uncertainty, not population spread"},
+        "simple_saxs": {"value": 26.98, "reported_error": 0.09, "error_kind": "reported fit uncertainty, not population spread"},
+        "gift": {"value": 26.9},
+        "gnom": {"value": 26.8},
+        "tem": {"value": 25.0, "reported_error": 1.0, "n": 31, "error_kind": "reported TEM plus/minus; do not relabel as standard error"}
+      }
+    },
+    "T8": {
+      "origami_extension": "AAAAAAAAA",
+      "gold_strand": "TTTTTTTT",
+      "core_radius_nm": 4.22,
+      "relative_radius_sd": 0.097,
+      "shell_thickness_nm": 3.51,
+      "distances": {
+        "extended_saxs": {"value": 20.84, "reported_error": 0.05, "error_kind": "reported fit uncertainty, not population spread"},
+        "simple_saxs": {"value": 21.29, "reported_error": 0.05, "error_kind": "reported fit uncertainty, not population spread"},
+        "gift": {"value": 21.8},
+        "gnom": {"value": 21.6},
+        "tem": {"value": 20.0, "reported_error": 1.0, "n": 71, "error_kind": "reported TEM plus/minus; do not relabel as standard error"}
+      }
+    }
+  },
+  "comparison_policy": {
+    "primary": "solution mean center distance and T19 minus T8 change",
+    "provisional_mean_tolerance_nm": 3.0,
+    "provisional_shift_tolerance_nm": 2.0,
+    "acceptance": "absolute discrepancy plus 95% simulation mean CI must fit within tolerance; report sensitivity separately",
+    "no_fit": "Do not fit C6 parameters to these two target distances and call that validation",
+    "pddf": "GIFT/GNOM peaks are scattering pair-density summaries, not center-distance population histograms",
+    "tem": "Deposition/stain and projection controls only; do not pool with solution SAXS"
+  }
+}

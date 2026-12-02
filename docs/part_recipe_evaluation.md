@@ -316,15 +316,23 @@ JSON bytes as `application/json`. Supply required query parameters
 Create a fresh empty part/tab first. This endpoint rejects retained history,
 sources, presentation and physical data so its undo snapshot remains small.
 The existing `/api/design/import/cadnano` upload keeps ordinary file replacement.
+New qualified uploads through either entry point record `importer_version: 3`.
+Versions 1 and 2 remain explicit replay choices for previously saved features;
+loading or replaying an older feature does not upgrade its geometry silently.
+The source format remains caDNAno v2 JSON, independently of the importer version.
 
-The new endpoint incrementally admits at most 100,000 bytes, prepares a new
+The endpoint incrementally admits at most 500,000 bytes, prepares a new
 empty-root recipe and one Import feature outside the state lock, then publishes
 with both source-object and revision guards. It returns the full ordinary
 design/validation/revision response; undo restores the empty host. No failed
 native import falls back to saved output.
 
-The initial contract supports at most 32 helices, 8,192 source array slots,
-16,384 declared nucleotides, 128 strands and a conservative 512-domain bound.
+The contract supports at most 32 helices, 16,384 source array slots,
+16,384 declared nucleotides, 256 strands and a conservative 1,024-domain bound.
+The larger source and fragmentation allowance accommodates single-module
+origami such as the 423,708-byte Gür 2016 source without changing its routing,
+the importer or the nucleotide-work ceiling. Scadnano retains its separate
+100,000-byte contract.
 Multiple module scaffolds remain unsupported. Imported topology is
 `reproduced_import`, with the source bytes embedded by digest. Name edits retain
 output IDs; replacing the source bytes changes their identity namespace and
