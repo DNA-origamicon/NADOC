@@ -58,7 +58,12 @@ def _directory():
 def _identity(pid):
     try:
         p = psutil.Process(pid)
-        return {'pid': pid, 'created': p.create_time()}
+        from backend.core.runpod_watchdog import process_start_ticks
+        identity = {'pid': pid, 'created': p.create_time()}
+        ticks = process_start_ticks(pid)
+        if ticks is not None:
+            identity['start_ticks'] = ticks
+        return identity
     except psutil.Error:
         return None
 
@@ -68,7 +73,15 @@ def _process(identity):
         return None
     try:
         p = psutil.Process(identity['pid'])
-        return p if p.create_time() == identity['created'] and p.status() != psutil.STATUS_ZOMBIE else None
+        # Epoch creation times move when WSL adjusts the system clock. Kernel
+        # start ticks are stable and still reject a recycled PID. Keep legacy
+        # timestamp-only records readable on platforms without /proc.
+        if identity.get('start_ticks') is not None:
+            from backend.core.runpod_watchdog import process_start_ticks
+            same = process_start_ticks(p.pid) == identity['start_ticks']
+        else:
+            same = p.create_time() == identity['created']
+        return p if same and p.status() != psutil.STATUS_ZOMBIE else None
     except psutil.AccessDenied as exc:
         raise MemoryBudgetExceeded('Cannot verify a process holding a memory reservation') from exc
     except psutil.NoSuchProcess:
@@ -209,6 +222,13 @@ class TrajectoryActivity:
     def try_acquire(self):
         with _locked() as root:
             records=_records(root)
+            if self.path is not None and not any(
+                    r.get('token') == self.record['token'] for r in records):
+                if self.record['active']:
+                    raise MemoryBudgetExceeded('Active trajectory scheduling record disappeared')
+                # A removed waiting ticket must rejoin admission, never bypass
+                # an active owner or assume an empty queue grants the slot.
+                self.path = None
             if self.path is None:
                 self.record=dict(owner=_identity(os.getpid()),child=None,bytes=0,
                     kind='trajectory_activity',scheduling_only=True,label=self.kind,

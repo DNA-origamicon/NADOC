@@ -48,6 +48,30 @@ including fractional trajectory samples, at the original 1280×720 / 64 samples.
 Decoded before/after frames at 2.000, 2.333 and 2.667 s show the scaffold-end
 sheets removed. Evidence summary: `.development-artifacts/surface-export-20261202/`.
 
+## Video scheduling and WSL clock changes (2026-12-02)
+
+Three 300-frame dedicated exports (`ab22bb6c`, `cf43cfc6`, `ff892b46`)
+failed with the frontend symptom `Missing trajectory surface batch`. All three
+backend traces ended at `TrajectoryActivity.try_acquire`: `min()` on an empty
+queue. This was not stale browser code: dedicated exports freeze their runtime
+and launch their own browser. Reservation liveness compared epoch process start
+timestamps, which change when WSL corrects the system clock; launch records
+showed boot epoch shifts of 21, 16, and 3 seconds at diagnosis. A live waiting
+process could consequently lose its ticket during stale-record cleanup.
+
+Memory reservations now use kernel process start ticks when available, retaining
+legacy timestamp fallback. Lost pending tickets rejoin admission without bypassing
+active work; lost active tickets fail closed. Tests cover clock adjustments, PID
+reuse, removed pending/active tickets, FIFO/health priority and cancellation.
+Replacement job `646edfb1773e4a92b19419974e40ce23` completed all 300 frames
+at 1920×1080, 30 fps, 128 samples with the failed attempt's exact input hash.
+Independent ffprobe counted 300 frames / 10 seconds and a full ffmpeg decode
+passed; early/midpoint/final frames were inspected. The monitored boot epoch
+shifted by 50 seconds during this successful run. All 39 focused scheduler,
+reservation, and MD runner tests passed. Temporary runtime/snapshot cleanup
+completed normally.
+Evidence: `.development-artifacts/video-queue-clock-20261202/`.
+
 ## Progressive trajectory replay (2026-11-11)
 
 Reproduced `2hb_1xT.nadoc`: full playback reaches NAMD frame 50/50, then
