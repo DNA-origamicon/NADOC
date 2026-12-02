@@ -2,7 +2,7 @@
 import './cluster_join_panel.css'
 import { createToolPopup } from './tool_popup.js'
 
-export function createClusterJoinPanel({ onApply, onReset, onCancel, onParameters, onRefresh, onClearSelection, onFreeMovement, onMovementMode, onSelectField } = {}) {
+export function createClusterJoinPanel({ onApply, onReset, onCancel, onParameters, onRefresh, onClearSelection, onFreeMovement, onMovementMode, onSelectField, helixLabel = () => '?' } = {}) {
   const panel = document.createElement('div')
   panel.id = 'cluster-join-panel'
   panel.className = 'panel-section'
@@ -26,8 +26,22 @@ export function createClusterJoinPanel({ onApply, onReset, onCancel, onParameter
       <div class="def-row"><label for="cluster-join-tilt">Tilt</label><input id="cluster-join-tilt" name="tilt_deg" aria-label="Join tilt (degrees)" type="number" min="-60" max="60" step="1" value="0"><span class="unit">°</span></div>
       <p class="tool-help">Roll and tilt adjust the moving cluster relative to the selected attachment normals.</p>
     </fieldset>
+    <fieldset class="tool-section"><legend>Joining method</legend>
+      <div class="def-row"><label for="join-method">Method</label><select id="join-method" name="method"><option value="corner">End-to-end · Corner-style</option><option value="flexible">Flexible bridges</option><option value="end_to_end">Paired flexible ends</option></select></div>
+      <div data-join-terminal-options hidden>
+        <div class="def-row"><label for="join-max-trim">Maximum trim</label><input id="join-max-trim" name="max_trim_bp" type="number" min="0" max="32" step="1" value="8"><span class="unit">bp / end</span></div>
+        <div class="def-row"><label for="join-max-extend">Maximum extension</label><input id="join-max-extend" name="max_extend_bp" type="number" min="0" max="32" step="1" value="8"><span class="unit">bp / end</span></div>
+        <p class="tool-help">Adjust open duplex termini and reconnect scaffold and staple ends. Keeps your requested pose. Stops before internal junctions and available helix limits. Zero locks that adjustment direction.</p>
+      </div>
+    </fieldset>
+    <fieldset class="tool-section"><legend>Unpaired bases per seam</legend>
+      <div class="def-row"><label for="join-min-bridge">Minimum length</label><input id="join-min-bridge" name="min_bridge_nt" type="number" min="0" max="64" step="1" value="0"><span class="unit">nt</span></div>
+      <div class="def-row"><label for="join-max-bridge">Maximum length</label><input id="join-max-bridge" name="max_bridge_nt" type="number" min="0" max="64" step="1" value="8"><span class="unit">nt</span></div>
+      <p class="tool-help">Corner-style minimizes inserts across the whole face; zero permits direct continuity. Flexible bridges retain their 3-nt minimum.</p>
+    </fieldset>
     <p class="tool-help" data-join-status role="status" aria-live="polite"></p>
     <p class="tool-help" data-join-report></p>
+    <ul class="tool-scroll-list" data-join-adjustments hidden></ul>
     <details data-join-details hidden><summary>Cluster eligibility</summary><ul class="tool-scroll-list"></ul></details>
     <div class="def-btn-row"><button class="def-btn" data-join-refresh type="button">Refresh sites</button><button class="def-btn" data-join-reset type="button">Reset picks</button></div>
     <div class="def-btn-row"><button class="def-btn" data-join-cancel type="button">Cancel</button><button class="def-btn primary" data-join-apply type="button" disabled>Apply join</button></div>`
@@ -42,8 +56,8 @@ export function createClusterJoinPanel({ onApply, onReset, onCancel, onParameter
   panel.querySelector('[data-join-moving]').addEventListener('click', () => onSelectField?.('second'))
   for (const [selector, which] of [['[data-join-fixed]', 'first'], ['[data-join-moving]', 'second']]) panel.querySelector(selector).addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onSelectField?.(which) } })
   for (const button of panel.querySelectorAll('[data-join-clear]')) button.addEventListener('click', () => onClearSelection?.(button.dataset.joinClear))
-  for (const input of panel.querySelectorAll('input[name]')) input.addEventListener('input', () => {
-    const params = Object.fromEntries([...panel.querySelectorAll('input[name]')].map(field => [field.name, field.value === '' ? NaN : Number(field.value)]))
+  for (const input of panel.querySelectorAll('input[name], select[name]')) input.addEventListener(input.tagName === 'SELECT' ? 'change' : 'input', () => {
+    const params = Object.fromEntries([...panel.querySelectorAll('input[name], select[name]')].map(field => [field.name, field.name === 'method' ? field.value : field.value === '' ? NaN : Number(field.value)]))
     onParameters?.(params)
   })
   panel.addEventListener('keydown', event => { if (event.key !== 'Escape') event.stopPropagation() })
@@ -55,7 +69,7 @@ export function createClusterJoinPanel({ onApply, onReset, onCancel, onParameter
         if (!site) return 'not selected'
         const name = clusters.find(cluster => cluster.cluster_id === site.cluster_id)?.name || site.cluster_id
         if (!site.kind) return name
-        return `${name} · ${site.kind} · ${site.from?.helix_id || ''}${site.from?.bp_index != null ? ` / bp ${site.from.bp_index}` : ''}`
+        return `${name} · ${site.kind} · ${site.from?.helix_id ? `Helix ${helixLabel(site.from.helix_id)}` : ''}${site.from?.bp_index != null ? ` / bp ${site.from.bp_index}` : ''}`
       }
       panel.querySelector('[data-join-fixed]').value = freeMovement && !first ? 'Any nearby cluster' : label(first)
       panel.querySelector('[data-join-moving]').value = label(second)
@@ -73,6 +87,17 @@ export function createClusterJoinPanel({ onApply, onReset, onCancel, onParameter
         button.setAttribute('aria-pressed', String(button.dataset.joinMode === movementMode)); button.disabled = applying || !second
       }
       panel.querySelector('[data-join-status]').textContent = status
+      const method = panel.querySelector('[name=method]')
+      method.value = params?.method ?? 'corner'
+      method.disabled = applying
+      panel.querySelector('[data-join-terminal-options]').hidden = method.value === 'flexible'
+      const adjustments = panel.querySelector('[data-join-adjustments]')
+      adjustments.hidden = !preview?.valid || !preview?.terminal_adjustments?.length
+      adjustments.replaceChildren(...(preview?.valid ? preview.terminal_adjustments ?? [] : []).map(change => {
+        const item = document.createElement('li')
+        item.textContent = `Helix ${helixLabel(change.helix_id)}: bp ${change.old_bp} → ${change.new_bp} · ${change.delta_bp > 0 ? 'extend' : change.delta_bp < 0 ? 'trim' : 'unchanged'} ${Math.abs(change.delta_bp)} bp`
+        return item
+      }))
       panel.querySelector('[data-join-apply]').disabled = !canApply || applying || previewLoading || loading
       panel.querySelector('[data-join-apply]').textContent = applying ? 'Joining…' : 'Apply join'
       panel.querySelector('[data-join-reset]').disabled = applying || (!first && !second)

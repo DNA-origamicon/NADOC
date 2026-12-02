@@ -9,6 +9,7 @@ import { parseBaseKey } from './base_ref.js'
 import { armToolClusterSelection } from '../ui/tool_cluster_selection.js'
 import { createDocumentRequestScope } from '../api/document_request_scope.js'
 import { getDocId } from '../shared/doc_id.js'
+import { attachmentMoveSelection } from './attachment_move_selection.js'
 
 const moveDocumentScope = createDocumentRequestScope()
 if (import.meta.hot) import.meta.hot.dispose(() => moveDocumentScope.dispose())
@@ -370,7 +371,8 @@ export function initTranslateRotateTool(deps) {
     }
 
     // ── Design mode: attach cluster gizmo ───────────────────────────────────
-    if (currentDesign?.group_organization != null) {
+    const attachmentSelected = attachmentMoveSelection(store.getState())
+    if (currentDesign?.group_organization != null && !attachmentSelected) {
       if (!targetClusterId && canonicalSelection(store.getState()).items.some(ref => ref.kind !== 'cluster')) {
         showToast('Select a Placement to edit its transform. A group does not define a new placement.', { severity: 'error' })
         return
@@ -997,6 +999,7 @@ export function initTranslateRotateTool(deps) {
   })
 
   function _activateFromCurrentSelection() {
+    if (attachmentMoveSelection(store.getState())) return _activateTranslateRotateTool()
     if (nucleotideTransformTool?.canActivate()) return nucleotideTransformTool.activate()
     const st = store.getState()
     const selectedPlacements = selectedClusterIds(st).filter(id =>

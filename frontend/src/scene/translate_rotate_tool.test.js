@@ -235,13 +235,20 @@ describe('initTranslateRotateTool — API + init side effects', () => {
     expect(resolveSelectionClusterId({ kind: 'cluster', id: 'same' }, design)).toBe('same')
   })
 
-  it('keeps the explicitly activated attachment controller and commits before deactivation', async () => {
+  it.each(['protein', 'nanoparticle'])('activates a selected %s in a design with placement groups and commits before deactivation', async kind => {
     let attached = false
     const proteinGizmo = { isAttached: () => attached, commit: vi.fn(async () => {}), detach: vi.fn(() => { attached = false }) }
-    const { deps, store } = makeDeps({ proteinGizmo })
+    const { deps, store } = makeDeps({ proteinGizmo, state: {
+      currentDesign: { cluster_transforms: [], cluster_joints: [], group_organization: { version: 1, groups: [] },
+        strands: [{id:'owned'}], protein_attachments:[{id:'attachment',binder_strand_id:'owned'}],
+        nanoparticle_conjugations:[{nanoparticle_id:'attachment',surface_strands:[{strand_id:'owned'}]}] },
+      selection: { items: [{kind, id:'attachment'},{kind:'strand',id:'owned'}], primary: {kind, id:'attachment'} },
+    } })
+    deps.nucleotideTransformTool = {canActivate:vi.fn(()=>true),activate:vi.fn(),isActive:()=>false}
     store.subscribe(state => { if (state.translateRotateActive) attached = true })
     const tool = initTranslateRotateTool(deps)
-    await tool.activate()
+    await shortcutSpecs.find(s=>s.key==='m').handler()
+    expect(deps.nucleotideTransformTool.activate).not.toHaveBeenCalled()
     expect(deps.moveRotatePanel.setSessionMode).toHaveBeenLastCalledWith('protein')
     await tool.confirm()
     expect(proteinGizmo.commit).toHaveBeenCalledOnce()

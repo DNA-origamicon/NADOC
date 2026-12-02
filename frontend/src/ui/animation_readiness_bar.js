@@ -47,8 +47,8 @@ export function initAnimationReadinessBar({ scrub }) {
       video.dataset.compiled = videoState
       video.style.flex = `${segment.duration} 0 0px`; video.style.display = el.style.display
       video.style.color = videoState === 'ready' ? '#3fb950' : videoState === 'stale' ? '#d29922' : '#8b949e'
-      video.textContent = segment.tracked ? `${index + 1} · ${videoState === 'ready' ? 'Video ✓' : videoState === 'stale' ? 'Video outdated' : videoState === 'checking' ? 'Checking video' : 'No video'}` : '—'
-      video.title = `${segment.label}: ${videoState === 'ready' ? 'Pre-compiled video available' : videoState === 'stale' ? 'Keyframe changed — pre-compile again' : videoState === 'checking' ? 'Checking compiled video' : 'No matching compiled video loaded'}`
+      video.textContent = segment.tracked ? `${index + 1} · ${videoState === 'ready' ? 'Video ✓' : videoState === 'stale' ? 'Video outdated' : videoState === 'checking' ? 'Checking video' : 'Live preview only'}` : '—'
+      video.title = `${segment.label}: ${videoState === 'ready' ? 'Pre-compiled video available' : videoState === 'stale' ? 'Keyframe changed — pre-compile again' : videoState === 'checking' ? 'Checking compiled video' : 'No pre-compiled video. Live trajectory and EM preview remain available.'}`
       const stops = ['#161b22 0%']
       let last = 0
       for (const [a, b] of segment.intervals) {

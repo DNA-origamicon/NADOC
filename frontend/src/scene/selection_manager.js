@@ -1,4 +1,5 @@
 import { coarseSelectionGeometry, coarseConnectionVisible } from './selection_representation.js'
+import { excludedAttachmentNucleotide } from './nanoparticle_attachment_selection.js'
 import { canonicalSelection } from './selection_model.js'
 import { assignClusterSelection } from '../ui/cluster_base_selection.js'
 import { connIdForBead } from './design_queries.js'
@@ -1498,7 +1499,7 @@ export function initSelectionManager(canvas, camera, designRenderer, opts = {}) 
   const _isHiddenReferenceArc = arc =>
     _isHiddenReferenceNuc(arc?.fromNuc) && _isHiddenReferenceNuc(arc?.toNuc)
 
-  const _isHiddenEntry = entry => !isVisibleInstance(entry?.instMesh, entry?.id) ||
+  const _isHiddenEntry = entry => excludedAttachmentNucleotide(store.getState().toolFilters, entry?.nuc ?? entry?.fromNuc) || !isVisibleInstance(entry?.instMesh, entry?.id) ||
     _isHiddenReferenceNuc(entry?.nuc ?? entry?.fromNuc)
 
   // ── State ────────────────────────────────────────────────────────────────

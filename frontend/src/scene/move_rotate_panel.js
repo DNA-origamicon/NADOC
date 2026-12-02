@@ -78,6 +78,7 @@ export function initMoveRotatePanel({
   const _mrFrameSel      = document.getElementById('mr-frame-sel')
   document.getElementById('mr-tether-collisions')?.addEventListener('change', event => {
     clusterGizmo.setCollisionDetection?.(event.target.checked)
+    _proteinController?.setCollisionDetection?.(event.target.checked)
   })
   let   _mrPivotIsJoint  = false
   let   _mrAssemblyCtx   = null
@@ -523,7 +524,10 @@ export function initMoveRotatePanel({
     getAssemblyCtx:               () => _mrAssemblyCtx,
     setAssemblyCtx:               (ctx) => { _mrAssemblyCtx = ctx },
     getPivotIsJoint:              () => _mrPivotIsJoint,
-    setProteinController:         controller => { _proteinController = controller },
+    setProteinController:         controller => {
+      _proteinController = controller
+      controller?.setCollisionDetection?.(document.getElementById('mr-tether-collisions')?.checked ?? true)
+    },
     getProteinController:         () => _proteinController,
     getFrameSpace:                () => _mrFrameSel?.value === 'local' ? 'local' : 'world',
     applyFrame:                   ordinary(_mrApplyFrame),

@@ -118,6 +118,12 @@ export function initProteinGizmo(store, controls, {
   function _previewCurrentTransform() {
     if (!_dummy || !_pivot) return
     let constrainedJoint = null
+    let links = null
+    if (_constraint?.mode === 'tether_network') {
+      const solved = _constraint.motion.solve(_dummy.position, _dummy.quaternion, _dragging)
+      _dummy.position.copy(solved.position); _dummy.quaternion.copy(solved.rotation)
+      links = solved.links
+    }
     if (_constraint?.mode === 'two_ball_joint') {
       const solved = constrainCentroidTransform({
         centroid: new THREE.Vector3(..._pivot),
@@ -135,7 +141,7 @@ export function initProteinGizmo(store, controls, {
       new THREE.Vector3(px, py, pz), _dummy.position, _dummy.quaternion,
     )
     onLive?.(m, {
-      constraint: _constraint,
+      constraint: _constraint, links,
       pivot: new THREE.Vector3(px, py, pz),
       position: _dummy.position.clone(),
       constrainedJoint,
@@ -207,7 +213,8 @@ export function initProteinGizmo(store, controls, {
     if (_sessionStarted) onLiveEnd?.(_attachmentId)
     _sessionStarted = false
     try {
-      await patchAttachment(id, { gizmo_move: move })
+      await patchAttachment(id, { gizmo_move: move, ...(_constraint?.mode === 'tether_network'
+        ? { duplex_moves: _constraint.motion.moves() } : {}) })
     } catch (error) {
       _dirty = true
       throw error
@@ -234,6 +241,7 @@ export function initProteinGizmo(store, controls, {
 
   function reset() {
     if (!_dummy || !_pivot) return false
+    _constraint?.motion?.reset()
     _ensureSession()
     _dummy.position.set(..._pivot)
     _dummy.quaternion.identity()
@@ -281,6 +289,7 @@ export function initProteinGizmo(store, controls, {
     attach,
     detach,
     setMode: _setMode,
+    setCollisionDetection: value => _constraint?.motion?.setEnabled(value),
     setTransform,
     commit: _commit,
     reset,

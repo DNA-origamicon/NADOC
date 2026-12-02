@@ -816,10 +816,16 @@ export function initAnimationPanel(store, { player, captureCurrentCamera, captur
       companionToggle('Bounding box', 'trajectory_show_box', 'Show the periodic cell for this NAMD trajectory keyframe'),
     )
 
+    const emControl = createTrajectoryEMControl(kf, _partMode ? _partDesign : store.getState().currentDesign, patch => _patchKfNoRebuild(kf, patch))
     wrap.trajectoryTimeline = createTrajectoryTimeline({ keyframe: kf, bar, rangeInputs, rangeLabel: rangeLbl,
       downloadStatus, downloadBar, cancelPreparation, getFrameCount: () => _nFrames,
       refreshLabel: () => _setLabel(bar.getRange().start, bar.getRange().end, _nFrames) })
-    wrap.append(createTrajectoryEMControl(kf, _partMode ? _partDesign : store.getState().currentDesign, patch => _patchKfNoRebuild(kf, patch)), wrap.trajectoryTimeline.element, companionToggle('Smooth playback', 'trajectory_smooth_playback',
+    // The EM solver is owned by the display, while this row owns the preview
+    // progress UI.  Connecting them through this short-lived row node avoids a
+    // global listener surviving a keyframe-list rebuild.
+    const emStatus = emControl.querySelector('[data-trajectory-em-status]')
+    if (emStatus) emStatus._setPreviewProgress = progress => wrap.trajectoryTimeline.setEMProgress(progress)
+    wrap.append(emControl, wrap.trajectoryTimeline.element, companionToggle('Smooth playback', 'trajectory_smooth_playback',
       'Interpolate between saved frames, including in pre-compiled presentations'), jobRow, resRow, downloadStatus, downloadBar, cancelPreparation, companionRow, heavyNote)
 
     let _nFrames = 0

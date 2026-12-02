@@ -32,3 +32,19 @@ it('keeps header and expanded buttons in sync and maps playback to the selected 
   expect(button.textContent).toBe('▶')
   expect(progress.hidden).toBe(true)
 })
+
+it('counts selected EM analysis as the second half of trajectory preview preparation', () => {
+  const bar = { el: document.createElement('div'), getRange: () => ({ start: 0, end: 1 }), setPlayhead: vi.fn() }
+  const status = document.createElement('span'), progress = document.createElement('progress'), cancel = document.createElement('button')
+  const timeline = createTrajectoryTimeline({ keyframe: { id: 'k', trajectory_include_em: true }, bar, rangeInputs: document.createElement('div'), rangeLabel: document.createElement('span'),
+    downloadStatus: status, downloadBar: progress, cancelPreparation: cancel, getFrameCount: () => 2, refreshLabel: vi.fn() })
+  timeline.refresh({ id: 'k', status: 'loading', progress: { label: 'Preparing trajectory frames', done: 2, total: 2 } })
+  expect(progress.value).toBe(.5)
+  expect(status.textContent).toContain('50%')
+  timeline.setEMProgress({ active: true, complete: false, done: 1, total: 4 })
+  expect(progress.value).toBe(.625)
+  expect(status.textContent).toContain('63%')
+  timeline.setEMProgress({ active: false, complete: true, done: 4, total: 4 })
+  expect(progress.value).toBe(1)
+  expect(status.textContent).toContain('EM analysis ready')
+})

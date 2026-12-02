@@ -1,8 +1,9 @@
 /** Temporary Join pose. Never patches authored geometry during a drag. */
 import * as THREE from 'three'
+import { joinAxisPaths } from './join_axis_paths.js'
 import { TransformControls } from 'three/addons/controls/TransformControls.js'
 
-export function createJoinMovement({ scene, canvas, getCamera, getControls, getAxes, getClusters, getSites, onChange }) {
+export function createJoinMovement({ scene, canvas, getCamera, getControls, getAxes, getHelices = () => [], getClusters, getSites, onChange }) {
   const root = new THREE.Group(); root.name = 'join-free-movement'; scene.add(root)
   const ghost = new THREE.Group(), hints = new THREE.Group(), target = new THREE.Object3D()
   ghost.name = 'join-free-ghost'; hints.name = 'join-proximity-hints'; root.add(ghost, hints, target)
@@ -30,14 +31,16 @@ export function createJoinMovement({ scene, canvas, getCamera, getControls, getA
     const box = new THREE.Box3()
     for (const id of cluster.helix_ids ?? []) {
       const axis = getAxes()[id]
-      const points = (axis?.samples?.length > 1 ? axis.samples : axis ? [axis.start, axis.end] : []).map(p => new THREE.Vector3(...p))
-      if (points.length < 2) continue
-      points.forEach(p => box.expandByPoint(p))
-      const curve = new THREE.CurvePath()
-      for (let i = 1; i < points.length; i++) if (points[i].distanceToSquared(points[i-1]) > 1e-12) curve.add(new THREE.LineCurve3(points[i-1], points[i]))
-      if (!curve.curves.length) continue
-      ghost.add(new THREE.Mesh(new THREE.TubeGeometry(curve, Math.min(1024, Math.max(16, points.length*3)), 1.04, 8),
-        new THREE.MeshBasicMaterial({ color: 0x60d7ff, transparent: true, opacity: 0.45, depthWrite: false })))
+      for (const path of joinAxisPaths(axis, getHelices().find(h => h.id === id))) {
+        const points = path.map(p => new THREE.Vector3(...p))
+        if (points.length < 2) continue
+        points.forEach(p => box.expandByPoint(p))
+        const curve = new THREE.CurvePath()
+        for (let i = 1; i < points.length; i++) if (points[i].distanceToSquared(points[i-1]) > 1e-12) curve.add(new THREE.LineCurve3(points[i-1], points[i]))
+        if (!curve.curves.length) continue
+        ghost.add(new THREE.Mesh(new THREE.TubeGeometry(curve, Math.min(1024, Math.max(16, points.length*3)), 1.04, 8),
+          new THREE.MeshBasicMaterial({ color: 0x60d7ff, transparent: true, opacity: 0.45, depthWrite: false })))
+      }
     }
     if (box.isEmpty()) { detach(); return false }
     box.getCenter(center); target.position.copy(center); target.quaternion.identity()
@@ -85,12 +88,14 @@ export function createJoinMovement({ scene, canvas, getCamera, getControls, getA
     const ray = new THREE.Raycaster(); ray.setFromCamera(new THREE.Vector2(2*(event.clientX-rect.left)/rect.width-1, 1-2*(event.clientY-rect.top)/rect.height), camera)
     let best = null
     for (const c of getClusters().filter(c => c.eligible)) for (const id of c.helix_ids ?? []) {
-      const axis = getAxes()[id], points = axis?.samples?.length > 1 ? axis.samples : axis ? [axis.start, axis.end] : []
-      for (let i = 1; i < points.length; i++) {
-        const hit = new THREE.Vector3()
-        const distance = ray.ray.distanceSqToSegment(new THREE.Vector3(...points[i-1]), new THREE.Vector3(...points[i]), hit)
-        const depth = hit.distanceTo(camera.position)
-        if (distance < 2.25 && (!best || depth < best.depth)) best = { id: c.cluster_id, depth }
+      const axis = getAxes()[id]
+      for (const points of joinAxisPaths(axis, getHelices().find(h => h.id === id))) {
+        for (let i = 1; i < points.length; i++) {
+          const hit = new THREE.Vector3()
+          const distance = ray.ray.distanceSqToSegment(new THREE.Vector3(...points[i-1]), new THREE.Vector3(...points[i]), hit)
+          const depth = hit.distanceTo(camera.position)
+          if (distance < 2.25 && (!best || depth < best.depth)) best = { id: c.cluster_id, depth }
+        }
       }
     }
     return best?.id ?? null

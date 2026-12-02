@@ -28,6 +28,27 @@ function harness() {
 const run = h => h.api.ordinary('POST', '/design/nanoparticles/gold/biotin-dna', { sequence: 'ACGT' })
 
 describe('ordinary asset transactions', () => {
+  it('preserves the child index when adding revision guards to revert', async () => {
+    const h = harness()
+    await h.api.ordinary('POST', '/design/features/4/revert?sub_index=2')
+    expect(h.request.mock.calls[0][1]).toBe('/design/features/4/revert?sub_index=2&expected_revision=7&expected_design_id=part')
+  })
+  it('builds revision-bearing bodies after an in-flight save finishes', async () => {
+    const h = harness()
+    let finish
+    const saving = h.saves.save(async () => {
+      await new Promise(resolve => { finish = resolve })
+      h.setRevision(8)
+    }, () => true)
+    await vi.waitFor(() => expect(finish).toBeTypeOf('function'))
+    h.request.mockResolvedValue({design:{id:'part'},revision:9})
+    const body = vi.fn(context => ({expected_revision:context.revision,expected_design_id:context.designId}))
+    const operation = h.api.ordinary('POST','/attach',body)
+    expect(body).not.toHaveBeenCalled()
+    finish(); await saving; await operation
+    expect(h.request.mock.calls[0][1]).toContain('expected_revision=8')
+    expect(h.request.mock.calls[0][2]).toEqual({expected_revision:8,expected_design_id:'part'})
+  })
   it('holds autosave through editing and preserves refresh ownership after the editor closes', async () => {
     const h = harness(), context = await h.api.beginEdit(), save = vi.fn()
     const deferred = h.saves.save(save, () => true)

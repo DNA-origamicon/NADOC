@@ -45,16 +45,38 @@ export function createTrajectoryTimeline({ keyframe, bar, rangeInputs, rangeLabe
   transport.className = 'trajectory-transport'
   bar.el.dataset.role = 'trajectory-scrubber'
   element.append(bar.el, transport, rangeInputs, rangeLabel)
-  return { element, transport, bar, getFrameCount,
-    refresh(state) {
+  let latestState = {}, emProgress = null
+  function refresh(state = latestState) {
+      latestState = state
       const active = state.id === keyframe.id, loading = active && state.status === 'loading'
-      downloadBar.hidden = cancelPreparation.hidden = !loading
+      // EM follows frame preparation.  Give the two preparations equal portions of
+      // the visible percentage, so the bar never claims the preview is complete
+      // while its selected trajectory field is still being solved.
+      const emVisible = active && !!emProgress && (emProgress.active || emProgress.complete)
+      downloadBar.hidden = !(loading || emVisible)
+      cancelPreparation.hidden = !loading
       const progress = state.progress
-      if (loading && progress?.total > 0) downloadBar.value = progress.done / progress.total
-      else if (loading) downloadBar.removeAttribute('value')
-      downloadStatus.textContent = loading ? progress?.label || 'Preparing trajectory frames…'
-        : active ? (state.status === 'playing' ? 'Playing selected frames' : 'Preview paused') : 'Choose frames, then play or scrub'
+      if (emVisible) {
+        const total = Number(emProgress.total)
+        const done = Number(emProgress.done)
+        const fraction = total > 0 && Number.isFinite(done) ? Math.max(0, Math.min(1, done / total)) : 0
+        const percent = emProgress.complete ? 100 : Math.round((.5 + .5 * fraction) * 100)
+        downloadBar.value = emProgress.complete ? 1 : .5 + .5 * fraction
+        downloadStatus.textContent = emProgress.complete
+          ? 'Preview preparation complete · EM analysis ready'
+          : `EM analysis: ${Number.isFinite(done) ? done : 0}/${total || '…'} trajectory fields · ${percent}% preview preparation`
+      } else if (loading && progress?.total > 0) {
+        const fraction = Math.max(0, Math.min(1, progress.done / progress.total))
+        downloadBar.value = keyframe.trajectory_include_em ? .5 * fraction : fraction
+        const percent = Math.round((keyframe.trajectory_include_em ? .5 * fraction : fraction) * 100)
+        downloadStatus.textContent = `${progress.label || 'Preparing trajectory frames…'}${keyframe.trajectory_include_em ? ` · ${percent}% preview preparation` : ''}`
+      } else if (loading) {
+        downloadBar.removeAttribute('value')
+        downloadStatus.textContent = progress?.label || 'Preparing trajectory frames…'
+      } else downloadStatus.textContent = active ? (state.status === 'playing' ? 'Playing selected frames' : 'Preview paused') : 'Choose frames, then play or scrub'
       refreshLabel()
-    },
+  }
+  return { element, transport, bar, getFrameCount, refresh,
+    setEMProgress(progress) { emProgress = progress; refresh() },
   }
 }

@@ -230,6 +230,7 @@ import { computeFixedDepths } from './scene/assembly_constraint_graph.js'
 import { initClusterPanel } from './ui/cluster_panel.js'
 import { initClusterFoldingPanel } from './ui/cluster_folding_panel.js'
 import { createGroupPanelBindings } from './app/group_panel_bindings.js'
+import { initStapleGroupPersistence } from './app/staple_group_persistence.js'
 import { initPlatesTab }                          from './ui/plates_tab.js'
 import { initHairpinDimerChecker }                from './ui/hairpin_dimer_checker.js'
 import { initHairpinDimerMarkers }                from './scene/hairpin_dimer_markers.js'
@@ -5660,22 +5661,7 @@ async function main() {
   // of lighting and playback; explicit controls own those lifecycle transitions.
   initPlatesTab({ api, designRenderer, selectionManager, store })
 
-  // Staple groups used to exist only in frontend state. Persist sidebar edits
-  // back into the design so names/colors/membership survive .nadoc save + reload.
-  let _stapleGroupSaveTimer = null
-  store.subscribe((newState, prevState) => {
-    if (newState.strandGroups === prevState.strandGroups || !newState.currentDesign) return
-    const persisted = (newState.currentDesign.staple_groups ?? []).map(group => ({
-      id: group.id, name: group.name, color: group.color ?? null,
-      strandIds: group.strand_ids ?? [],
-    }))
-    if (JSON.stringify(newState.strandGroups ?? []) === JSON.stringify(persisted)) return
-    clearTimeout(_stapleGroupSaveTimer)
-    _stapleGroupSaveTimer = setTimeout(() => {
-      _stapleGroupSaveTimer = null
-      void api.saveStapleGroups(store.getState().strandGroups)
-    }, 100)
-  })
+  initStapleGroupPersistence({ store, api })
 
   // ── Sidebar resize handles ───────────────────────────────────────────────────
   initSettingsDialog({ api })

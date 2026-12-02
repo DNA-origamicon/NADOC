@@ -1,3 +1,4 @@
+import { assetOperationIssue } from './asset_operation_error.js'
 import { attributeFailure } from '../features/feature_history_failure.js'
 
 /** Ordinary asset commands and history edits share the existing recipe jobs. */
@@ -110,9 +111,8 @@ export function createAssetOperationRequests({ store, request, transport, getDoc
         if (response.status === 'running') await new Promise(resolve => setTimeout(resolve, pollMs))
       } while (response.status === 'running')
       if (response.result?.status !== 'ready' || response.source_busy) {
-        const issue = response.result?.issues?.[0]
-        const detail = issue?.code === 'evaluation_rejected' && typeof issue.detail === 'object' ? issue.detail : issue
-        throw Object.assign(new Error(typeof detail?.detail === 'string' ? detail.detail : 'This asset operation cannot regenerate.'),
+        const detail = assetOperationIssue(response.result, response.source_busy)
+        throw Object.assign(new Error(detail.detail),
           { detail: { assessment: response.result, feature_id: detail?.feature_id }, code: detail?.code })
       }
       operation.append = response.result.append
@@ -164,7 +164,8 @@ export function createAssetOperationRequests({ store, request, transport, getDoc
       return run(async context => {
         const query = new URLSearchParams({ expected_revision: context.revision, expected_design_id: context.designId })
         let failure
-        const result = await request(method, `${path}?${query}`, body, { docId: context.docId,
+        const payload = typeof body === 'function' ? body(context) : body
+        const result = await request(method, `${path}${path.includes('?') ? '&' : '?'}${query}`, payload, { docId: context.docId,
           protectedRetry: false, skipSimulationPrepare: true,
           onError: (status, detail) => { failure = Object.assign(new Error(typeof detail === 'string' ? detail : detail?.detail ?? 'Asset operation failed.'), { status, detail }) } })
         if (failure) throw failure

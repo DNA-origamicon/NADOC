@@ -1,5 +1,7 @@
+import { helixDisplayLabel } from '../ui/design_display_labels.js'
 /** Native cluster Join: backend-owned ports, pose preview and atomic scaffold splice. */
 import * as THREE from 'three'
+import { joinAxisPaths } from './join_axis_paths.js'
 import { createJoinMovement } from './cluster_join_movement.js'
 import { createClusterJoinPanel } from '../ui/cluster_join_panel.js'
 import { clusterJoinNativeSignature as nativeSignature } from './cluster_join_document.js'
@@ -95,11 +97,12 @@ export function initClusterJoinTool({
   let status = '', lastPointer = null, visible = [], hovered = null, pendingPick = null, consumedPointer = null, listenedControls = null
   let freeMovement = false, selectionTarget = 'second', hintCount = 0
   let freePose = { world_translation: [0, 0, 0], world_rotation: [0, 0, 0, 1] }
-  let params = { gap_nm: 0.8, roll_deg: 0, tilt_deg: 0, reach_nm: 3 }
-  const panel = panelFactory({ onApply: apply, onReset: reset, onCancel: deactivate, onParameters: updateParameters, onRefresh: refreshSites, onClearSelection: clearSelection, onFreeMovement: toggleFreeMovement, onMovementMode: setMovementMode, onSelectField: selectField })
+  let params = { gap_nm: 0.8, roll_deg: 0, tilt_deg: 0, reach_nm: 3, min_bridge_nt: 0, max_bridge_nt: 8, method: 'corner', max_trim_bp: 8, max_extend_bp: 8 }
+  const panel = panelFactory({ helixLabel: id => helixDisplayLabel(store.getState().currentDesign, id), onApply: apply, onReset: reset, onCancel: deactivate, onParameters: updateParameters, onRefresh: refreshSites, onClearSelection: clearSelection, onFreeMovement: toggleFreeMovement, onMovementMode: setMovementMode, onSelectField: selectField })
   const liveCamera = () => getCamera?.() ?? camera
   const movement = movementFactory({ scene, canvas, getCamera: liveCamera, getControls: () => getControls?.() ?? controls,
     getAxes: () => store.getState().currentHelixAxes ?? {}, getClusters: () => clusters,
+    getHelices: () => store.getState().currentDesign?.helices ?? [],
     getSites: () => sites.filter(isSiteVisible), onChange: pose => {
       if (!active || !freeMovement || applying) return
       freePose = pose; schedulePreview()
@@ -161,16 +164,23 @@ export function initClusterJoinTool({
     for (const id of freeMovement ? [] : ids) {
       const axis = axes[id]
       if (!axis) continue
-      const points = axis.samples?.length > 1 ? axis.samples : [axis.start, axis.end]
-      const mesh = polylineTube(points, 0x60d7ff, 1.04, 0.35)
-      if (!mesh) continue
-      mesh.userData = { helixId: id, joinGhost: true }
-      ghost.add(mesh)
+      const helix = store.getState().currentDesign?.helices?.find(h => h.id === id)
+      for (const points of joinAxisPaths(axis, helix)) {
+        const mesh = polylineTube(points, 0x60d7ff, 1.04, 0.35)
+        if (!mesh) continue
+        mesh.userData = { helixId: id, joinGhost: true }
+        ghost.add(mesh)
+      }
     }
     ghost.matrix.fromArray(result.donor_world_delta); ghost.matrixAutoUpdate = false
+    for (const change of result.terminal_adjustments ?? []) {
+      if (!change.delta_bp) continue
+      const mesh = polylineTube(change.points, change.delta_bp > 0 ? 0xa4f078 : 0xff7799, 1.12, 0.6)
+      if (mesh) { mesh.userData.joinTerminalAdjustment = change.helix_id; bridges.add(mesh) }
+    }
     for (const [index, bridge] of (result.bridges ?? []).entries()) {
       const points = bridge.points ?? [bridge.from?.position ?? bridge.from, bridge.to?.position ?? bridge.to]
-      const color = index % 2 ? 0x72edb6 : 0xffc66b
+      const color = bridge.strand_kind === 'staple' ? 0xd69aff : index % 2 ? 0x72edb6 : 0xffc66b
       const mesh = polylineTube(points, color, 0.28)
       if (!mesh) continue
       mesh.userData = { joinBridge: index, from: bridge.from, to: bridge.to }
@@ -247,11 +257,14 @@ export function initClusterJoinTool({
     }
   }
   function requestBody() {
-    if (freeMovement) return { mode: 'free', moving_cluster_id: second.cluster_id, fixed_cluster_id: first?.cluster_id ?? null, ...freePose, reach_nm: params.reach_nm, expected_design_id: bound.design.id, expected_revision: bound.revision }
+    const bounds = { method: params.method, max_trim_bp: params.max_trim_bp, max_extend_bp: params.max_extend_bp, min_bridge_nt: params.min_bridge_nt, max_bridge_nt: params.max_bridge_nt }
+    if (freeMovement) return { mode: 'free', moving_cluster_id: second.cluster_id, fixed_cluster_id: first?.cluster_id ?? null, ...freePose, ...bounds, reach_nm: params.reach_nm, expected_design_id: bound.design.id, expected_revision: bound.revision }
     return { first: { cluster_id: first.cluster_id, port_id: first.id }, second: { cluster_id: second.cluster_id, port_id: second.id }, gap_nm: params.gap_nm, roll_deg: params.roll_deg, tilt_deg: params.tilt_deg,
-      expected_design_id: bound.design.id, expected_revision: bound.revision }
+      ...bounds, expected_design_id: bound.design.id, expected_revision: bound.revision }
   }
   function validParameters() {
+    if (!['flexible', 'end_to_end', 'corner'].includes(params.method) || ![params.max_trim_bp, params.max_extend_bp].every(v => Number.isInteger(v) && v >= 0 && v <= 32)) return false
+    if (!Number.isInteger(params.min_bridge_nt) || !Number.isInteger(params.max_bridge_nt) || params.min_bridge_nt < 0 || params.max_bridge_nt > 64 || params.min_bridge_nt > params.max_bridge_nt) return false
     if (freeMovement) return Number.isFinite(params.reach_nm) && params.reach_nm >= 0.3 && params.reach_nm <= 10
     return Number.isFinite(params.gap_nm) && params.gap_nm >= 0.3 && params.gap_nm <= 10 && Number.isFinite(params.roll_deg) && Math.abs(params.roll_deg) <= 180 && Number.isFinite(params.tilt_deg) && Math.abs(params.tilt_deg) <= 60
   }
@@ -260,7 +273,7 @@ export function initClusterJoinTool({
     if (!active || (!first && !freeMovement) || !second || applying) { renderPanel(); return }
     if (needsResync) { status = 'The previous join result is unknown. Refresh the design before continuing.'; renderPanel(); return }
     if (freeMovement) hintCount = movement.showHints(params.reach_nm, first?.cluster_id)
-    if (!validParameters()) { movement.clearHints(); status = freeMovement ? 'Enter a connection reach from 0.3–10 nm.' : 'Enter a gap from 0.3–10 nm, roll from −180–180°, and tilt from −60–60°.'; renderPanel(); return }
+    if (!validParameters()) { movement.clearHints(); status = 'Enter whole-number bridge lengths from 3–64 nt, with minimum ≤ maximum. ' + (freeMovement ? 'Connection reach must be 0.3–10 nm.' : 'Gap must be 0.3–10 nm, roll −180–180°, and tilt −60–60°.'); renderPanel(); return }
     if (!documentMatches(bound)) { status = 'The design changed. Refresh attachment sites before joining.'; renderPanel(); return }
     if (!revisionCurrent(bound)) { void refreshSites({ preserveSelection: true }); return }
     previewLoading = true; status = 'Checking all nearby attachments and clearance…'; renderPanel()
@@ -281,7 +294,7 @@ export function initClusterJoinTool({
       if (result.valid) {
         drawPreview(result)
         if (freeMovement) movement.clearHints()
-        status = freeMovement ? `${result.connection_count ?? 1} compatible connections. Apply commits this pose and all colored bridges in one undoable edit.` : 'Cyan shows the moved cluster. Amber and green arrows show the two scaffold bridges. Apply joins them in one undoable edit.'
+        status = ['end_to_end', 'corner'].includes(result.method) ? 'Green terminal overlays show extension; pink shows trimming. Amber/green bridges join scaffolds; purple bridges join staples. Review the per-helix changes before Apply.' : freeMovement ? `${result.connection_count ?? 1} compatible connections. Apply commits this pose and all colored bridges in one undoable edit.` : 'Cyan shows the moved cluster. Amber and green arrows show the two scaffold bridges. Apply joins them in one undoable edit.'
       } else status = (result.errors ?? []).map(describe).join(' · ') || 'These attachment points cannot be joined. Choose another point or adjust placement.'
       refreshMarkers()
     } catch (error) {
@@ -445,7 +458,7 @@ export function initClusterJoinTool({
       needsResync = !!resyncPin && documentMatches(resyncPin)
       if (!needsResync) resyncPin = null
       bound = { token: getDocumentToken(), design, signature: nativeSignature(design), revision: null }
-      active = true; root.visible = true; first = null; second = null; sites = []; clusters = []; params = { gap_nm: 0.8, roll_deg: 0, tilt_deg: 0, reach_nm: 3 }; freeMovement = false; selectionTarget = 'second'; hintCount = 0
+      active = true; root.visible = true; first = null; second = null; sites = []; clusters = []; params = { gap_nm: 0.8, roll_deg: 0, tilt_deg: 0, reach_nm: 3, min_bridge_nt: 0, max_bridge_nt: 8, method: 'corner', max_trim_bp: 8, max_extend_bp: 8 }; freeMovement = false; selectionTarget = 'second'; hintCount = 0
       store.setState({ joinActive: true })
       canvas.addEventListener('pointermove', onMove, true)
       canvas.addEventListener('pointerdown', onDown, true)

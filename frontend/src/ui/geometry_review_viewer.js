@@ -117,6 +117,24 @@ export function createAttachmentReviewViewer(host, id, bundle, representation) {
         for (let i = 0; i < rows.length; i += stride) line([rows[i].from,rows[i].to],0xffd33d)
       }
     }
+    if (bundle.show_nanoparticles) {
+      const sides = id === 'current' || id === 'candidate' ? [id] : ['current','candidate']
+      for (const side of sides) for (const p of bundle[`${side}_design`].nanoparticles ?? []) {
+        const mesh = new THREE.Mesh(new THREE.SphereGeometry(p.diameter_nm / 2, 32, 24),
+          new THREE.MeshBasicMaterial({ color: sides.length === 1 ? 0xd6ad36 : side === 'current' ? 0x52c7ff : 0xff72ca,
+            transparent: true, opacity: .32, depthWrite: false }))
+        mesh.position.set(p.pose.values[3], p.pose.values[7], p.pose.values[11])
+        markers.add(mesh)
+      }
+    }
+    if (bundle.multi_anchor) for (const side of id === 'current' || id === 'candidate' ? [id] : ['current','candidate']) {
+      for (const anchor of bundle.measurements[side].anchors) {
+        line([anchor.root_nm, anchor.joint_nm], side === 'current' ? 0x52c7ff : 0xff72ca)
+        const root = new THREE.Mesh(new THREE.SphereGeometry(.35, 12, 8),
+          new THREE.MeshBasicMaterial({color:0xffd33d,wireframe:true}))
+        root.position.set(...anchor.root_nm); markers.add(root)
+      }
+    }
     render()
   }
   function frame(box) {
@@ -126,9 +144,20 @@ export function createAttachmentReviewViewer(host, id, bundle, representation) {
     camera.near=Math.max(radius/1000,.001); camera.far=Math.max(radius*50,100)
     camera.updateProjectionMatrix(); controls.update(); render()
   }
+  function focusAttachments() {
+    const box = new THREE.Box3()
+    for (const side of ['current','candidate']) for (const anchor of bundle.measurements[side].anchors) {
+      box.expandByPoint(new THREE.Vector3(...anchor.root_nm)); box.expandByPoint(new THREE.Vector3(...anchor.joint_nm))
+    }
+    frame(box)
+  }
   function fit() {
     const box = new THREE.Box3()
     for (const side of ['current','candidate']) for (const a of bundle[side].atoms) box.expandByPoint(new THREE.Vector3(a.x,a.y,a.z))
+    if (bundle.show_nanoparticles) for (const side of ['current','candidate']) for (const p of bundle[`${side}_design`].nanoparticles ?? []) {
+      const center = new THREE.Vector3(p.pose.values[3], p.pose.values[7], p.pose.values[11])
+      box.expandByPoint(center.clone().addScalar(p.diameter_nm/2)); box.expandByPoint(center.clone().addScalar(-p.diameter_nm/2))
+    }
     frame(box)
   }
   function focusAtoms(serials) {
@@ -147,7 +176,7 @@ export function createAttachmentReviewViewer(host, id, bundle, representation) {
   const observer=new ResizeObserver(resize); observer.observe(host)
   controls.addEventListener('change',render)
   resize(); rebuild(); fit()
-  return {camera, controls, fit, focusAtoms, setRepresentation:rebuild,
+  return {camera, controls, fit, focusAttachments, focusAtoms, setRepresentation:rebuild,
     isRendered:()=>completed>0 && completed===requested, dispose() {
     alive=false; cancelAnimationFrame(pending); observer.disconnect(); controls.dispose()
     for (const dispose of layers) dispose()

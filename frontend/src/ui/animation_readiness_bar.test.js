@@ -53,6 +53,8 @@ it('retains readiness on same-document rebuilds and separates compiled video sta
   expect(document.querySelector('[role="progressbar"]').dataset.readyPercent).toBe('100')
   bar.setCompiled(new Map([['k', 'ready']]))
   expect(document.querySelector('[data-role="animation-compiled-readiness"]').textContent).toContain('Video ✓')
+  bar.setCompiled(new Map())
+  expect(document.querySelector('[data-role="animation-compiled-readiness"]').textContent).toContain('Live preview only')
   bar.update({ jobId: 'a', phase: 'frames', done: 1, total: 4 })
   expect(document.querySelector('[role="progressbar"]').getAttribute('aria-valuenow')).toBe('25')
   expect(document.querySelector('[role="progressbar"]').firstChild.style.background).toContain('rgb(31, 111, 235)')

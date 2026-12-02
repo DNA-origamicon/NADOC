@@ -5,10 +5,11 @@ export function showAssetOperationProgress({ title, cancel }) {
   let publishing = false, closing = false
   // Native top-layer ownership keeps Cancel above the launching coating dialog.
   const modal = document.createElement('dialog')
-  modal.className = 'modal modal--sm'
+  modal.className = 'modal modal--sm asset-operation-progress'
+  modal.style.cssText = 'margin:auto;padding:0;color:var(--color-text-primary)'
   modal.setAttribute('role', 'dialog'); modal.setAttribute('aria-label', title)
-  const heading = document.createElement('h3'); heading.textContent = title
-  const status = document.createElement('p'); status.setAttribute('role', 'status')
+  const heading = document.createElement('h3'); heading.textContent = title; heading.className = 'modal__header'
+  const status = document.createElement('p'); status.setAttribute('role', 'status'); status.className = 'modal__body'
   function close() {
     if (publishing && !closing) return
     if (!closing) cancel()
@@ -20,7 +21,9 @@ export function showAssetOperationProgress({ title, cancel }) {
   const stop = createButton({ label: 'Cancel', onClick: close })
   const retry = createButton({ label: 'Refresh result', onClick: () => retry.action?.() })
   retry.hidden = true
-  modal.append(heading, status, stop, retry)
+  const actions = document.createElement('div'); actions.className = 'modal__actions'
+  actions.append(stop, retry)
+  modal.append(heading, status, actions)
   modal.addEventListener('cancel', event => { event.preventDefault(); close() })
   document.body.append(modal)
   if (typeof modal.showModal === 'function') modal.showModal()

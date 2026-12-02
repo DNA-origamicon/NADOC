@@ -1,6 +1,7 @@
 /** Sole writer for canonical selection state. */
 
 import { conjugateStrandRefs } from './element_clipboard.js'
+import { excludedAttachmentRef } from './nanoparticle_attachment_selection.js'
 
 import { createSelectionState, reduceSelection, reconcileSelection } from './selection_model.js'
 
@@ -8,6 +9,7 @@ export function createSelectionController({ store, context = 'design' }) {
   if (!store?.getState || !store?.setState) throw new TypeError('selection controller requires a store')
 
   const commit = (selection, skipUnchanged = false) => {
+    selection = { ...selection, items: selection.items.filter(ref => !excludedAttachmentRef(store.getState().toolFilters, ref)) }
     const related = selection.context === 'design' ? conjugateStrandRefs(store.getState().currentDesign, selection.items) : []
     const canonical = createSelectionState({ ...selection, items: [...selection.items, ...related], primary: selection.primary })
     if (skipUnchanged && JSON.stringify(canonical) === JSON.stringify(createSelectionState(store.getState().selection))) return canonical

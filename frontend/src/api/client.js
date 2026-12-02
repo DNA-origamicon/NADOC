@@ -1,3 +1,5 @@
+import { sidebarStapleGroups } from './staple_groups.js'
+import { requiresRevertJob } from './history_revert_job.js'
 import { showSolverResourceDenial } from '../ui/solver_resource_denial.js'
 import { flexRangeQuery } from '../ui/md_flex_range.js'
 import { cancelHistoryPreview } from './history_preview.js'
@@ -846,13 +848,7 @@ async function _applyDesignResponse(json, {
     }
   }
   if (json.design && Array.isArray(json.design.staple_groups)) {
-    const validIds = new Set((json.design.strands ?? []).map(s => s.id))
-    updates.strandGroups = json.design.staple_groups.map(group => ({
-      id: group.id,
-      name: group.name,
-      color: group.color ?? null,
-      strandIds: (group.strand_ids ?? []).filter(id => validIds.has(id)),
-    }))
+    updates.strandGroups = sidebarStapleGroups(json.design)
   }
   if (skipGeometry) {
     // Plan B caller (cluster-transform commit) — apply ONLY design +
@@ -1166,13 +1162,7 @@ async function _applyGetDesignResponse(json, metadataOnly) {
     loopStrandIds:    json.validation?.loop_strand_ids ?? [],
   }
   if (json.design && Array.isArray(json.design.staple_groups)) {
-    const validIds = new Set((json.design.strands ?? []).map(s => s.id))
-    updates.strandGroups = json.design.staple_groups.map(group => ({
-      id: group.id,
-      name: group.name,
-      color: group.color ?? null,
-      strandIds: (group.strand_ids ?? []).filter(id => validIds.has(id)),
-    }))
+    updates.strandGroups = sidebarStapleGroups(json.design)
     updates.strandGroupsHistory = []
   }
   // Sync unligated crossover marker set from every design fetch — including
@@ -2440,11 +2430,11 @@ export async function bindNanoparticleStrand(id, strandId, overhangId) {
 }
 
 export async function attachNanoparticleToOverhang(id, overhangId, options = {}) {
-  return assetOperationAPI.ordinary('POST', `/design/nanoparticles/${id}/attach-overhang`, {
+  return assetOperationAPI.ordinary('POST', `/design/nanoparticles/${id}/attach-overhang`, context => ({
     overhang_id: overhangId, ...options,
-    expected_design_id: store.getState().currentDesign?.id,
-    expected_revision: currentRevisionWatermark(),
-  }, { label: 'Fit nanoparticle attachment' })
+    expected_design_id: context.designId,
+    expected_revision: context.revision,
+  }), { label: 'Fit nanoparticle attachment' })
 }
 
 export async function getNanoparticleConnectionVersions(id) {
@@ -4238,6 +4228,11 @@ export async function revertToBeforeFeature(index, subIndex = null) {
   const path = subIndex == null
     ? `/design/features/${index}/revert`
     : `/design/features/${index}/revert?sub_index=${subIndex}`
+  if (requiresRevertJob(store.getState().currentDesign, index, subIndex)) {
+    const result = await assetOperationAPI.ordinary('POST', path, undefined, { label: 'Revert feature' })
+    _clearStaleSelections()
+    return result
+  }
   const json = await _request('POST', path)
   // Delta-only entries (notably move/rotate) can revert without changing
   // topology. Route those responses through the same in-place renderer paths

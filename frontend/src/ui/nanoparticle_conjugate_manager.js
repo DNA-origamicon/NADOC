@@ -165,7 +165,8 @@ export function initNanoparticleConjugateManager({ api, store } = {}) {
     }
     function draw(n) {
       corona.clear(); const golden = Math.PI * (3 - Math.sqrt(5)), radius = particle.diameter_nm / 2
-      for (let i = 0; i < n; i++) {
+      for (let sample = 0; sample < Math.min(n, 128); sample++) {
+        const i = Math.floor(sample * n / Math.min(n, 128))
         const y = 1 - 2 * (i + .5) / n, rr = Math.sqrt(Math.max(0, 1 - y*y)), a = golden*i, dir = new THREE.Vector3(rr*Math.cos(a), y, rr*Math.sin(a))
         if (handleReady) addFullHandle(dir, radius)
         else corona.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([dir.clone().multiplyScalar(radius), dir.clone().multiplyScalar(radius + 3)]), new THREE.LineBasicMaterial({ color: 0x39c0ff })))
@@ -175,7 +176,7 @@ export function initNanoparticleConjugateManager({ api, store } = {}) {
     function resize() { const w = preview.clientWidth || 1, h = preview.clientHeight || 1; renderer.setSize(w, h, false); camera.aspect = w/h; camera.updateProjectionMatrix() }
     function summary() {
       if (!estimate) return
-      if (scheme.value !== 'streptavidin') census.textContent = `${particle.diameter_nm} nm gold · ${manualStrandCount(count.value)} DNA strands`
+      if (scheme.value !== 'streptavidin') census.textContent = `${particle.diameter_nm} nm gold · ${manualStrandCount(count.value)} DNA strands${Number(count.value) > 128 ? " · preview shows 128 representative strands" : ""}`
       const n = manualStrandCount(count.value); count.value = n
       const s = conjugationSummary(n, estimate), capacityRange = estimate.estimated_capacity_range?.join('–') ?? s.capacity
       const overCapacity = n > s.capacity
@@ -195,7 +196,17 @@ export function initNanoparticleConjugateManager({ api, store } = {}) {
     }
     overhangs.forEach(ov => {
       const row = document.createElement('div'); row.className = 'ohc-list-row'; row.style.cssText = 'padding:6px 9px;cursor:pointer;font-size:12px;border-bottom:1px solid #21262d;'; row.textContent = overhangLabel(ov)
-      row.onclick = () => { selectedOverhang = ov; list.querySelectorAll('.ohc-list-row').forEach(r => r.classList.remove('is-selected')); row.classList.add('is-selected'); sequence.value = reverseComplement(ov.sequence); sequence.placeholder = sequence.value ? '' : '(overhang has no sequence)'; createHandle.disabled = !sequence.value; handleReady = false; apply.disabled = true; count.value = 1; range.value = 0; summary(); status.textContent = '' }
+      row.onclick = () => {
+        if (selectedOverhang?.id === ov.id) { editedSequence(); return }
+        selectedOverhang = ov
+        list.querySelectorAll('.ohc-list-row').forEach(r => r.classList.remove('is-selected'))
+        row.classList.add('is-selected')
+        sequence.value = reverseComplement(ov.sequence)
+        sequence.placeholder = sequence.value ? '' : '(overhang has no sequence)'
+        createHandle.disabled = !sequence.value
+        handleReady = false; apply.disabled = true
+        summary(); status.textContent = ''
+      }
       list.appendChild(row)
     })
     createHandle.onclick = () => { if (!/^[ACGT]{1,500}$/.test(sequence.value)) return; handleReady = true; apply.disabled = false; summary(); status.textContent = selectedOverhang ? `${sequence.value.length} nt complementary handle ready for ${selectedOverhang.label || selectedOverhang.id}.` : `${sequence.value.length} nt standalone handle ready.` }

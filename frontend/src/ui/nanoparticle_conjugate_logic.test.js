@@ -9,6 +9,9 @@ describe('nanoparticle conjugation coverage controls', () => {
     expect([5, 6, 7, 8].map(step => sliderCount(step, 40))).toEqual([10, 20, 30, 40])
     expect(countSliderStep(30, 40)).toBe(7)
   })
+  it('preserves 100% coverage for 100 nm gold', () => {
+    expect(manualStrandCount(sliderCount(8, 3142))).toBe(3142)
+  })
   it('reports density and spacing from spherical surface area', () => {
     const result = conjugationSummary(10, { surface_area_nm2: 100, estimated_capacity: 20 })
     expect(result).toEqual({ count: 10, density: 0.1, spacing: Math.sqrt(10), capacity: 20 })
