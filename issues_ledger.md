@@ -1,5 +1,18 @@
 # Issues & bugs ledger — "fix next issue" loop
 
+## ISSUE-298 — NP application replay diverges from native math (2026-12-02, OPEN)
+
+After integrating the outstanding nanoparticle application/distal work, five
+`tests/test_part_np_application_commands.py` cases and
+`test_nanoparticle_distal_review.py::test_review_search_preserves_roots_and_replays_saved_commands`
+fail. The replayed design differs from the existing native helper result in
+nanoparticle, helix and duplex records (explicit 5p end-to-root and 3p
+root-to-root application, apply-pending lifecycle, conflict-selector switch and
+unequal-length handles). Present before the master merge, so not a merge artifact.
+A fix changes molecular placement: diagnose, then provide an A/B review under the
+geometry authorization gate before changing behaviour. User chose to push to
+master with this tracked.
+
 ## ISSUE-278 — Cloud video scene differs between benchmark worker startups (2026-11-30)
 
 - **Observed:** identical frozen Plasmonic animation input produced 241 native
