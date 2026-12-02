@@ -1,3 +1,5 @@
+import { nanoparticleTetherModel, createNanoparticleTetherMotion } from './nanoparticle_tether_motion.js'
+import { getClusterDuplexTethers } from '../api/client.js'
 import { placementIntegrityFailure } from '../viewer/native_placement.js'
 import * as THREE from 'three'
 import { createMultiColorGlowLayer } from './glow_layer.js'
@@ -27,6 +29,9 @@ export function initNanoparticleSubsystem({ scene, store, controls, camera, canv
   let liveHelixIds = []
   let livePivot = null
   let movementConstraints = new Map()
+  let tetherLoad = null
+  let tetherDesign = null
+  let tetherParticle = null
 
   // The editor has no studio environment: diffuse colour and a small emissive
   // fill keep gold readable, while broad highlights retain the sphere's shape.
@@ -80,22 +85,12 @@ export function initNanoparticleSubsystem({ scene, store, controls, camera, canv
     }
   }
 
-  // The shared panel is composed before this subsystem and can temporarily be
-  // rebound by other selection subscribers.  Keep the nanoparticle gizmo as a
-  // direct participant in the actual UI buttons so Apply can never fall
-  // through to a cluster action while an NP is visibly attached.
-  document.getElementById('mr-apply-btn')?.addEventListener('click', () => {
-    if (gizmo?.isAttached?.()) gizmo.commit?.()
-  })
-  document.getElementById('mr-cancel-btn')?.addEventListener('click', () => {
-    if (gizmo?.isAttached?.()) gizmo.cancel?.()
-  })
-  document.getElementById('mr-reset-btn')?.addEventListener('click', () => {
-    if (gizmo?.isAttached?.()) gizmo.reset?.()
-  })
+  // The shared Move/Rotate session owns Apply/Cancel/Reset. A second listener
+  // here races its commit and can close the session before the request finishes.
 
   let externalView = null
   function rebuild() {
+    tetherLoad = null; tetherDesign = null
     const view = externalView ?? store.getState()
     for (const glow of dotGlows.values()) glow.clear()
     dotGlows.clear()
@@ -210,6 +205,10 @@ export function initNanoparticleSubsystem({ scene, store, controls, camera, canv
     return mesh?.getWorldPosition(new THREE.Vector3()) ?? null
   }
 
+  const previewFrame = update => {
+    const display = designRenderer?.getDisplayGeometry?.()
+    return display ? display.transaction('nanoparticle-preview', update) : update()
+  }
   const gizmo = initProteinGizmo(store, controls, {
     patchAttachment: patchNanoparticle,
     noun: 'Nanoparticle',
@@ -232,20 +231,48 @@ export function initNanoparticleSubsystem({ scene, store, controls, camera, canv
       livePivot = centroid(id)
       if (liveHelixIds.length) designRenderer?.captureClusterBase?.(liveHelixIds)
       const constraint = movementConstraints.get(id)
+      let append = liveHelixIds.length > 0
+      for (const link of constraint?.model?.links ?? []) {
+        designRenderer?.getHelixCtrl?.()?.captureClusterBase(
+          link.cluster.helix_ids, link.cluster.domain_ids?.length ? link.cluster.domain_ids : null, append,
+        )
+        append = true
+      }
       if (constraint?.helix_id) designRenderer?.getHelixCtrl?.()?.captureClusterBase(
         [constraint.helix_id], constraint.domain_ids?.length ? constraint.domain_ids : null,
+        liveHelixIds.length > 0,
       )
     },
-    onLive: (matrix, detail) => {
+    onLive: (matrix, detail) => previewFrame(() => {
       const mesh = meshes.get(gizmo.getAttachmentId())
       if (mesh) {
         mesh.matrix.copy(matrix).multiply(poseMatrix(store.getState().currentDesign?.nanoparticles?.find(p => p.id === mesh.userData.nanoparticleId)))
         mesh.matrixAutoUpdate = false
+        mesh.updateMatrixWorld(true)
+      }
+      for (const connector of connectorRoot.children) {
+        if (connector.userData.nanoparticleId !== gizmo.getAttachmentId()) continue
+        connector.matrix.copy(matrix); connector.matrixAutoUpdate = false
+        connector.updateMatrixWorld(true)
       }
       if (liveHelixIds.length && detail?.pivot && detail?.position && detail?.rotation) {
         designRenderer?.applyClusterTransform?.(
           liveHelixIds, detail.pivot, detail.position, detail.rotation,
         )
+      }
+      for (const link of detail?.links ?? []) {
+        const origin = new THREE.Vector3(...link.origin), position = new THREE.Vector3(...link.pose.pos)
+        const rotation = new THREE.Quaternion(...link.pose.quat)
+        designRenderer?.getHelixCtrl?.()?.applyClusterTransform(
+          link.cluster.helix_ids, origin, position, rotation,
+          link.cluster.domain_ids?.length ? link.cluster.domain_ids : null,
+        )
+        const connector = connectorRoot.children.find(c => c.userData.strandId === link.strandId)
+        if (connector) {
+          const sulfur = new THREE.Vector3(...connector.userData.sulfurPosition).applyMatrix4(matrix)
+          const dna = new THREE.Vector3(...connector.userData.backbonePosition).sub(origin).applyQuaternion(rotation).add(position)
+          connector.matrix.identity(); connector.geometry.setFromPoints([sulfur, dna]); connector.updateMatrixWorld(true)
+        }
       }
       const constraint = detail?.constraint
       if (constraint?.helix_id && detail.constrainedJoint) {
@@ -260,8 +287,13 @@ export function initNanoparticleSubsystem({ scene, store, controls, camera, canv
           )
         }
       }
-    },
+    }),
     onLiveEnd: () => {},
+    onTransform: (translation, rotation) => {
+      const euler = new THREE.Euler().setFromQuaternion(new THREE.Quaternion(...rotation), 'XYZ')
+      moveRotatePanel?.setTransformValues?.(...translation,
+        ...[euler.x, euler.y, euler.z].map(THREE.MathUtils.radToDeg))
+    },
   })
 
   function syncSelection(reanchor = false) {
@@ -271,6 +303,38 @@ export function initNanoparticleSubsystem({ scene, store, controls, camera, canv
     refreshAppearance()
     const moveActive = !!store.getState().translateRotateActive
     if (id && meshes.has(id) && moveActive) {
+      if (gizmo.getAttachmentId() && gizmo.getAttachmentId() !== id) {
+        gizmo.cancel()
+        return
+      }
+      const state = store.getState(), design = state.currentDesign
+      const versions = (design.nanoparticle_connection_versions ?? []).filter(v => v.applied && v.nanoparticle_id === id)
+      if (versions.length && movementConstraints.get(id)?.mode !== 'tether_network') {
+        if (tetherDesign !== design || tetherParticle !== id) {
+          tetherDesign = design; tetherParticle = id; tetherLoad = null
+        }
+        if (!tetherLoad) {
+          const clusters = versions.map(v => (design.cluster_transforms ?? []).find(c => c.overhang_duplex_driver_id === v.overhang_id))
+          tetherLoad = Promise.all(clusters.map(async c => {
+            if (!c?.id) throw new Error('Nanoparticle duplex cluster is missing.')
+            return [c.id, await getClusterDuplexTethers(c.id)]
+          })).then(entries => {
+            if (store.getState().currentDesign !== design) {
+              tetherLoad = null
+              syncSelection(true)
+              return
+            }
+            const model = nanoparticleTetherModel(design, state.currentGeometry, id, new Map(entries))
+            movementConstraints.set(id, {mode:'tether_network',model,motion:createNanoparticleTetherMotion(model)})
+            syncSelection(true)
+          }).catch(error => {
+            const hint = document.getElementById('mr-session-hint')
+            if (store.getState().currentDesign === design && hint) hint.textContent = error.message
+          })
+        }
+        return
+      }
+
       if (reanchor || gizmo.getAttachmentId() !== id) gizmo.attach(
         id, scene, camera, canvas, centroid(id), movementConstraints.get(id) ?? null,
       )
@@ -286,7 +350,7 @@ export function initNanoparticleSubsystem({ scene, store, controls, camera, canv
         ? `Quantum dot · ${particle.quantum_dot?.product_name ?? ''}` : 'Gold nanosphere'} · ${id}`
       const hint = document.getElementById('mr-session-hint')
       if (hint) hint.textContent = movementConstraints.has(id)
-        ? 'Drag the nanoparticle joint. The handle duplex swings rigidly between two ball joints.'
+        ? 'Move the nanoparticle; rigid overhang duplexes follow through flexible root and conjugation tethers.'
         : 'Drag the nanoparticle gizmo. Press T or R to change mode.'
     } else if (gizmo.isAttached()) gizmo.cancel()
     if (!id || !meshes.has(id) || !moveActive) {
