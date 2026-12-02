@@ -423,7 +423,7 @@ export function initSlicePlane(scene, camera, canvas, controls, { onExtrude, get
 
   function _isSquareLattice() {
     const helices = getDesign?.()?.helices
-    if (!helices?.length) return _latticeType === 'SQUARE'
+    if (!helices?.length) return (getDesign?.()?.lattice_type ?? _latticeType) === 'SQUARE'
     return Math.abs(helices[0].twist_per_bp_rad - SQUARE_TWIST_PER_BP_RAD) < 1e-4
   }
 
@@ -1866,8 +1866,7 @@ export function initSlicePlane(scene, camera, canvas, controls, { onExtrude, get
       if (_sliceScaffoldRec) _sliceScaffoldRec.textContent = ''
       return
     }
-    // Default length is 0 (no preview while picking) → prompt for a length but still
-    // show the scaffold recommendations below (they tell the user what to enter).
+    // A manually cleared/zero length still leaves scaffold recommendations available.
     _sliceTotalBpEl.textContent = absBp === 0
       ? 'Set a length (or pick a recommendation) →'
       : `${count} × ${bp < 0 ? '-' : ''}${absBp} bp = ${bp < 0 ? '-' : ''}${count * absBp} bp total`
@@ -1909,8 +1908,10 @@ export function initSlicePlane(scene, camera, canvas, controls, { onExtrude, get
     e.stopPropagation()
     _sliceUnitSelect && (_sliceUnitSelect.value = 'bp')
     _sliceLengthInput.value = btn.dataset.bp
-    _updateSliceTotalBp()
-    _updatePreview()
+    _applyLengthStep()
+    // Update the preview first, then let the panel fit its new bounds. The click
+    // cannot bubble: rebuilding the chips also detaches its original target.
+    _sliceLengthInput.dispatchEvent(new Event('input', { bubbles: true }))
   })
 
   // Refresh the sidebar Extrude panel's live readouts (helix count, total bp,
@@ -2162,10 +2163,9 @@ export function initSlicePlane(scene, camera, canvas, controls, { onExtrude, get
     setExtrudeUiOpen(open) {
       _extrudeUiOpen = !!open
       if (_extrudeUiOpen) {
-        // Start every extrude session at length 0 → no ghost preview obscures the
-        // cells while the user is still selecting; the preview appears once they
-        // enter a non-zero length.
-        if (_sliceLengthInput) _sliceLengthInput.value = '0'
+        // Start each session in bp; the section stage hides the length preview.
+        if (_sliceUnitSelect) _sliceUnitSelect.value = 'bp'
+        if (_sliceLengthInput) _sliceLengthInput.value = _isSquareLattice() ? '64' : '42'
         _applyLengthStep()
         _refreshExtrudeUi()
       } else {

@@ -1955,3 +1955,15 @@ section, press Enter: the viewer label changes, one undo restores it, and the fe
 shows "Label helix …". Backend reconstruction and the label command are tested in
 `tests/test_import_reconstruction.py`; the dialog/toast/editor units in
 `import_origami_options.test.js` / `helix_label_editor.test.js`; the menu flow is not.
+
+### MV-74 — Extrusion defaults and scaffold recommendation framing (PENDING, 2026-12-02)
+
+Open Extrude in honeycomb and square parts: expect 42 bp and 64 bp respectively,
+including straight/deformed continuation entry points. Select cells, click Next,
+then a scaffold recommendation: the camera must fit the full new preview.
+Previous/Next retains the selected length, reopening starts at the lattice default,
+and history editing restores the recorded length. Regression coverage is prepared
+in `frontend/e2e/extrude_defaults.spec.js` and
+`frontend/src/scene/slice_plane_selection.test.js`. Execution was blocked by another
+session's long-running corner continuity check holding the validation guard;
+syntax and diff checks passed, but unit/browser/smoke checks remain pending.

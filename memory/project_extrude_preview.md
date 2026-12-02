@@ -15,6 +15,14 @@ Reorganized October 17, 2026. Read the retained contracts here, then only the
 matching detail below. Dated results and old handoffs are not new verification
 or authorization; current user instructions and `CLAUDE.md` take precedence.
 
+## Extrusion starting lengths (2026-12-02)
+
+Each desktop Extrude session starts in bp at 42 for honeycomb or 64 for square,
+including context-driven extrusion. Previous/Next retains the chosen length;
+history editing still restores recorded parameters. Scaffold recommendation chips
+emit a bubbling length-input event after setting bp units, updating both the
+preview and the shared camera fit.
+
 ## Shared desktop cross-section workflow (2026-11-11)
 
 Extrude now opens Step 1 with the source plane normal to the camera and orbit

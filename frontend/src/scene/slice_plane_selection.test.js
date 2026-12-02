@@ -89,3 +89,41 @@ it('toggles mouse box selection with Tab, not in fields, and cleans up cancelled
     spy.mockRestore()
   }
 })
+
+it.each([['HONEYCOMB', '42', '7'], ['SQUARE', '64', '8']])('starts %s extrusions in bp and emits updated recommendation bounds', (lattice, length, step) => {
+  document.body.innerHTML = '<div id="extrude-panel"><input id="slice-length"><select id="slice-unit"><option>bp</option><option>nm</option></select><div id="slice-total-bp"></div><div id="slice-scaffold-rec"></div></div>'
+  const context = new Proxy({ measureText: () => ({ width: 20 }) }, { get: (target, key) => target[key] ?? (() => {}) })
+  const spy = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(context)
+  const canvas = document.createElement('canvas')
+  const scene = new THREE.Scene()
+  const sp = initSlicePlane(scene, new THREE.PerspectiveCamera(), canvas, { enabled: true }, {
+    getDesign: () => ({ lattice_type: lattice, helices: [] }),
+  })
+  const input = document.getElementById('slice-length')
+  const unit = document.getElementById('slice-unit')
+  try {
+    unit.value = 'nm'
+    input.value = '999'
+    sp.setExtrudeUiOpen(true)
+    expect(input.value).toBe(length)
+    expect(unit.value).toBe('bp')
+    expect(input.step).toBe(step)
+    sp.show('XY', 0, false, false, { latticeType: lattice, newBundle: true })
+    sp.selectCellForTest(0, 0)
+    const updated = vi.fn(() => sp.getExtrudeInputs().length_bp)
+    document.getElementById('extrude-panel').addEventListener('input', updated)
+    unit.value = 'nm'
+    unit.dispatchEvent(new Event('change'))
+    document.querySelector('.rec-chip').click()
+    expect(updated).toHaveReturnedWith(7235)
+    expect(input.step).toBe(step)
+    expect(unit.value).toBe('bp')
+    sp.setExtrudeUiOpen(false)
+    sp.setExtrudeUiOpen(true)
+    expect(input.value).toBe(length)
+  } finally {
+    sp.hide()
+    spy.mockRestore()
+    document.body.innerHTML = ''
+  }
+})
