@@ -22,7 +22,39 @@ or authorization; current user instructions and `CLAUDE.md` take precedence.
 
 This file is the single source of truth for all subagents working on this refactor. Subagents must read this entire file before starting and update the relevant phase section when their chunk is done.
 
+## Atomistic assembly coloring — 2026-11-27
+
+In `/home/joshua/NADOC-assembly-editors`, `assembly_atom_colors.js` adapts the
+part color resolver to each source's design, nucleotide sequence and explicit
+colors. VDW/Ball-and-Stick/Stick support CPK, strand, base, per-nucleotide cluster
+and source modes. Shared atom and bond textures use linear RGB and repaint
+in place; bonds match the part renderer's first-endpoint convention. Legacy
+instance renderers receive independent color state and assembly mode updates.
+This supersedes older no-base and immutable-bond-color behavior. It does not
+change molecular geometry or edit source parts. See ISSUE-279 for validation;
+large-design visual review remains MV-ATOM-ASSEMBLY-20261127.
+
 ## Assembly rebuild performance correction — 2026-10-13
+
+November 30 follow-up: the shared renderer passes only missing source
+representatives to read-only `POST /assembly/geometry`; legacy GET still returns
+all visible instances. Explicit selections include hidden representatives and
+report unknown IDs individually. The browser integration check also exposed that
+portable `src_key` content identities had replaced live file freshness keys in
+assembly responses. A separate non-persisted `geometry_source_key` now restores
+that evidence, memoized per source/override set per response. The HC24 30-mer
+retains its prepared source across Full/Beads/Cylinders switches (zero geometry
+requests or source builds, observed renderer-ready times 0.5–0.8 ms; single
+headless samples, continuous software rasterization paused). Optional
+`scripts/build_geometry_columns.py` compiles metadata-column encoding for NDGB;
+Python remains the fallback, with byte-identical transport parity tests. This
+does not alter native placement or geometry arithmetic. Assembly request/decode
+and rebuild counters/timings appear in Process Log and the bounded local
+`window.__NADOC_OPERATION_METRICS__` diagnostic. Master measurements, boundaries,
+raw sample links and reproduction commands: `docs/performance/operations.md`.
+The measured fivefold partial-batch encoding gain is a 12→3-source component
+workload, not measured application latency. Installed desktop packages are
+unchanged; rebuild the extension for each backend Python ABI.
 
 The shared renderer now retains unchanged source meshes and decoded nucleotide
 geometry. Live backend file versions prove freshness; inline IDs and saved hash

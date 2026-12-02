@@ -29,6 +29,23 @@ This action captures bounds once; it does not yet persist base identities as an
 independent simulation membership definition. Other bases inside the resulting
 box are included by the existing preparation rules.
 
+## Shared analysis identity contract (2026-11-29)
+
+NAMD playback, live display, metrics and submodel-only visibility share
+`md_package_mapping.py`. The immutable package receipt must cover the complete
+source design and identify exactly the retained PSF residues. Noncontiguous
+residue numbers, multicharacter chains, inserted bases and extensions retain
+their original identities. Missing or contradictory identities fail explicitly;
+visibility does not rebuild molecular geometry to guess a replacement map.
+
+Differential bundle metrics compare the retained trajectory residues with the
+same subset of the analytic reference. A one-helix crop is ineligible for bundle
+twist even if its source design contains multiple helices. Package mapping
+changes invalidate playback, completed analysis and progressive checkpoints.
+The submodel-scope cache revision upgrades previous submodel analyses without
+invalidating full-model results. This is an analysis/display correction; it does
+not alter saved simulation inputs, boundary protocols or production inheritance.
+
 ## Launch estimates and confirmations (2026-11-10)
 
 Duration alone never opens a launch confirmation: relaxation stages can be skip

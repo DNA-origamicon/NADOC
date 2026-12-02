@@ -1616,6 +1616,7 @@ def _build_sequence_map(design: Design, *, strand_ids: set[str] | None = None) -
             continue
         seq = strand.sequence
         idx = 0
+        loop_lengths = {(loop.helix_id, loop.bp_index, loop.direction.value): loop.length for loop in strand.loops}
         for domain in strand.domains:
             if idx >= len(seq):
                 break
@@ -1641,6 +1642,10 @@ def _build_sequence_map(design: Design, *, strand_ids: set[str] | None = None) -
                         else (h_id, bp, dir_str, copy_k)
                     )
                     seq_map[key] = seq[idx]
+                    idx += 1
+                for ordinal in range(1, loop_lengths.get((h_id, bp, dir_str), 0) + 1):
+                    if idx < len(seq):
+                        seq_map[(h_id, bp, dir_str, ordinal)] = seq[idx]
                     idx += 1
     return seq_map
 
@@ -1916,19 +1921,29 @@ def build_atomistic_model(
     relaxed_oxdna_phase: bool = False,
     apply_design_geometry: bool = True,
     frame_sink: "dict[tuple, tuple[_np.ndarray, _np.ndarray]] | None" = None,
-    fast_bridges: bool = False,
+    fast_bridges: bool | None = None,
     measured_positioning: bool = True,
     _extra_base_placement_sink: "list[dict] | None" = None,
     _two_base_default: bool = True,
     _two_base_phosphate_clearance: bool = True,
     _emit_strand_ids: "set[str] | None" = None,
+    _terminal_t_motifs: bool = True,
+    _forced_tt_motifs: bool = True,
+    _extension_plane_motifs: bool = True,
     _corner_seam_placement: bool = True,
+    strand_loop_display: bool = False,
+    _loop_fit_sites: set[tuple[str, int, str]] | None = None,
+    _loop_fit_records: list[dict] | None = None,
 ) -> AtomisticModel:
     """
     Build the heavy-atom model for the entire design.
 
     Returns an AtomisticModel with a flat atom list and a bond list (0-based
     serial pairs).  Serial numbers are 0-based to match the list index.
+
+    ``strand_loop_display=True`` adds rigid loop residues for rendering only.
+    Their inter-residue linkers are unrelaxed; default export/simulation builds
+    continue to reject strand-owned loops.
 
     All frame constants — including the −32° helical phase offset
     (_ATOMISTIC_PHASE_OFFSET_RAD) that aligns the all-atom model with the NADOC
@@ -1942,6 +1957,12 @@ def build_atomistic_model(
       own insert positions, with only the phosphodiester linker atoms minimised to
       close the O3′→P chain.  Nothing here decides where an extra base belongs —
       the CG view does, and this follows it.
+
+    Native builds default to interpolated bridges: the viewport, export and NAMD
+    seed therefore share coordinates and the same reviewed motif placements.
+    ``fast_bridges=False`` explicitly requests the historical bridge solver for
+    diagnostics. Physical overrides and builds without design geometry preserve
+    their previous solver default; supplied simulation coordinates stay authoritative.
 
     Measured placement is the sole duplex template. The ``measured_positioning``
     argument may only be True. Requesting the removed alternative fails.
@@ -1970,8 +1991,22 @@ def build_atomistic_model(
     authoritative result of a simulation or reconstruction.
 
     """
+    from backend.core.strand_loops import require_loop_export_support
+    if not strand_loop_display:
+        require_loop_export_support(design, "Atomistic export / simulation")
+    elif any(s.loops for s in design.strands) and (not apply_design_geometry or any(
+            value is not None for value in (nuc_pos_override, axis_override, frame_override, xb_pos_override, ext_pos_override))):
+        raise ValueError("Insertion-loop display does not support physical-frame overrides")
     from backend.core.native_full_placement import require_native_full_option
     require_native_full_option(measured_positioning)
+    # Native display/export/MD seeds share the reviewed interpolated geometry.
+    # Physical reconstructions retain their previous solver unless explicitly set.
+    native_geometry = apply_design_geometry and all(value is None for value in (
+        nuc_pos_override, nuc_frame_override, axis_override, frame_override,
+        xb_pos_override, ext_pos_override,
+    ))
+    if fast_bridges is None:
+        fast_bridges = native_geometry
 
     # Background Corner results are disposable derived coordinates, never part
     # topology or atomistic references. Only the identical canonical request may
@@ -1980,6 +2015,8 @@ def build_atomistic_model(
     if (_corner_seam_placement and apply_design_geometry and not close_backbone
             and not relaxed_oxdna_phase and measured_positioning
             and _two_base_default and _two_base_phosphate_clearance
+            # The stored corner model is built with every motif enabled.
+            and _terminal_t_motifs and _forced_tt_motifs and _extension_plane_motifs
             and all(value is None for value in (exclude_helix_ids,nuc_pos_override,
                 nuc_frame_override,axis_override,frame_override,xb_pos_override,
                 ext_pos_override,frame_sink,_extra_base_placement_sink,_emit_strand_ids))):
@@ -2012,6 +2049,9 @@ def build_atomistic_model(
             if any(p.biotin_dna for p in design.nanoparticles):
                 from backend.core.biotin_atomistic import append_biotin_linkers
                 model = append_biotin_linkers(model, design)
+            if strand_loop_display:
+                from backend.core.strand_loop_atoms import append_loop_atoms
+                model = append_loop_atoms(model, design, exclude_helix_ids, records=_loop_fit_records)
             return model
 
     from backend.core.deformation import effective_helix_for_geometry
@@ -2139,18 +2179,17 @@ def build_atomistic_model(
     # Total rigid roll per nucleotide, including the DX-junction balance term.
     _phase_rad = atomistic_phase_offset_rad(design)
 
-    # DISPLAY speed: the crossover/skip/insert phosphate bridges are placed by an
-    # L-BFGS-B minimiser for MD-SEED-quality bond angles — that dominates the build on
-    # a large crossover-dense structure (≈42 s of a 58 s VoltronCore build) and is
-    # pointless for a viewer. `fast_bridges` swaps it for the cheap chord interpolation
-    # that is ALREADY the minimiser's initial guess; only reciprocal scaffold phosphate
-    # groups that would contact receive the sub-angstrom Holliday bow computed below.
-    # This is 6× faster, and only the ~1.5% phosphate-linker atoms move (≤2.4 Å at
-    # junctions). Default False keeps the exact geometry for MD seeds / PDB export /
-    # NAMD / periodic-cell.
+    # Interpolation is the shared native starting geometry, including the reviewed
+    # motif placements below. Explicit fast_bridges=False retains the historical
+    # solver for diagnostic comparisons/reconstruction, not an implicit MD upgrade.
     _bridge_fn = (
         _interpolate_backbone_bridge if fast_bridges else _minimize_backbone_bridge
     )
+
+    fit_site_bps = {}
+    if _loop_fit_sites is not None:
+        for h_id, bp, direction in _loop_fit_sites:
+            fit_site_bps.setdefault((h_id, direction), set()).add(bp)
 
     for strand in design.strands:
         chain_id = strand_to_chain[strand.id]
@@ -2165,6 +2204,12 @@ def build_atomistic_model(
             h_id = domain.helix_id
             dir_str = domain.direction.value
             direction = domain.direction
+
+            if _loop_fit_sites is not None:
+                domain_bps = _atomistic_domain_bp_range(domain, strand)
+                if not fit_site_bps.get((h_id, dir_str), set()).intersection(domain_bps):
+                    seq_num_in_chain += len(domain_bps)
+                    continue
 
             if exclude_helix_ids and h_id in exclude_helix_ids:
                 continue
@@ -2265,6 +2310,10 @@ def build_atomistic_model(
                             )
 
                     seq_num_in_chain += 1
+                    # Internal native loop-fit scope. Sequence numbering and all
+                    # placement/bridge code remain the same as the full build.
+                    if _loop_fit_sites is not None and (h_id, bp, dir_str) not in _loop_fit_sites:
+                        continue
                     _seq_key: tuple = (
                         (h_id, bp, dir_str)
                         if copy_k == 0
@@ -2749,6 +2798,7 @@ def build_atomistic_model(
         bp_to_sugar_serials=bp_to_sugar_serials,
         ext_pos_override=ext_pos_override,
         bridge_fn=_bridge_fn,
+        native_multibase_bridges=native_geometry,
     )
 
     # ── Thread inserts + tails into the per-chain residue numbering ───────────
@@ -2808,6 +2858,18 @@ def build_atomistic_model(
             _apply_reciprocal_phosphate_clearance(
                 AtomisticModel(atoms=atoms, bonds=bonds)
             )
+        if (_two_base_default and nuc_pos_override is None and nuc_frame_override is None
+                and axis_override is None and frame_override is None
+                and xb_pos_override is None and ext_pos_override is None):
+            from backend.core.terminal_t_motifs import apply_terminal_t_motifs
+            if _terminal_t_motifs:
+                apply_terminal_t_motifs(design, atoms, bonds)
+            if _forced_tt_motifs:
+                from backend.core.forced_tt_motifs import apply_forced_tt_motifs
+                apply_forced_tt_motifs(design, atoms, bonds)
+            if _extension_plane_motifs:
+                from backend.core.extension_plane_motifs import apply_extension_plane_motifs
+                apply_extension_plane_motifs(design, atoms, bonds)
         if corner_links:
             from backend.core.corner_seam_placement import place_corner_seams
             place_corner_seams(design, AtomisticModel(atoms=atoms, bonds=bonds), corner_links)
@@ -2831,6 +2893,9 @@ def build_atomistic_model(
         from backend.core.biotin_atomistic import append_biotin_linkers
         model = append_biotin_linkers(model, design)
 
+    if strand_loop_display:
+        from backend.core.strand_loop_atoms import append_loop_atoms
+        model = append_loop_atoms(model, design, exclude_helix_ids, records=_loop_fit_records)
     return model
 
 
@@ -2910,6 +2975,9 @@ def surface_atom_cloud(
     Returns ``(positions (N,3) float32, radii (N,) float32, strand_ids list[str])``.
     Honeycomb/square, routed/unrouted, deformed/clustered.  Not for MD seeds / PDB export
     (those need the exact bridge geometry + every atom) — display surface only."""
+    if any(s.loops for s in design.strands):
+        from backend.core.strand_loop_atoms import loop_surface_cloud
+        return loop_surface_cloud(design)
     from backend.core.deformation import effective_helix_for_geometry
     from backend.core.geometry import nucleotide_positions
 
@@ -4372,6 +4440,7 @@ def _build_extension_atoms(
     bp_to_sugar_serials: dict[tuple[str, int, str], dict[str, int]],
     ext_pos_override: "dict[tuple[str, int], _np.ndarray] | None" = None,
     bridge_fn=_minimize_backbone_bridge,
+    native_multibase_bridges: bool = False,
 ) -> int:
     """Place all-atom residues for every strand extension (5′/3′ terminal tail).
 
@@ -4609,8 +4678,14 @@ def _build_extension_atoms(
 
         # The simulated bead centres stay fixed; only the explicit linker atoms are
         # re-seated because oxDNA does not provide atomistic O3'/P/O5' coordinates.
+        # Multi-base tails are outside the reviewed single-base motif bank.
+        # Keep their existing physical linker solver in display AND MD seeds;
+        # chord interpolation can compress these O3'-P bonds below 1 angstrom.
+        tail_bridge_fn = (
+            _minimize_backbone_bridge if native_multibase_bridges and n > 1 else bridge_fn
+        )
         for prev_s, next_s in zip(chain_s, chain_s[1:]):
-            bridge_fn(atoms, prev_s, next_s)
+            tail_bridge_fn(atoms, prev_s, next_s)
 
     return serial
 

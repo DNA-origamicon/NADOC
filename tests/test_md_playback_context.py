@@ -126,7 +126,7 @@ def test_metadata_cache_keys_manifest_files_and_keeps_frame_state_private(tmp_pa
         (tmp_path/name).write_text('original')
     monkeypatch.setenv('NADOC_MD_PLAYBACK_CACHE_DIR',str(tmp_path/'cache'))
     class Prefix:
-        def __init__(self,*args): self.ends=np.array([3])
+        def __init__(self,*args): self.ends=np.array([3]); self.readers=[]
     monkeypatch.setattr(mt,'_DcdPrefixChain',Prefix)
     built=[]
     def build(*args):
@@ -140,3 +140,38 @@ def test_metadata_cache_keys_manifest_files_and_keeps_frame_state_private(tmp_pa
     assert second['R_prev'] is None and second['marker']==1
     (tmp_path/'manifest.json').write_text('changed mapping')
     assert get()['marker']==2
+    (tmp_path/'submodel.json').write_text('new retained residues')
+    assert get()['marker']==3
+
+
+def test_submodel_tables_use_frozen_receipt(tmp_path, monkeypatch):
+    import json
+    from backend.core import md_playback_context as cache
+    # Reuse the table integration fixture, with a larger source design map.
+    original = cache._package_chain_map
+    def full_source(topology, chain_map, segments):
+        chain_map = {**chain_map, ('A', 3): ('h', 2, 'FORWARD')}
+        return original(topology, chain_map, segments)
+    monkeypatch.setattr(cache, '_package_chain_map', full_source)
+    (tmp_path / 'submodel.json').write_text(json.dumps({
+        'source_residues': [['A', str(i)] for i in (1, 2, 3)],
+        'retained_residues': [['A', '1'], ['A', '2']],
+    }))
+    test_dna_tables_preserve_serials_termini_and_bonds(tmp_path, monkeypatch)
+
+
+def test_submodel_receipt_rejects_incomplete_or_duplicate_identity(tmp_path):
+    import json
+    import pytest
+    from backend.core.md_playback_context import _package_chain_map, ResidueMappingError
+    cm = {('A', 1): ('h', 0, 'FORWARD'), ('A', 2): ('h', 1, 'FORWARD')}
+    for source, retained in [
+        ([['D', 1]], [['D', 1]]),
+        ([['D', 1], ['D', 2]], [['D', 3]]),
+        ([['D', 1], ['D', 2]], [['D', 1], ['D', 1]]),
+    ]:
+        (tmp_path / 'submodel.json').write_text(json.dumps({
+            'source_residues': source, 'retained_residues': retained,
+        }))
+        with pytest.raises(ResidueMappingError):
+            _package_chain_map(tmp_path / 'a.psf', cm, {'D': 'A'})

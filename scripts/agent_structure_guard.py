@@ -12,8 +12,19 @@ from experiments.recorded_review_process import ProcessRequired, verify
 
 
 def _audit_with_process(design, *, document=True):
+    """Require part authoring operations as well as complete process replay."""
+    # Fail fast in-process on non-authoring steps before spawning the worker.
+    for feature_id, kind, params in command_rows(design, 4000):
+        if kind == 'diagnostic-process' or kind.startswith('assembly-'):
+            action = params.get('action', kind)
+            raise ProcessRequired(
+                f'Feature {feature_id} ({action}) is not a user-facing part operation. '
+                'Assembly and internal simulation/diagnostic steps cannot author a .nadoc part.'
+            )
     # Native numerical histories must run in a bounded process even during the
-    # independent physical/provenance audit. This is not a snapshot shortcut.
+    # independent physical/provenance audit. The worker runs `_audit`, which
+    # repeats this check and performs the document audit and replay `verify`.
+    # This is not a snapshot shortcut.
     from scripts.agent_structure_guard_worker import bounded_audit
     return bounded_audit(design, document=document)
 

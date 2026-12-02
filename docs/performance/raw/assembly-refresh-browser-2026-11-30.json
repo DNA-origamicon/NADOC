@@ -1,0 +1,111 @@
+{
+  "initial_build": [
+    {
+      "operation": "assembly.rebuild",
+      "timestamp": "2026-11-30T23:51:05.809Z",
+      "elapsed_ms": 313.90000009536743,
+      "instances": 30,
+      "sources": 1,
+      "fetched_sources": 1,
+      "built_sources": 1,
+      "reused_sources": 0,
+      "status": "complete"
+    }
+  ],
+  "phases": [
+    {
+      "representation": "full",
+      "rows": [
+        {
+          "operation": "assembly.rebuild",
+          "timestamp": "2026-11-30T23:51:06.945Z",
+          "elapsed_ms": 0.7999999523162842,
+          "instances": 30,
+          "sources": 1,
+          "fetched_sources": 0,
+          "built_sources": 0,
+          "reused_sources": 1,
+          "status": "complete"
+        }
+      ]
+    },
+    {
+      "representation": "beads",
+      "rows": [
+        {
+          "operation": "assembly.rebuild",
+          "timestamp": "2026-11-30T23:51:07.095Z",
+          "elapsed_ms": 0.6000000238418579,
+          "instances": 30,
+          "sources": 1,
+          "fetched_sources": 0,
+          "built_sources": 0,
+          "reused_sources": 1,
+          "status": "complete"
+        }
+      ]
+    },
+    {
+      "representation": "cylinders",
+      "rows": [
+        {
+          "operation": "assembly.rebuild",
+          "timestamp": "2026-11-30T23:51:07.119Z",
+          "elapsed_ms": 0.6999999284744263,
+          "instances": 30,
+          "sources": 1,
+          "fetched_sources": 0,
+          "built_sources": 0,
+          "reused_sources": 1,
+          "status": "complete"
+        }
+      ]
+    },
+    {
+      "representation": "full",
+      "rows": [
+        {
+          "operation": "assembly.rebuild",
+          "timestamp": "2026-11-30T23:51:07.140Z",
+          "elapsed_ms": 0.6999999284744263,
+          "instances": 30,
+          "sources": 1,
+          "fetched_sources": 0,
+          "built_sources": 0,
+          "reused_sources": 1,
+          "status": "complete"
+        }
+      ]
+    }
+  ],
+  "selected_request": [
+    {
+      "operation": "assembly.geometry_request_decode",
+      "timestamp": "2026-11-30T23:51:06.773Z",
+      "elapsed_ms": 954.2000000476837,
+      "status": "complete",
+      "requested_instances": 3,
+      "sources": 1
+    }
+  ],
+  "instances": 30,
+  "boundary": "Browser renderer-ready; excludes compositor pixels. One sample per phase.",
+  "schema": 1,
+  "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.39",
+  "git_head": "3615613d8638badc4700ea9fef0c79849d15048a",
+  "browser": "Chromium headless shell 145.0.7632.6 (Playwright revision 1208)",
+  "rendering": "Continuous software rasterization paused; one explicit final Cylinders frame verified",
+  "source_files_unchanged": true,
+  "cleanup_verified": true,
+  "sha256": {
+    "workspace/Shared Designs/HC24-30mer.nass": "6f123c4045d1aeedf286d6ecd7c228c8daca91e345949a13d12d19b849a28517",
+    "workspace/Shared Designs/HC24-polymerization.nadoc": "6b05510c99eff77e8820e20649392f2513d3b939b927c4b979915cb94c6c0fad",
+    "frontend/e2e/assembly_refresh_metrics.spec.js": "97a81a8700e92421ddea8d1e569cc6e5fdc0b73acba3ed2bcc7644d34c6be308",
+    "backend/api/assembly.py": "80b38580abfa1b3a90db1d5a80c5d02d554ff1f04fd8fe3419c25877c48d2394",
+    "backend/api/routes_assembly_geometry.py": "af86372b1bd9be6c4b2a7887476d08ed97b3f1775c1d97af6fb748f40bd1dc26",
+    "frontend/src/api/client.js": "496d4c165a45a087cbba7300bd125ac16b14307cb2243644b5bffe53e55f4b66",
+    "frontend/src/scene/assembly_renderer_shared.js": "862444c0e8067f86e6dc9a39af0f5859960a63e6408c1ccf76031ac670798c20",
+    "frontend/src/shared/operation_metrics.js": "913f11a5e5fc01581918d38296bd65226af488abfbb0d092b95b76b0776e4f8f"
+  },
+  "command": "NADOC_HISTORY_E2E_ASSEMBLY_REFRESH=1 scripts/validation_guard.sh .venv/bin/python scripts/run_deformation_history_e2e.py"
+}

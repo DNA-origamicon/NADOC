@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.16)
+project(nadoc_flex_worker LANGUAGES CXX)
+find_library(LAPACK_LIBRARY NAMES lapack liblapack.so.3 REQUIRED)
+add_executable(nadoc_flex_worker worker.cpp)
+target_compile_features(nadoc_flex_worker PRIVATE cxx_std_17)
+target_compile_options(nadoc_flex_worker PRIVATE -Wall -Wextra)
+target_link_libraries(nadoc_flex_worker PRIVATE ${LAPACK_LIBRARY})

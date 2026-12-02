@@ -9,23 +9,26 @@ review_after: 2027-02-28
 
 # Assembly Feature Parity
 
-## Ownership correction — November 27, 2026
+## Ownership correction and input editor work — November 27, 2026
 
-**Assemblies must not edit parts.** Open the source part, edit it in its part
-editor, then update all referencing assembly instances. Assembly authoring owns
-whole-part placement, repetition and inter-part connections. Part deformation,
-construction and part-history editing are not assembly parity goals. Part-defined
-periodic seams may drive assembly polymerization. Read the binding
-[ownership rule and pattern audit correction](feedback_assembly_part_ownership.md).
-This supersedes conflicting guidance and historical goals below; existing
-selected-instance editing code does not establish desired product behavior.
+[Source-part ownership](feedback_assembly_part_ownership.md) supersedes the
+embedded-part editing goals below. Assemblies position, connect and repeat whole
+parts; source definitions are edited separately and all instances updated.
 
-Input-editor implementation is in the user-approved isolated worktree
-`/home/joshua/NADOC-assembly-editors` (662fc1fd plus selected pattern changes from
-75d33dac). It contains typed historical inputs, named references, optional/null
-semantics and native linear/circular pattern replay. See that worktree's
-`docs/audits/assembly_feature_inputs_20261127.md` for scope and verification.
-No implementation commit or branch merge has been made in this shared checkout.
+Input editor work combines HEAD 662fc1fd with the pattern implementation from
+75d33dac in `/home/joshua/NADOC-assembly-editors`, on branch
+`codex/assembly-editors-and-colors`. Integrated into master on November 30, 2026,
+with the renderer/history updates. Versioned pattern replay/edit dispatch takes
+precedence over legacy pattern handling; legacy parameter replay remains supported.
+Integration validation: 53 focused backend and 48 frontend checks passed. Five
+assembly browser flows passed across two runs; the first gear-edit Apply timed
+out, then passed on the targeted retry (no timeout increase). The pattern UI
+needed versioned-editor dispatch before the legacy panel. Disposable browser
+workspaces were removed; saved user designs and simulations were untouched.
+See [the input inventory](../docs/audits/assembly_feature_inputs_20261127.md)
+for current capabilities and verification. New assembly patterns use versioned
+command inputs and the independent evaluation/replay host. Old pattern logs keep
+their explicitly legacy recovery-based path; they are not silently certified.
 
 ## Binding product rule
 
@@ -71,12 +74,10 @@ record a still-valid concrete exception.
 
 ## Mutation ownership
 
-Part-definition changes belong in the source part editor, followed by updating
-all assembly instances of that source. Do not offer shared-source or instance-only
-part mutations inside assemblies. Assembly-owned transforms, joints, groups,
-repetition, configurations and cross-part connections use assembly history.
-Historical selected-instance patch infrastructure below describes existing code,
-not an approved authoring workflow. Parity is bounded by this ownership rule.
+Edit part definitions only in their source part editor, then update all source
+instances. Assembly-owned changes include whole-part transforms, joints,
+connections, groups, patterns and configurations. The historical instance-edit
+infrastructure described below is not an approved assembly authoring workflow.
 
 ## Permitted differences and required handling
 
@@ -131,6 +132,49 @@ comprehensive parity request.
 - `project_assembly_configurations.md` — assembly-owned poses/configurations/overrides.
 - `frontend/src/ui/file_io.js::savePartToAssembly` — existing design-to-instance save-back seam.
 - `backend/api/assembly.py::patch_instance_design` — source replacement, cache invalidation, mate resolve.
+
+## Whole-origami patterns (2026-11-27)
+
+Linear and Circular Pattern are available in the Assembly menu. The existing part
+panels, linear controls/offsets, circular angle convention, preview rendering and
+pattern feature editor are shared. `ui/assembly_pattern_host.js` supplies a transient
+read-only instance view; it never authors a part or flattens an assembly.
+
+Parity inventory:
+- Complete: 1D/2D grids, custom/negative linear directions, inclusive counts (128
+  placements maximum), circular full-circle/arc spacing, offsets, centered-about
+  another target, draggable axis, consistent-lattice snapping, BP totals, preview,
+  cancel, validation and errors.
+- Adapted: targets are whole origami instances; internal source metadata and
+  histories travel together, so part group-copy filters are unnecessary. Copies
+  are independent assembly instances, like Duplicate Part; existing assembly mates
+  remain on the originals. Inconsistent/mixed lattices disable snapping as in parts.
+- Complete: assembly undo/redo, seek/delete, pattern edits with transactional suffix
+  replay, native serialization, deterministic IDs and independent command replay.
+  Dependencies on removed copies reject an edit. Unsupported later replay commands
+  reject early edits explicitly, following the assembly history contract.
+- Assembly previews refresh the authoritative snapshot before capture because
+  initialization may update loadout metadata without advancing the frontend revision.
+  Commands still require the captured assembly identity, revision and history.
+
+Implementation: `backend/core/assembly_patterns.py`,
+`backend/api/routes_assembly_patterns.py`. Focused tests:
+`tests/test_assembly_patterns.py`, `ui/assembly_pattern_host.test.js`,
+`e2e/assembly_patterns.spec.js`, plus existing part-pattern and assembly history tests.
+Use an explicit isolated `NADOC_WORKSPACE` for browser verification so backend storage
+and global teardown resolve the same root on machines with a runtime workspace link.
+
+Validation: 40 distinct focused backend tests, 58 frontend tests and all four
+pattern browser cases passed (assembly workflow plus part grid/history, circular
+axis gestures, circular confirmation). Saved `.nass` instances and source histories
+were compared with independent replay; the source part also passed the agent
+construction audit. Smoke: 26 passed, two experimental cases skipped; the existing
+assembly-exit setup timed out before exit (ISSUE-268). Touched backend files pass
+Ruff; repository lint retains five findings in unrelated files. Existing part
+save-workspace draft invalidation is tracked as ISSUE-267. Browser and replay
+artifacts were removed, including 241,938 bytes of task files/project stores from
+the configured runtime root and the final isolated scratch root. `main.js` task
+LOC delta: 0 (renderer getter wiring only).
 
 ## Feature-log parity goal — November 27, 2026
 
@@ -787,3 +831,19 @@ historical-prefix and child controls, legacy embedded part-context paths, remain
 silent recording/source admission/update paths, scale qualification and complete
 replay coverage. Dedicated verification UI and repair workflows remain deferred;
 internal verification remains critical. Persistent goal is paused, not complete.
+
+## Renderer-branch integration — November 30, 2026
+
+Merged recorded assembly histories/source revisions with the whole-origami
+Linear/Circular Pattern host. Earlier pattern edits use the shared replay
+dispatcher and preserve subsequent versioned commands; failed suffix replay
+remains atomic. Regression covers pattern spacing followed by an instance
+rename and one-step undo. Pattern rows retain their legacy parameter format;
+the new command-version verifier does not automatically certify legacy rows.
+
+On this workstation, queued kinematics poses already acknowledged by a newer
+assembly response caused a no-op revision advance while an input editor was
+open. The ticker now discards those redundant queued writes, retaining stale
+revision rejection for real changes. Verified actual gear edit/apply/undo/redo
+and pattern create/edit/undo/reload in isolated browser sessions. Test artifacts
+and owned servers were cleaned; no production design or simulation was edited.

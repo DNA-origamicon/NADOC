@@ -13,7 +13,8 @@ import numpy as np
 from scipy.optimize import Bounds, LinearConstraint, milp
 from scipy.sparse import coo_matrix
 
-from backend.core.models import Crossover, Direction, Domain, HalfCrossover
+from backend.core.models import Direction, Domain, HalfCrossover
+from backend.core.routing_identity import crossover
 from backend.core.sequences import domain_bp_range
 from backend.core.topology_integrity import forced_edge, slot
 from backend.core.scaffold_safety import RoutingIntegrityError
@@ -140,8 +141,6 @@ def _route_component_impl(design, result_type, *, seams=True, centered=False):
     for key in originals:
         ranges[key[0], key[2]].append(key[1])
     protected_ends = corner_endpoints(design)
-    from backend.core.routing_identity import crossover as routing_crossover
-    make_crossover = routing_crossover if protected_ends else Crossover
     nodes = dict(originals)
     # At most one local crossover period of end extension. Disconnected sections
     # and authored connector helices are never filled or extended.
@@ -221,7 +220,7 @@ def _route_component_impl(design, result_type, *, seams=True, centered=False):
                 clear = False
             if not clear and not seams:
                 continue
-            xo = make_crossover(
+            xo = crossover(
                 half_a=HalfCrossover(helix_id=a[0], index=a[1], strand=a[2]),
                 half_b=HalfCrossover(helix_id=b[0], index=b[1], strand=b[2]),
                 process_id=process_id,

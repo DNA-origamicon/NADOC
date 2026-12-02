@@ -6,6 +6,18 @@ originSessionId: ebee5130-b4fe-4931-8053-4e9bd2cfe8a2
 ---
 # Autostaple / Autocrossover / Autobreak Status (2026-04-11)
 
+## 2026-11-30 — Preserve reassigned scaffold rails
+
+`crud._place_auto_crossovers` used all active strands as staple coverage. At a
+non-default rail assignment it could nick scaffold before rejecting a mixed-type
+crossover, or place a crossover between two scaffold rails. The opposed shaft
+socket reproduced this as one scaffold becoming11 after Full Autostaple.
+Coverage now uses active STAPLE strands only, before any nick. Ordinary routing
+continues, while reassigned staple rails can be routed manually with native
+Crossover operations. Focused opposite-rail regression and all9 region-autostaple
+tests pass. This is a scaffold-preservation fix, not automatic opposite-rail site
+selection. Evidence: `.development-artifacts/square-wheel-opposed-20261130/`.
+
 ## 2026-11-05 — Cluster folding-order assignment and routing
 
 The Clustering sidebar has a collapsible Folding Order card. Each part cluster

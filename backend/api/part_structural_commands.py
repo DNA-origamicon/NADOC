@@ -10,6 +10,7 @@ KINDS = frozenset(
     {
         "helix-add",
         "helix-update",
+        "helix-label",
         "helix-delete",
         "helix-reorder",
         "strand-add",
@@ -19,6 +20,21 @@ KINDS = frozenset(
         "strands-reference",
     }
 )
+
+
+MAX_HELIX_LABEL = 32
+
+
+def normalize_helix_label(value):
+    """Visible helix label: trimmed text of at most 32 characters, or None for the index fallback."""
+    if value is None:
+        return None
+    if type(value) is not str:
+        raise HTTPException(422, detail="Helix label must be text")
+    text = value.strip()
+    if len(text) > MAX_HELIX_LABEL or any(ord(c) < 32 for c in text):
+        raise HTTPException(422, detail=f"Helix label must be at most {MAX_HELIX_LABEL} printable characters")
+    return text or None
 
 
 def _replace(items, identity, replacement):
@@ -65,6 +81,13 @@ def build(kind, design, params):
                 updated, identity_factory=identity_factory(identity)
             )
         return updated
+    if kind == "helix-label":
+        identity = params["helix_id"]
+        label = normalize_helix_label(params.get("label"))
+        if design.find_helix(identity) is None:
+            raise HTTPException(404, detail="Helix not found")
+        return design.copy_with(helices=[
+            h.model_copy(update={"label": label}) if h.id == identity else h for h in design.helices])
     if kind == "helix-delete":
         identity = params["helix_id"]
         if any(d.helix_id == identity for s in design.strands for d in s.domains):

@@ -4,7 +4,7 @@ import { _createSharedInstancingRenderer } from './assembly_renderer_shared.js'
 import { geometryLoads } from './geometry_loads.js'
 
 function fixture(options = {}) {
-  let assembly = { instances: ['a', 'b', 'c'].map(id => ({
+  let assembly = { instances: (options.ids ?? ['a', 'b', 'c']).map(id => ({
     id, source: { type: 'file', path: `${id}.nadoc` }, geometrySourceKey: `f:/${id}.nadoc:1:`,
     representation: 'full', visible: true, transform: { values: new THREE.Matrix4().elements },
   })) }
@@ -29,6 +29,18 @@ function fixture(options = {}) {
 }
 
 describe('shared assembly source reuse', () => {
+  it('requests only changed source representatives in a partial batch and retains other meshes', async () => {
+    const f = fixture({ ids: ['a', 'b', 'c', 'd', 'e'] })
+    await f.renderer.rebuild(f.assembly())
+    const retained = f.source('e')
+    f.api.getAssemblyGeometry.mockClear()
+    await f.renderer.rebuild(f.update(i => ['a', 'b', 'c'].includes(i.id)
+      ? { ...i, geometrySourceKey: `f:/${i.id}.nadoc:2:` } : i))
+    expect(f.api.getAssemblyGeometry).toHaveBeenCalledExactlyOnceWith(['a', 'b', 'c'])
+    expect(f.api.getInstanceGeometry).not.toHaveBeenCalled()
+    expect(f.source('e')).toBe(retained)
+    f.renderer.dispose()
+  })
   it('reports an existing failed source load to later waiters and clears the error on an explicit rebuild', async () => {
     const f = fixture()
     f.api.getAssemblyGeometry.mockResolvedValueOnce({ instances: {} })

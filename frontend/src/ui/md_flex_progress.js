@@ -11,6 +11,7 @@ const labels = {
   surface: 'Building molecular surface',
   transfer: 'Receiving representation',
   display: 'Drawing representation',
+  'Waiting for local simulation or trajectory analysis to finish': 'Waiting for local simulation or trajectory analysis to finish',
 }
 
 /** Percentages describe completed work within the named stage, not guessed time. */
@@ -21,6 +22,9 @@ export function flexProgressView(progress = {}) {
   const counts = total > 1 ? ` · ${done}/${total}` : ''
   const seconds = Math.floor(progress.elapsed_seconds || 0)
   const elapsed = seconds > 0 ? ` · ${seconds}s elapsed` : ''
+  if (progress.phase === 'Waiting for local simulation or trajectory analysis to finish') {
+    return { percent: 0, text: `${labels[progress.phase]}${elapsed}` }
+  }
   return { percent, text: `${labels[progress.phase] || 'Loading flexibility map'} · ${percent}%${counts}${elapsed}` }
 }
 

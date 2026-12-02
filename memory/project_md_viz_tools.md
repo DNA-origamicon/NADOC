@@ -21,6 +21,89 @@ overlays, alignment, and atomistic/surface representations. Detailed incident hi
 
 ## Current state
 
+- UV analysis acceleration and frame settings (2026-11-30): streaming PSF
+  metadata + raw reactive-prefix reads/cache replace solvent-wide loading for
+  PSF/DCD jobs; original geometry and per-frame SQLite commits remain unchanged.
+  Construct4 P1 final 200 frames: cold full-reader reference 17.94 s, prefix 3.70 s,
+  compact cache 0.562 s; all sites/pair statistics exactly match. Shared flex-popup
+  gear selects production Start/End/Interval, preserving the all-production default;
+  selections key results/cursors/progress separately, full range reuses old caches.
+  18 backend and nine frontend tests pass; UV browser flow includes the popup,
+  cancellation, request selection and narrow viewport. See
+  `docs/performance/construct4_uv_2026-11-30.md` and `docs/uv_crosslinking_analysis.md`.
+
+- Persistent raw MD prefix cache (2026-11-30): normal playback contexts now cache
+  exact float32 DCD prefixes/float64 boxes under each job's `analysis_cache/dna_prefix`.
+  Partial blocks ≤32 frames/8 MiB, disk cap 512 MiB, atomic merges, source identity
+  invalidation and corruption/space fallback; existing background preparation fills
+  it opportunistically. Flex uses bounded read-ahead with same-frame reuse.
+  Construct4 P1 final 200 frames: cold full worker 3.427 → 0.301 s after cache
+  creation (3.483 s once); warm 0.264 → 0.280 s. Python outputs are exactly equal.
+  Forty focused tests pass. No full-trajectory scan or native-worker activation.
+  See `docs/performance/construct4_flex_io_2026-11-30.md` for methodology/limits.
+
+- Compiled flex benchmark (2026-11-30): isolated C++/LAPACK pose-first PBC
+  executable in `native/trajectory_flex/`, not enabled in application dispatch.
+  Construct4 Alpine P1 `d115818897b3`, final 200/10,000 frames: cached full
+  worker 269 → 197 ms (1.36×), RMSF difference ≤1.29e-13 nm. Initial observed
+  read was 93% disk I/O; warm timings must not be called cold-loading speedups.
+  Ten focused tests pass. See `docs/performance/construct4_native_flex_2026-11-30.md`.
+
+- Flex-map admission and settings (2026-11-28): interactive MD analysis advertises
+  foreground demand before waiting for the exclusive activity slot, allowing
+  unattended trajectory precomputation to yield. Previously a request could wait
+  indefinitely while its demand lease was only created inside the unstarted worker.
+  Queue status now explains the wait instead of displaying generic 0% loading.
+  The frame settings popup uses shared modal/input/button classes and design tokens.
+  Construct4_Ext[1-1]_2xT production (November 23, 13:39 MST) was observed queued
+  behind 24hb_2xT background metrics, not reading its own trajectory. Default
+  selection remains the final 200 of 10,000 frames; molecular inputs are unchanged.
+  Actual API calculation completed in 64.7 s (104 mapped bases), cached repeat
+  in 8 ms. Twenty backend and eleven frontend focused tests pass. Isolated app
+  browser review covers shared styling, centering at 1280×900 and 360×480, Apply,
+  Cancel and Escape; backend calls were blocked during the popup review. Evidence:
+  `.development-artifacts/flex-map-20261128/`.
+
+- Shared oxDNA periodic display reconstruction (2026-11-27): verify covalent
+  image continuity before Kabsch/translation alignment. Designed WC contact
+  cycles that tear a strand trigger covalent-component placement, preserving
+  explicit gold grafts, insertion keys and real strain. This covers final/live
+  display, trajectory, atomistic/surface and analysis callers; raw simulation
+  coordinates and topology are unchanged. Cache version 3 invalidates derived
+  positions from the former traversal. Torque 3 (`b88ff63099af`) audit: 50/600
+  torn frames before, 0/600 after, 13,598 bonds matched to native topology.
+  93 focused tests pass; exact-frame playback and completed-job display verified
+  in the app, with source unchanged and temporary session cleaned. Evidence: `.development-artifacts/torsion-wrapping-20261127/`.
+  `main.js` LOC Δ: 0.
+
+- oxDNA visualization setup (2026-11-27): strain settings are hidden until Strain
+  map is selected. A single View trajectory reveals interval, Load job chain
+  (off by default), and Load/Cancel. Selection and setting changes never fetch
+  frames; explicit Load applies the interval to either scope. Cancellation aborts
+  metadata and coordinate requests, clears progress and ignores late results.
+  Shared LAMMPS controls retain explicit loading; temperature jobs retain selected
+  thermal stages by default and honor an explicit chain request. Focused UI,
+  display, transport and VR-adapter tests pass. Real completed-job checks cover
+  no implicit loads, cancellation of both in-flight requests, retry, job/chain
+  interval loading and option visibility. Evidence:
+  `.development-artifacts/trajectory-options-20261127/`. `main.js` LOC Δ: 0.
+
+- Torque metrics Display (2026-11-27) opens a shared modal with a larger plot,
+  failure indicators, stiffness fit and Export. Generate/Export remain in the
+  sidebar; changing jobs closes the previous popup. Nine focused torque UI tests
+  pass; actual completed-job display, dismissal, CSV export and selection changes
+  verified in the app, including PNG export of the selected trace. Evidence: `.development-artifacts/tangential-wheel-20261127/`.
+  `main.js` LOC Δ: 0.
+
+- oxDNA strain maps (2026-11-27): insertion copies now retain their actual bonds,
+  coordinates and scalar values. Raw minimum-image site distances supply strain;
+  covalent-only unwrapping recovers display frames torn by assumed WC edges.
+  Over time → Auto selects sampled signed peak magnitude for torsion jobs and
+  signed mean for ordinary runs. Both use mean display geometry; the legend,
+  status and export title identify aggregation. Flexible segment beads, slabs and
+  tubes share the active per-nucleotide scalar map instead of remaining magenta;
+  unmeasured/filter-excluded sites retain native colors. See [definitions](../docs/oxdna_strain_maps.md).
+
 - Occupancy clouds archived (2026-11-22): removed from both engine cards, startup,
   saved-scope handling and API registration. Historical algorithms and tests remain
   archived; see [archive record](../docs/archived/occupancy_clouds.md).
@@ -172,3 +255,36 @@ alignment, and overlay changes require visual comparison on a representative com
 
 <a id="p5-loading-performance-audit-2026-09-15"></a>
 - [P5 loading performance audit (2026-09-15)](details/project_md_viz_tools/02-p5-loading-performance-audit-2026-09-15.md#p5-loading-performance-audit-2026-09-15)
+
+- 2026-11-28 ISSUE-280: unattended trajectory precompute explicitly diagnoses
+  missing `load_segid_chain_map` before DNA RMSF. Source-stamped
+  `analysis_cache/unavailable.json` suppresses repeated scheduling/worker calls;
+  changed inputs invalidate it, a repaired mapping resumes normally. PEG-only
+  qualification94d4b96fd8d7 was retrying every60s with missing-map tracebacks.
+  No fake mapping or raw job edits; other exceptions still surface. 37 focused
+  tests + actual affected-job double-prepare/reschedule verified. Evidence:
+  `.development-artifacts/precompute-mapping-20261128/verification.json`.
+
+- 2026-11-29 startup/welcome error flood: six valid NAMD submodels repeatedly
+  failed full-design residue coverage during idle trajectory precompute. Playback
+  now restricts the residue identity map using the frozen package `submodel.json`
+  receipt, validates complete source coverage and exact retained PSF identities,
+  and keys both playback and persistent analysis caches on the mapping receipts.
+  It never uses the mutable UI selection or changes the saved design/PSF.
+  `ResidueMappingError` diagnoses incompatible inputs once via the existing
+  source-stamped unavailable marker; unrelated exceptions remain visible.
+  All six real packages passed table construction. Live welcome check reported
+  no browser errors, failed requests or mutations. Compact evidence:
+  `.development-artifacts/startup-errors/`.
+
+- 2026-11-29 follow-up audit: shared `md_package_mapping.py` now governs
+  playback, live Universe display, fast/legacy metrics and NAMD visibility.
+  Removed the membership atomistic-rebuild fallback; invalid retained topology
+  cannot fall through to PDB mapping. Live reference cache keys include segment
+  mappings. Differential metrics restrict the analytic reference to retained
+  residues and reject single-helix bundle metrics. Submodel-only cache coverage
+  revision upgrades old results without invalidating full-model preparation.
+  Six real packages (including two production children) passed exact membership,
+  playback/metrics order agreement and two-frame RMSF, with design/PSF/PDB/receipt
+  hashes unchanged; three live membership endpoints returned HTTP 200.
+  Evidence: `.development-artifacts/submodel-contract-audit/results.json`.

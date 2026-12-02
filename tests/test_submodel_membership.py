@@ -25,15 +25,14 @@ def test_missing_preparation_has_no_guessed_mask(tmp_path):
     assert oxdna_membership(tmp_path)['ready'] is False
 
 
-def test_namd_synthetic_residues_use_atom_identity_fallback(tmp_path, monkeypatch):
-    from types import SimpleNamespace
+def test_namd_synthetic_residues_use_shared_identity_map(tmp_path, monkeypatch):
     from backend.core import atomistic_to_nadoc as mapping, atomistic
     (tmp_path/'submodel.json').write_text(json.dumps(dict(source_residues=[['D000','1'],['D000','2']], retained_residues=[['D000','2']])))
     monkeypatch.setattr(mapping,'load_segid_chain_map',lambda p:{'D000':'A'})
-    monkeypatch.setattr(mapping,'build_namd_coarse_reference',lambda *a,**k:({('A',1):('h',1,'FORWARD')},{}))
-    atoms=[SimpleNamespace(chain_id='A',seq_num=1,helix_id='h',bp_index=1,direction='FORWARD'),
-           SimpleNamespace(chain_id='A',seq_num=2,extension_id='tail',ext_k=0,direction='FORWARD')]
-    monkeypatch.setattr(atomistic,'build_atomistic_model',lambda d:SimpleNamespace(atoms=atoms))
+    monkeypatch.setattr(mapping,'build_namd_coarse_reference',lambda *a,**k:({('A',1):('h',1,'FORWARD'), ('A',2):('__ext_tail',0,'FORWARD')},{}))
+    def forbidden(*a, **k):
+        raise AssertionError('Membership must not rebuild molecular geometry')
+    monkeypatch.setattr(atomistic,'build_atomistic_model',forbidden)
     result=namd_membership(tmp_path,object())
     assert result['retained_keys']==['__ext_tail:0:FORWARD']
     assert result['omitted_keys']==['h:1:FORWARD']

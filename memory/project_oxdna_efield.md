@@ -135,3 +135,15 @@ warning surfaced frontend-only.
 - Ramp the field (`rate>0`) to avoid a startup kick, or step it on? (Lean: short linear ramp.)
 - Box size / PBC: a deflecting tethered arm needs head-room; may need a larger box than relax.
 - Substrate `repulsion_plane` at the anchor face — Phase 3+ / ask.
+
+
+## Torque overlay ownership — November 29, 2026
+
+The Torque card publishes its viewport visibility alongside enabled settings.
+Anchor and driven highlights, axis and force arrows all hide when the card closes
+or the job is deselected. Deselect still retains the trajectory and run cards;
+anchor ownership must remain gated through late frame/rebuild events. Reopening
+a selected torque job restores its overlays. Ordinary pre-job anchor setup and
+other engines remain independent. Covered by the integrated lifecycle case in
+`oxdna_torsion.test.js` and the running-app evidence in
+`.development-artifacts/torsion-refinement-20261129/viewport.json`.

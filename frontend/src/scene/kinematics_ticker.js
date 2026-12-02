@@ -281,7 +281,10 @@ export function initKinematicsTicker({
     _pendingFlush.clear()
     for (const id of ids) {
       const v = _shadow.get(id)
-      if (v == null) continue
+      const joint = _lastAssembly.joints?.find(item => item.id === id)
+      // A newer response may already contain a previously queued shadow pose.
+      // Re-publishing it would advance history authority without any movement.
+      if (v == null || !joint || Math.abs(v - (joint.current_value ?? 0)) < 1e-9) continue
       try {
         api?.patchAssemblyJoint?.(id, { current_value: v, silent: true,
           expected_revision: revision, expected_assembly_id: _lastAssembly.id })

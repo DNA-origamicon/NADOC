@@ -16,6 +16,9 @@ import tempfile
 import numpy as np
 
 from backend.core.chain_ids import alphabetic_chain_id
+from backend.core.md_package_mapping import (
+    ResidueMappingError, package_chain_map as _package_chain_map, validate_residues,
+)
 
 
 _TABLES = OrderedDict()
@@ -36,10 +39,11 @@ def playback_context(topology, paths, coordinate, design):
     if root.stat().st_uid != os.getuid() or root.stat().st_mode & 0o077:
         raise ValueError('playback cache directory must be private')
     key = hashlib.sha256(repr((
-        7, _identity(topology), _identity(coordinate),
+        8, _identity(topology), _identity(coordinate),
         tuple(_identity(p) if p.exists() else (str(p.resolve()), None)
               for p in (Path(topology).parent / 'charge_audit.json',
-                        Path(topology).parent / 'manifest.json')),
+                        Path(topology).parent / 'manifest.json',
+                        Path(topology).parent / 'submodel.json')),
         design.model_dump(mode='json'),
     )).encode()).hexdigest()
     target = root / (key + '.pickle')
@@ -72,7 +76,9 @@ def playback_context(topology, paths, coordinate, design):
     else:
         _TABLES.move_to_end(key)
     ctx = dict(ctx)  # only static tables are shared; readers/alignment state are private
-    prefix = _DcdPrefixChain(paths, ctx.pop('prefix_atoms'))
+    from backend.core.md_prefix_cache import cache_prefix_chain
+
+    prefix = cache_prefix_chain(_DcdPrefixChain(paths, ctx.pop('prefix_atoms')))
     ctx.update(dcd_prefix=prefix, n_frames=int(prefix.ends[-1]), universe=None,
                R_prev=None, prev_frame_idx=-999, playback_only=True)
     return ctx
@@ -90,6 +96,7 @@ def _build_tables(topology, coordinate, design):
     if not segmap:
         raise ValueError('no package residue mapping')
     cm, _ = build_namd_coarse_reference(design, coordinate, segmap, mapping_only=True)
+    cm = _package_chain_map(topology, cm, segmap)
     reference = build_active_design_reference(design)
     strand_by_chain = {
         alphabetic_chain_id(i): s.id
@@ -128,7 +135,7 @@ def _build_tables(topology, coordinate, design):
                 chain = segmap.get(segid)
                 key = cm.get((chain, resid))
                 if key is None or (tuple(key) not in reference and not is_synthetic_pkey(key)):
-                    raise ValueError('incomplete lightweight residue mapping')
+                    raise ResidueMappingError('incomplete lightweight residue mapping')
                 residues[rk] = dict(row=len(residues), key=key, atoms={},
                                     ident=atom_design_ident(key, strand_by_chain[chain]), segid=segid, resid=resid)
             res = residues[rk]
@@ -161,8 +168,9 @@ def _build_tables(topology, coordinate, design):
                             pending = None
                     remaining -= len(fields)
                 break
-    if not heavy or len(residues) != len(cm):
-        raise ValueError('DNA topology does not exactly cover the design residue map')
+    validate_residues(cm, segmap, residues)
+    if not heavy:
+        raise ResidueMappingError('DNA topology does not exactly cover the design residue map')
     heavy = np.asarray(heavy, dtype=np.int64)
     bonds = np.asarray(pairs, dtype=np.int32).reshape(-1, 2)
     rows = list(residues.values())

@@ -240,7 +240,7 @@ def _design_identity(design: Design) -> str:
 
 
 def _cached_namd_coarse_reference(design, input_pdb, seg2chain, builder, active_builder):
-    key = f"{_file_identity(input_pdb)}||{_design_identity(design)}"
+    key = f"{_file_identity(input_pdb)}||{_design_identity(design)}||{sorted(seg2chain.items())!r}"
     with _COARSE_REFERENCE_CACHE_LOCK:
         hit = _COARSE_REFERENCE_CACHE.get(key)
         if hit is not None:
@@ -743,6 +743,8 @@ async def md_run_ws(websocket: WebSocket) -> None:
         term_specs: list = []  # 5'-terminal bases (no P) recovered via O5' — NAMD only
         # segid→chain_id was loaded before reference construction for NAMD.
         if is_namd:
+            from backend.core.md_package_mapping import universe_chain_map
+            cm = universe_chain_map(u, cm, run_dir, seg2chain)
             # Prefer mapping via the PSF segids + the package's charge_audit
             # segid→chain_id table.  psfgen collapses NADOC's multi-char chain ids
             # into the reference PDB's 1-char chainID field, so the PDB-key path

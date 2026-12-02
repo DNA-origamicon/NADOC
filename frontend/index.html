@@ -4069,6 +4069,7 @@
           </div>
           <button class="dropdown-item" id="menu-file-save">Save File <span style="color:#484f58;font-size:var(--text-xs)">[Ctrl+S]</span></button>
           <button class="dropdown-item" id="menu-file-save-as">Save As…</button>
+          <button class="dropdown-item" id="menu-file-save-selection-part" title="Save the selected clusters, strands, domains or bases as a new part with only the features that built them">Save Selection as New Part…</button>
           <button class="dropdown-item" id="menu-workspace-hub">Workspace Hub…</button>
           <button class="dropdown-item" id="menu-file-settings">Settings…</button>
           <hr style="border:none;border-top:1px solid #30363d;margin:4px 0">
@@ -4304,6 +4305,8 @@
           <hr style="border:none;border-top:1px solid #30363d;margin:4px 0">
           <button class="dropdown-item" id="menu-assembly-overhangs-manager">Overhangs Manager…</button>
           <hr style="border:none;border-top:1px solid #30363d;margin:4px 0">
+          <button class="dropdown-item" id="menu-assembly-linear-pattern">Linear Pattern…</button>
+          <button class="dropdown-item" id="menu-assembly-circular-pattern">Circular Pattern…</button>
           <button class="dropdown-item" id="menu-assembly-polymerize-origami">Polymerize Origami…</button>
         </div>
       </div>
@@ -4348,7 +4351,7 @@
               <button class="dropdown-item" id="menu-help-scaffold-register">Scaffold sequence start…</button>
               <button class="dropdown-item" id="menu-help-relax-origami">Relax Origami</button>
               <button class="dropdown-item" id="menu-help-nanobase-inventory">Nanobase publication inventory…</button>
-              <button class="dropdown-item" id="menu-help-image-evaluation">Image evaluation…</button>
+              <button class="dropdown-item" id="menu-help-image-evaluation">Reconstruct from Article…</button>
               <button class="dropdown-item" id="menu-help-generate-design">Generate design…</button>
               <button class="dropdown-item" id="menu-help-t-junctions">T-junction routing previews…</button>
               <button class="dropdown-item dropdown-item--toggleable" id="menu-help-connectivity" aria-pressed="false" title="Preview nanoparticle connectivity using shared-section bundle splits.">Connectivity<span class="menu-toggle-pill"></span></button>
@@ -4626,7 +4629,12 @@
           <!-- ── oxDNA (single consolidated panel: relaxation + production + display) ──── -->
           <div class="panel-section" id="oxdna-jobs-panel">
             <div id="oxdna-jobs-body" style="margin-top:2px">
-              <details class="ox-card" id="oxdna-box-card" open><summary class="ox-card__header"><span class="ox-card__title">Box</span></summary><div class="ox-card__body" id="oxdna-submodel"></div></details>
+              <details class="ox-card" id="oxdna-box-card" open>
+                <summary class="ox-card__header">
+                  <span class="ox-card__chevron icon icon--xs icon--rotates" data-icon="chevron-down"></span><span class="ox-card__title">Box</span>
+                </summary>
+                <div class="ox-card__body" id="oxdna-submodel"></div>
+              </details>
 
               <!-- availability badge — HIDDEN: install state now shows as a ⚠ on the
                    engine tab (kept in the DOM so the panel's availability logic is intact). -->
@@ -4680,8 +4688,8 @@
 
               <!-- ── Advanced (collapsible card) ──────────────────────────── -->
               <div class="ox-card">
-                <div id="oxdna-jobs-adv-toggle" class="ox-card__header" style="color:#8b949e">
-                  <span id="oxdna-jobs-adv-arrow" style="display:inline-block;transition:transform .15s">▸</span><span class="ox-card__title">Advanced</span>
+                <div id="oxdna-jobs-adv-toggle" class="ox-card__header">
+                  <span id="oxdna-jobs-adv-arrow" class="ox-card__chevron icon icon--xs icon--rotates is-collapsed" data-icon="chevron-down"></span><span class="ox-card__title">Advanced</span>
                 </div>
                 <div id="oxdna-jobs-adv-body" class="ox-card__body" style="display:none;grid-template-columns:auto 1fr;gap:4px 6px;align-items:center">
                   <label style="font-size:var(--text-xs);color:#8b949e">Backend</label>
@@ -4790,6 +4798,8 @@
                   </div>
                 </div>
               </div>
+
+              <details class="ox-card" id="oxdna-torsion"></details>
 
               <!-- ── Hard surface / floor (collapsible card) ──────────────── -->
               <div class="ox-card">
@@ -4994,6 +5004,7 @@
                          title="Average structure of this job, each base false-coloured by its local strain: blue = compressed, white = relaxed, red = stretched. Select a job with a production run to enable.">
                     <input id="oxdna-jobs-strain-toggle" name="oxdna-viz" type="radio" value="strain" disabled> Strain map (local)
                   </label>
+                  <div id="oxdna-jobs-strain-options" hidden>
                   <label style="display:flex;align-items:center;gap:6px;font-size:var(--text-xs);color:#8b949e;margin-top:3px;margin-left:18px"
                          title="Backbone: FENE bond stretch between consecutive nucleotides — crossovers, skips and forced connections. Base pairing: Watson-Crick base-site separation — melted, opening or mis-registered pairs (unpaired bases are left uncoloured).">
                     Metric:
@@ -5003,27 +5014,39 @@
                       <option value="wc">Base pairing (Watson–Crick stretch)</option>
                     </select>
                   </label>
+                  <label style="display:flex;align-items:center;gap:6px;font-size:var(--text-xs);color:#8b949e;margin-top:3px;margin-left:18px"
+                         title="Peak retains the signed largest absolute strain at each base among sampled frames, so opposite strains cannot cancel. Peaks need not occur simultaneously. Colours are shown on the mean structure; this is geometric strain, not torque or stress.">
+                    Over time:
+                    <select id="oxdna-jobs-strain-aggregation" style="flex:1;min-width:0;font-size:var(--text-xs);background:#21262d;color:#c9d1d9">
+                      <option value="auto">Auto (peak for torsion)</option>
+                      <option value="mean">Signed mean</option>
+                      <option value="peak">Signed peak magnitude</option>
+                    </select>
+                  </label>
                   <label style="display:flex;align-items:center;gap:6px;font-size:var(--text-xs);color:#8b949e;margin-top:3px;margin-left:18px;cursor:pointer"
                          title="Colour only the bases the design intends to be double-stranded, so a disrupted duplex stands out instead of competing with ssDNA that is floppy by design. Single-stranded overhangs, unstapled scaffold loops, 5'/3' extension tails and crossover extra bases still move to their simulated positions — they just keep their normal colour. The colour scale rescales to the duplex.">
                     <input id="oxdna-jobs-strain-dsdna-only" type="checkbox"> dsDNA only (leave ssDNA uncoloured)
                   </label>
                   <div id="oxdna-jobs-strain-status" style="font-size:var(--text-xs);color:#8b949e;margin-top:3px;min-height:14px"></div>
                   <div id="oxdna-jobs-strain-bar" style="margin-top:3px;display:none"></div>
-                  <!-- Sparse trajectory: the whole lineage, strided to ~200 frames -->
-                  <label style="display:flex;align-items:center;gap:6px;font-size:var(--text-xs);color:#c9d1d9;margin-top:8px;cursor:not-allowed;opacity:0.5"
-                         title="Play/scrub the composite trajectory: relaxation stages + every production run, with markers at each transition. Evenly strided to ~200 frames across the whole chain, so it loads quickly.">
-                    <input id="oxdna-jobs-traj-toggle" name="oxdna-viz" type="radio" value="traj" disabled> View trajectories from job chain
+                  </div>
+                  <div style="display:flex;align-items:center;gap:8px;margin-top:8px">
+                  <label style="display:flex;align-items:center;gap:6px;font-size:var(--text-xs);cursor:not-allowed;opacity:0.5"
+                         title="Choose frame interval and scope, then press Load to view saved frames.">
+                    <input id="oxdna-jobs-traj-toggle" name="oxdna-viz" type="radio" value="traj" disabled> View trajectory
                   </label>
-                  <!-- Full trajectory: THIS job only, every frame oxDNA wrote, no stride -->
-                  <label style="display:flex;align-items:center;gap:6px;font-size:var(--text-xs);color:#c9d1d9;margin-top:6px;cursor:not-allowed;opacity:0.5"
-                         title="Load saved frames from this job only, excluding ancestors. The frame interval below controls how many frames are loaded.">
-                    <input id="oxdna-jobs-traj-full-toggle" name="oxdna-viz" type="radio" value="traj-full" disabled> View trajectory (this job)
-                  </label>
+                  <button id="oxdna-jobs-traj-load" class="btn btn--sm" type="button" hidden>Load</button>
+                  </div>
+                  <div id="oxdna-jobs-traj-options" hidden>
                   <label style="display:flex;align-items:center;gap:6px;margin-top:6px;font-size:var(--text-xs)"
-                         title="Load every Nth saved frame from this job. 1 loads all saved frames; 10 loads frames 1, 11, 21, etc. Saved files are unchanged. The job-chain overview retains its automatic downsampling.">
-                    This job: frame interval
+                         title="Load every Nth saved frame. 1 loads all saved frames; 10 loads frames 1, 11, 21, etc. Saved files are unchanged.">
+                    Frame interval
                     <input id="oxdna-jobs-traj-interval" type="number" min="1" max="100000000" step="1" value="1"
                            style="width:64px;background:#161b22;border:1px solid #30363d;color:#c9d1d9;border-radius:3px;padding:2px 4px;font-size:var(--text-xs)">
+                    <span id="oxdna-jobs-traj-count" role="status" aria-live="polite" style="color:#8b949e;min-width:0;font-size:10px" hidden></span>
+                  </label>
+                  <label style="display:flex;align-items:center;gap:6px;margin-top:6px;font-size:var(--text-xs)">
+                    <input id="oxdna-jobs-traj-chain" type="checkbox"> Load job chain
                   </label>
                   <div id="oxdna-jobs-traj-status" style="font-size:var(--text-xs);color:#8b949e;margin-top:3px;min-height:14px"></div>
                   <div id="oxdna-jobs-traj-load-progress" style="display:none;margin-top:4px"></div>
@@ -5044,6 +5067,7 @@
                     <label style="display:flex;align-items:center;gap:5px;font-size:var(--text-xs);color:#c9d1d9;margin-top:4px" title="Use a cubic curve through nearby saved frames for smoother motion. Pause returns to the last saved frame. Surfaces deform approximately with nucleotide motion during playback; pause restores the exact saved-frame surface. Curves may overshoot or pass through obstacles.">
                       <input id="oxdna-jobs-traj-interpolate" type="checkbox" checked> Smooth playback
                     </label>
+                  </div>
                   </div>
                   <!-- Heavy-rep (atomistic/surface) reconstruction detail for ALL three
                        displays above. Only matters when the scene is in an atomistic or
@@ -5095,7 +5119,7 @@
               <!-- ── Graphs and Metrics (collapsible) ─────────────────────────── -->
               <div class="ox-card">
                 <div id="oxdna-metrics-toggle" class="ox-card__header" style="color:#c9d1d9">
-                  <span id="oxdna-metrics-arrow" style="display:inline-block;transition:transform .15s">▸</span><span class="ox-card__title">Graphs and Metrics</span>
+                  <span id="oxdna-metrics-arrow" class="ox-card__chevron icon icon--xs icon--rotates is-collapsed" data-icon="chevron-down"></span><span class="ox-card__title">Graphs and Metrics</span>
                 </div>
                 <div id="oxdna-metrics-card" class="ox-card__body" style="display:none">
                   <!-- System monitor — live CPU / GPU / RAM sparklines (whole machine) -->
@@ -5124,10 +5148,20 @@
                       <div style="font-size:10px;color:#6e7681;margin-top:5px">Whole machine · live · not saved (0–100%).</div>
                     </div>
                   </div>
-                  <div style="font-size:var(--text-xs);color:#8b949e;margin-bottom:6px">Twist, curvature &amp; base-pairing over a production run — spatial (vs position) &amp; temporal (vs sim time).</div>
+                  <div style="font-size:var(--text-xs);color:#8b949e;margin-bottom:6px">Twist, curvature, base-pairing and potential energy over a production run. Energy includes all recorded samples so far.</div>
                   <div style="display:flex;gap:12px;margin-bottom:8px;font-size:var(--text-xs);color:#8b949e">
                     <label style="display:flex;gap:4px;align-items:center;cursor:pointer"><input type="radio" name="oxdna-metrics-scope" id="oxdna-metrics-scope-latest" checked> Latest job</label>
                     <label style="display:flex;gap:4px;align-items:center;cursor:pointer" title="Concatenate this job's whole parent/child lineage into one timeline (spatial profiles overlay per job)."><input type="radio" name="oxdna-metrics-scope" id="oxdna-metrics-scope-chain"> All parent/child jobs</label>
+                  </div>
+                  <!-- Torque transfer -->
+                  <div id="oxdna-metrics-torque" class="oxdna-torsion" hidden>
+                    <div class="oxdna-torque-metric">
+                      <span>Torque transfer</span>
+                      <button data-torque-generate title="Generate torque and rotation measurements">Generate</button>
+                      <button data-torque-display title="Show the torque plot and failure indicators" disabled>Display</button>
+                      <button data-torque-export title="Export PNG and/or CSV" disabled>Export</button>
+                    </div>
+                    <div class="oxdna-torsion-status" role="status"></div>
                   </div>
                   <!-- Twist -->
                   <div style="margin-bottom:8px">
@@ -5162,6 +5196,17 @@
                     <div id="oxdna-metrics-bp-bar" style="display:none;height:4px;background:#21262d;border-radius:2px;margin-top:4px;overflow:hidden"><div id="oxdna-metrics-bp-fill" style="height:100%;width:0;background:#3fb950;transition:width .2s"></div></div>
                     <div id="oxdna-metrics-bp-status" style="font-size:var(--text-xs);color:#8b949e;margin-top:3px;min-height:12px"></div>
                   </div>
+                  <!-- Potential energy -->
+                  <div>
+                    <div style="display:flex;align-items:center;gap:5px">
+                      <span style="flex:1;font-size:var(--text-xs);color:#c9d1d9" title="Potential energy per particle in oxDNA units; full recorded history">Potential energy</span>
+                      <button id="oxdna-metrics-energy-gen"     title="Generate / refresh energy samples recorded so far" style="font-size:var(--text-xs);padding:3px 7px;background:#21262d;border:1px solid #30363d;color:#c9d1d9;border-radius:3px;cursor:pointer">Generate</button>
+                      <button id="oxdna-metrics-energy-display" title="Show energy versus time with temperature markers" disabled style="font-size:var(--text-xs);padding:3px 7px;background:#21262d;border:1px solid #30363d;color:#484f58;border-radius:3px;cursor:not-allowed">Display</button>
+                      <button id="oxdna-metrics-energy-export"  title="Export PNG and/or CSV" disabled style="font-size:var(--text-xs);padding:3px 7px;background:#21262d;border:1px solid #30363d;color:#484f58;border-radius:3px;cursor:not-allowed">Export</button>
+                    </div>
+                    <div id="oxdna-metrics-energy-bar" style="display:none;height:4px;background:#21262d;border-radius:2px;margin-top:4px;overflow:hidden"><div id="oxdna-metrics-energy-fill" style="height:100%;width:0;background:#3fb950;transition:width .2s"></div></div>
+                    <div id="oxdna-metrics-energy-status" style="font-size:var(--text-xs);color:#8b949e;margin-top:3px;min-height:12px"></div>
+                  </div>
                 </div>
               </div>
 
@@ -5171,7 +5216,7 @@
                    initOxdnaExportCard (oxdna_export_card.js), wired in oxdna_jobs_panel.js. -->
               <div class="ox-card">
                 <div id="oxdna-export-toggle" class="ox-card__header" style="color:#c9d1d9;cursor:pointer">
-                  <span id="oxdna-export-arrow" style="display:inline-block;transition:transform .15s">▸</span><span class="ox-card__title">Export trajectory</span>
+                  <span id="oxdna-export-arrow" class="ox-card__chevron icon icon--xs icon--rotates is-collapsed" data-icon="chevron-down"></span><span class="ox-card__title">Export trajectory</span>
                 </div>
                 <div id="oxdna-export-card" class="ox-card__body" style="display:none">
                   <!-- timeline: segment bar + boundary ticks + dim overlays + two overlapping range thumbs -->
@@ -6498,11 +6543,14 @@
                   <div id="md-ion-paths-status" style="font-size:var(--text-xs);color:#8b949e;margin-top:3px" role="status"></div>
 
                   <!-- Native-position pyrimidine geometric opportunity. -->
+                  <div style="display:flex;align-items:center;gap:4px;margin-top:8px">
                   <label id="md-jobs-photoproduct-option"
-                         style="display:flex;align-items:center;gap:6px;font-size:var(--text-xs);color:#c9d1d9;margin-top:8px;cursor:not-allowed;opacity:0.5"
+                         style="display:flex;align-items:center;gap:6px;font-size:var(--text-xs);color:#c9d1d9;flex:1;cursor:not-allowed;opacity:0.5"
                          title="Color native positions by pyrimidine-pair geometric opportunity across production frames. Each base shows its strongest visible pair. Zero means no sampled opportunity; this is not a calibrated formation probability. Adjust the palette and range with the color scale.">
                     <input id="md-jobs-photoproduct-toggle" name="md-viz" type="radio" value="photoproduct" disabled> UV crosslinking analysis
                   </label>
+                    <button id="md-jobs-uv-settings" type="button" aria-label="UV crosslinking analysis settings" title="UV crosslinking analysis settings" style="flex-shrink:0;border:0;background:transparent;color:#8b949e;cursor:pointer;font-size:16px">⚙</button>
+                  </div>
                   <div id="md-jobs-uv-options" style="display:none;padding-left:18px;font-size:var(--text-xs)">
                     <label style="display:block"><input id="md-jobs-uv-interstrand" type="checkbox" checked> show interstrand</label>
                     <label style="display:block"><input id="md-jobs-uv-intrastrand" type="checkbox" checked> show intrastrand</label>

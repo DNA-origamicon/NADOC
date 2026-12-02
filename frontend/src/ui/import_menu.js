@@ -17,7 +17,7 @@
  * Extracted verbatim from main.js's `// ── Import helpers` … `// ── Import PDB`
  * block.
  */
-import { chooseOrigamiImportOptions, importRelaxationMessage } from './import_origami_options.js'
+import { chooseOrigamiImportOptions, importRelaxationMessage, showReconstruction } from './import_origami_options.js'
 import { showToast } from './toast.js'
 import { openFileBrowser } from './file_browser.js'
 import { openImportAptamerModal } from './import_aptamer_modal.js'
@@ -105,6 +105,7 @@ export function initImportMenu(deps) {
       return
     }
     if (importRelaxationMessage(result.relaxation)) showToast(importRelaxationMessage(result.relaxation), 8000)
+    showReconstruction(result.reconstruction)
     if (result.import_warnings?.length) showToast(result.import_warnings.join(' | '), 5000)
     api.addRecentFile(file.name, content, 'cadnano')
     renderRecentMenu()
@@ -160,6 +161,7 @@ export function initImportMenu(deps) {
       return
     }
     if (importRelaxationMessage(result.relaxation)) showToast(importRelaxationMessage(result.relaxation), 8000)
+    showReconstruction(result.reconstruction)
     if (result.import_warnings?.length) showToast(result.import_warnings.join(' | '), 5000)
     showToast('Note: scadnano designs appear upside down due to the original scadnano coordinate convention.', 8000)
     api.addRecentFile(file.name, content, 'scadnano')
@@ -218,6 +220,7 @@ export function initImportMenu(deps) {
         return
       }
       if (importRelaxationMessage(result.relaxation)) showToast(importRelaxationMessage(result.relaxation), 8000)
+    showReconstruction(result.reconstruction)
       if (result.import_warnings?.length) showToast(result.import_warnings.join(' | '), 5000)
       api.addRecentFile(file.name, content, 'cadnano')
       renderRecentMenu()
@@ -253,6 +256,7 @@ export function initImportMenu(deps) {
         return
       }
       if (importRelaxationMessage(result.relaxation)) showToast(importRelaxationMessage(result.relaxation), 8000)
+    showReconstruction(result.reconstruction)
       if (result.import_warnings?.length) showToast(result.import_warnings.join(' | '), 5000)
       showToast('Note: scadnano designs appear upside down due to the original scadnano coordinate convention.', 8000)
       api.addRecentFile(file.name, content, 'scadnano')

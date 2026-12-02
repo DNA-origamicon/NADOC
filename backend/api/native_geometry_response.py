@@ -1,6 +1,7 @@
 """Negotiated native geometry response; JSON remains the compatibility default."""
 
-from fastapi.responses import ORJSONResponse, Response
+from fastapi.responses import Response
+from backend.api.json_response import ORJSONResponse
 
 from backend.core.native_geometry_binary import MEDIA_TYPE, pack_geometry_binary
 from backend.core.native_compact_geometry import geometry_arrays_to_lists

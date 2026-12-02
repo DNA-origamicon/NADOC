@@ -272,3 +272,32 @@ def test_switch_then_autosave_persists_changed_inactive_branch_receipt(tmp_path)
     assert audit(saved)['loadouts_checked'] == 2
     select_loadout('main')
     assert state.get_or_404().metadata.name == 'Edited before switching'
+
+
+def test_recipe_edit_capture_retains_recorded_rename_and_isolates_journal():
+    from backend.api import headless_build as parts
+    from backend.api.part_deformation_preview_sessions import capture
+    from backend.api.part_recipe_edit import prepare_change
+    from backend.api.part_proof_commands import execute, dependencies
+    from backend.core.part_history_contract import assess_part_history
+    from backend.core.part_recipe_publication import preserve_document_state
+    from backend.core.models import LatticeType
+    with parts.scratch_session(LatticeType.SQUARE):
+        parts.create_bundle([[0, 0], [0, 1]], 32, lattice=LatticeType.SQUARE)
+        parts.add_bend(0, 31, curvature_deg_per_bp=.2)
+        update_metadata(MetadataUpdateRequest(name='Renamed bend'))
+        source = state.get_or_404().model_copy(deep=True)
+    captured = capture(source, preserve_entry_types=True)
+    assert captured.document_history == source.document_history
+    assert captured.document_history is not source.document_history
+    assert captured.document_history[0].params is not source.document_history[0].params
+    assert assess_part_history(captured, execute=execute, dependencies=dependencies)['status'] == 'verified'
+    edited, _ = prepare_change(captured, captured, 1, lambda: None,
+        params={'params': {'kind': 'bend', 'curvature_deg_per_bp': .3, 'direction_deg': 0}})
+    edited = preserve_document_state(source, edited)
+    assert edited.metadata.name == 'Renamed bend'
+    assert edited.deformations[0].params.curvature_deg_per_bp == .3
+    assert audit(edited)['status'] == 'verified'
+    assert source.deformations[0].params.curvature_deg_per_bp == .2
+    captured.document_history[0].params['changes']['name'] = 'tampered'
+    assert source.document_history[0].params['changes']['name'] == 'Renamed bend'

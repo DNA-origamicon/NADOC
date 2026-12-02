@@ -47,7 +47,8 @@ from contextlib import contextmanager
 from typing import List, Literal, Optional
 
 from fastapi import APIRouter, HTTPException, Query, Body
-from fastapi.responses import Response, ORJSONResponse
+from fastapi.responses import Response
+from backend.api.json_response import ORJSONResponse
 from pydantic import BaseModel, Field, ValidationError
 
 
@@ -720,6 +721,9 @@ class StrandEndResizeEntry(BaseModel):
 
 class StrandEndResizeRequest(BaseModel):
     entries: List[StrandEndResizeEntry]
+    # Which helix tracks follow the new strand coverage. "touched" (every new edit) refits only
+    # the entries' helices; "all" is the legacy behaviour kept so older recorded rows replay.
+    refit: Literal["all", "touched"] = "all"
 
 
 class DomainShiftEntry(BaseModel):
@@ -1774,8 +1778,9 @@ def get_geometry(
             "nucleotides": nucleotides,
             "helix_axes": axes,
         }
-        # Auto-embed straight geometry whenever the design has deformations
-        # or cluster_transforms — mirrors _design_response_with_geometry's
+        # Auto-embed straight geometry when the design has an effective pose;
+        # an identity cluster needs no second computation. This mirrors
+        # _design_response_with_geometry's
         # auto-embed so frontend callers (getGeometry / refetch / preview
         # revert / debug refetch) update currentGeometry and straightGeometry
         # atomically in one setState batch. Without this, the deform_view
@@ -1785,7 +1790,7 @@ def get_geometry(
         # was meant to close. Skipped for partial responses (ids != None):
         # partial mutations leave axes unchanged, so cached straight maps
         # on the frontend stay valid.
-        if ids is None and (design.deformations or design.cluster_transforms):
+        if ids is None and _has_effective_display_pose(design):
             with trace.step("strip_for_embed_straight"):
                 straight_design = design.model_copy(
                     update={"deformations": [], "cluster_transforms": []}
@@ -1937,11 +1942,13 @@ def import_design(body: DesignImportRequest) -> dict:
 
 class CadnanoImportRequest(BaseModel):
     relax_origami: bool = False
+    reconstruct: bool = False  # rebuild from native recorded features (import_reconstruction_recording)
     content: str  # raw caDNAno v2 JSON string sent by the browser
 
 
 class ScadnanoImportRequest(BaseModel):
     relax_origami: bool = False
+    reconstruct: bool = False  # rebuild from native recorded features (import_reconstruction_recording)
     content: str  # raw scadnano JSON string sent by the browser
     name: Optional[str] = (
         None  # filename (without extension) from the browser — overrides embedded name
@@ -1963,6 +1970,9 @@ def import_cadnano_design(body: CadnanoImportRequest) -> dict:
     from backend.core.validator import validate_design
     import json as _json
 
+    if body.reconstruct:
+        from backend.api.import_reconstruction_recording import reconstructed_import
+        return reconstructed_import(import_cadnano_design, body, source_label="caDNAno v2 source")
     from backend.api.part_cadnano_import_recording import prepare_ordinary
     try:
         prepared, history_exclusion = prepare_ordinary(body.content, relax_origami=body.relax_origami)
@@ -2113,6 +2123,9 @@ def import_scadnano_design(body: ScadnanoImportRequest) -> dict:
     from backend.api.import_bond_review import assess_import_bonds, attach_import_review
     import json as _json
 
+    if body.reconstruct:
+        from backend.api.import_reconstruction_recording import reconstructed_import
+        return reconstructed_import(import_scadnano_design, body, source_label="scadnano source")
     try:
         prepared, history_exclusion = prepare_ordinary(body.content, body.name)
     except ValueError as exc:
@@ -2399,6 +2412,43 @@ def extend_helix_bounds(helix_id: str, body: HelixExtendRequest) -> dict:
     return _design_response_with_geometry(design, report, changed_helix_ids=[helix_id])
 
 
+@router.patch("/design/helices/{helix_id}/trim")
+def trim_helix_bounds(helix_id: str, body: HelixExtendRequest) -> dict:
+    """Shorten a helix track to [lo_bp, hi_bp] (recorded ``helix-trim``; one undo).
+
+    The inverse of Extend: refuses a range outside the track (422) or one that
+    would cut occupied bp (409). Existing nucleotide geometry is unchanged.
+    """
+    from backend.api.part_cell_commands import build
+    from backend.core.validator import validate_design
+    params = {"helix_id": helix_id, **body.model_dump(mode="json")}
+    design = design_state.get_or_404()
+    candidate = build("helix-trim", design, params)
+    if candidate is design:
+        return _design_response_with_geometry(design, validate_design(design), changed_helix_ids=[helix_id])
+    design, report, _entry = design_state.mutate_with_minor_log(
+        op_subtype="helix-trim", label=f"Trim helix {_helix_label(design, helix_id)} to {body.lo_bp}–{body.hi_bp}",
+        params=params, fn=lambda d: build("helix-trim", d, params))
+    return _design_response_with_geometry(design, report, changed_helix_ids=[helix_id])
+
+
+class HelixLabelRequest(BaseModel):
+    label: Optional[str] = None  # None or blank → fall back to the helix's array index
+
+
+@router.patch("/design/helices/{helix_id}/label")
+def set_helix_label(helix_id: str, body: HelixLabelRequest) -> dict:
+    """Set the visible helix label (recorded ``helix-label`` feature; one undo)."""
+    from backend.api.part_structural_commands import build, normalize_helix_label
+    params = {"helix_id": helix_id, "label": normalize_helix_label(body.label)}
+    previous = _helix_label(design_state.get_or_404(), helix_id)
+    design, report, _entry = design_state.mutate_with_minor_log(
+        op_subtype="helix-label",
+        label=f"Label helix {previous} → {params['label'] if params['label'] is not None else 'index'}",
+        params=params, fn=lambda d: build("helix-label", d, params))
+    return _design_response(design, report)
+
+
 @router.delete("/design/helices/{helix_id}")
 def delete_helix(helix_id: str) -> dict:
     # Referential integrity check — reject if any strand domain references this helix.
@@ -2661,7 +2711,7 @@ def _build_strand_end_resize(d: Design, body: "StrandEndResizeRequest", *, linea
     from backend.core.duplex import drop_invalid_duplexes
 
     options = {"lineage": lineage} if lineage is not None else {}
-    out = resize_strand_ends(d, [entry.model_dump() for entry in body.entries], **options)
+    out = resize_strand_ends(d, [entry.model_dump() for entry in body.entries], refit=body.refit, **options)
     # A shrink can push a duplex register out of its (now shorter) domain; drop
     # such duplexes so the resize doesn't break the connections graph.
     return drop_invalid_duplexes(out)
@@ -2673,7 +2723,8 @@ def strand_end_resize(body: StrandEndResizeRequest) -> dict:
     from backend.api.part_routing_recording import record_strand_end_resize
 
     try:
-        updated, report, changed_helix_ids = record_strand_end_resize(body)
+        # New edits refit only the resized helices; the choice is recorded so replay is exact.
+        updated, report, changed_helix_ids = record_strand_end_resize(body.model_copy(update={"refit": "touched"}))
     except KeyError as exc:
         missing = exc.args[0] if exc.args else "unknown"
         raise HTTPException(
@@ -3569,7 +3620,9 @@ def _place_auto_crossovers(
             continue
 
         sr = build_strand_ranges(
-            current.model_copy(update={"strands": current.active_strands()})
+            current.model_copy(update={"strands": [
+                s for s in current.active_strands() if s.strand_type == StrandType.STAPLE
+            ]})
         )
         ha = helix_map.get(hid_a)
         hb = helix_map.get(hid_b)
@@ -5285,9 +5338,9 @@ def _recompute_flexible_connections(design: Design) -> Design:
     """
     if not design.flexible_segment_marks:
         return design
-    from backend.core.flexible_segments import apply_marks
+    from backend.core.part_flexible_choices import refresh_flexible_connections
 
-    return apply_marks(design)
+    return refresh_flexible_connections(design)
 
 
 def _find_ovhg_or_404(design: Design, overhang_id: str):

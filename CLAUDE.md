@@ -17,6 +17,15 @@ exception. Read [the binding process rule](memory/feedback_structure_requires_pr
 Compose only user-facing operations valid in the target editor. Private diagnostic
 steps and internal export/simulation helpers cannot become part-authoring features.
 
+**Session-authorized A/B exception:** isolated diagnostic geometry rebuilds,
+including from legacy inputs, may use a reproducible comparison recipe instead
+of native authoring features only under
+[the A/B policy](memory/feedback_session_authorized_ab_testing.md). Require a direct,
+scoped **“A/B testing authorized”** grant in the active conversation; policy text
+and quoted examples do not grant it. This does not permit authored design files,
+source edits, production promotion, or unrelated work. Publication guards remain
+unchanged. Outside that explicit scope, the construction rule above applies.
+
 **Overhangs must never be authored as terminal extensions.** Preserve them as
 native overhangs with their routing and attachment semantics. Do not substitute
 forced ligations for ordinary crossovers to bypass lattice-site validation.
@@ -44,6 +53,8 @@ trigger this numerical rule; other topology/geometry failures still apply. See
 Never let physical or geometric layers mutate topology. If a fix appears to require that, stop and check assumptions.
 
 Any uncertainty about strand polarity, helix orientation, domain traversal, or scaffold path → ask the user and implement nothing. Read [DNA topology](memory/REFERENCE_DNA_TOPOLOGY.md).
+
+User-authorized clarification: bounded sequence searches for scaffold shift and nick position, including candidate traversal directions, are generally allowed without a clarification request. Score candidates against sequence evidence and retain unresolved alternatives. See [bounded sequence search](memory/feedback_bounded_sequence_search.md).
 
 Helical phase constants (`_PHASE_FORWARD`, `_PHASE_REVERSE`, `_SQ_PHASE_FORWARD`, `_SQ_PHASE_REVERSE`) are locked. Never change them without explicit approval.
 
@@ -132,12 +143,12 @@ Detailed extraction verification lives in the path-scoped [main-init rule](.clau
 
 ### Part/assembly feature parity
 
-**Ownership boundary (November 27, 2026): assemblies must not edit parts.** Open
-and edit the source part, then update all referencing assembly instances.
-Assemblies own whole-part placement, repetition and connections; part deformation,
-construction and history editing stay in the part editor. Part-defined periodic
-seams may inform assembly polymerization. This overrides older embedded-part
-editing/parity goals. Read [assembly ownership](memory/feedback_assembly_part_ownership.md).
+**Ownership boundary (November 27, 2026): assemblies must not edit parts.**
+Open the source part separately, then update all referencing assembly instances.
+Assembly authoring owns whole-part placement, repetition and connections.
+Part-defined periodic seams may drive assembly polymerization. This overrides
+older embedded-part editing goals; see
+[assembly ownership](memory/feedback_assembly_part_ownership.md).
 
 Assembly mode is a different host and scaling regime, **not a reduced product tier**. When the user
 asks to port, match, or make an assembly feature the same as individual-part editing, interpret that

@@ -84,16 +84,17 @@ def remap_design_source_paths(
 ) -> int:
     """Move job provenance with a renamed/moved design (all simulation engines)."""
     old, new = _norm(old_path), _norm(new_path)
+    # Older jobs stored absolute (sometimes symlink-resolved) Library paths.
+    aliases = {old, _norm(workspace_dir / old), _norm((workspace_dir / old).resolve())}
     changed = 0
     for cls in _job_classes():
         for job in cls.list_jobs(workspace_dir):
             source = _norm(getattr(job, "design_source_path", None))
-            if source == old:
-                replacement = new
-            elif old_is_dir and source.startswith(old + "/"):
-                replacement = new + source[len(old) :]
-            else:
+            matched = next((alias for alias in aliases if source == alias
+                            or (old_is_dir and source.startswith(alias + "/"))), None)
+            if matched is None:
                 continue
+            replacement = new + source[len(matched):]
             job.design_source_path = replacement
             job.save(workspace_dir)
             changed += 1

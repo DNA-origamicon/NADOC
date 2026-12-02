@@ -794,7 +794,7 @@ describe('initOxdnaJobsPanel — production buttons + flexibility map', () => {
     'oxdna-jobs-flex-bar': 'div', 'oxdna-jobs-flex-legend': 'div',
     'oxdna-jobs-export-btn': 'button',
     'oxdna-jobs-seed-btn': 'button', 'oxdna-jobs-seed-status': 'div',
-    'oxdna-jobs-traj-toggle': 'input', 'oxdna-jobs-traj-full-toggle': 'input',
+    'oxdna-jobs-traj-toggle': 'input', 'oxdna-jobs-traj-chain': 'input', 'oxdna-jobs-traj-load': 'button', 'oxdna-jobs-traj-options': 'div', 'oxdna-jobs-strain-options': 'div',
     'oxdna-jobs-traj-status': 'div', 'oxdna-jobs-traj-load-progress': 'div',
     'oxdna-jobs-traj-controls': 'div', 'oxdna-jobs-traj-play': 'button',
     'oxdna-jobs-traj-slider': 'input', 'oxdna-jobs-traj-markers': 'div', 'oxdna-jobs-traj-label': 'div',
@@ -1062,6 +1062,7 @@ describe('initOxdnaJobsPanel — production buttons + flexibility map', () => {
     await selectFirstJob(panel)
     $('oxdna-jobs-traj-toggle').checked = true
     $('oxdna-jobs-traj-toggle').dispatchEvent(new Event('change'))
+    $('oxdna-jobs-traj-load').click()
     await flush()
     const play = $('oxdna-jobs-traj-play'), progress = $('oxdna-jobs-traj-load-progress')
     expect(play.disabled).toBe(true)
@@ -1090,6 +1091,7 @@ describe('initOxdnaJobsPanel — production buttons + flexibility map', () => {
     await panel.selectJob('j1')
     $('oxdna-jobs-traj-toggle').checked = true
     $('oxdna-jobs-traj-toggle').dispatchEvent(new Event('change'))
+    $('oxdna-jobs-traj-load').click()
     await flush()
     const first = panel.selectJob('j2')
     const duplicate = panel.selectJob('j2')
@@ -1113,6 +1115,7 @@ describe('initOxdnaJobsPanel — production buttons + flexibility map', () => {
 
     $('oxdna-jobs-traj-toggle').checked = true
     $('oxdna-jobs-traj-toggle').dispatchEvent(new Event('change'))
+    $('oxdna-jobs-traj-load').click()
     await flush()
     expect(disp.mode()).toBe('trajectory')
 
@@ -1135,6 +1138,7 @@ describe('initOxdnaJobsPanel — production buttons + flexibility map', () => {
     await selectFirstJob(panel)
     $('oxdna-jobs-traj-toggle').checked = true
     $('oxdna-jobs-traj-toggle').dispatchEvent(new Event('change'))
+    $('oxdna-jobs-traj-load').click()
     await flush()
     const loads = disp.loadTrajectory.mock.calls.length
 
@@ -1229,7 +1233,44 @@ describe('initOxdnaJobsPanel — production buttons + flexibility map', () => {
     expect($('oxdna-jobs-prod-status').textContent.toLowerCase()).toContain('continue')
   })
 
-  it('View trajectory toggle loads frames and reveals the player controls', async () => {
+  it('cancels loading, retries with a chain interval, and ignores the cancelled late response', async () => {
+    const pending = []
+    const disp = fakeDisplay()
+    disp.cancelPendingLoad = vi.fn()
+    disp.prebuildHeavy = vi.fn(async () => {
+      window.dispatchEvent(new CustomEvent('nadoc:oxdna-trajectory-transfer', { detail: { jobId: 'jt', loaded: 100, total: 100 } }))
+      return { ok: true, n: 3 }
+    })
+    disp.loadTrajectory = vi.fn(() => new Promise(resolve => pending.push(resolve)))
+    const interval = document.createElement('input'); interval.id = 'oxdna-jobs-traj-interval'; interval.value = '4'; document.body.append(interval)
+    api.listOxdnaJobs.mockResolvedValue([{ job_id: 'jt', design_source_path: 'A.nadoc', status: 'completed',
+      created_at: 1, current_stage_idx: 3, stages: relaxStages() }])
+    const panel = initOxdnaJobsPanel({ getWorkspacePath: () => 'A.nadoc', oxdnaDisplay: disp })
+    await selectFirstJob(panel)
+    $('oxdna-jobs-traj-toggle').checked = true
+    $('oxdna-jobs-traj-toggle').dispatchEvent(new Event('change'))
+    expect(disp.loadTrajectory).not.toHaveBeenCalled()
+    $('oxdna-jobs-traj-load').click()
+    expect($('oxdna-jobs-traj-load').textContent).toBe('Cancel')
+    disp.cancelPendingLoad.mockClear()
+    $('oxdna-jobs-traj-load').click()
+    expect(disp.cancelPendingLoad).toHaveBeenCalled()
+    expect($('oxdna-jobs-traj-load-progress').style.display).toBe('none')
+    expect($('oxdna-jobs-traj-toggle').checked).toBe(true)
+    $('oxdna-jobs-traj-chain').checked = true
+    $('oxdna-jobs-traj-load').click()
+    expect(disp.loadTrajectory).toHaveBeenLastCalledWith('jt', true, 'lineage', 4, expect.any(Function))
+    pending[1]({ ok: true, n_frames: 3, stages: [], markers: [] }); await flush()
+    expect($('oxdna-jobs-traj-slider').max).toBe('2')
+    expect($('oxdna-jobs-traj-status').textContent).toContain('job chain')
+    expect(disp.prebuildHeavy).toHaveBeenCalledOnce()
+    pending[0]({ ok: true, n_frames: 99, stages: [], markers: [] }); await flush()
+    expect($('oxdna-jobs-traj-slider').max).toBe('2')
+    expect($('oxdna-jobs-traj-load').textContent).toBe('Load')
+    expect($('oxdna-jobs-traj-toggle').checked).toBe(true)
+  })
+
+  it('explicit Load opens this job and reveals the player controls', async () => {
     const disp = fakeDisplay()
     api.listOxdnaJobs.mockResolvedValue([{ job_id: 'jt', design_source_path: 'A.nadoc', status: 'completed',
       created_at: 1, current_stage_idx: 5, stages: relaxStages({ kind: 'production', status: 'done', steps: 5000000 }) }])
@@ -1238,15 +1279,33 @@ describe('initOxdnaJobsPanel — production buttons + flexibility map', () => {
     expect($('oxdna-jobs-traj-toggle').disabled).toBe(false)                    // has trajectory
     $('oxdna-jobs-traj-toggle').checked = true
     $('oxdna-jobs-traj-toggle').dispatchEvent(new Event('change'))
+    $('oxdna-jobs-traj-load').click()
     await Promise.resolve(); await Promise.resolve(); await Promise.resolve()
     expect(disp.loadTrajectory).toHaveBeenCalledWith(
-      'jt', true, 'lineage', undefined, expect.any(Function),
-    )                                                                          // sparse = whole lineage + progress
+      'jt', true, 'job', 1, expect.any(Function),
+    )                                                                          // default = this job, explicit interval + progress
     expect($('oxdna-jobs-traj-controls').style.display).not.toBe('none')
     expect($('oxdna-jobs-traj-slider').max).toBe('5')                           // 6 frames → max idx 5
   })
 
-  it('View FULL trajectory toggle loads this job only, unstrided', async () => {
+  it('honors explicit job-chain loading for a temperature job while defaulting to its thermal stages', async () => {
+    const disp = fakeDisplay()
+    api.listOxdnaJobs.mockResolvedValue([{ job_id: 'jt', design_source_path: 'A.nadoc', status: 'completed', created_at: 1,
+      run_config: { thermal_ramp: { start_c: 23, end_c: 23, step_c: 1 } },
+      current_stage_idx: 1, stages: [{ name: '1_thermal', kind: 'production', status: 'done', temperature: '296K' }] }])
+    const panel = initOxdnaJobsPanel({ getWorkspacePath: () => 'A.nadoc', oxdnaDisplay: disp })
+    await panel.refresh(); await panel.selectJob('jt')
+    $('oxdna-jobs-traj-toggle').checked = true
+    $('oxdna-jobs-traj-toggle').dispatchEvent(new Event('change'))
+    $('oxdna-jobs-traj-load').click(); await flush()
+    expect(disp.loadTrajectory).toHaveBeenLastCalledWith('jt', true, 'thermal', 1, expect.any(Function))
+    $('oxdna-jobs-traj-chain').checked = true
+    $('oxdna-jobs-traj-chain').dispatchEvent(new Event('change'))
+    $('oxdna-jobs-traj-load').click(); await flush()
+    expect(disp.loadTrajectory).toHaveBeenLastCalledWith('jt', true, 'lineage', 1, expect.any(Function))
+  })
+
+  it('loads this job with explicit Load after changing interval or alignment', async () => {
     const intervalInput = document.createElement('input')
     intervalInput.id = 'oxdna-jobs-traj-interval'
     intervalInput.value = '1'
@@ -1256,22 +1315,25 @@ describe('initOxdnaJobsPanel — production buttons + flexibility map', () => {
       created_at: 1, current_stage_idx: 5, stages: relaxStages({ kind: 'production', status: 'done', steps: 5000000 }) }])
     const panel = initOxdnaJobsPanel({ getWorkspacePath: () => 'A.nadoc', oxdnaDisplay: disp })
     await selectFirstJob(panel)
-    expect($('oxdna-jobs-traj-full-toggle').disabled).toBe(false)               // same gate as sparse
-    $('oxdna-jobs-traj-full-toggle').checked = true
-    $('oxdna-jobs-traj-full-toggle').dispatchEvent(new Event('change'))
+    expect($('oxdna-jobs-traj-toggle').disabled).toBe(false)               // same availability gate as the setup option
+    $('oxdna-jobs-traj-toggle').checked = true
+    $('oxdna-jobs-traj-toggle').dispatchEvent(new Event('change'))
+    $('oxdna-jobs-traj-load').click()
     await Promise.resolve(); await Promise.resolve(); await Promise.resolve()
     // scope 'job' = drop the ancestors, keep every frame written (no stride).
     expect(disp.loadTrajectory).toHaveBeenCalledWith(
-      'jt', true, 'job', undefined, expect.any(Function),
+      'jt', true, 'job', 1, expect.any(Function),
     )
     expect($('oxdna-jobs-traj-controls').style.display).not.toBe('none')
     $('oxdna-jobs-align-toggle').checked = false
     $('oxdna-jobs-align-toggle').dispatchEvent(new Event('change'))
+    $('oxdna-jobs-traj-load').click()
     await vi.waitFor(() => expect(disp.loadTrajectory).toHaveBeenLastCalledWith(
-      'jt', false, 'job', undefined, expect.any(Function)))
+      'jt', false, 'job', 1, expect.any(Function)))
     intervalInput.value = '10'
     disp.setPlaying = vi.fn()
     intervalInput.dispatchEvent(new Event('change'))
+    $('oxdna-jobs-traj-load').click()
     await vi.waitFor(() => expect(disp.loadTrajectory).toHaveBeenLastCalledWith(
       'jt', false, 'job', 10, expect.any(Function)))
   })
@@ -1284,8 +1346,9 @@ describe('initOxdnaJobsPanel — production buttons + flexibility map', () => {
       created_at: 1, current_stage_idx: 3, stages: relaxStages({ kind: 'production', status: 'done' }) }])
     const panel = initOxdnaJobsPanel({ getWorkspacePath: () => 'A.nadoc', oxdnaDisplay: disp })
     await selectFirstJob(panel)
-    $('oxdna-jobs-traj-full-toggle').checked = true
-    $('oxdna-jobs-traj-full-toggle').dispatchEvent(new Event('change'))
+    $('oxdna-jobs-traj-toggle').checked = true
+    $('oxdna-jobs-traj-toggle').dispatchEvent(new Event('change'))
+    $('oxdna-jobs-traj-load').click()
     await flush()
 
     window.dispatchEvent(new CustomEvent('nadoc:oxdna-trajectory-transfer', {
@@ -1314,6 +1377,7 @@ describe('initOxdnaJobsPanel — production buttons + flexibility map', () => {
     // Trajectory radio → LAMMPS trajectory + reveals the shared player
     $('oxdna-jobs-traj-toggle').checked = true
     $('oxdna-jobs-traj-toggle').dispatchEvent(new Event('change'))
+    $('oxdna-jobs-traj-load').click()
     await Promise.resolve(); await Promise.resolve(); await Promise.resolve()
     expect(lammps.loadTrajectory).toHaveBeenCalledWith('lm7', true, expect.any(Function))
     expect($('oxdna-jobs-traj-controls').style.display).not.toBe('none')
@@ -1350,6 +1414,7 @@ describe('initOxdnaJobsPanel — production buttons + flexibility map', () => {
     await Promise.resolve(); await Promise.resolve()
     $('oxdna-jobs-traj-toggle').checked = true
     $('oxdna-jobs-traj-toggle').dispatchEvent(new Event('change'))
+    $('oxdna-jobs-traj-load').click()
     await Promise.resolve(); await Promise.resolve(); await Promise.resolve()
     expect($('oxdna-jobs-display-toggle').checked).toBe(false)
     expect(disp.mode()).toBe('trajectory')

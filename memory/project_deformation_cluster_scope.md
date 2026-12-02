@@ -9,6 +9,28 @@ metadata:
 
 # Bend/twist cluster scoping — LIVE REFERENCE
 
+## Routed-part preview and recorded metadata (2026-11-30)
+
+Native preview strand DTOs carry `loops: []`; the JavaScript closed schema admits
+that empty inventory and legacy packets without it. Nonempty unpaired strand
+loops remain explicitly unsupported by the complete preview projection. This
+repairs ordinary and polymer-routed Bend opening without changing placement.
+Bounded `part_capture_inputs.visit_inputs` also retains and resource-charges
+`document_history`: recorded renames must participate in Apply's independent
+proof. Dropping it falsely rejected valid saved parts for metadata mismatch.
+See ISSUE-294 and the count-one circle transport/renderer regression in
+`tests/test_polymer_deformation_preview.py`.
+
+## Generated native Bend recording (2026-11-30)
+
+`generated_overlay_entries.entry_for` now records generated `deformation`
+commands as the same typed `DeformationLogEntry` used by the editor, preserving
+its authored operation and target references through scoped composition. It
+rejects a result differing from the native command rather than falling back to
+a snapshot. `tests/test_generated_deformation_recording.py` checks scoped and
+unscoped construction and independent process replay (2 passed). This changes
+recording only; deformation geometry and phase constants are unchanged.
+
 ## Square-lattice twist realization (2026-11-12)
 
 New Add Loops/Skips commands record `algorithm: signed-square-twist-v2`.

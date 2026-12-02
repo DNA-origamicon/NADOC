@@ -15,6 +15,8 @@
 
 import { store } from '../state/store.js'
 import * as api from '../api/client.js'
+import { bindHelixLabelEditor, helixLabelRowHtml } from './helix_label_editor.js'
+import { bindHelixTrackEditor, helixTrackRowHtml } from './helix_track_editor.js'
 import { BDNA_RISE_PER_BP } from '../constants.js'
 import { parseBaseKey } from '../scene/base_ref.js'
 import {
@@ -194,10 +196,16 @@ export function initPropertiesPanel({ clearSelection } = {}) {
         <span class="prop-label">helix len</span>
         <span class="prop-val">${helix.length_bp} bp</span>
       </div>
+      ${helixLabelRowHtml(helix, design.helices.indexOf(helix))}
+      ${helixTrackRowHtml(helix)}
       <button class="danger-btn" id="delete-helix-btn">Delete helix</button>
       ` : ''}
     `
 
+    if (helix) bindHelixLabelEditor(content, { helixId: helix.id, api,
+      onError: () => alert(`Cannot set helix label: ${store.getState().lastError?.message}`) })
+    if (helix) bindHelixTrackEditor(content, { helixId: helix.id, design, api,
+      onError: message => alert(`Cannot trim helix: ${message ?? store.getState().lastError?.message}`) })
     const delBtn = content.querySelector('#delete-helix-btn')
     if (delBtn) {
       delBtn.addEventListener('click', async () => {

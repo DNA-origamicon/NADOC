@@ -10,7 +10,7 @@ from backend.core import uv_crosslinking as uv
 _ACTIVE = {}
 
 
-def inputs(job_id):
+def inputs(job_id, frame_range=None):
     from backend.api.routes_md import _load_job, _workspace, _md_segment_dcds
     from backend.core.md_trajectory import md_production_segments
     job = _load_job(job_id)
@@ -25,18 +25,31 @@ def inputs(job_id):
     paths = [segments[i][2] for i in md_production_segments(segments)]
     if not paths:
         raise HTTPException(422, 'A free production trajectory is required')
-    cache, source = uv.cache_spec(folder,psf,paths,design)
+    from backend.core.dcd_fast import read_layout
+    from backend.core.uv_frame_range import canonical_range
+    from backend.core.md_flex_range import FlexFrameRangeError
+    try:
+        selection = canonical_range(sum(read_layout(p).n_frames for p in paths), frame_range)
+    except FlexFrameRangeError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    cache, source = uv.cache_spec(folder,psf,paths,design,selection)
     return psf, paths, design, cache, source
 
 
-async def result(job_id, request):
+async def frame_counts(job_id):
+    from backend.core.dcd_fast import read_layout
+    args = await run_in_threadpool(inputs, job_id)
+    return {'counts': await run_in_threadpool(lambda: [read_layout(p).n_frames for p in args[1]])}
+
+
+async def result(job_id, request, frame_range=None):
     from backend.core.md_analysis_runner import run_analysis
-    args = await run_in_threadpool(inputs,job_id)
+    args = await run_in_threadpool(inputs,job_id,frame_range)
     cached = await run_in_threadpool(uv.read_result,args[3])
     if cached and cached['complete']:
         return {**cached, 'cached': True}
     token = object()
-    _ACTIVE[job_id] = (token,args[3])
+    _ACTIVE[job_id] = (token,args[3],frame_range)
     task = asyncio.create_task(run_analysis(job_id,'photoproduct',
                                'backend.core.uv_crosslinking','md_uv_crosslinking',
                                args,timeout_s=86400))
@@ -58,9 +71,9 @@ async def result(job_id, request):
                 await task
 
 
-async def progress(job_id):
+async def progress(job_id, frame_range=None):
     active = _ACTIVE.get(job_id)
-    if active:
+    if active and active[2] == frame_range:
         return await run_in_threadpool(uv.progress,active[1])
-    args = await run_in_threadpool(inputs,job_id)
+    args = await run_in_threadpool(inputs,job_id,frame_range)
     return await run_in_threadpool(uv.progress,args[3])

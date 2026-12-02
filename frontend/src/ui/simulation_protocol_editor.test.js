@@ -1,0 +1,87 @@
+// @vitest-environment jsdom
+import { afterEach, expect, it, vi } from 'vitest'
+import { openProtocolEditor } from './simulation_protocol_editor.js'
+import { protocolError, protocolPoints, protocolSteps } from './simulation_protocol_model.js'
+const protocol = () => ({version:1,channel:'torque',segments:[{kind:'hold',value:30,steps:2000}]})
+const button = text => [...document.querySelectorAll('button')].find(b=>b.textContent===text)
+afterEach(()=>{document.body.innerHTML=''})
+it('edits a local draft, previews and saves a detached definition',()=>{
+ const source=protocol(),save=vi.fn()
+ const modal=openProtocolEditor({protocol:source,onApply:save,saved:false})
+ button('Add segment').click()
+ const kind=document.querySelector('[aria-label="Segment 2 pattern"]');kind.value='sine';kind.dispatchEvent(new Event('change'))
+ const cycles=document.querySelector('[aria-label="Segment 2 Cycles"]');cycles.value='2';cycles.dispatchEvent(new Event('input'))
+ expect(document.querySelector('svg polyline')).not.toBeNull()
+ expect(source.segments).toHaveLength(1)
+ button('Save protocol').click()
+ expect(save).toHaveBeenCalledWith({enabled:true,version:1,channel:'torque',segments:[{kind:'hold',steps:2000,value:30},{kind:'sine',steps:2000,offset:0,amplitude:30,cycles:2}]})
+ expect(modal.isOpen()).toBe(false)
+})
+it('cancels via Escape without saving and restores focus',()=>{
+ const opener=document.createElement('button');document.body.append(opener);opener.focus()
+ const save=vi.fn(),source=protocol()
+ const modal=openProtocolEditor({protocol:source,onApply:save})
+ button('Add segment').click()
+ modal.root.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))
+ expect(save).not.toHaveBeenCalled();expect(source.segments).toHaveLength(1)
+ expect(document.activeElement).toBe(opener);expect(modal.isOpen()).toBe(false)
+})
+it('reorders/removes segments and blocks invalid durations',()=>{
+ const modal=openProtocolEditor({protocol:protocol()});button('Add segment').click()
+ let value=document.querySelector('[aria-label="Segment 2 Value (pN·nm)"]');value.value='-10';value.dispatchEvent(new Event('input'))
+ document.querySelector('[aria-label="Move segment 2 up"]').click()
+ expect(document.querySelector('[aria-label="Segment 1 Value (pN·nm)"]').value).toBe('-10')
+ button('Remove').click()
+ const duration=document.querySelector('[aria-label="Segment 1 Duration (steps)"]');duration.value='';duration.dispatchEvent(new Event('input'))
+ expect(button('Save protocol').disabled).toBe(true)
+ expect(document.querySelector('[role=status]').textContent).toContain('duration')
+ modal.close()
+})
+it('offers temperature patterns with physical bounds and has a read-only mode',()=>{
+ const source={version:1,channel:'temperature',segments:[{kind:'ramp',from:25,to:80,steps:2000}]}
+ let modal=openProtocolEditor({protocol:source,channel:'temperature',unit:'°C'})
+ expect([...document.querySelectorAll('option')].map(o=>o.value)).toEqual(['hold','ramp'])
+ const end=document.querySelector('[aria-label="Segment 1 To (°C)"]');end.value='-274';end.dispatchEvent(new Event('input'))
+ expect(button('Save protocol').disabled).toBe(true);modal.close()
+ modal=openProtocolEditor({protocol:source,channel:'temperature',unit:'°C',readOnly:true})
+ expect([...document.querySelectorAll('input,select')].every(n=>n.disabled)).toBe(true)
+ expect(button('Save protocol')).toBeUndefined();expect(document.body.textContent).toContain('was not executed')
+ modal.close()
+})
+it('closes when its parent editor is removed',async()=>{
+ const opener=document.createElement('button');document.body.append(opener);opener.focus()
+ const modal=openProtocolEditor({protocol:protocol()});opener.remove()
+ await Promise.resolve();expect(modal.isOpen()).toBe(false)
+})
+it('computes ramp and sine preview endpoints and validates saved schemas',()=>{
+ const p={version:1,channel:'rotation',segments:[{kind:'ramp',from:0,to:10,steps:1000},{kind:'sine',offset:10,amplitude:5,cycles:1,steps:2000}]}
+ expect(protocolSteps(p)).toBe(3000)
+ const pts=protocolPoints(p);expect(pts[0]).toEqual([0,0]);expect(pts.at(-1)[0]).toBe(3000);expect(pts.at(-1)[1]).toBeCloseTo(10)
+ expect(protocolError(p,'rotation')).toBeNull();expect(protocolError(p,'temperature')).toBeTruthy()
+ expect(protocolError({...protocol(),segments:[]})).toBeTruthy()
+ expect(protocolError({version:1,channel:'torque',segments:[{kind:'sine',steps:1000,offset:0,amplitude:1,cycles:100}]})).toContain('32 simulation steps')
+ expect(protocolError({...protocol(),segments:[{kind:'sine',steps:2000,offset:0,amplitude:-1,cycles:1}]})).toBeTruthy()
+})
+it('previews the executed staircase and validates bounded native work',()=>{
+ const p={version:1,channel:'temperature',enabled:true,update_steps:500,segments:[{kind:'ramp',from:25,to:40,steps:1001}]}
+ expect(protocolPoints(p)).toEqual([[0,25],[333,25],[333,32.5],[667,32.5],[667,40],[1001,40]])
+ expect(protocolError({...p,update_steps:0},'temperature')).toContain('interval')
+ expect(protocolError({...p,update_steps:1,segments:[{...p.segments[0],steps:3000}]},'temperature')).toContain('2048')
+ const save=vi.fn(),modal=openProtocolEditor({protocol:p,channel:'temperature',onApply:save})
+ const toggle=document.querySelector('[aria-label="Use protocol for simulation"]');toggle.click()
+ button('Save protocol').click()
+ expect(save.mock.calls[0][0].enabled).toBe(false)
+ expect(modal.isOpen()).toBe(false)
+})
+
+it('keeps saved inactive drafts disabled until explicitly enabled',()=>{
+ const save=vi.fn()
+ openProtocolEditor({protocol:protocol(),saved:true,onApply:save})
+ expect(document.querySelector('[aria-label="Use protocol for simulation"]').checked).toBe(false)
+ button('Save protocol').click()
+ expect(save.mock.calls[0][0].enabled).toBe(false)
+ openProtocolEditor({protocol:save.mock.calls[0][0],saved:true,onApply:save})
+ document.querySelector('[aria-label="Use protocol for simulation"]').click()
+ button('Save protocol').click()
+ expect(save.mock.calls[1][0].enabled).toBe(true)
+})

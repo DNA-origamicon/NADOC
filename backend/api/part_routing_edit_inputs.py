@@ -36,6 +36,7 @@ EDIT_FIELDS = MappingProxyType({
     "crossover-delete-batch": frozenset({"crossover_ids"}),
     "crossover-extra-bases": frozenset({"crossover_id", "sequence"}),
     "crossover-extra-bases-batch": frozenset({"entries"}),
+    "strand-loop-set": _NICK | {"strand_id", "length", "aspect_ratio", "rotation_deg"},
     "loop-skip-insert": frozenset({"helix_id", "bp_index", "delta"}),
     "loop-skip-twist": _LOOP | {"target_twist_deg"},
     "loop-skip-bend": _LOOP | {"radius_nm", "direction_deg"},
@@ -179,6 +180,15 @@ def _validate_positional(kind, values):
                 _integer(item["new_index"])
 
 
+# Recorded helix-refit scope of a strand-end resize (absent on older rows = legacy "all").
+# Optional, so older rows stay valid, and never editable: it fixes how the row replays.
+_REFIT = "refit"
+
+
+def _recorded_scope(kind):
+    return {_REFIT} if kind == "strand-end-resize" else set()
+
+
 def _protected(kind):
     return (frozenset({"_proof_version"})
             | ({"crossover_id"} if kind == "crossover-place" else set())
@@ -226,8 +236,11 @@ def _validate(kind, values, *, allow_new=False):
     if type(kind) is not str or kind not in KINDS:
         _invalid("Choose a supported native Fine Routing child.")
     _json(values)
-    fields = _fields(kind, values) | _protected(kind)
-    _shape(values, fields, optional=_OPTIONAL)
+    fields = _fields(kind, values) | _protected(kind) | _recorded_scope(kind)
+    _shape(values, fields, optional=_OPTIONAL | _recorded_scope(kind)
+           | ({"aspect_ratio", "rotation_deg"} if kind == "strand-loop-set" else set()))
+    if _REFIT in values:
+        _choice(values[_REFIT], {"all", "touched"})
     if type(values["_proof_version"]) is not int or values["_proof_version"] not in (
             (1, V2) if kind in POSITIONAL_KINDS else (1,)):
         _invalid("Routing editing requires native proof version 1, or 2 for positional routing.",
@@ -296,12 +309,21 @@ def _validate(kind, values, *, allow_new=False):
                     _sequence(item["sequence"])
                 elif "move" in kind:
                     _integer(item["new_index"])
+    elif kind == "strand-loop-set":
+        _id(values["strand_id"])
+        _slot({key: values[key] for key in _SLOT})
+        _integer(values["length"])
+        _number(values.get("aspect_ratio", 3.0))
+        _number(values.get("rotation_deg", 0.0))
+        if not (0 <= values["length"] <= 512 and 1 <= values.get("aspect_ratio", 3.0) <= 10
+                and -180 <= values.get("rotation_deg", 0.0) <= 180):
+            _invalid("Loop length, aspect ratio or rotation is outside its allowed range.")
     elif kind == "loop-skip-insert":
         _id(values["helix_id"])
         _integer(values["bp_index"])
         _integer(values["delta"])
-        if values["delta"] not in {-1, 0, 1}:
-            _invalid("Loop/skip delta must be -1, 0 or 1.")
+        if not -1 <= values["delta"] <= 512:
+            _invalid("Loop/skip delta must be -1, 0, or an insertion count from 1 to 512.")
     elif kind != "loop-skip-clear-all":
         for identity in _list(values["helix_ids"]):
             _id(identity)
@@ -331,9 +353,14 @@ def _complete(kind, values):
         except ValidationError as error:
             _invalid(str(error))
         result.update({key: deepcopy(values[key]) for key in _protected(kind)})
+        if _REFIT in _recorded_scope(kind) and _REFIT not in values:
+            result.pop(_REFIT, None)  # an older row stays exactly as recorded (legacy scope)
     if "extra-bases" in kind:
         for item in result["entries"] if kind.endswith("-batch") else [result]:
             item["sequence"] = item["sequence"].upper()
+    if kind == "strand-loop-set":
+        result.setdefault("aspect_ratio", 3.0)
+        result.setdefault("rotation_deg", 0.0)
     if kind == "loop-skip-bend":
         result.setdefault("direction_deg", 0)
     _json(result)
@@ -343,8 +370,10 @@ def _complete(kind, values):
 def _edit_values(kind, previous, changes):
     _validate(kind, previous)
     _json(changes)
-    if type(changes) is not dict or changes.keys() - _fields(kind, previous) - _protected(kind):
+    if type(changes) is not dict or changes.keys() - _fields(kind, previous) - _protected(kind) - _recorded_scope(kind):
         _invalid("Routing edit contains unsupported fields.")
+    if _REFIT in changes and changes[_REFIT] != previous.get(_REFIT, "all"):
+        _invalid("The recorded helix-refit scope of a resize cannot be edited.")
     for key in _protected(kind) & changes.keys():
         if type(changes[key]) is not type(previous[key]) or changes[key] != previous[key]:
             _invalid("Routing output identities and proof metadata cannot be edited.")
@@ -413,6 +442,9 @@ def _references(kind, params):
 
     if kind in {"nick", "ligate", "loop-skip-insert"}:
         add("helix", params["helix_id"], ["helix_id"])
+    elif kind == "strand-loop-set":
+        add("helix", params["helix_id"], ["helix_id"])
+        add("strand", params["strand_id"], ["strand_id"])
     elif kind == "nick-batch":
         for index, item in enumerate(params["nicks"]):
             add("helix", item["helix_id"], ["nicks", index, "helix_id"])

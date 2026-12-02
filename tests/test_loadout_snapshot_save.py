@@ -125,3 +125,21 @@ def test_legacy_ui_stub_recovers_only_session_observed_save_head(monkeypatch, tm
     restored = Design.from_json((tmp_path / "legacy.nadoc").read_text())
     assert restored.loadouts[0].design_snapshot_gz_b64
     assert restored.loadouts[0].head_revision_id
+
+
+def test_save_as_preserves_each_branch_metadata():
+    from backend.api.part_save_identity import prepare_part_save_identity
+    from backend.core.models import DesignMetadata
+    original = initialize(Design(id='branch-title', metadata=DesignMetadata(name='Original title')),
+                          identity='main', name='Main')
+    original, _, _ = prepare_part_save_identity(original, 'original.nadoc')
+    original = original.model_copy(update={'metadata': original.metadata.model_copy(update={'name': 'Active title'})})
+    before = decode_snapshot(original.loadouts[0].design_snapshot_gz_b64)
+    saved, _, _ = prepare_part_save_identity(original, 'copy.nadoc')
+    branch = decode_snapshot(saved.loadouts[0].design_snapshot_gz_b64)
+    assert saved.id != original.id
+    assert branch.id == saved.id
+    assert branch.metadata.name == before.metadata.name == 'Original title'
+    assert saved.metadata.name == 'Active title'
+    assert branch.feature_log == before.feature_log
+    assert branch.metadata.identity_last_known_path == saved.metadata.identity_last_known_path

@@ -240,17 +240,6 @@ def calculate_flex(topology_path, segments, coordinate_path, design, max_frames=
         if max_frames > 0 and len(indices) > max_frames:
             indices = _stride_pick(indices, max_frames)
         total = len(indices)
-        # Coarse and heavy extraction share one read, never a trajectory-sized array.
-        reader = ctx['dcd_prefix']
-        read = reader.frame
-        last_index, last_frame = None, None
-        def frame(index):
-            nonlocal last_index, last_frame
-            if index != last_index:
-                last_frame = read(index)
-                last_index = index
-            return last_frame
-        reader.frame = frame
         state, reference = _empty(ctx), {}
         budget = getattr(progress, 'slice_seconds', None)
         slice_started = time.monotonic()
@@ -271,36 +260,44 @@ def calculate_flex(topology_path, segments, coordinate_path, design, max_frames=
                 state, reference = _empty(ctx), {}
                 ctx['R_prev'], ctx['prev_frame_idx'] = None, -999
         start = int(state['next_sample'])
-        if start:
-            publish(_render(ctx, state, reference), 'backfill', start, total, _average(ctx, state))
-        elif callable(getattr(progress, 'publish', None)):
-            preview = _empty(ctx)
-            tail = indices[max(0, total - CHUNK_FRAMES):]
-            report('tail_preview', 0, len(tail))
-            for i, index in enumerate(tail):
-                _add(ctx, preview, index, {})
-                report('tail_preview', i + 1, len(tail))
-            publish(_render(ctx, preview, {}, False), 'tail_preview', len(tail), total, _average(ctx, preview))
-            # The chronological pass preserves the original sequential alignment
-            # convention. Preview is separate, so its frames never get extra weight.
-            ctx['R_prev'], ctx['prev_frame_idx'] = None, -999
-        last_publish = time.monotonic()
-        for sample in range(start, total):
-            _add(ctx, state, indices[sample], reference)
-            state['next_sample'][...] = sample + 1
-            boundary = (sample + 1) % CHUNK_FRAMES == 0 or sample + 1 == total
-            if boundary:
-                _save(path, state, ctx, reference)
-                report('backfill', sample + 1, total)
-                now = time.monotonic()
-                if now - last_publish >= PUBLISH_SECONDS or sample + 1 == total:
-                    publish(_render(ctx, state, reference), 'backfill', sample + 1, total, _average(ctx, state, include_model=False))
-                    last_publish = now
-                if path is not None and budget and now - slice_started >= budget and sample + 1 < total:
-                    pending = dict(ready=False, continue_calculation=True)
-                    return dict(pending, rmsf=dict(pending), average=dict(pending))
-                time.sleep(0.01)  # yield disk/CPU between bounded chunks
-        result = dict(ready=True, rmsf=_render(ctx, state, reference), average=_average(ctx, state))
-        return result
+        from itertools import chain, islice
+        from backend.core.md_read_ahead import read_ahead
+
+        preview_indices = indices[max(0, total - CHUNK_FRAMES):] if (
+            not start and callable(getattr(progress, 'publish', None))) else ()
+        # The look-ahead reader retains the current frame for both coarse/heavy
+        # extraction and overlaps only the next requested frame's raw I/O.
+        with read_ahead(ctx, chain(preview_indices, islice(indices, start, None))):
+            if start:
+                publish(_render(ctx, state, reference), 'backfill', start, total, _average(ctx, state))
+            elif callable(getattr(progress, 'publish', None)):
+                preview = _empty(ctx)
+                tail = indices[max(0, total - CHUNK_FRAMES):]
+                report('tail_preview', 0, len(tail))
+                for i, index in enumerate(tail):
+                    _add(ctx, preview, index, {})
+                    report('tail_preview', i + 1, len(tail))
+                publish(_render(ctx, preview, {}, False), 'tail_preview', len(tail), total, _average(ctx, preview))
+                # The chronological pass preserves the original sequential alignment
+                # convention. Preview is separate, so its frames never get extra weight.
+                ctx['R_prev'], ctx['prev_frame_idx'] = None, -999
+            last_publish = time.monotonic()
+            for sample in range(start, total):
+                _add(ctx, state, indices[sample], reference)
+                state['next_sample'][...] = sample + 1
+                boundary = (sample + 1) % CHUNK_FRAMES == 0 or sample + 1 == total
+                if boundary:
+                    _save(path, state, ctx, reference)
+                    report('backfill', sample + 1, total)
+                    now = time.monotonic()
+                    if now - last_publish >= PUBLISH_SECONDS or sample + 1 == total:
+                        publish(_render(ctx, state, reference), 'backfill', sample + 1, total, _average(ctx, state, include_model=False))
+                        last_publish = now
+                    if path is not None and budget and now - slice_started >= budget and sample + 1 < total:
+                        pending = dict(ready=False, continue_calculation=True)
+                        return dict(pending, rmsf=dict(pending), average=dict(pending))
+                    time.sleep(0.01)  # yield disk/CPU between bounded chunks
+            result = dict(ready=True, rmsf=_render(ctx, state, reference), average=_average(ctx, state))
+            return result
     finally:
         ctx['dcd_prefix'].close()

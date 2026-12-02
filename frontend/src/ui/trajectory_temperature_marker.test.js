@@ -28,3 +28,15 @@ it('renders temperatures in both player and animation range scrubber and clears 
   expect(bar.el.querySelector('[data-temperature-c]')).toBeNull()
   expect(markersEl.children).toHaveLength(0)
 })
+
+it('labels torque and rotation changes as commands with temperature only as context', () => {
+  const protocol = {channel:'torque',segment:1,start:0,end:5,start_step:200,steps:20}
+  const tick = createTrajectoryMarker({...marker,protocol}, 'orange')
+  expect(tick.title).toMatch(/^Torque protocol · segment 2 · 0 → 5 pN·nm/)
+  expect(tick.title).toContain('steps 200–220')
+  expect(tick.title).toContain('Thermostat: 35 °C')
+  expect(tick.dataset.protocolChannel).toBe('torque')
+  expect(tick.querySelector('[role=tooltip]').textContent).toBe(tick.title)
+  expect(trajectoryMarkerLabel({...marker,protocol:{...protocol,channel:'rotation'}})).toMatch(/^Rotation protocol/)
+  expect(markerPositions([{frame:0,protocol}],1)).toHaveLength(1)
+})

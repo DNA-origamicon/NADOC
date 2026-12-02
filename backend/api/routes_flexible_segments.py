@@ -125,8 +125,14 @@ def _flex_log_response(
     deletable like other snapshot ops), then ship only the affected helices so
     beads reclassify out of the rigid meshes and arcs update."""
     started = time.perf_counter()
+    def recorded(d):
+        from backend.core.part_flexible_choices import capture_flexible_choices
+        candidate = fn(d)
+        params["flexible_choices"] = capture_flexible_choices(candidate)
+        return candidate
+
     updated, validation, _entry = design_state.mutate_with_feature_log(
-        op_kind, label, params, fn
+        op_kind, label, params, recorded
     )
     mutated = time.perf_counter()
     payload = _design_response_with_geometry(

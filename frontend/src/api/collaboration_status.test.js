@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from 'vitest'
 
 vi.mock('../state/store.js', () => ({
-  store: { getState: () => ({}), setState: vi.fn() },
+  store: { getState: () => ({}), setState: vi.fn(), subscribe: () => () => {} },
 }))
 vi.mock('../ui/op_progress.js', () => ({
   showOpProgress: vi.fn(), hideOpProgress: vi.fn(), setOpProgressLabel: vi.fn(),

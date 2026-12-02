@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest'
-vi.mock('../state/store.js', () => ({ store: { getState: () => ({}), setState: vi.fn() } }))
+vi.mock('../state/store.js', () => ({ store: { getState: () => ({}), setState: vi.fn(), subscribe: () => () => {} } }))
 import { listOxdnaJobs, listMdJobs } from './client.js'
 import { beginOperationTiming, finishOperationAfterRender } from '../perf/operation_timing.js'
 

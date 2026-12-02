@@ -1,3 +1,5 @@
+import { initMdFlexSettings } from './md_flex_settings.js'
+
 /** Saved pair analysis → native-position colors. Filters never fetch trajectories. */
 export function filterUvPairs(result, { interstrand = true, intrastrand = true, ttOnly = false } = {}) {
   return (result?.pairs || []).filter(p => (p.same_strand ? intrastrand : interstrand)
@@ -28,6 +30,13 @@ export function initUvCrosslinking({ api, getJobId, getDisplay, getScale, activa
   let scale = { lo: 0, hi: 1, cmap: 'magma' }, epoch = 0
   const listeners = []
   const listen = (target, event, fn) => { target?.addEventListener(event, fn); listeners.push(() => target?.removeEventListener(event, fn)) }
+  const settings = initMdFlexSettings({ button: el('uv-settings'), getJobId, doc,
+    title: 'UV crosslinking analysis settings', dialogId: 'md-uv-settings-dialog',
+    frameLabel: 'Available production frames',
+    defaultRange: total => ({ start: 1, end: total, interval: 1 }),
+    getCounts: async jobId => (await api.getMdUvFrameCounts(jobId)).counts,
+    onApply: () => { off(); if (activate() === false) return; toggle.checked = true; void refresh() },
+  })
   const filters = () => ({ interstrand: inter?.checked ?? true, intrastrand: intra?.checked ?? true, ttOnly: tt?.checked ?? false })
   function setStatus(text) { if (status) status.textContent = text }
   function paintProgress(p) {
@@ -49,6 +58,7 @@ export function initUvCrosslinking({ api, getJobId, getDisplay, getScale, activa
     setStatus(`${result.complete ? 'Saved analysis' : 'Partial analysis'} · ${result.n_sampled_frames}/${result.n_total_frames} frames`)
   }
   function off() {
+    settings.close()
     epoch++
     const runningJob = controller?.jobId
     controller?.abort()
@@ -65,6 +75,7 @@ export function initUvCrosslinking({ api, getJobId, getDisplay, getScale, activa
   async function refresh() {
     const jobId = getJobId()
     if (!jobId || !toggle?.checked) return
+    const frameRange = settings.range(jobId)
     const token = ++epoch
     await cancelBarrier
     if (token !== epoch || !toggle.checked) return
@@ -83,13 +94,13 @@ export function initUvCrosslinking({ api, getJobId, getDisplay, getScale, activa
       if (polling || abort.signal.aborted) return
       polling = true
       try {
-        const p = await api.getMdPhotoproductProgress(jobId)
+        const p = await api.getMdPhotoproductProgress(jobId, frameRange)
         if (token === epoch && !abort.signal.aborted) paintProgress(p)
       } catch { /* The result request reports durable errors. */ }
       finally { polling = false }
     }, 750)
     try {
-      const response = await api.getMdPhotoproductLikelihood(jobId, { signal: abort.signal })
+      const response = await api.getMdPhotoproductLikelihood(jobId, { signal: abort.signal, frameRange })
       if (token !== epoch || abort.signal.aborted || jobId !== getJobId()) return
       if (!response.ready) throw new Error(response.reason || 'No production frames available')
       result = response
@@ -116,5 +127,5 @@ export function initUvCrosslinking({ api, getJobId, getDisplay, getScale, activa
     await refresh()
   })
   for (const target of [inter,intra,tt]) listen(target,'change',apply)
-  return { off, refresh, dispose() { off(); listeners.forEach(f=>f()) } }
+  return { off, refresh, settings, dispose() { off(); settings.dispose(); listeners.forEach(f=>f()) } }
 }

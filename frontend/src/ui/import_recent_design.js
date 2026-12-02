@@ -1,4 +1,4 @@
-import { chooseOrigamiImportOptions, importRelaxationMessage } from './import_origami_options.js'
+import { chooseOrigamiImportOptions, importRelaxationMessage, showReconstruction } from './import_origami_options.js'
 import { showToast } from './toast.js'
 
 /** Choose before clearing the active document, including for recent raw sources. */
@@ -14,6 +14,7 @@ export async function importRecentDesign(entry, { api, beforeImport }) {
   if (result) {
     const message = importRelaxationMessage(result.relaxation)
     if (message) showToast(message, 8000)
+    showReconstruction(result.reconstruction)
     if (result.import_warnings?.length) showToast(result.import_warnings.join(' | '), 8000)
   }
   return result

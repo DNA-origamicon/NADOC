@@ -22,6 +22,12 @@
   Browser coverage verifies codec, decoded pixels, timestamps, odd-size padding
   and streamed/Blob output. Real-disk long-run behavior remains separate debt.
 
+- **MV-ATOM-ASSEMBLY-20261127 — PENDING:** Compare part/assembly atomistic colors
+  visually on the user's large mixed-source designs under their lighting/photo
+  settings. Automated tests check linear color buffers, all atomistic modes and
+  live app switching; they do not certify subjective image/lighting equivalence.
+
+
 - **MV-EM-CONTROLS-20261127 — PENDING:** Review the shorter EM panel and native
   label hover-tooltip readability at normal sidebar width. Automated browser
   checks cover control placement, conditional fields, and all four rendering
@@ -1889,7 +1895,7 @@ The 53-case posed phase sweep is complete (10 fallbacks); 16 native straight-dis
 failures and end-to-end cold-operation timings remain separate gates.
 Production placement and geometry goldens remain unchanged.
 
-## MV-72 — Video library desktop folder and PowerPoint playback
+## MV-74 — Video library desktop folder and PowerPoint playback
 
 The history popup, real local MP4 playback/download naming, controls and GPU
 relative-speed labels passed the browser flow. Check Open folder on the user's
@@ -1898,7 +1904,7 @@ backend dispatches an explicit platform file-manager command; desktop-window
 presentation was not visually verified from the headless browser. No further
 rental is required for either check.
 
-## MV-73 — Voxel-grid EM reflections and background local export (PARTLY DONE, 2026-12-02)
+## MV-75 — Voxel-grid EM reflections and background local export (PARTLY DONE, 2026-12-02)
 
 User reviewed the A/B and approved the voxel grid as standard; item 3 confirmed working by the user. Remaining: item 2 (long-movie temporal stability) and a paid RunPod dedicated-renderer validation.
 
@@ -1913,3 +1919,39 @@ User reviewed the A/B and approved the voxel grid as standard; item 3 confirmed 
 3. Render locally → close the tab → confirm the job completes and appears in
    View/Download Videos on your desktop session (automated run used an isolated
    backend). Automated evidence covers 4-frame runs only.
+
+### MV-72 — File → Save Selection as New Part (PENDING, 2026-12-01)
+
+Build a part with two separate extrusions (lattice extrude twice at
+non-adjacent cells), move one cluster, then select the other extrusion's cluster
+and run **File → Save Selection as New Part…** to a new name. Expect a success
+toast listing carried/left-behind feature counts and any notes (renamed default
+cluster, dropped lattice-frame registration). Confirm the open part and its file
+are unchanged, the new file appears in the library, and opening it shows only the
+selected helices with a feature log containing only that extrusion and its later
+edits. Repeat with half of a single extrusion selected: expect a refusal naming
+the feature that also creates unselected helices, and no file browser. Then select
+part of a routed design whose scaffold/staples cross to unselected helices: expect
+the "needs to be nicked/cut" dialog listing cut sites by visible helix label and bp,
+Continue disabled with an "not supported yet" tooltip, Cancel closing it, no file. Backend slicing,
+replay proof and the UI module are unit-tested (`tests/test_part_selection_save.py`,
+`frontend/src/ui/save_selection_part.test.js`); the real menu/browser flow is not.
+
+### MV-73 — Import option "Reconstruct features for NADOC?" + helix label field (PENDING, 2026-12-01)
+
+File → Import caDNAno with `Examples/cadnano/2x4sq.json`, tick **Reconstruct features
+for NADOC?** in the options dialog. Expect a toast "Reconstructed from 80 native editing
+steps; history verified…" with the recentring note, a feature log of ordinary helix /
+strand / crossover / sequence steps (no import row), and the same strands and colors as
+an ordinary import (positions shifted only by the reported translation). Repeat with
+`Examples/VoltronCore.json` (~1–2 min; busy indicator must stay up, no timeout) and
+scadnano `Examples/VoltronCore.sc` (labels such as 53/54 must survive the gap where the
+importer skipped helices 52 and 57). Import `Examples/Voltron_Core_Arm_V6.sc` with the
+option: expect the warning "2054 unassigned scadnano bases ('?') imported as N" and a
+reconstructed receipt after ~7 min (busy indicator must persist). Select a nucleotide, use the
+helix **track** row: Fit to strands → Trim shortens the track without moving any nucleotide;
+a range cutting occupied bp shows the refusal; one undo restores the track. Then select a nucleotide, edit **label** in the Properties panel helix
+section, press Enter: the viewer label changes, one undo restores it, and the feature log
+shows "Label helix …". Backend reconstruction and the label command are tested in
+`tests/test_import_reconstruction.py`; the dialog/toast/editor units in
+`import_origami_options.test.js` / `helix_label_editor.test.js`; the menu flow is not.

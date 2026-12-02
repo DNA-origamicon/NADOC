@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest'
-vi.mock('../state/store.js', () => ({ store: { getState: () => ({}), setState: vi.fn() } }))
+vi.mock('../state/store.js', () => ({ store: { getState: () => ({}), setState: vi.fn(), subscribe: () => () => {} } }))
 import { getOxdnaTrajectory, getOxdnaTrajectoryBin } from './client.js'
 afterEach(() => vi.unstubAllGlobals())
 
@@ -40,4 +40,20 @@ it('bounds MD atoms, solvent and trajectory transfers before allocation', async 
   }
   expect(cancel).toHaveBeenCalledTimes(3)
   expect(getReader).not.toHaveBeenCalled()
+})
+
+it('aborts trajectory metadata preparation before any frame download starts', async () => {
+  const { getOxdnaTrajectoryMeta } = await import('./client.js')
+  const controller = new AbortController()
+  const fetch = vi.fn((url, { signal }) => new Promise((resolve, reject) => {
+    signal.addEventListener('abort', () => reject(new DOMException('Cancelled', 'AbortError')))
+  }))
+  vi.stubGlobal('fetch', fetch)
+  const pending = getOxdnaTrajectoryMeta('job', 'lineage', 25, controller.signal)
+  await vi.waitFor(() => expect(fetch).toHaveBeenCalledOnce())
+  controller.abort()
+  await pending
+  expect(fetch).toHaveBeenCalledOnce()
+  expect(fetch.mock.calls[0][0]).toContain('scope=lineage&stride=25')
+  expect(fetch.mock.calls[0][1].signal.aborted).toBe(true)
 })

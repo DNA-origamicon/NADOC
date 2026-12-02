@@ -37,9 +37,12 @@ def corner_routing_links(design):
 
 def native_corner_links(design):
     """Resolve the public operation selection from its native construction history."""
+    # Routing clusters count both the parent and its native child commands.
+    # Recognition scans existing history; it must not truncate a valid long part.
+    limit = sum(1 + len(getattr(entry, "children", [])) for entry in design.feature_log)
     operations = {
         params.get("operation_id")
-        for _, kind, params in command_rows(design, 2000)
+        for _, kind, params in command_rows(design, limit)
         if kind == "corner" and params.get("_proof_version") in (1, 2, 3)
     }
     return tuple(

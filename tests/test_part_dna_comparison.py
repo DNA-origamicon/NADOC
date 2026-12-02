@@ -264,3 +264,14 @@ def test_preview_reuses_checked_coordinates_with_exact_standalone_wire_parity(ki
     monkeypatch.setattr(projection, "pack_records_compact", pack)
     result = projection.project_for_deformation_preview(small(kind))
     assert calls == [result["nucleotides"]]
+
+
+def test_unpaired_strand_loops_are_refused_before_partial_projection(monkeypatch):
+    from backend.core.models import StrandLoop
+    design = small()
+    domain = design.strands[0].domains[0]
+    design.strands[0].loops = [StrandLoop(helix_id=domain.helix_id,
+        bp_index=domain.start_bp, direction=domain.direction, length=3)]
+    forbid_geometry(monkeypatch)
+    with pytest.raises(CommandContractError, match='Unpaired strand loops'):
+        project(design)

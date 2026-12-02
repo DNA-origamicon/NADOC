@@ -85,6 +85,8 @@ def check_scope(design, *, checkpoint=lambda: None):
     domains, walk = 0, 0
     for strand in design.strands:
         checkpoint()
+        if strand.loops:
+            _reject("Unpaired strand loops need a separate complete DNA projection")
         if strand.strand_type not in {StrandType.SCAFFOLD, StrandType.STAPLE} or strand.id.startswith("__lnk__"):
             _reject("Linker and binder strands need a separately reviewed DNA projection")
         domains += len(strand.domains)

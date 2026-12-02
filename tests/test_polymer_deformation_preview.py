@@ -45,3 +45,62 @@ def test_periodic_prefix_can_prepare_evaluate_and_append_a_bend(length):
         from backend.core.periodic_polymer import closure_residual
         angle, translation = closure_residual(result, 6)
         assert angle < .5 and translation < .5, (angle, translation)
+
+
+def test_count_one_circle_controls_and_display_cross_language():
+    """Native routed prefix and circle packets must open in the JS editor."""
+    import json
+    import shutil
+    import subprocess
+    from pathlib import Path
+    from backend.api import part_deformation_preview_dto as dto
+    node = shutil.which('node')
+    if node is None:
+        pytest.skip('Node required for native preview wire contract')
+    with parts.scratch_session(LatticeType.SQUARE):
+        parts.create_bundle([[0, 0], [0, 1], [1, 0], [1, 1], [2, 0], [2, 1]], 64,
+                            lattice=LatticeType.SQUARE)
+        parts.auto_scaffold()
+        parts.full_autostaple()
+        route_for_polymerization_endpoint()
+        source = state.get_or_404().model_copy(deep=True)
+    prepared = preview.prepare_creation_from_capture(source, feature_id=str(uuid4()),
+        deformation_id=str(uuid4()), kind='bend', targets=None, cluster_ids=[])
+    prefix = prepared.copy_prefix()
+    a = min(h.bp_start for h in source.helices)
+    b = max(h.bp_start + h.length_bp - 1 for h in source.helices)
+    seams = [s for s in source.forced_ligations if s.is_periodic_seam]
+    span = sum(abs(s.three_prime_bp - s.five_prime_bp) for s in seams) / len(seams)
+    patch = dict(plane_a_bp=a, plane_b_bp=b,
+                 params=dict(kind='bend', curvature_deg_per_bp=360/(span+1),
+                             direction_deg=0, polymer_circle_count=1))
+    evaluated = preview.evaluate(prepared, patch)
+    packets = [dto.prepare_creation_display(prefix, prepared),
+               dto.evaluate_display(prefix, evaluated, creation=True)]
+    result, _ = preview.prepare_creation_append(source, prepared, patch, lambda: None)
+    assert result.strands == source.strands
+    assert result.forced_ligations == source.forced_ligations
+    assert audit(result)['status'] == 'verified'
+    edit = preview.prepare_from_capture(result, result.feature_log[-1].id)
+    packets.append(dto.prepare_display(edit.copy_prefix(), preview.evaluate(edit, {})))
+    program = r'''
+import fs from 'node:fs'
+import assert from 'node:assert/strict'
+import * as THREE from './frontend/node_modules/three/build/three.module.js'
+import { validateDeformationPreviewDisplay } from './frontend/src/features/deformation_preview_display.js'
+import { buildDeformationPreviewLayer } from './frontend/src/scene/part_dna_comparison_layer.js'
+for (const [i, p] of JSON.parse(fs.readFileSync(0, 'utf8')).entries()) {
+  validateDeformationPreviewDisplay(p, {prepare:i!==1})
+  const scene = new THREE.Scene()
+  for (const pane of [p.before, p.candidate].filter(Boolean)) {
+    const layer = buildDeformationPreviewLayer(pane, scene)
+    assert.ok(layer.root.children.length)
+    layer.dispose()
+  }
+  assert.equal(scene.children.length, 0)
+}
+'''
+    completed = subprocess.run([node, '--input-type=module', '-e', program],
+        input=json.dumps(packets), text=True, capture_output=True, timeout=30,
+        cwd=Path(__file__).resolve().parents[1])
+    assert completed.returncode == 0, completed.stderr

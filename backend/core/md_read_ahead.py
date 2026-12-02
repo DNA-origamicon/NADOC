@@ -13,6 +13,8 @@ class _ReadAhead:
         self.pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix='md-dcd-read')
         self.next_index = None
         self.pending = None
+        self.last_index = None
+        self.last_frame = None
         self._advance()
 
     def _advance(self):
@@ -21,9 +23,12 @@ class _ReadAhead:
                         if self.next_index is not None else None)
 
     def frame(self, index):
+        if index == self.last_index:
+            return self.last_frame
         if index != self.next_index or self.pending is None:
             return self.reader.frame(index)
         result = self.pending.result()
+        self.last_index, self.last_frame = index, result
         self._advance()  # the HDD reads the next frame while NumPy aligns this one
         return result
 

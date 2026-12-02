@@ -43,7 +43,7 @@ raw SHA-256 verified on read (`package_codec.py`; `package_convert.py` for v1).
 Plasmonic 4 frames: 557 → 66 MB. EM analysis → Experimental: native reflection
 volume `tetra` (exact, default) or `voxel` (`em_voxelize.py` → one OpenVDB volume,
 same shader transfer). A/B (`experiments/em_voxel_ab.py`): 50 → 8.4 s/frame at
-256; low-pass RMSE 0.49/255, ~0 bias; MV-73 pending. Export specs carry
+256; low-pass RMSE 0.49/255, ~0 bias; MV-75 pending. Export specs carry
 `em_settings` so headless workers match the browser's choice.
 
 **Prep speed + job card (ISSUE-297).** Trajectory EM display payloads are encoded

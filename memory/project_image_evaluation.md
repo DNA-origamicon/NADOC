@@ -1,5 +1,108 @@
 # Image evaluation — 2026-10-27
 
+## Exact controlled Pointer image routing — 2026-11-25
+
+`diagram_route_extraction.py` now recovers an undirected graph from visible
+ruler/row labels and vector primitives, joins fragmented strokes, reads deletion
+crosses and the numbered square-lattice inset, then resolves each staple's
+orientation independently using sequence agreement. No reference input is
+accepted by the extractor. Detect designs calls this graph detector independently
+of the old whole-path detector, which missed fragmented strokes.
+
+Controlled reference-image extraction matches all 15,240 source sites and every
+predecessor/successor pointer, all 161 staples, the deletion, and 82 normalized
+lattice positions. The oracle is separate from extraction. Tests vary scale,
+row spacing, stroke order/orientation and fragmentation. Incorrect sequences,
+missing rulers and missing deletion marks do not produce a directed solution.
+This is **not** a successful extraction of the original published Pointer image.
+The available Gerling S7 is a modified variant with 159 continuous gray paths;
+its outlined labels are not supported. Raster/OCR and full molecular construction
+remain future work. Unknown partner bases (740) are explicitly retained as unknown.
+
+See `docs/pointer_image_extraction.md` for the contract and reproduction command.
+The benchmark writes only diagram/review evidence, not authored molecular files.
+`tools/design_archive/pointer_image_benchmark.py` isolates the extractor worker
+from the reference-bearing renderer/validator. Eight extraction/integration tests,
+seven existing detection tests, fourteen frontend tests and three browser flows
+passed, including blind Pointer extraction through the actual API. Temporary
+preview images and browser artifacts were cleaned. Main.js task LOC delta: zero.
+
+## Agent-less figure/list hypotheses — 2026-11-25
+
+**Detect designs** now analyzes uploaded PDFs alongside XLS/XLSX/CSV/JSON/text
+staple lists; workbook sheets stay separate and raw sequence case is retained.
+PDF page sequence tables are also extracted. Vector candidates and captioned
+raster pages appear as independently selectable design candidates. Nearby
+caption/list labels nominate pairings; sequence support outranks context-only
+associations, and unrelated lists remain unassigned. Users select design(s) and
+inspect likely lists and competing direction/register/calibration hypotheses.
+
+`article_design_detection.py` retains source hashes, PDF path IDs, drawing
+coordinates and calibration assumptions. It rejects fragmented/cropped paths
+for complete-route inference. Whole-scaffold-length and 7/8-base-interval scales
+are tested against the chosen scaffold (default M13mp18, explicitly a hypothesis).
+`article_sequence_inference.py` tests both scaffold and staple senses, nominates
+registers using up to 12 paths, then checks all paths/list rows. Uppercase cores
+and raw oligos are explicit alternative interpretations. Ties remain unresolved;
+unknown scaffold partners are not invented. Evidence scores measure agreement,
+not calibrated molecular reconstruction probability. These are transient drawing
+and sequence hypotheses, not authored NADOC structures; Reconstruct stays disabled.
+
+Pointer reference validation recovers all 161 2017 published staple cores at
+M13mp18 offset 0, including 7,249 verified paired bases and 740 unknown-partner
+bases. Reversing the observed staple order recovers the opposite direction.
+The original XLS was read directly: 161 oligos on `pointer staples`, with two
+other sequence-containing sheets kept separate. Added `xlrd` for legacy XLS.
+No published Pointer diagram PDF was available locally: this is a reference-route
+sequence oracle, not evidence of reconstruction from the original Pointer image.
+Independent synthetic vector PDF tests recover 12/12 staples and retain six
+symmetric alternatives. Multi-design PDFs test separate caption/list pairings.
+
+Earlier heuristic method limits: vector-only route inference, continuous paths, uniform scale,
+known scaffold sequence, no recovered lattice positions or insertion/deletion
+annotations. Raster candidates are detected but not traced. Fragmented/wrapped
+sequence rows and multi-page list merging need additional extraction. Partial
+path evidence remains visible when complete calibration cannot be recovered.
+
+Validation: seven new backend tests, thirteen frontend tests and four serial
+browser flows passed; the two detection flows use the real analysis API. Browser
+artifacts and test-server credentials were cleaned. Task main.js LOC delta: zero.
+
+## Reconstruct from Article screening — 2026-11-25
+
+The Help → Experimental entry now opens **Reconstruct from Article** with DOI,
+paper PDF and up to two supplement PDF inputs and an explicit Check action.
+`article_reconstruction.js` consumes incremental NDJSON checks from
+`POST /api/article-reconstruction/check`. Input edits/cancel/close invalidate
+pending results. The original diagram/calibration/sequence evidence viewer
+remains accessible through **Inspect diagram evidence**.
+
+Current scope is basic, agent-less screening. DOI lookup checks Crossref and
+Europe PMC metadata plus available open-access full text/captions, with upload fallback. A supplemental caDNAno diagram/schematic label
+or description suffices to proceed to image analysis; neither caDNAno files nor
+verified staple sequences are prerequisites. Staple-list mentions are reported
+separately. Missing accessible evidence is not proof the paper lacks it.
+
+Image detail analysis is deferred to **Detect designs**; complete reconstruction
+feasibility/confidence remains a later stage, not a failed basic check. No reconstruction confidence is fabricated (the
+screening result reports null). Reconstruct is disabled for this session's
+scope. Future reconstruction is intended to derive all required information
+from article evidence without agents or caDNAno files. The agent-orchestrated
+construction policy must not be presented as a product screening blocker.
+Separate publisher supplement downloads, raster analysis and spreadsheet
+extraction remain future work. Users can supply supplement PDFs now.
+
+PDF uploads have no application byte-size limit, individually or combined, in
+both article screening and the diagram evidence viewer. The 100-page limit
+and two-supplement count limit remain. Remote article text likewise has no
+byte-size cap. Large files are still buffered in memory during processing.
+
+Validation: ten backend screening/API tests and ten frontend dialog/evidence
+tests passed. External Europe PMC request timed out in this environment;
+service contracts/fallbacks are covered with controlled responses. Two browser
+flows passed, including DOI readiness with controlled screening responses;
+cleanup verified. Task-specific main.js LOC delta: zero.
+
 ## Gerling flanking-frame and sequence audit — 2026-11-06
 
 Audited all 453 TT joins (276 standard, 177 forced) in the existing failed-job
@@ -723,3 +826,577 @@ click selects matchingstaple inbothmaps. App_verification.json recordsdetails.
 InitialreviewHTMLnewlineescapingandSVGzero-heightlocatorissuesfixedandrerun;
 no productionbehaviorchanges. Disposablebrowserprofile/cache/testworkspace and
 capturesremoved afterallprocessesfinished;cleanup.json recordscounts/bytes.
+
+## Original-publication extension (2026-11-25)
+
+`publication_diagram_labels.py` decodes corrupted PDF numeral maps by rendered
+shape matching. `publication_routing.py` handles quarter-turn figures, legacy
+base-cell paths, endpoint-table pairing/register shifts, antiparallel scaffold
+orientation, honeycomb insets and constrained insertion lengths. Wired into
+`article_design_detection.py` and the design selection UI; returns evidence only.
+
+Five real designs audited using `tools/design_archive/publication_routing_benchmark.py`.
+Right-twisted 10×6 bundle: all 15,119 occupied pointer entries, 60 lattice cells,
+and 361 insertion sites/lengths match the separate native oracle. Straight 3×6:
+all 15,362 routing entries match, but the inset omits auxiliary helix locations.
+Monolith/square nut/railed bridge have exact recovered routing but missing native
+staple sites. Do not describe those as complete recovery. Details and reproducible
+commands: `docs/publication_routing_extraction.md`. Native authoring, general
+deletion handling and full sequence reconciliation remain unfinished; Reconstruct
+is disabled. No molecular artifacts were created.
+
+D005 sequence reconciliation implemented in `publication_sequence_search.py`:
+exhaustive 2×8064 register/direction candidates, insertion-expanded partners,
+all 217 staples exact (7,919 paired bases), unique offset 0 in recovered direction;
+runner-up 5,551 mismatches. Wired into publication analysis and evidence UI.
+Explicit user sequence overrides the scaffold named in the publication. Missing
+library sequences, unresolved insertion lengths, ties and unknown partners remain
+explicit. Search never moves a physical nick or edits topology. User generally
+authorizes bounded scaffold-shift/nick-position searches; see
+`feedback_bounded_sequence_search.md`. Native construction remains unfinished.
+
+Cross-design alignment extension: D006 now uses a pinned upstream p7704 sequence
+(`backend/core/p7704.txt`, provenance JSON alongside). D006 matches 209 staples /
+7,658 paired bases; D007 144 / 5,880; D008 148 / 4,977. All unique zero-mismatch,
+offset 0. D007/D008 use explicit length-matched library hypotheses since their
+tables do not name a scaffold. D009 refuses alignment while two insertion lengths
+remain unresolved. `publication_sequence_benchmark.py` audits all five from PDFs
+alone. Added rejection/coverage checks and tests for duplicate evidence, mutations,
+ambiguous library matches, batch boundaries and virtual-nick changes. Sequence
+alignment is not whole-design reconstruction; native construction stays pending.
+
+D009 update: user-authorized +/-1 length candidates and deliberate scaffold-loop
+search implemented in `publication_loop_search.py`. From PDF/table evidence alone,
+39/39 inserted bases plus a one-base gap at the observed nick boundary give zero
+mismatches at 6,686 comparable bases. Equal-length 40/39 has 408 mismatches.
+Confidence is a transparent heuristic: 80.96/100 after a 10-point discrepancy
+penalty plus missing-row/unknown-partner penalties. Gap location/cause remain
+unverified; no topology is edited. Sequence-supported loops are returned in
+reconstruction evidence alongside the original unresolved annotations. D009 full
+validation remains false (10 table rows unmatched, 276 unknown partner bases).
+This supersedes the previous blanket D009 alignment blocker. Native construction
+and geometry remain unfinished.
+
+Native publication follow-up (2026-11-25): D005 is now built from the PDF through
+2,681 ordinary recorded actions, published by the guard and independently replayed
+from the saved file. A separate post-publication native reference comparison is
+exact for all scaffold/staple pointers, relative lattice cells and insertion
+counts. The original supplement and pinned extraction implementations travel in
+Shared Designs/.provenance/D005. D006–D009 remain unsupported for complete native
+publication; the compiler rejects missing lattice, unresolved routing/sequence
+and unexplained unpaired scaffold runs. Do not imply README analysis rows appear
+in the welcome library. Native loop-count/history editing now admits 1–512 bases;
+process/document/history traversal remains bounded at 4,000 rows. The interactive
+Reconstruct button remains disabled; publication currently uses the CLI workflow.
+
+D006 loop follow-up (2026-11-25): user identifies sideways diagram and path-only
+bundle 19, authorizing inference of deliberate unpaired scaffold loops from
+negative staple complement evidence. Partial lattice recovery retains all 18
+inset cells and explicitly lists missing track 19. `publication_unpaired_scaffold`
+reports 26/3/3/14 unpaired runs and two anchored excursions containing 49 paired
+bases each. Short repeats in fully assigned staples are reported separately from
+unassigned-staple matches; minimum contiguous match is explicit (default 7, whole
+run when shorter). All four quarter-turn orientations are tested. Evidence is
+wired into publication analysis; no 3D position inferred, no D006 native output.
+Native publication reports AGENT_PROCESS_REQUIRED for missing auxiliary placement
+or native loop representation, rather than treating negative sequence evidence
+as a recovered physical pose. The user has been asked how to represent the
+path-only auxiliary track; do not invent a slice cell to unblock publication.
+
+Auxiliary placement clarification (2026-11-25): user authorizes inferring a vacant
+cell from odd/even polarity and nearest scaffold attachments; no published pose
+is required merely to run that search. `publication_auxiliary_placement.py`
+checks label parity against directed routing, enumerates an analytically bounded
+HC search, excludes occupied cells and preserves numerical ties. D006 has two
+exactly equivalent closest reverse-direction cells (2.25 nm to bundle 0 and
+sqrt(15.1875) nm to bundle 1). Neither is promoted. Public publication evidence
+returns both candidates; compiler reports ambiguous lattice placement. This
+supersedes the previous question about requiring a published pose. No new native
+structure or physical pose has been authored. Local reproducible evidence and
+lattice schematic: `.development-artifacts/d006-auxiliary-placement/`.
+
+D006 two-loop/ligation correction (2026-11-25): user confirms separate excursions
+from helices 0 and 1 and requests minimizing forced-ligation lengths. The two
+source-track-19 segments have independent 49-base staples, no cross-segment
+staple, and 29/17 unpaired bases. `publication_ligation_placement.py` uses the
+canonical native Full O5 projection and fixed source register; minimizes SUM of
+3D join spans per independent segment with an exhaustive analytic search bound.
+Both minima unique; combined span61.119926nm vs best shared-cell61.197591nm.
+The second optimum was outside the old center-distance two-cell shortlist.
+Segment identity/source ranges preserved; connected staples and endpoint indels
+block unsafe inference. Old center-distance tie retained as diagnostic only.
+Long25–28nm spans remain: no axial fit, phase change, flexible-loop geometry or
+native D006 publication. Do not label this a geometry pass. Evidence/schematic in
+`.development-artifacts/d006-ligation-placement/`. Native authoring guard now
+names independent segment/loop representation and geometry review as the blocker.
+
+D006 native follow-up (2026-11-25): user approved generalization/publication.
+`publication_native_tracks.py` maps independent auxiliary source-row intervals
+bijectively to ordinary recorded helix/domain commands; rejects collisions,
+overlaps, missing sites and unresolved placements. D006 published through guard:
+2116 replayed commands,20 tracks,210 strands,15362nt. All209 staples and p7704
+scaffold exact; independent post-construction reference comparison zero missing,
+extra or wrong pointers. Source row19 splits into visible native18(loop from0)
+and19(loop from1);46 unpaired bases retained as scaffold domains, no extensions.
+Full topology recovery is confirmed, not simulation-ready geometry: all15152
+bonds measured;22 long joins (18 source end-to-end staple wraps ~140nm,4 loop
+joins). Do not silently infer periodic seams or assembled instances from these.
+Portable source/code/audits in Shared Designs/.provenance/D006. Remaining D007–009
+have no native documents. D007's1680 reference-only positions are70 WHOLE end
+staples (20x12,20x24,30x32),28basesperhelix/840perend. All144 published paths
+exactly match other reference strands. Figure shows bare scaffold at those ends:
+source-variant difference, not missing interior tracing; reason still unverified.
+
+D006 precursor/polymerization correction (2026-11-25): user explicitly confirms
+the 18 end-to-end staple joins as polymerization. Fresh PDF reconstruction uses
+1434 native commands: 18 body staple pens + two auxiliary-track pens, terminal
+nicks, native crossover placement; all segments of 18 polymerization staples
+are reserved and drawn separately. Periodic seams use existing is_periodic_seam
+semantics; no assemblies/extensions or simulation policy changes. Four nonlocal
+scaffold-loop joins remain. Exact source topology/sequences and saved independent
+replay pass. Generic opt-in compiler/CLI flags continuous_staples and
+periodic_staple_seams; the latter requires explicit caller confirmation and only
+classifies jumps between same-helix scaffold extrema, never interior jumps.
+Native source snapshots updated with this rebuild; previous file/provenance
+retained in .development-artifacts/d006-precursor-polymerization.
+Welcome-screen reopen and ordinary browser autosave also pass independent replay
+(1434 commands), retain all18 periodic seams, and preserve exact sequences/routes.
+Isolated browser workspace/config/spec removed; published-file hash unchanged.
+
+General precursor defaults and D007 completion (2026-11-25): user requests the
+D006 method in the general algorithm and confirms D007 terminal labels are bare
+scaffold ends. compile_publication/CLI now default to continuous staple pens and
+the user-authorized same-helix scaffold-extrema polymerization rule. Other
+nonlocal staples remain separately authored without periodic reclassification;
+interior jumps are not inferred to be seams. Original D005/D006 saved histories
+and their pinned code remain unchanged. D007 publishes 1298 commands, 60 helices,
+144 staples/5880 staple bases,7560 scaffold bases;1680 terminal scaffold bases
+stay unpaired (28 per helix). No extra70 reference-only staples authored. Exact
+published routes/sequences and independent saved replay pass; all13295 bonds
+measured,zero forced/long/missing bonds. No relaxation prediction of bare ends.
+Terminal admission requires supported sequence/routing, positioned source tracks,
+and sites outside that helix's published staple band; interior gaps stay guarded.
+Portable PDF/code/reference/replay audits in Shared Designs/.provenance/D007.
+D007 welcome-screen open/save verified in an isolated byte-identical workspace:
+60 helices,145 strands,13440nt,zero browser/API errors; autosaved copy independently
+replays1298 commands. Cleanup verified; published original unchanged. Focused
+authoring18,precursor4,unpaired12 tests pass.
+
+D008/D009 follow-up (2026-11-25): default updated algorithm plus two general
+recovery modules. publication_missing_staples admits an existing unlisted drawn
+route only with complete exact scaffold alignment, full partner coverage,
+unanimous antiparallel polarity and no occupied staple overlap; sequence is
+explicitly derived, excluded from independent table validation. D008 publishes
+1186 commands,60 helices,149 staples (148 table +1 drawn38nt at27[60]→17[55]),
+7560scaf+5015stap=12575nt;2545 bare terminal scaffold bases retained. All source
+pointers match separately consulted reference; no120 extra reference terminal
+staples added. All12425 bonds measured,zero forced/long/missing. PDF/code/replay
+and reference audits in Shared Designs/.provenance/D008.
+publication_lattice_insets independently fits repeated inset copies and requires
+full translated-cell consensus. D009's5 copies/46 helices now resolve. Still
+10 absent drawn table routes,276 unknown scaffold partners (233terminal,
+43internal),two39base loops and1base p7704 discrepancy. Score80.96 unchanged;
+no D009 native model or silent extension substitution. Development evidence in
+.development-artifacts/d008-d009-recovery. No source reference used to author.
+D008 welcome-screen open/save verified:60 helices,150 strands,12575nt;zero
+browser/API errors. Browser autosave independently replays1186commands; temporary
+workspace/config/spec removed and original saved hash unchanged. Focused tests:
+recovery9,authoring18,publication routing7 pass.
+
+User-authorized on-helix staple overhang rule (2026-11-25): classify routed
+staple sites lacking scaffold partners as on-helix overhangs, including internal
+segments. publication_staple_overhangs selects exact table offsets (with indels),
+compares independently decoded image letters, explicitly falls back if absent or
+unreadable; readable conflicts never silently fall back. publication_base_labels
+uses color-isolated glyph templates despite broken Unicode; optional installed
+monospaced templates improve coverage, uncertainty remains unreadable. D009 has
+276bases:266 image/table matches,8 absent-image table fallbacks,2 imageA/tableT
+conflicts at8[117] and9[118].272bases accepted; two2base segments unresolved.
+Confidence84.87 policy on-helix-overhang-v1; original6686paired comparisons and
+129exact fully paired staples retained (no self-validation from table fallback).
+Ten unmatched routes and1base scaffold discrepancy still block native D009;
+recorded native on-helix authoring including internal segments remains required.
+No extensions or molecular files written. Analysis UI shows separate counts.
+Evidence .development-artifacts/d009-overhangs; real dialog browser test passed,
+isolated workspace/config/spec cleaned.
+Focused verification:34 backend tests (9overhang,18authoring,7routing),9UI tests,
+and actual-dialog browser rendering with computed D009 evidence pass. Image/table
+conflict addresses are displayed explicitly; no native files were modified.
+
+User base-conflict policy (2026-11-25): simply note image/table disagreements;
+do not block sequence assignment for them. Prefer strongest evidence; equal
+evidence defaults T > A > C > G, regardless of source. Reusable resolver in
+publication_base_conflicts retains original observations, selected_base, reason,
+support and notice severity; duplicates from one source do not add votes.
+Readable image/table each have equal default weight; OCR confidence is admission
+quality, not biological support. Overhang sequences use the selected bases;
+original table_sequence remains separate. D009 selectsT at8[117] and9[118],
+accepts276overhangbases,score84.92; retains2notices plus10missing routes and
+1base discrepancy. No native files modified. Evidence d009-base-conflicts.
+
+D009 end-to-end audit (2026-11-25): fresh compiler still blocks at missing routes
+(187/197; ten table-only paths total327nt). No native output. Fixed analysis→native
+39/39 loop handoff using shared apply_supported_insertions; originals immutable.
+Remaining native gaps: approved1base discrepancy still rejected by exact-length
+gates; on-helix overhang authoring/comparison still blocked; native min/max
+scaffold coverage masks138 of276 unpaired bases inside same-helix scaffold gaps
+(other138 outside bounds), including43 internal staple bases. UI Reconstruct
+is explicitly disabled and only check/analyze endpoints exist. Native generation
+requires route completion, explicit candidate sequence bookkeeping, interval-aware
+overhang recording/replay and endpoint/UI wiring, then saved replay/bond audit.
+Details and ten endpoint pairs: docs/d009_reconstruction_readiness.md. This is an
+implementation/readiness report, not a finding that new source data is certainly
+necessary. No reference design was used for this audit.
+
+## Partial native reconstruction — 2026-11-25
+
+D009 is published as a partial source-only native design: 1591 operations, 46
+helices, 194 staples, 7703 scaffold bases, two 39-base insertions, 285 native
+overhang bases. Seven of ten table-only routes are unique under bounded native
+crossover/sequence search; two are ambiguous, one has no match. No archived
+reference was used. Source comparison, guard publication and saved replay pass.
+Native review measures 14678 bonds, six >1.2 nm (two nonlocal joins/four loop
+boundaries); unrelaxed geometry. See docs/d009_partial_reconstruction.md.
+
+Arbitrary scaffold gaps are split/tagged as native overhang domains. Initial
+staple fine routing spans interior gaps, then records nicks/deletions to remove
+unsupported intervals. Partial output omits unresolved routes, preserving full
+process for all included strands. The CLI defaults to --allow-partial. A new
+reconstruct endpoint and selected-figure/table dialog download ZIP packages with
+reports, source PDFs and recipes; failures retain reports without fake models.
+Custom scaffold native generation remains unsupported and is explicitly rejected.
+
+Gap overhang reconciliation also transfers OverhangSpec identity with joined
+strand ownership; otherwise the first sequence normalization can discard prior
+labels/subdomain identities and later document-source replay diverges. The
+ownership regression test covers this; final native rebuild uses the fix.
+
+Final validation: 67 focused backend checks, 13 UI tests, two real-app flows;
+browser autosave independent replay and downloaded native package both verified.
+Temporary test workspaces/configs cleaned. D009 partial visible on welcome.
+Main.js task LOC delta: 0. Broad regression suites were not run.
+
+## Source figure colors and helix order — 2026-11-25
+
+publication_appearance.py preserves PDF stroke colors; table-only routes use a
+unanimous observed palette mapping or explicit nominal-table fallback. The
+compiler applies color with final sequence metadata and uses recorded
+helix-reorder after routing to preserve figure row order without renumbering.
+D009 is rebuilt with 1592 operations and appearance verification. Its figure
+order is 45–34, 16–21, 0–15, 33–22 (first/last descending). The source visibly
+labels both 30[119] and 42[119] as 39-base insertions; saved deltas are +39, not
+skips. See docs/publication_appearance.md.
+
+Appearance validation: 23 focused backend tests and the live welcome/caDNAno
+editor flow passed, including all colors, row order/labels and insertion deltas.
+Browser autosave replay/source comparison passed; temporary artifacts cleaned.
+Main.js task LOC delta: 0.
+
+November 26, 2026 — preferred large scaffold insertion representation:
+`publication_insertion_loops.py` selects native `strand-loop-set` for multi-base
+scaffold-only insertion annotations, requiring a unique anchor, following base,
+and source-supported polarity. Paired insertions and single-base corrections
+remain helix-wide loop/skip marks. Compilation places loops after scaffold joins
+and before final sequence assignment; reports expose the representation and the
+native-only export limitation. D009 selects 39 bases on each of visible helices
+30 and 42 at 119; D005 selects its 144-base insertion. No bulk migration of
+legacy files or collapse of D006 auxiliary routed tracks. The user requested
+this preference after the strand-owned loop feature shipped; it uses that
+feature's approved default geometry without changing molecular placement code.
+D009 source rebuild and saved independent replay passed (1592 commands, two
+strand-owned loops, unchanged 7703 scaffold bases and 194/197 staples). Cold
+browser geometry took ~239 seconds after navigation, autosave ~265 seconds;
+90s and 240s observation budgets failed despite eventual successful render/save.
+Retain this display-performance limitation; do not bypass approved ring fitting
+or claim simulation/export support. Evidence: `.development-artifacts/d009-strand-loops/`.
+Longer app observation completed both 39-base loop render checks and caDNAno
+colors/order/count assertions without app errors. Its inherited 360s suite
+budget expired in teardown; do not report a clean Playwright pass. Browser
+save audit/cleanup is handled separately by finish-browser-audit.py in the
+same evidence directory.
+
+Browser-saved D009 independently replayed and matched source evidence; all four
+cleanup checks passed, including unchanged published-file hash. 26 focused
+backend tests passed. Loop close-ups and caDNAno screenshots were inspected.
+
+November 26 optimized-loop end-to-end benchmark (HEAD eab2ca3b plus current
+reconstruction changes): actual reconstruct_package, one fresh process per
+design, serial Ryzen 9 9950X runs. D005 332.882s, D006 100.050s, D007 78.268s,
+D008 63.986s, D009 243.827s. Includes PDF extraction/planning, native recorded
+authoring, all three audit passes, save/reopen and ZIP packaging. Starts with
+PDF and figure/table selection supplied; excludes DOI/network, detection UI,
+Python startup and browser rendering. D005–D008 complete; D009 194/197 staples,
+partial. All five source comparisons, guarded publications and reopened replays
+verified; loaded code hashes stable, shared files unchanged. Reports, source/code
+hashes and reproducible driver: `.development-artifacts/reconstruction-benchmark-20261126/`.
+Temporary package copies removed after retaining verification reports; scratch
+cleaned. This does not remeasure or supersede the historical browser-load timing.
+
+November 26 D014 lower-quality publication probe: channel-and-flap nanopore,
+10.1038/s41467-019-13284-1; Figure31 PDFp45, Table6 pp46–49. Catalog79 is
+manual image recoverability, not measured completion. Actual detect_designs
+finds the raster figure and four page lists (52/80/80/58 tokens); native package
+returns report-only in0.44s: no uniformly labelled publication ruler. No native
+models or validated routes. Four unique image assets in five PDF placements,
+including an overlapping duplicate, need compositing/registration and raster
+tracing. Endpoint-free Module/Notes/Sequence table needs multi-page grouping,
+variant and modification preservation; Note6's explicit module rule yields
+219 staples for each Top_A/Top_B variant, not all270 tokens combined. Header-
+derived exploratory inventory preserves raw chemical tokens and bold spans.
+Local exact12mer probe: M13mp18 supports at least one match for all219 rows;
+similar scaffolds support218. This does not resolve global route/register or
+prove scaffold identity; uncovered bases are not automatically overhangs.
+Context-only figure/list score60 is inflated by repeated paper-header words.
+Eight gaps/acceptance checks, source hash, actual baseline and deterministic
+probe scripts: `.development-artifacts/d014-reconstruction-exploration/limits.json`.
+No production behavior changed; shared D005–D009 hashes unchanged. Disposable
+page renderings inspected and removed; original corpus source retained.
+
+## Structured table import and raster trace evidence — 2026-11-26
+
+`publication_table_import.py` recognizes Module/Notes/DNA Sequence headers and
+adjacent continuation pages. It preserves physical rows, source boxes, bold
+functional spans, slash-delimited chemistry, module names and notes. Unlabelled
+rows retain possible continuation links rather than silently concatenating.
+D014 imports all 270 physical rows across pages 46–49; Top_A and Top_B remain
+separate 20-row modules (the documented Top_A+inner+cyl*/flap* selection is 219).
+The UI allows explicit module selections for the evidence report, not automatic
+assembly of every variant/accessory into one design.
+
+`publication_raster_tracing.py` renders the visible PDF composition (including
+occlusion), registers pixels back to unrotated PDF coordinates, and skeletonizes
+chromatic layers into paths with branch ambiguity retained. It does not bridge
+missing pixels or infer nucleotide coordinates/polarity. Neutral strokes remain
+unclassified. This replaces caption-only raster evidence but is not OCR or
+helix/base registration; D014 native reconstruction remains blocked there.
+
+Lipids are explicitly unsupported. Recognized terminal modification tokens are
+checked against NADOC's existing modification registry; terminal Cy5 is supported
+pending verified strand mapping, whereas internal Cy3 and unspecified /DYE/ are
+unsupported. Handles/toeholds are labeled native-overhang candidates pending
+verified unpaired intervals; bold text alone never proves an overhang. No
+terminal extension substitutes for overhang DNA. These annotations are retained
+in source evidence; no native chemistry is created on an unresolved route.
+
+Reconstruction ZIPs preserve source PDF, table rows, selected modules, annotation
+notices and registered raster traces even when native construction fails.
+Focused source-import/regression tests and the real D014 browser upload → module
+selection → report download passed. No shared molecular designs changed.
+Main.js task LOC delta: 0.
+
+Validation for this increment: 26 focused backend tests passed; real D014 raster
+probe produced 14,902 raw color-skeleton fragments and 1,814 ambiguous junction
+observations across five image placements (no trace cap reached). These counts
+include unclassified marks, not recovered oligos. The required smoke run was
+25 passed / 2 skipped / 2 failed: assembly setup exceeded 60 seconds and Close
+Session's progress-visible assertion failed. Those separate paths were not
+modified. Browser downloads, test structures and browser artifacts were cleaned.
+
+### D014 troubleshooting follow-up — 2026-11-26
+
+Corrected the prior missing-ruler diagnosis: visual source review finds an
+apparent 21 marker, while deterministic grid probes recover periods ~5.681,
+4.786 and 5.339 native pixels/cell for upper-left, lower-left and flap panels.
+Recovered 40/21/42 row-circle observations; helix 39 overlaps in the two left
+assets. These are evidence probes, not verified native registrations.
+
+Fixed production tracing to preserve native raster resolution within a 4096px
+page cap, reporting downsampling explicitly. D014 now uses 3.397 rather than
+2.613 pixels/PDF point. More detail does not solve semantic graph extraction:
+raw fragments/junction observations increase to 19,988/2,531. Template OCR and
+short-domain sequence probes do not yield a unique route. Details and measured
+limitations are in docs/publication_native_authoring.md, D014 troubleshooting.
+Main remaining implementation is cadnano lane/endpoint/crossing recognition and
+joint sequence-constrained pairing across panel cuts, not another unconstrained
+scaffold-offset search. Do not call the source impossible to reconstruct.
+
+17 focused backend tests and the real D014 browser flow passed after this fix;
+lint passed. Native model count remains zero. Temporary source images and browser
+artifacts cleaned; three useful source crops/probe results retained locally.
+
+### Registration algorithms and bounded sequence fallback — 2026-11-26
+
+Researched/tested phase correlation, SIFT/RANSAC and grid-normalized normalized
+cross-correlation. NCC supports D014's shared left-panel strip (0.872 vs next
+0.545), while the flap has weak ambiguous peaks (~0.453/0.443). Production
+`publication_panel_registration.py` reports these image-only hypotheses and caps
+asset size/panel count. Raster evidence and UI distinguish image overlap from
+molecular connectivity.
+
+Added `publication_sequence_domains.py`: bounded split-domain alignment, circular
+scaffold indexing, explicit unassigned bases, retained alternatives/pruning flags,
+and HiGHS occupancy compatibility with a second-optimum check. Native failure
+packages run 8-/6-base passes for selected modules; unset membership is deferred.
+Beam-8 D014 pools give 4,152/4,683 compatible paired bases with equal-score
+solutions. Beam-32/60s gives 5,243 incumbent bases, not proven optimal (~2% gap).
+These are candidate contact assignments, never completion percentages/native routes.
+Research/probes are under `.development-artifacts/d014-registration-search/`.
+See docs/publication_native_authoring.md for method references and caveats.
+
+REVNANO research comparison: upstream commits recorded in development artifacts;
+no example models/contact maps supplied as inputs. Raw D014 trial timed out at
+180s. Explicit bold-functional-span-as-unpaired hypothesis (438 bases/32 strands)
+with default MU_MIN=6, SIGMA=4, BETA=.3 resolved 78/219 before GAMMA=.65 stopped
+stage 2; SIGMA=2 resolved 73/219. No final contact map returned, no native model
+published; both runs used default GAMMA=.65. This is a research comparison only, not a
+runtime dependency. Tesseract numeric OCR trials also retained disagreements;
+temporary OCR runtime/debs cleaned with package hashes/recreation script retained.
+
+Alternative scaffold trials: p7560 resolved 68/219 before the same prerequisite;
+p8064 timed out during routing-tree construction at 120s (incomplete trial).
+Production full-PDF/219-row package probe completed in 10.64s, reporting one panel
+overlap and both ambiguous sequence passes; no native part. Decode PDF image
+assets through PyMuPDF rather than Pillow to handle this source's image streams.
+
+Validation: 28 focused backend tests, 16 frontend unit tests and the real D014
+upload/detect/module-select/download browser flow passed. Browser test now waits
+for and asserts the analysis HTTP response before checking cards; the previous
+card-only wait timed out. Browser downloads/artifacts and isolated bridge
+credentials were cleaned. This task made no main.js changes or native structures.
+
+### Stable sequence anchors — 2026-11-26
+
+Added `publication_sequence_anchors.py`: base-level consensus across compatible
+solutions, independent exact occurrence counts over the circular scaffold, and
+bounded whole-core exclusion challenges. Missing staples count against support;
+unique sequence occurrence is not unique native routing. Pruning, counterexamples,
+retained-pool necessity and timeouts are explicit. Alternative occupancy assignments
+are now retained, rather than only their scores.
+
+`publication_sequence_refinement.py` adds anchor-conditioned candidates without
+removing original alternatives; it preserves the best feasible incumbent if a
+larger timed-out search regresses. `publication_sequence_neighborhoods.py` jointly
+reassigns unresolved staples and their occupancy blockers while recording the fixed
+outside context. It reports residual circular scaffold intervals without declaring
+loops. `publication_anchor_image_mapping.py` reports length-compatible horizontal
+spans, possible offsets and both directions; it never promotes length alone to a
+native mapping. These stages are wired into failed reconstruction evidence and
+compact report summaries. main.js task LOC delta remains zero.
+
+D014 larger-budget exploration: 67 initially unique cores; 59 cores/961 bases
+survive six assignments. Sixteen two-second exclusion trials were inconclusive.
+Anchor-conditioned generation added 818 candidates across 62 rows, reaching 5,681
+paired bases at 30s. A union-of-original-pools control reached 5,800 at 30s, so do
+not attribute this gain to anchors. Eight local neighborhoods found no further
+pairing gain. Best residual: 1,449 bases in 219 gaps, largest 44. Image screening
+found 115 spans; even the longest surviving core has three candidates. Image
+endpoint/strand identities and crossover connectivity still block native routing.
+No D014 native structure was created.
+
+Default production uses tighter budgets: four one-second challenges, 12 expanded
+rows, beam 16, two one-second neighborhoods. Full PDF/219-row report completed in
+17.76s, retained 4,721 paired bases and 86 consensus cores (85 unique initially).
+These counts differ from broader exploration because fewer alternatives were
+searched, not because default anchors are more certain. Reproducible evidence:
+`.development-artifacts/d014-stable-anchors/`; detailed results and limitations in
+`docs/publication_native_authoring.md`.
+
+Validation for stable anchors: 39 focused backend tests passed (6.95s), including
+shifted boundaries, repeated sequences, circular wrap, missing support, exclusion
+witnesses/timeouts, incumbent preservation, blocker reassignment, and source-package
+contracts. Real D014 browser upload/detect/select/download passed (37.7s). Ruff and
+diff checks passed. Browser artifacts and the isolated bridge credential were
+removed; only reproducible development evidence remains locally.
+
+Visual review correction — D014 alignment demonstration (2026-11-26): all three
+length-screen spans for longest core p49-r230 (`cyl_lip / Pal`, 27 bases) are blue
+scaffold strokes, visible helices 80, 89 and 0. Do not call these three plausible
+staple placements. ISSUE-265 tracks missing scaffold/staple lane classification
+and endpoint/connectivity recovery. The user-requested annotated source review is
+`.development-artifacts/d014-alignment-review/alignment-issue.png`; raw temporary
+page/crop renders were removed. No algorithm or native structure changed here.
+
+### Scaffold/staple classification and connected tracing — 2026-11-26
+
+ISSUE-265 screening false positives are fixed: `publication_lane_classification.py`
+learns the recurring scaffold hue and alternating paired-lane pattern, with local
+corroboration. It does not assume blue means scaffold; blue staples and alternate
+scaffold colors are covered by tests. Unsupported rows remain unclassified.
+`publication_staple_tracing.py` traces the visible PDF composition, resolves only
+coherent distinct-color straight crossings, and records source pixel connectivity,
+domains and unresolved endpoint junctions. Same-color crossings and missing pixels
+are not joined. Unbranched traces are not certified full strands. No native routing
+or molecular geometry is generated.
+
+`publication_anchor_image_mapping.py` now uses only classified staple domains with
+supported color continuity. There is no raw-stroke fallback. All three prior source
+false positives are excluded (source-coordinate regression); the longest core now
+has one length-compatible staple fragment at visible helix 89, still not an identified
+table staple. Detection UI reports classified/unbranched trace counts as fragments.
+
+D014 visible source: two of four image placements support the pattern (32 flap and
+30 upper-left row observations). Overlapping lower-left placements remain unsupported;
+do not substitute hidden native assets. 309 staple trace observations, 99 unbranched;
+not recovered-staple counts. One coherent fragment spans staple lanes at visible
+helices 64 and 67. One distinct-color crossing resolved; dense junctions remain.
+Anchor screening excludes 303 scaffold-domain observations. Page probe 6.22s;
+full 219-row source-to-report package 18.54s, no native part. Evidence and annotated
+source review: `.development-artifacts/d014-staple-tracing/`.
+
+Remaining image work: terminal-marker recognition, ambiguous-junction recovery,
+neutral strokes, absolute base registration and strand/table identity. Main.js task
+LOC delta zero; native structures created zero.
+
+Final classifier guard: a strong local color/phase contradiction leaves the row
+unclassified even if the nominal scaffold lane contains some recurrent color.
+This guard is regression-tested; D014 observations remain unchanged. 43 focused
+backend tests and 17 frontend tests pass. Source-image review confirms separation
+at visible helix 89 and the connected fragment between 64 and 67; the annotated
+review is retained, disposable crop renders removed. Ruff and diff checks pass.
+Final browser exercise after the contradiction guard passed (45.1s). No browser
+artifacts or isolated bridge credential remain. Validation summary is retained in
+`.development-artifacts/d014-staple-tracing/validation.json`.
+
+D014 connector update: user identifies same-helix offset drawings on lower-bp
+side of helices 86/89. Added generic continuous-detour recognition, bounded graph
+alternatives, partial offset runs, neutral-ink screening and weak endpoint-marker
+annotations. Geometry excludes drawing excursions from base counts. Real source:
+89 partial offset with unresolved left continuity; 86 single thresholded dark
+pixel marker, not established polarity/ligation. Five partial hypotheses, zero
+complete connectors; upper-left 12k graph cap, marker caps100/panel. Full219-row
+package19.80s,4721 candidate paired bases, no native part/coverage gain. Evidence:
+.development-artifacts/d014-connector-drawings/. Source regression slow/headless;
+53 focused backend and18 frontend tests passed. Main.js task delta0.
+
+User correction (2026-11-26): helix86 dark pixel is a bp-index label, not an
+endpoint marker. Reject single-pixel neutral components; source regression now
+requires this false marker absent. Helix89 endpoint evidence is adequate to
+continue sequence checks. Small image gaps are not strand-break evidence.
+Added publication_sequence_continuity: same-row/color pairs with <=3 missing
+raster pixels are screened against exact table/scaffold cores spanning both
+fragments; retain directions/registers and competing identities. Offset connector
+spans also feed sequence checks. Results are conditional on image register,
+not automatic native ligations. Earlier connector-review.png helix86 annotation
+is superseded. New evidence: .development-artifacts/d014-sequence-continuity/.
+Current source verification: 2 small-gap continuity candidates; helix89 short
+fragment now yields32 exact sequence candidates (cap reached, alternatives
+truncated). No unique table identity/native route claimed. Full219-row package
+20.07s.42 focused tests passed;11 affected tests rerun after short-fragment search
+passed. Ruff/diff checks clean. No frontend changes; main.js task delta0.
+
+Reconstruction reporting (2026-11-26) separates complete and partial audited
+native output from report-only evidence. The download index and per-design
+reports carry issue codes, stages, severity, evidence references and actions.
+D014 remains report-only. Prioritize general labeled registration and joint
+source constraints over tuning D014-specific pixel rules. Corpus probes compare
+native-recipe outcomes, parser limits and independently reviewed source scope.
+See docs/publication_reconstruction_triage.md. Main.js task LOC delta: zero.
+
+2026-11-27 recovery session: authoring and Detect designs now try panel-local
+vector registration when the single-ruler extractor fails. D010/D011/D012
+match every directed pointer of their held-out author files, including rotated
+D011 and the separately scoped pEGFP D012. D010 and D011 need two rigid group
+frames plus validated scaffold junction geometry. All 32 catalog sources were
+inventoried; see docs/publication_recovery_session_20261127.md for the 26
+remaining targets, raster/fragmented source benchmarks and next discriminators.
+
+D012 (pEGFP variant only) was published through recorded editor operations
+in Shared Designs, then reopened and replayed (1,197 commands, 54 helices,
+121 staples, 4,733 scaffold bases, one strand-owned 71-base loop). The
+historical caDNAno scaffold resolves one discrepancy against GenBank.
+The continuous variant pre-cuts the later domains of a revisited helix
+before joins. It completed through the download path in 70.0 seconds with
+926 commands. Legacy single-panel operation schedules are preserved.
+The five-source sequence test measured 6.7 seconds in exhaustive full
+publication register comparisons, now routed to slow/headless. The focused
+run including it passed 81 tests. Main.js task LOC delta: zero.

@@ -17,7 +17,10 @@ def prepare_part_save_identity(design, destination):
             try:
                 snapshot = decode_snapshot(loadout.design_snapshot_gz_b64)
                 snapshot = snapshot.model_copy(
-                    update={"id": saved.id, "metadata": saved.metadata}
+                    update={"id": saved.id, "metadata": snapshot.metadata.model_copy(update={
+                        "identity_last_known_path": saved.metadata.identity_last_known_path,
+                        "identity_confirmed_at": saved.metadata.identity_confirmed_at,
+                    })}
                 )
                 payload, size = encode_snapshot(snapshot)
                 loadout = loadout.model_copy(

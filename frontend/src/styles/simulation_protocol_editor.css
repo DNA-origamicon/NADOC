@@ -1,0 +1,15 @@
+.protocol-editor { width:min(960px,95vw); }
+.protocol-editor .modal__body { max-height:75vh; overflow:auto; }
+.protocol-editor svg { width:100%; max-height:220px; background:var(--color-bg-raised); border-radius:6px; }
+.protocol-editor__segment { display:flex; flex-wrap:wrap; align-items:end; gap:10px; margin:10px 0; border:1px solid var(--color-border-default); border-radius:6px; padding:12px; }
+.protocol-editor__segment label { display:flex; flex:1 1 120px; flex-direction:column; gap:5px; font-size:var(--text-xs); }
+.protocol-editor__segment input { width:100%; min-width:90px; box-sizing:border-box; }
+.protocol-editor__segment select { min-width:120px; }
+.protocol-editor__actions { display:flex; gap:4px; }
+.protocol-editor__duration { font-variant-numeric:tabular-nums; }
+.protocol-editor__note { color:var(--color-text-secondary); }
+.protocol-editor__error { color:var(--color-danger, #f85149); }
+.protocol-editor__execution { display:flex; flex-wrap:wrap; align-items:center; gap:8px 24px; }
+.protocol-editor__execution > label { display:flex; align-items:center; gap:8px; }
+.protocol-editor__execution > p { flex-basis:100%; margin:0; }
+.protocol-editor__execution input[type=number] { width:140px; }

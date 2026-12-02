@@ -89,10 +89,17 @@ def _crossovers(design, *, frame_scoped=True):
 
 def build(kind, design, params):
     if kind in SCAFFOLD_KINDS:
-        return scaffold(kind, design, history_seed=params.get("history_seed"),
-                        inherit_scaffold_end_deformations=params.get("inherit_scaffold_end_deformations", 0),
-                        corner_routing=params.get("corner_routing", 0),
-                        corner_connection_ids=params.get("corner_connection_ids"))[0]
+        updated, _ = scaffold(
+            kind, design, history_seed=params.get("history_seed"),
+            inherit_scaffold_end_deformations=params.get("inherit_scaffold_end_deformations", 0),
+            corner_routing=params.get("corner_routing", 0),
+            corner_connection_ids=params.get("corner_connection_ids"),
+        )
+        if "flexible_choices" in params:
+            from backend.core.part_flexible_choices import apply_flexible_choices
+
+            updated = apply_flexible_choices(updated, params["flexible_choices"])
+        return updated
     if kind == "auto-crossover":
         return crossovers(design, history_seed=params.get("history_seed"),
                           frame_scoped=params.get("frame_scoped_crossovers", False))[0]
@@ -101,7 +108,8 @@ def build(kind, design, params):
         from backend.api.routes_assign_sequences import _FullAutostapleBody
 
         return build_full_autostaple(
-            design, _FullAutostapleBody.model_validate({"frame_scoped_crossovers": False, **params})
+            design, _FullAutostapleBody.model_validate({"frame_scoped_crossovers": False, **params}),
+            avoid_single_base_staples=params.get("avoid_single_base_staples", False),
         )[0]
     from backend.core.lattice import make_autobreak, make_merge_short_staples
 

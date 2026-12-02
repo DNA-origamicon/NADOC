@@ -2,7 +2,7 @@ import { VR_REPRESENTATIONS } from '../scene/vr_representations.js'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('../state/store.js', () => ({
-  store: { getState: () => ({}), setState: vi.fn() },
+  store: { getState: () => ({}), setState: vi.fn(), subscribe: () => () => {} },
 }))
 
 import {

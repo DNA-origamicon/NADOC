@@ -24,7 +24,7 @@ def fine_routing(before, after, commands):
     children = []
     from backend.api.part_proof_commands import execute
     for kind, label, params in commands:
-        params = {**params, "_proof_version": 1}
+        params = {"_proof_version": 1, **params}
         updated = execute(kind, current, params)
         a, r, m, size = encode_child_diff(current, updated)
         children.append(

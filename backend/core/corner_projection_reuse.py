@@ -28,7 +28,7 @@ def _simple(design):
             'protein_assets', 'protein_attachments', 'photoproduct_junctions', 'nucleotide_transforms',
             'atomistic_reference')):
         return False
-    return not any(h.loop_skips for h in design.helices) and not any(
+    return not any(s.loops for s in design.strands) and not any(h.loop_skips for h in design.helices) and not any(
         d.overhang_id or d.binds_overhang_id for s in design.strands for d in s.domains)
 
 

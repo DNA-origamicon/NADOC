@@ -12,7 +12,7 @@ Topic heads use `type`/`status`/`authority`/`review_after` frontmatter when usef
 
 ## Read first when relevant
 
-- **[Structure requires process](feedback_structure_requires_process.md)** — mandatory for every agent-created structure: full truthful feature log and independent replay; no history-free review/candidate/captured-root exception.
+- **[Structure requires process](feedback_structure_requires_process.md)** — full truthful feature log and independent replay for authored structures; no captured-root workaround. Only the explicit [session-authorized A/B policy](feedback_session_authorized_ab_testing.md) permits reproducible diagnostic rebuilds with a scoped user grant; no authored documents or production promotion.
 - [Semantic document provenance](feedback_document_operation_provenance.md) — record meaningful document actions; no autosave feature rows; defer the visibility toggle and annotation/view-volume animation.
 - [Polymerization and extension scope](feedback_polymerization_extension_scope.md) — no implicit strand-to-extension conversion; correct Full attachment at ›1; defer long-tail molecular geometry beyond the feature-log/dependency overhaul.
 
@@ -74,6 +74,8 @@ Topic heads use `type`/`status`/`authority`/`review_after` frontmatter when usef
 **[RUNPOD_RUNBOOK](REFERENCE_RUNPOD_RUNBOOK.md)** — READ + run `preflight.py` BEFORE renting GPU
 
 ## User feedback
+
+**New UI:** [NADOC style review](feedback_ui_style_review.md) — review colors, fonts, spacing, visibility and consistency; reuse shared tokens/components and inspect each host before delivery.
 
 Files are `feedback_<name>.md`. Match the name against what you're editing; each is short.
 
@@ -166,7 +168,7 @@ Files are `project_<name>.md`. Bold = read before touching that area.
 
 **Imports / validation:** [sq_importer_fix](project_sq_importer_fix.md)·[crossover_distance_script](project_crossover_distance_script.md)·[clash_detector](project_clash_detector.md)·[corner_primitive](project_corner_primitive.md)
 
-**Assembly overhaul:** **[assembly_part_ownership](feedback_assembly_part_ownership.md)** (edit sources separately; update all instances; assemblies position/connect/repeat parts)·**[assembly_feature_parity](project_assembly_feature_parity.md)** (parity within ownership boundaries)·**[path_to_thousands](project_path_to_thousands.md)** (renderer DEFAULT)·[assembly_part_context](project_assembly_part_context.md) (anim PLAYBACK unbuilt)·[assembly_groups](project_assembly_groups.md) (`representation` dead)·[gear_relations](project_gear_relations.md)·[belt_paths](project_belt_paths.md)·[route_for_polymerization](project_route_for_polymerization.md)·[polymerize_origami](project_polymerize_origami.md)·[session_recovery](project_session_recovery.md)
+**Assembly overhaul:** **[assembly_part_ownership](feedback_assembly_part_ownership.md)** (edit sources separately; assemblies position/connect/repeat whole parts)·**[assembly_feature_parity](project_assembly_feature_parity.md)** (parity within that ownership boundary)·**[path_to_thousands](project_path_to_thousands.md)** (renderer DEFAULT)·[assembly_part_context](project_assembly_part_context.md) (anim PLAYBACK unbuilt)·[assembly_groups](project_assembly_groups.md) (`representation` dead)·[gear_relations](project_gear_relations.md)·[belt_paths](project_belt_paths.md)·[route_for_polymerization](project_route_for_polymerization.md)·[polymerize_origami](project_polymerize_origami.md)·[session_recovery](project_session_recovery.md)
 
 ## Supporting and historical topics
 
@@ -185,3 +187,4 @@ Finishing a feature → update its topic file *head*, not this index. Repeated m
 Head past ~200 lines → move history to matching `*_archive.md`. Run `just lint-memory` after structure changes; see [hygiene rubric](../docs/agent_memory_hygiene.md) for periodic audits.
 
 **Public guest sharing:** [public_sharing](project_public_sharing.md) — host setup, public DNS/HTTPS/password verification, and new-computer checklist.
+- [Linux desktop installation](project_desktop_install.md) — Electron/Python host, HC24 benchmark, opening/cancellation and installed-app verification.

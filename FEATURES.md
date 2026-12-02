@@ -322,6 +322,15 @@ validation; see [scope and documentation](README.md#feature-overview).
   - Salt controls
   - Electric fields
   - Positional anchors
+  - [Torque loading](tools/oxdna_torque/README.md) from completed relaxation/production checkpoints, using anchors as optional fixed grips
+  - Editable Axis of Rotation with viewport translation/rotation gizmos, selection centering and visual size control
+  - Tangential driven-site forces, optional Maintain torque, and CPU/CUDA execution with a verified native engine
+  - Driven-site highlights and force-direction previews during setup; applied-force arrows during playback
+  - Reusable popup protocol editors: mechanical holds/ramps/sinusoids and temperature holds/ramps
+  - Saved protocols execute through normal prepared-job settings and Run workflow
+  - Torque metrics popup with protocol annotations and export
+  - Explicit trajectory Load/Cancel, optional job-chain loading, and frame-count estimates before loading
+  - Contextual strain/trajectory controls and protocol markers that preserve scrubber dragging
   - Hard-surface constraints
   - Surface-attached strands
   - LAMMPS CPU fallback

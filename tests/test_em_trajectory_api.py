@@ -108,3 +108,47 @@ def test_numpy_frame_serialization_retains_float64_values(monkeypatch):
     assert decoded['outside'] == [True, False]
     assert decoded['sample_positions_nm'] == [[1., 2., 3.], [4., 5., 6.]]
     assert decoded['frame_index'] == 17
+
+
+def test_trajectory_lifespan_preserves_parent_and_cleans_jobs_without_engine(tmp_path, monkeypatch):
+    import asyncio
+    from contextlib import asynccontextmanager
+    from fastapi import APIRouter
+    from pydantic import BaseModel
+    from backend.api import em_trajectory_jobs as module
+
+    events = []
+    @asynccontextmanager
+    async def parent(app):
+        events.append('start')
+        yield
+        events.append('stop')
+    class Input(BaseModel):
+        value: int
+        resolution: int = 1
+    class Process:
+        returncode = None
+        pid = 123
+        async def communicate(self, data):
+            while self.returncode is None:
+                await asyncio.sleep(.001)
+            return b'', b''
+    process = Process()
+    async def spawn(*args, **kwargs):
+        return process
+    def terminate(*args):
+        events.append('terminate')
+        process.returncode = -15
+    monkeypatch.setattr(module.asyncio, 'create_subprocess_exec', spawn)
+    monkeypatch.setattr(module.os, 'killpg', terminate)
+    monkeypatch.setenv('NADOC_TEST_SCRATCH_ROOT', str(tmp_path))
+    router = APIRouter(lifespan=parent)
+    lock = asyncio.Lock()
+    module.mount_trajectory_routes(router, Input, lambda: 'fake-engine', tmp_path, lock)
+    app = FastAPI(); app.include_router(router)
+    with TestClient(app) as client:
+        response = client.post('/trajectories', json={'frames': [{'frame_index': 0, 'input': {'value': 1}}]})
+        assert response.status_code == 200, response.text
+    assert events == ['start', 'terminate', 'stop']
+    assert not lock.locked()
+    assert not list(tmp_path.iterdir())

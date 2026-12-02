@@ -80,19 +80,22 @@ def build(kind, design, params):
         _flex_mark_from_body,
     )
 
+    def marked(marks):
+        from backend.core.part_flexible_choices import apply_flexible_choices
+        candidate = apply_marks(design.copy_with(flexible_segment_marks=marks))
+        # Older operations did not record orientation/order. Preserve their
+        # legacy replay; new commands retain the actual native preview choices.
+        if "flexible_choices" in params:
+            candidate = apply_flexible_choices(candidate, params["flexible_choices"])
+        return candidate
+
     if kind == "flexible-segment-unmark":
         if params.get("replace"):
-            return apply_marks(design.copy_with(flexible_segment_marks=[]))
+            return marked([])
         ids = set(params["mark_ids"])
         if ids - {m.id for m in design.flexible_segment_marks}:
             raise HTTPException(404, detail="Missing flexible mark")
-        return apply_marks(
-            design.copy_with(
-                flexible_segment_marks=[
-                    m for m in design.flexible_segment_marks if m.id not in ids
-                ]
-            )
-        )
+        return marked([m for m in design.flexible_segment_marks if m.id not in ids])
     unpaired = unpaired_bead_keys(design)
     marks = [
         _flex_mark_from_body(
@@ -113,4 +116,4 @@ def build(kind, design, params):
                 seen.add(key)
     else:
         merged = [*existing, *marks]
-    return apply_marks(design.copy_with(flexible_segment_marks=merged))
+    return marked(merged)

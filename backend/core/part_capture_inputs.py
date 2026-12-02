@@ -49,8 +49,8 @@ def visit_inputs(design, *, max_nodes, max_bytes, seconds, preserve_entry_types,
     fields = {} if build_inputs else None
     for name in type(design).model_fields:
         # Document operations contain replayable metadata changes (including
-        # the name stamped by Open File). They are inputs, unlike recovery
-        # snapshots. Dropping them makes a renamed native recipe fail proof.
+        # the name stamped by Open File). They participate in proof, unlike
+        # recovery snapshots, so they are charged and isolated on capture.
         if name == "document_history" or FIELD_ROLES.get(name) not in {"presentation", "physical", "history", "repair_draft"}:
             value = getattr(design, name)
             # Specialize reviewed atom records and crossover trees; never

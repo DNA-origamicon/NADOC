@@ -43,6 +43,7 @@ GET   /debug/assembly-joint-transform/{joint_id}  preview joint transform at ang
 
 from __future__ import annotations
 
+import json
 import math
 import os
 import uuid as _uuid
@@ -52,7 +53,8 @@ from typing import Optional
 
 import numpy as np
 from fastapi import APIRouter, HTTPException
-from fastapi.responses import ORJSONResponse, Response
+from fastapi.responses import Response
+from backend.api.json_response import ORJSONResponse
 from pydantic import BaseModel
 
 from backend.api import assembly_state
@@ -69,14 +71,13 @@ from backend.core.models import (
     Vec3,
 )
 from backend.core import workspace as _ws
+from backend.core.workspace_location import default_workspace
 
 router = APIRouter()
 
 # ── Project root (two levels above this file: backend/api/ → backend/ → root) ──
 _PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
-_WORKSPACE_DIR = Path(
-    os.environ.get("NADOC_WORKSPACE", str(_PROJECT_ROOT / "workspace"))
-)
+_WORKSPACE_DIR = default_workspace()
 
 
 # ── Geometry cache ─────────────────────────────────────────────────────────────
@@ -129,6 +130,22 @@ def _assembly_response(assembly: Assembly) -> dict:
     full.pop("instances", None)
     from backend.core.assembly_source_identity import compact_sources
     sources, instances_v2 = compact_sources(assembly.instances)
+    # Source identity preserves portable authoring content; it is not a live
+    # geometry version. Supply the latter separately so unchanged file sources
+    # can reuse their display resources without trusting a saved hash/path.
+    geometry_versions = {}
+    for instance, entry in zip(assembly.instances, instances_v2, strict=True):
+        version_key = (entry["src_key"], json.dumps(entry.get("cluster_transform_overrides", []), sort_keys=True))
+        if version_key not in geometry_versions:
+            try:
+                geometry_versions[version_key] = (_geo_cache_key(instance)
+                    if instance.source.type == "file" else entry["src_key"])
+            except (OSError, ValueError):
+                # Missing/unreadable sources must remain inspectable in the
+                # assembly. Geometry reads report the error; no reuse proof.
+                geometry_versions[version_key] = None
+        if geometry_versions[version_key] is not None:
+            entry["geometry_source_key"] = geometry_versions[version_key]
     full["format_version"] = 2
     full["sources"] = sources
     full["instances_v2"] = instances_v2
@@ -171,7 +188,8 @@ def _load_design_from_source(source, assembly_path: str | None = None):
             _PROJECT_ROOT,
         ]
         for base in filter(None, bases):
-            candidate = (base / p).resolve()
+            from backend.core.shared_design_paths import resolve_shared_source
+            candidate = resolve_shared_source(base, p).resolve()
             if candidate.is_file():
                 p = candidate
                 break
@@ -1930,6 +1948,7 @@ def seek_assembly_features(body: SeekAssemblyFeaturesRequest) -> dict:
 # Editable op kinds: backend allows the Edit button to re-run them with new
 # params.  Subset of replayable.
 _EDITABLE_OP_KINDS: set[str] = {
+    "assembly-linear-pattern", "assembly-circular-pattern",
     "assembly-polymerize",
     "assembly-polymerize-periodic",
     "assembly-overhang-connection-add",
@@ -1955,8 +1974,14 @@ def _replay_assembly_op(assembly: Assembly, op_kind: str, params: dict) -> Assem
     replayable or its params are malformed.
     """
     from backend.api.assembly_command_replay import COMMANDS, replay
-    if op_kind in COMMANDS and (params.get("command_version") is not None or op_kind not in {"assembly-add-joint", "assembly-transform-instance", "assembly-duplicate-instance", "assembly-delete-instance"}):
+    if op_kind in COMMANDS and (params.get("command_version") is not None or op_kind not in {"assembly-add-joint", "assembly-transform-instance", "assembly-duplicate-instance", "assembly-delete-instance", "assembly-linear-pattern", "assembly-circular-pattern"}):
         return replay(assembly, op_kind, params)
+    if op_kind in {"assembly-linear-pattern", "assembly-circular-pattern"}:
+        from backend.core.assembly_patterns import pattern_assembly
+        try:
+            return pattern_assembly(assembly, op_kind, params)
+        except (ValueError, KeyError) as error:
+            raise HTTPException(422, str(error)) from error
     if op_kind in {"annotations-state", "view-volumes-state"}:
         from backend.core.presentation_checkpoints import apply
         return apply(assembly, op_kind, params)
@@ -2391,6 +2416,9 @@ def _edit_assembly_feature(index: int, body: EditAssemblyFeatureRequest) -> None
     if assembly.feature_log[index].params.get("command_version") == 1:
         from backend.api.assembly_history_edit import edit_recorded_feature
         return edit_recorded_feature(index, body.params)
+    if assembly.feature_log[index].op_kind in {"assembly-linear-pattern", "assembly-circular-pattern"}:
+        from backend.api.routes_assembly_patterns import edit_pattern
+        return edit_pattern(assembly, index, body.params)
     if index != len(assembly.feature_log) - 1:
         raise HTTPException(
             422,

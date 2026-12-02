@@ -18,13 +18,16 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.gzip import GZipMiddleware
-from fastapi.responses import FileResponse, ORJSONResponse, RedirectResponse
+from fastapi.responses import FileResponse, RedirectResponse
+from backend.api.json_response import ORJSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from backend.api import library_events, session_cache
+from backend.api.routes_library_open import router as library_open_router
 from backend.api.assembly import _WORKSPACE_DIR
 from backend.api.assembly import router as assembly_router
 from backend.api.crud import router as crud_router
+from backend.api.part_selection_save import router as part_selection_save_router
 from backend.api.doc_context import DocContextMiddleware
 from backend.api.part_strict_http import StrictPartDispatch
 from backend.api.routes_placement_integrity import router as placement_integrity_router, native_placement_exception_handler
@@ -45,6 +48,7 @@ from backend.api.routes_assembly_frames import router as assembly_frames_router
 from backend.api.routes_assembly_gears import router as assembly_gears_router
 from backend.api.routes_assembly_history import router as assembly_history_router
 from backend.api.routes_assembly_geometry import router as assembly_geometry_router
+from backend.api.routes_assembly_patterns import router as assembly_patterns_router
 from backend.api.routes_assembly_groups import router as assembly_groups_router
 from backend.api.routes_assembly_joints import router as assembly_joints_router
 from backend.api.routes_assembly_linkers import router as assembly_linkers_router
@@ -450,6 +454,7 @@ app.include_router(router, prefix="/api")
 app.include_router(surface_progress_router, prefix="/api")
 app.include_router(documents_router, prefix="/api")
 app.include_router(crud_router, prefix="/api")
+app.include_router(part_selection_save_router, prefix="/api")
 app.include_router(design_loadouts_router, prefix="/api")
 app.include_router(generate_design_router, prefix="/api")
 app.include_router(design_interchange_router, prefix="/api")
@@ -518,6 +523,7 @@ app.include_router(assembly_gears_router, prefix="/api")
 app.include_router(assembly_history_router, prefix="/api")
 app.include_router(assembly_geometry_router, prefix="/api")
 app.include_router(assembly_groups_router, prefix="/api")
+app.include_router(assembly_patterns_router, prefix="/api")
 app.include_router(assembly_joints_router, prefix="/api")
 app.include_router(assembly_linkers_router, prefix="/api")
 app.include_router(assembly_loadouts_router, prefix="/api")
@@ -578,12 +584,15 @@ app.include_router(image_evaluation_router, prefix="/api")
 from backend.api.routes_origami_relax import router as origami_relax_router
 app.include_router(origami_relax_router, prefix="/api")
 app.include_router(ws_router)  # WebSocket routes have no /api prefix
+app.include_router(library_open_router, prefix="/api")
 
 
 @app.get("/", include_in_schema=False)
 def root():
-    """In dev mode redirect to the Vite dev server; in production this is
-    shadowed by the StaticFiles mount below."""
+    """Serve the installed frontend; earlier routes precede the static mount."""
+    index = os.path.join(_frontend_dist, "index.html")
+    if os.path.isfile(index):
+        return FileResponse(index)
     return RedirectResponse("http://localhost:5173")
 
 
@@ -614,6 +623,6 @@ if os.path.isdir(_origami_repo):
     app.mount("/api/all-origami-repo", StaticFiles(directory=_origami_repo, html=True), name="all-origami-repo")
 
 # Serve the built Vite frontend if present (production mode).
-_frontend_dist = os.path.join(os.path.dirname(__file__), "..", "..", "frontend", "dist")
+_frontend_dist = os.environ.get("NADOC_FRONTEND_DIST") or os.path.join(os.path.dirname(__file__), "..", "..", "frontend", "dist")
 if os.path.isdir(_frontend_dist):
     app.mount("/", StaticFiles(directory=_frontend_dist, html=True), name="frontend")

@@ -72,8 +72,9 @@ def build_atomistic_model_cached(
     design: "Design",
     *,
     fingerprint: str | None = None,
-    fast_bridges: bool = False,
+    fast_bridges: bool = True,
     measured_positioning: bool = True,
+    strand_loop_display: bool = False,
     retain: bool = True,
 ):
     """``build_atomistic_model(design)`` with a bounded cache + single-flight build.
@@ -83,10 +84,14 @@ def build_atomistic_model_cached(
     """
     from backend.core.atomistic import build_atomistic_model  # noqa: PLC0415
     from backend.core.native_full_placement import SOURCE, require_native_full_option
+    from backend.core.terminal_t_motifs import VERSION as TERMINAL_T_VERSION
+    from backend.core.forced_tt_motifs import VERSION as FORCED_TT_VERSION
+    from backend.core.extension_plane_motifs import VERSION as EXTENSION_PLANE_VERSION
     require_native_full_option(measured_positioning)
 
+    from backend.core.strand_loop_atoms import VERSION as LOOP_ATOMS_VERSION
     from backend.library.corner_runtime_store import validated_model
-    checked_corner = validated_model(design)
+    checked_corner = validated_model(design) if not strand_loop_display else None
     if checked_corner is not None:
         return checked_corner
 
@@ -95,8 +100,9 @@ def build_atomistic_model_cached(
     # models in distinct cache entries. The placement authority version prevents
     # reusing a cache entry produced before the single-source contract.
     key = (
-        f"{base_key}:fast_bridges={int(fast_bridges)}"
-        f":placement={SOURCE}"
+        f"{base_key}:native_seed=shared-v1:fast_bridges={int(fast_bridges)}"
+        f":placement={SOURCE}:terminal_t={TERMINAL_T_VERSION}:forced_tt={FORCED_TT_VERSION}"
+        f":extension_plane={EXTENSION_PLANE_VERSION}:loop_display={int(strand_loop_display)}:{LOOP_ATOMS_VERSION}"
     )
 
     # Fast path: already built.
@@ -129,6 +135,7 @@ def build_atomistic_model_cached(
                     design,
                     fast_bridges=fast_bridges,
                     measured_positioning=measured_positioning,
+                    **({"strand_loop_display": True} if strand_loop_display else {}),
                 )
             remember_model_dependencies(model, trace)
             # Full's Corner projection retains only exact seam landmarks and

@@ -29,6 +29,7 @@ import { initShareLink } from './viewer/share_link.js'
 import { initPreparedExport } from './viewer/export_prepared.js'
 import { openProcessLog } from './ui/process_log.js'
 import { initViewerPerformance } from './perf/viewer_performance.js'
+import { recordDesktopAssemblyBuild } from './perf/desktop_loading.js'
 import { initMdIonPaths } from './scene/md_ion_paths.js'
 /**
  * NADOC frontend entry point.
@@ -104,7 +105,7 @@ import { initUndefinedHighlight } from './scene/undefined_highlight.js'
 import { assemblyDuplicateOffset } from './scene/assembly_layout.js'
 import { nucleotideLocalBox, selectionBBox } from './scene/selection_bbox.js'
 import { navigationDesign, navigationGeometry } from './scene/reference_navigation.js'
-import { fitViewPose } from './scene/fit_view_math.js'
+import { fitViewPose, fitOpeningViewPose } from './scene/fit_view_math.js'
 import { screenPlaneCameraUp } from './scene/camera_basis.js'
 import { initAssemblyMultiBox } from './scene/assembly_multi_box.js'
 import { initAssemblyConfigAnimator } from './scene/assembly_config_animator.js'
@@ -211,6 +212,7 @@ import { initLibraryPanel }         from './ui/library_panel.js'
 import { pickLattice }              from './ui/lattice_picker.js'
 import { openFileBrowser }          from './ui/file_browser.js'
 import { initHistoryConversion }    from './ui/history_conversion.js'
+import { initSaveSelectionAsPart }  from './ui/save_selection_part.js'
 import { initFileIo, initFileOpen, initFileSave } from './ui/file_io.js'
 import { initSyncBadge } from './ui/sync_badge.js'
 import { createAssemblyRenderer }   from './scene/assembly_renderer.js'
@@ -309,6 +311,8 @@ import { initClusterConnection } from './ui/cluster_connection.js'
 import { standardizeSimulationCardOrder } from './ui/simulation_card_order.js'
 import { initBenchmarkPanel } from './ui/benchmark_panel.js'
 import { initAnchorGlow } from './scene/anchor_glow.js'
+import { initTorqueForceArrows } from './scene/torque_force_arrows.js'
+import { initTorqueDriveGlow } from './scene/torque_drive_glow.js'
 import { anchorSelectionState } from './scene/efield_math.js'
 import { initClashOverlay } from './scene/clash_overlay.js'
 import { initOxdnaDisplay } from './ui/oxdna_display.js'
@@ -340,6 +344,9 @@ import { initOxdnaInputOverlay } from './scene/oxdna_input_overlay.js'
 import { initOxdnaLive } from './ui/oxdna_live_controller.js'
 import { initMdEngines }   from './ui/md_engines.js'
 import { initEfieldGizmo } from './scene/efield_gizmo.js'
+import { initTorqueAxisGizmo } from './scene/torque_axis_gizmo.js'
+import { torqueDesignCenter, torqueSelectionCenter } from './scene/torque_selection_center.js'
+import { createExternalTargets } from './scene/annotation_external.js'
 import { initForcesCard } from './ui/forces_card.js'
 import { initOxdnaFloorSetup } from './ui/oxdna_floor_setup.js'
 import { initGrapheneDisplayControls } from './ui/graphene_display_controls.js'
@@ -441,6 +448,7 @@ async function main() {
     scene, store, api,
     useShared,
   })
+  assemblyRenderer.onRebuildComplete?.(recordDesktopAssemblyBuild)
 
   const assemblyVolumes = initAssemblyViewVolumes({ scene, store, api, assemblyRenderer })
   const viewVolumes = initViewVolumes({ document, scene, camera, canvas, controls, store, api, designRenderer, assemblyRenderer, applyAssemblyLayers: assemblyVolumes.update })
@@ -1312,6 +1320,14 @@ async function main() {
     ctrlBeadNucs: (selectionManager?.getCtrlBeads?.() || []).map(b => b.nuc),
     clusterMemberStrandIds: id => selectionManager?.clusterMemberStrandIds?.(id) || [],
   })
+  initTorqueForceArrows({ scene, designRenderer, store })
+  const torqueDriveGlow = initTorqueDriveGlow({ designRenderer, store })
+  const torqueGizmo = initTorqueAxisGizmo(scene, getRenderCamera, canvas, getActiveControls, addFrameCallback)
+  const torqueExternalTargets = createExternalTargets({
+    getDesign: () => store.getState().currentDesign,
+    getProteinRenderer: () => proteinRenderer,
+    getNanoparticleSubsystem: () => nanoparticleSubsystem,
+  })
 
   const namdPegCoating = initNamdPegCoating({ api, store })
   const mdPanel = initMdJobsPanel({ submodel,
@@ -1475,6 +1491,12 @@ async function main() {
     getWorkspacePath: () => store.getState().assemblyActive
       ? _assemblyWorkspacePath : _workspacePath,
     getAnchorSelection: _anchorSelectionState,
+    torqueGizmo,
+    getTorqueSelectionCenter: () => torqueSelectionCenter(store.getState(), { displayPositions: oxdnaDisplay?.displayPositions?.(),
+      resolveBase: key => selectionManager.getBaseWorldPosition?.(key),
+      resolveExternal: torqueExternalTargets.resolve,
+    }),
+    getTorqueDefaultCenter: () => torqueDesignCenter(store.getState().currentGeometry),
     flexScale,
     getRunElements: _oxdnaRunElements,
     getDesignLattice: () => store.getState().currentDesign?.lattice_type ?? null,
@@ -1612,7 +1634,7 @@ async function main() {
   // gate). Every engine's card fires `nadoc:anchors-change`; cache the last set per engine
   // and show the selected one, so switching tabs swaps the halo instead of mixing two
   // engines' anchors.  Never fired during construction → no TDZ on the consts below.
-  const anchorGlow = initAnchorGlow({ designRenderer, store, atomisticRenderer })
+  const anchorGlow = initAnchorGlow({ designRenderer, store, atomisticRenderer, followTorqueVisibility: true })
   // Clash / ring-piercing overlay — red glows, cyan diamonds and separate counts.
   // Re-fetches the read-only report when the design geometry changes.
   const clashOverlay = initClashOverlay({ store, designRenderer })
@@ -1851,6 +1873,7 @@ async function main() {
   let _sceneVisualEngine = null
   const _resetSimulationSceneVisuals = () => {
     anchorGlow.clear?.()
+    torqueDriveGlow.clear()
     _viewToolButtons?.setSurfaceGrid?.({ enabled: false })
     grapheneNanoporeOverlay.clear?.()
     surfaceStrandsOverlay?.clear?.()
@@ -2361,8 +2384,8 @@ async function main() {
   const extrudeHistoryEditor = createExtrudeHistoryEditor({ store, api, slicePlane, panel: _extrudePanel, getCamera: getRenderCamera, getControls: getActiveControls, setPreviewHelices: ids => { designRenderer.setPreviewHelices(ids); unfoldView.setPreviewHelices(ids) }, showToast })
   initSavedSweepWarnings(scene,store,{canvas,getCamera:getRenderCamera,addFrameCallback,removeFrameCallback,getHelixCtrl:()=>designRenderer.getHelixCtrl()})
   const sweepPanel = initSweepPanel({ beginAuthoringDisplay, setPreviewHelices: ids => { designRenderer.setPreviewHelices(ids); unfoldView.setPreviewHelices(ids) }, store, api, slicePlane, scene, extrudePanel: _extrudePanel, expandedSpacing, showToast, getDocId, canvas, getCamera: getRenderCamera, getControls: getActiveControls, addFrameCallback, removeFrameCallback })
-  initLinearPatternPanel({ store, showToast, selectionManager, scene })
-  initCircularPatternPanel({ store, showToast, selectionManager, scene, canvas, getCamera: getRenderCamera, getControls: getActiveControls, addFrameCallback, removeFrameCallback })
+  initLinearPatternPanel({ store, showToast, selectionManager, scene, getAssemblyRenderer: () => assemblyRenderer })
+  initCircularPatternPanel({ store, showToast, selectionManager, scene, getAssemblyRenderer: () => assemblyRenderer, canvas, getCamera: getRenderCamera, getControls: getActiveControls, addFrameCallback, removeFrameCallback })
 
   // ── Primitives library (right-sidebar panel) → ui/primitive_library.js ──
   // Owns #primitives-panel; revealed by Tools → Add Primitive. Lists pre-validated
@@ -2568,6 +2591,7 @@ async function main() {
       // retarget the armed footprint), but keep them blocked for normal slice-plane
       // selection / read-only visibility.
       if (slicePlane.isVisible() && !slicePlane.isPlacement()) return true
+      if (torqueGizmo.ownsPointer()) return true
       if (_isUnfoldActive()) return true
       if (isDeformActive()) return true
       const s = store.getState()
@@ -3315,13 +3339,13 @@ async function main() {
     controls.update()
   }
 
-  function _fitToView() {
+  function _fitToView({ opening = false } = {}) {
     const state = store.getState()
     const { assemblyActive } = state
     const box = snupiDisplay?.getBoundingBox() ?? (assemblyActive
       ? assemblyVolumes.getBoundingBox() ?? assemblyRenderer.getBoundingBox()
       : nucleotideLocalBox(navigationGeometry(state, visibilityController?.getEffectiveHiddenBaseKeys())))
-    const pose = fitViewPose(box, camera.position, controls.target, camera.getEffectiveFOV(), camera.aspect)
+    const pose = (opening ? fitOpeningViewPose : fitViewPose)(box, camera.position, controls.target, camera.getEffectiveFOV(), camera.aspect)
     if (!pose) return
     controls.target.copy(pose.target)
     camera.position.copy(pose.position)
@@ -5089,6 +5113,8 @@ async function main() {
   initHistoryConversion({ api, store, showToast, openFileBrowser, showConfirm,
     getWorkspacePath: () => _workspacePath, setWorkspacePath: _setWorkspacePath,
     setFileName: name => { _setFileName(name); libraryPanel?.refresh() } })
+  initSaveSelectionAsPart({ api, store, showToast, openFileBrowser,
+    getWorkspacePath: () => _workspacePath, refreshLibrary: () => libraryPanel?.refresh() })
 
   // Deferred welcome refresh — called here because libraryPanel wasn't available
   // at the session-restore block (lines ~2477) where restoration failure is detected.
@@ -5258,6 +5284,7 @@ async function main() {
   // invoke post-init, so the forward-declared `let _fileOpen` resolves directly.
   _fileOpen = initFileOpen({
     store, api,
+    setFileLoadCancel: _fileLoad.setCancel, hideFileLoad: _hideFileLoad, exitAssemblyMode: _exitAssemblyMode,
     showFileLoad: _showFileLoad,
     flAppendLog: _flAppendLog,
     flSetProgress: _flSetProgress,
@@ -5303,7 +5330,7 @@ async function main() {
         }
         _syncAssemblyReprMenu(assembly)
         assemblyRenderer.applyGroupVisibilityOverlay?.(computeGroupHiddenInstanceIds(assembly))
-        if (fitOnDone) _fitToView()
+        if (fitOnDone) _fitToView({ opening: !!onProgress })
         settle?.resolve()
       })
       .catch(err => {
@@ -6766,8 +6793,8 @@ async function main() {
   })
 
   document.getElementById('menu-help-image-evaluation')?.addEventListener('click', async () => {
-    const { showImageEvaluation } = await import('./ui/image_evaluation.js')
-    showImageEvaluation()
+    const { showArticleReconstruction } = await import('./ui/article_reconstruction.js')
+    showArticleReconstruction()
   })
 
   document.getElementById('menu-help-generate-design')?.addEventListener('click', async () => {

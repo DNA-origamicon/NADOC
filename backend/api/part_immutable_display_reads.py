@@ -8,7 +8,7 @@ from time import monotonic
 from weakref import ref
 
 from fastapi import HTTPException, Request
-from fastapi.responses import ORJSONResponse
+from backend.api.json_response import ORJSONResponse
 
 from backend.api import state, part_strict_geometry_http as geometry
 from backend.api import part_immutable_geometry_worker as worker

@@ -15,7 +15,9 @@ import os
 from pathlib import Path
 import tempfile
 
-VERSION = 2
+# v3 invalidates derived positions/RMSF made with WC-assisted unwrap trees that
+# could cut covalent strands. Raw trajectories and job inputs are unchanged.
+VERSION = 4 # Includes recorded actuator-force vectors in trajectory payloads.
 _LOG = logging.getLogger(__name__)
 
 
@@ -149,7 +151,16 @@ def _signature(value, paths):
         paths.append(value)
         try:
             st = value.stat()
-            return [str(value.resolve()), st.st_size, st.st_mtime_ns]
+            identity = [str(value.resolve()), st.st_size, st.st_mtime_ns]
+            if value.suffix.lower() == '.psf':
+                # DNA identity depends on package receipts as well as atom order.
+                # Repairing a map must invalidate completed analyses too, not only
+                # the lightweight playback tables and precompute manifest.
+                identity.append([_signature(value.parent / name, paths) for name in
+                                 ('charge_audit.json', 'manifest.json', 'submodel.json')])
+                if (value.parent / 'submodel.json').exists():
+                    identity.append('submodel-scope-v2')
+            return identity
         except OSError:
             return [str(value), None]
     if hasattr(value, "to_json"):

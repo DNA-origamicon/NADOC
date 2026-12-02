@@ -4,6 +4,11 @@ import { flexProgressView, withFlexProgress, flexDisplayProgress } from './md_fl
 afterEach(() => vi.useRealTimers())
 
 describe('measured flexibility progress', () => {
+  it('explains admission waits without implying computation has started', () => {
+    expect(flexProgressView({ phase: 'Waiting for local simulation or trajectory analysis to finish',
+      done: 0, total: 0, elapsed_seconds: 501 }))
+      .toEqual({ percent: 0, text: 'Waiting for local simulation or trajectory analysis to finish · 501s elapsed' })
+  })
   it('shows completed frames within the named stage', () => {
     expect(flexProgressView({ phase: 'atomistic_average', done: 30, total: 150, elapsed_seconds: 7.8 }))
       .toEqual({ percent: 20, text: 'Averaging atom positions · 20% · 30/150 · 7s elapsed' })

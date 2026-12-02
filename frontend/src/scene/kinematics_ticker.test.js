@@ -82,3 +82,24 @@ describe('kinematics_ticker gearDebug()', () => {
     expect(logSpy).toHaveBeenCalledWith('[nadocGearDebug]', out)
   })
 })
+
+it('drops pending poses already acknowledged by a newer assembly response', () => {
+  const clock = vi.spyOn(performance, 'now').mockReturnValue(0)
+  try {
+    const assembly = { id: 'a', instances: [], joints: [{ id: 'j', joint_type: 'revolute',
+      current_value: 0, angular_velocity_rpm: 1, axis_origin: [0, 0, 0], axis_direction: [0, 0, 1] }] }
+    recordAssemblyResponse(assembly, { revision: 1 })
+    const store = createMockStore({ currentAssembly: assembly })
+    const patchAssemblyJoint = vi.fn()
+    const ticker = initKinematicsTicker({ store, api: { patchAssemblyJoint } })
+    ticker.tick(.01)
+    const acknowledged = { ...assembly, joints: [{ ...assembly.joints[0],
+      current_value: .01 * 2 * Math.PI / 60, angular_velocity_rpm: 0 }] }
+    recordAssemblyResponse(acknowledged, { revision: 2 })
+    store.setState({ currentAssembly: acknowledged })
+    ticker.tick(.01)
+    ticker.flushNow()
+    expect(patchAssemblyJoint).not.toHaveBeenCalled()
+    expect(ticker.debugState().pendingFlush).toEqual([])
+  } finally { clock.mockRestore() }
+})

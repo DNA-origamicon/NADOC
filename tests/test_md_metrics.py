@@ -420,3 +420,33 @@ def test_md_metrics_compute_includes_energy_and_pressure_result_blocks(
         "reference": "first_trajectory_frame_per_job",
         "selection": "designed_dsDNA_core_phosphates",
     }
+
+
+def test_submodel_metrics_compare_only_retained_reference(tmp_path, monkeypatch):
+    from backend.core import md_trajectory as mt, oxdna_health as health
+    (tmp_path / 'submodel.json').write_text('{}')
+    order, analytic = _paired_bundle(n_helix=4)
+    cropped_order = [k for k in order if k[0] < 2]
+    cropped_reference = [p for p in analytic if p['helix_id'] < 2]
+    _install_fake_reader(monkeypatch, cropped_order, cropped_reference, 2)
+    seen = []
+    original = health.measure_bundle_twist_curvature
+    def measure(positions, **kwargs):
+        if isinstance(positions, list):
+            seen.append({p['helix_id'] for p in positions})
+        return original(positions, **kwargs)
+    monkeypatch.setattr(health, 'measure_bundle_twist_curvature', measure)
+    result = mt.md_metric_series(tmp_path / 'a.psf', [], 'ref', object(), analytic)
+    assert result['ready']
+    assert seen and all(helices <= {0, 1} for helices in seen)
+
+
+def test_single_helix_submodel_cannot_inherit_full_bundle_metric_eligibility(tmp_path, monkeypatch):
+    from backend.core import md_trajectory as mt
+    (tmp_path / 'submodel.json').write_text('{}')
+    order, analytic = _paired_bundle(n_helix=4)
+    cropped_order = [k for k in order if k[0] == 0]
+    _install_fake_reader(monkeypatch, cropped_order, analytic[:len(cropped_order)], 2)
+    result = mt.md_metric_series(tmp_path / 'a.psf', [], 'ref', object(), analytic)
+    assert result['ready'] is False
+    assert result['not_applicable'] is True

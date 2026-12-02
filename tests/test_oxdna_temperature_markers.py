@@ -34,3 +34,16 @@ def test_resumed_frames_keep_their_own_temperature(tmp_path):
     assert trajectory_temperature_c(tmp_path/'trajectory.r1.dat') == 25
     assert trajectory_temperature_c(tmp_path/'trajectory.dat') == 35
     assert trajectory_temperature_c(tmp_path/'trajectory.r2.dat') is None
+
+
+def test_loading_marker_keeps_protocol_and_temperature_without_mutating_input():
+    from backend.core.oxdna_temperature_markers import temperature_metadata
+    protocol=dict(channel='torque',segment=2,start=5,end=5,start_step=2200000,steps=5000000)
+    metadata=temperature_metadata(('stage','production',None,None,None,False,10,22.85,protocol))
+    stages=[dict(name='3_loading',kind='production',n_frames=5,**metadata)]
+    result=temperature_markers(stages,[])
+    assert result[0]['frame']==0
+    assert result[0]['end_frame']==4
+    assert result[0]['protocol']==protocol
+    assert result[0]['temperature_c']==22.85
+    assert temperature_markers([dict(stages[0],n_frames=0)],[])==[]

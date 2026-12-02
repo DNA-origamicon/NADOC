@@ -34,6 +34,7 @@ References
 from __future__ import annotations
 
 import math
+from itertools import accumulate
 from typing import List, Optional, Tuple
 
 import numpy as np
@@ -2047,6 +2048,13 @@ def make_nick(
         sequence=None,
     )
 
+    if strand.loops:
+        from backend.core.strand_loops import loops_in_domains
+        if any(loop.helix_id == helix_id and loop.bp_index == bp_index and loop.direction == direction
+               for loop in strand.loops):
+            raise ValueError("Cannot nick inside a loop attachment; remove the loop or choose another base")
+        new_strand_left.loops = loops_in_domains(strand.loops, left_domains)
+        new_strand_right.loops = loops_in_domains(strand.loops, right_domains)
     if strand.sequence is not None:
         from backend.core.sequences import strand_sequence_length
         split_at = strand_sequence_length(existing_design, new_strand_left)
@@ -2123,7 +2131,7 @@ def _find_strand_by_5prime(
 def _ligate(design: Design, s1: "Strand", s2: "Strand") -> Design:  # type: ignore[name-defined]
     """Join s2's domains onto the 3' end of s1. Returns updated Design."""
     new_domains = _merge_adjacent_domains(list(s1.domains) + list(s2.domains))
-    updates = {"domains": new_domains}
+    updates = {"domains": new_domains, "loops": [*s1.loops, *s2.loops]}
     native_ids = {h.id for h in design.helices if h.native_residues}
     if s1.sequence is not None or s2.sequence is not None or any(
         d.helix_id in native_ids for d in (*s1.domains, *s2.domains)
@@ -2776,7 +2784,8 @@ def compute_nick_plan(
 
 
 def nick_all_major_ticks(
-    design: Design, skip_strand_ids: frozenset[str] = frozenset(), *, experimental=None
+    design: Design, skip_strand_ids: frozenset[str] = frozenset(), *,
+    experimental=None, avoid_single_base_staples: bool = False,
 ) -> Design:
     """Nick every non-scaffold strand at *all* major tick marks (co-linear only).
 
@@ -2792,12 +2801,16 @@ def nick_all_major_ticks(
     ``skip_strand_ids`` names hand-routed staples (locked / overhang) that are left
     whole — never nicked — so full-autostaple does not split them.
     Experimental HC routing omits nicks in the skipped crossover repeats.
+    Full Autostaple can also omit nicks that would isolate a single nucleotide,
+    so a later crossover cannot route away the only neighbor of that fragment.
     """
     from backend.core.experimental_autostaple import retain_boundary
+    from backend.core.sequences import _build_loop_skip_map
 
     is_hc = design.lattice_type == LatticeType.HONEYCOMB
     period = 21 if is_hc else 32
     tick_set = frozenset({0, 7, 14}) if is_hc else frozenset({0, 8, 16, 24})
+    loop_skips = _build_loop_skip_map(design) if avoid_single_base_staples else None
 
     xover_bps: set[tuple[str, int]] = set()
     for xo in design.crossovers:
@@ -2842,6 +2855,22 @@ def nick_all_major_ticks(
             if i > 0 and positions[i - 1][0] != h_cur:
                 continue
             nick_indices.append(i)
+
+        if loop_skips is not None and nick_indices:
+            prefix = list(accumulate(
+                max(0, 1 + loop_skips.get(
+                    (helix_id, bp, direction), loop_skips.get((helix_id, bp), 0)
+                ))
+                for helix_id, bp, direction in positions
+            ))
+            retained = []
+            last_cut = 0
+            for i in nick_indices:
+                if prefix[i] - last_cut < 2 or prefix[-1] - prefix[i] < 2:
+                    continue
+                retained.append(i)
+                last_cut = prefix[i]
+            nick_indices = retained
 
         for idx in reversed(nick_indices):
             h, bp, d = positions[idx]
@@ -4497,6 +4526,7 @@ def migrate_split_staple_domains(design: Design) -> Design:
                 and prev.direction == nxt.direction
                 and prev.overhang_id not in protected
                 and nxt.overhang_id not in protected
+                and not any(tag and tag.startswith("ovhg_gap_") for tag in (prev.overhang_id, nxt.overhang_id))
             ):
                 fwd = prev.direction == Direction.FORWARD
                 contig = (
@@ -4606,6 +4636,8 @@ def autodetect_all_overhangs(design: Design) -> Design:
 
     # Pass 2: domains that extend beyond scaffold boundary on scaffold-covered helices
     design = reconcile_all_inline_overhangs(design)
+    from backend.core.scaffold_gap_overhangs import reconcile_scaffold_gaps
+    design = reconcile_scaffold_gaps(design)
 
     # Assign default labels OH1, OH2, … to any overhang that has no label yet.
     # Sort by id for deterministic ordering across runs.
@@ -5332,7 +5364,7 @@ def assign_overhang_connection_names(design: Design) -> Design:
     return design.copy_with(overhang_connections=new_list)
 
 
-def resize_strand_ends(design: Design, entries: list[dict], *, lineage=None) -> Design:
+def resize_strand_ends(design: Design, entries: list[dict], *, lineage=None, refit: str = "all") -> Design:
     """Resize one or more strand terminal domains by *delta_bp* each.
 
     Each entry dict must have::
@@ -5351,6 +5383,10 @@ def resize_strand_ends(design: Design, entries: list[dict], *, lineage=None) -> 
     forward in-place extension: the axis endpoint moves by
     ``|extra| * BDNA_RISE_PER_BP`` nm along the existing axis direction, and
     ``bp_start`` / ``length_bp`` are updated accordingly.
+
+    ``refit="touched"`` refits only the entries' helices to their new strand
+    coverage; ``"all"`` (legacy, kept for replay of older recorded rows) refits
+    every helix in the design.
     """
     import math as _math
 
@@ -5428,8 +5464,13 @@ def resize_strand_ends(design: Design, entries: list[dict], *, lineage=None) -> 
     #   new_axis_start = old_axis_start + aDir * (lo_bp - old_bp_start) * RISE
     #   new_axis_end   = old_axis_start + aDir * (hi_bp - old_bp_start) * RISE
     # Handles both grow and shrink in one pass; matches `shift_domains`.
+    if refit not in ("all", "touched"):
+        raise ValueError(f"Unknown helix refit scope {refit!r}")
     all_updated_strands = [strands_by_id.get(s.id, s) for s in design.strands]
+    touched = {entry["helix_id"] for entry in entries}
     for h_id, helix in list(helices_by_id.items()):
+        if refit == "touched" and h_id not in touched:
+            continue
         lo_bp: int | None = None
         hi_bp: int | None = None
         for s in all_updated_strands:

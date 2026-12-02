@@ -711,3 +711,57 @@ def test_mini_hinge_four_connections_both_gates_open():
     assert sorted(c.n_ss_bases for c in d.flexible_connections) == [2, 2, 16, 16]
     gates = all_cluster_gates(d)
     assert all(gates[cid]["gate"] for cid in cids)
+
+
+@pytest.mark.parametrize('operation', ['mark', 'delete', 'clear'])
+def test_native_mark_history_preserves_discrete_choices(operation, monkeypatch):
+    """Replay must survive the opposite traversal order in another process."""
+    from backend.api.part_annotation_commands import build
+    from backend.core import flexible_segments
+
+    design_state.set_design(_hinge_design())
+    before = design_state.get_or_404().model_copy(deep=True)
+    response = client.post('/api/design/flexible-segment/batch',
+                           json={'marks': _run_mark_bodies()})
+    assert response.status_code == 200, response.text
+    if operation != 'mark':
+        before = design_state.get_or_404().model_copy(deep=True)
+        if operation == 'delete':
+            response = client.delete('/api/design/flexible-segment/' + before.flexible_segment_marks[0].id)
+        else:
+            response = client.post('/api/design/flexible-segment/batch', json={'replace': True})
+        assert response.status_code == 200, response.text
+    expected = design_state.get_or_404()
+    entry = expected.feature_log[-1]
+    assert 'flexible_choices' in entry.params
+    native = flexible_segments.apply_marks
+
+    def reversed_native(design):
+        result = native(design)
+        return result.copy_with(flexible_connections=[c.model_copy(update={
+            'anchor_a': c.anchor_b, 'anchor_b': c.anchor_a,
+            'cluster_a_id': c.cluster_b_id, 'cluster_b_id': c.cluster_a_id,
+            'segment_bead_keys': list(reversed(c.segment_bead_keys)),
+        }) for c in reversed(result.flexible_connections)])
+
+    monkeypatch.setattr(flexible_segments, 'apply_marks', reversed_native)
+    replayed = build(entry.op_kind, before, entry.params)
+    assert replayed.flexible_connections == expected.flexible_connections
+    assert replayed.flexible_segment_marks == expected.flexible_segment_marks
+    assert replayed.strands == expected.strands
+
+
+def test_load_refresh_preserves_valid_choices_and_repairs_empty_legacy_cache(monkeypatch):
+    from backend.api.crud import _recompute_flexible_connections
+    from backend.core.part_flexible_choices import apply_flexible_choices, capture_flexible_choices
+    from backend.core import flexible_segments
+
+    source = apply_marks(_mark_run(_hinge_design()))
+    choices = capture_flexible_choices(source)
+    for choice in choices:
+        choice['anchor_a'], choice['anchor_b'] = choice['anchor_b'], choice['anchor_a']
+    reversed_source = apply_flexible_choices(source, choices)
+    monkeypatch.setattr(flexible_segments, 'apply_marks', lambda _: reversed_source)
+    assert _recompute_flexible_connections(source).flexible_connections == source.flexible_connections
+    stale = source.copy_with(flexible_connections=[])
+    assert _recompute_flexible_connections(stale).flexible_connections == reversed_source.flexible_connections

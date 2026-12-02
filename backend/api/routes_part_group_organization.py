@@ -8,7 +8,7 @@ from threading import Lock
 from typing import Literal
 
 from fastapi import APIRouter, HTTPException, Request
-from fastapi.responses import ORJSONResponse
+from backend.api.json_response import ORJSONResponse
 from pydantic import BaseModel, ConfigDict, Field, StrictInt, ValidationError
 from starlette.concurrency import run_in_threadpool
 

@@ -10,7 +10,7 @@ from contextlib import nullcontext
 from threading import Lock
 
 from fastapi import APIRouter, HTTPException, Request
-from fastapi.responses import ORJSONResponse
+from backend.api.json_response import ORJSONResponse
 from starlette.concurrency import run_in_threadpool
 
 from backend.api import doc_context, part_publication_policy as policy

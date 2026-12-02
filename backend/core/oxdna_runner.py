@@ -1757,6 +1757,15 @@ async def run_job(
     is_gold_job = any(s.interaction == "DNA2GOLD" for s in specs)
     from backend.physics.oxdna_mobile_gold import find_mobile_gold_oxdna
     oxdna_bin = find_mobile_gold_oxdna() if is_gold_job else (find_peg_oxdna() if is_peg_job else find_oxdna())
+    from backend.core.oxdna_balanced_torque import engine_for, record_engine
+    try:
+        oxdna_bin = engine_for(config, oxdna_bin, execution_target=job.execution_target)
+        record_engine(jd, oxdna_bin, config)
+    except ValueError as error:
+        job.status = OxdnaStatus.failed
+        job.error = str(error)
+        job.save(workspace_dir)
+        return
     if oxdna_bin is None:
         job.status = OxdnaStatus.failed
         job.error = "PEG engine missing; run bash scripts/build-oxdna-peg.sh." if is_peg_job else "oxDNA binary not found. Set $OXDNA_BIN or run scripts/build-oxdna.sh."
@@ -1948,6 +1957,12 @@ async def run_job(
             if spec.external_forces
             else None
         )
+        torsion = (spec.forces_meta or {}).get("torsion", False)
+        if torsion and (job.stages[idx].completed_steps or spec.protocol):
+            from backend.core.oxdna_torsion import forces_text, load_fixture
+
+            forces = (stage_dir / "torsion_attempt_forces.txt").resolve()
+            forces.write_text(forces_text(load_fixture(jd), job.stages[idx].completed_steps, spec.protocol))
         from backend.physics.oxdna_attachments import compose_stage_forces
         forces = compose_stage_forces(jd, stage_dir, forces)
         if forces is not None:
@@ -1982,6 +1997,7 @@ async def run_job(
                 sequence_parameters_name=str(jd / "oxDNA2_average_sequence_parameters.txt")
                     if (jd / "oxDNA2_average_sequence_parameters.txt").exists() else None,
             ) + cpd_input + pairing_output(spec, job.stages[idx].completed_steps)
+            + f"\n# nadoc_banked_steps = {job.stages[idx].completed_steps}\n"
         )
 
         logger.info(
@@ -2255,7 +2271,7 @@ async def run_job(
         # without this the job would finish "done" with a blown-apart structure that
         # display / autorefine then measures.  Treat it exactly like a crash blow-up:
         # halve dt and re-run from the relaxed seed; fail clearly once the budget is out.
-        if not spec.thermal_ramp and spec.kind in _BLOWUP_EXTENT_KINDS and _structure_blew_up(stage_dir, conf):
+        if not spec.thermal_ramp and not torsion and spec.kind in _BLOWUP_EXTENT_KINDS and _structure_blew_up(stage_dir, conf):
             if job.production_retries < job.max_production_retries:
                 logger.info(
                     "[%s] %s completed but the structure blew up (extent > %.1f× "

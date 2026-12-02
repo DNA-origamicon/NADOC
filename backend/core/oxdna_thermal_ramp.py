@@ -8,8 +8,12 @@ import math
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
+from backend.core.simulation_protocol_draft import ProtocolDraft
+
+
 class ThermalRamp(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+    protocol_draft: ProtocolDraft | None = Field(default=None, exclude_if=lambda value: value is None)
     start_c: float = Field(25, gt=-273.15, le=200)
     end_c: float = Field(85, gt=-273.15, le=200)
     step_c: float = Field(5, gt=0, le=200)
@@ -28,6 +32,8 @@ class ThermalRamp(BaseModel):
 
     @model_validator(mode="after")
     def valid_schedule(self):
+        if self.protocol_draft and self.protocol_draft.channel != "temperature":
+            raise ValueError("Thermal protocols require a temperature draft.")
         if math.ceil(abs(self.end_c - self.start_c) / self.step_c - 1e-10) > 100:
             raise ValueError("Thermal ramps support at most 101 temperature plateaus.")
         self.gate = False
@@ -58,6 +64,9 @@ def ramp_stages(stage, config):
     cfg = ThermalRamp.model_validate(config)
     if stage.thermostat == "no":
         raise ValueError("Thermal ramps require a thermostat.")
+    from backend.core.oxdna_schedule import active, stages
+    if active(cfg.model_dump()):
+        return stages(stage, cfg.protocol_draft, thermal=cfg.model_dump())
     return [replace(stage, name=f"{i + 1}_thermal", kind="production",
                     temperature=f"{c + 273.15:.10g}K", steps=cfg.block_steps,
                     max_backbone_force=None, max_backbone_force_far=None,
@@ -116,6 +125,8 @@ def configure_child(child, stage, config):
     from backend.core.oxdna_protocol import assign_stage_seeds
     specs = assign_stage_seeds(ramp_stages(stage, config), child.random_seed)
     child.stages = [s.to_status() for s in specs]
+    if any(s.protocol for s in specs):
+        child.run_config["steps"] = sum(s.steps for s in specs)
     if config:
         child.run_config = {**child.run_config, "thermal_ramp": config.model_dump()}
     else:
@@ -130,7 +141,7 @@ def reset_copy(specs, config):
         config.pop("melt_stop", None)
     return [replace(s, steps=ThermalRamp.model_validate(s.thermal_ramp).block_steps, refresh_vel=True,
                     thermal_ramp=ThermalRamp.model_validate({**s.thermal_ramp, 'stop_on_unpaired': s.thermal_ramp.get('stop_on_unpaired', False)}).model_dump())
-            if s.thermal_ramp else s for s in specs]
+            if s.thermal_ramp and not s.protocol else s for s in specs]
 
 
 def recovered_boundary_ready(job, workspace, spec, design):
@@ -151,6 +162,16 @@ def recovered_boundary_ready(job, workspace, spec, design):
 
 def check_thermal_health(result, job, workspace, spec):
     from backend.core.oxdna_runner import conf_is_restartable
+    if spec.thermal_ramp:
+        from backend.core.oxdna_checkpoint_bonds import native_backbone_health
+        from backend.core.oxdna_health import FENE_RMAX_UNITS, FENE_SAFE_MAX_UNITS
+        directory = job.stage_dir(workspace, spec.name)
+        try:
+            result.max_backbone_fene_units, result.n_fene_over = native_backbone_health(
+                directory / 'last_conf.dat', directory.parent / 'topology.top', FENE_RMAX_UNITS)
+            result.fene_safe = result.max_backbone_fene_units < FENE_SAFE_MAX_UNITS
+        except (OSError, ValueError, IndexError):
+            result.fene_safe = False
     if spec.thermal_ramp and (not result.fene_safe or not conf_is_restartable(
             job.stage_dir(workspace, spec.name) / "last_conf.dat", job.n_nucleotides)):
         result.passed = False
@@ -175,8 +196,9 @@ def restart_plateau(job, workspace, specs, idx):
     if not spec.thermal_ramp:
         return
     cfg = ThermalRamp.model_validate(spec.thermal_ramp)
-    specs[idx] = replace(spec, steps=cfg.block_steps, refresh_vel=True)
-    job.stages[idx].steps = cfg.block_steps
+    steps = spec.protocol["steps"] if spec.protocol else cfg.block_steps
+    specs[idx] = replace(spec, steps=steps, refresh_vel=not bool(spec.protocol))
+    job.stages[idx].steps = steps
     (job.run_config or {}).get("thermal_progress", {}).pop(spec.name, None)
     directory = job.stage_dir(workspace, spec.name)
     # Retain failed evidence outside the active sampling namespace.

@@ -1,6 +1,7 @@
 import { sidebarStapleGroups } from './staple_groups.js'
 import { requiresRevertJob } from './history_revert_job.js'
 import { showSolverResourceDenial } from '../ui/solver_resource_denial.js'
+import { recordOperationMetric } from '../shared/operation_metrics.js'
 import { flexRangeQuery } from '../ui/md_flex_range.js'
 import { cancelHistoryPreview } from './history_preview.js'
 export { registerHistoryPreviewCanceller, cancelHistoryPreview } from './history_preview.js'
@@ -1058,7 +1059,8 @@ function _expandV2Instance(entry, sources) {
     if (k in entry) out[k] = entry[k]
   }
   // Runtime freshness evidence, not an authored/persisted PartInstance field.
-  if (entry.src_key != null) Object.defineProperty(out, 'geometrySourceKey', { value: entry.src_key })
+  const geometrySourceKey = entry.geometry_source_key ?? entry.src_key
+  if (geometrySourceKey != null) Object.defineProperty(out, 'geometrySourceKey', { value: geometrySourceKey })
   return out
 }
 
@@ -2242,16 +2244,22 @@ export async function importDesign(content) {
   return _syncFromDesignResponse(json)
 }
 
-export async function importCadnanoDesign(content, { relaxOrigami = false } = {}) {
-  const json = await _request('POST', '/design/import/cadnano', { content, relax_origami: relaxOrigami }, { timeoutMs: 180000 })
+// Reconstruction rebuilds the import from native recorded features and verifies it by replay.
+const IMPORT_TIMEOUT_MS = 180000
+const RECONSTRUCT_TIMEOUT_MS = 900000
+
+export async function importCadnanoDesign(content, { relaxOrigami = false, reconstruct = false } = {}) {
+  const json = await _request('POST', '/design/import/cadnano', { content, relax_origami: relaxOrigami, reconstruct },
+    { timeoutMs: reconstruct ? RECONSTRUCT_TIMEOUT_MS : IMPORT_TIMEOUT_MS })
   const result = await _syncFromDesignResponse(json)
   if (result) store.setState({ isCadnanoImport: true })
   return result
 }
 
-export async function importScadnanoDesign(content, name, { relaxOrigami = false } = {}) {
-  const body = { content, ...(name ? { name } : {}), relax_origami: relaxOrigami }
-  const json = await _request('POST', '/design/import/scadnano', body, { timeoutMs: 180000 })
+export async function importScadnanoDesign(content, name, { relaxOrigami = false, reconstruct = false } = {}) {
+  const body = { content, ...(name ? { name } : {}), relax_origami: relaxOrigami, reconstruct }
+  const json = await _request('POST', '/design/import/scadnano', body,
+    { timeoutMs: reconstruct ? RECONSTRUCT_TIMEOUT_MS : IMPORT_TIMEOUT_MS })
   return _syncFromDesignResponse(json)
 }
 
@@ -2484,6 +2492,19 @@ export async function updateHelix(helixId, { axisStart, axisEnd, lengthBp, phase
     length_bp:    lengthBp,
     phase_offset: phaseOffset,
   })
+  return _syncFromDesignResponse(json)
+}
+
+/** Set the visible helix label (recorded `helix-label` feature); null restores the index fallback. */
+export async function setHelixLabel(helixId, label) {
+  const json = await _request('PATCH', `/design/helices/${encodeURIComponent(helixId)}/label`, { label })
+  return _syncFromDesignResponse(json)
+}
+
+/** Shorten a helix track to [loBp, hiBp] (recorded `helix-trim`); refused if it would cut occupied bp. */
+export async function trimHelix(helixId, loBp, hiBp) {
+  const json = await _request('PATCH', `/design/helices/${encodeURIComponent(helixId)}/trim`,
+    { lo_bp: loBp, hi_bp: hiBp })
   return _syncFromDesignResponse(json)
 }
 
@@ -3175,6 +3196,8 @@ export const startOxdnaJob       = (id)          => _oxdnaJSON('POST', `/oxdna/j
 export const appendOxdnaProduction = (id, body)  => _oxdnaJSON('POST', `/oxdna/jobs/${id}/production`, body)
 export const appendOxdnaField    = (id, body)    => _oxdnaJSON('POST', `/oxdna/jobs/${id}/field`, { run_dir: getRunDir('oxdna'), ...body })
 export const appendOxdnaRun      = (id, body)    => withCreatingJob('oxdna', body, () => _oxdnaJSON('POST', `/oxdna/jobs/${id}/run`, { run_dir: getRunDir('oxdna'), ...body }))
+export const previewOxdnaTorsion = (id, body) => _oxdnaJSON('POST', `/oxdna/jobs/${id}/torsion/preview`, body)
+export const getOxdnaTorsionResults = id => _oxdnaJSON('GET', `/oxdna/jobs/${id}/torsion/results`)
 export const startOxdnaSurfaceDeposition = (id, body) =>
   _oxdnaJSON('POST', `/oxdna/jobs/${id}/surface-deposition`, { run_dir: getRunDir('oxdna'), ...body })
 export const previewOxdnaFieldAnchors = (id, body) => _oxdnaJSON('POST', `/oxdna/jobs/${id}/field/anchor-preview`, body)
@@ -3201,14 +3224,17 @@ export const getOxdnaDeviation = (id, opts) => {
 }
 /** Per-nucleotide LOCAL STRAIN map of a job's production mean structure.
  *  `opts.metric`: 'backbone' (FENE backbone-bond strain, default) or 'wc' (Watson–Crick
- *  base-pair stretch).  Values are SIGNED oxDNA length units: + stretched, − compressed. */
+ *  base-pair stretch). Values are SIGNED dimensionless fractions: + stretched, − compressed.
+ *  `opts.aggregation`: signed time mean (default) or signed peak magnitude over sampled frames. */
 export const getOxdnaStrain = (id, opts) => {
   const { align, signal } = _vizOpts(opts, 'getOxdnaStrain')
   const metric = opts?.metric ?? 'backbone'
   if (metric !== 'backbone' && metric !== 'wc') {
     throw new TypeError(`getOxdnaStrain: opts.metric must be 'backbone' or 'wc', got ${JSON.stringify(metric)}.`)
   }
-  return _oxdnaJSON('GET', `/oxdna/jobs/${id}/strain?align=${align}&metric=${metric}`,
+  const aggregation = opts?.aggregation ?? 'mean'
+  if (!['mean', 'peak'].includes(aggregation)) throw new TypeError('Strain aggregation must be mean or peak')
+  return _oxdnaJSON('GET', `/oxdna/jobs/${id}/strain?align=${align}&metric=${metric}&aggregation=${aggregation}`,
                     undefined, { signal })
 }
 /** Graphs & Metrics card: start a background twist/curvature/base-pairing compute for a
@@ -3271,8 +3297,8 @@ export const getOxdnaTrajectoryBin = (id, opts) => {
 }
 /** Frame count + stage markers only (no coordinates) — sizes the trajectory slider fast.
  *  Pass the SAME scope as getOxdnaTrajectory or the slider length won't match the payload. */
-export const getOxdnaTrajectoryMeta = (id, scope = 'lineage', stride) =>
-  _oxdnaJSON('GET', `/oxdna/jobs/${id}/trajectory-meta?scope=${scope}${oxdnaStrideQuery(stride)}`)
+export const getOxdnaTrajectoryMeta = (id, scope = 'lineage', stride, signal) =>
+  _oxdnaJSON('GET', `/oxdna/jobs/${id}/trajectory-meta?scope=${scope}${oxdnaStrideQuery(stride)}`, undefined, { signal })
 /** Live frames-processed progress for an in-flight trajectory build ({active,done,total}). */
 export const getOxdnaTrajectoryProgress = (id)   => _oxdnaJSON('GET',  `/oxdna/jobs/${id}/trajectory-progress`)
 /** Live progress for an in-flight trajectory-RANGE export ({active,done,total,phase}). */
@@ -3640,11 +3666,13 @@ export const getMdAtomisticModel = (id) =>
 export const getMdCpdPairs = (id) =>
   _oxdnaJSON('GET', `/md/jobs/${id}/cpd-pairs`)
 /** Saved/resumable pyrimidine-pair geometric opportunities for the UV map. */
-export const getMdPhotoproductLikelihood = (id, { signal } = {}) =>
-  _oxdnaJSON('GET', `/md/jobs/${id}/photoproduct-likelihood`,
+export const getMdPhotoproductLikelihood = (id, { signal, frameRange } = {}) =>
+  _oxdnaJSON('GET', `/md/jobs/${id}/photoproduct-likelihood${flexRangeQuery(frameRange)}`,
     undefined, { signal })
-export const getMdPhotoproductProgress = (id) =>
-  _oxdnaJSON('GET', `/md/jobs/${id}/photoproduct-progress`)
+export const getMdPhotoproductProgress = (id, frameRange) =>
+  _oxdnaJSON('GET', `/md/jobs/${id}/photoproduct-progress${flexRangeQuery(frameRange)}`)
+export const getMdUvFrameCounts = (id) =>
+  _oxdnaJSON('GET', `/md/jobs/${id}/photoproduct-frames`)
 /** Start a background pass measuring (d_mid, eta, k) for the weld pairs over the WHOLE
  *  trajectory → {trace_id}. The overlay answers "how close now"; this answers "did they
  *  ever get close". Poll with getMdCpdTrace. */
@@ -4495,6 +4523,21 @@ export async function importAssembly(content, { docId } = {}) {
   return _syncFromAssemblyResponse(json)
 }
 
+/** Read the workspace file on the server and reuse the ordinary import contract. */
+export async function openLibraryAssembly(path, { isCancelled = () => false } = {}) {
+  const json = await _request('POST', '/library/open-assembly', { path })
+  if (isCancelled()) return false
+  return _syncFromAssemblyResponse(json)
+}
+
+/** Discard an opening document only after its import/render command has settled. */
+export async function discardOpenedDocument() {
+  window.dispatchEvent(new Event('nadoc:document-reset'))
+  const response = await fetch(`${BASE}/documents/${encodeURIComponent(getDocId() ?? '__default__')}`, { method: 'DELETE' })
+  if (!response.ok) throw new Error('Could not discard the cancelled document')
+  clearPersistedDesign()
+}
+
 /**
  * Trigger a browser download of the active assembly as a .nass file.
  */
@@ -4522,6 +4565,24 @@ export async function exportAssembly() {
 
 export async function addInstance(body) {
   const json = await _request('POST', '/assembly/instances', body)
+  return _syncFromAssemblyResponse(json)
+}
+
+export async function refreshAssemblyPatternContext(source) {
+  const generation = _documentRequests.capture()
+  const json = await _request('GET', '/assembly')
+  if (!json || !_documentRequests.isCurrent(generation) || !store.getState().assemblyActive
+      || store.getState().currentAssembly !== source) return false
+  _syncFromAssemblyResponse(json)
+  return true
+}
+
+export const assemblyPatternRevision = () => _assemblyRevisions.current()
+
+export async function createAssemblyPattern(kind, body) {
+  const generation = _documentRequests.capture()
+  const json = await _request('POST', `/assembly/${kind}`, body, { protectedRetry: false })
+  if (!_documentRequests.isCurrent(generation)) return null
   return _syncFromAssemblyResponse(json)
 }
 
@@ -5033,12 +5094,22 @@ export async function getInstancePeriodicClosure(id, count = 4) {
  * — the per-instance entries share the same underlying decoded JS arrays,
  * so V8 doesn't carry N copies of identical nucleotide lists.
  */
-export async function getAssemblyGeometry() {
-  const json = await _request('GET', `/assembly/geometry?format=ndgb1`)
-  if (!json) return json
-  if (!json.sources) return json  // pre-Phase-3 shape passthrough (legacy)
-
-  return decodeAssemblyGeometry(json)
+export async function getAssemblyGeometry(instanceIds = null) {
+  const started = performance.now()
+  let status = 'failed', sources = 0
+  try {
+    const json = instanceIds === null
+      ? await _request('GET', `/assembly/geometry?format=ndgb1`)
+      : await _request('POST', `/assembly/geometry?format=ndgb1`, { instance_ids: instanceIds })
+    if (!json) return json
+    sources = Object.keys(json.sources ?? {}).length
+    const result = json.sources ? decodeAssemblyGeometry(json) : json
+    status = Object.keys(json.errors ?? {}).length ? 'partial' : 'complete'
+    return result
+  } finally {
+    recordOperationMetric('assembly.geometry_request_decode', started,
+      { status, requested_instances: instanceIds?.length ?? null, sources })
+  }
 }
 
 export async function saveAssemblyToWorkspace(filename) {
@@ -5077,6 +5148,28 @@ async function _saveDesignToWorkspace(path, { suppressBusy = false } = {}) {
     skipGeometry: true,
     crossTabMetadataOnly: json.design?.id === store.getState().currentDesign?.id,
   })
+}
+
+/** File → Save Selection as New Part. Writes a new verified .nadoc; the open part is unchanged.
+ *  Throws an Error carrying the server's structured refusal as `detail`. */
+export async function saveSelectionAsPart({ path, selection, overwrite = false }) {
+  return _selectionPartRequest('/design/save-selection-as-part',
+    { path, selection, overwrite, expected_revision: currentRevisionWatermark() })
+}
+
+/** Dry run of Save Selection as New Part: classifies the selection, writes nothing. */
+export async function previewSelectionAsPart({ selection }) {
+  return _selectionPartRequest('/design/save-selection-as-part/preview',
+    { selection, expected_revision: currentRevisionWatermark() })
+}
+
+async function _selectionPartRequest(path, body) {
+  let refusal = null
+  const json = await _request('POST', path, body, { onError: (_status, detail) => { refusal = detail } })
+  if (json) return json
+  const error = new Error(store.getState().lastError?.message ?? 'The selection could not be saved.')
+  error.detail = refusal
+  throw error
 }
 
 /** Convert the open part's legacy history to a verified recipe (dry run unless apply). */
@@ -5405,8 +5498,9 @@ export async function listSimJobs(designSourcePath = null, showAll = false, { wa
  *  Replaces getLibraryFileContent → importDesign for opening: an 80 MB design used to
  *  cross the wire twice and be re-encoded in the browser. Resolves to
  *  `{ identityDisposition }` on success, `null` on failure (see store.lastError). */
-export async function openLibraryPart(path, name) {
+export async function openLibraryPart(path, name, { isCancelled = () => false } = {}) {
   const json = await _request('POST', '/library/open-part', { path, name })
+  if (isCancelled()) return null
   const ok = await _syncFromDesignResponse(json)
   return ok ? { identityDisposition: json?.identity_disposition ?? null } : null
 }
@@ -5814,3 +5908,7 @@ export const getMdTwoBaseMaps = (id, bases, { signal, designId, requestId } = {}
 
 export const getMdTwoBaseProgress = (id, requestId) =>
   _oxdnaJSON('GET', `/md/jobs/${encodeURIComponent(id)}/two-base-maps/progress?request_id=${encodeURIComponent(requestId)}`)
+
+export async function setStrandLoop(params) {
+  return _syncFromDesignResponse(await _request('POST', '/design/strand-loop', params))
+}

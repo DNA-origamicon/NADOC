@@ -1,7 +1,20 @@
 """Join regeneration uses recorded sites and bridge identity, not preview state."""
 
 
+def is_cluster_corner(params):
+    """Opposed Corner refinement rows; end-to-end corner-style rows use ports."""
+    return params.get("method") == "corner" and "fixed_cluster_id" in params
+
+
 def build(design, params):
+    if is_cluster_corner(params):
+        from backend.core.cluster_join_corner import CornerJoinRequest, propose_corner_join
+        from backend.core.cluster_reconcile import MutationReport
+        values = {k: v for k, v in params.items() if k in CornerJoinRequest.model_fields}
+        values.setdefault("algorithm_version", 1)
+        values.update(expected_design_id=design.id, expected_revision=0, preview_token=None)
+        result, _ = propose_corner_join(design, values, identity_seed=params["bridge_identity_seed"])
+        return result, MutationReport()
     from backend.core.cluster_join import ClusterJoinRequest, propose_cluster_join
     from backend.core.cluster_join_free import (
         FreeClusterJoinRequest,

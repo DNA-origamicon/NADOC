@@ -488,6 +488,10 @@ def _walk_strand_nucleotides(design: Design) -> Iterator[_NucStep]:
                         if n_copies == 1
                         else (domain.helix_id, bp, domain.direction.value, k)
                     )
+                for loop in strand.loops:
+                    if (loop.helix_id, loop.bp_index, loop.direction) == (domain.helix_id, bp, domain.direction):
+                        keys.extend((domain.helix_id, bp, domain.direction.value, k)
+                                    for k in range(1, loop.length + 1))
             dom_keys.append(keys)
 
         strand_tails = tails.get(strand.id, {})
@@ -961,6 +965,8 @@ def write_topology(design: Design, path: str | Path, *, mobile_gold: bool = Fals
     Sequences are written as 'N' (unknown base) unless design strands carry a
     sequence string.
     """
+    from backend.core.strand_loops import require_loop_export_support
+    require_loop_export_support(design, "oxDNA export")
     from backend.core.streptavidin import require_coating_simulation_support
     require_coating_simulation_support(design, 'oxDNA mobile CUDA' if mobile_gold else 'oxDNA topology')
     rows, n_strands = topology_rows(design)
@@ -1061,6 +1067,8 @@ def write_configuration(
                physical convention. Tagged native Full O5′ records are always
                converted to particle frames; O5′ is never written as a CM.
     """
+    from backend.core.strand_loops import require_loop_export_support
+    require_loop_export_support(design, "oxDNA export")
     resolved_map = resolved_nuc_map(design, geometry)
     if oxdna_native_seed:
         resolved_map = oxdna_native_seed_map(design, resolved_map)
@@ -1843,9 +1851,9 @@ def read_configuration_unwrapped(
          origami (crossovers + WC pairs) this makes the whole structure ONE
          connected component; a bundle with no crossovers is one component per
          helix-duplex.
-      2. BFS each component, placing every neighbour at the minimum-image position
-         relative to its already-placed neighbour → the component is whole (never
-         torn — only whole-component box shifts happen).
+      2. Traverse each component using minimum-image displacements. Check all
+         covalent edges; if assumed WC contacts introduce box jumps in a strand,
+         retry using covalent components before the rigid-body fit.
       3. Box-shift each whole component to the image nearest its centroid in
          *reference_path* (the initial conf.dat), then **rigid-body superpose**
          (Kabsch: best-fit rotation + translation) the whole assembly onto the
@@ -2167,6 +2175,11 @@ def unwrap_align_to_reference(
                 shift = box * np.round((oc - rc) / box)
                 for k in comp:
                     placed[k] = placed[k] + shift
+
+    # A designed WC edge can span the box after melting and tear a real strand
+    # in the traversal tree. Validate covalent images before any rigid fit.
+    from backend.physics.oxdna_unwrap_guard import preserve_backbone_images
+    placed = preserve_backbone_images(relax, ref, design, box, placed, plan)
 
     # Protein beads (extra_points): unwrap the protein as one rigid component and
     # box-shift it toward the DNA assembly (it is tethered/near the DNA), so it

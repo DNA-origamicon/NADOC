@@ -19,6 +19,11 @@ import struct
 import numpy as np
 import orjson
 
+try:
+    from backend.core._geometry_columns_native import classify as _classify_column
+except ImportError:
+    _classify_column = None
+
 MEDIA_TYPE = "application/vnd.nadoc.geometry+binary"
 MAGIC = b"NDGB"
 VERSION = 1
@@ -76,6 +81,16 @@ def pack_geometry_binary(payload: dict) -> bytes:
             return array_descriptor(value, "u1", kind="bool")
         first = value[0]
         if first is None or type(first) in (str, bool):
+            if _classify_column is not None and type(value) in (list, tuple):
+                column = _classify_column(value)
+                if column is not None:
+                    if column[0] == "repeat":
+                        return {"$nadoc": "repeat", "count": len(value), "value": column[1]}
+                    if column[0] == "bool":
+                        return array_descriptor(value, "u1", kind="bool")
+                    _, table, indices = column
+                    dtype = "u1" if len(table) <= 256 else "u2" if len(table) <= 65536 else "u4"
+                    return array_descriptor(indices, dtype, table=table)
             if all(type(item) is type(first) and item == first for item in value):
                 return {"$nadoc": "repeat", "count": len(value), "value": first}
             if all(type(item) is bool for item in value):
