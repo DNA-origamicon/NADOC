@@ -21,11 +21,13 @@ from backend.core.models import NanoparticleConnectionVersion, OverhangBinding
 from backend.core.nanoparticle_connections import ConnectionApplicationError, set_version_applied
 from backend.core.part_command_errors import CommandContractError, ReferenceResolutionError
 from backend.core.part_saved_topology import snapshot_for, validate_owner
+from backend.core.part_np_fitting_contract import EnginePin, validate_environment
 from backend.core.part_scope_references import COLLECTIONS, identity_index, referenced_resources
 
 
-MAX_APPLICATION_BASES = 4_096
-MAX_APPLICATION_HANDLES = 16
+from backend.core.nanoparticle_limits import (
+    MAX_GOLD_BASES as MAX_APPLICATION_BASES, MAX_GOLD_HANDLES as MAX_APPLICATION_HANDLES,
+)
 MAX_VERSIONS = 128
 _Time = Annotated[float, Field(strict=True, ge=0, allow_inf_nan=False)]
 
@@ -61,6 +63,7 @@ class _Application(pending._Input):
 
 class _Transition(_Application):
     applied: StrictBool
+    placement_engine: EnginePin | None = None
     duplex_id: pending._Id | None = None
     duplex_created_at: _Time | None = None
 
@@ -469,7 +472,7 @@ def _select_inputs(design, inputs, prepared):
     if owner.nanoparticle_id != particle.id:
         pending._fail("Application conjugation belongs to another particle", "nanoparticle_conjugation", owner.id, "conjugation_id")
     if len(owner.surface_strands) > MAX_APPLICATION_HANDLES:
-        _unsupported("Native nanoparticle application currently admits at most 16 handles")
+        _unsupported(f"Gold attachment supports at most {MAX_APPLICATION_HANDLES:,} corona strands")
     handles = [item for item in owner.surface_strands if item.strand_id == strand.id]
     if len(handles) != 1 or handles[0].overhang_id != endpoint.id:
         pending._fail("Application auxiliary endpoint disagrees with its selected handle", "overhang", endpoint.id, "handle_overhang_id")
@@ -619,7 +622,7 @@ def _materialize(design, bound):
             if isinstance(error, CommandContractError):
                 raise
             pending._fail(str(getattr(error, "detail", error)), "overhang", body.overhang_id, "overhang_id")
-    candidate = design
+    candidate = radial if applying and body.placement_engine is not None else design
     if creating:
         current = NanoparticleConnectionVersion(id=body.version_id, name=body.name, created_at=body.created_at,
             nanoparticle_id=particle.id, strand_id=strand.id, overhang_id=target.id,
@@ -630,6 +633,10 @@ def _materialize(design, bound):
         candidate = candidate.copy_with(nanoparticle_connection_versions=[
             item.model_copy(update={"name": body.name}) if item.id == current.id else item
             for item in candidate.nanoparticle_connection_versions])
+    if applying and body.placement_engine is not None:
+        validate_environment(body.placement_engine)
+        from backend.core.nanoparticle_distal_placement import prepare_distal_application
+        candidate = prepare_distal_application(candidate, body.version_id)
     try:
         candidate = set_version_applied(candidate, body.version_id, applying,
             duplex_id=body.duplex_id if applying else None,
@@ -637,6 +644,11 @@ def _materialize(design, bound):
             identity_seed=body.history_seed if applying else None)
     except (HTTPException, ConnectionApplicationError) as error:
         pending._fail(str(error.detail), "overhang", body.overhang_id, "overhang_id")
+    if applying and body.placement_engine is not None:
+        validate_environment(body.placement_engine)
+        from backend.core.nanoparticle_distal_placement import place_distal
+        candidate, _ = place_distal(candidate, particle.id)
+        validate_environment(body.placement_engine)
     if isinstance(body, DeleteRequest):
         candidate = candidate.copy_with(nanoparticle_connection_versions=[
             item for item in candidate.nanoparticle_connection_versions if item.id != body.version_id])

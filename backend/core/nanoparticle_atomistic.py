@@ -59,6 +59,12 @@ def append_nanoparticle_linkers(model: AtomisticModel, design: Design) -> Atomis
 
     atoms = list(model.atoms)
     bonds = list(model.bonds)
+    # Each carrier used to rescan every atom, including all unrelated origami
+    # atoms. Build the exact same ordered selection once for this invocation.
+    # Keep it current below so repeated carrier records still see added linkers.
+    by_strand = {}
+    for atom in atoms:
+        by_strand.setdefault(atom.strand_id, []).append(atom)
     for conjugation in design.nanoparticle_conjugations:
         if conjugation.scheme != "direct_thiol":
             continue
@@ -66,7 +72,7 @@ def append_nanoparticle_linkers(model: AtomisticModel, design: Design) -> Atomis
         if particle is None:
             continue
         for record in conjugation.surface_strands:
-            residue_atoms = [a for a in atoms if a.strand_id == record.strand_id]
+            residue_atoms = by_strand.get(record.strand_id, [])
             if not residue_atoms:
                 continue
             terminal_seq = 1 if conjugation.attach_end == "5p" else max(a.seq_num for a in residue_atoms)
@@ -115,6 +121,7 @@ def append_nanoparticle_linkers(model: AtomisticModel, design: Design) -> Atomis
                     bp_index=target.bp_index, direction=target.direction,
                     is_modified=True,
                 ))
+                residue_atoms.append(atoms[-1])
                 new_serials.append(serial)
             bonds.extend(zip(new_serials[:-3], new_serials[1:-2]))
             # PLK-O1L/O2L and PLK-terminal-DNA-O.

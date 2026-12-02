@@ -49,7 +49,7 @@ def configure_mobile_gold_stages(stages):
         stage.refresh_vel = False
 
 
-def append_mobile_gold(design, directory, *, linker_k=10., clearance_nm=0.4, exclusion_k=100.):
+def append_mobile_gold(design, directory, *, linker_k=10., clearance_nm=0.4, exclusion_k=100., c6_linkers=None):
     """Append core particles once, resolving termini by strand identity, not helix ID."""
     from backend.physics.oxdna_interface import _walk_strand_nucleotides
     directory = Path(directory)
@@ -58,8 +58,8 @@ def append_mobile_gold(design, directory, *, linker_k=10., clearance_nm=0.4, exc
         raise ValueError('Mobile gold requires 1..64 gold cores')
     if any(p.kind != 'gold_nanosphere' or p.oxdna_fixed_core for p in particles):
         raise ValueError('Mobile gold requires mobile gold spheres')
-    if any(c.scheme != 'direct_thiol' for c in design.nanoparticle_conjugations):
-        raise ValueError('Mobile gold v1 supports direct_thiol/C3 only; alkyl and PEG require separate linker calibration')
+    from backend.physics.oxdna_gold_linkers import resolve_linkers
+    linkers = resolve_linkers(design.nanoparticle_conjugations, c6_linkers, linker_k)
     for value in (linker_k, clearance_nm, exclusion_k):
         if not math.isfinite(value) or value<=0: raise ValueError('Invalid mobile gold parameter')
     top = (directory/'topology.top').read_text().splitlines()
@@ -96,12 +96,13 @@ def append_mobile_gold(design, directory, *, linker_k=10., clearance_nm=0.4, exc
             terminal=indices[0] if conj.attach_end=='5p' else indices[-1]
             if terminal in seen: raise ValueError('Duplicate gold graft on DNA terminus')
             seen.add(terminal)
-            # C3 linker effective extension; retain explicit user spacer, no fit to seed strain.
-            if not 0.3<=conj.spacer_nm<=1.5:
-                raise ValueError('C3 effective spacer must be 0.3..1.5 nm')
+            length_nm, spring_k, chemistry = linkers[conj.id]
             grafts.append(dict(dna=terminal,core=core_ids[conj.nanoparticle_id],
                 site=(np.asarray(record.sulfur_local_nm)*NM_TO_OXDNA).tolist(),
-                length=conj.spacer_nm*NM_TO_OXDNA,k=float(linker_k),strand_id=record.strand_id,attach_end=conj.attach_end))
+                length=length_nm*NM_TO_OXDNA,k=spring_k,strand_id=record.strand_id,attach_end=conj.attach_end))
+            if chemistry is not None:
+                grafts[-1]['linker_profile'] = chemistry
+                grafts[-1]['authored_seed_spacer_nm'] = conj.spacer_nm
     from backend.physics.oxdna_mobile_strep import coating_grafts
     coating, extra_grafts = coating_grafts(particles, by_strand, seen)
     grafts.extend(extra_grafts)

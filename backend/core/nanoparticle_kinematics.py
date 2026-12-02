@@ -57,9 +57,8 @@ def _terminal(geometry: list[dict], strand_id: str, attach_end: str):
     )
 
 
-def _collect_anchors(design: Design, nanoparticle_id: str) -> list[_Anchor]:
+def _collect_anchors(design: Design, nanoparticle_id: str, *, geometry=None) -> list[_Anchor]:
     particle = next(p for p in design.nanoparticles if p.id == nanoparticle_id)
-    geometry = fitting_geometry(design)
     anchors: list[_Anchor] = []
     versions = sorted(
         (
@@ -69,6 +68,12 @@ def _collect_anchors(design: Design, nanoparticle_id: str) -> list[_Anchor]:
         ),
         key=lambda v: v.id,
     )
+    if geometry is None:
+        geometry = fitting_geometry(
+            design,
+            strand_ids={v.strand_id for v in versions},
+            overhang_ids={v.overhang_id for v in versions},
+        )
     for version in versions:
         conjugation, record = _owner(design, nanoparticle_id, version.strand_id)
         if conjugation is None or record is None:
@@ -216,7 +221,9 @@ def _swing_duplexes(
     moved: list[str] = []
     sites = _world_sites(pose, anchors)
     for anchor, site in zip(anchors, sites):
-        geometry = fitting_geometry(out)
+        geometry = fitting_geometry(
+            out, strand_ids={anchor.strand_id}, overhang_ids={anchor.overhang_id}
+        )
         conjugation, _record = _owner(out, nanoparticle_id, anchor.strand_id)
         root = anchor.root
         handle = _terminal(geometry, anchor.strand_id, conjugation.attach_end)

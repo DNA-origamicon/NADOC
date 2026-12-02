@@ -800,7 +800,7 @@ def materialize(
         attachment_ids = rod_ids
         target_x = (
             center_local[0] + (targets[particle_index, 0] if platform else 0.0)
-            if platform or (settings.connections_per_particle > 1 and not lateral)
+            if platform or ((standard or settings.connections_per_particle > 1) and not lateral)
             else None
         )
         if forked:
@@ -857,9 +857,9 @@ def materialize(
             owner.attach_end == "3p",
             history,
             index,
-            # Extra roots must stay near the particle's transverse station as
-            # well as its axial station. Otherwise the third root can jump to a
-            # low outer helix and make the common fixed-center offset impossible.
+            # Keep every native root near the particle's transverse station.
+            # Axial proximity alone can select an outer corner whose duplex
+            # must cross the host bundle to reach the fixed particle center.
             target_x=target_x,
             independent_carriers=curved or forked or joined or settings.connections_per_particle > 1,
             excluded_sites=root_sites,
@@ -1035,7 +1035,7 @@ def materialize(
         rod = rod.copy_with(
             nanoparticle_connection_versions=[*rod.nanoparticle_connection_versions, v]
         )
-        rod = _set_np_version_applied(rod, v.id, True)
+        rod = _set_np_version_applied(rod, v.id, True, fit=False)
         if not standard:
             _record(
                 history,

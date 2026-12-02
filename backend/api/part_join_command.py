@@ -32,6 +32,6 @@ def build(design, params):
     updated = apply_flexible_choices(updated, params.get("flexible_choices"))
     return updated, MutationReport(
         new_helix_origins={
-            b["helix_id"]: None for b in report["bridges"] if "helix_id" in b
+            b["helix_id"]: None for b in report["bridges"] if "helix_id" in b and not b.get("seam")
         }
     )

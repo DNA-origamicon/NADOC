@@ -498,6 +498,8 @@ def test_generated_scope_does_not_promote_unqualified_compound_owner_contract(so
 @pytest.mark.parametrize("nested", ["surface_strands", "cluster_membership", "saved_topology"])
 def test_oversized_nested_reference_work_refuses_before_reference_or_identity_walk(source, monkeypatch, nested):
     from backend.api import part_nanoparticle_connection_commands as native
+    monkeypatch.setattr(native, "MAX_OPERATION_NODES", 10_000)
+    monkeypatch.setattr(native, "MAX_OPERATION_BYTES", 256_000)
     from backend.core.part_command_errors import CommandContractError
 
     if nested == "surface_strands":
@@ -526,6 +528,8 @@ def test_oversized_nested_reference_work_refuses_before_reference_or_identity_wa
 
 def test_reference_node_budget_accepts_exact_boundary_and_refuses_next_before_parsing(source, monkeypatch):
     from backend.api import part_nanoparticle_connection_commands as native
+    monkeypatch.setattr(native, "MAX_OPERATION_NODES", 10_000)
+    monkeypatch.setattr(native, "MAX_OPERATION_BYTES", 256_000)
 
     # Use actual reference-list work. Aliases must count on every occurrence;
     # they are traversed on every occurrence by the shared reference resolver.
@@ -546,8 +550,10 @@ def test_reference_node_budget_accepts_exact_boundary_and_refuses_next_before_pa
     assert not native._bounded(source)
 
 
-def test_reference_byte_budget_does_not_traverse_unrelated_atom_or_user_text_payloads(source):
+def test_reference_byte_budget_does_not_traverse_unrelated_atom_or_user_text_payloads(source, monkeypatch):
     from backend.api import part_nanoparticle_connection_commands as native
+    monkeypatch.setattr(native, "MAX_OPERATION_NODES", 10_000)
+    monkeypatch.setattr(native, "MAX_OPERATION_BYTES", 256_000)
 
     source.strands[0].notes = "Unrelated authored prose " * native.MAX_OPERATION_BYTES
     assert native._bounded(source)
@@ -558,6 +564,8 @@ def test_reference_byte_budget_does_not_traverse_unrelated_atom_or_user_text_pay
 @pytest.mark.parametrize("field", ["nanoparticles", "nanoparticle_conjugations", "nanoparticle_connection_versions"])
 def test_top_level_refusal_precedes_particle_owner_and_version_search(document, monkeypatch, field):
     from backend.api import part_nanoparticle_connection_commands as native
+    monkeypatch.setattr(native, "MAX_OPERATION_NODES", 10_000)
+    monkeypatch.setattr(native, "MAX_OPERATION_BYTES", 256_000)
 
     class NoScan(list):
         def __iter__(self):

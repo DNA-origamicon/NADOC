@@ -355,3 +355,27 @@ def test_small_coverage_history_with_implicit_count_is_left_to_worker_admission(
     design.feature_log[1].params = params
     policy.capture_for_evaluation(design, request=request(), revision=7)
     assert len(captures) == 1
+
+
+def test_gold_job_profile_is_scoped_and_requires_admissible_source(captures):
+    from backend.core.nanoparticle_limits import MAX_GOLD_REFERENCE_NODES, MAX_GOLD_REFERENCE_BYTES
+    from backend.core.part_history_contract import create_empty_part
+    design = create_empty_part('Gold capture', 'HONEYCOMB')
+    request = {'operation': 'append', 'kind': 'nanoparticle-attach-overhang',
+               'params': {'nanoparticle_id': 'gold', 'overhang_id': 'target'}, 'expected_revision': 7}
+    assert policy.capture_for_evaluation(design, request=request, revision=7) == 'isolated'
+    assert captures[-1][1] == {'preserve_entry_types': True, 'max_nodes': MAX_GOLD_REFERENCE_NODES,
+                              'max_bytes': MAX_GOLD_REFERENCE_BYTES, 'seconds': 2.0}
+    assert policy.capture_for_evaluation(design, request={'operation': 'verify'}, revision=7) == 'isolated'
+    assert captures[-1][1] == {'preserve_entry_types': True}
+
+
+def test_np_suppression_uses_gold_reference_capture(monkeypatch):
+    from backend.core.nanoparticle_limits import MAX_GOLD_REFERENCE_NODES, MAX_GOLD_REFERENCE_BYTES
+    design = source(coated=False)
+    design.feature_log[-1].params = {'np_fitting_version': 1, '_proof_version': 1}
+    captured = []
+    monkeypatch.setattr(policy, 'capture', lambda design, **kwargs: captured.append(kwargs) or design)
+    policy.capture_for_evaluation(design, request=request(operation='suppress', index=1, suppressed=True), revision=7)
+    assert captured[0]['max_nodes'] == MAX_GOLD_REFERENCE_NODES
+    assert captured[0]['max_bytes'] == MAX_GOLD_REFERENCE_BYTES

@@ -195,3 +195,42 @@ def test_fit_accepts_collision_without_changing_root_radius():
     assert np.linalg.norm(target) == pytest.approx(3.0)
     assert np.linalg.norm(target - [3.0, 0.0, 0.0]) == pytest.approx(2.0)
     np.testing.assert_allclose(rotation.T @ rotation, np.eye(3), atol=1e-12)
+
+
+@pytest.mark.parametrize('fast', [True, False], ids=['viewer', 'export'])
+def test_sparse_root_query_matches_full_context_before_and_after_move(rooted, fast, monkeypatch):
+    """Sparse stamping must not change sequence/phase/posed root coordinates."""
+    import backend.core.atomistic as atomistic
+    native = atomistic.build_atomistic_model
+    source, oid = rooted
+    initial = overhang_root_bond(source, oid, fast_bridges=fast)
+    moved = rotate_overhang_about(source, oid,
+        Rotation.from_euler('xyz', [23, 47, -81], degrees=True).as_matrix(), initial.fixed)
+    for design in (source, moved):
+        sparse = overhang_root_bond(design, oid, fast_bridges=fast)
+        def full(*args, **kwargs):
+            kwargs.pop('_emit_strand_ids', None)
+            return native(*args, **kwargs)
+        with monkeypatch.context() as patch:
+            patch.setattr(atomistic, 'build_atomistic_model', full)
+            complete = overhang_root_bond(design, oid, fast_bridges=fast)
+        np.testing.assert_array_equal(sparse.fixed, complete.fixed)
+        np.testing.assert_array_equal(sparse.moving, complete.moving)
+
+
+def test_scoped_pairing_and_geometry_match_full_context(rooted):
+    from backend.core.flexible_segments import unpaired_bead_keys
+    from backend.core.design_geometry import _geometry_for_helices
+    source, oid = rooted
+    all_keys = unpaired_bead_keys(source)
+    for ids in (frozenset(), frozenset(h.id for h in source.helices[:2]),
+                frozenset(h.id for h in source.helices)):
+        assert unpaired_bead_keys(source, helix_ids=ids) == {
+            key for key in all_keys if key[0] in ids
+        }
+    full = fitting_geometry(source)
+    helices = frozenset(d.helix_id for s in source.strands for d in s.domains
+                        if d.overhang_id == oid)
+    assert _geometry_for_helices(source, helix_ids=helices) == [
+        n for n in full if n['helix_id'] in helices
+    ]

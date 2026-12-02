@@ -219,6 +219,9 @@ def test_conflicts_are_an_exact_selector_not_a_hint(source, selected):
 @pytest.mark.parametrize("damage", ["reference-count", "nucleotide-span", "loop-work", "extension"])
 def test_source_and_emitted_work_are_bounded_before_any_geometry(source, monkeypatch, damage):
     from backend.core import design_geometry
+    from backend.api import part_nanoparticle_connection_commands as pending
+    monkeypatch.setattr(pending, "MAX_OPERATION_NODES", 10_000)
+    monkeypatch.setattr(command_module(), "MAX_APPLICATION_BASES", 4096)
     values = application_params(source)
     if damage == "reference-count":
         source.helices = [source.helices[0]] * 10_001

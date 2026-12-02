@@ -31,6 +31,9 @@ def _source_stamps(assembly):
     for instance in assembly.instances:
         if not instance.visible or not isinstance(instance.source, PartSourceFile):
             continue
+        if instance.source.revision is not None:
+            stamps.append((instance.source.path, instance.source.revision_sha256))
+            continue
         raw = Path(instance.source.path)
         candidates = (raw, assembly_flatten._WORKSPACE_DIR / raw,
                       assembly_flatten._PROJECT_ROOT / raw, assembly_flatten._LIBRARY_DIR / raw)
@@ -59,7 +62,7 @@ def _assembly_report(assembly):
             resolved.append(instance)
             continue
         try:
-            key = ("file", instance.source.path) if isinstance(instance.source, PartSourceFile) else ("inline", id(instance.source.design))
+            key = ("file", instance.source.path, instance.source.revision_sha256) if isinstance(instance.source, PartSourceFile) else ("inline", id(instance.source.design))
             if key not in sources:
                 design = _load_design(instance.source)
                 sources[key] = (design, standard_readiness(design))

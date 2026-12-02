@@ -62,7 +62,7 @@ def replace_gold_nanosphere(
         raise KeyError(nanoparticle_id)
     out = design.copy_with(nanoparticles=particles)
     if old_particle is not None and new_particle is not None:
-        out = _reposition_owned_helices(out, old_particle, new_particle)
+        out = _reposition_owned_helices(out, old_particle, new_particle, transport_phase=gizmo_move is not None)
     return out
 
 
@@ -254,7 +254,7 @@ def build_thiol_conjugation(
     return conjugation, helices, strands
 
 
-def _reposition_owned_helices(design: Design, old: Nanoparticle, new: Nanoparticle) -> Design:
+def _reposition_owned_helices(design: Design, old: Nanoparticle, new: Nanoparticle, *, transport_phase=False) -> Design:
     owned = {
         record.helix_id: (conj, record)
         for conj in design.nanoparticle_conjugations if conj.nanoparticle_id == old.id
@@ -266,9 +266,9 @@ def _reposition_owned_helices(design: Design, old: Nanoparticle, new: Nanopartic
         for record in conj.surface_strands
         if record.helix_id.startswith("__np__") and record.bound_overhang_id is None
     }
+    from backend.core.geometry import _frame_from_helix_axis
+    delta = new.pose.to_array() @ np.linalg.inv(old.pose.to_array())
     if old.biotin_dna:
-        from backend.core.geometry import _frame_from_helix_axis
-        delta = new.pose.to_array() @ np.linalg.inv(old.pose.to_array())
         ids = {r.helix_id for r in old.biotin_dna}
         helices = []
         for h in design.helices:
@@ -301,9 +301,19 @@ def _reposition_owned_helices(design: Design, old: Nanoparticle, new: Nanopartic
         start = _point(matrix, site * (radius + conj.spacer_nm))
         length = float(np.linalg.norm(helix.axis_end.to_array() - helix.axis_start.to_array()))
         end = _point(matrix, site * (radius + conj.spacer_nm + length))
+        # Manual Move/Rotate transports azimuth as well as the axis, as for
+        # biotin handles above. Rebuilding an implicit world-axis frame alone
+        # otherwise adds an unwanted axial spin during an arbitrary NP rotation.
+        # Pose-only automatic fitting retains its existing placement policy.
+        old_frame = _frame_from_helix_axis(helix.axis_end.to_array() - helix.axis_start.to_array())
+        radial = delta[:3, :3] @ (np.cos(helix.phase_offset)*old_frame[:, 0]
+                                  + np.sin(helix.phase_offset)*old_frame[:, 1])
+        new_frame = _frame_from_helix_axis(end - start)
         helices.append(helix.model_copy(update={
             "axis_start": Vec3(x=float(start[0]), y=float(start[1]), z=float(start[2])),
             "axis_end": Vec3(x=float(end[0]), y=float(end[1]), z=float(end[2])),
+            "phase_offset": (float(np.arctan2(radial @ new_frame[:, 1], radial @ new_frame[:, 0]))
+                             if transport_phase else helix.phase_offset),
         }))
     conjugations = []
     for conj in design.nanoparticle_conjugations:

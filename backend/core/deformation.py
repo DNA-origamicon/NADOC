@@ -183,6 +183,11 @@ def effective_helix_for_geometry(helix: "Helix", design: "Design") -> "Helix":
         from backend.core.aptamer import native_core_paired
         if native_core_paired(helix, design):
             return helix.model_copy(update={"native_residues": []})
+    # Both branches below return the original object for a non-grid helix.
+    # Corona carriers are all non-grid: avoid rescanning every overhang and
+    # strand for every carrier when constructing a large corona's geometry.
+    if helix.grid_pos is None:
+        return helix
     if _helix_preserves_stored_pose(helix, design):
         return helix
     return _normalize_helix_for_grid(helix, design.lattice_type)

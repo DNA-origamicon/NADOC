@@ -96,6 +96,28 @@ def test_pack_surface_bin_empty_is_not_ready():
     assert magic == _MAGIC and nv == 0
 
 
+def test_pack_surface_bin_preserves_noncontiguous_array_order():
+    vertices = np.arange(18, dtype=np.float32).reshape(3, 6)[:, ::2]
+    faces = np.array([[2, 1, 0]], dtype=np.uint32)[:, ::-1]
+    buf = pack_surface_bin({"vertices": vertices, "faces": faces})
+    expected = (
+        struct.pack("<IIII", _MAGIC, 3, 1, 0)
+        + vertices.tobytes()
+        + faces.tobytes()
+        + struct.pack("<II", 0, 0)
+    )
+    assert buf == expected
+
+
+def test_pack_surface_bin_accepts_empty_shaped_arrays():
+    assert pack_surface_bin(
+        {
+            "vertices": np.empty((0, 3), np.float32),
+            "faces": np.empty((0, 3), np.uint32),
+        }
+    ) == pack_surface_bin({})
+
+
 def test_design_surface_bin_matches_json_route():
     """The binary route decodes to the SAME mesh + strand table the JSON route serves, and is
     materially smaller."""
@@ -238,10 +260,23 @@ def test_simulated_figure_surface_honors_probe(monkeypatch):
         faces=np.empty((0, 3), dtype=int),
         vertex_strand_ids=[],
     )
-    atoms = [SimpleNamespace(x=float(i), y=0., z=0., element="C", strand_id="s",
-                             helix_id="h", bp_index=i, direction="FORWARD") for i in range(4)]
+    atoms = [
+        SimpleNamespace(
+            x=float(i),
+            y=0.0,
+            z=0.0,
+            element="C",
+            strand_id="s",
+            helix_id="h",
+            bp_index=i,
+            direction="FORWARD",
+        )
+        for i in range(4)
+    ]
     monkeypatch.setattr(
-        oxdna_health, "build_display_model", lambda *a, **k: SimpleNamespace(atoms=atoms)
+        oxdna_health,
+        "build_display_model",
+        lambda *a, **k: SimpleNamespace(atoms=atoms),
     )
     monkeypatch.setattr(surface, "adaptive_grid_spacing", lambda *a, **k: 0.05)
     monkeypatch.setattr(

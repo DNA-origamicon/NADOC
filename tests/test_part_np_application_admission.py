@@ -10,7 +10,8 @@ from tests.test_part_np_application_commands import application_params
 from tests.test_part_pending_np_connections import CREATE, native_prefix as native_prefix, pending_model
 
 
-def test_aggregate_loop_descriptor_bound_refuses_before_traversing_next_list(native_prefix):
+def test_aggregate_loop_descriptor_bound_refuses_before_traversing_next_list(native_prefix, monkeypatch):
+    monkeypatch.setattr(commands, "MAX_APPLICATION_BASES", 4096)
     class UnvisitedLoops(list):
         def __iter__(self):
             pytest.fail("An unadmitted aggregate loop list was traversed")

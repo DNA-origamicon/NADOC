@@ -309,7 +309,7 @@ def _interleave_site(
 
 
 def nucleotide_positions(
-    helix: Helix, compact_skips: bool = False
+    helix: Helix, compact_skips: bool = False, *, bp_indices: set[int] | None = None,
 ) -> List[NucleotidePosition]:
     """
     Compute 3D positions for every nucleotide on both strands of *helix*.
@@ -345,7 +345,8 @@ def nucleotide_positions(
     """
     if helix.native_residues:
         from backend.core.aptamer import native_positions
-        return native_positions(helix)
+        positions = native_positions(helix)
+        return positions if bp_indices is None else [n for n in positions if n.bp_index in bp_indices]
     start = helix.axis_start.to_array()
     end = helix.axis_end.to_array()
     axis_vec = end - start
@@ -424,6 +425,10 @@ def nucleotide_positions(
         global_bp = local_i + helix.bp_start
         delta = ls_map.get(global_bp, 0)
         idx = eff_i if compact_skips else local_i
+        if bp_indices is not None and global_bp not in bp_indices:
+            # The selection must not renumber helical phase or compacted skips.
+            eff_i += delta >= 0
+            continue
         axis_point = start + axis_hat * (idx * BDNA_RISE_PER_BP)
 
         if delta <= -1:

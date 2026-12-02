@@ -50,7 +50,7 @@ PROOF_SNAPSHOT_KINDS = (
     | JOINED_PATH_KINDS | CONNECTIVITY_KINDS | SECTION_KINDS | PATH_KINDS | BRANCH_KINDS
     | PHOTOPRODUCT_KINDS | REFINEMENT_KINDS | LINKER_KINDS | ANNOTATION_KINDS | AUTO_KINDS
     | EXTRUSION_COMMANDS | SEQUENCE_COMMANDS | PATTERN_COMMANDS | EXTENSION_KINDS
-    | frozenset({"corner", "bevel", "flexible-relax", "nanoparticle-attach-overhang", "nanoparticle-connection-relax",
+    | frozenset({"staple-groups-set", "corner", "bevel", "flexible-relax", "nanoparticle-attach-overhang", "nanoparticle-connection-relax",
                  "nanoparticle-biotin-dna", "photoproduct-relax", "bundle-create", "sweep", "cluster-join", "strand-sequence",
                  "apply-loop-skips", "overhang-extrude", "overhang-sequence", "overhang-bulk", "cluster-paste", "cluster-dissolve", "placement-poses"})
 )
@@ -123,6 +123,9 @@ def capabilities():
 
 
 def dependencies(kind, params):
+    if kind == 'staple-groups-set':
+        from backend.api.part_staple_group_commands import dependencies as group_dependencies
+        return group_dependencies(params)
     if kind == "bevel":
         from backend.api.part_bevel_commands import dependencies as bevel_dependencies
         return bevel_dependencies(params)
@@ -446,6 +449,9 @@ def _execute(kind, design, params, *, expensive):
 def _execute_candidate(kind, design, params, *, expensive):
     if not dependencies(kind, params).known:
         raise NotImplementedError("Command lacks a versioned proof contract")
+    if kind == 'staple-groups-set':
+        from backend.api.part_staple_group_commands import build
+        return build(design, params)
     from backend.core.part_suppression import KIND
     if kind == KIND:
         return design

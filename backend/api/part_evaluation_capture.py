@@ -236,6 +236,23 @@ def capture_for_evaluation(design, *, request, revision, preserve_entry_types=Tr
     if coating_append and not COATING_APPEND_ENABLED:
         _reject("Coating append is disabled on this server",
                 code="coating_append_unavailable")
+    gold_revert = False
+    if request.operation in {"revert", "suppress"}:
+        from backend.api.part_history_revert import retained_log
+        from backend.core.part_history_proof import command_rows
+        prefix = design.copy_with(feature_log=retained_log(design, request.index, request.sub_index)) if request.operation == "revert" else design
+        gold_revert = any("np_fitting_version" in params or "placement_engine" in params
+                          for _, _, params in command_rows(prefix, 2000))
+    if gold_revert or (request.operation == "append" and request.kind in FITTING_KINDS):
+        # Explicit cancellable gold jobs have a separate source-copy budget;
+        # ordinary proof/coating operations retain their existing profiles.
+        from backend.core.nanoparticle_limits import MAX_GOLD_REFERENCE_NODES, MAX_GOLD_REFERENCE_BYTES
+        from backend.api.part_np_application_commands import _work_admission
+        if request.operation not in {"revert", "suppress"}:
+            _work_admission(design)
+        return capture(design, preserve_entry_types=preserve_entry_types,
+            max_nodes=MAX_GOLD_REFERENCE_NODES, max_bytes=MAX_GOLD_REFERENCE_BYTES, seconds=2.0,
+            **({'model_copies': model_copies} if model_copies is not None else {}))
     if not coating_append and not biotin_append and not _coating_intent(design):
         return capture(design, preserve_entry_types=preserve_entry_types,
             **({'model_copies': model_copies} if model_copies is not None else {}))

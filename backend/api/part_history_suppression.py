@@ -10,7 +10,10 @@ def prepare_suppression(source, index, suppressed, *, executor, dependency_resol
     from backend.core.validator import validate_design
 
     if source.feature_log_cursor != -1 or source.feature_log_sub_cursor is not None:
-        raise HTTPException(409, detail='Return to the end of history before suppressing a feature')
+        # The displayed prefix is not the final authoring state. Reconstruct the
+        # complete saved recipe in this private job before verifying/editing it.
+        source = regenerate(source, list(source.feature_log), lambda: None,
+                            executor=executor, attribute_failures=True)
     if type(suppressed) is not bool or not 0 <= index < len(source.feature_log):
         raise HTTPException(400, detail='Invalid feature suppression target')
     if source.feature_log[index].suppressed == suppressed:
@@ -51,7 +54,7 @@ def prepare_suppression(source, index, suppressed, *, executor, dependency_resol
 
 def seek_suppressed_history(source, position, sub_position):
     """Replay the requested prefix, retaining every saved row and its identity."""
-    from backend.api.part_recipe_edit import regenerate
+    from backend.api.part_history_navigation import replay_prefix, _preserve
 
     log = list(source.feature_log)
     if position < -2:
@@ -68,6 +71,6 @@ def seek_suppressed_history(source, position, sub_position):
                 active = log[:position]
             elif 0 <= sub_position < len(row.children):
                 active[-1] = row.model_copy(update={'children': row.children[:sub_position + 1]})
-    rebuilt = regenerate(source, active, lambda: None)
+    rebuilt = _preserve(source, replay_prefix(source, active), seek=True)
     return rebuilt.copy_with(feature_log=log, feature_log_cursor=cursor,
                              feature_log_sub_cursor=sub_cursor)

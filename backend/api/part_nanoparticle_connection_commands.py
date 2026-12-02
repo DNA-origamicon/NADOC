@@ -17,7 +17,10 @@ from backend.api.part_thiol_commands import MAX_HANDLES, resolve_owned_handles, 
 from backend.core.models import NanoparticleConnectionVersion
 from backend.core.nanoparticle_connections import connection_attaches, next_version_name, polarity_error
 from backend.core.part_command_errors import CommandContractError, ReferenceResolutionError
-from backend.core.part_operation_input import MAX_OPERATION_BYTES, MAX_OPERATION_NODES
+from backend.core.nanoparticle_limits import (
+    MAX_GOLD_REFERENCE_BYTES as MAX_OPERATION_BYTES,
+    MAX_GOLD_REFERENCE_NODES as MAX_OPERATION_NODES,
+)
 from backend.core.part_scope_references import COLLECTIONS, SCHEMAS, identity_index
 
 

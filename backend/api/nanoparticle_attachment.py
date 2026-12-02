@@ -165,7 +165,7 @@ def attach_nanoparticle(
                 ]
             )
             if identity_inputs is None:
-                out = _set_np_version_applied(out, version.id, True)
+                out = _set_np_version_applied(out, version.id, True, fit=False)
             else:
                 from backend.core.nanoparticle_connections import set_version_applied
                 out = set_version_applied(out, version.id, True,
@@ -186,38 +186,7 @@ def attach_nanoparticle(
                 for v in out.nanoparticle_connection_versions
                 if v.applied and v.nanoparticle_id == nanoparticle_id
             ]
-            if not fixed_center and len(applied) == 1:
-                # Start near the reachable shell even if the user selected a
-                # remote overhang. The local solver's 50 nm bound is a search
-                # radius, not a limit on how far authoring can move a particle.
-                seed_geometry = fitting_geometry(
-                    out, strand_ids={selected}, overhang_ids={overhang_id}
-                )
-                root, _ = resolve_overhang_anchor(seed_geometry, overhang_id, "root")
-                if root_bonds[overhang_id] is not None:
-                    root = root_bonds[overhang_id].fixed
-                joint, local = attachment_joint(out, version, seed_geometry)
-                pose = particle.pose.to_array().copy()
-                ray = pose[:3, 3] - root
-                distance = np.linalg.norm(ray)
-                link, radius = np.linalg.norm(joint - root), np.linalg.norm(local)
-                reachable = np.clip(
-                    distance, abs(link - radius) + 0.03, link + radius - 0.03
-                )
-                if distance < 1e-9 or abs(reachable - distance) > 1e-9:
-                    pose[:3, 3] = (
-                        root
-                        + (
-                            ray / distance
-                            if distance > 1e-9
-                            else np.array([0.0, 1.0, 0.0])
-                        )
-                        * reachable
-                    )
-                    out = replace_gold_nanosphere(
-                        out, nanoparticle_id, pose=pose.reshape(-1).tolist()
-                    )
-            if not place_new_graft and (not fixed_center or len(applied) > 1):
+            if fixed_center and not place_new_graft and len(applied) > 1:
                 out, diagnostics = solve_nanoparticle_anchors(
                     out,
                     nanoparticle_id,
@@ -233,7 +202,7 @@ def attach_nanoparticle(
                     raise ValueError(
                         "No feasible pose preserves every applied attachment."
                     )
-            if len(applied) == 1 or place_new_graft:
+            if fixed_center and (len(applied) == 1 or place_new_graft):
                 geometry = obstacle_geometry(out)
                 root, _ = resolve_overhang_anchor(geometry, overhang_id, "root")
                 if root_bonds[overhang_id] is not None:
@@ -353,7 +322,13 @@ def attach_nanoparticle(
                     out = replace_gold_nanosphere(
                         out, nanoparticle_id, pose=pose.reshape(-1).tolist()
                     )
-            geometry = obstacle_geometry(out)
+            from backend.core.nanoparticle_distal_placement import place_distal
+            checked_geometry = {}
+            out, distal_report = place_distal(out, nanoparticle_id,
+                fixed_center=fixed_center, pending_connections=pending_connections,
+                checked_geometry=checked_geometry)
+            geometry = (checked_geometry['nucleotides']
+                        if checked_geometry.get('design') is out else obstacle_geometry(out))
             clearance = particle_clearance(out, geometry, nanoparticle_id)
             warnings = []
             if clearance < -1e-6:
@@ -374,14 +349,16 @@ def attach_nanoparticle(
                 root, _ = resolve_overhang_anchor(geometry, v.overhang_id, "root")
                 before_bond = root_bonds[v.overhang_id]
                 if before_bond is not None:
-                    after_bond = overhang_root_bond(out, v.overhang_id)
+                    checked_anchor = (checked_geometry['anchors'].get(v.overhang_id)
+                                      if checked_geometry.get('design') is out else None)
+                    after_bond = (checked_anchor.root_bond if checked_anchor is not None
+                                  else overhang_root_bond(out, v.overhang_id))
                     if abs(after_bond.length_nm - before_bond.length_nm) > 1e-7:
                         raise ValueError(
                             "Automatic attachment would change a covalent overhang-root bond length."
                         )
-                    export_after = overhang_root_bond(
-                        out, v.overhang_id, fast_bridges=False
-                    )
+                    export_after = (checked_anchor.export_root_bond if checked_anchor is not None
+                                    else overhang_root_bond(out, v.overhang_id, fast_bridges=False))
                     if (
                         abs(
                             export_after.length_nm
@@ -448,6 +425,7 @@ def attach_nanoparticle(
                     ]
                 )
             return out, {
+                **distal_report,
                 "version_id": version.id,
                 "strand_id": selected,
                 "fixed_center": fixed_center,

@@ -40,7 +40,7 @@ def seek_with_recovery(source, position, sub_position, recovery, *, optimized=No
     return seek_recipe(source, position, sub_position)
 
 
-def replay_prefix(source, log):
+def replay_prefix(source, log, *, executor=None):
     from backend.api.part_proof_commands import dependencies, execute
     from backend.api.part_recipe_edit import CommandReplayError, regenerate
     from backend.core.part_structure_gate import require_valid_structure
@@ -48,6 +48,10 @@ def replay_prefix(source, log):
     if source.recipe_root is None or source.recipe_root.version != 1:
         raise HTTPException(409, detail={"code": "history_recipe_unavailable",
             "detail": "This history has no supported recipe root for rebuilding this stage."})
+    if executor is None:
+        from backend.api.part_navigation_worker import needs_worker, replay_bounded
+        if needs_worker(source, log):
+            return replay_bounded(source, log)
     try:
         # Admit only the requested prefix: a broken later feature must not prevent
         # navigating to, or reverting to, the last good stage.
@@ -55,7 +59,7 @@ def replay_prefix(source, log):
             if not dependencies(kind, params).known:
                 raise HTTPException(409, detail={"code": "missing_proof_contract",
                     "feature_id": identity, "detail": f"Cannot rebuild history command {kind}."})
-        candidate = regenerate(source, log, lambda: None, executor=execute,
+        candidate = regenerate(source, log, lambda: None, executor=executor or execute,
                                attribute_failures=True, preserve_document=False)
         require_valid_structure(candidate)
         return candidate

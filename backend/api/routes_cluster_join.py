@@ -40,6 +40,8 @@ def preview(body: ClusterJoinRequest | FreeClusterJoinRequest):
     if design is None:
         raise HTTPException(404, detail="No active design.")
     _guard(design, revision, body)
+    from backend.core.join_terminal_ports import with_bevel_faces
+    body = with_bevel_faces(design, body)
     try:
         identity_seed = join_preview_token(design, body)[:14]
         candidate, report = (propose_free_cluster_join if isinstance(body, FreeClusterJoinRequest) else propose_cluster_join)(design, body, identity_seed=identity_seed)
@@ -62,6 +64,8 @@ def apply(body: ClusterJoinRequest | FreeClusterJoinRequest):
     from backend.api import part_join_preview
     from backend.core.part_flexible_choices import apply_flexible_choices
 
+    from backend.core.join_terminal_ports import with_bevel_faces
+    body = with_bevel_faces(state.get_or_404(), body)
     report = None
     identity_seed = body.preview_token[:14] if body.preview_token else None
     params = {**body.model_dump(mode="json"), "bridge_identity_seed": identity_seed}
@@ -83,7 +87,7 @@ def apply(body: ClusterJoinRequest | FreeClusterJoinRequest):
         except ValueError as exc:
             raise HTTPException(422, detail=str(exc)) from exc
         return result, MutationReport(
-            new_helix_origins={b["helix_id"]: None for b in report["bridges"] if "helix_id" in b}
+            new_helix_origins={b["helix_id"]: None for b in report["bridges"] if "helix_id" in b and not b.get("seam")}
         )
 
     updated, validation, entry = state.mutate_with_feature_log(

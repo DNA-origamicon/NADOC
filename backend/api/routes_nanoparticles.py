@@ -60,13 +60,17 @@ class NanoparticlePatch(BaseModel):
     diameter_nm: Optional[float] = Field(default=None, gt=0.0, le=1000.0)
     pose: Optional[list[float]] = None
     gizmo_move: Optional[GizmoMove] = None
+    duplex_moves: list[dict] | None = None
     coating: Optional[StreptavidinRequest] = None
+
+
+from backend.core.nanoparticle_limits import MAX_GOLD_HANDLES
 
 
 class ThiolConjugationRequest(BaseModel):
     scheme: Literal["direct_thiol", "alkyl_thiol", "peg_thiol", "peg_backfill"] = "direct_thiol"
     sequence: str = Field(min_length=1, max_length=500)
-    count: int = Field(ge=1, le=10000)
+    count: int = Field(ge=1, le=MAX_GOLD_HANDLES)
     attach_end: Literal["5p", "3p"] = "5p"
     spacer_nm: Optional[float] = Field(default=None, ge=0.0, le=100.0)
     seed: int = 1
@@ -187,9 +191,10 @@ def patch_nanoparticle(nanoparticle_id: str, body: NanoparticlePatch, expected_r
     if particle.kind == 'gold_nanosphere' and enabled('streptavidin-coating') and (particle.coating is not None or body.coating is not None):
         return coating_patch(nanoparticle_id, body, expected_revision=expected_revision, expected_design_id=expected_design_id)
     if enabled('nanoparticle-bound-move') and any(v.applied and v.nanoparticle_id == nanoparticle_id for v in current.nanoparticle_connection_versions):
-        if body.gizmo_move is None or body.model_fields_set != {'gizmo_move'}:
+        if body.gizmo_move is None or not body.model_fields_set <= {'gizmo_move', 'duplex_moves'}:
             raise HTTPException(422, 'Bound nanoparticle motion requires only the explicit Move/Rotate gesture.')
-        return start('nanoparticle-bound-move', {'nanoparticle_id': nanoparticle_id, 'gizmo_move': body.gizmo_move.model_dump()},
+        return start('nanoparticle-bound-move', {'nanoparticle_id': nanoparticle_id, 'gizmo_move': body.gizmo_move.model_dump(),
+            **({'duplex_moves': body.duplex_moves} if body.duplex_moves is not None else {})},
             expected_revision=expected_revision, expected_design_id=expected_design_id)
     from backend.api.part_quantum_dot_commands import route_native_target as native_dot, record as record_dot
     if particle.kind == "quantum_dot" and body.coating is None and native_dot(current, nanoparticle_id):
@@ -542,12 +547,22 @@ def _validate_np_direct_duplex(design: Design, duplex: Duplex) -> None:
         raise HTTPException(error.status_code, detail=error.detail) from error
 
 
-def _set_np_version_applied(design: Design, version_id: str, applied: bool) -> Design:
+def _set_np_version_applied(design: Design, version_id: str, applied: bool, *, fit=True) -> Design:
     from backend.core.nanoparticle_connections import ConnectionApplicationError, set_version_applied
     try:
-        return set_version_applied(design, version_id, applied)
+        if applied and fit:
+            from backend.core.nanoparticle_distal_placement import prepare_distal_application
+            design = prepare_distal_application(design, version_id)
+        result = set_version_applied(design, version_id, applied)
+        if applied and fit:
+            from backend.core.nanoparticle_distal_placement import place_distal
+            version = next(v for v in result.nanoparticle_connection_versions if v.id == version_id)
+            result, _ = place_distal(result, version.nanoparticle_id)
+        return result
     except ConnectionApplicationError as error:
         raise HTTPException(error.status_code, detail=error.detail) from error
+    except ValueError as error:
+        raise HTTPException(422, detail=str(error)) from error
 
 
 def _next_np_version_name(design: Design, nanoparticle_id: str, strand_id: str, overhang_id: str) -> str:

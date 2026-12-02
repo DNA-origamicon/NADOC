@@ -268,7 +268,7 @@ def test_existing_source_entry_count_and_cumulative_byte_bounds_apply(monkeypatc
 @pytest.mark.parametrize("kind,params,parameter,format,media,limit", [
     ("protein-import", {}, "source", "pdb", "chemical/x-pdb", 250_000),
     ("aptamer-import", {}, "source", "pdb", "chemical/x-pdb", 150_000),
-    ("cadnano-import", {}, "source", "cadnano-v2", "application/json", 100_000),
+    ("cadnano-import", {}, "source", "cadnano-v2", "application/json", 500_000),
     ("nanoparticle-create", {"quantum_dot_version": 1}, "source", "quantum-dot-catalog", "application/json", 65_536),
     ("nanoparticle-patch", {"coating_version": 1, "action": "set"}, "coverage_source", "json", "application/json", 4_096),
 ])

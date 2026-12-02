@@ -43,17 +43,24 @@ def _deleted_slots(design: Design) -> set[tuple[str, int]]:
     return deleted
 
 
-def unpaired_bead_keys(design: Design) -> set[tuple[str, int, Direction]]:
+def unpaired_bead_keys(
+    design: Design, *, helix_ids: frozenset[str] | None = None
+) -> set[tuple[str, int, Direction]]:
     """Set of (helix_id, bp, direction) beads with NO Watson-Crick partner.
 
     A bead is single-stranded (ssDNA) iff the opposite-direction slot at the same
     (helix_id, bp) is unoccupied. Broader than ``overhang_id`` — catches unpaired
     scaffold runs at a hinge (the mini_hinge tethers).
+
+    A partner occupies the same helix, so a helix-scoped query can omit other
+    helices without changing pairing classifications on the requested ones.
     """
     deleted = _deleted_slots(design)
     occupied: set[tuple[str, int, Direction]] = set()
     for s in design.strands:
         for d in s.domains:
+            if helix_ids is not None and d.helix_id not in helix_ids:
+                continue
             for bp in _domain_bead_bps(d):
                 if (d.helix_id, bp) not in deleted:
                     occupied.add((d.helix_id, bp, d.direction))

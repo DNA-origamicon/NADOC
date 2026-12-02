@@ -153,7 +153,7 @@ def test_stale_revision_and_incompatible_sequence_do_not_mutate(attachment_sourc
     assert state.get_design() == before
 
 
-def test_collision_is_advisory_for_an_otherwise_reachable_attachment(attachment_source):
+def test_blocked_distal_attachment_is_atomic(attachment_source):
     from backend.core.models import Nanoparticle
 
     source, pid = attachment_source
@@ -162,11 +162,8 @@ def test_collision_is_advisory_for_an_otherwise_reachable_attachment(attachment_
         nanoparticles=[*source.nanoparticles, Nanoparticle(diameter_nm=1000)]
     )
     before = source.model_dump_json()
-    out, report = attach_nanoparticle(source, pid, "target_3p")
-    assert report["residual_nm"] < 0.02
-    assert report["clearance_nm"] < 0
-    assert report["warnings"]
-    assert out.nanoparticle_connection_versions[-1].applied
+    with pytest.raises(ValueError, match="No collision-free distal placement"):
+        attach_nanoparticle(source, pid, "target_3p")
     assert source.model_dump_json() == before
 
 

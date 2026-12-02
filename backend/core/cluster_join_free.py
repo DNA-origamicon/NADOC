@@ -4,11 +4,10 @@ Exact matching maximizes compatible connections across nearby fixed clusters.
 Unrouted attachments splice precursor strands; routed joins retain linear paths.
 """
 
-import math
 from typing import Literal
 
 import numpy as np
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import ConfigDict, Field, field_validator
 from scipy.spatial import cKDTree
 from scipy.spatial.transform import Rotation
 
@@ -26,6 +25,7 @@ from backend.core.cluster_join import (
     join_preview_token,
 )
 from backend.core.constants import SSDNA_RISE_PER_BASE_NM, BDNA_RISE_PER_BP
+from backend.core.join_options import JoinBridgeOptions, flexible_bridge_length
 from backend.core.models import (
     Direction,
     Domain,
@@ -45,7 +45,7 @@ from backend.core.topology_integrity import (
 )
 
 
-class FreeClusterJoinRequest(BaseModel):
+class FreeClusterJoinRequest(JoinBridgeOptions):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     mode: Literal["free"] = "free"
     moving_cluster_id: str
@@ -69,14 +69,12 @@ def _endpoint(port, side):
     return tuple(port[side][k] for k in ("helix_id", "bp_index", "direction"))
 
 
-def _bridge(start, end, geo, *, extra_bases=0):
+def _bridge(start, end, geo, *, extra_bases=0, minimum=3, maximum=64):
     from backend.physics.oxdna_interface import _flexible_arc_points, _perp_bow
 
     pa, pb = geo[start][0], geo[end][0]
     span = float(np.linalg.norm(pb - pa))
-    n = max(3, math.ceil(span * 1.15 / SSDNA_RISE_PER_BASE_NM)) + extra_bases
-    if n > 64:
-        raise ValueError("Connector exceeds 64 nucleotides.")
+    n = flexible_bridge_length(span, minimum=minimum, maximum=maximum, extra=extra_bases)
     points = [
         pa,
         *_flexible_arc_points(
@@ -96,6 +94,8 @@ def _bridge(start, end, geo, *, extra_bases=0):
 def propose_free_cluster_join(design, body, *, selected_ports=None, identity_seed=None):
     if isinstance(body, dict):
         body = FreeClusterJoinRequest.model_validate(body)
+    from backend.core.join_terminal_ports import with_bevel_faces
+    body = with_bevel_faces(design, body)
     if design.id != body.expected_design_id:
         raise ValueError("Active design changed.")
     clusters = {c.id: c for c in design.cluster_transforms}
@@ -121,7 +121,7 @@ def propose_free_cluster_join(design, body, *, selected_ports=None, identity_see
     moving_ports = (
         [selected_ports[1]]
         if selected_ports
-        else _ports(design, moving, native_geo, dense=True)
+        else _ports(design, moving, native_geo, dense=True, bevel_faces=body.bevel_faces)
     )
     rot = Rotation.from_quat(body.world_rotation).as_matrix()
     translation = np.asarray(body.world_translation)
@@ -136,6 +136,14 @@ def propose_free_cluster_join(design, body, *, selected_ports=None, identity_see
     moved.translation = (
         rot @ (pivot + np.asarray(moving.translation)) + translation - pivot
     ).tolist()
+    if body.method == 'corner':
+        from backend.core.join_corner import propose_corner_join
+        return propose_corner_join(design, result, body, selected_ports=selected_ports,
+                                   identity_seed=identity_seed)
+    if body.method == 'end_to_end':
+        from backend.core.join_end_to_end import propose_end_to_end
+        return propose_end_to_end(design, result, body, selected_ports=selected_ports,
+                                 identity_seed=identity_seed)
     geo = {**native_geo, **_geometry(result, ids)}
     beads = _collision_beads(result)
     fixed_pts = [v for key, v in beads if key[0] not in ids]
@@ -174,7 +182,7 @@ def propose_free_cluster_join(design, body, *, selected_ports=None, identity_see
         for p in (
             [selected_ports[0]]
             if selected_ports
-            else _ports(design, c, native_geo, dense=True)
+            else _ports(design, c, native_geo, dense=True, bevel_faces=body.bevel_faces)
         ):
             if donor is None or p["strand_id"] != donor.id:
                 hosts.setdefault(p["strand_id"], []).append(p)
@@ -201,18 +209,19 @@ def propose_free_cluster_join(design, body, *, selected_ports=None, identity_see
                     or np.dot(direction, normal) > -0.15
                 ):
                     continue
-                bridges = [
-                    _bridge(_endpoint(p, "from"), _endpoint(q, "to"), geo),
-                    _bridge(_endpoint(q, "from"), _endpoint(p, "to"), geo),
-                ]
                 try:
+                    bounds = dict(minimum=body.min_bridge_nt, maximum=body.max_bridge_nt)
+                    bridges = [
+                        _bridge(_endpoint(p, "from"), _endpoint(q, "to"), geo, **bounds),
+                        _bridge(_endpoint(q, "from"), _endpoint(p, "to"), geo, **bounds),
+                    ]
                     _connector_clearance([*existing_bridges, *bridges], beads)
                 except ValueError:
                     continue
                 candidates.append((p, q, distance, bridges))
     candidates.sort(key=lambda pair: (pair[2], pair[0]["id"], pair[1]["id"]))
     involved = {pair[0]["cluster_id"] for pair in candidates}
-    deferred = moving_unrouted or any(
+    deferred = moving_unrouted or any(p.get('_open_end') for p in (selected_ports or moving_ports)) or any(p.get('_open_end') for pair in candidates for p in pair[:2]) or any(
         s.routing_seed
         for c in design.cluster_transforms
         if c.id in involved

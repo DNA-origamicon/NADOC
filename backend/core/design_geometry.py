@@ -241,7 +241,7 @@ def _strand_nucleotide_info(
     # frontend. (helix_id, bp, direction) with no Watson-Crick partner.
     from backend.core.flexible_segments import unpaired_bead_keys
 
-    _unpaired = unpaired_bead_keys(design)
+    _unpaired = unpaired_bead_keys(design, helix_ids=helix_ids)
     for strand in design.strands:
         if not strand.domains:
             continue

@@ -1,7 +1,9 @@
 """Explicit intent and ownership around the existing nanoparticle numerical kernels.
 
-No optimized pose, sampled atoms or fit diagnostics are accepted as inputs.
-V1 admits one source-free particle, one graft layer and at most four anchors.
+Attachment fitting accepts intent, not sampled atoms or fit diagnostics.
+Manual coupled Move/Rotate also accepts explicit rigid duplex gestures, just as
+the cluster tool records its complete set of moved placement owners.
+V1 admits source-free particles, one graft layer per particle and at most four anchors per particle.
 """
 from math import isfinite
 from typing import Annotated
@@ -33,8 +35,15 @@ class FitInputs(_Public):
     fixed_center: StrictBool = False
 
 
+class DuplexMove(BaseModel):
+    model_config = ConfigDict(extra='forbid', strict=True)
+    overhang_id: Id
+    gizmo_move: GizmoMove
+
+
 class MoveInputs(_Public):
     gizmo_move: GizmoMove
+    duplex_moves: list[DuplexMove] | None = Field(default=None, min_length=1, max_length=MAX_ANCHORS)
 
 
 class RelaxInputs(_Public):
@@ -105,29 +114,40 @@ def _reference(identity, detail, path, kind='nanoparticle'):
 
 def _source(design, nanoparticle_id):
     prepared = application._prepare_source(design)
-    if len(design.nanoparticles) != 1 or design.nanoparticles[0].id != nanoparticle_id:
-        _unsupported('Fitting v1 requires exactly the selected uncoated gold particle')
-    if len(design.nanoparticle_conjugations) != 1:
-        _unsupported('Fitting v1 requires one graft layer')
-    owner = design.nanoparticle_conjugations[0]
-    if owner.nanoparticle_id != nanoparticle_id or not 1 <= len(owner.surface_strands) <= 16:
+    pending._resolve(prepared.index, 'nanoparticle', nanoparticle_id, 'nanoparticle_id')
+    owners = {owner.nanoparticle_id: owner for owner in design.nanoparticle_conjugations}
+    if len(owners) != len(design.nanoparticle_conjugations):
+        _unsupported('Fitting requires one graft layer per particle')
+    if nanoparticle_id not in owners:
+        _unsupported('The selected particle requires one graft layer')
+    versions = sorted([v for v in design.nanoparticle_connection_versions if v.applied], key=lambda v: v.id)
+    if len(design.nanoparticle_connection_versions) > application.MAX_VERSIONS:
+        _unsupported('Fitting admits at most 128 versions')
+    if {v.duplex_id for v in versions} != {d.id for d in design.duplexes}:
+        _unsupported('Fitting source has an unrelated or unowned duplex')
+    if (len({v.strand_id for v in versions}) != len(versions)
+            or len({v.overhang_id for v in versions}) != len(versions)
+            or any(v.nanoparticle_id not in owners for v in versions)):
+        _unsupported('Fitting anchors have duplicate or missing ownership')
+    for particle_id, owner in owners.items():
+        pending._resolve(prepared.index, 'nanoparticle', particle_id, 'nanoparticle_id')
+        owned_versions = [v for v in versions if v.nanoparticle_id == particle_id]
+        _validate_graft(design, prepared, owner, owned_versions)
+    return owners[nanoparticle_id], [v for v in versions if v.nanoparticle_id == nanoparticle_id]
+
+
+def _validate_graft(design, prepared, owner, versions):
+    if not 1 <= len(owner.surface_strands) <= application.MAX_APPLICATION_HANDLES:
         _unsupported('Fitting graft ownership exceeds the admitted scope')
     if (owner.requested_count != len(owner.surface_strands)
             or not isfinite(owner.spacer_nm) or not 0 <= owner.spacer_nm <= 1000
             or any(len({getattr(r, field) for r in owner.surface_strands}) != len(owner.surface_strands)
                    for field in ('strand_id', 'overhang_id'))):
         _unsupported('Fitting graft records require exact count and unique ownership')
-    versions = sorted([v for v in design.nanoparticle_connection_versions if v.applied], key=lambda v: v.id)
-    if len(versions) > MAX_ANCHORS or len(design.nanoparticle_connection_versions) > application.MAX_VERSIONS:
-        _unsupported('Fitting v1 admits at most four applied anchors and 128 versions')
-    if {v.duplex_id for v in versions} != {d.id for d in design.duplexes}:
-        _unsupported('Fitting source has an unrelated or unowned duplex')
-    if len({v.strand_id for v in versions}) != len(versions) or len({v.overhang_id for v in versions}) != len(versions):
-        _unsupported('Fitting anchors have duplicate handle or target ownership')
+    if len(versions) > MAX_ANCHORS:
+        _unsupported('Fitting admits at most four applied anchors per particle')
     by_strand = {v.strand_id: v for v in versions}
     for version in versions:
-        if version.nanoparticle_id != nanoparticle_id:
-            _unsupported('Fitting anchor belongs to another particle')
         if version.residual_nm is not None and (not isfinite(version.residual_nm) or version.residual_nm < 0):
             _unsupported('Fitting source residual is invalid')
         # Reuse the exact structural restoration check. Relaxed status is an
@@ -156,7 +176,6 @@ def _source(design, nanoparticle_id):
                 _unsupported('Fitting free carrier is shared by another handle')
         elif record.strand_id not in by_strand or by_strand[record.strand_id].overhang_id != record.bound_overhang_id:
             _unsupported('Fitting source contains an unowned legacy direct binding')
-    return owner, versions
 
 
 def prepare_command(kind, design, params, *, history_seed, created_at):
@@ -189,8 +208,15 @@ def validate_inputs(kind, design, params):
         index, _ = identity_index(design)
         if any(identity in {key[1] for key in index} for identity in (command.version_id, command.duplex_id)):
             _unsupported('Fitting output identity already exists')
-    elif not versions or (isinstance(command, MoveRequest) and len(versions) != 1):
+    elif not versions or (isinstance(command, MoveRequest) and command.duplex_moves is None and len(versions) != 1):
         _unsupported('Bound motion requires one anchor; collective relaxation requires at least one')
+    if isinstance(command, MoveRequest) and command.duplex_moves is not None:
+        selected = [m.overhang_id for m in command.duplex_moves]
+        if len(set(selected)) != len(selected) or set(selected) != {v.overhang_id for v in versions}:
+            _unsupported('Tethered Move/Rotate must include every applied overhang exactly once')
+        clusters = [c.overhang_duplex_driver_id for c in design.cluster_transforms]
+        if any(clusters.count(identity) != 1 for identity in selected):
+            _unsupported('Tethered Move/Rotate requires each owned rigid duplex cluster')
     return command
 
 
@@ -205,6 +231,10 @@ def evaluate(kind, design, params):
         candidate, diagnostics = attach_nanoparticle(design, command.nanoparticle_id, command.overhang_id,
             strand_id=command.strand_id, fixed_center=command.fixed_center,
             identity_inputs={key: getattr(command, key) for key in ('version_id', 'duplex_id', 'created_at', 'history_seed')})
+    elif isinstance(command, MoveRequest) and command.duplex_moves is not None:
+        from backend.core.nanoparticle_tether_move import move_tethered_nanoparticle
+        candidate, diagnostics = move_tethered_nanoparticle(design, command.nanoparticle_id,
+            command.gizmo_move, command.duplex_moves)
     elif isinstance(command, MoveRequest):
         from backend.core.nanoparticle import constrained_nanoparticle_move
         from backend.core.design_geometry import fitting_geometry

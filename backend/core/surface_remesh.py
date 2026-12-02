@@ -16,34 +16,20 @@ from backend.core.surface_progress import report
 
 
 def _edge_table(faces):
-    edges = np.sort(
-        np.concatenate([faces[:, [0, 1]], faces[:, [1, 2]], faces[:, [2, 0]]]), axis=1
-    )
-    # Integer keys avoid NumPy's expensive structured row sorting on millions
-    # of edges. Vertex indices fit int32 in the mesh wire format.
+    from backend.core.surface_kernels import edge_keys, edge_connectivity
+
     stride = int(faces.max()) + 1
-    keys = edges[:, 0] * stride + edges[:, 1]
-    # One stable ordering supplies unique edges, face ownership, and inverse
-    # indices. Previously np.unique plus argsort(inverse) sorted these twice.
+    keys = edge_keys(faces, stride)
     order = np.argsort(keys, kind="stable")
     sorted_keys = keys[order]
-    starts = np.r_[0, np.flatnonzero(sorted_keys[1:] != sorted_keys[:-1]) + 1]
-    counts = np.diff(np.r_[starts, len(keys)])
-    unique_keys = sorted_keys[starts]
-    unique = np.column_stack([unique_keys // stride, unique_keys % stride])
-    inverse = np.empty(len(keys), dtype=np.int64)
-    inverse[order] = np.repeat(np.arange(len(starts)), counts)
-    paired = np.flatnonzero(counts == 2)
-    owners = np.tile(np.arange(len(faces)), 3)[order]
-    adjacent = np.column_stack([owners[starts[paired]], owners[starts[paired] + 1]])
-    return unique, inverse.reshape(3, -1).T, paired, adjacent
+    del keys
+    return edge_connectivity(sorted_keys, order, stride, len(faces))
 
 
 def _normals(vertices, faces):
-    tri = vertices[faces]
-    cross = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
-    size = np.linalg.norm(cross, axis=1)
-    return cross / np.maximum(size[:, None], 1e-30), size
+    from backend.core.surface_kernels import face_normals
+
+    return face_normals(vertices, faces)
 
 
 def remesh_sharp_patches(
@@ -78,31 +64,17 @@ def remesh_sharp_patches(
     midpoint_ids[split_ids] = len(original) + np.arange(len(split_ids))
     vertices = np.concatenate([original, original[split_edges].mean(axis=1)])
     mids = midpoint_ids[face_edges]
-    changed = np.any(mids >= 0, axis=1)
-    refined = []
-    for (a, b, c), (ab, bc, ca) in zip(faces[changed], mids[changed]):
-        count = int(ab >= 0) + int(bc >= 0) + int(ca >= 0)
-        if count == 3:
-            refined.extend([(a, ab, ca), (ab, b, bc), (ca, bc, c), (ab, bc, ca)])
-        elif count == 1:
-            if bc >= 0:
-                a, b, c, ab = b, c, a, bc
-            elif ca >= 0:
-                a, b, c, ab = c, a, b, ca
-            refined.extend([(a, ab, c), (ab, b, c)])
-        else:
-            # Rotate so the unsplit edge is ca.
-            if ab < 0:
-                a, b, c, ab, bc = b, c, a, bc, ca
-            elif bc < 0:
-                a, b, c, ab, bc = c, a, b, ca, ab
-            refined.extend([(ab, b, bc), (a, ab, c), (ab, bc, c)])
-    new_faces = np.concatenate([faces[~changed], np.asarray(refined)])
+    from backend.core.surface_kernels import refine_faces
+
+    new_faces = refine_faces(faces, mids)
     # Local relaxation includes original sharp endpoints and new edge midpoints;
     # all other vertices (including the patch rim) remain exactly unchanged.
     active = np.unique(
         np.r_[edges[sharp].ravel(), np.arange(len(original), len(vertices))]
     )
+    # Full-mesh detection buffers are no longer needed during local relaxation.
+    del edges, face_edges, paired, adjacent, normals, cosines, selected_faces
+    del split_edges, midpoint_ids, mids, faces
     local_face_mask = np.any(np.isin(new_faces, active), axis=1)
     # Include a fixed face ring so the objective sees turns across the patch rim.
     rim = np.unique(new_faces[local_face_mask])

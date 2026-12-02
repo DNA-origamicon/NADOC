@@ -160,8 +160,8 @@ def test_incoming_consumers_or_shared_ownership_block_destructive_native_command
 
 
 @pytest.mark.parametrize("change", [
-    {"thiol_version": True}, {"thiol_version": 2}, {"count": True}, {"count": 129},
-    {"count": 128, "sequence": "A" * 500}, {"sequence": "AUGC"}, {"history_seed": "unknown"},
+    {"thiol_version": True}, {"thiol_version": 2}, {"count": True}, {"count": commands.MAX_HANDLES + 1},
+    {"count": commands.MAX_HANDLES, "sequence": "A" * 500}, {"sequence": "AUGC"}, {"history_seed": "unknown"},
     {"spacer_nm": float("nan")}, {"seed": 2**63}, {"saved_helices": []},
     {"replace_conjugation_ids": ["graft", "graft"]},
 ])
@@ -172,8 +172,8 @@ def test_recipe_schema_is_strict_and_bounded(change):
 
 def test_native_route_bound_does_not_silently_reduce_supported_legacy_count():
     assert commands.native_route_eligible(source(), "gold", count=128, sequence="ACGT")
-    assert not commands.native_route_eligible(source(), "gold", count=129, sequence="ACGT")
-    assert not commands.native_route_eligible(source(), "gold", count=128, sequence="A" * 500)
+    assert not commands.native_route_eligible(source(), "gold", count=commands.MAX_HANDLES + 1, sequence="ACGT")
+    assert not commands.native_route_eligible(source(), "gold", count=commands.MAX_HANDLES, sequence="A" * 500)
 
 
 def test_existing_output_id_or_dangling_consumer_cannot_be_claimed():

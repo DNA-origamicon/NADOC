@@ -18,7 +18,7 @@ from backend.core.part_operation_input import validate_operation_input
 class EvaluationRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    operation: Literal["verify", "append", "edit", "delete", "reorder", "suppress", "repair", "selection", "batch", "generate"]
+    operation: Literal["verify", "append", "edit", "delete", "reorder", "suppress", "repair", "selection", "batch", "generate", "revert"]
     kind: Literal["photoproduct-create", "photoproduct-relax", "duplex-relax", "streptavidin-coating", "nanoparticle-biotin-dna",
                   "nanoparticle-attach-overhang", "nanoparticle-bound-move", "nanoparticle-connection-relax",
                   "linear-pattern", "circular-pattern", "overhang-bulk",
@@ -39,6 +39,12 @@ class EvaluationRequest(BaseModel):
     @model_validator(mode="after")
     def complete_operation(self):
         validate_operation_input(self.params)
+        if self.operation == "revert":
+            if (self.index is None or self.expected_revision is None or self.kind is not None
+                    or self.params is not None or self.destination is not None or self.suppressed is not None
+                    or self.cascade or self.repair is not None or self.selection is not None or self.batch is not None):
+                raise ValueError("Revert needs an index, optional child index and expected revision only")
+            return self
         if self.operation == "suppress":
             if (self.index is None or self.suppressed is None or self.expected_revision is None
                     or self.destination is not None or self.params is not None or self.kind is not None
@@ -220,7 +226,7 @@ def _evaluate_geometry(source, operation, *, executor=None, dependency_resolver=
 def _evaluate(source, operation, *, executor=None, dependency_resolver=None, input_binder=None):
     """Return a result/candidate without touching a document or decoding recovery."""
     from backend.api.part_proof_commands import dependencies, execute, execute_long
-    from backend.api.part_recipe_edit import prepare_change
+    from backend.api.part_recipe_edit import prepare_change, CommandReplayError
     from backend.core.validator import validate_design
 
     dependency_resolver = dependency_resolver or dependencies
@@ -265,6 +271,9 @@ def _evaluate(source, operation, *, executor=None, dependency_resolver=None, inp
                 return result
             candidate, validation = result["candidate"], result["validation"]
             metadata["repair"] = {**result["repair"], "authoring_changes": _authoring_changes(source, candidate)}
+        elif request.operation == "revert":
+            from backend.api.part_history_revert import prepare_revert
+            candidate, validation = prepare_revert(source, request.index, request.sub_index, executor)
         elif request.operation == "suppress":
             from backend.api.part_history_suppression import prepare_suppression
 
@@ -308,6 +317,8 @@ def _evaluate(source, operation, *, executor=None, dependency_resolver=None, inp
     except ProofBudgetExceeded as exc:
         return {"status": "unverified", "issues": [{"code": "command_limit", "detail": str(exc)}],
                 "native_editable": False}
+    except CommandReplayError as exc:
+        return {"status": "failed", "issues": [{**exc.issue, "feature_id": exc.feature_id}], "native_editable": False}
     except CommandContractError as exc:
         return {"status": exc.status, "issues": [exc.as_issue()], "native_editable": False}
     except ValueError as exc:

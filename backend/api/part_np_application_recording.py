@@ -17,6 +17,18 @@ from backend.core.part_command_errors import CommandContractError
 
 
 def try_record_locked(kind, particle_id, choices, *, session, source, version_id=None, version=None):
+    # The synchronous version lifecycle also runs numerical placement. Match
+    # the recipe worker's numerical contract for authoring and recording.
+    from threadpoolctl import threadpool_limits
+    # Load both BLAS runtimes before installing the limit.
+    from importlib import import_module
+    import_module("scipy.linalg")
+    with threadpool_limits(limits=1):
+        return _record_locked(kind, particle_id, choices, session=session, source=source,
+                              version_id=version_id, version=version)
+
+
+def _record_locked(kind, particle_id, choices, *, session, source, version_id=None, version=None):
     """Called only by the lock-owning ordinary connection dispatcher."""
     from backend.api import state
     from backend.api.feature_recording import record_feature
@@ -96,6 +108,8 @@ def try_record_locked(kind, particle_id, choices, *, session, source, version_id
         if action != "rename":
             values["applied"] = applying
     if applying:
+        from backend.core.part_np_fitting_contract import contract_defaults
+        values['placement_engine'] = contract_defaults()['engine']
         values.update(duplex_id=str(uuid4()), duplex_created_at=time())
     body = application.parse_command(kind, values)
     bound = application._bind_command(kind, source, body, selection)

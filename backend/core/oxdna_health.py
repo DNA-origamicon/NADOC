@@ -4321,8 +4321,13 @@ def pack_surface_bin(data: dict) -> bytes:
         data.get("vertices") if data.get("vertices") is not None else [],
         dtype=np.float32,
     )
-    f = np.asarray(
-        data.get("faces") if data.get("faces") is not None else [], dtype=np.uint32
+    faces = data.get("faces")
+    # Native meshes already have 32-bit indices: signed-to-unsigned conversion
+    # has identical bits, so reuse their storage instead of copying every face.
+    f = (
+        faces.view(np.uint32)
+        if isinstance(faces, np.ndarray) and faces.dtype == np.int32
+        else np.asarray(faces if faces is not None else [], dtype=np.uint32)
     )
     nv, nf = v.size // 3, f.size // 3
     if data.get("vertex_colors") is not None and len(data["vertex_colors"]):
@@ -4363,13 +4368,17 @@ def pack_surface_bin(data: dict) -> bytes:
     # (LESSONS D15). Absent from producers that have no nucleotide identity (the oxDNA
     # frame-surface overlay), and the client falls back to the strand table.
     nuc_block = _index_block("vertex_nuc_index_table", "vertex_nuc_index")
-    return (
-        struct.pack("<IIII", 0x4E535246, nv, nf, color_kind)
-        + v.tobytes()
-        + f.tobytes()
-        + color_bytes
-        + strand_block
-        + nuc_block
+    # Join buffer views once instead of repeatedly copying an ever-growing
+    # response. The immutable bytes result preserves the existing wire contract.
+    return b"".join(
+        (
+            struct.pack("<IIII", 0x4E535246, nv, nf, color_kind),
+            memoryview(v.ravel()).cast("B"),
+            memoryview(f.ravel()).cast("B"),
+            color_bytes,
+            strand_block,
+            nuc_block,
+        )
     )
 
 

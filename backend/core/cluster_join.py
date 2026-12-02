@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import math
 from collections import Counter
 
 import numpy as np
@@ -18,6 +17,7 @@ from scipy.spatial import cKDTree
 from scipy.spatial.transform import Rotation
 
 from backend.core.constants import SSDNA_RISE_PER_BASE_NM, BDNA_RISE_PER_BP
+from backend.core.join_options import JoinBridgeOptions, flexible_bridge_length
 from backend.core.design_geometry import (
     native_full_arrays_for_helix,
     _geometry_for_design,
@@ -48,7 +48,7 @@ class JoinSelection(BaseModel):
     port_id: str
 
 
-class ClusterJoinRequest(BaseModel):
+class ClusterJoinRequest(JoinBridgeOptions):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     first: JoinSelection
     second: JoinSelection
@@ -158,12 +158,12 @@ def _connector_clearance(bridges, occupied_beads):
             bridge["to"][key] for key in ("helix_id", "bp_index", "direction")
         ) + (0,)
         for i, point in enumerate(interior):
-            bonded = start if i == 0 else end if i == len(interior) - 1 else None
-            distances, indices = tree.query(point, k=min(2, len(occupied_beads)))
+            bonded = ({start} if i == 0 else set()) | ({end} if i == len(interior) - 1 else set())
+            distances, indices = tree.query(point, k=min(max(2, len(bonded) + 1), len(occupied_beads)))
             for distance, index in zip(
                 np.atleast_1d(distances), np.atleast_1d(indices)
             ):
-                if occupied_beads[int(index)][0] != bonded:
+                if occupied_beads[int(index)][0] not in bonded:
                     minimum = min(minimum, float(distance))
             particles.append((leg, i, point))
     for j, (leg, index, point) in enumerate(particles):
@@ -229,7 +229,7 @@ def _scope_reason(design, cluster):
     return None
 
 
-def _ports(design, cluster, geo, *, dense=False):
+def _ports(design, cluster, geo, *, dense=False, bevel_faces=None):
     ids = set(cluster.helix_ids)
     helices = {h.id: h for h in design.helices}
     records = {
@@ -359,6 +359,9 @@ def _ports(design, cluster, geo, *, dense=False):
                     # Potential blunt turns between adjacent precursor helices.
                     if abs(a[1] - b[1]) <= 3 and np.linalg.norm(geo[a][1] - geo[b][1]) <= 3.5:
                         add(a, b, "end", len(strand.domains)-1, dm.end_bp)
+    from backend.core.join_terminal_ports import open_bevel_ports
+    existing = {p['id'] for p in ports}
+    ports.extend(p for p in open_bevel_ports(design, cluster, geo, bevel_faces) if p['id'] not in existing)
     reserved = set()
     for constraint in design.cluster_join_constraints:
         for port in (constraint.first, constraint.second):
@@ -509,6 +512,8 @@ def _validate_moving_cluster(design, host, donor, second):
 def propose_cluster_join(design: Design, body: ClusterJoinRequest | dict, *, identity_seed=None):
     if isinstance(body, dict):
         body = ClusterJoinRequest.model_validate(body)
+    from backend.core.join_terminal_ports import with_bevel_faces
+    body = with_bevel_faces(design, body)
     if body.expected_design_id != design.id:
         raise ValueError("Active design changed.")
     if body.first.cluster_id == body.second.cluster_id:
@@ -532,7 +537,7 @@ def propose_cluster_join(design: Design, body: ClusterJoinRequest | dict, *, ide
     chosen = []
     for c, selection in ((first, body.first), (second, body.second)):
         port = next(
-            (p for p in _ports(design, c, geo) if p["id"] == selection.port_id), None
+            (p for p in _ports(design, c, geo, bevel_faces=body.bevel_faces) if p["id"] == selection.port_id), None
         )
         if port is None:
             raise ValueError(
@@ -546,7 +551,8 @@ def propose_cluster_join(design: Design, body: ClusterJoinRequest | dict, *, ide
         raise ValueError(
             "These clusters already share a scaffold; this join would split its route."
         )
-    deferred = any(s.routing_seed for s in design.scaffolds() if any(d.helix_id in set(first.helix_ids + second.helix_ids) for d in s.domains))
+    deferred = (p.get('_open_end') or q.get('_open_end') or
+        any(s.routing_seed for s in design.scaffolds() if any(d.helix_id in set(first.helix_ids + second.helix_ids) for d in s.domains)))
     if not deferred:
         dfirst, dlast = _validate_moving_cluster(design, host, donor, second)
     a = tuple(p["from"][k] for k in ("helix_id", "bp_index", "direction"))
@@ -570,10 +576,13 @@ def propose_cluster_join(design: Design, body: ClusterJoinRequest | dict, *, ide
     translation = (
         fixed_center + np.asarray(p["normal"]) * body.gap_nm - rot @ moving_center
     )
-    if deferred:
+    if deferred or body.method in ('end_to_end', 'corner'):
         from backend.core.cluster_join_free import FreeClusterJoinRequest, propose_free_cluster_join
         free_body = FreeClusterJoinRequest(moving_cluster_id=second.id, fixed_cluster_id=first.id,
             world_translation=translation.tolist(), world_rotation=Rotation.from_matrix(rot).as_quat().tolist(),
+            min_bridge_nt=body.min_bridge_nt, max_bridge_nt=body.max_bridge_nt,
+            method=body.method, max_trim_bp=body.max_trim_bp, max_extend_bp=body.max_extend_bp,
+            bevel_faces=body.bevel_faces,
             reach_nm=10, expected_design_id=body.expected_design_id, expected_revision=body.expected_revision)
         result, report = propose_free_cluster_join(design, free_body, selected_ports=(p, q), identity_seed=identity_seed)
         report.update(token=join_preview_token(design, body), preview_token=join_preview_token(design, body), mode="manual")
@@ -625,11 +634,7 @@ def propose_cluster_join(design: Design, body: ClusterJoinRequest | dict, *, ide
     for j, (start, end) in enumerate(((a, d), (c, b))):
         pa, pb = geo[start][0], geo[end][0]
         span = float(np.linalg.norm(pb - pa))
-        n = max(3, math.ceil(span * 1.15 / SSDNA_RISE_PER_BASE_NM))
-        if n > 64:
-            raise ValueError(
-                "Connector exceeds 64 nucleotides; choose a closer attachment."
-            )
+        n = flexible_bridge_length(span, minimum=body.min_bridge_nt, maximum=body.max_bridge_nt)
         hid = f"join_ss_{bridge_identity}_{j}"
         addedids.append(hid)
         # The native flexible resolver uses these real particles and seats them

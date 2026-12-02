@@ -1592,7 +1592,7 @@ def _loop_copy_order(direction: Direction, n_copies: int):
     )
 
 
-def _build_sequence_map(design: Design) -> dict[tuple[str, int, str], str]:
+def _build_sequence_map(design: Design, *, strand_ids: set[str] | None = None) -> dict[tuple[str, int, str], str]:
     """
     Returns a mapping (helix_id, bp_index, direction) → base character (A/T/G/C/N).
 
@@ -1610,6 +1610,8 @@ def _build_sequence_map(design: Design) -> dict[tuple[str, int, str], str]:
 
     seq_map: dict[tuple, str] = {}
     for strand in design.strands:
+        if strand_ids is not None and strand.id not in strand_ids:
+            continue
         if not strand.sequence:
             continue
         seq = strand.sequence
@@ -1919,6 +1921,7 @@ def build_atomistic_model(
     _extra_base_placement_sink: "list[dict] | None" = None,
     _two_base_default: bool = True,
     _two_base_phosphate_clearance: bool = True,
+    _emit_strand_ids: "set[str] | None" = None,
     _corner_seam_placement: bool = True,
 ) -> AtomisticModel:
     """
@@ -1979,7 +1982,7 @@ def build_atomistic_model(
             and _two_base_default and _two_base_phosphate_clearance
             and all(value is None for value in (exclude_helix_ids,nuc_pos_override,
                 nuc_frame_override,axis_override,frame_override,xb_pos_override,
-                ext_pos_override,frame_sink,_extra_base_placement_sink))):
+                ext_pos_override,frame_sink,_extra_base_placement_sink,_emit_strand_ids))):
         from backend.library.corner_runtime_store import validated_model
         cached_corner = validated_model(design)
         if cached_corner is not None:
@@ -2033,7 +2036,21 @@ def build_atomistic_model(
     corner_destinations = {(link.five_prime_helix_id, link.five_prime_bp,
                            link.five_prime_direction.value) for link in corner_links}
 
-    seq_map = _build_sequence_map(design)
+    sequence_strands = None
+    if _emit_strand_ids is not None:
+        # Preserve even overlapping strands' sequence precedence. Skip only
+        # strands that cannot supply a key on any emitted domain.
+        intervals = {}
+        for strand in design.strands:
+            if strand.id in _emit_strand_ids:
+                for domain in strand.domains:
+                    intervals.setdefault((domain.helix_id, domain.direction), []).append(
+                        (min(domain.start_bp, domain.end_bp), max(domain.start_bp, domain.end_bp)))
+        sequence_strands = {strand.id for strand in design.strands if any(
+            min(domain.start_bp, domain.end_bp) <= hi and max(domain.start_bp, domain.end_bp) >= lo
+            for domain in strand.domains
+            for lo, hi in intervals.get((domain.helix_id, domain.direction), ()))}
+    seq_map = _build_sequence_map(design, strand_ids=sequence_strands)
 
     # Pre-compute the 3′-terminal keys (domain.end_bp) that immediately precede
     # extra-base crossover junctions.  These keys must be skipped in the direct
@@ -2098,6 +2115,13 @@ def build_atomistic_model(
 
     # Cache nucleotide positions per helix (avoid recomputing for each domain)
     nuc_pos_cache: dict[str, dict[tuple[int, Direction], NucleotidePosition]] = {}
+    emitted_bps: dict[str, set[int]] = {}
+    if _emit_strand_ids is not None:
+        for strand in design.strands:
+            if strand.id in _emit_strand_ids:
+                for domain in strand.domains:
+                    emitted_bps.setdefault(domain.helix_id, set()).update(
+                        _atomistic_domain_bp_range(domain, strand))
 
     # Cache helix axis geometry for radial correction: (axis_start, axis_hat)
     _helix_axis_cache: dict[str, tuple[_np.ndarray, _np.ndarray, int]] = {}
@@ -2131,6 +2155,11 @@ def build_atomistic_model(
     for strand in design.strands:
         chain_id = strand_to_chain[strand.id]
         seq_num_in_chain = 0
+        # Read-only sparse atom queries retain the complete design for sequence,
+        # phase, topology and deformation context. Only emission is restricted.
+        # Callers needing coupled insert/scaffold placement use the full build.
+        if _emit_strand_ids is not None and strand.id not in _emit_strand_ids:
+            continue
 
         for domain in strand.domains:
             h_id = domain.helix_id
@@ -2147,7 +2176,9 @@ def build_atomistic_model(
             if h_id not in nuc_pos_cache:
                 _npc: dict[tuple, NucleotidePosition] = {}
                 _copy_cnt: dict[tuple, int] = {}
-                for _nuc in nucleotide_positions(helix):
+                for _nuc in nucleotide_positions(
+                    helix, bp_indices=emitted_bps.get(h_id) if _emit_strand_ids is not None else None
+                ):
                     _base = (_nuc.bp_index, _nuc.direction)
                     _k = _copy_cnt.get(_base, 0)
                     _npc[(_nuc.bp_index, _nuc.direction, _k)] = _nuc
@@ -2505,7 +2536,8 @@ def build_atomistic_model(
 
     holliday_bows = (
         _scaffold_holliday_bridge_bows(design, _bridge_atom_position)
-        if fast_bridges
+        if fast_bridges and (_emit_strand_ids is None or any(
+            s.is_scaffold and s.id in _emit_strand_ids for s in design.strands))
         else {}
     )
 

@@ -10,7 +10,8 @@ ENGINE_ID = 'nadoc.nanoparticle-fitting-native.v1'
 _ROOT = Path(__file__).resolve().parents[2]
 SOURCE_PATHS = tuple(sorted(set(DNA_PATHS + tuple('backend/core/' + name + '.py' for name in (
     'part_np_fitting_contract', 'nanoparticle', 'nanoparticle_connections', 'nanoparticle_attachment_fit',
-    'nanoparticle_attachment_obstacles', 'nanoparticle_kinematics', 'protein', 'conjugation',
+    'nanoparticle_distal_solver', 'nanoparticle_distal_clearance', 'nanoparticle_distal_placement',
+    'nanoparticle_attachment_obstacles', 'nanoparticle_kinematics', 'nanoparticle_tether_move', 'protein', 'conjugation',
     'part_saved_topology', 'part_scope_references')) + tuple('backend/api/' + name + '.py' for name in (
     'nanoparticle_attachment', 'part_np_fitting_commands', 'part_np_application_commands',
     'part_thiol_commands', 'part_nanoparticle_connection_commands', 'part_generated_np_fitting')))))

@@ -57,7 +57,7 @@ def _select(design, kind, inputs):
         application._unsupported("Pending alternatives require one native conjugation owner")
     owner = owners[0]
     if len(owner.surface_strands) > application.MAX_APPLICATION_HANDLES:
-        application._unsupported("Pending alternatives currently admit at most 16 handles")
+        application._unsupported(f"Pending alternatives support at most {application.MAX_APPLICATION_HANDLES:,} corona strands")
     count = len(design.nanoparticle_connection_versions)
     if count > application.MAX_VERSIONS or (kind == "nanoparticle-connection-version-create" and count == application.MAX_VERSIONS):
         application._unsupported("Pending alternatives exceed the version allowance")

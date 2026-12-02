@@ -171,7 +171,7 @@ def main(*, check_storage=False, smoke=False):
                         'TORCH_HOME': str(root / 'cache' / 'torch')})
         command = (['just', 'smoke'] if smoke else
                    ['node', 'node_modules/@playwright/test/cli.js', 'test',
-                    '--config', 'playwright.deformation-history.config.js'])
+                    '--config', os.environ.get('NADOC_HISTORY_E2E_CONFIG', 'playwright.deformation-history.config.js')])
         child = subprocess.Popen(command, cwd=REPO if smoke else REPO / 'frontend',
                                  env=env, start_new_session=(os.name == 'posix'))
         return child.wait()

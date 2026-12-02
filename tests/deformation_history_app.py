@@ -23,10 +23,13 @@ CORE_REPAIR_FIXTURES = {'repair-core-bend', 'repair-core-twist', 'repair-core-cl
 FIXTURES.update(CORE_REPAIR_FIXTURES)
 FIXTURES.add('sweep-end-window')
 FIXTURES.update({"connection-np-small", "connection-np-large"})
-FIXTURES.update({'asset-fit', 'asset-empty', 'asset-generated'})
+FIXTURES.update({'asset-fit', 'asset-empty', 'asset-generated', 'asset-fit-navigation'})
 
 
 def fixture(kind):
+    if kind == 'asset-fit-navigation':
+        from tests.test_part_numerical_navigation import fitted
+        return fitted.__wrapped__()
     if kind == 'sweep-end-window':
         from backend.api import headless_build as build
         from tests.test_scaffold_continuation_fallback import author_sweep, ORIGINAL_END
@@ -472,7 +475,7 @@ def create_app():
         return result
 
     @app.get("/api/__e2e__/history/proof")
-    def proof():
+    def proof(numerical: bool = False):
         require_doc()
         from backend.api.part_proof_commands import dependencies, execute
         from backend.core.part_history_contract import assess_part_history
@@ -482,7 +485,13 @@ def create_app():
         else:
             with state._lock:
                 source = state._session().design.model_copy(deep=True)
-        result = assess_part_history(source, execute=execute, dependencies=dependencies)
+        if numerical:
+            from backend.api.part_proof_commands import execute_long
+            from backend.api.part_evaluation_worker import native_thread_limit
+            with native_thread_limit():
+                result = assess_part_history(source, execute=execute_long, dependencies=dependencies)
+        else:
+            result = assess_part_history(source, execute=execute, dependencies=dependencies)
         if (source.feature_log[-1].id == "downstream-nick" or source.feature_log[0].id == "selected-sweep"
                 or any(row.id in {"selected-parent", "routing"} for row in source.feature_log)):
             from backend.core.design_geometry import _geometry_for_design

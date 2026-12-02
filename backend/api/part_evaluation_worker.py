@@ -13,7 +13,7 @@ from importlib import import_module
 from multiprocessing.shared_memory import SharedMemory
 
 from backend.api.part_verification_worker import (
-    RESULT_HEADER_BYTES, VerificationWorker, _result_bytes, failure,
+    RESULT_HEADER_BYTES, VerificationWorker, _BoundedInput, _result_bytes, failure,
 )
 from backend.core.part_operation_input import validate_operation_input
 
@@ -45,6 +45,11 @@ def evaluate_native(source, operation):
 
 def _evaluate(input_name, input_size, output_name):
     run_operation(input_name, input_size, output_name, evaluate_native, MAX_CANDIDATE_BYTES)
+
+
+def _evaluate_gold(input_name, input_size, output_name):
+    from backend.core.nanoparticle_limits import GOLD_JOB_OUTPUT_BYTES
+    run_operation(input_name, input_size, output_name, evaluate_native, GOLD_JOB_OUTPUT_BYTES)
 
 
 def run_operation(input_name, input_size, output_name, evaluate, result_limit):
@@ -80,6 +85,13 @@ class EvaluationWorker(VerificationWorker):
         # internal pickle transport. Its combined size is bounded before spawn.
         validate_operation_input(operation)
         operation = json.loads(json.dumps(operation, allow_nan=False))
+        from backend.core.nanoparticle_limits import is_gold_fitting_job, GOLD_JOB_INPUT_BYTES, GOLD_JOB_OUTPUT_BYTES
+        if is_gold_fitting_job(operation):
+            stream = _BoundedInput(GOLD_JOB_INPUT_BYTES)
+            pickle.dump({"source": design, "operation": operation}, stream, protocol=pickle.HIGHEST_PROTOCOL)
+            self._initialize_input((stream.getvalue(),), _target=_evaluate_gold,
+                _result_limit=GOLD_JOB_OUTPUT_BYTES, _name="nadoc-gold-fitting")
+            return
         super().__init__({"source": design, "operation": operation},
                          _target=_evaluate, _result_limit=MAX_CANDIDATE_BYTES,
                          _name="nadoc-part-evaluation")

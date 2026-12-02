@@ -138,14 +138,14 @@ def endpoint_key(endpoint):
     return endpoint.helix_id, endpoint.bp_index, endpoint.direction.value
 
 
-def realize_join_constraints(design, *, constraint_ids=None, bridges=None):
+def realize_join_constraints(design, *, constraint_ids=None, bridges=None, is_scaffold=True):
     """Splice requested bridges directly into existing scaffold strands.
 
     Preserve all occupied bases and all requested bonds. A residual cycle is
     nicked at an ordinary native backbone edge, never at a requested join.
     Multiple linear scaffolds may result; we never silently drop a constraint.
     """
-    if not design.cluster_join_constraints:
+    if not design.cluster_join_constraints and bridges is None:
         return design
     from backend.core.cluster_join_free import _bridge
     from backend.core.models import (
@@ -215,8 +215,8 @@ def realize_join_constraints(design, *, constraint_ids=None, bridges=None):
     }
     originals = {
         s.id: s
-        for s in result.scaffolds()
-        if not s.is_reference
+        for s in result.strands
+        if s.is_scaffold == is_scaffold and not s.is_reference
         and any(
             _key(dm, bp) in attachment_keys
             for dm in s.domains
@@ -253,10 +253,22 @@ def realize_join_constraints(design, *, constraint_ids=None, bridges=None):
             )
         reserved_sources.add(a)
         reserved_targets.add(b)
+        if bridge.get('seam') and (successors[a] is not None or b in successors.values()):
+            raise ValueError('Corner-style Join requires open terminal strands.')
         for source in list(successors):
             if successors[source] == b:
                 successors[source] = None
         n, hid = bridge["extra_bases"], bridge["helix_id"]
+        if bridge.get('seam'):
+            # A face seam is one explicit non-lattice connection with inline
+            # inserts, just as in Corner. It has no synthetic connector helix.
+            successors[a] = b
+            result.forced_ligations.append(ForcedLigation(
+                id=hid, three_prime_helix_id=a[0], three_prime_bp=a[1],
+                three_prime_direction=a[2], five_prime_helix_id=b[0],
+                five_prime_bp=b[1], five_prime_direction=b[2],
+                extra_bases='N' * n or None))
+            continue
         connector_ids.add(hid)
         pa, pb = np.asarray(bridge["points"])[[0, -1]]
         axis = _unit(pb - pa)
@@ -307,6 +319,8 @@ def realize_join_constraints(design, *, constraint_ids=None, bridges=None):
     for root in sorted(nodes.keys() - targets):
         walk(root)
     while len(visited) < len(nodes):
+        if not is_scaffold or any(b.get('seam') for b in bridges):
+            raise ValueError('Terminal Join would create a closed strand cycle; choose other termini.')
         root = next(k for k in nodes if k not in visited)
         cycle, node = [], root
         while node not in cycle:

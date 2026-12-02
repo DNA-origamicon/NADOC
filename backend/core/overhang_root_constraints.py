@@ -47,10 +47,21 @@ def overhang_root_bond(design, overhang_id, *, fast_bridges=True):
     fixed_bp = parent.start_bp if index == 0 else parent.end_bp
     moving_name, fixed_name = ("O3'", "P") if index == 0 else ("P", "O3'")
     helices = {domain.helix_id, parent.helix_id}
+    # The two requested endpoints belong to this one strand. Retain the full
+    # design as placement context, but avoid stamping unrelated strands merely
+    # to read their neighbour's root. Coupled scaffold bows, insert clearance,
+    # extension builders and physical references retain the established path.
+    sparse = (
+        not strand.is_scaffold
+        and not design.atomistic_reference
+        and not design.extensions
+        and not any(j.extra_bases for j in (*design.crossovers, *design.forced_ligations))
+    )
     model = build_atomistic_model(
         design,
         fast_bridges=fast_bridges,
         exclude_helix_ids={h.id for h in design.helices} - helices,
+        _emit_strand_ids={strand.id} if sparse else None,
     )
 
     def atoms(helix, bp, direction, name):

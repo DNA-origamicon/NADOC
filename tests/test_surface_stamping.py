@@ -15,14 +15,17 @@ def _dense_stamp(grid, indices, radius):
 
 @pytest.mark.parametrize("radius", [0, 0.49, 1, np.sqrt(2), 2.5, 3.6, 8.1])
 @pytest.mark.parametrize("shape", [(1, 2, 3), (17, 21, 19)])
-def test_stamp_matches_dense_dilation_at_boundaries_and_overlaps(radius, shape):
+@pytest.mark.parametrize("compiled", [False, True])
+def test_stamp_matches_dense_dilation_at_boundaries_and_overlaps(
+    radius, shape, compiled
+):
     rng = np.random.default_rng(710)
     seeds = rng.integers(0, shape, (180, 3))
     seeds = np.concatenate([seeds, seeds[:20], [[0, 0, 0]], [np.array(shape) - 1]])
     actual = rng.random(shape) < 0.01  # existing sphere unions must survive
     expected = actual.copy()
     _dense_stamp(expected, seeds, radius)
-    sf._stamp_spheres(actual, seeds, radius)
+    sf._stamp_spheres(actual, seeds, radius, compiled=compiled)
     np.testing.assert_array_equal(actual, expected)
 
 
@@ -30,6 +33,15 @@ def test_empty_stamp_is_noop():
     grid = np.ones((2, 3, 4), bool)
     sf._stamp_spheres(grid, np.empty((0, 3), int), 2)
     assert grid.all()
+
+
+def test_ordinary_stamp_does_not_require_native_module(monkeypatch):
+    import sys
+
+    monkeypatch.setitem(sys.modules, "backend.core.surface_kernels", None)
+    grid = np.zeros((3, 3, 3), bool)
+    sf._stamp_spheres(grid, np.array([[1, 1, 1]]), 1)
+    assert grid.sum() == 7
 
 
 @pytest.mark.parametrize("split", [False, True])

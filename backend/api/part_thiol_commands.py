@@ -21,8 +21,7 @@ from backend.core.part_scope_references import COLLECTIONS, identity_index, refe
 
 
 KINDS = frozenset({"nanoparticle-conjugate", "nanoparticle-conjugation-delete"})
-MAX_HANDLES = 128
-MAX_BASES = 50_000
+from backend.core.nanoparticle_limits import MAX_GOLD_HANDLES as MAX_HANDLES, MAX_GOLD_BASES as MAX_BASES
 _Id = Annotated[str, Field(strict=True, min_length=1, max_length=256)]
 
 
@@ -75,7 +74,7 @@ class CreateRequest(_Input):
                 or len(set(self.retained_conjugation_ids)) != len(self.retained_conjugation_ids)):
             raise ValueError("Thiol v2 requires exact retained grafts and no replacements")
         if self.count * len(self.sequence) > MAX_BASES:
-            raise ValueError("Native thiol grafts admit at most 50,000 generated nucleotides")
+            raise ValueError(f"Gold corona exceeds the {MAX_BASES:,}-nucleotide resource limit")
         return self
 
 
@@ -173,7 +172,7 @@ def resolve_owned_handles(design, nanoparticle_id, conjugation_ids, index, *, pa
         _fail("Thiol selection must match exactly the particle's current conjugations",
               "nanoparticle_conjugation", identity, path, missing=identity not in actual)
     if sum(len(item.surface_strands) for item in owned) > MAX_HANDLES:
-        raise CommandContractError("Native thiol selection exceeds its 128-handle admission", code="unsupported_thiol_source")
+        raise CommandContractError(f"Gold corona exceeds the {MAX_HANDLES:,}-strand resource limit", code="unsupported_thiol_source")
     removed = {("nanoparticle_conjugation", item.id) for item in owned}
 
     def selected(kind, identity, path):

@@ -96,7 +96,7 @@ class JoinRoutes:
         return {i: v for i, v in coefficients.items() if v}, 1 - constant
 
 
-def maximum_connections(candidates, routes=None):
+def maximum_connections(candidates, routes=None, *, excluded_sets=()):
     """Maximize joint count, then prefer short connections among maximum sets.
 
     Individual candidates have already passed occupied-DNA clearance. Pairwise
@@ -108,9 +108,15 @@ def maximum_connections(candidates, routes=None):
     if not count:
         return [], {}
     rows, lower, upper = [], [], []
+    for indices in excluded_sets:
+        rows.append({i: 1 for i in indices})
+        lower.append(-np.inf)
+        upper.append(len(indices) - 1)
     ports = defaultdict(set)
     for i, pair in enumerate(candidates):
         for port in pair[:2]:
+            for hid in port.get('_exclusive_helix_ids', []):
+                ports[hid, 'terminal-edit'].add(i)
             # Physical directed edges, rather than display IDs, define reuse.
             ports[endpoint(port, "from"), "out"].add(i)
             ports[endpoint(port, "to"), "in"].add(i)

@@ -121,10 +121,14 @@ def save_staple_groups(body: StapleGroupsSaveRequest) -> dict:
         if unknown:
             raise HTTPException(404, detail=f"Strand {sorted(unknown)[0]!r} not found.")
 
-    def _apply(d: Design) -> None:
-        d.staple_groups = [group.model_copy(deep=True) for group in body.groups]
-
-    design, report = design_state.mutate_and_validate(_apply)
+    from backend.api.part_staple_group_commands import KIND, build, parse
+    params = {'_proof_version': 1, 'groups': [g.model_dump(mode='json') for g in body.groups]}
+    try:
+        parse(params)
+    except ValueError as error:
+        raise HTTPException(422, detail=str(error)) from error
+    design, report, _ = design_state.mutate_with_feature_log(
+        KIND, 'Edit staple groups', params, lambda d: build(d, params))
     return _design_response(design, report)
 
 

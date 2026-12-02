@@ -6815,6 +6815,10 @@ def revert_to_before_feature(index: int, sub_index: int | None = None) -> dict:
 
     entry = log[index]
     if design.recipe_root is not None:
+        from backend.api.part_history_revert import start_if_needed
+        job = start_if_needed(design, revision, index, sub_index)
+        if job is not None:
+            return job
         from backend.api.part_history_navigation import revert_recipe
         restored = revert_recipe(design, index, sub_index)
         report = validate_design(restored)

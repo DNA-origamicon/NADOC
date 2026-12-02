@@ -99,12 +99,16 @@ def _sphere_struct(radius_voxels: float) -> np.ndarray:
     return (x**2 + y**2 + z**2) <= radius_voxels**2
 
 
-def _stamp_spheres(grid: np.ndarray, indices: np.ndarray, radius_voxels: float) -> None:
+def _stamp_spheres(
+    grid: np.ndarray, indices: np.ndarray, radius_voxels: float, *, compiled=False
+) -> None:
     """Union the exact discrete dilation stencil at occupied seed voxels.
 
     Avoid scanning a mostly empty volume once per element. Interior seeds use
     bounded NumPy scatter batches (at most 8 MiB of flat indices); boundary
     seeds are clipped in three dimensions, never wrapped across flat rows.
+    Tiled high-detail callers opt into native stamping without scatter arrays;
+    ordinary surfaces avoid loading the compiler for their small workload.
     This is the same zero-border binary dilation as SciPy, including duplicate
     seeds and sub-voxel radii. The caller's grid origin/rounding is unchanged.
     """
@@ -112,6 +116,11 @@ def _stamp_spheres(grid: np.ndarray, indices: np.ndarray, radius_voxels: float) 
         return
     struct = _sphere_struct(radius_voxels)
     offsets = np.argwhere(struct) - np.asarray(struct.shape) // 2
+    if compiled:
+        from backend.core.surface_kernels import stamp_spheres
+
+        stamp_spheres(grid, indices, offsets)
+        return
     shape = np.asarray(grid.shape)
     strides = np.array([shape[1] * shape[2], shape[2], 1])
     flat = grid.reshape(-1)
@@ -579,8 +588,8 @@ def compute_split_surfaces_from_cloud(
     if not parts_v:
         return SurfaceMesh(np.empty((0, 3), np.float32), np.empty((0, 3), np.int32), [])
     return SurfaceMesh(
-        vertices=np.concatenate(parts_v, axis=0).astype(np.float32),
-        faces=np.concatenate(parts_f, axis=0).astype(np.int32),
+        vertices=np.concatenate(parts_v, axis=0),
+        faces=np.concatenate(parts_f, axis=0),
         vertex_strand_ids=parts_sid,
         vertex_nuc_ids=parts_nuc,
     )
@@ -637,11 +646,13 @@ def smooth_mesh(
     e = np.vstack([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]])
     e = np.vstack([e, e[:, ::-1]])
     A = csr_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), shape=(n, n))
+    del e
     A.data[:] = 1.0  # binarise (dedupe duplicate edges)
     deg = np.asarray(A.sum(axis=1)).ravel()
     deg[deg == 0] = 1.0
     Dinv = csr_matrix((1.0 / deg, (np.arange(n), np.arange(n))), shape=(n, n))
     W = Dinv @ A  # neighbour-averaging operator
+    del A, Dinv, deg
 
     report("Smoothing mesh", 0, iterations)
     for iteration in range(iterations):

@@ -101,7 +101,9 @@ def continuous_cloud_surface(
         grid = np.zeros(tuple(outer_high - outer_low + 1), dtype=bool)
         for radius in np.unique(rounded[rows]):
             ids = rows[rounded[rows] == radius]
-            _stamp_spheres(grid, seeds[ids] - outer_low, radius / grid_spacing)
+            _stamp_spheres(
+                grid, seeds[ids] - outer_low, radius / grid_spacing, compiled=True
+            )
         if struct is not None:
             grid = close_volume(grid, struct)
         field = continuous_surface_field(grid, grid_spacing=grid_spacing)
@@ -130,7 +132,9 @@ def continuous_cloud_surface(
                 np.full(interior.sum(), 4),
             )
         )
-        vertices.append(world_voxels * grid_spacing)
+        # No arithmetic follows welding: cast each tile now, rather than retain
+        # float64 tiles plus float64 concatenation and selection temporaries.
+        vertices.append((world_voxels * grid_spacing).astype(np.float32))
         keys.append(key)
         faces.append(f.astype(np.int64) + offset)
         offset += len(v)
@@ -139,15 +143,27 @@ def continuous_cloud_surface(
     if not vertices:
         return SurfaceMesh(np.empty((0, 3), np.float32), np.empty((0, 3), np.int32), [])
     first, inverse = weld_key_indices(np.concatenate(keys))
-    verts = np.concatenate(vertices)[first].astype(np.float32)
-    faces = inverse[np.concatenate(faces)]
-    # Snapping exact lattice vertices can collapse vanishingly small triangles.
-    keep = (
-        (faces[:, 0] != faces[:, 1])
-        & (faces[:, 1] != faces[:, 2])
-        & (faces[:, 2] != faces[:, 0])
-    )
-    faces = faces[keep].astype(np.int32)
+    keys.clear()
+    verts = np.concatenate(vertices)[first]
+    vertices.clear()
+    # Remap one tile at a time directly into the final index width. Avoid a
+    # concatenated int64 index array, an int64 remap and an int64 filtered copy.
+    joined_faces = np.empty((sum(len(f) for f in faces), 3), dtype=np.int32)
+    count = 0
+    for tile_faces in faces:
+        mapped = inverse[tile_faces]
+        # Snapping exact lattice vertices can collapse vanishingly small triangles.
+        keep = (
+            (mapped[:, 0] != mapped[:, 1])
+            & (mapped[:, 1] != mapped[:, 2])
+            & (mapped[:, 2] != mapped[:, 0])
+        )
+        selected = mapped[keep]
+        joined_faces[count : count + len(selected)] = selected
+        count += len(selected)
+    faces.clear()
+    faces = joined_faces[:count]
+    del inverse, first, mapped, selected, tile_faces
     report("Assigning surface identity")
     _, nearest_atom = cKDTree(positions).query(verts, workers=spatial_workers())
     return SurfaceMesh(
