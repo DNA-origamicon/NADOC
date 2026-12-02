@@ -5674,7 +5674,7 @@ use the new compiled preparation/evaluator. Include sources, install g++, build
 the library and require native EM after that stage. Bundle-content regression
 and shell syntax pass; no fresh paid RunPod bootstrap was launched for this fix.
 
-## ISSUE-284 — [ ] Cloud video benchmark scene reproducibility (2026-11-30)
+## ISSUE-284 — [x] Cloud video benchmark scene reproducibility (2026-11-30)
 
 Identical frozen inputs previously yielded241 versus7 native meshes across starts.
 The extra234 are display axis cylinders; the remaining7 meshes and EM fields match
@@ -5801,3 +5801,50 @@ nanoparticle pose, and fails rather than rendering an EM-requested frame without
 its field. Reverse playback reuses the same ascending calculated interval. Fields
 are bounded by the existing frame cache and cancelled when the trajectory segment
 is left. This does not retain or reinterpret the invalid static field.
+**Root cause (2026-12-01).** Photo mode hides helix-axis cylinders through
+`designRenderer.setAxisArrowsVisible(false)`, which reached only the current helix
+controller. A design rebuild after photo-mode entry created a new controller with
+axes visible. Headless workers enter photo mode right after page load, so a later
+geometry rebuild restored the 234 axis cylinders (gray grid under the structure,
+thin lines from nanoparticles). `design_renderer.js` now records the requested
+visibility and re-applies it to every rebuilt controller (also preserving the
+View → Helical axes toggle across rebuilds). Verified in the isolated backend
+worker: Plasmonic animation 1 packages 7 meshes (was 241) and frames match the
+in-tab render. Earlier cloud GPU rankings recorded with the extra meshes stay invalid.
+
+
+## ISSUE-295 — [x] Local MP4/WebM export failed silently and needed the tab open (2026-12-01)
+
+Plasmonic_test animation 1 (trajectory keyframe, smooth playback, trajectory EM,
+lighting, Native OptiX, adaptive) reported only "Graphics preparation stopped".
+The in-tab dedicated path cancelled the job on any browser error without
+recording it, and deleted the partial package. One attempt was killed when WSL
+shut down during ~20 minutes of in-tab preparation. An isolated reproduction of
+the same configuration completed preparation and rendered correctly, so the
+renderer itself was not broken. Fix: MP4/WebM local exports are backend-owned
+(`POST /api/video-jobs/local-render`) and the tab may close; worker errors are
+persisted on the job; a prepared native package is retained for Retry.
+
+
+## ISSUE-296 — [x] Gold nanoparticles turn dull when selected in Appearance (2026-12-01)
+
+Selecting/deselecting a gold particle (also fluorescence/quenching refreshes)
+ran `nanoparticle_subsystem.refreshAppearance()`, which assigned the editor gold
+(metalness .575, roughness .34, emissive fill .15/.35) over Appearance's studio
+gold (metalness 1, roughness .16, boosted environment). Photo mode's change
+fingerprint hashes mesh/geometry ids, not materials, so the studio material was
+never re-applied for the rest of the session, including traces and exports.
+Exiting also restored the entry-time (stale) selection material.
+
+## ISSUE-297 — [x] Background export looked stuck on frame 1; slow graphics preparation (2026-12-01)
+
+A 90-frame 1080p trajectory-EM export showed "EM field ready for this trajectory
+frame" with a frozen bar for its whole preparation: per-frame EM status replaced
+the "Preparing frame k/N" counter and carried no fraction. Further card faults
+found while verifying: early worker boot reported `starting` (40%) before
+preparation (0%), late page heartbeats flipped rendering back to Prepare, native
+sub-stage fractions made the bar wobble, the preparation ETA included the one-time
+EM solve, and `queued` had no label. Profiling showed preparation waited mostly on
+the API: each trajectory EM field was re-triangulated and re-serialized per fetch
+inside the API interpreter (≈11 s, fetched twice), uploads used 1 MiB chunks with a
+job.json rewrite each, and SHA-256/shuffle/gzip ran serially on the main thread.

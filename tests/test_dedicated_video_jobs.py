@@ -115,3 +115,11 @@ def test_unidentified_live_workload_does_not_create_false_calibration(client):
     jid=create(client)
     store.update(jid,status='completed',frame_timings={'0':1,'1':2},render_device='RTX 2080 SUPER')
     assert record_job(store.directory(jid)) is None
+
+
+def test_background_worker_jobs_keep_native_frames(client, tmp_path):
+    response=client.post('/video-jobs/dedicated',json=dict(name='Animation',design_name='Design',format='mp4',
+        width=2,height=2,fps=30,frames=2,render_backend='optix',render_device='local',keep_frames=True))
+    assert response.status_code==200, response.text
+    assert store.read(response.json()['id'])['keep_frames'] is True
+    assert store.read(create(client))['keep_frames'] is False

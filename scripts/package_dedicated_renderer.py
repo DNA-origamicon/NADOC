@@ -31,6 +31,9 @@ def bundle(destination):
             "optix_volume_instances",
             "optix_volume_nodes",
             "optix_volume_updates",
+            "package_codec",
+            "package_convert",
+            "em_voxelize",
         )
     )
     names.update(

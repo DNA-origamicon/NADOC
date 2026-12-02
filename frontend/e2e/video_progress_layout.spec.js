@@ -5,7 +5,7 @@ test('Appearance local and RunPod progress stages, cancellation and layout',asyn
  test.setTimeout(180000)
  const source=new URL('../../workspace/Plasmonic_test.nadoc',import.meta.url)
  const design=JSON.parse(await readFile(source)),animation=design.animations.find(a=>a.name==='animation 1')
- let local=null,remote=null
+ let local=null,remote=null,submitted=null
  const errors=[];page.on('pageerror',e=>errors.push(e.message))
  const base={name:'animation 1',frames:3,completed_frames:0,format:'mp4',width:1280,height:720,created_at:Date.now()/1000}
  await page.setViewportSize({width:1440,height:900})
@@ -16,8 +16,7 @@ test('Appearance local and RunPod progress stages, cancellation and layout',asyn
   const path=new URL(r.request().url()).pathname,method=r.request().method()
   let value={}
   if(path.endsWith('/preview'))value={ok:true,quote_id:'a'.repeat(32),checks:[],gpus:[{key:'4090',label:'RTX 4090',available:true,rate:.89,vram_gb:24,estimate:{cost:.2,planning_cost:.6,hours:.2,storage_bytes:100}}],balance:{balance:10},storage_free_bytes:1e10,live_pods:[]}
-  else if(path.endsWith('/dedicated'))value=local={...base,id:'b'.repeat(32),source:'dedicated',execution_target:'local',status:'preparing',render_device:'Local GPU'}
-  else if(path.endsWith('/start'))value=local={...local,status:'rendering',package_ready:true}
+  else if(path.endsWith('/local-render')){submitted=JSON.parse(r.request().postData());value=local={...base,id:'b'.repeat(32),source:'backend',execution_target:'local',status:'queued',detail:'Queued for local rendering',render_device:'Local GPU',renderer:'dedicated',stage_plan:['trajectory','em','prepare','render','finish']}}
   else if(path.endsWith('/cancel')){if(path.includes(local?.id))local.status='cancelled';else if(remote)remote.status='cancelled'}
   else if(path==='/api/video-jobs'&&method==='POST')value=remote={...base,id:'c'.repeat(32),source:'runpod',status:'uploading',gpu:'RTX 4090',rate_usd_per_hour:.89,budget_usd:3,transfer:{done:2e6,total:10e6,bytes_per_second:1e6}}
   else if(path==='/api/video-jobs')value={jobs:[local,remote].filter(Boolean)}
@@ -30,43 +29,55 @@ test('Appearance local and RunPod progress stages, cancellation and layout',asyn
  await page.locator('#photo-tab-btn').click()
  await page.locator('#photo-lighting-enabled').check()
  await page.locator('#photo-anim-select').selectOption(animation.id)
- // Real sidebar/export orchestration; GPU work and rental are replaced with staged receipts.
- await page.evaluate(()=>{
-  window.__nadocTest.pauseViewerRenderingForTest()
-  const p=window.__nadocTest.animPlayer
-  for(const key of ['play','pause','stop','seekTo','setLockFov','assertExportSampling'])p[key]=()=>{}
-  p.settleFrame=async()=>true
-  window.__photoMode.setPathTracing(true);window.__photoMode.setPathTraceExportBackend('optix')
-  window.__photoMode.beginFrameSession=()=>({renderFrameToCanvas:()=>new Promise(r=>setTimeout(r,4000)),dispose:async()=>{}})
- })
+ // Real sidebar submission; the backend worker and rental are replaced with staged receipts.
+ await page.evaluate(()=>{window.__nadocTest.pauseViewerRenderingForTest();window.__photoMode.setPathTracing(true);window.__photoMode.setPathTraceExportBackend('optix')})
  await page.locator('#photo-video-format').selectOption('mp4')
- await page.locator('summary').filter({hasText:'Native OptiX video range'}).click()
+ await page.locator('summary').filter({hasText:'Video frame range'}).click()
  await page.locator('[data-native-count]').fill('3')
  await page.locator('#photo-video-btn').click()
- const host=page.locator('#tab-content-photo [data-jobs]'),bar=host.locator('progress')
- await expect(host).toContainText('Preparing frame 2/3',{timeout:30000})
- const prepared=Number(await bar.getAttribute('value'));expect(prepared).toBeGreaterThan(0)
+ const host=page.locator('#tab-content-photo [data-jobs]')
+ const step=(job,key)=>host.locator(`[data-job="${job}"] [data-stage="${key}"]`)
+ const value=async(job,key)=>Number(await step(job,key).locator('progress').getAttribute('value'))
+ await expect(page.locator('#photo-video-note')).toContainText('background worker')
+ expect(submitted).toMatchObject({execution:'local',renderer:'dedicated',frame_count:3,start_frame:0,format:'mp4'})
+ await expect(page.locator('#photo-video-btn')).toBeEnabled()
+ const L='b'.repeat(32),R='c'.repeat(32)
+ // One bar per stage; trajectory and EM bars come from the job's stage plan.
+ await expect(host.locator(`[data-job="${L}"] .video-job-step`)).toHaveCount(5)
+ local={...local,status:'preparing',progress:{stage:'trajectory',stages:{trajectory:{done:30,total:91}}}}
+ await expect(step(L,'trajectory')).toContainText('30/91')
+ local={...local,progress:{stage:'em',stages:{trajectory:{done:91,total:91},em:{done:45,total:91}}}}
+ await expect(step(L,'em')).toContainText('45/91')
+ await expect(step(L,'trajectory')).toHaveAttribute('data-state','done')
+ local={...local,progress:{stage:'prepare',partial:{frameFraction:1/3,framesStartedAt:Date.now()/1000-10}}}
+ await expect(step(L,'prepare')).toContainText('1/3')
+ const prepared=await value(L,'prepare');expect(prepared).toBeCloseTo(1/3)
  await expect(page.locator('#op-progress')).not.toBeVisible()
  await expect(host.locator('[data-stop]')).toBeVisible()
+ // The narrative text is gone; only labels, counts and one remaining-time line.
+ await expect(host).not.toContainText('EM field ready')
+ await expect(host).not.toContainText('Completion estimate')
  await host.screenshot({path:'../.development-artifacts/video-progress/local-preparing.png'})
- await expect(host).toContainText('Preparing frame 3/3')
- expect(Number(await bar.getAttribute('value'))).toBeGreaterThan(prepared)
- await expect.poll(()=>local.status).toBe('rendering')
- local={...local,completed_frames:1,measured_frame_seconds:4,detail:'OptiX rendering'}
- await expect(host).toContainText('1/3 frames saved');await expect(host).toContainText('4.0 s/frame average')
- await host.locator('[data-stop]').click()
+ local={...local,progress:{stage:'prepare',partial:{frameFraction:2/3,framesStartedAt:Date.now()/1000-20}}}
+ await expect.poll(()=>value(L,'prepare')).toBeGreaterThan(prepared)
+ local={...local,status:'rendering',completed_frames:1,measured_frame_seconds:4,progress:null}
+ await expect(step(L,'render')).toContainText('1/3');await expect(step(L,'prepare')).toHaveAttribute('data-state','done')
+ await expect(host.locator(`[data-job="${L}"] .video-job-eta`)).toHaveText('~1 min left')
+ await host.locator(`[data-stop="${L}"]`).click()
  await expect(host).toBeHidden();await expect(page.locator('#photo-video-btn')).toBeEnabled()
  await page.locator('#photo-runpod-export-btn').click()
  const dialog=page.getByRole('dialog',{name:'Render on RunPod',exact:true})
  await expect(dialog.locator('[data-submit]')).toBeEnabled()
  await dialog.locator('[data-submit]').click();await expect(dialog).not.toBeVisible()
- await expect(host).toContainText('Upload');await expect(host).toContainText('Transfer ~8 s remaining')
- const upload=Number(await bar.getAttribute('value'))
- remote.transfer.done=8e6;await expect.poll(async()=>Number(await bar.getAttribute('value'))).toBeGreaterThan(upload)
+ await expect(host.locator(`[data-job="${R}"] .video-job-step`)).toHaveCount(3)      // setup, render, finish (no EM)
+ await expect(host.locator(`[data-job="${R}"] .video-job-eta`)).toHaveText('~8 s transfer')
+ const upload=await value(R,'setup')
+ remote.transfer.done=8e6;await expect.poll(()=>value(R,'setup')).toBeGreaterThan(upload)
  remote={...remote,status:'installing',transfer:null,detail:'Installing renderer'}
- await expect(host).toContainText('Setup')
+ await expect(step(R,'setup').locator('progress')).not.toHaveAttribute('value')       // indeterminate
  remote={...remote,status:'rendering',completed_frames:1,measured_frame_seconds:8,detail:'Rendering animation frame 2'}
- await expect(host).toContainText('8.0 s/frame average')
+ await expect(step(R,'render')).toContainText('1/3');await expect(step(R,'setup')).toHaveAttribute('data-state','done')
+ const bar=step(R,'render').locator('progress')
  for(const height of [900,720]){
   await page.setViewportSize({width:1440,height})
   await page.locator('#photo-settings').evaluate(el=>el.scrollTop=0)
@@ -76,9 +87,10 @@ test('Appearance local and RunPod progress stages, cancellation and layout',asyn
   await page.screenshot({path:`../.development-artifacts/video-progress/runpod-${height}.png`})
  }
  remote={...remote,completed_frames:2,measured_frame_seconds:3}
- await expect(host).toContainText('2/3 frames saved');await expect(host).toContainText('3.0 s/frame average')
- for(const [status,label] of [['encoding','Encode'],['downloading','Download'],['verifying','Verify'],['stopping','Stop pod']]){
-  remote={...remote,status,completed_frames:3};await expect(host).toContainText(label)
+ await expect(step(R,'render')).toContainText('2/3')
+ for(const status of ['encoding','downloading','verifying','stopping']){
+  remote={...remote,status,completed_frames:3}
+  await expect(step(R,'finish')).toHaveAttribute('data-state','active');await expect(step(R,'render')).toHaveAttribute('data-state','done')
  }
  await host.locator('[data-stop]').click();await expect(host).toBeHidden()
  expect(errors).toEqual([])

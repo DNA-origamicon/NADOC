@@ -44,10 +44,9 @@ def test_native_trajectory_progress_frame_and_delete(tmp_path, monkeypatch):
             assert data['display_tetrahedra']
             assert {i for tet in data['display_tetrahedra'] for i in tet} == set(range(len(data['intensity'])))
             assert data['inputs']['particles'] == payload['particles']
-            repeated = client.get(f'/em-analysis/trajectories/{identity}/frames/0').json()
-            assert repeated['display_connectivity']['cache_hit']
-            assert repeated['display_tetrahedra'] == data['display_tetrahedra']
-            assert repeated['intensity'] == data['intensity']
+            # Encoded once per committed frame; repeats return the identical bytes.
+            repeated = client.get(f'/em-analysis/trajectories/{identity}/frames/0')
+            assert repeated.content == frame.content
             assert client.get(f'/em-analysis/trajectories/{identity}/frames/1').status_code == 404
         finally:
             if identity:

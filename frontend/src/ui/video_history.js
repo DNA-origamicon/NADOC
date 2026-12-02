@@ -1,8 +1,22 @@
-import {escapeHTML as esc,jobProgress} from './cloud_video_model.js'
+import {escapeHTML as esc,jobProgress,jobStages,stageEta} from './cloud_video_model.js'
 import {formatCost} from './runpod_gpu_options.js'
+
+/** Active jobs: one compact bar per pipeline stage, no narrative text. */
+export function stageBars(job) {
+  return `<div class="video-job-stages">${jobStages(job).map(s=>{
+    const value=s.fraction==null&&s.state==='active'?'':` value="${s.fraction??0}"`
+    return `<div class="video-job-step" data-stage="${s.key}" data-state="${s.state}"><span class="video-job-step-label">${esc(s.label)}</span><span class="video-job-step-count">${esc(s.count)}</span><progress max="1"${value} aria-label="${esc(s.label)} progress"></progress></div>`
+  }).join('')}</div>`
+}
 
 export function videoJobCard(job,{history=false}={}) {
   const p=jobProgress(job),base=`/api/video-jobs/${encodeURIComponent(job.id)}`
+  if(!p.terminal){
+    const cost=job.execution_target==='local'?'':`<small>${esc(job.gpu)} · ${formatCost(job.rate_usd_per_hour??job.quoted_rate)}/h${job.budget_usd?` · spend ${formatCost(job.spent_usd)} / cap ${formatCost(job.budget_usd)}`:''}</small>`
+    return `<section class="cloud-job" ${job.live_progress?'data-live':''} data-job="${esc(job.id)}"><div class="video-job-head"><strong>${esc(job.name)}</strong><span class="video-job-eta">${esc(stageEta(job))}</span></div>
+    ${stageBars(job)}<div data-job-error role="status">${esc(job.error??'')}</div>${cost}
+    <div class="video-job-actions"><button class="btn btn--danger" data-stop="${esc(job.id)}">Cancel</button>${history?`<button class="btn" data-preview="${esc(job.id)}" ${job.preview_busy||(job.preview_available_frames??0)<=(job.preview_frames??0)?'disabled':''}>${job.preview_busy?'Preparing video…':'Preview so far'}</button>${job.preview_frames?`<button class="btn" data-preview-play="${esc(job.id)}">Play preview (${job.preview_frames} frames)</button>`:''}`:''}</div></section>`
+  }
   const metadata=[job.design_name,new Date(job.created_at*1000).toLocaleString(),job.width?`${job.width} × ${job.height}`:null,
     job.duration?`${Number(job.duration).toFixed(2)} s`:null,job.format?.toUpperCase(),job.render_backend,
     job.em_wavelength?`EM ${job.em_wavelength} nm`:job.em_active?'EM field':'EM off'].filter(Boolean).join(' · ')
@@ -11,7 +25,7 @@ export function videoJobCard(job,{history=false}={}) {
     <div class="video-job-stage">${esc(p.text)}</div>${!p.terminal?`<progress aria-label="Export progress" max="1" value="${p.fraction}"></progress>`:''}
     <div class="video-job-detail">${esc(p.detail)}</div><div class="video-job-eta">${esc(p.eta)}</div><div data-job-error role="status">${esc(job.error??job.library_warning??'')}</div>
     <small>${job.execution_target==='local'?`${esc(job.render_device??'Local GPU')} · no additional cloud charges`:`${esc(job.gpu)} · ${formatCost(job.rate_usd_per_hour??job.quoted_rate)}/h`}${job.budget_usd?` · cloud spend ${formatCost(job.spent_usd)} / cap ${formatCost(job.budget_usd)}`:''}</small>
-    <div class="video-job-actions">${completed?`${history?`<button class="btn" data-play="${esc(job.id)}">Play</button>`:''}<a class="btn" href="${base}/download" download="${esc(job.filename??'video')}">Download ${esc(job.format?.toUpperCase())}</a>${history?`<button class="btn" data-folder="${esc(job.id)}">Open folder</button>`:''}`:!p.terminal?`<button class="btn btn--danger" data-stop="${esc(job.id)}">Cancel</button>`:!job.pod_id&&job.source!=='browser'&&(job.source!=='dedicated'||job.package_ready)?`<button class="btn" data-local="${esc(job.id)}">Finish locally</button>${job.budget_usd-(job.spent_usd??0)>((job.quoted_rate??0)+.05)*7/60?`<button class="btn" data-resume="${esc(job.id)}">Resume within remaining cap</button>`:''}`:''}
+    <div class="video-job-actions">${completed?`${history?`<button class="btn" data-play="${esc(job.id)}">Play</button>`:''}<a class="btn" href="${base}/download" download="${esc(job.filename??'video')}">Download ${esc(job.format?.toUpperCase())}</a>${history?`<button class="btn" data-folder="${esc(job.id)}">Open folder</button>`:''}`:!p.terminal?`<button class="btn btn--danger" data-stop="${esc(job.id)}">Cancel</button>`:!job.pod_id&&job.source!=='browser'&&(job.source!=='dedicated'||job.package_ready)?`<button class="btn" data-local="${esc(job.id)}">${job.source==='backend'?'Retry':'Finish locally'}</button>${job.budget_usd-(job.spent_usd??0)>((job.quoted_rate??0)+.05)*7/60?`<button class="btn" data-resume="${esc(job.id)}">Resume within remaining cap</button>`:''}`:''}
     ${history&&!completed&&job.source!=='browser'?`<button class="btn" data-preview="${esc(job.id)}" ${job.preview_busy||(job.preview_available_frames??0)<=(job.preview_frames??0)?'disabled':''}>${job.preview_busy?'Preparing video…':'Preview so far'}</button>${job.preview_frames?`<button class="btn" data-preview-play="${esc(job.id)}">Play preview (${job.preview_frames} frames)</button>`:''}`:''}
     ${history&&p.terminal&&!completed?`<button class="btn" data-folder="${esc(job.id)}">Open folder</button>${job.source!=='browser'?`<button class="btn" data-download-preview="${esc(job.id)}" ${job.preview_busy||!Math.max(job.preview_available_frames??0,job.preview_frames??0)?'disabled':''}>Download video so far</button>`:''}`:''}
     ${history&&p.terminal?`<button class="btn btn--ghost" data-hide="${esc(job.id)}">Remove from history</button>${completed?`<button class="btn btn--danger" data-delete="${esc(job.id)}">Delete video</button>`:''}`:''}</div></section>`

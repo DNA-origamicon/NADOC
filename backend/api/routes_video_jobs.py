@@ -142,6 +142,96 @@ async def submit(body: Submit):
     return store.read(body.request_id)
 
 
+def local_render_busy():
+    """True while a local render owns the shared lock or is queued to start."""
+    import fcntl
+    from backend.video.recovery import owner_alive
+    for path in store.root().glob('*/job.json'):
+        try:
+            job = json.loads(path.read_text())
+        except (OSError, ValueError):
+            continue
+        if job.get('execution_target') == 'local' and job.get('source') in ('backend', 'dedicated') \
+                and job.get('status') not in ('completed', 'failed', 'cancelled', 'budget_exceeded') \
+                and (owner_alive(job) or time.time()-job.get('launch_requested_at', job['created_at']) < 30):
+            return True
+    lock_path = store.root()/'local.lock'
+    if not lock_path.exists():
+        return False
+    with lock_path.open('a') as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return True
+        fcntl.flock(lock, fcntl.LOCK_UN)
+    return False
+
+
+@router.post('/local-render')
+async def local_render(spec: VideoSpec):
+    """Backend-owned local MP4/WebM export: the editor tab may close after submission."""
+    import hashlib
+    import importlib.util
+    from backend.video.history import summary
+    from backend.video.local import encoder
+    if spec.execution != 'local':
+        raise HTTPException(422, 'Local renders must be submitted with execution="local"')
+    try:
+        for name in ('ffmpeg', 'ffprobe'):
+            encoder(name)
+    except ValueError as exc:
+        raise HTTPException(409, str(exc)) from exc
+    if not shutil.which('node'):
+        raise HTTPException(409, 'Local video rendering requires Node.js')
+    if spec.renderer == 'dedicated':
+        if any(importlib.util.find_spec(name) is None for name in ('moderngl', 'imageio_ffmpeg')):
+            raise HTTPException(409, 'The dedicated renderer dependencies are missing. Update the NADOC installation (uv sync).')
+        from backend.rendering.optix_service import blender_executable
+        try:
+            blender_executable()
+        except RuntimeError as exc:
+            raise HTTPException(409, str(exc)) from exc
+    # PNG checkpoints plus a conservative allowance for the graphics package.
+    if spec.width*spec.height*4*spec.frame_count*2 + 2*1024**3 > shutil.disk_usage(store.root().parent).free*.8:
+        raise HTTPException(507, 'Insufficient disk space for this video')
+    if await asyncio.to_thread(local_render_busy):
+        raise HTTPException(409, 'Another local video render is running. Cancel it or wait for it to finish.')
+    if spec.execution == 'local':
+        from backend.video.job_snapshot import trajectory_jobs, _lineage
+        try:
+            for engine, job_id in trajectory_jobs(spec.animation):
+                await asyncio.to_thread(_lineage, engine, job_id, store.root().parent)
+        except ValueError as exc:
+            raise HTTPException(409, str(exc)) from exc
+    jid = uuid.uuid4().hex
+    jd = store.directory(jid)
+    jd.mkdir(parents=True)
+    store.write(jd/'input.json', spec.model_dump())
+    now = time.time()
+    backend_label = 'optix-dedicated' if spec.renderer == 'dedicated' else summary(spec.model_dump())['render_backend']
+    # Job-card stage bars; trajectory and EM appear only when the animation uses them.
+    keyframes = spec.animation.get('keyframes', [])
+    trajectory = any(k.get('trajectory_job_id') for k in keyframes)
+    trajectory_em = any(k.get('trajectory_include_em') for k in keyframes)
+    stage_plan = [*(['em'] if spec.em and not trajectory_em else []), *(['trajectory'] if trajectory else []),
+                  *(['em'] if trajectory_em else []), *(['prepare'] if spec.renderer == 'dedicated' else []), 'render', 'finish']
+    store.write(jd/'job.json', {**summary(spec.model_dump()), 'id': jid, 'name': spec.animation.get('name', 'Video'),
+        'input_sha256': hashlib.sha256((jd/'input.json').read_bytes()).hexdigest(),
+        'fingerprint': spec.fingerprint(), 'calibration_key': spec.calibration_key(),
+        'source': 'backend', 'execution_target': 'local', 'timing_target': 'local', 'renderer': spec.renderer,
+        'stage_plan': stage_plan,
+        'render_backend': backend_label, 'render_device': spec.local_device or 'Local GPU',
+        'status': 'queued', 'detail': 'Queued for local rendering', 'created_at': now, 'updated_at': now,
+        'launch_requested_at': now, 'gpu': None, 'budget_usd': 0, 'spent_usd': 0, 'quoted_rate': 0,
+        'frames': spec.frame_count, 'completed_frames': 0, 'format': spec.format, 'attempts': 0, 'error': None})
+    try:
+        launch(jid, local=True)
+    except Exception as exc:
+        store.update(jid, status='failed', error=f'Could not start the local video worker: {exc}')
+        raise HTTPException(500, 'Could not start the local video worker') from exc
+    return store.read(jid)
+
+
 @router.get('')
 async def list_jobs():
     from backend.video.recovery import reconcile

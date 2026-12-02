@@ -13,6 +13,7 @@ from backend.video import store
 from backend.video.dedicated_upload import preparation_lock
 
 router=APIRouter(prefix='/dedicated')
+_receipt_written={}
 
 
 def owned(job_id,upload=False):
@@ -54,7 +55,7 @@ async def upload(job_id:str,token:str,request:Request,offset:int=Query(ge=0,le=1
     raw=bytearray()
     async for part in request.stream():
         raw.extend(part)
-        if len(raw)>4*1024**2:raise HTTPException(413,'Graphics chunks must be at most 4 MiB')
+        if len(raw)>16*1024**2:raise HTTPException(413,'Graphics chunks must be at most 16 MiB')
     jd=store.directory(job_id)
     if shutil.disk_usage(jd).free<len(raw)+128*1024**2:raise HTTPException(507,'Disk full while preparing graphics')
     path=jd/f'upload-{token}'
@@ -63,7 +64,11 @@ async def upload(job_id:str,token:str,request:Request,offset:int=Query(ge=0,le=1
         with path.open('ab') as file:
             if file.tell()!=offset:raise HTTPException(409,'Graphics upload offset mismatch')
             file.write(raw)
-        store.update(job_id,updated_at=time.time(),detail='Preparing and saving graphics on this machine')
+        # Liveness only: rewriting the receipt for every chunk serialized uploads
+        # on job.json I/O. Once per second is ample for the 10-minute watchdog.
+        if time.time()-_receipt_written.get(job_id,0)>=1:
+            _receipt_written[job_id]=time.time()
+            store.update(job_id,updated_at=time.time(),detail='Preparing and saving graphics on this machine')
     return {'bytes':len(raw)}
 
 
@@ -99,6 +104,10 @@ async def start(job_id:str,request:Request):
             for name in package.spec['assets']:package.read(name)
         except (ValueError,KeyError,OSError,TypeError) as exc:raise HTTPException(422,str(exc)) from exc
         owned(job_id,True)
+        stats=manifest.get('package_stats') if isinstance(manifest.get('package_stats'),dict) else {}
+        stored=sum((jd/'package'/name).stat().st_size for name in package.spec['assets'])
+        store.update(job_id,package_format=package.spec['format'],package_bytes=stored,
+                     package_stats={k:v for k,v in stats.items() if k in ('buffers','reused','raw_bytes','stored_bytes') and type(v) is int})
         store.update(job_id,status='queued',package_ready=True,launch_requested_at=time.time(),
                      em_active=any(tile['post'].get('cells') for frame in manifest['frames'] for tile in frame['tiles']))
         from backend.video.dedicated_job import launch

@@ -1,8 +1,11 @@
 /** Sidebar native video capture. Only derived graphics cross the API boundary. */
 import {createDedicatedCapture} from '../scene/photo_renderer/dedicated_capture.js'
-import {nativeJSONBlob} from '../scene/photo_renderer/path_trace_native_upload.js'
+import {createEncoderPool,createPackageAssets,encodeAsset,externalizeBuffers,PACKAGE_FORMAT_V2} from '../scene/photo_renderer/dedicated_package_codec.js'
 import {withMediaExport} from '../shared/media_export_activity.js'
 import {assertPlacementExportSafe} from '../viewer/placement_scene_guard.js'
+
+// Server accepts up to 16 MiB per chunk; fewer round trips per buffer.
+const UPLOAD_CHUNK=8*1024*1024
 
 export function dedicatedEligibility(args) {
   const s=args.photoRenderer.getSettings(),doc=args.localContext?.document
@@ -25,13 +28,13 @@ export function frameRange(animation,fps,start=0,count=null) {
 
 export function initDedicatedRange(anchor) {
   const host=document.createElement('details');host.className='pxr-note'
-  host.innerHTML='<summary>Native OptiX video range</summary><label class="pxr-row"><span class="pxr-lbl">First frame (0-based)</span><input data-native-start class="pxr-sel" type="number" min="0" step="1" value="0"></label><label class="pxr-row"><span class="pxr-lbl">Frame count</span><input data-native-count class="pxr-sel" type="number" min="1" step="1" placeholder="All remaining"></label><p>MP4/WebM with Native OptiX uses the dedicated renderer. Preparation needs this tab; rendering continues on this machine if the tab closes. GIF and unsupported effects use the browser exporter.</p>'
+  host.innerHTML='<summary>Video frame range</summary><label class="pxr-row"><span class="pxr-lbl">First frame (0-based)</span><input data-native-start class="pxr-sel" type="number" min="0" step="1" value="0"></label><label class="pxr-row"><span class="pxr-lbl">Frame count</span><input data-native-count class="pxr-sel" type="number" min="1" step="1" placeholder="All remaining"></label><p>MP4/WebM renders in a background NADOC worker on this machine; this tab can close after the job appears below. Native OptiX scenes use the compiled dedicated renderer; other scenes use the browser renderer inside the worker. GIF renders in this tab.</p>'
   const hint=document.createElement('p');hint.className='pxr-note';hint.dataset.localRenderer=''
   anchor?.before(hint,host)
-  return {describe:args=>{hint.textContent=dedicatedEligibility(args)||'Dedicated Native OptiX renderer · resumable local video'},read:()=>({start:Number(host.querySelector('[data-native-start]').value),count:host.querySelector('[data-native-count]').value===''?null:Number(host.querySelector('[data-native-count]').value)}),dispose:()=>{host.remove();hint.remove()}}
+  return {describe:args=>{const reason=dedicatedEligibility(args);hint.textContent=!['mp4','webm'].includes(args.options?.format)?'GIF renders in this tab':reason?`Background worker · browser renderer (${reason})`:'Background worker · compiled Native OptiX renderer'},read:()=>({start:Number(host.querySelector('[data-native-start]').value),count:host.querySelector('[data-native-count]').value===''?null:Number(host.querySelector('[data-native-count]').value)}),dispose:()=>{host.remove();hint.remove()}}
 }
 
-export async function renderDedicatedVideo(args,{fetchImpl=fetch,onChanged=()=>{},onJob=()=>{},range={start:0,count:null},getSpec=async()=>null}={}) {
+export async function renderDedicatedVideo(args,{fetchImpl=fetch,onChanged=()=>{},onJob=()=>{},range={start:0,count:null},getSpec=async()=>null,keepFrames=false}={}) {
   const signal=args.signal
   const api=async(path,options={},abortable=true)=>{
     const response=await fetchImpl(`/api/video-jobs${path}`,{...options,...(abortable?{signal}:{})})
@@ -42,23 +45,26 @@ export async function renderDedicatedVideo(args,{fetchImpl=fetch,onChanged=()=>{
   const s=args.photoRenderer.getSettings(),fps=Math.max(1,Math.min(60,args.options?.fps??args.animation.fps??30))
   const {start,count}=frameRange(args.animation,fps,range.start,range.count)
   let job,session,heartbeat,submitted=false
-  const assets={},cellAssets=new Map(),frames=[]
-  async function asset(data){
+  const cellAssets=new Map(),frames=[]
+  // v2 package: every buffer is a deduplicated, losslessly encoded asset.
+  let encoder=null
+  const pkg=createPackageAssets(async bytes=>{
     signal?.throwIfAborted()
-    const blob=data instanceof Blob?data:new Blob([data]),token=crypto.randomUUID().replaceAll('-','')
-    for(let offset=0;offset<Math.max(1,blob.size);offset+=1024*1024){
-      await api(`/dedicated/${job.id}/asset/${token}?offset=${offset}`,{method:'PUT',body:blob.slice(offset,offset+1024*1024)})
+    const blob=new Blob([bytes]),token=crypto.randomUUID().replaceAll('-','')
+    for(let offset=0;offset<Math.max(1,blob.size);offset+=UPLOAD_CHUNK){
+      await api(`/dedicated/${job.id}/asset/${token}?offset=${offset}`,{method:'PUT',body:blob.slice(offset,offset+UPLOAD_CHUNK)})
     }
-    const result=await post(`/dedicated/${job.id}/asset/${token}`)
-    assets[result.name]=result.sha256;return result.name
-  }
+    return post(`/dedicated/${job.id}/asset/${token}`)
+  },{encode:(data,options)=>(encoder??=createEncoderPool())?encoder.encode(data,options):encodeAsset(data,options)})
+  const asset=(data,options)=>{signal?.throwIfAborted();return pkg.put(data,options)}
   try{
     assertPlacementExportSafe(args.localContext?.scene);signal?.throwIfAborted()
     let spec=null;try{spec=await getSpec()}catch{/* Local capture includes live trajectory state without a cloud dependency package. */}
     job=await post('/dedicated',{name:args.animation.name??'Animation',design_name:args.localContext?.document?.name??'NADOC',
       width:args.width,height:args.height,fps,frames:count,format:args.options.format,
       render_backend:'optix-dedicated',render_device:'Starting local GPU',samples:s.pathTraceSamples??16,
-      em_wavelength:spec?.em?.wavelength_nm??null,calibration_spec:spec?{...spec,start_frame:start,frame_count:count}:null},false)
+      em_wavelength:spec?.em?.wavelength_nm??null,calibration_spec:spec?{...spec,start_frame:start,frame_count:count}:null,
+      ...(keepFrames?{keep_frames:true}:{})},false)
     onJob(job)
     signal?.throwIfAborted()
     heartbeat=setInterval(()=>{void post(`/dedicated/${job.id}/heartbeat`).catch(()=>{})},30000)
@@ -70,18 +76,20 @@ export async function renderDedicatedVideo(args,{fetchImpl=fetch,onChanged=()=>{
         args.player.assertExportSampling?.(fps);args.player.setLockFov?.(true)
         let current,requestName,shaderName
         session=args.photoRenderer.beginFrameSession(args.width,args.height,{followMotion:true,signal,
-          packageRequest:async request=>{requestName=await asset(await nativeJSONBlob(request))},
+          packageRequest:async request=>{requestName=await asset(JSON.stringify(await externalizeBuffers(request,asset)),{text:true})},
           captureTile:createDedicatedCapture(async post=>{
-            post.depth=await asset(post.depth)
+            // Depth and every EM cell array encode/upload concurrently.
+            const depth=asset(post.depth)
             post.cells=await Promise.all(post.cells.map(async cell=>{
               if(cell.arrays){
-                const refs={};for(const [key,data] of Object.entries(cell.arrays))refs[key]=await asset(data)
+                const refs=Object.fromEntries(await Promise.all(Object.entries(cell.arrays).map(async([key,data])=>[key,await asset(data)])))
                 cellAssets.set(cell.id,refs)
               }
               if(!cellAssets.has(cell.id))throw new Error('Missing prepared EM field')
               return cellAssets.get(cell.id)
             }))
-            shaderName??=await asset(JSON.stringify(post.shaders));post.shaders=shaderName
+            post.depth=await depth
+            shaderName??=await asset(JSON.stringify(post.shaders),{text:true});post.shaders=shaderName
             current.tiles.push({request:requestName,post})
           })})
         for(let ordinal=0;ordinal<count;ordinal++){
@@ -98,7 +106,7 @@ export async function renderDedicatedVideo(args,{fetchImpl=fetch,onChanged=()=>{
       }
     })
     signal?.throwIfAborted()
-    await post(`/dedicated/${job.id}/start`,{format:'nadoc-dedicated-video-v1',width:args.width,height:args.height,fps,frames,assets})
+    await post(`/dedicated/${job.id}/start`,{format:PACKAGE_FORMAT_V2,width:args.width,height:args.height,fps,frames,assets:pkg.assets,encodings:pkg.encodings,package_stats:pkg.stats})
     submitted=true;clearInterval(heartbeat);onChanged()
     while(true){
       signal?.throwIfAborted()
@@ -117,5 +125,5 @@ export async function renderDedicatedVideo(args,{fetchImpl=fetch,onChanged=()=>{
     }
     if(signal?.aborted)throw new DOMException('Cancelled','AbortError')
     throw error
-  }finally{clearInterval(heartbeat);if(!submitted)onChanged()}
+  }finally{clearInterval(heartbeat);encoder?.dispose();if(!submitted)onChanged()}
 }

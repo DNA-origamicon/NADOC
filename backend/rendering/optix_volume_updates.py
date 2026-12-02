@@ -8,7 +8,10 @@ def volume_keys(spec):
     def digest(value):
         data = value.encode() if isinstance(value, str) else memoryview(np.ascontiguousarray(value)).cast('B')
         return hashlib.sha256(data).hexdigest()
-    return (tuple(digest(p) for p in spec['positions']), digest(spec['values']),
+    # Representation (exact tetrahedra or experimental voxel grid) is part of the
+    # geometry key: switching it always rebuilds the native field.
+    return (tuple(digest(p) for p in spec['positions']) + (spec.get('representation', 'tetra'), spec.get('voxel_dim')),
+            digest(spec['values']),
             (digest(spec['palette']), json.dumps([spec[k] for k in ('minimum', 'colorLow', 'colorHigh', 'weight')])))
 
 

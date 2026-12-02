@@ -1,5 +1,6 @@
 import {holdMediaExport} from '../shared/media_export_activity.js'
-import {dedicatedEligibility,initDedicatedRange,renderDedicatedVideo} from './dedicated_local_video.js'
+import {initDedicatedRange} from './dedicated_local_video.js'
+import {backendRenderer,submitBackendVideo,usesBackendWorker} from './backend_local_video.js'
 import {initVideoHistory,videoJobCard} from './video_history.js'
 import {withVideoHistory,localVideoDevice} from './local_video_history.js'
 import {formatCost,formatRelaxTime,stockBadge} from './runpod_gpu_options.js'
@@ -60,7 +61,10 @@ export function initCloudVideo({anchor,getSpec,getLocalArgs,fetchImpl=fetch}) {
     const current=++generation;busy=true;preview=null;gate()
     try{
       if(!spec)throw new Error('Open a design and select an animation first.')
-      const input={...spec,local_device:localVideoDevice(),start_frame:Number($('[data-start]').value),frame_count:Number($('[data-count]').value),format:$('[data-format]').value}
+      // Native OptiX scenes the dedicated package supports use the compiled renderer on the pod too.
+      const localArgs=getLocalArgs?.()
+      const renderer=localArgs?.animation?backendRenderer({...localArgs,options:{...localArgs.options,format:$('[data-format]').value}}):'session'
+      const input={...spec,local_device:localVideoDevice(),start_frame:Number($('[data-start]').value),frame_count:Number($('[data-count]').value),format:$('[data-format]').value,renderer}
       const result=await api('/preview',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(input)})
       if(current!==generation||disposed)return
       preview=result;selected=result.gpus.find(r=>r.key===selected&&r.available)?.key??result.gpus.find(r=>r.available)?.key
@@ -76,7 +80,7 @@ export function initCloudVideo({anchor,getSpec,getLocalArgs,fetchImpl=fetch}) {
       rowsCache=rows
       history.update(rows)
       const visible=rows.filter(j=>!jobProgress(j).terminal)
-      if(visible.some(j=>j.source==='dedicated')){
+      if(visible.some(j=>j.source==='dedicated'||j.source==='backend')){
         if(!releaseNativePreview){
           const releaseTrace=localArgs?.photoRenderer.holdTracePreview?.(),releaseMedia=holdMediaExport()
           releaseNativePreview=()=>{releaseTrace?.();releaseMedia()}
@@ -113,10 +117,14 @@ export function initCloudVideo({anchor,getSpec,getLocalArgs,fetchImpl=fetch}) {
   $('[data-budget]').addEventListener('input',gate)
   button.onclick=open
   void jobs();timer=setInterval(jobs,3000)
-  return {open,updateLocalProgress(update,onCancel){liveProgress=update;cancelLocal=onCancel;paintJobs()},endLocalProgress(){liveProgress=null;cancelLocal=null;localJobId=null;void jobs()},renderLocal:(args,render)=>{
-    const reason=dedicatedEligibility(args),range=nativeRange.read()
-    if(!reason)return renderDedicatedVideo(args,{getSpec,fetchImpl,onChanged:jobs,onJob:localJob,range})
-    if(range.start||range.count!=null)throw new Error(`${reason}. Clear the Native OptiX frame range to render the full animation.`)
+  return {open,updateLocalProgress(update,onCancel){liveProgress=update;cancelLocal=onCancel;paintJobs()},endLocalProgress(){liveProgress=null;cancelLocal=null;localJobId=null;void jobs()},renderLocal:async(args,render)=>{
+    const range=nativeRange.read()
+    // MP4/WebM render in a detached backend worker; the tab may close afterwards.
+    if(usesBackendWorker(args.options?.format)){
+      const job=await submitBackendVideo({args,getSpec,range,fetchImpl,localDevice:localVideoDevice()})
+      localJob(job);void jobs();return {background:true,job}
+    }
+    if(range.start||range.count!=null)throw new Error('GIF renders in this tab. Clear the video frame range to render the full animation.')
     return withVideoHistory(args,render,{getSpec,fetchImpl,onChanged:jobs,onJob:localJob})
   },dispose(){disposed=true;releaseNativePreview?.();clearInterval(timer);generation++;history.dispose();historyAccess.remove();nativeRange.dispose();dialog.remove();button.remove();jobHost.remove()}}
 }

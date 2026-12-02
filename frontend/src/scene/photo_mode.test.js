@@ -52,6 +52,24 @@ describe('swapToFlatMaterials', () => {
     expect(particle.material).toBe(original)
   })
 
+  it('keeps studio gold when editor selection changes during Appearance and restores the current editor state', () => {
+    const scene = new THREE.Scene()
+    const unselected = new THREE.MeshPhysicalMaterial({ color: 0xd4af37 }), selected = unselected.clone()
+    const particle = new THREE.Mesh(box(), unselected)
+    particle.userData.photoMaterialKind = 'gold-nanoparticle'
+    scene.add(particle)
+    const swap = swapToFlatMaterials(scene, { full: 'flat', cylinders: 'flat', surface: 'flat', atomistic: 'cpk-flat' })
+    const studio = particle.material
+    const dispose = vi.spyOn(selected, 'dispose')
+    particle.userData.setPhotoEditorMaterial(selected)       // user selects the particle
+    expect(particle.material).toBe(studio)
+    expect(particle.material.metalness).toBe(1)
+    swap.restore()
+    expect(particle.material).toBe(selected)                  // selection state survives exit
+    expect(dispose).not.toHaveBeenCalled()                    // shared editor material kept alive
+    expect(particle.userData.setPhotoEditorMaterial).toBeUndefined()
+  })
+
   it('applies the preset for each mesh\'s OWN representation', () => {
     const scene = new THREE.Scene()
     const beads = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 8, 6), new THREE.MeshPhongMaterial(), 4)

@@ -314,6 +314,9 @@ export function swapToFlatMaterials(root, presets = null) {
 
     const photoGeometry = makePhotoBackboneGeometry(obj)
     saved.set(obj, { material: src, geometry: photoGeometry ? obj.geometry : null })
+    // Editor state changes (e.g. nanoparticle selection) update the material
+    // restored on exit instead of replacing the photo material mid-session.
+    obj.userData.setPhotoEditorMaterial = next => { const entry = saved.get(obj); if (entry) entry.material = next }
     if (photoGeometry) { obj.geometry = photoGeometry; mat.side = THREE.FrontSide }
     obj.material = mat
     // The shared assembly renderer composes source-local geometry with each
@@ -327,6 +330,7 @@ export function swapToFlatMaterials(root, presets = null) {
     count: saved.size,
     restore() {
       for (const [obj, original] of saved) {
+        delete obj.userData.setPhotoEditorMaterial
         const swapped = obj.material
         obj.material = original.material
         if (original.geometry) {

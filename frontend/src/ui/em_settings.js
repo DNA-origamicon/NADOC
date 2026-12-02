@@ -2,10 +2,14 @@ import {loadEMColors} from './em_color_settings.js'
 /** Shared persisted optical and display options; no molecular/document mutations. */
 export const EM_DEFAULTS = Object.freeze({ solver:'multipole', wavelength:520, shell:'ssdna_wlc', 'oligo-length':20,
   persistence:2.5, thickness:2.5, 'shell-index':1.7, polarization:'parallel', sampling:'field_adaptive',
-  resolution:33, mode:'volume', 'dot-size':3, lighting:'glow', slice:.5, minimum:3 })
+  resolution:33, mode:'volume', 'dot-size':3, lighting:'glow', slice:.5, minimum:3,
+  // Native OptiX reflection volume (display only; never the solve). The voxel
+  // grid is standard; tetrahedra remain available as the exact reference.
+  'reflection-volume':'voxel', 'reflection-voxel-dim':256 })
 const choices = { solver:['multipole','multipole_reference'], shell:['none','manual','ssdna_wlc'],
   polarization:['parallel','perpendicular'], sampling:['uniform','adaptive','field_adaptive'],
-  resolution:[25,33,49], mode:['volume','smooth','xy','xz','yz'], lighting:['off','glow','illuminate'] }
+  resolution:[25,33,49], mode:['volume','smooth','xy','xz','yz'], lighting:['off','glow','illuminate'],
+  'reflection-volume':['voxel','tetra'], 'reflection-voxel-dim':[128,256,384] }
 const bounds = { wavelength:[187.9,1937], 'oligo-length':[1,200], persistence:[.1,10], thickness:[0,100], 'shell-index':[1,2.5],
   'dot-size':[1,12], slice:[0,1], minimum:[0,1000] }
 const key = 'nadoc.em.settings.v1'
@@ -31,3 +35,8 @@ export function opticalSettings(s) {
       ...(s.shell==='manual'?{thickness_nm:Number(s.thickness)}:{oligo_length_nt:Number(s['oligo-length']), persistence_length_nm:Number(s.persistence)})}) } }
 }
 export function displaySettings(s) { return { mode:s.mode, slice:s.slice, minimum:s.minimum, ...loadEMColors(), dotSize:s['dot-size'], lighting:s.lighting } }
+
+/** Native OptiX reflection-volume representation (voxel grid by default). */
+export function nativeVolumeSettings(s = loadEMSettings()) {
+  return s['reflection-volume'] === 'tetra' ? { representation:'tetra' } : { representation:'voxel', voxel_dim:Number(s['reflection-voxel-dim']) }
+}

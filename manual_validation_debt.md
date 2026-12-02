@@ -1843,3 +1843,19 @@ at the new scale is 96.419–100%. Prior live completion debt is resolved by
 `.development-artifacts/vr-keyboard-border/live-05/`; through-lens feel/comfort
 remains open. Failed attempts and observation changes are retained in the parent
 review directory. No structures saved; workspace/credentials/viewer cleanup verified.
+
+## MV-73 — Voxel-grid EM reflections and background local export (PARTLY DONE, 2026-12-02)
+
+User reviewed the A/B and approved the voxel grid as standard; item 3 confirmed working by the user. Remaining: item 2 (long-movie temporal stability) and a paid RunPod dedicated-renderer validation.
+
+1. EM analysis → Experimental · Native OptiX reflections: toggle Tetrahedra ↔
+   Voxel grid with Native OptiX preview on; confirm the gold-surface glow
+   reflections look the same to you (A/B sheet:
+   `.development-artifacts/em-voxel-ab-20261201/comparison-frame0.png` and
+   `reflections-crop-frame0.png`). Judge especially the gap hot spot and any
+   blockiness at 128.
+2. Render a long trajectory-EM movie with the voxel option and check temporal
+   stability (no flicker/stepping from the per-frame regridding).
+3. Render locally → close the tab → confirm the job completes and appears in
+   View/Download Videos on your desktop session (automated run used an isolated
+   backend). Automated evidence covers 4-frame runs only.

@@ -17,6 +17,8 @@ import { showConfirm } from './primitives/confirm.js'
 import { initPhotoArtControls } from './photo_art_controls.js'
 import { trajectoryJobs } from '../scene/trajectory_keyframes.js'
 import { trajectorySamplingPlan } from '../scene/trajectory_range.js'
+import { loadEMSettings } from './em_settings.js'
+import { loadEMColors } from './em_color_settings.js'
 import { planExportPhases, beginExportSession, endExportSession }
   from '../scene/export_progress.js'
 
@@ -824,7 +826,7 @@ export function initPhotoPanel(photoMode, { onExit, store, player, exportPhotoVi
     const animation=_selectedAnim(), state=store.getState(), [width,height]=_videoSize()
     if(!animation||!photoMode.isActive())throw new Error('Enable Appearance and select an animation.')
     const fps=Number(els.videoFps?.value)||animation.fps||30
-    return {document:structuredClone(state.assemblyActive?state.currentAssembly:state.currentDesign), animation:structuredClone(animation), appearance:photoMode.getSettings(), ...getCloudView(), coloring_mode:state.coloringMode??'strand', ...await captureEMCloud(scene), width,height,fps,start_frame:0,frame_count:Math.ceil(animationDuration(animation)*fps),format:els.videoFormat?.value==='webm'?'webm':'mp4'}
+    return {document:structuredClone(state.assemblyActive?state.currentAssembly:state.currentDesign), animation:structuredClone(animation), appearance:photoMode.getSettings(), ...getCloudView(), coloring_mode:state.coloringMode??'strand', em_settings:loadEMSettings(), em_colors:loadEMColors(), ...await captureEMCloud(scene), width,height,fps,start_frame:0,frame_count:Math.ceil(animationDuration(animation)*fps),format:els.videoFormat?.value==='webm'?'webm':'mp4'}
   }})
 
   function _refreshVideoNote() {
@@ -920,7 +922,7 @@ export function initPhotoPanel(photoMode, { onExit, store, player, exportPhotoVi
       onStatus: (u) => { cloudVideo.updateLocalProgress(u, () => { cancelCtl.abort(); player.cancelBake?.() }); if (els.videoNote) els.videoNote.textContent = u.text },
     })
     try {
-      await cloudVideo.renderLocal({
+      const outcome = await cloudVideo.renderLocal({
         animation: anim,
         player,
         photoRenderer: photoMode,
@@ -934,7 +936,9 @@ export function initPhotoPanel(photoMode, { onExit, store, player, exportPhotoVi
         },
       }, exportPhotoVideo)
       session.finish()
-      if (els.videoNote) els.videoNote.textContent = 'Done.'
+      if (els.videoNote) els.videoNote.textContent = outcome?.background
+        ? 'Rendering in a background worker. You can close this tab; progress appears below and in View/Download Videos.'
+        : 'Done.'
     } catch (err) {
       if (err?.name === 'AbortError') {
         if (els.videoNote) els.videoNote.textContent = 'Cancelled.'

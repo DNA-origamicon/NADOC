@@ -5,8 +5,8 @@ or HTTP service. It retains one OptiX session across frames and runs the capture
 NADOC camera-volume, spatial denoise, ACES tone-map and color-grade shaders through
 headless OpenGL. PNG checkpoints feed FFmpeg H.264 MP4 or VP9 WebM encoding.
 Appearance → **Render locally** uses this worker for Native OptiX MP4/WebM
-movies. The browser prepares the selected frames, then a detached local job owns
-rendering and encoding. The CLI remains available for repeatable benchmarks.
+movies through a backend-owned job (see Sidebar workflow); the CLI remains
+available for repeatable benchmarks.
 
 ## Install and run
 
@@ -35,41 +35,85 @@ Do not run renderer benchmarks concurrently with other heavy validation.
 
 ## Sidebar workflow
 
-Enable Appearance and GPU path tracing, select **Native OptiX** under **Trace
-export**, select the saved animation, and choose MP4 or WebM. **Native OptiX video
-range** optionally selects a zero-based first frame and frame count; leaving the
-count blank renders the remaining animation. Click **Render locally**.
+Enable Appearance, select the saved animation and choose MP4 or WebM. **Video
+frame range** optionally selects a zero-based first frame and frame count; a blank
+count renders the remaining animation. Click **Render locally**.
 
-Keep the tab open during graphics preparation. Once the native job starts, it
-continues on the machine running NADOC after the tab closes or reloads. Progress
-appears at the bottom of Appearance, with stages, saved-frame counts and an ETA
-based on measured frame times. Live tracing pauses while a native job is active
-to avoid GPU contention. **Cancel** stops preparation or the native render.
+MP4/WebM exports are **backend-owned** (`POST /api/video-jobs/local-render`). The
+tab freezes the current document, animation, Appearance, camera and EM settings
+and submits them; the editor tab may then close or reload. A detached user-systemd
+owner (`backend/video/local.py`, 8 GiB memory scope) freezes the application
+runtime once, snapshots referenced oxDNA/NAMD trajectory jobs and their ancestors
+read-only into a private workspace (`backend/video/job_snapshot.py`: small files
+copied, trajectory outputs hard-linked, archive paths rewritten), and runs
+`backend/video/worker.mjs` with its own API, Vite and headless hardware Chromium.
 
-Completed movies appear in **View/Download Videos**, with playback, download and
-the existing saved-directory controls. A cancelled/interrupted native job with a
-complete graphics package offers **Finish locally** there; its verified frames
-are reused. Interrupted preparation needs a fresh render. Complete jobs remove
-their temporary graphics and PNG checkpoints after publishing the video.
+With GPU path tracing and Native OptiX the worker selects the **dedicated**
+renderer — locally and on RunPod pods alike: the headless page runs the same preparation code as the old in-tab path
+(trajectory download, trajectory-EM solve, frame-exact settling, package upload)
+against the private API, whose nested `source='dedicated'` job renders, encodes
+with this compiled worker. Finished native frames are hard-linked into the
+worker's `frames/<index>.png` checkpoints as they complete (the layout the RunPod
+controller downloads), already-saved frames are skipped on retry, and the worker
+encodes and verifies the final video once for both renderers. Otherwise (raster, figure effects,
+annotations, text, point-style EM) the worker uses the browser frame session, as
+RunPod does. GIF still renders in the tab.
 
-GIF, raster/WebGL/WebGPU exports, annotations, animation text, zoom insets,
-figure outlines/depth cueing and point-style EM retain the browser exporter.
-The sidebar identifies the selected route. Clear the native frame range before
-using a browser-only route. Smooth EM and trajectory-driven scenes are captured
-through the existing animation frame/overlay readiness barriers. The native
-worker consumes that prepared graphics state; it does not reopen molecular files
-or independently solve new trajectory fields. One native/local recovery worker
-runs at a time; a busy-worker failure retains the package for **Finish locally**.
-No RunPod job is created by **Render locally**. Dedicated timings are stored under
-`optix-dedicated`, separately from the older browser/RunPod pipeline.
+Progress appears at the bottom of Appearance as one bar per stage — Trajectory
+and EM analysis (only when the animation uses them), Prepare graphics, Render and
+Encode & save — with a single remaining-time line; errors and finished jobs are
+summarized in **View/Download Videos**. Live tracing pauses while a job is active to avoid GPU
+contention. **Cancel** stops the worker and the nested native renderer. An
+interrupted job offers **Retry**: a complete graphics package is retained under
+the job's `native/` folder and resumes native rendering without repeating the
+browser preparation; otherwise preparation restarts. One local render runs at a
+time; a second submission is refused while one is active. Completed jobs remove
+the frozen runtime, private workspace, package and PNG checkpoints after
+publishing. Dedicated timings are stored under `optix-dedicated`.
 
 Camera/trajectory timelines without construction-history pins do not replay the
 part's feature history. Camera segments show the design; entering the trajectory
 resumes the shared simulation controller and its smooth-playback state. Dedicated
 capture awaits exact saved frames for unsmoothed keyframes and the adjacent saved
-endpoints for smooth interpolation. All referenced simulation data must remain
-accessible until graphics preparation finishes. Once prepared, the native worker
-needs only the captured package.
+endpoints for smooth interpolation. Trajectory data are read through the private
+snapshot, so the user's simulation folders are never written by the worker.
+
+## Package format v2 (lossless, deduplicated)
+
+Packages written by the sidebar are `nadoc-dedicated-video-v2`. Each binary
+buffer (mesh positions/normals/colours/UVs/indices, environment pixels, EM cells,
+depth) is a separate content-addressed asset keyed by the SHA-256 of its raw
+bytes, so buffers unchanged between frames are stored once. Buffers of whole
+4-byte elements are byte-shuffled then gzip-compressed; text uses gzip; a codec
+is kept only when it saves space. The manifest's `encodings` record each asset's
+codec, raw length and raw SHA-256; `RenderPackage.read()` decodes and verifies
+every asset, and `request()` restores the exact v1 base64 wire form for the
+native worker. v1 packages remain readable. `python -m
+backend.rendering.package_convert V1 V2` converts and verifies an old package.
+
+Measured on Plasmonic animation 1, frames 8–11, 1280×720 with trajectory Smooth
+EM: v1 557 MB → v2 66 MB (8.4×; 140 of 256 buffers deduplicated). Exact-path
+renders from the v1 and v2 packages differ by at most 1/255 (renderer run noise).
+The remaining bytes are dominated by the changing EM field (≈51 MB).
+
+## Voxel-grid EM reflections (standard)
+
+EM analysis → **Native OptiX reflections** selects how Native OptiX renders EM
+glow *reflected* in glossy surfaces (the camera-view glow is always the exact
+compositor integration). **Voxel grid** (default) samples the piecewise-linear
+field at voxel centres (`backend/rendering/em_voxelize.py`; cells smaller than a
+voxel keep their centroid value), writes one OpenVDB grid and renders a single
+Volume object with the identical palette/cutoff/weight/reflection-only shader;
+resolution 128/256/384 voxels along the longest axis (256 default).
+**Tetrahedra · exact** instances one volume cell per adaptive sample cell and is
+kept as the reference (~35–45 s/frame Cycles sync for 360k cells).
+
+A/B on the same frames (`experiments/em_voxel_ab.py`, 16 adaptive samples):
+median frame 49.95 s (exact) → 6.47 / 8.35 / 13.15 s (voxel 128/256/384);
+low-pass RMSE vs exact 0.55/0.49/0.47 per 255 with ≈0 signed bias. The user
+reviewed the comparison and approved the voxel grid as standard (2026-12-01).
+Export specs carry the browser's EM settings and legend colormap
+(`em_settings`, `em_colors`) so background and RunPod workers match the editor.
 
 ## Capture the matched Plasmonic benchmark
 

@@ -87,7 +87,8 @@ async def run(job_id):
                 render_device=report['device'],probe=meta,video_sha256=checksum,detail='Video ready',progress=None,
                 frame_timings={str(r['ordinal']):r['frame_ms']/1000 for r in report['frames']})
             await asyncio.to_thread(history.complete,job_id)
-            for p in out.glob('frame-*.png'):p.unlink()
+            if not store.read(job_id).get('keep_frames'):
+                for p in out.glob('frame-*.png'):p.unlink()
             shutil.rmtree(jd/'package',ignore_errors=True)
         except asyncio.CancelledError:
             stage(job_id,'cancelled','Cancelled; completed frames retained')

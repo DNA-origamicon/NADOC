@@ -72,6 +72,9 @@ async def reconcile(job):
             return store.update(job['id'], status='termination_unconfirmed', error=str(exc))
         finally:
             await client.aclose()
+    interrupted = ('Local render interrupted. Retry continues from the prepared graphics or saved frames.'
+                   if job.get('source') == 'backend' else
+                   'Video controller interrupted. Saved frames can be finished locally or resumed on RunPod within the original cap.')
     return store.update(job['id'], status='cancelled' if (store.directory(job['id'])/'cancel').exists() else 'failed',
-                        error='Video controller interrupted. Saved frames can be finished locally or resumed on RunPod within the original cap.',
+                        error=interrupted,
                         pod_id=None, provider_absent=True, spent_usd=job.get('spent_usd', 0))

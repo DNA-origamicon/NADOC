@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def bundle(destination):
     files = set()
-    for name in ('backend', 'frontend/src', 'frontend/public', 'frontend/trace_webgpu', 'tools', 'native/smooth_em'):
+    for name in ('backend', 'frontend/src', 'frontend/public', 'frontend/trace_webgpu', 'tools', 'native/smooth_em', 'native/dedicated_renderer'):
         files.update(p for p in (ROOT/name).rglob('*') if p.is_file() and not p.is_symlink()
                      and not {'node_modules', '__pycache__', '.git', 'dist', 'build'} & set(p.parts))
     for pattern in ('frontend/*.js', 'frontend/*.json', 'frontend/*.html', 'scripts/*.py', 'scripts/*.mjs',

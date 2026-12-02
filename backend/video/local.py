@@ -1,4 +1,8 @@
-"""Resume frozen cloud checkpoints on this machine without a provider credential."""
+"""Backend-owned local video renders and recovery of frozen cloud checkpoints.
+
+No provider credential is used. Fresh local jobs freeze the application runtime
+here; the live editor tab is not needed once a job is submitted.
+"""
 import asyncio
 import fcntl
 import hashlib
@@ -12,7 +16,7 @@ import tarfile
 import tempfile
 import time
 import psutil
-from backend.video import store
+from backend.video import store, nested_native
 from backend.video.models import VideoSpec
 from backend.video.progress import stage, observe
 from backend.core.runpod_watchdog import process_start_ticks
@@ -24,7 +28,7 @@ def encoder(name):
     configured = os.environ.get('NADOC_VIDEO_'+name.upper())
     path = configured or shutil.which(name) or str(Path.home()/'.local/share/nadoc/engines/video/bin'/name)
     if not Path(path).is_file():
-        raise ValueError('Local recovery needs ffmpeg and ffprobe. Install FFmpeg or set NADOC_VIDEO_FFMPEG / NADOC_VIDEO_FFPROBE.')
+        raise ValueError('Local video rendering needs ffmpeg and ffprobe. Install FFmpeg or set NADOC_VIDEO_FFMPEG / NADOC_VIDEO_FFPROBE.')
     return path
 
 
@@ -80,15 +84,36 @@ async def run(job_id):
     runtime = jd/'local-runtime'
     process = None
     ui_port = None
+    completed = False
     with (store.root()/'local.lock').open('w') as lock:
         try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            try:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                raise ValueError('Another local video render is running. Retry this job when it finishes.') from None
+            fresh = store.read(job_id).get('source') == 'backend'
+            owner = dict(owner_pid=os.getpid(),owner_created_at=psutil.Process().create_time(),owner_start_ticks=process_start_ticks(os.getpid()))
+            if fresh and not store.read(job_id).get('runtime_sha256'):
+                # Freeze the application once: edits/HMR in the live checkout cannot
+                # change a running or resumed render.
+                # Status stays queued until the frozen payload is validated below.
+                store.update(job_id,detail='Freezing the rendering runtime',execution_target='local',error=None,**owner)
+                from backend.video.package import bundle
+                await asyncio.to_thread(bundle, jd/'runtime.tar.gz')
+                with (jd/'runtime.tar.gz').open('rb') as archive:
+                    store.update(job_id,runtime_sha256=hashlib.file_digest(archive,'sha256').hexdigest())
             # API validates before queueing; recheck the immutable payload in the owner.
             spec = validate(job_id, starting=True)
-            stage(job_id,'preparing','Preparing local recovery',execution_target='local',error=None,
-                  owner_pid=os.getpid(),owner_created_at=psutil.Process().create_time(),owner_start_ticks=process_start_ticks(os.getpid()))
+            stage(job_id,'preparing','Preparing local render' if fresh else 'Preparing local recovery',
+                  execution_target='local',error=None,**owner)
             with tarfile.open(jd/'runtime.tar.gz') as tar:
                 tar.extractall(runtime, filter='data')
+            nested_native.restore(jd)
+            if spec.execution == 'local':
+                from backend.video.job_snapshot import snapshot
+                stage(job_id,'preparing','Linking simulation trajectories (read-only)')
+                receipts = await asyncio.to_thread(snapshot, spec.animation, store.root().parent, jd/'workspace')
+                store.update(job_id,dependencies=[{k:r[k] for k in ('engine','job_id','copied','linked','symlinked','bytes_copied')} for r in receipts])
             (runtime/'.venv').symlink_to(ROOT/'.venv',target_is_directory=True)
             (runtime/'frontend/node_modules').symlink_to(ROOT/'frontend/node_modules',target_is_directory=True)
             (runtime/'frontend/trace_webgpu/node_modules').symlink_to(ROOT/'frontend/trace_webgpu/node_modules',target_is_directory=True)
@@ -119,17 +144,21 @@ async def run(job_id):
             with (jd/f'video.{spec.format}').open('rb') as video:
                 if hashlib.file_digest(video,'sha256').hexdigest()!=receipt['video_sha256']:
                     raise ValueError('Local video checksum mismatch')
-            store.update(job_id,status='completed',completed_frames=spec.frame_count,error=None,finished_at=time.time())
+            store.update(job_id,status='completed',completed_frames=spec.frame_count,error=None,finished_at=time.time(),detail='Video ready')
             from backend.video.history import complete
             await asyncio.to_thread(complete,job_id)
             for p in (jd/'frames').glob('*.png'):
                 p.unlink()
             (jd/'runtime.tar.gz').unlink(missing_ok=True)
+            completed = True
         except asyncio.CancelledError:
-            store.update(job_id,status='cancelled',error='Local recovery cancelled; completed frames retained')
+            store.update(job_id,status='cancelled',error='Local render cancelled; completed frames retained')
         except Exception as exc:
             store.update(job_id,status='failed',error=str(exc))
         finally:
+            # The nested native renderer runs in its own session; stop it before
+            # its private API and workspace disappear.
+            await asyncio.to_thread(nested_native.stop, jd)
             if process:
                 try:
                     os.killpg(process.pid,signal.SIGTERM)
@@ -144,6 +173,10 @@ async def run(job_id):
                 token = hashlib.sha256(str(runtime/'frontend').encode()).hexdigest()[:12]
                 (Path(tempfile.gettempdir())/f'nadoc-viewer-test-{token}-{ui_port}.json').unlink(missing_ok=True)
             shutil.rmtree(runtime,ignore_errors=True)
+            if completed:
+                nested_native.discard(jd)
+            elif nested_native.retain(jd):
+                store.update(job_id,native_package_retained=True)
             for name in ('vite-cache','workspace'):
                 shutil.rmtree(jd/name,ignore_errors=True)
             for name in ('document.json','video-vite.config.mjs'):

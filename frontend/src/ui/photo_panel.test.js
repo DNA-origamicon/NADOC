@@ -676,7 +676,7 @@ describe('initPhotoPanel — video export', () => {
     expect(els['photo-video-note'].textContent).toContain('20 frames')
   })
 
-  it.each(['gif', 'webm', 'mp4'])('exports the SELECTED animation at the chosen size as %s', async format => {
+  it.each(['gif'])('exports the SELECTED animation at the chosen size as %s in the tab', async format => {
     mount({ currentDesign: { animations: ANIMS } })
     els['photo-anim-select'].value = 'a2'
     els['photo-anim-select'].dispatchEvent(new Event('change'))
@@ -700,9 +700,31 @@ describe('initPhotoPanel — video export', () => {
     await vi.waitFor(() => expect(els['photo-video-btn'].disabled).toBe(false))
   })
 
+  it.each(['webm', 'mp4'])('submits %s to the background worker instead of rendering in the tab', async format => {
+    mode.isActive = () => true
+    const fetchMock = vi.fn(async (path, options) => ({ ok: true, json: async () =>
+      path === '/api/video-jobs/local-render' ? { id: 'j'.repeat(32), name: 'Spin', status: 'queued', source: 'backend', frames: 60 } : { jobs: [] } }))
+    vi.stubGlobal('fetch', fetchMock)
+    try {
+      mount({ currentDesign: { animations: ANIMS } })
+      els['photo-anim-select'].value = 'a2'
+      els['photo-anim-select'].dispatchEvent(new Event('change'))
+      els['photo-video-format'].value = format
+      els['photo-video-res'].value = '720p'
+      els['photo-video-btn'].dispatchEvent(new Event('click'))
+      await vi.waitFor(() => expect(els['photo-video-note'].textContent).toMatch(/background worker/))
+      const [, request] = fetchMock.mock.calls.find(([path]) => path === '/api/video-jobs/local-render')
+      expect(JSON.parse(request.body)).toMatchObject({ execution: 'local', format, width: 1280, height: 720, fps: 30,
+        animation: { id: 'a2' } })
+      expect(exportPhotoVideo).not.toHaveBeenCalled()
+      expect(els['photo-video-btn'].disabled).toBe(false)
+    } finally { vi.unstubAllGlobals() }
+  })
+
   it('re-enables the button and reports a failure rather than dying silently', async () => {
     exportPhotoVideo = vi.fn(async () => { throw new Error('GL died') })
     mount({ currentDesign: { animations: ANIMS } })
+    els['photo-video-format'].value = 'gif'
     els['photo-video-btn'].dispatchEvent(new Event('click'))
     await vi.waitFor(() => expect(els['photo-video-note'].textContent).toContain('GL died'))
     expect(els['photo-video-btn'].disabled).toBe(false)
@@ -714,6 +736,7 @@ describe('initPhotoPanel — video export', () => {
     }))
     player.cancelBake = vi.fn()
     mount({ currentDesign: { animations: ANIMS } })
+    els['photo-video-format'].value = 'gif'
     els['photo-video-btn'].click()
     document.querySelector('.photo-export-cancel').click()
     expect(exportPhotoVideo.mock.calls[0][0].signal.aborted).toBe(true)
@@ -728,6 +751,7 @@ describe('initPhotoPanel — video export', () => {
       const e = new Error('Aborted'); e.name = 'AbortError'; throw e
     })
     mount({ currentDesign: { animations: ANIMS } })
+    els['photo-video-format'].value = 'gif'
     els['photo-video-btn'].dispatchEvent(new Event('click'))
     await vi.waitFor(() => expect(els['photo-video-note'].textContent).toBe('Cancelled.'))
   })

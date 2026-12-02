@@ -187,3 +187,19 @@ it('puts calculation and wavelength first, hides irrelevant controls, and carrie
  expect(JSON.parse(localStorage.getItem('nadoc.em.settings.v1')).wavelength).toBe(650)
  expect(input('slice').closest('label').hidden).toBe(true)
 })
+
+it('defaults Native OptiX reflections to the voxel grid and persists the choice without invalidating the field',()=>{
+  localStorage.removeItem('nadoc.em.settings.v1')
+  feature = initEMAnalysis({scene:{},store:createMockStore({}),nanoparticleSubsystem:np,api:{},
+    overlayFactory:()=>({clear:vi.fn(),dispose:vi.fn(),show:vi.fn()})})
+  feature.open()
+  const group=document.querySelector('[data-em-reflections]')
+  expect(group.querySelector('h3').textContent).toBe('Native OptiX reflections')
+  expect(document.querySelector('#em-analysis-panel').textContent).not.toMatch(/experimental/i)
+  const volume=document.querySelector('[data-reflection-volume]'),dim=document.querySelector('[data-reflection-voxel-dim]')
+  expect(volume.value).toBe('voxel');expect(dim.value).toBe('256')
+  dim.value='384';dim.dispatchEvent(new Event('change',{bubbles:true}))
+  volume.value='tetra';volume.dispatchEvent(new Event('change',{bubbles:true}))
+  expect(JSON.parse(localStorage.getItem('nadoc.em.settings.v1'))).toMatchObject({'reflection-volume':'tetra','reflection-voxel-dim':384})
+  expect(document.querySelector('[data-status]').textContent).not.toMatch(/cleared|Recalculate/)
+})

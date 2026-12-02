@@ -4455,3 +4455,78 @@ instead of omitting EM. The control is unavailable without nanoparticles and
 explains why on hover. Focused backend persistence, 102 frontend tests, and the
 isolated Animation-panel browser exercise pass. No existing render job, design,
 or molecular state was changed. `main.js` LOC Δ: 0.
+
+## ISSUE-284 — [x] Native export axis cylinders after photo-mode rebuild
+
+`design_renderer.js` persists requested helix-axis visibility across rebuilds.
+Isolated backend Plasmonic export: 7 meshes (was 241); decoded frame visually
+matches the in-tab render. Structural test added to design_renderer.test.js.
+`main.js` LOC Δ: 0.
+
+## ISSUE-295 — [x] Backend-owned local video export
+
+New: `backend/video/job_snapshot.py` (read-only trajectory snapshots),
+`backend/video/nested_native.py` (cancel/retain/resume nested native job),
+`worker.mjs` dedicated mode, `VideoSpec.execution/renderer`, local-render route,
+`ui/backend_local_video.js`. 17 new backend tests, 5 frontend tests; 51 affected
+video backend tests and 25 video UI tests pass. Isolated real-app run: Render
+locally → tab closed → 4-frame 720p Native OptiX trajectory-EM MP4 completed and
+decoded; real simulation jobs unchanged; no units/scratch left. `main.js` LOC Δ: 0.
+
+
+## ISSUE-296 — [x] Keep studio gold through selection in Appearance
+
+`swapToFlatMaterials` installs `userData.setPhotoEditorMaterial` per swapped mesh;
+gold particle refreshes update the material restored on exit instead of replacing
+the studio material (selection remains visible as the silhouette outline). Exit
+restores the current selection state and no longer disposes the shared editor
+material. Quantum dots unchanged. Unit tests in photo_mode/nanoparticle_subsystem;
+real-app check on Plasmonic_test: material stays photoGoldNanoparticle through
+select/deselect, editor selected/unselected materials correct after exit; 115
+related frontend tests pass. `main.js` LOC Δ: 0.
+
+## ISSUE-297 — [x] Faster backend graphics preparation and truthful job card
+
+`backend/api/em_display_cache.py`: each committed trajectory EM frame is encoded
+once in a process pool, cached beside its archive and warmed as the solver commits
+(identical bytes). Uploads: 8 MiB chunks, 16 MiB server limit, receipt writes ≤1/s.
+Package assets encode in a Web Worker pool (identical output; inline fallback) with
+four concurrent lanes; depth and EM cells upload concurrently. Profiled 6 frames at
+1080p (same inputs): 97.7 → 62.6 s before the capture change; steady ≈7–8 s/frame
+from ≈11.5. Worker progress: persistent frame counter + appended EM status, boot as
+preparation, native-owned progress after packaging, monotonic in-frame fraction,
+ETA from first prepared frame, Queued label. Isolated real-app run (8 frames 1080p,
+voxel 128, card observed every 3 s): monotonic bar over 126 snapshots, correct
+stages/ETA, 8-frame 1920×1080 MP4. 37 backend + 38 frontend focused tests, smoke.
+`main.js` LOC Δ: 0.
+
+## Video job card: per-stage progress bars (2026-12-01, user request)
+
+Active Appearance job cards show only the name, one remaining-time line and one
+labelled bar per pipeline stage (`cloud_video_model.jobStages`, `video_history.
+stageBars`): Trajectory and EM analysis appear only when the job's `stage_plan`
+(set at submission from the animation) includes them, then Prepare graphics,
+Render and Encode & save; RunPod maps onto Setup/EM/Render/Encode & save.
+Worker receipts carry `stage`/`stages` (trajectory download counts, EM solver
+counts via the new `nadoc:trajectory-em-progress` event, prepared frames);
+`ui/video_worker_progress.js` is shared by both worker paths. Terminal cards keep
+their summary/actions. Tests: 5 stage-model/card tests, stage-plan route test,
+updated `video_progress_layout` browser test. `main.js` LOC Δ: 0.
+
+## Video export parity + EM tab polish (2026-12-02, user request)
+
+RunPod may use the dedicated compiled renderer (Native OptiX); the RunPod review
+sends the same renderer choice as local exports. Dedicated workers hard-link
+native frames into `frames/<index>.png` checkpoints (cloud download/recovery),
+skip saved frames, record the package's frame offset for retained-package
+resumes, and encode once via the common encoder (VP9 CRF 18; nested jobs keep
+frames via `keep_frames`). Export specs carry the legend colormap (`em_colors`);
+live trajectory EM recolors on legend changes. Voxel grid is the default
+reflection volume (`reflection-volume`/`reflection-voxel-dim`, old exact default
+not carried over). EM analysis tab: sections (Optical field, Sampling, Display,
+Native OptiX reflections), explicit tooltips, full-width controls, one action row,
+no "experimental" naming. Verified: isolated real render with saved magma
+colormap renders magma glow, voxel default and outer encode (4 frames); 282
+related frontend tests, 54 backend tests, Ruff, smoke 27/27. RunPod dedicated
+path NOT validated on a pod (no paid run). `main.js` LOC Δ: 0.
+

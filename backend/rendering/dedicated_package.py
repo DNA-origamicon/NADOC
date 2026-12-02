@@ -1,10 +1,22 @@
-"""Checked, frame-addressable derived graphics package. No document execution."""
+"""Checked, frame-addressable derived graphics package. No document execution.
 
+v1: each tile request is one JSON asset with base64-inlined buffers.
+v2: every binary buffer is its own content-addressed, losslessly encoded asset
+(see ``package_codec``); requests reference them as ``{"$asset": name}``.
+Identical buffers across frames are stored once. ``request()`` restores the
+exact v1 wire form, so the native worker receives byte-identical scene data.
+"""
+
+import base64
 import hashlib
 import json
 import math
 from pathlib import Path
 import re
+
+from .package_codec import decode, validate_encoding
+
+FORMATS = ("nadoc-dedicated-video-v1", "nadoc-dedicated-video-v2")
 
 
 class RenderPackage:
@@ -13,8 +25,16 @@ class RenderPackage:
         raw = (self.path / "manifest.json").read_bytes()
         self.digest = hashlib.sha256(raw).hexdigest()
         self.spec = json.loads(raw)
-        if self.spec["format"] != "nadoc-dedicated-video-v1":
+        if self.spec["format"] not in FORMATS:
             raise ValueError("Unsupported dedicated package")
+        self.encodings = self.spec.get("encodings") or {}
+        if self.spec["format"] == FORMATS[1]:
+            if set(self.encodings) != set(self.spec["assets"]):
+                raise ValueError("Every v2 package asset needs an encoding record")
+            for encoding in self.encodings.values():
+                validate_encoding(encoding)
+        elif self.encodings:
+            raise ValueError("v1 packages do not carry asset encodings")
         if any(
             type(self.spec[k]) is not int or not 1 <= self.spec[k] <= 16384
             for k in ("width", "height")
@@ -88,10 +108,25 @@ class RenderPackage:
         data = path.read_bytes()
         if hashlib.sha256(data).hexdigest() != self.spec["assets"][name]:
             raise ValueError("Package asset checksum mismatch")
-        return data
+        encoding = self.encodings.get(name)
+        return decode(data, encoding) if encoding else data
+
+    def _resolve(self, value):
+        """Replace v2 buffer references by the base64 strings v1 inlined."""
+        if isinstance(value, dict):
+            if "$asset" in value:
+                if set(value) != {"$asset"} or not isinstance(value["$asset"], str):
+                    raise ValueError("Invalid package buffer reference")
+                return base64.b64encode(self.read(value["$asset"])).decode("ascii")
+            return {k: self._resolve(v) for k, v in value.items()}
+        if isinstance(value, list):
+            return [self._resolve(v) for v in value]
+        return value
 
     def request(self, tile):
         data = json.loads(self.read(tile["request"]))
+        if self.encodings:
+            data = self._resolve(data)
         if data.get("emitters"):
             raise ValueError(
                 "Dedicated renderer supports Smooth EM, not point-cloud emitters"

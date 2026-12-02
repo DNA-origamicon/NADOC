@@ -18,6 +18,47 @@ metadata:
 
 # Photo mode
 
+## Backend-owned local video export — December 1, 2026
+
+Appearance **Render locally** for MP4/WebM submits `POST /api/video-jobs/local-render`
+(`source='backend'`, `VideoSpec.execution='local'`); the tab may close. The local
+owner (`backend/video/local.py`, user-systemd, 8 GiB) freezes the runtime once,
+snapshots referenced oxDNA/NAMD jobs + ancestors read-only (`job_snapshot.py`:
+copies small files, hard-links trajectory outputs, rewrites archive paths) and runs
+`worker.mjs`. `renderer='dedicated'` (GPU tracing + Native OptiX + dedicated
+eligibility) runs `renderDedicatedVideo` in the headless page against the private
+API; its nested dedicated job renders with the compiled worker. Otherwise the
+RunPod frame-session path is used. `nested_native.py` cancels the nested renderer
+and retains a prepared package so **Retry** skips preparation. GIF stays in-tab.
+Worker errors persist on the job (no more generic "Graphics preparation stopped").
+ISSUE-284 root cause fixed: axis visibility now survives design rebuilds (7 vs 241
+meshes). Calibration keys for session jobs unchanged. Docs:
+`native/dedicated_renderer/README.md`. Not yet done: in-history "Preview so far"
+for backend dedicated jobs (PNGs live in the nested job); `video_progress_layout`
+e2e updated to the backend contract.
+
+**Package v2 + experimental voxel reflections (Dec 1).** Dedicated packages are
+`nadoc-dedicated-video-v2`: per-buffer content-addressed assets, shuffle4+gzip,
+raw SHA-256 verified on read (`package_codec.py`; `package_convert.py` for v1).
+Plasmonic 4 frames: 557 → 66 MB. EM analysis → Experimental: native reflection
+volume `tetra` (exact, default) or `voxel` (`em_voxelize.py` → one OpenVDB volume,
+same shader transfer). A/B (`experiments/em_voxel_ab.py`): 50 → 8.4 s/frame at
+256; low-pass RMSE 0.49/255, ~0 bias; MV-73 pending. Export specs carry
+`em_settings` so headless workers match the browser's choice.
+
+**Prep speed + job card (ISSUE-297).** Trajectory EM display payloads are encoded
+once per frame off the API (`backend/api/em_display_cache.py`, process pool, disk
+cache, warmed during the solve). Asset encoding runs in a Web Worker pool with 4
+upload lanes; 8 MiB chunks. Steady 1080p prep ≈7–8 s/frame (was ≈11.5; user saw
+~30). Worker progress: counter persists, boot counts as preparation, native owns
+progress after packaging, monotonic bar, ETA excludes the EM solve. Active job
+cards are per-stage bars only (`jobStages`/`stageBars`; `stage_plan` on the job;
+worker `stage`/`stages` receipts; `ui/video_worker_progress.js`).
+**Dec 2:** voxel grid is the default reflection volume (keys `reflection-volume`/
+`reflection-voxel-dim`); specs carry `em_colors`; RunPod may run `renderer=
+'dedicated'` (frames hard-linked into `frames/` checkpoints, single outer encode)
+— NOT yet validated on a pod. EM tab sectioned, no "experimental" naming.
+
 ## Experimental local dedicated movie renderer — November 30, 2026
 
 `native/dedicated_renderer/README.md` documents the working local CLI and source

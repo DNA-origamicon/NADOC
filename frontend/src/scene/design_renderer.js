@@ -82,6 +82,7 @@ export function initDesignRenderer(scene, storeRef, { addFrameCallback, removeFr
   // the slider was removed and the slabs are built opaque (2026-08-02).
   let _slabThickness    = 0.06
   let _currentMode      = 'normal'
+  let _axisArrowsVisible = true   // requested helix-axis visibility; survives rebuilds
   // External (job-snapshot) render: while a CanDo display mode is active, the scene is
   // rebuilt from a job's OWN design snapshot (its topology at solve time) instead of the
   // live store design, so FEM overlays land on matching beads.  While true, the store
@@ -630,6 +631,7 @@ export function initDesignRenderer(scene, storeRef, { addFrameCallback, removeFr
     displayGeometry.bind(_helixCtrl.getFluoroEntries?.())
     markOperationTiming('helix-meshes-built')
     _helixCtrl.setMode(_currentMode)
+    if (!_axisArrowsVisible) _helixCtrl.setAxisArrowsVisible(false)
     if (coloringMode && coloringMode !== 'strand') {
       _helixCtrl.applyColoring(coloringMode, design, _eff, new Set(loopStrandIds ?? []))
     }
@@ -2135,7 +2137,10 @@ export function initDesignRenderer(scene, storeRef, { addFrameCallback, removeFr
     },
 
     setAxisArrowsVisible(visible) {
-      _helixCtrl?.setAxisArrowsVisible(visible)
+      // Persist across rebuilds: each rebuild creates a new helix controller
+      // whose axes default to visible (photo mode and the View toggle hide them).
+      _axisArrowsVisible = !!visible
+      _helixCtrl?.setAxisArrowsVisible(_axisArrowsVisible)
     },
 
     getDistLabelInfo() {

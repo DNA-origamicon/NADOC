@@ -39,3 +39,14 @@
 #tab-content-photo > #photo-settings{flex:1;min-height:0;overflow:auto}
 #tab-content-photo > :not(#photo-settings){flex-shrink:0}
 .sidebar-column[data-panel-type="photo"] > .sidebar-column-body{display:flex;flex-direction:column;overflow:hidden}
+
+/* Active jobs: one compact bar per stage. */
+.video-job-head{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.video-job-head .video-job-eta{margin:0;font-size:var(--font-size-sm,12px);white-space:nowrap}
+.video-job-stages{display:grid;gap:5px;margin-top:6px}
+.video-job-step{display:grid;grid-template-columns:1fr auto;column-gap:8px;font-size:var(--font-size-sm,12px);color:var(--color-text-secondary)}
+.video-job-step progress{grid-column:1/-1;margin:2px 0 0;height:6px}
+.video-job-step[data-state="active"]{color:var(--color-text-primary)}
+.video-job-step[data-state="done"] progress::-webkit-progress-value{background:var(--color-success,#3fb950)}
+.video-job-step[data-state="done"] progress::-moz-progress-bar{background:var(--color-success,#3fb950)}
+.video-job-step-count{font-variant-numeric:tabular-nums}

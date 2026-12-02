@@ -56,7 +56,11 @@ export function initNanoparticleSubsystem({ scene, store, controls, camera, canv
     for (const particle of store.getState().currentDesign?.nanoparticles ?? []) {
       const mesh = meshes.get(particle.id)
       if (!mesh) continue
-      mesh.material = particleMaterial(particle, particle.id === id)
+      const next = particleMaterial(particle, particle.id === id)
+      // While Appearance owns gold's studio material, selection only changes the
+      // editor material restored on exit (selection stays visible as an outline).
+      if (particle.kind !== 'quantum_dot' && mesh.userData.setPhotoEditorMaterial) mesh.userData.setPhotoEditorMaterial(next)
+      else mesh.material = next
       if (particle.kind !== 'quantum_dot') continue
       if (fluorescenceOn) {
         if (!dotGlows.has(particle.id)) dotGlows.set(particle.id, createMultiColorGlowLayer(mesh))

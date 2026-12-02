@@ -21,6 +21,10 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from backend.physics.em_volume_archive import read_frame
 from backend.rendering.em_interpolation import encode_display_result
+from backend.api.em_display_cache import DisplayCache
+
+# Shared across mounts: one bounded encoder pool per API process.
+display_cache = DisplayCache()
 
 
 def encode_frame(path, ordinal):
@@ -55,6 +59,7 @@ def mount_trajectory_routes(router, request_type, solver_python, root, lock):
     def cleanup():
         for job in jobs.values():
             terminate(job)
+            display_cache.forget(job['path'])
             job['directory'].cleanup()
     atexit.register(cleanup)
 
@@ -62,6 +67,7 @@ def mount_trajectory_routes(router, request_type, solver_python, root, lock):
         now = time.monotonic()
         for key, job in list(jobs.items()):
             if job['done'] and now-job['touched'] > 1800:
+                display_cache.forget(job['path'])
                 job['directory'].cleanup()
                 del jobs[key]
 
@@ -101,6 +107,7 @@ def mount_trajectory_routes(router, request_type, solver_python, root, lock):
         await asyncio.gather(*(job['task'] for job in jobs.values()), return_exceptions=True)
         cleanup()
         jobs.clear()
+        display_cache.shutdown()
 
     @router.post('/trajectories')
     async def start(payload: Batch):
@@ -138,6 +145,9 @@ def mount_trajectory_routes(router, request_type, solver_python, root, lock):
         job = lookup(identity)
         path = job['path']/'manifest.json'
         manifest = json.loads(path.read_text()) if path.exists() else {}
+        if not job.get('cancelled'):
+            # Encode committed frames in the background while the solver continues.
+            display_cache.warm(job['path'], range(len(manifest.get('frames', []))))
         return {'id': identity, 'total': job['total'], 'completed': len(manifest.get('frames', [])),
                 'frames': [f['frame_index'] for f in manifest.get('frames', [])],
                 'status': 'cancelled' if job.get('cancelled') else 'failed' if job.get('error') else
@@ -148,7 +158,8 @@ def mount_trajectory_routes(router, request_type, solver_python, root, lock):
     async def frame(identity: str, ordinal: int):
         job = lookup(identity)
         try:
-            body = await asyncio.to_thread(encode_frame, job['path'], ordinal)
+            cached = await display_cache.get(job['path'], ordinal)
+            body = await asyncio.to_thread(cached.read_bytes)
         except (IndexError, FileNotFoundError) as exc:
             raise HTTPException(404, 'EM frame is not ready.') from exc
         return Response(body, media_type='application/json')
@@ -159,6 +170,7 @@ def mount_trajectory_routes(router, request_type, solver_python, root, lock):
         job['cancelled'] = True
         terminate(job)
         await job['task']
+        display_cache.forget(job['path'])
         job['directory'].cleanup()
         jobs.pop(identity, None)
         return {'cancelled': True}

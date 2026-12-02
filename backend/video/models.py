@@ -31,6 +31,19 @@ class VideoSpec(BaseModel):
     frame_count: int = Field(ge=1, le=18000)
     format: Literal['mp4', 'webm'] = 'mp4'
     local_device: str | None = Field(default=None, max_length=512)
+    # Local backend jobs read simulation dependencies from this machine through an
+    # isolated read-only snapshot; cloud jobs must remain fully portable.
+    execution: Literal['cloud', 'local'] = 'cloud'
+    # 'session': browser OptiX/raster frame session (raster and browser-only effects).
+    # 'dedicated': headless graphics package rendered by the compiled native
+    # renderer (Native OptiX; local backend jobs and RunPod pods alike).
+    renderer: Literal['session', 'dedicated'] = 'session'
+    # The exporting browser's EM analysis settings (display/native options); the
+    # headless worker profile is seeded with them. Never document state.
+    em_settings: dict | None = None
+    # The exporting browser's EM colormap (legend bounds + palette), seeded into
+    # the headless worker so trajectory EM renders with the user's colors.
+    em_colors: dict | None = None
 
     @model_validator(mode='after')
     def supported(self):
@@ -39,9 +52,12 @@ class VideoSpec(BaseModel):
         if not self.animation.get('keyframes'):
             raise ValueError('Select an animation with keyframes')
         if self.document.get('instances'):
-            raise ValueError('Cloud assembly export requires packaging referenced parts; this version cannot safely transfer them yet')
+            raise ValueError('Assembly video export requires packaging referenced parts; this version cannot safely transfer them yet')
+        if self.renderer == 'dedicated':
+            if self.appearance.get('pathTracing') is False or self.appearance.get('pathTraceExportBackend') != 'optix':
+                raise ValueError('The dedicated renderer requires GPU path tracing with Native OptiX')
         for kf in self.animation['keyframes']:
-            if kf.get('trajectory_job_id') or kf.get('feature_log_index') is not None:
+            if self.execution == 'cloud' and (kf.get('trajectory_job_id') or kf.get('feature_log_index') is not None):
                 raise ValueError('Cloud export of trajectory or feature animation requires its portable dependencies; use local export for this animation')
             if self.em and any(kf.get(key) for key in ('joint_values', 'binding_states', 'configuration_id')):
                 raise ValueError('EM for changing particle configurations needs per-frame optical evaluation; use local export for this animation')
@@ -51,6 +67,9 @@ class VideoSpec(BaseModel):
         samples = self.appearance.get('pathTraceSamples', 16)
         if not isinstance(samples, (int, float)) or not math.isfinite(samples) or not 1 <= samples <= 4096:
             raise ValueError('Invalid tracing sample count')
+        for name in ('em_settings', 'em_colors'):
+            if getattr(self, name) is not None and len(json.dumps(getattr(self, name))) > 16384:
+                raise ValueError('EM settings are too large')
         if self.em:
             from backend.api.routes_em_analysis import EMRequest
             EMRequest.model_validate(self.em)
@@ -60,7 +79,12 @@ class VideoSpec(BaseModel):
         return hashlib.sha256(json.dumps(self.model_dump(), sort_keys=True, separators=(',', ':')).encode()).hexdigest()
 
     def calibration_key(self):
-        data = self.model_dump(exclude={'start_frame', 'frame_count', 'format', 'local_device'})
+        # Session-renderer keys stay byte-identical to records made before the
+        # renderer field existed; the dedicated renderer is a different workload.
+        data = self.model_dump(exclude={'start_frame', 'frame_count', 'format', 'local_device', 'execution',
+                                        *(() if self.renderer == 'dedicated' else ('renderer',)),
+                                        *(() if self.em_settings else ('em_settings',)),
+                                        *(() if self.em_colors else ('em_colors',))})
         return hashlib.sha256(json.dumps(data, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
 
 

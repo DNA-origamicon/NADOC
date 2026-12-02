@@ -261,3 +261,17 @@ describe('display-only rebuild preserves the active visualization', () => {
       .toContain("new CustomEvent('nadoc:display-rebuilt')")
   })
 })
+
+describe('helix-axis visibility survives rebuilds', () => {
+  // Photo mode hides helix-axis cylinders before tracing. A rebuild after entry
+  // (e.g. a design load finishing in a background video worker) used to create
+  // a fresh helix controller with axes visible, adding hundreds of axis meshes
+  // to native exports (ISSUE-284: 241 versus 7 meshes).
+  it('records the requested visibility and re-applies it to each new controller', () => {
+    expect(SRC).toMatch(/setAxisArrowsVisible\(visible\)\s*\{[\s\S]*?_axisArrowsVisible = !!visible[\s\S]*?_helixCtrl\?\.setAxisArrowsVisible\(_axisArrowsVisible\)/)
+    const build = SRC.indexOf('_helixCtrl = displayGeometry.observe(buildHelixObjects(')
+    const reapply = SRC.indexOf('if (!_axisArrowsVisible) _helixCtrl.setAxisArrowsVisible(false)')
+    expect(build).toBeGreaterThan(0)
+    expect(reapply).toBeGreaterThan(build)
+  })
+})

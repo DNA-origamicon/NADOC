@@ -2,7 +2,6 @@
 import {it,expect,vi,afterEach} from 'vitest'
 import {dedicatedEligibility,frameRange,initDedicatedRange,renderDedicatedVideo} from './dedicated_local_video.js'
 vi.mock('../scene/photo_renderer/dedicated_capture.js',()=>({createDedicatedCapture:write=>write}))
-vi.mock('../scene/photo_renderer/path_trace_native_upload.js',()=>({nativeJSONBlob:async r=>new Blob([JSON.stringify(r)])}))
 afterEach(()=>{document.body.innerHTML='';vi.restoreAllMocks()})
 function args(){return {animation:{name:'Move',fps:30,keyframes:[{hold_duration_s:1,transition_duration_s:1}]},
  options:{format:'mp4'},width:1280,height:720,photoRenderer:{getSettings:()=>({pathTracing:true,pathTraceExportBackend:'optix'})}}}
@@ -43,6 +42,9 @@ it('prepares selected frames, submits before polling and always restores the pla
  expect(s.a.player.settleFrame).toHaveBeenCalledWith({exact:true})
  const manifest=JSON.parse(s.calls.find(([p])=>p.endsWith('/start'))[1].body)
  expect(manifest.frames.map(f=>f.index)).toEqual([45,46]);expect(manifest.frames[0].tiles).toHaveLength(1)
+ expect(manifest.format).toBe('nadoc-dedicated-video-v2')
+ expect(Object.keys(manifest.encodings).sort()).toEqual(Object.keys(manifest.assets).sort())
+ expect(manifest.package_stats.reused).toBeGreaterThan(0)   // shared shaders/depth across frames
  expect(s.calls.at(-1)[0]).toBe('/api/video-jobs/job')
 })
 it('cancels incomplete packages and restores state when scene capture fails',async()=>{

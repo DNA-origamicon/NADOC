@@ -39,6 +39,9 @@ class LocalRender(BaseModel):
     em_wavelength: float | None = None
     samples: int = Field(default=16,ge=1,le=4096)
     calibration_spec: dict | None = None
+    # Background workers read the native frames after completion (checkpoints,
+    # resume, a single final encode); keep them instead of cleaning up.
+    keep_frames: bool = False
 
 
 @router.post('/local')
