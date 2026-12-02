@@ -858,6 +858,7 @@ def surface_to_json(
     t_ms: float = 0.0,
     *,
     array_payload: bool = False,
+    color_decimals: int | None = None,
 ) -> dict:
     """
     Serialise a SurfaceMesh to a JSON-safe dict for the frontend.
@@ -904,7 +905,8 @@ def surface_to_json(
     if color_mode == "strand" and array_payload:
         palette = np.asarray(
             [
-                strand_rgb.get(sid, _UNASSIGNED_RGB)
+                tuple(round(float(c), color_decimals) for c in strand_rgb.get(sid, _UNASSIGNED_RGB))
+                if color_decimals is not None else strand_rgb.get(sid, _UNASSIGNED_RGB)
                 for sid in tables["vertex_strand_index_table"]
             ],
             dtype=np.float32,

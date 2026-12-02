@@ -30,7 +30,7 @@ import { Matrix4, Quaternion, Vector3 } from 'three'
 import { loadedPreviewFrames, previewIndices, previewPair, previewRuns } from '../scene/trajectory_preview.js'
 import { createVRExactAtomCache } from '../scene/vr_exact_atom_cache.js'
 import { expandMdAtomFrame } from '../scene/md_atom_frames_bin.js'
-import { bindSurfaceMotion } from '../scene/surface_motion.js'
+import { bindSurfaceMotion, warmSurfaceMotion } from '../scene/surface_motion.js'
 import { cubicCoordinates } from '../scene/trajectory_interpolation.js'
 import { loadProgressiveTrajectory } from '../scene/progressive_trajectory.js'
 import { initTrajectoryPreparationCache } from '../scene/trajectory_preparation_cache.js'
@@ -2185,6 +2185,8 @@ export function initOxdnaDisplay({
       if (!live()) return { ok: false }
       const mesh = _bakedSurf?.byIdx.get(indices[0])
       if (!mesh) return { ok: false }
+      await warmSurfaceMotion()
+      if (!live()) return { ok: false }
       preview.motion = bindSurfaceMotion(mesh, _traj.keys, preview.frames.get(indices[0]))
       if (!preview.motion) return { ok: false }
     }
@@ -2351,6 +2353,7 @@ export function initOxdnaDisplay({
       if (!_surfaceMotion) {
         _ensureGrid('surface')
         await _coarseFrames('surface', [from], epoch)
+        await warmSurfaceMotion()
         if (!live() || _repKind() !== 'surface' || settings !== surfaceSettingsKey()) return false
         const mesh = _bakedSurf?.byIdx.get(from)
         if (!mesh) return false

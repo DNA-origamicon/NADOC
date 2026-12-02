@@ -24,15 +24,21 @@ const _MAGIC = 0x4E535246
 export function parseSurfaceBin(buf) {
   if (!buf || buf.byteLength < 16) return null
   const dv = new DataView(buf)
-  if (dv.getUint32(0, true) !== _MAGIC) return null
+  const magic = dv.getUint32(0, true), doubleVertices = magic === 0x4E535244
+  if (magic !== _MAGIC && !doubleVertices) return null
   const nv = dv.getUint32(4, true)
   const nf = dv.getUint32(8, true)
   const colorKind = dv.getUint32(12, true)
   if (nv === 0) return null            // not ready / empty
   let off = 16
-  const vertices = new Float32Array(buf, off, nv * 3); off += nv * 3 * 4
+  // Batch trajectories retain JSON's double coordinates for exact skin binding.
+  const VertexArray = doubleVertices ? Float64Array : Float32Array
+  const vertices = new VertexArray(buf, off, nv * 3); off += nv * 3 * VertexArray.BYTES_PER_ELEMENT
   const faces = new Uint32Array(buf, off, nf * 3);     off += nf * 3 * 4
   const out = { vertices, faces }
+  if (colorKind === 3) {
+    out.vertex_colors = new Float32Array(buf, off, nv * 3); off += nv * 12
+  }
   if (colorKind === 1) {                               // rgb u8 → 0-1 floats (renderer wants floats)
     const rgb = new Uint8Array(buf, off, nv * 3)
     const cf = new Float32Array(nv * 3)
@@ -62,5 +68,23 @@ export function parseSurfaceBin(buf) {
   // them, so a strand-keyed lookup paints it one colour (LESSONS D15). Shipped by the
   // DESIGN surface and, since 2026-08-02, by the SIMULATION-frame surfaces too.
   _indexBlock('vertex_nuc_index_table', 'vertex_nuc_index')
+  return out
+}
+
+export function parseSurfaceBatchBin(buf) {
+  if (!buf || buf.byteLength < 8) throw new Error('Missing trajectory surface batch')
+  const view = new DataView(buf), out = {}
+  if (view.getUint32(0, true) !== 0x4E534231) throw new Error('Invalid trajectory surface batch')
+  const count = view.getUint32(4, true)
+  let offset = 8
+  for (let i = 0; i < count; i++) {
+    if (offset + 8 > buf.byteLength) throw new Error('Truncated trajectory surface batch')
+    const index = view.getUint32(offset, true), length = view.getUint32(offset + 4, true)
+    offset += 8
+    if (offset + length > buf.byteLength || index in out) throw new Error('Invalid trajectory surface entry')
+    out[index] = parseSurfaceBin(buf.slice(offset, offset + length)) ?? { vertices: new Float32Array(), faces: new Uint32Array() }
+    offset += length
+  }
+  if (offset !== buf.byteLength) throw new Error('Trailing trajectory surface data')
   return out
 }

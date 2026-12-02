@@ -22,7 +22,7 @@ class VideoSpec(BaseModel):
     em: dict | None = None
     overlay: dict = Field(default_factory=dict)
     initial_camera: Camera | None = None
-    representation: Literal['full', 'beads', 'cylinders', 'vdw', 'ballstick', 'stick', 'surface', 'hull-prism'] = 'full'
+    representation: Literal['full', 'beads', 'cylinders', 'vdw', 'ballstick', 'stick', 'surface', 'surface-detail', 'hull-prism'] = 'full'
     coloring_mode: str = 'strand'
     width: int = Field(default=1920, ge=64, le=7680)
     height: int = Field(default=1080, ge=64, le=4320)

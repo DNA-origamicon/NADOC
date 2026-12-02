@@ -9,7 +9,8 @@ from backend.rendering import optix_service
 from backend.api import routes_optix_export as routes
 
 
-def test_persistent_worker_and_cleanup(tmp_path, monkeypatch):
+@pytest.mark.parametrize('binary', [False, True])
+def test_persistent_worker_and_cleanup(tmp_path, monkeypatch, binary):
     monkeypatch.setenv("NADOC_OPTIX_THREADS", "8")
     monkeypatch.setenv("NADOC_OPTIX_PROFILE_DIR", str(tmp_path))
     worker = tmp_path / "worker"
@@ -18,12 +19,17 @@ import json,sys,os
 from pathlib import Path
 assert sys.argv[sys.argv.index("--threads")+1] == "8"
 assert sys.argv[-1] == "8" and os.environ["OMP_NUM_THREADS"] == "8"
-print('NADOC_READY {"device":"test protocol only"}',flush=True)
+print('NADOC_READY '+json.dumps({'device':'test protocol only','capabilities':{'binary_mesh':BINARY}}),flush=True)
 for line in sys.stdin:
  c=json.loads(line);d=json.loads(Path(c['input']).read_text())
+ if BINARY:
+  assert c['binary_mesh'] and d['mesh']=={'$buffer':[0,4]}
+  assert Path(c['input']).with_suffix('.buffers').read_bytes()==b'abcd'
+ else:
+  assert not c['binary_mesh'] and d['mesh']=='YWJjZA=='
  Path(c['output']).write_bytes(bytes(d['width']*d['height']*16))
  print('NADOC_DONE',flush=True)
-""")
+""".replace('BINARY', repr(binary)))
     worker.chmod(0o700)
     monkeypatch.setattr(optix_service, "blender_executable", lambda: str(worker))
 
@@ -32,10 +38,11 @@ for line in sys.stdin:
         pid = session.process.pid
         try:
             for _ in range(2):
-                assert len(await session.render({"width": 4, "height": 3})) == 192
+                assert len(await session.render({"width": 4, "height": 3, "mesh": b'abcd'})) == 192
                 assert session.process.pid == pid
                 assert not (session.root / "frame.json").exists()
                 assert not (session.root / "frame.rgba").exists()
+                assert not (session.root / "frame.buffers").exists()
         finally:
             await session.close()
         assert not session.root.exists()

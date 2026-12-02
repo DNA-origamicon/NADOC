@@ -204,8 +204,15 @@ try{
   await page.waitForFunction(()=>window.__photoMode&&window.__nadocTest?.animPlayer,null,{timeout:60000})
   await page.evaluate(async spec=>{
     const {store}=await import('/src/state/store.js')
-    store.setState({coloringMode:spec.coloring_mode??'strand'})
-    await window.__nadocTest.setRepresentation(spec.representation??'full')
+    const {desktopLoadRecords}=await import('/src/perf/desktop_loading.js')
+    const {settleGeometryLoads}=await import('/src/scene/geometry_loads.js')
+    const {prepareVideoView,videoRepresentationSelected}=await import('/src/ui/video_worker_view.js')
+    await prepareVideoView(spec,{
+      getLoad:()=>desktopLoadRecords().current,getDesign:()=>store.getState().currentDesign,
+      setRepresentation:repr=>window.__nadocTest.setRepresentation(repr),
+      settleGeometry:()=>settleGeometryLoads({timeout:180000}),
+      setColoring:coloringMode=>store.setState({coloringMode}),selected:videoRepresentationSelected,
+    })
   },spec)
   await page.locator('#photo-lighting-enabled').evaluate(el=>{el.checked=true;el.dispatchEvent(new Event('change'))})
   await page.waitForFunction(()=>window.__photoMode.isActive())

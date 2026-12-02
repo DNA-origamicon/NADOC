@@ -8,6 +8,52 @@ Appearance → **Render locally** uses this worker for Native OptiX MP4/WebM
 movies through a backend-owned job (see Sidebar workflow); the CLI remains
 available for repeatable benchmarks.
 
+## Surface video preparation (December 2026)
+
+Trajectory surface batches for oxDNA and NAMD now retain typed arrays through
+binary delivery. Double coordinates preserve the former decimal-rounded JSON
+inputs to skinning; float RGB avoids the single-surface RGB8 quantization.
+The existing JSON endpoints remain available without `binary=true`.
+
+Dedicated v2 mesh assets stay as verified bytes through replay. Workers advertising
+`binary_mesh` receive a session-owned binary sidecar plus small JSON descriptors;
+older workers receive the original base64 representation. Uploads cannot enable
+sidecar file access. Frame cleanup and session cancellation own all scratch files.
+Blender populates triangle buffers in bulk and retains unchanged topology, shader
+graphs, material groups and colors. Position/normal updates preserve mesh detail.
+
+Browser surface motion uses an exact nearest-four spatial index, retaining strand
+ownership and nucleotide-order tie breaks. C++/WASM computes weights, local
+coordinates and deformation in 16,384-vertex chunks, with JS fallback. No fast-math
+or fused operations: each float32 accumulation matches the original implementation.
+Rebuild the checked-in asset with:
+
+```sh
+just validate-safe uv run --no-project --with ziglang python scripts/build_surface_motion.py
+```
+
+Focused December 2 measurements (synthetic graphics, not full-movie estimates):
+
+| Stage | Before | After |
+| --- | ---: | ---: |
+| 200k-vertex surface payload + packing | 851 ms / 263 MiB peak RSS | 328 ms / 132 MiB |
+| 48 MB decoded mesh → worker input | 639 ms / 268 MiB peak RSS | 42 ms / 177 MiB |
+| Blender initial mesh, 90k vertices | 547 ms | 271 ms |
+| Blender moving update, median of 3 | 205 ms | 101 ms |
+| Browser binding, 10k vertices / 500 anchors | 58 ms | 24 ms |
+| Browser deformation, median of 8 | 1.0 ms | 0.65 ms |
+
+Payload hashes and Blender coordinates/connectivity/colors/material assignments/
+normals matched, including topology, color and material changes. Eight browser
+frames matched pixel-for-pixel. RTX 2080 SUPER native OptiX checks preserved exact
+coverage; maximum radiance difference was 1.2e-7, within the 1.8e-7 variation of
+identical legacy repeats. Samples, bounces and metal parameters are unchanged.
+Reports are local under `.development-artifacts/video-surface-optimizations/`.
+Reproducible checks: `scripts/benchmark_video_surface_transfer.py`,
+`scripts/benchmark_video_mesh.py` (inside Blender),
+`scripts/check_video_native_buffers.py`, and
+`frontend/e2e/video_surface_optimizations.spec.js`.
+
 ## Install and run
 
 From the repository, install the application dependencies and the existing OptiX engine:

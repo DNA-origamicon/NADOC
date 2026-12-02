@@ -94,6 +94,10 @@ def test_md_frames_atomistic_and_surface(generated_md):
     v = surf["0"]
     assert len(v["vertices"]) > 0 and len(v["vertices"]) % 3 == 0
     assert len(v["faces"]) > 0 and len(v["faces"]) % 3 == 0
+    arrays = md_frames_surface(generated_md.psf, segments, generated_md.ref, design, [0], smooth=3, detail="coarse", array_payload=True)["0"]
+    import numpy as np
+    for key in ('vertices', 'faces', 'vertex_strand_index', 'vertex_nuc_index'):
+        assert np.array_equal(arrays[key], np.asarray(v[key], dtype=arrays[key].dtype))
 
 
 def test_oversized_high_resolution_surface_retains_response_budget(generated_md):

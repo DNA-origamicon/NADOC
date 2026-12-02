@@ -1621,6 +1621,7 @@ def md_frames_surface(
     max_frames: int = 200,
     stride: int | None = None,
     detail: str = "coarse",
+    array_payload: bool = False,
     **_ignore,
 ) -> dict:
     """Per-frame molecular surface from the NAMD DNA heavy atoms → surface-batch
@@ -1670,14 +1671,15 @@ def md_frames_surface(
             mesh = smooth_mesh(mesh, iterations=smooth)
         # Mesh size is geometry-dependent; reject before expanding NumPy data
         # into Python numbers and JSON. Include accumulated prior frames.
-        check_array_budget(retained + (mesh.vertices.size + mesh.faces.size) * 96)
+        check_array_budget(retained + (mesh.vertices.size + mesh.faces.size) * (12 if array_payload else 96))
         entry = {
-            "vertices": [round(float(v), 5) for v in mesh.vertices.ravel()],
-            "faces": [int(f) for f in mesh.faces.ravel()],
+            "vertices": np.fromiter((round(float(v), 5) for v in mesh.vertices.ravel()), dtype=np.float64, count=mesh.vertices.size)
+            if array_payload else [round(float(v), 5) for v in mesh.vertices.ravel()],
+            "faces": mesh.faces.ravel() if array_payload else [int(f) for f in mesh.faces.ravel()],
         }
         # Per-vertex identity, so the NAMD surface honours per-cluster colour + opacity
         # like every other surface. Without it the client has nothing to resolve against.
-        entry.update(vertex_index_tables(mesh))
+        entry.update(vertex_index_tables(mesh, arrays=array_payload))
         retained += 2 * retained_bytes(entry)
         check_array_budget(retained)
         out[str(idx)] = entry

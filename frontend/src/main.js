@@ -5747,7 +5747,7 @@ async function main() {
   // archive/photo_mode_v1/ — see its README for what was dropped and why.
   const _photoMode = initPhotoMode({
     store, sceneCtx, designRenderer, assemblyRenderer,
-    getCloudRepresentation: () => _currentRepr,
+    getCloudRepresentation: () => _currentRepr === 'surface' && _atomSurface.getSurfaceParams().detail === 'chimerax' ? 'surface-detail' : _currentRepr,
     assemblyJointRenderer, bluntEnds, originAxes,
     // Video export: the Photo tab renders a saved animation frame-by-frame
     // through this same pipeline. `animPlayer` is a plain pass — it is created

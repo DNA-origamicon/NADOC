@@ -3336,8 +3336,11 @@ export async function exportOxdnaTrajectory(jobId, { lo, hi, format = 'pdb' } = 
 export const getOxdnaFramesAtomistic = (id, frameIndices, align=true, scope='lineage', stride) =>
   _oxdnaJSON('POST', `/oxdna/jobs/${id}/frames-atomistic?align=${align}&scope=${scope}${oxdnaStrideQuery(stride)}`, { frame_indices: frameIndices })
 /** Per-frame SURFACE meshes for trajectory frame indices (surface-batch wire format). */
-export const getOxdnaFramesSurface = (id, frameIndices, params = {}, align=true, scope='lineage') =>
-  _oxdnaJSON('POST', `/oxdna/jobs/${id}/frames-surface?align=${align}&scope=${scope}${oxdnaStrideQuery(params.stride)}`, { frame_indices: frameIndices, ...params })
+export const getOxdnaFramesSurface = async (id, frameIndices, params = {}, align=true, scope='lineage') => {
+  await _ensureAssemblySimulation(`/oxdna/jobs/${id}/frames-surface`, { method: 'POST' })
+  const { parseSurfaceBatchBin } = await import('../scene/surface_bin.js')
+  return parseSurfaceBatchBin(await _oxdnaBin('POST', `/oxdna/jobs/${id}/frames-surface?binary=true&align=${align}&scope=${scope}${oxdnaStrideQuery(params.stride)}`, { frame_indices: frameIndices, ...params }))
+}
 /** All-atom flat-XYZ for the relaxed-display structure ({ready, atomistic:[x,y,z,…]}) —
  *  lets the OxDNA-display toggle drive the atomistic rep, not just CG beads. */
 export const getOxdnaDisplayAtomistic = (id, align = true) =>
@@ -3689,9 +3692,12 @@ export const getMdCpdColvars = (id, opts = {}) =>
   _oxdnaJSON('GET', `/md/jobs/${id}/cpd-colvars?mode=${opts.mode || 'metrics'}`
     + `&d_start_ang=${opts.dStartAng ?? 3.5}&d_end_ang=${opts.dEndAng ?? 12.0}`)
 /** Per-frame NAMD surface ({idx:{vertices,faces}}) for COMPOSITE trajectory frame indices. */
-export const getMdFramesSurface = (id, frameIndices, params = {}) =>
-  _oxdnaJSON('POST', `/md/jobs/${id}/frames-surface`,
-    { frame_indices: frameIndices, ...params, ..._strideBody(params) })
+export const getMdFramesSurface = async (id, frameIndices, params = {}) => {
+  await _ensureAssemblySimulation(`/md/jobs/${id}/frames-surface`, { method: 'POST' })
+  const { parseSurfaceBatchBin } = await import('../scene/surface_bin.js')
+  return parseSurfaceBatchBin(await _oxdnaBin('POST', `/md/jobs/${id}/frames-surface?binary=true`,
+    { frame_indices: frameIndices, ...params, ..._strideBody(params) }))
+}
 /**
  * Per-frame explicit solvent + periodic cell, BINARY — decode with
  * scene/md_solvent_bin.js `parseSolventBin`. Returns an ArrayBuffer or null.

@@ -4,7 +4,8 @@ v1: each tile request is one JSON asset with base64-inlined buffers.
 v2: every binary buffer is its own content-addressed, losslessly encoded asset
 (see ``package_codec``); requests reference them as ``{"$asset": name}``.
 Identical buffers across frames are stored once. ``request()`` restores the
-exact v1 wire form, so the native worker receives byte-identical scene data.
+exact v1 wire form; ``native_request()`` retains decoded mesh bytes for the
+worker's binary sidecar protocol. Both preserve the original attribute bytes.
 """
 
 import base64
@@ -111,22 +112,26 @@ class RenderPackage:
         encoding = self.encodings.get(name)
         return decode(data, encoding) if encoding else data
 
-    def _resolve(self, value):
+    def _resolve(self, value, binary=False):
         """Replace v2 buffer references by the base64 strings v1 inlined."""
         if isinstance(value, dict):
             if "$asset" in value:
                 if set(value) != {"$asset"} or not isinstance(value["$asset"], str):
                     raise ValueError("Invalid package buffer reference")
-                return base64.b64encode(self.read(value["$asset"])).decode("ascii")
-            return {k: self._resolve(v) for k, v in value.items()}
+                raw = self.read(value["$asset"])
+                return raw if binary else base64.b64encode(raw).decode("ascii")
+            return {k: self._resolve(v, binary) for k, v in value.items()}
         if isinstance(value, list):
-            return [self._resolve(v) for v in value]
+            return [self._resolve(v, binary) for v in value]
         return value
 
-    def request(self, tile):
+    def native_request(self, tile):
+        return self.request(tile, binary=True)
+
+    def request(self, tile, *, binary=False):
         data = json.loads(self.read(tile["request"]))
         if self.encodings:
-            data = self._resolve(data)
+            data = {k: self._resolve(v, binary and k == "meshes") for k, v in data.items()}
         if data.get("emitters"):
             raise ValueError(
                 "Dedicated renderer supports Smooth EM, not point-cloud emitters"
