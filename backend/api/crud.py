@@ -721,6 +721,9 @@ class StrandEndResizeEntry(BaseModel):
 
 class StrandEndResizeRequest(BaseModel):
     entries: List[StrandEndResizeEntry]
+    # Which helix tracks follow the new strand coverage. "touched" (every new edit) refits only
+    # the entries' helices; "all" is the legacy behaviour kept so older recorded rows replay.
+    refit: Literal["all", "touched"] = "all"
 
 
 class DomainShiftEntry(BaseModel):
@@ -1939,11 +1942,13 @@ def import_design(body: DesignImportRequest) -> dict:
 
 class CadnanoImportRequest(BaseModel):
     relax_origami: bool = False
+    reconstruct: bool = False  # rebuild from native recorded features (import_reconstruction_recording)
     content: str  # raw caDNAno v2 JSON string sent by the browser
 
 
 class ScadnanoImportRequest(BaseModel):
     relax_origami: bool = False
+    reconstruct: bool = False  # rebuild from native recorded features (import_reconstruction_recording)
     content: str  # raw scadnano JSON string sent by the browser
     name: Optional[str] = (
         None  # filename (without extension) from the browser — overrides embedded name
@@ -1965,6 +1970,9 @@ def import_cadnano_design(body: CadnanoImportRequest) -> dict:
     from backend.core.validator import validate_design
     import json as _json
 
+    if body.reconstruct:
+        from backend.api.import_reconstruction_recording import reconstructed_import
+        return reconstructed_import(import_cadnano_design, body, source_label="caDNAno v2 source")
     from backend.api.part_cadnano_import_recording import prepare_ordinary
     try:
         prepared, history_exclusion = prepare_ordinary(body.content, relax_origami=body.relax_origami)
@@ -2115,6 +2123,9 @@ def import_scadnano_design(body: ScadnanoImportRequest) -> dict:
     from backend.api.import_bond_review import assess_import_bonds, attach_import_review
     import json as _json
 
+    if body.reconstruct:
+        from backend.api.import_reconstruction_recording import reconstructed_import
+        return reconstructed_import(import_scadnano_design, body, source_label="scadnano source")
     try:
         prepared, history_exclusion = prepare_ordinary(body.content, body.name)
     except ValueError as exc:
@@ -2401,6 +2412,43 @@ def extend_helix_bounds(helix_id: str, body: HelixExtendRequest) -> dict:
     return _design_response_with_geometry(design, report, changed_helix_ids=[helix_id])
 
 
+@router.patch("/design/helices/{helix_id}/trim")
+def trim_helix_bounds(helix_id: str, body: HelixExtendRequest) -> dict:
+    """Shorten a helix track to [lo_bp, hi_bp] (recorded ``helix-trim``; one undo).
+
+    The inverse of Extend: refuses a range outside the track (422) or one that
+    would cut occupied bp (409). Existing nucleotide geometry is unchanged.
+    """
+    from backend.api.part_cell_commands import build
+    from backend.core.validator import validate_design
+    params = {"helix_id": helix_id, **body.model_dump(mode="json")}
+    design = design_state.get_or_404()
+    candidate = build("helix-trim", design, params)
+    if candidate is design:
+        return _design_response_with_geometry(design, validate_design(design), changed_helix_ids=[helix_id])
+    design, report, _entry = design_state.mutate_with_minor_log(
+        op_subtype="helix-trim", label=f"Trim helix {_helix_label(design, helix_id)} to {body.lo_bp}–{body.hi_bp}",
+        params=params, fn=lambda d: build("helix-trim", d, params))
+    return _design_response_with_geometry(design, report, changed_helix_ids=[helix_id])
+
+
+class HelixLabelRequest(BaseModel):
+    label: Optional[str] = None  # None or blank → fall back to the helix's array index
+
+
+@router.patch("/design/helices/{helix_id}/label")
+def set_helix_label(helix_id: str, body: HelixLabelRequest) -> dict:
+    """Set the visible helix label (recorded ``helix-label`` feature; one undo)."""
+    from backend.api.part_structural_commands import build, normalize_helix_label
+    params = {"helix_id": helix_id, "label": normalize_helix_label(body.label)}
+    previous = _helix_label(design_state.get_or_404(), helix_id)
+    design, report, _entry = design_state.mutate_with_minor_log(
+        op_subtype="helix-label",
+        label=f"Label helix {previous} → {params['label'] if params['label'] is not None else 'index'}",
+        params=params, fn=lambda d: build("helix-label", d, params))
+    return _design_response(design, report)
+
+
 @router.delete("/design/helices/{helix_id}")
 def delete_helix(helix_id: str) -> dict:
     # Referential integrity check — reject if any strand domain references this helix.
@@ -2663,7 +2711,7 @@ def _build_strand_end_resize(d: Design, body: "StrandEndResizeRequest", *, linea
     from backend.core.duplex import drop_invalid_duplexes
 
     options = {"lineage": lineage} if lineage is not None else {}
-    out = resize_strand_ends(d, [entry.model_dump() for entry in body.entries], **options)
+    out = resize_strand_ends(d, [entry.model_dump() for entry in body.entries], refit=body.refit, **options)
     # A shrink can push a duplex register out of its (now shorter) domain; drop
     # such duplexes so the resize doesn't break the connections graph.
     return drop_invalid_duplexes(out)
@@ -2675,7 +2723,8 @@ def strand_end_resize(body: StrandEndResizeRequest) -> dict:
     from backend.api.part_routing_recording import record_strand_end_resize
 
     try:
-        updated, report, changed_helix_ids = record_strand_end_resize(body)
+        # New edits refit only the resized helices; the choice is recorded so replay is exact.
+        updated, report, changed_helix_ids = record_strand_end_resize(body.model_copy(update={"refit": "touched"}))
     except KeyError as exc:
         missing = exc.args[0] if exc.args else "unknown"
         raise HTTPException(

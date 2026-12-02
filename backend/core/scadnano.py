@@ -279,6 +279,7 @@ def import_scadnano(data: dict) -> Tuple[Design, List[str]]:
     strands: List[Strand] = []
     extensions: List[StrandExtension] = []
     loopouts = []
+    wildcard_bases = 0
 
     for si, sc in enumerate(data.get("strands", [])):
         is_scaffold = sc.get("is_scaffold", False)
@@ -296,6 +297,10 @@ def import_scadnano(data: dict) -> Tuple[Design, List[str]]:
         strand_type = StrandType.SCAFFOLD if is_scaffold else StrandType.STAPLE
         color_hex = sc.get("color") if not is_scaffold else None
         sc_seq: Optional[str] = sc.get("sequence")
+        if sc_seq is not None and "?" in sc_seq:
+            # scadnano's wildcard for an unassigned base; NADOC's placeholder is N.
+            wildcard_bases += sc_seq.count("?")
+            sc_seq = sc_seq.replace("?", "N")
 
         # ── Classify subdomains ───────────────────────────────────────────────
         parsed: List[Tuple[str, dict]] = []
@@ -499,6 +504,8 @@ def import_scadnano(data: dict) -> Tuple[Design, List[str]]:
 
     from backend.core.conversion_integrity import require_import_integrity
     require_import_integrity(design)
+    if wildcard_bases:
+        warnings.append(f"{wildcard_bases} unassigned scadnano bases ('?') imported as N.")
     return design, warnings
 
 

@@ -180,6 +180,15 @@ def _validate_positional(kind, values):
                 _integer(item["new_index"])
 
 
+# Recorded helix-refit scope of a strand-end resize (absent on older rows = legacy "all").
+# Optional, so older rows stay valid, and never editable: it fixes how the row replays.
+_REFIT = "refit"
+
+
+def _recorded_scope(kind):
+    return {_REFIT} if kind == "strand-end-resize" else set()
+
+
 def _protected(kind):
     return (frozenset({"_proof_version"})
             | ({"crossover_id"} if kind == "crossover-place" else set())
@@ -227,8 +236,11 @@ def _validate(kind, values, *, allow_new=False):
     if type(kind) is not str or kind not in KINDS:
         _invalid("Choose a supported native Fine Routing child.")
     _json(values)
-    fields = _fields(kind, values) | _protected(kind)
-    _shape(values, fields, optional=_OPTIONAL | ({"aspect_ratio", "rotation_deg"} if kind == "strand-loop-set" else set()))
+    fields = _fields(kind, values) | _protected(kind) | _recorded_scope(kind)
+    _shape(values, fields, optional=_OPTIONAL | _recorded_scope(kind)
+           | ({"aspect_ratio", "rotation_deg"} if kind == "strand-loop-set" else set()))
+    if _REFIT in values:
+        _choice(values[_REFIT], {"all", "touched"})
     if type(values["_proof_version"]) is not int or values["_proof_version"] not in (
             (1, V2) if kind in POSITIONAL_KINDS else (1,)):
         _invalid("Routing editing requires native proof version 1, or 2 for positional routing.",
@@ -341,6 +353,8 @@ def _complete(kind, values):
         except ValidationError as error:
             _invalid(str(error))
         result.update({key: deepcopy(values[key]) for key in _protected(kind)})
+        if _REFIT in _recorded_scope(kind) and _REFIT not in values:
+            result.pop(_REFIT, None)  # an older row stays exactly as recorded (legacy scope)
     if "extra-bases" in kind:
         for item in result["entries"] if kind.endswith("-batch") else [result]:
             item["sequence"] = item["sequence"].upper()
@@ -356,8 +370,10 @@ def _complete(kind, values):
 def _edit_values(kind, previous, changes):
     _validate(kind, previous)
     _json(changes)
-    if type(changes) is not dict or changes.keys() - _fields(kind, previous) - _protected(kind):
+    if type(changes) is not dict or changes.keys() - _fields(kind, previous) - _protected(kind) - _recorded_scope(kind):
         _invalid("Routing edit contains unsupported fields.")
+    if _REFIT in changes and changes[_REFIT] != previous.get(_REFIT, "all"):
+        _invalid("The recorded helix-refit scope of a resize cannot be edited.")
     for key in _protected(kind) & changes.keys():
         if type(changes[key]) is not type(previous[key]) or changes[key] != previous[key]:
             _invalid("Routing output identities and proof metadata cannot be edited.")

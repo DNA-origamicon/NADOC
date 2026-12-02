@@ -26,6 +26,17 @@ def crossover(kind, design, params):
     return updated
 
 
+def crossover_batch(kind, design, params):
+    from backend.api.crud import (
+        PlaceCrossoverBatchRequest,
+        _build_place_crossover_batch,
+    )
+    updated, _, skipped = _build_place_crossover_batch(design, PlaceCrossoverBatchRequest.model_validate(params))
+    if skipped:
+        raise ProcessRequired('Requested crossovers did not join the selected strand ends')
+    return updated
+
+
 def sequence(kind, design, params):
     from backend.api.part_strand_patch import build
     from backend.api.crud import StrandPatchRequest
@@ -62,11 +73,13 @@ def select_route(design, route):
 # Deliberately bounded to reviewed editor operations, not every replay executor.
 # Imports, frozen topology, diagnostic operations and assembly commands are absent.
 BUILDERS = {
-    **dict.fromkeys(('helix-add-at-cell', 'helix-extend', 'scaffold-domain-paint'), cell),
-    **dict.fromkeys(('strand-add', 'strand-update', 'domain-add', 'helix-reorder', 'helix-update'), structural),
+    **dict.fromkeys(('helix-add-at-cell', 'helix-extend', 'helix-trim', 'scaffold-domain-paint'), cell),
+    **dict.fromkeys(('strand-add', 'strand-update', 'domain-add', 'helix-reorder', 'helix-update',
+                     'helix-label'), structural),
     'loop-skip-insert': build_loop,
     'strand-loop-set': build_loop,
     'crossover-place': crossover,
+    'crossover-place-batch': crossover_batch,
     'strand-sequence': sequence,
     'nick': nick,
     'strand-delete-batch': delete_strands,

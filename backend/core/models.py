@@ -2239,6 +2239,8 @@ MinorOpSubtype = Literal[
     "helix-add-at-cell",
     "helix-update",
     "helix-extend",
+    "helix-trim",
+    "helix-label",
     "helix-delete",
     "helix-reorder",
     "strand-add",

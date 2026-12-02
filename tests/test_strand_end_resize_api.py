@@ -105,3 +105,34 @@ def test_strand_end_resize_returns_partial_geometry_for_changed_helix_only():
     assert {n["helix_id"] for n in body["nucleotides"]} == {"h0"}
     # Axes are shipped (resize grows/shrinks the axis) and only for the changed helix.
     assert [ax["helix_id"] for ax in body["helix_axes"]] == ["h0"]
+
+
+def _two_helix_design() -> Design:
+    """h0 is resized; h1 keeps a deliberately longer track (0–99) than its strand (0–41)."""
+    design = _single_helix_design()
+    h1 = Helix(id="h1", axis_start=Vec3(x=2.25, y=0, z=0), axis_end=Vec3(x=2.25, y=0, z=100 * BDNA_RISE_PER_BP),
+               length_bp=100, bp_start=0)
+    other = Strand(id="other", strand_type=StrandType.STAPLE,
+                   domains=[Domain(helix_id="h1", start_bp=0, end_bp=41, direction=Direction.FORWARD)])
+    return design.copy_with(helices=[*design.helices, h1], strands=[*design.strands, other])
+
+
+def test_resize_refits_only_the_resized_helix_and_records_the_scope():
+    from backend.api.crud import _build_strand_end_resize
+
+    design_state.set_design(_two_helix_design())
+    entry = StrandEndResizeEntry(strand_id="stap", helix_id="h0", end="3p", delta_bp=20)
+    strand_end_resize(StrandEndResizeRequest(entries=[entry]))
+    design = design_state.get_or_404()
+    h0, h1 = design.find_helix("h0"), design.find_helix("h1")
+    assert (h0.bp_start, h0.length_bp) == (0, 56)   # grown to cover the staple's new 3′ end (bp 55)
+    assert (h1.bp_start, h1.length_bp) == (0, 100)  # untouched helix keeps its longer track
+    from backend.core.part_history_proof import command_rows
+    kind, params = [(k, p) for _, k, p in command_rows(design, 100)][-1]
+    assert kind == "strand-end-resize" and params["refit"] == "touched"
+
+    # Older recorded rows carry no scope and keep the legacy refit of every helix on replay.
+    legacy = StrandEndResizeRequest.model_validate({"entries": [entry.model_dump()]})
+    assert legacy.refit == "all"
+    replayed = _build_strand_end_resize(_two_helix_design(), legacy)
+    assert (replayed.find_helix("h1").bp_start, replayed.find_helix("h1").length_bp) == (0, 42)

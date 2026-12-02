@@ -9,6 +9,44 @@ originSessionId: 9f1bf930-958e-498b-bcf5-3b65f7fbdd52
 
 ## Current state and navigation
 
+December1 Save Selection as New Part (File menu): `backend/core/part_selection_extract.py`
++ `backend/api/part_selection_save.py` slice a native (empty-root, cursor-at-end) part's
+history to the selected helices and the entities wholly on them. Static contracts
+cannot do this (extrusions/routing are all `PART_TOPOLOGY` barriers), so rows are
+chosen from replayed per-command id effects, rebuilt via `regenerate()`, then
+accepted only if replay recreates exactly the selection (no extras), entities and
+Full geometry match, and `assess_part_history` verifies. Reported, allowed context
+diffs: helix lattice-frame registration to an excluded feature, count-derived
+cluster names. A dry-run `/preview` runs first. Boundary-crossing strands/
+crossovers/posed clusters → `selection_needs_cut` with cut sites; the UI shows a
+real "needs to be nicked/cut" dialog whose Continue is disabled (cutting
+unsupported; user direction: focus on easily separable parts). Other refusals:
+features that also create unselected entities (e.g. one bundle later split into
+two scaffolds — no recorded split step yet), imported roots, protein/NP/part-group
+seeds. Open part/session never changes. In-app flow is MV-72. User decision
+2026-12-01: the new part's history pertains only to itself; no "derived from" row.
+December1 **Import reconstructor** (caDNAno v2 + scadnano; import-dialog option
+"Reconstruct features for NADOC?", `reconstruct: true` on `/design/import/{cadnano,scadnano}`):
+`backend/core/import_reconstruction.py` compiles the ordinary importer's output into
+native ops (helix-add-at-cell, helix-label, loop-skip-insert, strand-add per domain,
+crossover-place[-batch], forced-ligation-create, ligate, strand-sequence after all
+topology so native overhang detection syncs); `import_reconstruction_recording.py`
+constructs via `recorded_authoring.construct`, records extensions (extension-upsert) and
+detected clusters (Make Cluster), then requires exact topology/overhangs/extensions/
+clusters under fresh uuid5 ids, nucleotide geometry equal up to one reported translation
+(import recentring), agent bond-review gate, and verified replay; refusal keeps the
+ordinary import + `reconstruction.status=refused`. Tracks reproduced exactly via add → extend
+→ new native `helix-trim` (geometry-preserving inverse of extend; Properties panel track row).
+New native `helix-label` command (Properties panel). Exact on
+2x4sq, 18hb, Gur 6HB, VoltronCore.json (~70 s), Nanosynth arm and VoltronCore.sc (~160 s).
+scadnano `?` (unassigned base) imports as N (warning). Voltron_Core_Arm_V6.sc exact (3,607 steps,
+436 s — near the 3,800-op recipe cap). Refused: same-helix
+bulge loopouts (forced ligation merges contiguous domains; caught by comparison), off-lattice/secondary-frame helices,
+drawn loops, connections/proteins/NPs/deformations. MV-73.
+Still planned: legacy .nadoc front end (VoltronCoreArmV2). (2) **feature-log reconciler**
+— remove rows whose net effect cancels (e.g. end resized then restored), accepted
+only by replay equivalence, since intervening rows may have read the transient state.
+
 November17 Undo/Redo preview safety (ISSUE-215): client history entry points await
 Move/Rotate cancellation and display restoration before issuing the history
 request. Pending previews never become the base of a committed-pose delta.

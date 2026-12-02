@@ -117,3 +117,12 @@ recorded save/reopen/replay fixture, 23 smoke tests, and lint passed. Browser
 previews were inspected and scratch removed. The existing source file remains
 unchanged; its pre-existing Main loadout fails the agent publication guard
 (ISSUE-171), so the persistence proof uses fresh public-command construction.
+
+## Helix refit scope (2026-12-01)
+
+`strand-end-resize` used to refit **every** helix track in the design to strand coverage after any
+resize (while the route only redrew the entries' helices). New edits record `refit: "touched"` and
+refit only the entries' helices; rows without `refit` replay with the legacy `"all"` behaviour so
+older histories still verify. `refit` is optional and non-editable in `part_routing_edit_inputs`.
+Overhang-subdomain resize and reinforcement generation still call the core with the legacy scope.
+Track-only shortening is the separate native `helix-trim` (Properties panel track row).

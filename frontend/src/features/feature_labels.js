@@ -61,7 +61,7 @@ family('Scaffold Budget', 'scaffold-budget-fit')
 
 family('Ligate', 'ligate forced-ligation-create forced-ligation-delete forced-ligation-delete-batch forced-ligation-extra-bases')
 family('Crossover', 'crossover-delete-batch crossover-extra-bases crossover-extra-bases-batch')
-family('Helix', 'helix-add helix-add-at-cell helix-update helix-extend helix-reorder')
+family('Helix', 'helix-add helix-add-at-cell helix-update helix-extend helix-trim helix-reorder helix-label')
 family('Strand', 'strand-add strand-update strand-patch strands-reference')
 family('Domain', 'domain-add')
 family('Color', 'strands-color-bulk')

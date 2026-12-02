@@ -27,6 +27,7 @@ from backend.api.routes_library_open import router as library_open_router
 from backend.api.assembly import _WORKSPACE_DIR
 from backend.api.assembly import router as assembly_router
 from backend.api.crud import router as crud_router
+from backend.api.part_selection_save import router as part_selection_save_router
 from backend.api.doc_context import DocContextMiddleware
 from backend.api.part_strict_http import StrictPartDispatch
 from backend.api.routes_placement_integrity import router as placement_integrity_router, native_placement_exception_handler
@@ -453,6 +454,7 @@ app.include_router(router, prefix="/api")
 app.include_router(surface_progress_router, prefix="/api")
 app.include_router(documents_router, prefix="/api")
 app.include_router(crud_router, prefix="/api")
+app.include_router(part_selection_save_router, prefix="/api")
 app.include_router(design_loadouts_router, prefix="/api")
 app.include_router(generate_design_router, prefix="/api")
 app.include_router(design_interchange_router, prefix="/api")

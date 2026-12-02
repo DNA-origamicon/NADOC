@@ -69,8 +69,8 @@ ORDINARY_UNESTIMATED = frozenset({
     "strand-sequence", "crossover-constraint-create", "crossover-constraint-delete",
     "branch-seed", "connectivity-path", "fork-path", "independent-section-seed", "joined-crossbar-path",
     "linear-pattern", "circular-pattern", "cluster-dissolve",
-    "domain-add", "domain-delete", "helix-add", "helix-add-at-cell", "helix-delete", "helix-extend",
-    "helix-reorder", "helix-update", "scaffold-domain-paint", "strand-add", "strand-delete",
+    "domain-add", "domain-delete", "helix-add", "helix-add-at-cell", "helix-delete", "helix-extend", "helix-trim",
+    "helix-reorder", "helix-update", "helix-label", "scaffold-domain-paint", "strand-add", "strand-delete",
     "strand-delete-batch", "strand-patch", "strand-update", "strands-color-bulk", "strands-reference",
 })
 PATCH_FIELDS = frozenset({"type", "plane_a_bp", "plane_b_bp", "params", "cluster_ids", "targets"})

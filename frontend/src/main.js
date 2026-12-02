@@ -212,6 +212,7 @@ import { initLibraryPanel }         from './ui/library_panel.js'
 import { pickLattice }              from './ui/lattice_picker.js'
 import { openFileBrowser }          from './ui/file_browser.js'
 import { initHistoryConversion }    from './ui/history_conversion.js'
+import { initSaveSelectionAsPart }  from './ui/save_selection_part.js'
 import { initFileIo, initFileOpen, initFileSave } from './ui/file_io.js'
 import { initSyncBadge } from './ui/sync_badge.js'
 import { createAssemblyRenderer }   from './scene/assembly_renderer.js'
@@ -5111,6 +5112,8 @@ async function main() {
   initHistoryConversion({ api, store, showToast, openFileBrowser, showConfirm,
     getWorkspacePath: () => _workspacePath, setWorkspacePath: _setWorkspacePath,
     setFileName: name => { _setFileName(name); libraryPanel?.refresh() } })
+  initSaveSelectionAsPart({ api, store, showToast, openFileBrowser,
+    getWorkspacePath: () => _workspacePath, refreshLibrary: () => libraryPanel?.refresh() })
 
   // Deferred welcome refresh — called here because libraryPanel wasn't available
   // at the session-restore block (lines ~2477) where restoration failure is detected.

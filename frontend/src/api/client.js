@@ -2254,16 +2254,22 @@ export async function importDesign(content) {
   return _syncFromDesignResponse(json)
 }
 
-export async function importCadnanoDesign(content, { relaxOrigami = false } = {}) {
-  const json = await _request('POST', '/design/import/cadnano', { content, relax_origami: relaxOrigami }, { timeoutMs: 180000 })
+// Reconstruction rebuilds the import from native recorded features and verifies it by replay.
+const IMPORT_TIMEOUT_MS = 180000
+const RECONSTRUCT_TIMEOUT_MS = 900000
+
+export async function importCadnanoDesign(content, { relaxOrigami = false, reconstruct = false } = {}) {
+  const json = await _request('POST', '/design/import/cadnano', { content, relax_origami: relaxOrigami, reconstruct },
+    { timeoutMs: reconstruct ? RECONSTRUCT_TIMEOUT_MS : IMPORT_TIMEOUT_MS })
   const result = await _syncFromDesignResponse(json)
   if (result) store.setState({ isCadnanoImport: true })
   return result
 }
 
-export async function importScadnanoDesign(content, name, { relaxOrigami = false } = {}) {
-  const body = { content, ...(name ? { name } : {}), relax_origami: relaxOrigami }
-  const json = await _request('POST', '/design/import/scadnano', body, { timeoutMs: 180000 })
+export async function importScadnanoDesign(content, name, { relaxOrigami = false, reconstruct = false } = {}) {
+  const body = { content, ...(name ? { name } : {}), relax_origami: relaxOrigami, reconstruct }
+  const json = await _request('POST', '/design/import/scadnano', body,
+    { timeoutMs: reconstruct ? RECONSTRUCT_TIMEOUT_MS : IMPORT_TIMEOUT_MS })
   return _syncFromDesignResponse(json)
 }
 
@@ -2496,6 +2502,19 @@ export async function updateHelix(helixId, { axisStart, axisEnd, lengthBp, phase
     length_bp:    lengthBp,
     phase_offset: phaseOffset,
   })
+  return _syncFromDesignResponse(json)
+}
+
+/** Set the visible helix label (recorded `helix-label` feature); null restores the index fallback. */
+export async function setHelixLabel(helixId, label) {
+  const json = await _request('PATCH', `/design/helices/${encodeURIComponent(helixId)}/label`, { label })
+  return _syncFromDesignResponse(json)
+}
+
+/** Shorten a helix track to [loBp, hiBp] (recorded `helix-trim`); refused if it would cut occupied bp. */
+export async function trimHelix(helixId, loBp, hiBp) {
+  const json = await _request('PATCH', `/design/helices/${encodeURIComponent(helixId)}/trim`,
+    { lo_bp: loBp, hi_bp: hiBp })
   return _syncFromDesignResponse(json)
 }
 
@@ -5134,6 +5153,28 @@ async function _saveDesignToWorkspace(path, { suppressBusy = false } = {}) {
     skipGeometry: true,
     crossTabMetadataOnly: json.design?.id === store.getState().currentDesign?.id,
   })
+}
+
+/** File → Save Selection as New Part. Writes a new verified .nadoc; the open part is unchanged.
+ *  Throws an Error carrying the server's structured refusal as `detail`. */
+export async function saveSelectionAsPart({ path, selection, overwrite = false }) {
+  return _selectionPartRequest('/design/save-selection-as-part',
+    { path, selection, overwrite, expected_revision: currentRevisionWatermark() })
+}
+
+/** Dry run of Save Selection as New Part: classifies the selection, writes nothing. */
+export async function previewSelectionAsPart({ selection }) {
+  return _selectionPartRequest('/design/save-selection-as-part/preview',
+    { selection, expected_revision: currentRevisionWatermark() })
+}
+
+async function _selectionPartRequest(path, body) {
+  let refusal = null
+  const json = await _request('POST', path, body, { onError: (_status, detail) => { refusal = detail } })
+  if (json) return json
+  const error = new Error(store.getState().lastError?.message ?? 'The selection could not be saved.')
+  error.detail = refusal
+  throw error
 }
 
 /** Convert the open part's legacy history to a verified recipe (dry run unless apply). */

@@ -5364,7 +5364,7 @@ def assign_overhang_connection_names(design: Design) -> Design:
     return design.copy_with(overhang_connections=new_list)
 
 
-def resize_strand_ends(design: Design, entries: list[dict], *, lineage=None) -> Design:
+def resize_strand_ends(design: Design, entries: list[dict], *, lineage=None, refit: str = "all") -> Design:
     """Resize one or more strand terminal domains by *delta_bp* each.
 
     Each entry dict must have::
@@ -5383,6 +5383,10 @@ def resize_strand_ends(design: Design, entries: list[dict], *, lineage=None) -> 
     forward in-place extension: the axis endpoint moves by
     ``|extra| * BDNA_RISE_PER_BP`` nm along the existing axis direction, and
     ``bp_start`` / ``length_bp`` are updated accordingly.
+
+    ``refit="touched"`` refits only the entries' helices to their new strand
+    coverage; ``"all"`` (legacy, kept for replay of older recorded rows) refits
+    every helix in the design.
     """
     import math as _math
 
@@ -5460,8 +5464,13 @@ def resize_strand_ends(design: Design, entries: list[dict], *, lineage=None) -> 
     #   new_axis_start = old_axis_start + aDir * (lo_bp - old_bp_start) * RISE
     #   new_axis_end   = old_axis_start + aDir * (hi_bp - old_bp_start) * RISE
     # Handles both grow and shrink in one pass; matches `shift_domains`.
+    if refit not in ("all", "touched"):
+        raise ValueError(f"Unknown helix refit scope {refit!r}")
     all_updated_strands = [strands_by_id.get(s.id, s) for s in design.strands]
+    touched = {entry["helix_id"] for entry in entries}
     for h_id, helix in list(helices_by_id.items()):
+        if refit == "touched" and h_id not in touched:
+            continue
         lo_bp: int | None = None
         hi_bp: int | None = None
         for s in all_updated_strands:

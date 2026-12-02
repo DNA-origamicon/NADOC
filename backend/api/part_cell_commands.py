@@ -3,7 +3,7 @@
 from fastapi import HTTPException
 from backend.core.models import Helix, Strand, Domain, Direction, StrandType, Vec3
 
-KINDS = frozenset({"helix-add-at-cell", "helix-extend", "scaffold-domain-paint"})
+KINDS = frozenset({"helix-add-at-cell", "helix-extend", "helix-trim", "scaffold-domain-paint"})
 
 
 def cell(design, body, params):
@@ -177,6 +177,61 @@ def extend(design, helix_id, body):
     )
 
 
+def occupied_range(design, helix_id):
+    """Lowest and highest bp on ``helix_id`` used by topology, or None when the track is empty."""
+    sites = [bp for strand in design.strands for d in strand.domains if d.helix_id == helix_id
+             for bp in (d.start_bp, d.end_bp)]
+    helix = next(h for h in design.helices if h.id == helix_id)
+    sites += [m.bp_index for m in helix.loop_skips]
+    sites += [half.index for x in design.crossovers for half in (x.half_a, x.half_b) if half.helix_id == helix_id]
+    for f in design.forced_ligations:
+        sites += [bp for h, bp in ((f.three_prime_helix_id, f.three_prime_bp),
+                                   (f.five_prime_helix_id, f.five_prime_bp)) if h == helix_id]
+    return (min(sites), max(sites)) if sites else None
+
+
+def trim(design, helix_id, body):
+    """Shorten a helix track to [lo_bp, hi_bp]; the exact inverse of :func:`extend`.
+
+    The new range must lie inside the current track and keep every occupied bp
+    (strand domains, loops/skips, crossover and ligation sites). Existing
+    nucleotide geometry is unchanged: the axis ends move inward along the axis and
+    ``phase_offset`` is advanced so global bp keep their angle.
+    """
+    import math as _math
+
+    from backend.core.constants import BDNA_RISE_PER_BP
+
+    from backend.api.crud import _find_helix
+
+    helix = _find_helix(design, helix_id)
+    h_lo, h_hi = helix.bp_start, helix.bp_start + helix.length_bp - 1
+    lo, hi = body.lo_bp, body.hi_bp
+    if lo > hi:
+        raise HTTPException(422, detail="Trim range is empty: the first bp must not exceed the last bp.")
+    if lo < h_lo or hi > h_hi:
+        raise HTTPException(422, detail=f"Trim range {lo}–{hi} is outside the helix track {h_lo}–{h_hi}; "
+                                        "use Extend to lengthen a helix.")
+    occupied = occupied_range(design, helix_id)
+    if occupied is not None and (lo > occupied[0] or hi < occupied[1]):
+        raise HTTPException(409, detail=f"Trim range {lo}–{hi} would cut occupied bp {occupied[0]}–{occupied[1]}.")
+    if lo == h_lo and hi == h_hi:
+        return design
+
+    ax = helix.axis_end.to_array() - helix.axis_start.to_array()
+    ax_len = float(_math.sqrt(float((ax * ax).sum())))
+    unit = ax / ax_len if ax_len > 1e-9 else helix.axis_start.to_array() * 0 + [0, 0, 1]
+    cut_lo, cut_hi = lo - h_lo, h_hi - hi  # bps removed (≥ 0)
+    updated = helix.model_copy(update={
+        "axis_start": Vec3.from_array(helix.axis_start.to_array() + cut_lo * BDNA_RISE_PER_BP * unit),
+        "axis_end": Vec3.from_array(helix.axis_end.to_array() - cut_hi * BDNA_RISE_PER_BP * unit),
+        "length_bp": hi - lo + 1,
+        "bp_start": lo,
+        "phase_offset": helix.phase_offset + cut_lo * helix.twist_per_bp_rad,
+    })
+    return design.copy_with(helices=[updated if h.id == helix_id else h for h in design.helices])
+
+
 def paint(design, body, identity):
     import re
     from backend.core.lattice import (
@@ -264,6 +319,8 @@ def build(kind, design, params):
         return extend(
             design, params["helix_id"], HelixExtendRequest.model_validate(params)
         )
+    if kind == "helix-trim":
+        return trim(design, params["helix_id"], HelixExtendRequest.model_validate(params))
     if kind == "scaffold-domain-paint":
         return paint(
             design, ScaffoldPaintRequest.model_validate(params), params["_strand_id"]
