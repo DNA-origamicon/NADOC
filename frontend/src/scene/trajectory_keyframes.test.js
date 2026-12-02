@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
 import { trajectoryJobs, keyframeTrajSpec, initTrajectoryKeyframes } from './trajectory_keyframes.js'
+import { registerTrajectoryEM } from './trajectory_em_registry.js'
 
 /** A stand-in for ui/oxdna_display.js's controller — only the surface this module uses. */
 function makeCtrl({ jobId = null, mode = null, active = false, nFrames = 100, frame = 1,
@@ -64,6 +65,21 @@ it('lookahead only prefetches the current job and resolution without seeking', a
   expect(await api.prefetchFrames('A','oxdna',[3,4],{scope:'lineage'})).toBe(true)
   expect(ctrl.prefetchRenderFrame.mock.calls.map(c => c[0])).toEqual([3,4])
   expect(ctrl.showFrame).not.toHaveBeenCalled();expect(ctrl.loadTrajectory).not.toHaveBeenCalled()
+})
+
+it('prepares selected trajectory EM before declaring a strict animation ready', async () => {
+  const ctrl = makeCtrl(), prepare = vi.fn(async () => true)
+  const unregister = registerTrajectoryEM({ supports: candidate => candidate === ctrl, prepare })
+  try {
+    const tk = initTrajectoryKeyframes({ getController: () => ctrl })
+    await tk.prepare(anim(trajKf('A', 'oxdna', {
+      trajectory_include_em: true, trajectory_em_settings: { wavelength: 520 },
+      trajectory_frame_start: 2, trajectory_frame_end: 8, id: 'em-kf',
+    })), { strict: true })
+    expect(prepare).toHaveBeenCalledWith(ctrl, {
+      settings: { wavelength: 520 }, start: 2, end: 8, keyframeId: 'em-kf',
+    })
+  } finally { unregister() }
 })
 
 describe('trajectoryJobs', () => {

@@ -386,6 +386,21 @@ export function initTrajectoryKeyframes({
       if (ok && (kf?.trajectory_show_ions || kf?.trajectory_show_box)) {
         await prepareCompanions(jobId, spec, { ions: !!kf.trajectory_show_ions, box: !!kf.trajectory_show_box }, { onProgress })
       }
+      // A checked trajectory-EM keyframe promises a smooth live field, not just
+      // green molecular-coordinate cells.  Finish its solver batch and buffer the
+      // first interpolation pair during preparation so playback never begins with
+      // one visible frame followed by a field-volume download stall.
+      if (ok && kf?.trajectory_include_em) {
+        const service = trajectoryEMService(ctrl)
+        if (!service?.prepare) {
+          if (strict) throw new Error('Trajectory EM analysis is unavailable. Open EM analysis and try again.')
+        } else if (await service.prepare(ctrl, {
+          settings: kf.trajectory_em_settings,
+          start: kf.trajectory_frame_start,
+          end: kf.trajectory_frame_end,
+          keyframeId: kf.id,
+        }) === false && strict) throw new Error('Trajectory EM preparation was cancelled.')
+      }
       if (strict && (!ok || !frameCount(jobId))) throw new Error(`Could not load trajectory ${jobId}`)
     }
     return _frames
