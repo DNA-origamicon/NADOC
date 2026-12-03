@@ -4236,6 +4236,7 @@ def frame_surface_json(
     smooth: int = 15,
     rmsf_by_key: dict | None = None,
     detail: str = "coarse",
+    array_payload: bool = False,
 ) -> dict:
     """Molecular surface ``{vertices, faces, vertex_colors?|vertex_rmsf?}`` for ONE
     per-nucleotide frame — the SAME wire format as ``/design/features/surface-batch``.
@@ -4284,6 +4285,17 @@ def frame_surface_json(
             )
             mesh = smooth_mesh(mesh, iterations=smooth)
         rmsf_atoms = model.atoms
+    if array_payload:
+        # Preserve Python's decimal rounding exactly, without boxed-number lists.
+        entry = surface_to_json(mesh, design, color_mode=color_mode,
+                                array_payload=True, color_decimals=4)
+        entry = {key: value for key, value in entry.items() if value is not None}
+        entry["vertices"] = np.fromiter(
+            (round(float(v), 5) for v in mesh.vertices.ravel()),
+            dtype=np.float64, count=mesh.vertices.size)
+        if color_mode == "rmsf" and rmsf_by_key:
+            entry["vertex_rmsf"] = _vertex_rmsf(mesh, rmsf_atoms, rmsf_by_key)
+        return entry
     entry = {
         "vertices": [round(float(v), 5) for v in mesh.vertices.ravel()],
         "faces": [int(f) for f in mesh.faces.ravel()],
@@ -4303,7 +4315,7 @@ def frame_surface_json(
     return entry
 
 
-def pack_surface_bin(data: dict) -> bytes:
+def pack_surface_bin(data: dict, *, float_colors=False, double_vertices=False) -> bytes:
     """Pack a surface mesh dict ({vertices, faces, vertex_colors?|vertex_rmsf?}) into a
     compact little-endian binary blob — ~2× smaller than the JSON text AND no million-number
     ``JSON.parse`` on the client (it wraps the buffer as typed arrays directly).
@@ -4326,14 +4338,17 @@ def pack_surface_bin(data: dict) -> bytes:
     There is deliberately NO version field. Both trailing blocks are optional and
     self-describing, so a decoder that predates one simply stops early — which is exactly
     how the nucleotide block was added without breaking anything.
-    n_verts == 0 signals "not ready / empty"."""
+    n_verts == 0 signals "not ready / empty". Trajectory batches opt into magic
+    0x4E535244 (float64 vertices) and color_kind 3 (float32 RGB), retaining the
+    decimal-rounded JSON skinning inputs and full rendered color precision.
+    Ordinary single-surface responses retain their existing format."""
     import struct
 
     from backend.core.surface_progress import report
     report("Encoding surface response")
     v = np.asarray(
         data.get("vertices") if data.get("vertices") is not None else [],
-        dtype=np.float32,
+        dtype=np.dtype('<f8' if double_vertices else '<f4'),
     )
     faces = data.get("faces")
     # Native meshes already have 32-bit indices: signed-to-unsigned conversion
@@ -4345,10 +4360,13 @@ def pack_surface_bin(data: dict) -> bytes:
     )
     nv, nf = v.size // 3, f.size // 3
     if data.get("vertex_colors") is not None and len(data["vertex_colors"]):
-        rgb = np.clip(
-            np.asarray(data["vertex_colors"], dtype=np.float32) * 255.0, 0, 255
-        ).astype(np.uint8)
-        color_kind, color_bytes = 1, rgb.tobytes()
+        if float_colors:
+            color_kind, color_bytes = 3, memoryview(np.asarray(data["vertex_colors"], dtype="<f4").ravel()).cast("B")
+        else:
+            rgb = np.clip(
+                np.asarray(data["vertex_colors"], dtype=np.float32) * 255.0, 0, 255
+            ).astype(np.uint8)
+            color_kind, color_bytes = 1, rgb.tobytes()
     elif data.get("vertex_rmsf") is not None and len(data["vertex_rmsf"]):
         color_kind, color_bytes = (
             2,
@@ -4386,7 +4404,7 @@ def pack_surface_bin(data: dict) -> bytes:
     # response. The immutable bytes result preserves the existing wire contract.
     return b"".join(
         (
-            struct.pack("<IIII", 0x4E535246, nv, nf, color_kind),
+            struct.pack("<IIII", 0x4E535244 if double_vertices else 0x4E535246, nv, nf, color_kind),
             memoryview(v.ravel()).cast("B"),
             memoryview(f.ravel()).cast("B"),
             color_bytes,
@@ -4507,6 +4525,7 @@ def composite_trajectory_surface(
     n_trailing_extra: int = 0,
     trailing_extra_strand_length: int = 0,
     detail: str = "coarse",
+    array_payload: bool = False,
 ) -> dict:
     """Per-frame molecular surface for the requested composite-frame indices.
     Returns ``{ "<idx>": {vertices, faces, vertex_colors?} }`` — the SAME wire
@@ -4543,7 +4562,7 @@ def composite_trajectory_surface(
     for position, idx in enumerate(wanted):
         if position >= len(ordered):
             continue
-        ck = ("cts", akey, idx, sparams)
+        ck = ("cts-arrays" if array_payload else "cts", akey, idx, sparams)
         payload = _display_out_get(ck)
         if payload is None:
             payload = frame_surface_json(
@@ -4555,6 +4574,7 @@ def composite_trajectory_surface(
                 radius_inflate,
                 smooth,
                 detail=detail,
+                array_payload=array_payload,
             )
             _display_out_put(ck, payload)
         out[str(idx)] = payload

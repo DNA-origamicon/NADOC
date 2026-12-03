@@ -879,6 +879,27 @@ describe('initOxdnaDisplay heavy reps (atomistic / surface)', () => {
     return { ctrl, api, atom, surf, designRenderer, onHeavyApplied, setDesignVisible, onRestoreDesignHeavy, onHeavyStatus, onRmsfProgress, state }
   }
 
+  it('replaces the skinned mesh with a fresh NAMD surface for each exported subframe', async () => {
+    const {ctrl,api,surf} = makeHeavyDeps('surface')
+    api.exactSurfaceSamples = true
+    await ctrl.loadTrajectory('job', true, 'lineage', 100)
+    const mesh = {vertices:[9,8,7,6,5,4],faces:[0,1,0]}
+    api.getOxdnaFramesSurface.mockResolvedValue({'1':mesh})
+    surf.applyPositionLerp.mockClear()
+    await ctrl.showInterpolatedSurfaceForExport(1,2,.25,{before:0,after:3})
+    expect(api.getOxdnaFramesSurface).toHaveBeenLastCalledWith('job',[1],{
+      stride:100,sample:{to:2,t:.25,before:0,after:3}},true,'lineage')
+    expect(surf.applyPositionLerp).toHaveBeenLastCalledWith(mesh,mesh,0)
+    let complete
+    api.getOxdnaFramesSurface.mockImplementationOnce(()=>new Promise(resolve=>{complete=resolve}))
+    const obsolete = ctrl.showInterpolatedSurfaceForExport(1,2,.5,{before:0,after:3})
+    await ctrl.showInterpolatedSurfaceForExport(1,2,.75,{before:0,after:3})
+    surf.applyPositionLerp.mockClear()
+    complete({'1':mesh})
+    expect(await obsolete).toBe(false)
+    expect(surf.applyPositionLerp).not.toHaveBeenCalled()
+  })
+
   it('prepares only one surface for smooth playback instead of the entire mesh trajectory', async () => {
     const {ctrl,api} = makeHeavyDeps('surface')
     await ctrl.loadTrajectory('job')

@@ -1628,3 +1628,26 @@ partial_ MP4 attachment (preview playback retains its 720p cache). No-frame jobs
 open: static EM invalidation at trajectory entry is not replaced by automatic
 trajectory EM. Keyframes currently have no persisted EM setting; simulation-panel
 EM batch preparation is separate. Do not retain the stale static field as a fix.
+
+## Surface-video preparation optimization (2026-12-02)
+
+oxDNA/NAMD frame-surface requests now use typed binary batches; JSON remains the
+default for external callers. Batches retain double decimal-rounded coordinates
+for exact skin binding and float RGB for rendered-color parity. Native v2 replay
+keeps verified mesh bytes through a capability-negotiated session sidecar, with
+base64 fallback for older workers. Blender uses bulk triangle creation and skips
+unchanged topology/material/color writes. Spatial nearest-four binding preserves
+strand ownership/tie order; bounded C++/WASM binding math and deformation preserve
+JS float32 accumulations. Synchronous overlays can adopt WASM after it loads.
+No molecular geometry, sampling, metal parameters or bounce limits changed.
+See `native/dedicated_renderer/README.md` for rebuild commands, stage benchmarks,
+pixel/buffer parity evidence and the distinction from full-movie speedup.
+
+Video submission preserves `surface-detail` in both the frontend request and
+`VideoSpec`. The worker waits for document opening to finish before selecting
+the representation, waits for geometry, and rejects cancelled/mismatched switches.
+Previously, late document geometry cancelled surface construction and reset Full.
+Verified six decoded MP4 frames of `2hb_1xT.nadoc` animation 1 at 1280×720,
+64 samples, metallic high-detail surface, Native OptiX on RTX 2080 SUPER.
+Smooth trajectory deformation still shows stretched surface patches in later
+frames; this is separate from the corrected representation fallback.

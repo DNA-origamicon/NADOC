@@ -21,6 +21,7 @@ from __future__ import annotations
 
 from backend.api.simulation_submodel import SubmodelSelection, read_selection, save_selection
 
+from backend.core.md_surface_sample import SurfaceSample
 from backend.core import simulation_runtime
 
 from backend.api.startup_cache import coalesce_job_reads
@@ -996,6 +997,7 @@ class MdFramesAtomisticBody(BaseModel):
 
 
 class MdFramesSurfaceBody(BaseModel):
+    sample: SurfaceSample | None = None
     detail: str = "coarse"
     frame_indices: list[int]
     probe_radius: float = 0.06
@@ -1194,16 +1196,20 @@ async def md_rmsf_surface_route(
 
 @router.post("/md/jobs/{job_id}/frames-surface")
 async def md_frames_surface_route(
-    job_id: str, body: MdFramesSurfaceBody, request: Request
-) -> dict:
+    job_id: str, body: MdFramesSurfaceBody, request: Request, binary: bool = False
+):
     """Per-frame molecular surface from the NAMD DNA heavy atoms (Phase 2b) —
     surface-batch shape {idx: {vertices, faces}}.  COMPOSITE indices, same `stride`
     rule as frames-atomistic."""
     inputs = _md_traj_inputs(job_id)
     if inputs is None:
+        if binary:
+            from fastapi.responses import Response
+            from backend.core.surface_batch_bin import surface_batch_chunks
+            return Response(b''.join(surface_batch_chunks({})), media_type="application/octet-stream")
         return {}
     psf, ref, segments, design = inputs
-    return await _run_md_analysis(
+    frames = await _run_md_analysis(
         request,
         job_id,
         "surface",
@@ -1221,8 +1227,15 @@ async def md_frames_surface_route(
             200,
             _traj_stride(body.stride),
             body.detail,
+            binary,
+            body.sample.model_dump() if body.sample else None,
         ),
     )
+    if binary:
+        from fastapi.responses import StreamingResponse
+        from backend.core.surface_batch_bin import surface_batch_chunks
+        return StreamingResponse(surface_batch_chunks(frames), media_type="application/octet-stream")
+    return frames
 
 
 @router.post("/md/jobs/{job_id}/frames-solvent-bin")

@@ -102,6 +102,7 @@ class OptixSession:
                 return text[len(prefix):].strip()
 
     async def render(self, data, *, source=None):
+        from .optix_buffers import write_request, json_buffer
         if self.closed or self.lock.locked():
             raise RuntimeError("OptiX session is closed or already rendering.")
         async with self.lock:
@@ -109,10 +110,20 @@ class OptixSession:
             self.touched = time.monotonic()
             uploaded = source is not None
             source, target = source or self.root / "frame.json", self.root / "frame.rgba"
+            sidecar = source.with_suffix(".buffers")
+            binary = not uploaded and self.capabilities.get("binary_mesh", False)
             try:
                 if not uploaded:
-                    await asyncio.to_thread(lambda: source.write_text(json.dumps(data)))
-                self.process.stdin.write((json.dumps({"input": self._path(source), "output": self._path(target), "pixel_pipe": self.capabilities.get("pixel_pipe", False)}) + "\n").encode())
+                    if binary:
+                        writer = asyncio.create_task(asyncio.to_thread(write_request, data, source, sidecar))
+                        try:
+                            await asyncio.shield(writer)
+                        except asyncio.CancelledError:
+                            await writer
+                            raise
+                    else:
+                        await asyncio.to_thread(lambda: source.write_text(json.dumps(data, default=json_buffer)))
+                self.process.stdin.write((json.dumps({"input": self._path(source), "output": self._path(target), "binary_mesh": binary, "pixel_pipe": self.capabilities.get("pixel_pipe", False)}) + "\n").encode())
                 await self.process.stdin.drain()
                 expected = data["width"] * data["height"] * 16
                 if self.capabilities.get("pixel_pipe", False):
@@ -134,6 +145,8 @@ class OptixSession:
             finally:
                 source.unlink(missing_ok=True)
                 target.unlink(missing_ok=True)
+                if binary:
+                    sidecar.unlink(missing_ok=True)
                 self.touched = time.monotonic()
 
     async def close(self):

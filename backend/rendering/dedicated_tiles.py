@@ -17,17 +17,18 @@ def full_projection(projection, view, width, height):
 
 
 def frame_plan(source, frame, *, combine=True):
+    request_for = getattr(source, "native_request", source.request)
     tiles = frame["tiles"]
     width, height = source.spec["width"], source.spec["height"]
     if not combine or len(tiles) == 1 or max(width, height) > 2048:
-        return [(source.request(tile), tile["post"], source.read) for tile in tiles]
-    first = source.request(tiles[0])
+        return [(request_for(tile), tile["post"], source.read) for tile in tiles]
+    first = request_for(tiles[0])
     post = tiles[0]["post"]
     view = post["tileView"]
     projection = full_projection(first["camera"]["projection"], view, width, height)
     depth = np.empty((height, width), dtype="<f4")
     for tile in tiles:
-        request = source.request(tile)
+        request = first if tile is tiles[0] else request_for(tile)
         part = tile["post"]
         v = part["tileView"]
         if (

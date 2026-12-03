@@ -181,7 +181,7 @@ export function photoVideoFrame({ player, session, canvas, ctx, w, h, onPhase, f
     const started=performance.now()
     if(onPhase)session.setProgressCallback?.(info=>onPhase('capture',traceVideoProgress(info,frame,frames)))
     player.seekTo(t)
-    if (await player.settleFrame?.() === false) throw new Error('Animation frame is not ready for export')
+    if (await player.settleFrame?.({ exact: true }) === false) throw new Error('Animation frame is not ready for export')
     await withFrameLookahead(player, async () => {
       await _frameToCanvas(session, w, h, canvas, ctx)
       _drawTextOverlay(ctx, player.getActiveTextOverlay?.(), w, h)
@@ -216,7 +216,7 @@ async function _captureGIFPhoto({ animation, player, session, w, h, fps, totalDu
     const t = Math.min((i / frameCount) * totalDur, totalDur)
     session.setProgressCallback?.(info=>onPhase?.('capture',traceVideoProgress(info,i,frameCount+1)))
     player.seekTo(t)
-    if (await player.settleFrame?.() === false) throw new Error('Trajectory ions / bounding box are not ready for export')
+    if (await player.settleFrame?.({ exact: true }) === false) throw new Error('Trajectory ions / bounding box are not ready for export')
     await _frameToCanvas(session, w, h, scratch, ctx)
     _drawTextOverlay(ctx, player.getActiveTextOverlay?.(), w, h)
     onFrameTiming?.(i,performance.now()-started,session.getDiagnostics?.())
@@ -257,7 +257,7 @@ async function _captureEncoded({ animation, canvas, renderer, scene, camera, pla
 export function editorVideoFrame({ player, renderer, scene, camera, ctx, canvas, w, h }) {
   return async (t, ahead) => {
     player.seekTo(t)
-    if (await player.settleFrame?.() === false) throw new Error('Animation frame is not ready for export')
+    if (await player.settleFrame?.({ exact: true }) === false) throw new Error('Animation frame is not ready for export')
     await withFrameLookahead(player, async () => {
       await settleEMExport(scene)
       renderer.render(scene, camera)
@@ -289,7 +289,7 @@ async function _captureGIF({ animation, canvas, renderer, scene, camera, player,
     }
     const t = Math.min((i / frameCount) * totalDur, totalDur)
     player.seekTo(t)
-    if (await player.settleFrame?.() === false) throw new Error('Trajectory ions / bounding box are not ready for export')
+    if (await player.settleFrame?.({ exact: true }) === false) throw new Error('Trajectory ions / bounding box are not ready for export')
     await settleEMExport(scene)
     renderer.render(scene, camera)
     await settleZoomVolumes(scene)

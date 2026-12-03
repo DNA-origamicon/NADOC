@@ -4208,7 +4208,8 @@ async def oxdna_frames_surface(
     align: bool = True,
     scope: str = "lineage",
     stride: int | None = None,
-) -> dict:
+    binary: bool = False,
+):
     """Per-frame molecular SURFACE meshes for the given composite-trajectory frame
     indices (same wire format as /design/features/surface-batch). Heaviest path
     (all-atom rebuild + marching cubes per frame) — callers downsample hard. Pass the
@@ -4217,9 +4218,7 @@ async def oxdna_frames_surface(
 
     job = _load_job(job_id)
     design, stages, ref = _composite_inputs(job, scope, stride)
-    if not stages:
-        return {}
-    return await run_in_threadpool(
+    frames = await run_in_threadpool(
                 _trajectory_work,
         composite_trajectory_surface,
         design,
@@ -4234,9 +4233,15 @@ async def oxdna_frames_surface(
         max_frames=(0 if scope != "lineage" else _SPARSE_FRAME_CAP),
         align=align,
         detail=body.detail,
+        array_payload=binary,
         n_trailing_extra=_capture_bead_count(job),
         trailing_extra_strand_length=_capture_strand_length(job),
-    )
+    ) if stages else {}
+    if binary:
+        from fastapi.responses import StreamingResponse
+        from backend.core.surface_batch_bin import surface_batch_chunks
+        return StreamingResponse(surface_batch_chunks(frames), media_type="application/octet-stream")
+    return frames
 
 
 class OxdnaExportTrajectoryBody(BaseModel):
@@ -5204,7 +5209,7 @@ async def get_oxdna_display_surface_bin(
         int(body.smooth),
         body.detail,
     )
-    ck = ("dispS", _traj_file_sig(str(conf_path)), bool(align), sparams)
+    ck = ("dispS-arrays", _traj_file_sig(str(conf_path)), bool(align), sparams)
     data = _display_out_get(ck)
     if data is None:
         data = await run_in_threadpool(
@@ -5218,6 +5223,7 @@ async def get_oxdna_display_surface_bin(
             body.smooth,
             None,
             body.detail,
+            array_payload=True,
         )
         _display_out_put(ck, data)
     buf = await run_in_threadpool(pack_surface_bin, data)

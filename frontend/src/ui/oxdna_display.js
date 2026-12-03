@@ -1,3 +1,4 @@
+import { exactSurfaceSample } from '../scene/exact_surface_sample.js'
 import { torqueAxisFromFrame, torqueForcesFromFrame, emitTorqueDisplayAxis } from '../scene/torque_display_axis.js'
 import { flexDisplayProgress } from './md_flex_progress.js'
 import { initMdInsetSource } from '../scene/md_inset_source.js'
@@ -30,7 +31,7 @@ import { Matrix4, Quaternion, Vector3 } from 'three'
 import { loadedPreviewFrames, previewIndices, previewPair, previewRuns } from '../scene/trajectory_preview.js'
 import { createVRExactAtomCache } from '../scene/vr_exact_atom_cache.js'
 import { expandMdAtomFrame } from '../scene/md_atom_frames_bin.js'
-import { bindSurfaceMotion } from '../scene/surface_motion.js'
+import { bindSurfaceMotion, warmSurfaceMotion } from '../scene/surface_motion.js'
 import { cubicCoordinates } from '../scene/trajectory_interpolation.js'
 import { loadProgressiveTrajectory } from '../scene/progressive_trajectory.js'
 import { initTrajectoryPreparationCache } from '../scene/trajectory_preparation_cache.js'
@@ -2185,6 +2186,8 @@ export function initOxdnaDisplay({
       if (!live()) return { ok: false }
       const mesh = _bakedSurf?.byIdx.get(indices[0])
       if (!mesh) return { ok: false }
+      await warmSurfaceMotion()
+      if (!live()) return { ok: false }
       preview.motion = bindSurfaceMotion(mesh, _traj.keys, preview.frames.get(indices[0]))
       if (!preview.motion) return { ok: false }
     }
@@ -2351,6 +2354,7 @@ export function initOxdnaDisplay({
       if (!_surfaceMotion) {
         _ensureGrid('surface')
         await _coarseFrames('surface', [from], epoch)
+        await warmSurfaceMotion()
         if (!live() || _repKind() !== 'surface' || settings !== surfaceSettingsKey()) return false
         const mesh = _bakedSurf?.byIdx.get(from)
         if (!mesh) return false
@@ -2595,6 +2599,17 @@ export function initOxdnaDisplay({
     retainTrajectoryDownloads: requests => trajectoryDownloads.retain(requests),
     showFrame: i => showFrame(i - (_traj?.frame_start ?? 0)),
     ensureInterpolationFrames, showInterpolatedFrame,
+    async showInterpolatedSurfaceForExport(from, to, t, neighbors) {
+      if (_repKind() !== 'surface' || !api.exactSurfaceSamples) return true
+      const epoch = _epoch, settings = surfaceSettingsKey(), token = ++_heavyToken
+      const offset = _traj?.frame_start ?? 0
+      const source = i => i == null ? null : sourceFrame(i - offset)
+      return exactSurfaceSample({ api, jobId: _jobId, from, to, t, neighbors, source,
+        params: { ...getSurfaceParams(), stride: _trajStride }, align: _align, scope: _trajScope,
+        live: () => epoch === _epoch && token === _heavyToken && _active && _repKind() === 'surface' && settings === surfaceSettingsKey(),
+        apply: mesh => { ++_heavyToken; _pushSurface(mesh) },
+      })
+    },
     setEMPlaybackPreparation: fn => { _emPreparation = fn; _emPreparationVersion++ },
     smoothFrameDuration: () => _emPreparation ? 500 : undefined,
     trajectoryPreparationKey: () => `${_epoch}|${getCurrentRepr?.()}|${surfaceSettingsKey()}|${_emPreparationVersion}`,

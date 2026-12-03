@@ -626,7 +626,7 @@ export function initTrajectoryKeyframes({
       const ready = await ctrl?.showFrameForExport?.(frame)
       if (ready === false || generation !== _generation || job !== _lastJob || frame !== _lastFrame) return false
     }
-    if(await smoothing.settle(ctrl, companion, ctrl?.trajectoryMarkers?.() ?? [])===false)return false
+    if(await smoothing.settle(ctrl, companion, ctrl?.trajectoryMarkers?.() ?? [], { exact })===false)return false
     if(generation!==_generation)return false
     if(_emRequest){
       const service=trajectoryEMService(ctrl)

@@ -20,10 +20,12 @@ from optix_emitters import expand_cloud, cloud_update_kind, cloud_emission, clou
 from optix_sampling import configure_sampling, configure_emission, configure_sample_chunk
 from optix_volumes import NativeVolumes
 from optix_pixels import read_render_pixels
+from optix_buffers import read_request
+from optix_mesh import signature, bulk_mesh
 
 
 def unpack(value, dtype="<f4"):
-    result = np.asarray(value, dtype=dtype) if isinstance(value, np.ndarray) else np.frombuffer(base64.b64decode(value, validate=True), dtype=dtype)
+    result = np.asarray(value, dtype=dtype) if isinstance(value, np.ndarray) else np.frombuffer(value if isinstance(value, (bytes, memoryview)) else base64.b64decode(value, validate=True), dtype=dtype)
     if dtype == "<f4" and not np.isfinite(result).all():
         raise ValueError("Non-finite render attributes")
     return result
@@ -84,8 +86,15 @@ def report(stage, label, fraction=None):
 
 
 def mesh_object(spec, index, retained, progress=lambda value: None):
+    previous = retained.get(index)
+    old = previous[2] if previous else {}
+    stamps = {key: signature(value) for key, value in spec.items()}
+    changed = lambda key: old.get(key) != stamps.get(key)
+    if previous and old == stamps:
+        progress(1)
+        return
     position = unpack(spec["position"]).reshape(-1, 3)
-    indices = unpack(spec["index"], "<u4").reshape(-1, 3)
+    indices = previous[1] if previous and not changed("index") else unpack(spec["index"], "<u4").reshape(-1, 3)
     if len(indices) and indices.max() >= len(position):
         raise ValueError("Invalid render mesh indices")
     progress(1 / 5)
@@ -96,27 +105,32 @@ def mesh_object(spec, index, retained, progress=lambda value: None):
             bpy.data.objects.remove(obj[0], do_unlink=True)
             bpy.data.meshes.remove(old)
         mesh = bpy.data.meshes.new(f"display-{index}")
-        mesh.from_pydata(position.tolist(), [], indices.tolist())
+        bulk_mesh(mesh, position, indices)
         obj = bpy.data.objects.new(f"display-{index}", mesh)
         bpy.context.scene.collection.objects.link(obj)
-        retained[index] = (obj, indices.copy())
+        retained[index] = (obj, indices.copy(), stamps)
+        old = {}
     else:
         obj = obj[0]
         mesh = obj.data
-        mesh.vertices.foreach_set("co", position.ravel())
+        if changed("position"):
+            mesh.vertices.foreach_set("co", position.ravel())
     progress(2 / 5)
-    mesh.materials.clear()
-    for j, spec_material in enumerate(spec["materials"]):
-        mesh.materials.append(material(spec_material, f"material-{index}-{j}"))
-    face_material = np.zeros(len(indices), dtype=np.int32)
-    for group in spec["groups"]:
-        start = group["start"] // 3
-        face_material[start:start + group["count"] // 3] = group["materialIndex"]
-    mesh.polygons.foreach_set("material_index", face_material)
+    if changed("materials"):
+        mesh.materials.clear()
+        for j, spec_material in enumerate(spec["materials"]):
+            mesh.materials.append(material(spec_material, f"material-{index}-{j}"))
+    if changed("groups") or changed("materials"):
+        face_material = np.zeros(len(indices), dtype=np.int32)
+        for group in spec["groups"]:
+            start = group["start"] // 3
+            face_material[start:start + group["count"] // 3] = group["materialIndex"]
+        mesh.polygons.foreach_set("material_index", face_material)
     progress(3 / 5)
-    colors = unpack(spec["color"]).reshape(-1, 4)
-    attribute = mesh.color_attributes.get("nadoc_color") or mesh.color_attributes.new(name="nadoc_color", type="FLOAT_COLOR", domain="CORNER")
-    attribute.data.foreach_set("color", colors[indices.ravel()].ravel())
+    if changed("color"):
+        colors = unpack(spec["color"]).reshape(-1, 4)
+        attribute = mesh.color_attributes.get("nadoc_color") or mesh.color_attributes.new(name="nadoc_color", type="FLOAT_COLOR", domain="CORNER")
+        attribute.data.foreach_set("color", colors[indices.ravel()].ravel())
     palettes = [m.get("palette") for m in spec["materials"]]
     if "emission" in spec:
         attribute = mesh.color_attributes.get("nadoc_emission") or mesh.color_attributes.new(name="nadoc_emission", type="FLOAT_COLOR", domain="CORNER")
@@ -135,10 +149,13 @@ def mesh_object(spec, index, retained, progress=lambda value: None):
         attribute = mesh.color_attributes.get("nadoc_emission") or mesh.color_attributes.new(name="nadoc_emission", type="FLOAT_COLOR", domain="CORNER")
         attribute.data.foreach_set("color", emission[indices.ravel()].ravel())
     progress(4 / 5)
-    normals = unpack(spec["normal"]).reshape(-1, 3)
-    mesh.polygons.foreach_set("use_smooth", np.ones(len(indices), dtype=bool))
-    mesh.normals_split_custom_set_from_vertices(normals.tolist())
+    if not old:
+        mesh.polygons.foreach_set("use_smooth", np.ones(len(indices), dtype=bool))
+    if changed("normal") or changed("position"):
+        normals = unpack(spec["normal"]).reshape(-1, 3)
+        mesh.normals_split_custom_set_from_vertices(normals)
     mesh.update()
+    retained[index] = (obj, retained[index][1], stamps)
     progress(1)
 
 
@@ -221,7 +238,7 @@ def render(data, output, retained, update_scene=True, emitter_retained=None, emi
     if update_scene:
         for i in list(retained):
             if i >= len(data["meshes"]):
-                obj, _ = retained.pop(i)
+                obj = retained.pop(i)[0]
                 mesh = obj.data
                 bpy.data.objects.remove(obj, do_unlink=True)
                 bpy.data.meshes.remove(mesh)
@@ -247,7 +264,7 @@ def render(data, output, retained, update_scene=True, emitter_retained=None, emi
         for i in list(emitter_retained):
             if i >= len(clouds):
                 emitter_specs.pop(i, None)
-                obj, _ = emitter_retained.pop(i)
+                obj = emitter_retained.pop(i)[0]
                 mesh = obj.data
                 bpy.data.objects.remove(obj, do_unlink=True)
                 bpy.data.meshes.remove(mesh)
@@ -362,7 +379,7 @@ def main():
     scene.collection.objects.link(camera)
     scene.camera = camera
     camera.data.clip_start, camera.data.clip_end = .00001, 1e8
-    capabilities = {**configure_sampling(scene, bpy.app.version_string), "pixel_pipe": True}
+    capabilities = {**configure_sampling(scene, bpy.app.version_string), "pixel_pipe": True, "binary_mesh": True}
     print("NADOC_READY " + json.dumps({"device": devices[0].name, "capabilities": capabilities}), flush=True)
     retained = {}
     emitter_retained = {}
@@ -373,7 +390,7 @@ def main():
         try:
             command = json.loads(line)
             report("decode", "Reading / decoding transferred scene")
-            data, next_state, update_scene = resolve_frame(json.loads(Path(command["input"]).read_text()), scene_state)
+            data, next_state, update_scene = resolve_frame(read_request(Path(command["input"]), command.get("binary_mesh", False)), scene_state)
             pipe = command.get("pixel_pipe", False)
             result = render(data, command["output"], retained, update_scene, emitter_retained, emitter_specs, volumes, pixel_pipe=pipe)
             stats, pixels = result if pipe else (result, None)

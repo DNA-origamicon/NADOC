@@ -218,7 +218,7 @@ finally:lease.close()
 def test_live_worker_retains_slot_after_owner_exit():
     lease=budget.TrajectoryActivity('health');assert lease.try_acquire()
     lease.bind_child(os.getpid())
-    record=json.loads(lease.path.read_text());record['owner']['created']=-1
+    record=json.loads(lease.path.read_text());record['owner']['created']=-1;record['owner']['start_ticks']=-1
     lease.path.write_text(json.dumps(record))
     pending=budget.TrajectoryActivity('playback')
     try:assert not pending.try_acquire()
@@ -233,3 +233,39 @@ def test_bulk_reclaims_idle_playback_after_acquiring_slot(monkeypatch):
         reclaimed.append(True)
     monkeypatch.setattr(pool,'close',close)
     with budget.exclusive_analysis():assert reclaimed==[True]
+
+
+def test_process_identity_survives_wall_clock_adjustment(monkeypatch):
+    identity = budget._identity(os.getpid())
+    assert identity['start_ticks'] is not None
+    identity['created'] -= 60
+    assert budget._process(identity) is not None
+    identity['start_ticks'] += 1
+    assert budget._process(identity) is None
+
+
+def test_removed_waiter_rejoins_queue_without_bypassing_active_work():
+    active = budget.TrajectoryActivity('health')
+    pending = budget.TrajectoryActivity('playback')
+    try:
+        assert active.try_acquire()
+        assert not pending.try_acquire()
+        pending.path.unlink()
+        assert not pending.try_acquire()
+        active.close()
+        pending.path.unlink()
+        assert pending.try_acquire()
+    finally:
+        active.close()
+        pending.close()
+
+
+def test_missing_active_ticket_fails_closed():
+    lease = budget.TrajectoryActivity('playback')
+    try:
+        assert lease.try_acquire()
+        lease.path.unlink()
+        with pytest.raises(budget.MemoryBudgetExceeded, match='disappeared'):
+            lease.try_acquire()
+    finally:
+        lease.close()

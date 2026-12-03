@@ -43,9 +43,10 @@ def client(tmp_path, monkeypatch):
         yield c, launches, lineages
 
 
-def test_local_render_queues_a_frozen_backend_job_and_launches_the_local_owner(client):
+@pytest.mark.parametrize('representation', ['full', 'surface', 'surface-detail'])
+def test_local_render_queues_a_frozen_backend_job_and_launches_the_local_owner(client, representation):
     c, launches, lineages = client
-    response = c.post('/video-jobs/local-render', json=body())
+    response = c.post('/video-jobs/local-render', json=body(representation=representation))
     assert response.status_code == 200, response.text
     job = response.json()
     assert job['source'] == 'backend' and job['status'] == 'queued' and job['execution_target'] == 'local'
@@ -54,6 +55,8 @@ def test_local_render_queues_a_frozen_backend_job_and_launches_the_local_owner(c
     assert lineages == [('oxdna', 'abc123')]
     frozen = json.loads((store.directory(job['id'])/'input.json').read_text())
     assert frozen['execution'] == 'local' and frozen['renderer'] == 'dedicated'
+    assert frozen['representation'] == representation
+    assert VideoSpec.model_validate(frozen).representation == representation
     # Shown in the job list; no runtime archive yet (the owner freezes it).
     assert any(j['id'] == job['id'] for j in c.get('/video-jobs').json()['jobs'])
 
@@ -73,6 +76,18 @@ def test_missing_trajectory_is_rejected_before_queueing(client, tmp_path):
     response = c.post('/video-jobs/local-render', json=missing)
     assert response.status_code == 409 and 'unavailable' in response.json()['detail']
     assert launches == [] and not list((tmp_path/'.video_jobs').glob('*/job.json'))
+
+
+@pytest.mark.parametrize('execution', ['local', 'cloud'])
+@pytest.mark.parametrize('renderer', ['session', 'dedicated'])
+def test_surface_detail_survives_validation_and_has_distinct_workload_keys(execution, renderer):
+    common = body(execution=execution, renderer=renderer,
+                  animation={'keyframes': [{'hold_duration_s': 3}]})
+    coarse = VideoSpec.model_validate({**common, 'representation': 'surface'})
+    detailed = VideoSpec.model_validate({**common, 'representation': 'surface-detail'})
+    assert VideoSpec.model_validate_json(detailed.model_dump_json()).representation == 'surface-detail'
+    assert coarse.fingerprint() != detailed.fingerprint()
+    assert coarse.calibration_key() != detailed.calibration_key()
 
 
 def test_spec_rules_for_local_trajectories_and_dedicated_renderer():
@@ -178,6 +193,7 @@ def test_frozen_runtime_carries_dedicated_renderer_files(tmp_path, monkeypatch):
     from backend.video import package
     root = tmp_path/'repo'
     for rel in ('backend/video/worker.mjs', 'native/dedicated_renderer/THREE_LICENSE.txt', 'native/smooth_em/x.cpp',
+                'native/surface_motion/motion.cpp', 'frontend/public/surface-motion.wasm',
                 'pyproject.toml', 'uv.lock', 'README.md', 'native/vr_viewer/src/annotation_glyph_shader.inc'):
         (root/rel).parent.mkdir(parents=True, exist_ok=True); (root/rel).write_text('x')
     monkeypatch.setattr(package, 'ROOT', root)
@@ -185,6 +201,7 @@ def test_frozen_runtime_carries_dedicated_renderer_files(tmp_path, monkeypatch):
     with tarfile.open(tmp_path/'runtime.tar.gz') as tar:
         names = set(tar.getnames())
     assert 'native/dedicated_renderer/THREE_LICENSE.txt' in names and 'backend/video/worker.mjs' in names
+    assert {'native/surface_motion/motion.cpp', 'frontend/public/surface-motion.wasm'} <= names
 
 
 def test_em_settings_travel_with_local_specs_and_only_change_keys_when_present():

@@ -1,5 +1,21 @@
 import { describe, it, expect } from 'vitest'
-import { parseSurfaceBin } from './surface_bin.js'
+import { parseSurfaceBin, parseSurfaceBatchBin } from './surface_bin.js'
+
+it.each([false,true])('parses batches with double coordinates=%s and rejects truncation',double=>{
+  const size=double?52:40,VertexArray=double?Float64Array:Float32Array
+  const mesh=new ArrayBuffer(size),m=new DataView(mesh)
+  m.setUint32(0,double?0x4E535244:0x4E535246,true);m.setUint32(4,1,true);m.setUint32(12,3,true)
+  new VertexArray(mesh,16,3).set([.12345,2,3])
+  new Float32Array(mesh,size-12,3).set([.1234,.5678,.9999])
+  const batch=new ArrayBuffer(size+16),b=new DataView(batch)
+  b.setUint32(0,0x4E534231,true);b.setUint32(4,1,true);b.setUint32(8,7,true);b.setUint32(12,size,true)
+  new Uint8Array(batch,16).set(new Uint8Array(mesh))
+  const result=parseSurfaceBatchBin(batch)
+  expect(result[7].vertices).toEqual(new VertexArray([.12345,2,3]))
+  expect(result[7].vertex_colors).toEqual(new Float32Array([.1234,.5678,.9999]))
+  expect(()=>parseSurfaceBatchBin(batch.slice(0,-1))).toThrow()
+  expect(()=>parseSurfaceBatchBin(null)).toThrow()
+})
 
 const MAGIC = 0x4E535246
 

@@ -72,6 +72,11 @@ def test_v2_resolves_to_identical_v1_requests_and_dedupes(tmp_path):
     v2 = RenderPackage(tmp_path/'v2')
     for a, b in zip(v1.spec['frames'], v2.spec['frames']):
         assert v2.request(b['tiles'][0]) == v1.request(a['tiles'][0])
+        native = v2.native_request(b['tiles'][0])
+        legacy = v1.request(a['tiles'][0])
+        for key in ('position', 'index'):
+            assert isinstance(native['meshes'][0][key], bytes)
+            assert native['meshes'][0][key] == base64.b64decode(legacy['meshes'][0][key])
         assert v2.read(b['tiles'][0]['post']['depth']) == v1.read(a['tiles'][0]['post']['depth'])
     assert stats['reused'] >= 4          # shared topology index and shader across frames
     v1_bytes = sum((tmp_path/'v1'/n).stat().st_size for n in v1.spec['assets'])

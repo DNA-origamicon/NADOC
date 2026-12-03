@@ -26,6 +26,8 @@ def bundle(destination):
             "optix_emitters",
             "optix_sampling",
             "optix_pixels",
+            "optix_buffers",
+            "optix_mesh",
             "optix_frame_state",
             "optix_volumes",
             "optix_volume_instances",
