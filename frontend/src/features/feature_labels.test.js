@@ -1,6 +1,11 @@
 import { expect, it } from 'vitest'
 import { featureLabels } from './feature_labels.js'
 
+it('names Revolute independently from Extrude and numbers its occurrences', () => {
+  expect(featureLabels([{ op_kind: 'revolute' }, { op_kind: 'extrude-segment' }, { op_kind: 'revolute' }]))
+    .toEqual(['F1: Revolute 1', 'F2: Extrude 1', 'F3: Revolute 2'])
+})
+
 it('labels recorded gear updates and resolution in the gear family', () => {
   expect(featureLabels([
     { op_kind: 'assembly-create-gear' }, { op_kind: 'assembly-patch-gear' },
@@ -73,4 +78,10 @@ it('labels assembly source revision replacement', () => {
 it('labels instance properties and kinematic propagation', () => {
   expect(featureLabels([{ op_kind: 'assembly-patch-instance' }, { op_kind: 'assembly-propagate-fk' }]))
     .toEqual(['F1: Instance 1', 'F2: Move/Rotate 1'])
+})
+
+
+it('shows the edited Revolute radius and angle in its default label', () => {
+  expect(featureLabels([{ op_kind: 'revolute', label: 'Revolute: 20 nm · 360°', params: { radius_nm: 19, degrees: 180 } }]))
+    .toEqual(['F1: Revolute 1 [Revolute: 19 nm · 180°]'])
 })

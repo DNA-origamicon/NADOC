@@ -16,7 +16,7 @@ KINDS = SCAFFOLD_KINDS | {
 }
 
 
-def scaffold(kind, design, *, history_seed=None, inherit_scaffold_end_deformations=0, corner_routing=0, corner_connection_ids=None):
+def scaffold(kind, design, *, history_seed=None, inherit_scaffold_end_deformations=0, corner_routing=0, corner_connection_ids=None, revolute_periodic=0, revolute_only=False):
     from backend.core.routing_identity import identity_scope
 
     from backend.core.corner_scaffold_policy import corner_routing_version
@@ -25,16 +25,26 @@ def scaffold(kind, design, *, history_seed=None, inherit_scaffold_end_deformatio
         if not set(corner_connection_ids) <= {link.id for link in design.forced_ligations}:
             raise ValueError("Recorded corner connections are missing from the routing input")
     with identity_scope(history_seed), corner_routing_version(corner_routing, corner_connection_ids):
-        updated, result = _scaffold(kind, design)
+        if revolute_periodic not in (0, 1):
+            raise ValueError('Unsupported Revolute scaffold-span version')
+        updated, result = _scaffold(kind, design, revolute_only=revolute_only)
         if inherit_scaffold_end_deformations == 1:
             from backend.core.routing_deformation_scope import inherit_scaffold_ends
             updated = inherit_scaffold_ends(design, updated)
         elif inherit_scaffold_end_deformations != 0:
             raise ValueError("Unsupported scaffold deformation inheritance version")
+        if revolute_periodic == 1:
+            from backend.core.revolute_scaffold import bind_scaffold_caps
+            updated, adjustments = bind_scaffold_caps(design, updated, kind)
+            result.revolute_adjustments = adjustments
+            for item in adjustments:
+                result.warnings.append(
+                    f"Full Revolute: {item['repeat_span_bp']} bp repeat; radius "
+                    f"{item['previous_radius_nm']:.3f} → {item['realized_radius_nm']:.3f} nm.")
         return updated, result
 
 
-def _scaffold(kind, design):
+def _scaffold(kind, design, *, revolute_only=False):
     from backend.core.seamed_router import auto_scaffold_seamed, auto_scaffold_matched
     from backend.core.seamless_router import auto_scaffold_seamless
     from backend.core.polymer_router import route_for_polymerization
@@ -46,7 +56,7 @@ def _scaffold(kind, design):
         "auto-scaffold-seamless": auto_scaffold_seamless,
         "route-for-polymerization": route_for_polymerization,
     }[kind]
-    updated, result = runner(design)
+    updated, result = runner(design, revolute_only=True) if kind == "route-for-polymerization" and revolute_only else runner(design)
     if hasattr(result, "valid") and not result.valid:
         raise ValueError("; ".join(result.errors))
     pending_count = len(updated.cluster_join_constraints)
@@ -94,6 +104,8 @@ def build(kind, design, params):
             inherit_scaffold_end_deformations=params.get("inherit_scaffold_end_deformations", 0),
             corner_routing=params.get("corner_routing", 0),
             corner_connection_ids=params.get("corner_connection_ids"),
+            revolute_periodic=params.get("revolute_periodic", 0),
+            revolute_only=params.get("revolute_only", False),
         )
         if "flexible_choices" in params:
             from backend.core.part_flexible_choices import apply_flexible_choices

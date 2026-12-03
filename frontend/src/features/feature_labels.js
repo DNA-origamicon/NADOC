@@ -11,6 +11,7 @@ family('Move/Rotate', 'cluster_op cluster-pose placement-poses nucleotide-transf
 family('Bend', 'bend')
 family('Twist', 'twist')
 family('Sweep', 'sweep')
+family('Revolute', 'revolute')
 family('Nick', 'nick nick-batch')
 family('Crossover', 'crossover-place crossover-place-batch crossover-delete auto-crossover')
 family('Group', 'group-create group-update group-organize group-dissolve cluster-dissolve assembly-create-group assembly-ungroup assembly-patch-group assembly-duplicate-group assembly-delete-group')
@@ -96,6 +97,9 @@ export function featureLabels(log, prefix = 'F') {
         && Number.isInteger(entry.params?.position_bp) && /^(?:Corner|Bevel): [\d.]+° at -?\d+ bp$/.test(raw)) {
       raw = `${entry.op_kind === 'bevel' ? 'Bevel' : 'Corner'}: ${entry.params.angle_deg}° at ${entry.params.position_bp} bp`
     }
+    if (entry.op_kind === 'revolute' && Number.isFinite(entry.params?.radius_nm) && Number.isFinite(entry.params?.degrees)
+        && /^Revolute: [\d.e+-]+ nm · [\d.e+-]+°$/.test(raw))
+      raw = `Revolute: ${entry.params.radius_nm} nm · ${entry.params.degrees}°`
     const detail = [entry.op_kind, entry.op_subtype, entry.feature_type, name].includes(raw) ? '' : raw
     return `${prefix}${index + 1}: ${name} ${ordinal}${detail ? ` [${detail}]` : ''}`
   })

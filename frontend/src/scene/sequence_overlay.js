@@ -1,3 +1,4 @@
+import { displayHelixOffset } from './revolute_expansion.js'
 /**
  * Sequence overlay — renders base-letter sprites at nucleotide backbone positions,
  * offset radially outward from the helix axis so they clear the backbone spheres.
@@ -345,7 +346,7 @@ export function initSequenceOverlay(scene, storeRef) {
 
       tPos.copy(basePos)
 
-      const offset = helixOffsets.get(inst.helix_id)
+      const offset = displayHelixOffset(helixOffsets, inst.helix_id, basePos, inst.bp_index)
       if (offset) tPos.addScaledVector(offset, t)
 
       if (inst.radial) tPos.addScaledVector(inst.radial, _RADIAL_OFFSET)

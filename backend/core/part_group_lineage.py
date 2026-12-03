@@ -30,7 +30,7 @@ KINDS = frozenset({
     "nick", "nick-batch", "ligate", "forced-ligation-create",
     "forced-ligation-delete", "forced-ligation-delete-batch",
     "crossover-delete", "crossover-delete-batch", "strand-delete",
-    "strand-delete-batch", "domain-delete", "sweep", "loop-skip-insert", "strand-loop-set",
+    "strand-delete-batch", "domain-delete", "sweep", "revolute", "loop-skip-insert", "strand-loop-set",
     "assign-staple-sequences",
     "extrude-segment", "extrude-continuation", "extrude-deformed-continuation",
     "circle-segment", "extrude-frame", "crossover-place", "crossover-place-batch",
@@ -55,7 +55,7 @@ KINDS = frozenset({
 # raw result before global reconciliation/retry can merge domain identities.
 POSTPROCESS_KINDS = frozenset({"linear-pattern", "circular-pattern"})
 _REMOVING = frozenset({"strand-delete", "strand-delete-batch", "domain-delete"})
-_FRESH_HELICES = frozenset({"sweep", "extrude-segment", "extrude-continuation",
+_FRESH_HELICES = frozenset({"sweep", "revolute", "extrude-segment", "extrude-continuation",
                           "extrude-deformed-continuation", "circle-segment", "extrude-frame"})
 _ADDITIVE = frozenset({"extrude-continuation"})
 _TRANSPORT = frozenset({"crossover-move", "crossover-move-batch"})

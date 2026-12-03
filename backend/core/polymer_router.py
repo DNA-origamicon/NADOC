@@ -232,7 +232,7 @@ def _bridge(
 # ── public entry ─────────────────────────────────────────────────────────────
 
 
-def route_for_polymerization(design: Design) -> tuple[Design, PolymerRouteResult]:
+def route_for_polymerization(design: Design, *, revolute_only: bool = False) -> tuple[Design, PolymerRouteResult]:
     """Fill bare scaffold ends with connector staples + stitch periodic-seam bridges.
 
     Returns ``(updated_design, result)``. ``result.valid`` is False (with a
@@ -250,6 +250,10 @@ def route_for_polymerization(design: Design) -> tuple[Design, PolymerRouteResult
 
     sdir = _scaffold_dir_by_helix(design)
     ends = _bare_end_runs(design)
+    if revolute_only:
+        from backend.core.revolute_scaffold import full_revolutes
+        ids = {hid for op in full_revolutes(design) for hid in op.affected_helix_ids}
+        ends = {hid: end for hid, end in ends.items() if hid in ids}
 
     new_strands: list[Strand] = []
     bridges: list[tuple[Strand, Strand]] = []  # (near, far) pairs to ligate

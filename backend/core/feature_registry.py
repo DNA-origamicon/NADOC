@@ -23,6 +23,7 @@ _JOINTS = "backend.api.routes_cluster_joints"
 # Module/name references are resolved by the API adapter. The core never imports
 # API modules, calls routes, or reads the current session.
 PART_SNAPSHOT_COMMANDS = MappingProxyType({
+    "revolute": ReplaySpec("backend.core.revolute", "build_revolute", "RevoluteRequest"),
     "sweep": ReplaySpec("backend.core.sweep", "build_sweep", "SweepRequest"),
     "bundle-create": ReplaySpec(_CRUD, "_build_bundle", "BundleRequest", "bundle"),
     "extrude-segment": ReplaySpec(_CRUD, "_build_extrude_segment", "BundleSegmentRequest", "reconcile"),

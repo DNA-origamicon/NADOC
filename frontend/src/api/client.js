@@ -1727,17 +1727,21 @@ export async function addAutoMerge() {
   return _syncFromDesignResponse(json)
 }
 
-export async function autoScaffoldSeamed() {
-  const json = await _request('POST', '/design/auto-scaffold-seamed')
+export async function previewAutoScaffold(mode = 'seamed') {
+  return _request('POST', `/design/auto-scaffold-preview?mode=${encodeURIComponent(mode)}`)
+}
+
+export async function autoScaffoldSeamed(opts = {}) {
+  const json = await _request('POST', '/design/auto-scaffold-seamed', opts)
   if (json?.warnings?.length) console.warn('[AutoScaffoldSeamed] warnings:', json.warnings)
   return _syncFromDesignResponse(json)
 }
 
-export async function routeForPolymerization() {
-  const json = await _request('POST', '/design/route-for-polymerization')
+export async function routeForPolymerization(opts = {}) {
+  const json = await _request('POST', '/design/route-for-polymerization', opts)
   if (!json) return null  // 422 (nothing to route) etc. — store.lastError set by _request
   if (json?.warnings?.length) console.warn('[RouteForPolymerization] warnings:', json.warnings)
-  _syncFromDesignResponse(json)
+  await _syncFromDesignResponse(json)
   return json  // caller reads .warnings / .seam_ligation_ids before/after sync
 }
 
@@ -1776,6 +1780,7 @@ export async function applyScaffoldRegister(result, cutIndex) {
 export async function autoScaffoldSeamless(opts = {}) {
   const { nickHelixId = null, nickOffset = 7, minEndMargin = 9 } = opts
   const json = await _request('POST', '/design/auto-scaffold-seamless', {
+    ...opts,
     nick_helix_id: nickHelixId,
     nick_offset: nickOffset,
     min_end_margin: minEndMargin,
@@ -5917,4 +5922,20 @@ export const getMdTwoBaseProgress = (id, requestId) =>
 
 export async function setStrandLoop(params) {
   return _syncFromDesignResponse(await _request('POST', '/design/strand-loop', params))
+}
+
+export const previewRevolute = body => _request('POST', '/design/revolute/preview', body, { suppressBusy: true })
+export async function createRevolute(body) {
+  return _syncFromDesignResponse(await _request('POST', '/design/revolute', body))
+}
+
+
+export async function previewRevoluteEdit(index, params, context, featureId, includePrefix = false) {
+  if (!isFeatureEditContextCurrent(context)) throw new Error('The part changed. Reopen Revolute.')
+  const result = await _request('POST', `/design/features/${index}/revolute-preview`, {
+    params, expected_design_id: context.designId, expected_revision: context.revision,
+    expected_feature_id: featureId, include_prefix: includePrefix,
+  }, { docId: context.docId, suppressBusy: true, protectedRetry: false })
+  if (!isFeatureEditContextCurrent(context)) throw new Error('The part changed. Reopen Revolute.')
+  return result
 }

@@ -86,6 +86,7 @@ import { initElementClipboard } from './scene/element_clipboard.js'
 import { initClusterClipboard }      from './scene/cluster_clipboard.js'
 import { initSavedSweepWarnings } from './scene/sweep_warning_markers.js'
 import { initSweepPanel } from './ui/sweep_panel.js'
+import { initRevolutePanel } from './ui/revolute_panel.js'
 import { initExtrudePanel }          from './ui/extrude_panel.js'
 import { createExtrudeHistoryEditor } from './app/extrude_history_editor.js'
 import { initPrimitiveLibrary }      from './ui/primitive_library.js'
@@ -2381,6 +2382,7 @@ async function main() {
   // to every extrude (new-bundle / segment / blunt-end / deformed continuation).
   const beginAuthoringDisplay = createAuthoringDisplay({ getRoots: () => [designRenderer.getDisplayGeometry().root], addFrameCallback, removeFrameCallback })
   _extrudePanel = initExtrudePanel({ beginAuthoringDisplay, store, slicePlane, expandedSpacing, getCamera: getRenderCamera, getControls: getActiveControls, canvas })
+  const revolutePanel = initRevolutePanel({ beginAuthoringDisplay, store, api, slicePlane, scene, extrudePanel: _extrudePanel, expandedSpacing, showToast, getDocId, canvas, getCamera: getRenderCamera, getControls: getActiveControls })
   const extrudeHistoryEditor = createExtrudeHistoryEditor({ store, api, slicePlane, panel: _extrudePanel, getCamera: getRenderCamera, getControls: getActiveControls, setPreviewHelices: ids => { designRenderer.setPreviewHelices(ids); unfoldView.setPreviewHelices(ids) }, showToast })
   initSavedSweepWarnings(scene,store,{canvas,getCamera:getRenderCamera,addFrameCallback,removeFrameCallback,getHelixCtrl:()=>designRenderer.getHelixCtrl()})
   const sweepPanel = initSweepPanel({ beginAuthoringDisplay, setPreviewHelices: ids => { designRenderer.setPreviewHelices(ids); unfoldView.setPreviewHelices(ids) }, store, api, slicePlane, scene, extrudePanel: _extrudePanel, expandedSpacing, showToast, getDocId, canvas, getCamera: getRenderCamera, getControls: getActiveControls, addFrameCallback, removeFrameCallback })
@@ -3614,7 +3616,7 @@ async function main() {
 
   document.getElementById('menu-routing-full-autostaple')?.addEventListener('click', () => runAutostapleCommand({
     design: store.getState().currentDesign, region: selectionRegion(store.getState()),
-    autostaple: api.addFullAutostaple, lastError: () => store.getState().lastError,
+    autostaple: api.addFullAutostaple, routeForPolymerization: api.routeForPolymerization, lastError: () => store.getState().lastError,
     toast: showToast, showProgress: _showProgress, hideProgress: _hideProgress,
   }))
 
@@ -5649,6 +5651,7 @@ async function main() {
     onEditSweep: (entry, index, options) => options?.nativeVR
       ? openVRSweepEdit({ entry, index, api, getState: store.getState })
       : sweepPanel.edit(entry, index),
+    onEditRevolute: (entry, index) => revolutePanel.edit(entry, index),
     onEditExtrude: (entry, index) => extrudeHistoryEditor.open(entry, index),
     api: {
       ...api,

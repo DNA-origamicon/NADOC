@@ -1,3 +1,4 @@
+import { displayHelixOffset } from './revolute_expansion.js'
 /**
  * Loop/Skip highlight overlay.
  *
@@ -235,7 +236,7 @@ export function initLoopSkipHighlight(scene) {
    */
   function applyUnfoldOffsets(helixOffsets, t, straightAxesMap) {
     for (const e of _entries) {
-      const off = helixOffsets.get(e.helixId)
+      const off = displayHelixOffset(helixOffsets, e.helixId, e.pos3D, e.bpIndex)
       const ox = off ? off.x * t : 0
       const oy = off ? off.y * t : 0
       const oz = off ? off.z * t : 0

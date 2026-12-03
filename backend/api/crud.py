@@ -6594,6 +6594,10 @@ def edit_feature(index: int, body: EditFeatureBody, sub_index: int | None = None
     if owns_connection(design, entry):
         return edit_connection(index, body, sub_index=sub_index)
 
+    if getattr(entry, 'op_kind', None) == 'revolute':
+        from backend.api.part_revolute_edit import edit_response as edit_revolute
+        return edit_revolute(design, entry, index, body, sub_index=sub_index)
+
     from backend.api.part_extrusion_feature_route import owns_edit, edit_response
     if owns_edit(design, entry, body):
         return edit_response(index, body, sub_index=sub_index)
@@ -7124,8 +7128,8 @@ def _topology_substitute(design: Design, snap_design: Design) -> Design:
         # Keeping the live list leaks later poses into earlier history/animation.
         nucleotide_transforms=snap_design.nucleotide_transforms,
         group_organization=snap_design.group_organization,
-        deformations=[d for d in design.deformations if d.type != "sweep"]
-            + [d for d in snap_design.deformations if d.type == "sweep"],
+        deformations=[d for d in design.deformations if d.type != "sweep" and not d.id.startswith("revolute_")]
+            + [d for d in snap_design.deformations if d.type == "sweep" or d.id.startswith("revolute_")],
         helices=snap_design.helices,
         lattice_frames=snap_design.lattice_frames,
         strands=snap_design.strands,
@@ -7200,7 +7204,7 @@ def _rebuild_deformed_continuations(design: Design) -> Design:
         for e in log[:first]
         if e.feature_type == "deformation" and e.op_snapshot is not None
     ]
-    state = state.copy_with(deformations=defs_before + [op for op in state.deformations if op.type == "sweep"])
+    state = state.copy_with(deformations=defs_before + [op for op in state.deformations if op.type == "sweep" or op.id.startswith("revolute_")])
 
     new_log = list(log)
     for i in range(first, len(log)):
@@ -7678,7 +7682,7 @@ def _seek_feature_log_recovery(
         new_overhangs.append(ovhg)
 
     native_deformation_ids = {e.deformation_id for e in log if e.feature_type == "deformation"}
-    generated_ops = [d for d in design.deformations if (d.id.startswith("gen_") or d.type == "sweep")
+    generated_ops = [d for d in design.deformations if (d.id.startswith(("gen_", "revolute_")) or d.type == "sweep")
                      and d.id not in native_deformation_ids
                      and d.id not in {op.id for op in new_deformations + pattern_ops}]
     return design.copy_with(

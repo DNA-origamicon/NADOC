@@ -39,6 +39,17 @@ describe('autostaple command', () => {
   const deps = over => ({ design, chooseMethod: async () => 'standard', autostaple: vi.fn(async () => ({ full_autostaple: { region: { restapled: 3, kept: 9 }, auto_crossover: { placed: 4 } } })),
     lastError: () => ({ message: 'boom' }), toast: vi.fn(), showProgress: vi.fn(), hideProgress: vi.fn(), ...over })
 
+  it.each([true, false, null])('handles Revolute seam choice %s separately', async choice => {
+    const d = deps({ design: { ...design, deformations: [{ id: 'revolute_a', type: 'bend', params: { polymer_circle_count: 1 } }] },
+      chooseSeam: vi.fn(async () => choice), routeForPolymerization: vi.fn(async () => ({})) })
+    await runAutostapleCommand(d)
+    expect(d.autostaple).toHaveBeenCalledTimes(choice === null ? 0 : 1)
+    expect(d.routeForPolymerization).toHaveBeenCalledTimes(choice === true ? 1 : 0)
+    if (choice) {
+      expect(d.routeForPolymerization).toHaveBeenCalledWith({ revolute_only: true })
+      expect(d.autostaple.mock.invocationCallOrder[0]).toBeLessThan(d.routeForPolymerization.mock.invocationCallOrder[0])
+    }
+  })
   it('runs the whole structure directly when nothing is selected', async () => {
     const d = deps({ choose: vi.fn() })
     await runAutostapleCommand(d)

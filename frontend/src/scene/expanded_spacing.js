@@ -1,3 +1,4 @@
+import { addRevoluteExpansion, displayHelixOffset } from './revolute_expansion.js'
 /**
  * Expanded Helix Spacing — cosmetic-only lateral expansion of helix positions.
  *
@@ -14,8 +15,8 @@
  * this one for the offsets.
  *
  * Architecture: reuses applyUnfoldOffsets() on all renderers — the spacing
- * offsets are per-helix 3D translation vectors (zero along the helix axis,
- * non-zero laterally). The Design model is never modified: this is display
+ * offsets translate straight helices laterally and Revolute centerlines radially
+ * about their shared revolution center, preserving bead and tube thickness. The Design model is never modified: this is display
  * state only, and nothing here is ever written back to topology.
  *
  * Auto-disabled when unfold view or slice plane activates.
@@ -33,6 +34,7 @@ import {
 const ANIM_DURATION_MS  = 300
 const DEFAULT_SPACING_NM = DEFAULT_EXPANDED_HELIX_SPACING_NM
 const MAX_SPACING_NM    = 10.0
+const MIN_SPACING_NM = NATURAL_HELIX_SPACING_NM
 
 // ── Offset computation ────────────────────────────────────────────────────────
 
@@ -56,7 +58,9 @@ function _computeOffsets(design, spacingNm) {
     offsets.set(id, offset)
     console.log(`[EXPAND]   helix ${id.slice(0, 8)}: offset=(${offset.x.toFixed(3)}, ${offset.y.toFixed(3)}, ${offset.z.toFixed(3)})`)
   }
-  return offsets
+  const state = store.getState()
+  return state.deformVisuActive === false ? offsets : addRevoluteExpansion(
+    offsets, design, state.currentGeometry, state.currentHelixAxes, spacingNm)
 }
 
 // ── XB arc map for expanded spacing ──────────────────────────────────────────
@@ -99,7 +103,8 @@ export function buildExtensionArcMap(offsets, design, geometry = store.getState(
       : strand.domains[strand.domains.length - 1]
     if (!termDom) continue
 
-    const helixOff = offsets.get(termDom.helix_id) ?? _XB_ZERO
+    const terminalBp = ext.end === 'five_prime' ? termDom.start_bp : termDom.end_bp
+    const helixOff = displayHelixOffset(offsets, termDom.helix_id, null, terminalBp) ?? _XB_ZERO
     const beadPosMap = new Map()
     for (const [bpIdx, nuc] of nucMap) {
       beadPosMap.set(bpIdx, {
