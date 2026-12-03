@@ -1,3 +1,4 @@
+import { hasFullRevolute, chooseRevoluteSeam } from './revolute_routing_prompts.js'
 // Autostaple command: whole structure, or only the staples touching a selected
 // region. The backend grows the region to every staple that touches it and keeps
 // all other staples (ids, crossovers, sequences) exactly; see
@@ -100,7 +101,7 @@ export function chooseAutostapleScope(region) {
 /**
  * Choose the routing method, then scope, and (for Experimental) its settings.
  */
-export async function runAutostapleCommand({ design, region = [], autostaple, lastError, toast, showProgress, hideProgress, choose = chooseAutostapleScope, chooseMethod = chooseAutostapleMethod, chooseExperimental = chooseExperimentalAutostaple, showExperimentalReport = showExperimentalAutostapleReport }) {
+export async function runAutostapleCommand({ design, region = [], autostaple, routeForPolymerization, chooseSeam = chooseRevoluteSeam, lastError, toast, showProgress, hideProgress, choose = chooseAutostapleScope, chooseMethod = chooseAutostapleMethod, chooseExperimental = chooseExperimentalAutostaple, showExperimentalReport = showExperimentalAutostapleReport }) {
   if (!design?.helices?.length) { toast('No design loaded.', { severity: 'error' }); return null }
   const method = await chooseMethod()
   if (!method) return null
@@ -112,6 +113,8 @@ export async function runAutostapleCommand({ design, region = [], autostaple, la
   const regional = scope === 'region'
   const experimental = method === 'experimental' ? await chooseExperimental({ design, regional }) : null
   if (method === 'experimental' && !experimental) return null
+  const joinSeam = routeForPolymerization && hasFullRevolute(design) ? await chooseSeam() : false
+  if (joinSeam === null) return null
   const { max_staple_length: maxStapleLength, ...routing } = experimental ?? {}
   showProgress(regional ? 'Region autostaple' : 'Full autostaple',
     regional ? 'Restapling the selected region…' : 'Assigning sequences and routing staples…')
@@ -120,6 +123,10 @@ export async function runAutostapleCommand({ design, region = [], autostaple, la
   if (!result) {
     toast(`${regional ? 'Region' : 'Full'} autostaple failed: ${lastError()?.message ?? 'unknown error'}`, { severity: 'error' })
     return null
+  }
+  if (joinSeam) {
+    const seam = await routeForPolymerization({ revolute_only: true })
+    if (!seam) toast('Autostaple completed, but Revolute seam routing failed: ' + (lastError()?.message ?? 'unknown error'), { severity: 'error' })
   }
   const report = result.full_autostaple ?? {}
   const lengthSummary = report.length_limit

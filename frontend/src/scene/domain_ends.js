@@ -1,3 +1,4 @@
+import { displayHelixOffset } from './revolute_expansion.js'
 import { clusterBaseKey } from './cluster_base_members.js'
 /**
  * Domain end indicators — rings at bp-index positions where a strand has no
@@ -696,7 +697,7 @@ export function initDomainEnds(scene, camera, canvas, {
     /** Translate rings by per-helix unfold offset at lerp factor t. */
     applyUnfoldOffsets(helixOffsets, t, straightAxesMap) {
       for (const end of _ends) {
-        const off = helixOffsets.get(end.helixId)
+        const off = displayHelixOffset(helixOffsets, end.helixId, end.basePos, end.diskBp)
         const ox = off ? off.x * t : 0
         const oy = off ? off.y * t : 0
         const oz = off ? off.z * t : 0

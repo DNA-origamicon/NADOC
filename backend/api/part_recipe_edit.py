@@ -407,7 +407,7 @@ def _fine_routing_removal(log, exc):
 
 def change_recipe(index, *, params=None, sub_index=None, cascade=False,
                   expected_design_id=None, expected_revision=None, expected_feature_id=None,
-                  complete_geometry=False, compact_geometry=False):
+                  complete_geometry=False, compact_geometry=False, input_binder=None, capture_source=None):
     from backend.api.crud import _design_replace_response, _design_response_with_geometry
     from backend.api.part_history_verification import _slot
     from backend.api.part_source_bound_route import require_current
@@ -432,7 +432,7 @@ def change_recipe(index, *, params=None, sub_index=None, cascade=False,
                 state._assert_active_loadout_editable(selected_source)
                 if selected_source.feature_log_cursor != -1 or selected_source.feature_log_sub_cursor is not None:
                     raise HTTPException(409, detail="Return to the latest feature before editing inputs.")
-        source, captured, revision = state.capture_design_for_verification()
+        source, captured, revision = (capture_source or state.capture_design_for_verification)()
         if source is not selected_source or revision != selected_revision:
             raise HTTPException(409, detail="The part changed during recipe capture.")
         deadline = monotonic() + 5
@@ -442,7 +442,7 @@ def change_recipe(index, *, params=None, sub_index=None, cascade=False,
                 raise HTTPException(408, detail="Recipe regeneration time limit")
 
         prepared = prepare_change(source, captured, index, checkpoint,
-                                  params=params, sub_index=sub_index, cascade=cascade)
+                                  params=params, sub_index=sub_index, cascade=cascade, input_binder=input_binder)
         if isinstance(prepared, dict):
             return prepared
         candidate, report = prepared

@@ -1,0 +1,12 @@
+#revolute-panel [hidden] { display: none !important; }
+#revolute-panel input, #revolute-panel select { min-width: 0; max-width: 100%; }
+#revolute-step { color: var(--color-text-muted); margin-bottom: var(--space-3); }
+#revolute-status { min-height: 2em; }
+#revolute-report { font-size: var(--text-sm); }
+#revolute-report-content { max-height: 12em; overflow-y: auto; overflow-wrap: anywhere; }
+#revolute-report-content p { margin: var(--space-2) 0; }
+#revolute-report-content ul { padding-left: 1.3em; }
+.tool-popup[data-tool-panel="revolute-panel"] .tool-popup__content { display: flex; overflow: hidden; }
+.tool-popup__content > #revolute-panel { flex: 1; flex-direction: column; min-height: 0; min-width: 0; padding: 0; }
+#revolute-panel .revolute-fields { min-height: 0; overflow: auto; overscroll-behavior: contain; padding: var(--space-4) var(--space-4) 0; }
+#revolute-panel > .def-btn-row { flex-shrink: 0; padding: var(--space-3) var(--space-4); }

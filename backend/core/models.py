@@ -2007,6 +2007,7 @@ SnapshotOpKind = Literal[
     "encode-sweep-curvature",
     "scaffold-budget-fit",
     "sweep",
+    "revolute",
     "curve-path",
     "generate-design",
     "nick",

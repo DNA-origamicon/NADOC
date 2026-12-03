@@ -13,6 +13,8 @@ import { createMockStore } from '../test-helpers/mock_store.js'
 import { mountIds, clearDom } from '../test-helpers/factory_dom.js'
 
 vi.mock('./toast.js', () => ({ showToast: vi.fn() }))
+vi.mock('./revolute_routing_prompts.js', async importOriginal => ({ ...await importOriginal(), confirmRevoluteRadius: vi.fn() }))
+import { confirmRevoluteRadius } from './revolute_routing_prompts.js'
 import { showToast } from './toast.js'
 
 vi.mock('./op_progress.js', () => ({ showOpProgress: vi.fn(), hideOpProgress: vi.fn() }))
@@ -64,6 +66,23 @@ function mountPicker(mode = 'seamed') {
 
 describe('initAutoscaffoldPicker', () => {
   beforeEach(() => { clearDom(); vi.clearAllMocks() })
+
+  it.each([true, false])('confirms radius before mutation (proceed=%s)', async proceed => {
+    const els = mountPicker()
+    const changes = [{ previous_radius_nm: 20, realized_radius_nm: 21.21 }]
+    const confirmation = { expected_design_id: 'part', expected_revision: 3, history_seed: 'seed' }
+    const api = { autoScaffoldSeamed: vi.fn().mockResolvedValue(true),
+      previewAutoScaffold: vi.fn().mockResolvedValue({ revolute_adjustments: changes, confirmation }) }
+    confirmRevoluteRadius.mockResolvedValue(proceed)
+    const currentDesign = { deformations: [{ id: 'revolute_a', type: 'bend', params: { polymer_circle_count: 1 } }] }
+    initAutoscaffoldPicker({ store: createMockStore({ currentDesign }), api, setRoutingCheck: vi.fn() })
+    els['as-run'].click()
+    await tick()
+    expect(confirmRevoluteRadius).toHaveBeenCalledWith(changes)
+    if (proceed) expect(api.autoScaffoldSeamed).toHaveBeenCalledWith(confirmation)
+    else expect(api.autoScaffoldSeamed).not.toHaveBeenCalled()
+    expect(showToast).not.toHaveBeenCalled()
+  })
 
   it('does not throw when its DOM is absent', () => {
     clearDom()

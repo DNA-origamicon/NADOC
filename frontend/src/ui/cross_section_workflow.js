@@ -31,7 +31,7 @@ export function crossSectionViewPose(box, normal, up, { aspect = 1, fov = 45, fr
 }
 
 /** Shared Extrude/Sweep cross-section camera and picking lifecycle. */
-export function createCrossSectionWorkflow({ slicePlane, getCamera, getControls, canvas, popup, beginAuthoringDisplay, transitionOptions }) {
+export function createCrossSectionWorkflow({ slicePlane, getCamera, getControls, canvas, popup, beginAuthoringDisplay, transitionOptions, getPreviewBounds }) {
   let active = false, step = 1, priorRotate = true, controlsOwner = null
   let releaseDisplay = null
   const transition = createCrossSectionTransition({ ...transitionOptions, onActive(value) {
@@ -42,7 +42,7 @@ export function createCrossSectionWorkflow({ slicePlane, getCamera, getControls,
   canvas?.addEventListener('wheel', interrupt)
   function fit(perspective = false) {
     const camera = getCamera?.(), controls = getControls?.()
-    const box = slicePlane.getAuthoringBounds?.(perspective)
+    const box = (perspective && getPreviewBounds?.()) || slicePlane.getAuthoringBounds?.(perspective)
     if (!camera || !controls || !box) return
     const bounds = canvas?.getBoundingClientRect(), tool = popup?.root?.getBoundingClientRect()
     let fraction = 1, offset = 0

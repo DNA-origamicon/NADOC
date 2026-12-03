@@ -51,7 +51,7 @@ PROOF_SNAPSHOT_KINDS = (
     | PHOTOPRODUCT_KINDS | REFINEMENT_KINDS | LINKER_KINDS | ANNOTATION_KINDS | AUTO_KINDS
     | EXTRUSION_COMMANDS | SEQUENCE_COMMANDS | PATTERN_COMMANDS | EXTENSION_KINDS
     | frozenset({"staple-groups-set", "corner", "bevel", "flexible-relax", "nanoparticle-attach-overhang", "nanoparticle-connection-relax",
-                 "nanoparticle-biotin-dna", "photoproduct-relax", "bundle-create", "sweep", "cluster-join", "strand-sequence",
+                 "nanoparticle-biotin-dna", "photoproduct-relax", "bundle-create", "sweep", "revolute", "cluster-join", "strand-sequence",
                  "apply-loop-skips", "overhang-extrude", "overhang-sequence", "overhang-bulk", "cluster-paste", "cluster-dissolve", "placement-poses"})
 )
 PROOF_MINOR_KINDS = MOVE_KINDS | CELL_KINDS | LIGATION_KINDS | TOPOLOGY_MINOR_KINDS | LOOP_COMMANDS | STRUCTURAL_KINDS | frozenset({"joint-place", "joint-update", "joint-delete", "strand-patch"})
@@ -403,6 +403,8 @@ def dependencies(kind, params):
         not params.get("bridge_identity_seed") or "flexible_choices" not in params
     ):
         return Dependencies(known=False)
+    if kind == "revolute" and not params.get("history_seed"):
+        return Dependencies(known=False)
     if kind == "sweep" and not params.get("sweep_id"):
         return Dependencies(known=False)
     if kind in (PROOF_SNAPSHOT_KINDS - {"bundle-create"}) | LOOP_COMMANDS:
@@ -736,7 +738,7 @@ def _execute_candidate(kind, design, params, *, expensive):
     elif kind in EXTRUSION_COMMANDS:
         from backend.api.part_extrusion_commands import build
         updated, report = build(kind, design, params)
-    elif kind == "sweep":
+    elif kind in {"sweep", "revolute"}:
         updated = replay_snapshot(kind, design, {k: v for k, v in params.items() if k != "_proof_version"})
     elif kind == "bundle-create":
         from backend.core.part_history_proof import ProofBudgetExceeded

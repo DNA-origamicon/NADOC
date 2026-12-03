@@ -1,3 +1,4 @@
+import { displayHelixOffset, expandRevoluteTube } from './revolute_expansion.js'
 import { clusterBaseKey } from './cluster_base_members.js'
 import { segmentAxisSamples, segmentAxisEndpoints } from './native_axis_samples.js'
 import { animationNativePosition } from './animation_native_position.js'
@@ -2618,7 +2619,7 @@ export function buildHelixObjects(geometry, design, scene, customColors = {}, lo
     for (const entry of backboneEntries) {
       // Extension beads (__ext_) are handled by their own method.
       if (entry.nuc.helix_id.startsWith('__ext_')) continue
-      const off = helixOffsets.get(entry.nuc.helix_id)
+      const off = displayHelixOffset(helixOffsets, entry.nuc.helix_id, entry.nuc.backbone_position, entry.nuc.bp_index)
       const nuc = entry.nuc
       let bx, by, bz
       if (straightPosMap) {
@@ -2752,6 +2753,15 @@ export function buildHelixObjects(geometry, design, scene, customColors = {}, lo
         _layStraightSegments(arrow, _physDir, _physDir2)
       }
     }
+
+    // Radial display expansion owns curved tube vertices; native buffers are
+    // restored exactly at t=0. All connection endpoints already follow beads.
+    for (const arrow of axisArrows) {
+      expandRevoluteTube(arrow.shaft, arrow.helixId, helixOffsets, t)
+      for (const segment of arrow.segments ?? []) expandRevoluteTube(segment.tubeMesh, arrow.helixId, helixOffsets, t)
+    }
+    for (const group of [_curvedCylGroup, _curvedOvhgGroup, _clippedCurvedCylGroup])
+      for (const mesh of group.children) expandRevoluteTube(mesh, mesh.userData.helixId, helixOffsets, t)
 
     // 5. Helix cylinders (LOD) — translate with unfold offset per domain.
     for (const dom of _domainCylData) {

@@ -1,3 +1,4 @@
+import { isNativeRevoluteFeature } from '../app/revolute_history_editor.js'
 import { canEditAtCursor, isLatestHistory, restoreHistoryForEdit } from './feature_edit_cursor.js'
 import { usesExtrudeTool } from '../app/extrude_history_editor.js'
 import { isNativeAssetFeature, createAssetEditAction } from './asset_feature_editor.js'
@@ -68,7 +69,7 @@ const REPLAYABLE_SUBTYPES = new Set([
   'joint-place', 'joint-update', 'joint-delete',
 ])
 
-export function initFeatureLogPanel(store, { api, onEditFeature, onEditSweep, onEditCorner, onEditBevel, onEditExtrude, onEditNanoparticle, onAnimateConfiguration, onOpenOverhangsManager, showSeekPreview, sweepHistoryEnabled = SWEEP_HISTORY_EDITOR_ENABLED, transformHistoryEnabled = TRANSFORM_HISTORY_EDITOR_ENABLED, routingHistoryEnabled = ROUTING_HISTORY_EDITOR_ENABLED }) {
+export function initFeatureLogPanel(store, { api, onEditFeature, onEditSweep, onEditCorner, onEditBevel, onEditRevolute, onEditExtrude, onEditNanoparticle, onAnimateConfiguration, onOpenOverhangsManager, showSeekPreview, sweepHistoryEnabled = SWEEP_HISTORY_EDITOR_ENABLED, transformHistoryEnabled = TRANSFORM_HISTORY_EDITOR_ENABLED, routingHistoryEnabled = ROUTING_HISTORY_EDITOR_ENABLED }) {
   const editConnection = createConnectionEditAction({ api, store })
   const editAsset = createAssetEditAction({ api, store })
   const historyMenu = createFeatureLogContextMenu({ store, api })
@@ -1501,7 +1502,8 @@ export function initFeatureLogPanel(store, { api, onEditFeature, onEditSweep, on
         // the Overhangs Manager modal locally instead, so it doesn't share
         // that constraint — the user can adjust a linker any time.
         const isPattern = isPatternFeature(entry.op_kind)
-        const nativeExtrusion = isNativeExtrusionFeature(entry)
+        const nativeRevolute = isNativeRevoluteFeature(entry)
+        const nativeExtrusion = isNativeExtrusionFeature(entry) || nativeRevolute
         const nativeSweep = sweepHistoryEnabled && isNativeSweepFeature(entry)
         const nativeBevel = isNativeBevelFeature(entry)
         const nativeCorner = isNativeCornerFeature(entry)
@@ -1522,7 +1524,7 @@ export function initFeatureLogPanel(store, { api, onEditFeature, onEditSweep, on
         const particle = isNanoparticle
           ? store.getState().currentDesign?.nanoparticles?.find(p => p.id === entry.params?.nanoparticle_id)
           : null
-        const editAllowed = isEditable && cursorAllowsEdit && (nativeExtrusion || nativeSweep || nativeCorner || nativeBevel || nativeTransform || nativeConnection || nativeAsset ? true : isGenerated ? canReplayGenerated(log, i) : isNanoparticle ? !!particle : (isLinkerAdd || isPattern || entry.op_kind === 'sweep' || !hasLaterSnapshot))
+        const editAllowed = isEditable && (!nativeRevolute || !!onEditRevolute) && cursorAllowsEdit && (nativeExtrusion || nativeSweep || nativeCorner || nativeBevel || nativeTransform || nativeConnection || nativeAsset ? true : isGenerated ? canReplayGenerated(log, i) : isNanoparticle ? !!particle : (isLinkerAdd || isPattern || entry.op_kind === 'sweep' || !hasLaterSnapshot))
 
         let editBtn = null
         if (isEditable) {
@@ -1536,6 +1538,7 @@ export function initFeatureLogPanel(store, { api, onEditFeature, onEditSweep, on
                   : isPattern || nativeExtrusion || nativeCorner || nativeBevel || nativeTransform || nativeConnection || nativeAsset ? `Edit ${entry.label} parameters`
                   : entry.op_kind === 'sweep' ? `Edit sweep path (${entry.params?.points_nm?.length ?? 0} points)`
                   : `Edit ${entry.label} parameters (currently length_bp=${entry.params?.length_bp ?? '?'})`)
+            : nativeRevolute && !onEditRevolute ? 'Open the part in the 3D editor to edit Revolute.'
             : nativeExtrusion || nativeSweep || nativeCorner || nativeBevel || nativeTransform || nativeConnection || nativeAsset ? 'Move the history cursor to this feature or later to edit it.'
               : isNanoparticle ? 'Cannot edit: this nanoparticle has been deleted.'
               : 'Cannot edit: a later snapshot exists. Revert to this point first.'
@@ -1556,6 +1559,7 @@ export function initFeatureLogPanel(store, { api, onEditFeature, onEditSweep, on
               if (onEditExtrude && usesExtrudeTool(entry)) { await onEditExtrude(entry, i); return }
               if (!isLatestHistory(store.getState().currentDesign)
                   && !await restoreHistoryForEdit(api, store, i, entry.id)) return
+              if (nativeRevolute) { await onEditRevolute?.(entry, i); return }
               if (nativeAsset) { await editAsset(entry, i); return }
               if (nativeConnection) { await editConnection(entry, i); return }
               if (nativeExtrusion) {

@@ -1,3 +1,4 @@
+import { displayHelixOffset } from '../revolute_expansion.js'
 // Atomistic geometry builder — pure helpers extracted from atomistic_renderer.js
 // (Refactor 13-F). Bundles the THREE scratch objects with the geometry helpers
 // to preserve the allocation-avoidance contract: callers reuse one state bag
@@ -110,9 +111,9 @@ export function atomInstanceScale(radius, useImpostors = impostorsEnabled()) {
 
 /** Interpolated world offset for an atom using aux_helix_id / aux_t. */
 export function atomOffset(state, atom, offsets, t) {
-  const base = offsets.get(atom.helix_id) ?? state.zeroVec
+  const base = displayHelixOffset(offsets, atom.helix_id, atom, atom.bp_index) ?? state.zeroVec
   if (!atom.aux_helix_id || atom.aux_t === 0) return base.clone().multiplyScalar(t)
-  const aux = offsets.get(atom.aux_helix_id) ?? state.zeroVec
+  const aux = displayHelixOffset(offsets, atom.aux_helix_id, atom) ?? state.zeroVec
   return base.clone().lerp(aux, atom.aux_t).multiplyScalar(t)
 }
 

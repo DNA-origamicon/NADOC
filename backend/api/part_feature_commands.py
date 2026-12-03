@@ -33,7 +33,7 @@ def replay_snapshot(kind, design, params):
     if spec is None:
         raise HTTPException(400, detail=f"op_kind {kind!r} is not editable via this endpoint. "
                             "Auto-ops (auto-scaffold, auto-break, etc.) should be reverted and re-run.")
-    if kind != "sweep":
+    if kind not in {"sweep", "revolute"}:
         # Preserve the clustering policy of features saved before this setting.
         params = {"separate_fresh_extrusions": False, **params}
     return _execute(spec, design, params)

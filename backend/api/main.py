@@ -130,6 +130,7 @@ from backend.api.vr_simulations import router as vr_simulations_router
 from backend.api.vr_prompts import router as vr_prompts_router
 from backend.api.vr_routing import router as vr_routing_router
 from backend.api.routes_sweep import router as sweep_router
+from backend.api.routes_revolute import router as revolute_router
 from backend.api.routes_corner import router as corner_router
 from backend.api.routes_bevel import router as bevel_router
 from backend.api.routes_part_sweep_preview import router as sweep_preview_router
@@ -498,6 +499,7 @@ app.include_router(vr_routing_router, prefix="/api")
 app.include_router(vr_prompts_router, prefix="/api")
 app.include_router(frame_extrusion_router, prefix="/api")
 app.include_router(sweep_router, prefix="/api")
+app.include_router(revolute_router, prefix="/api")
 app.include_router(corner_router, prefix="/api")
 app.include_router(bevel_router, prefix="/api")
 app.include_router(sweep_preview_router, prefix="/api")

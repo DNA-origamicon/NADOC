@@ -4,6 +4,7 @@
 // (backend/core/seamed_router.py:1275-1289), which is what AUTOSCAFFOLD_MODES.seamed
 // means by "matched ends when feasible".
 // Extracted verbatim from main.js (carve-up #65).
+import { hasFullRevolute, confirmRevoluteRadius } from './revolute_routing_prompts.js'
 import { showToast }                    from './toast.js'
 import { showOpProgress, hideOpProgress } from './op_progress.js'
 
@@ -40,13 +41,26 @@ export function initAutoscaffoldPicker({ store, api, setRoutingCheck }) {
     const mode = modal.querySelector('input[name="as-mode"]:checked')?.value || 'seamed'
     modal.classList.remove('visible')
     const cfg = autoscaffoldModeConfig(mode)
+    let confirmation = {}
+    if (hasFullRevolute(currentDesign)) {
+      showOpProgress(cfg.title, 'Checking Revolute scaffold radius…')
+      let preview
+      try { preview = await api.previewAutoScaffold(mode) } finally { hideOpProgress() }
+      if (!preview) {
+        showToast(cfg.failLabel + ': ' + (store.getState().lastError?.message ?? 'unknown'), { severity: 'error' })
+        return
+      }
+      if (!await confirmRevoluteRadius(preview.revolute_adjustments ?? [])) return
+      confirmation = preview.confirmation
+    }
     showOpProgress(cfg.title, cfg.message)
-    const ok = await api[cfg.apiMethod]()
+    const ok = await api[cfg.apiMethod](confirmation)
     hideOpProgress()
     if (!ok) {
       showToast(cfg.failLabel + ': ' + (store.getState().lastError?.message ?? 'unknown'), { severity: 'error' })
     } else {
       setRoutingCheck('scaffoldEnds', true)
+
     }
   }
 
