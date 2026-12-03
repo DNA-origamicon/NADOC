@@ -57,7 +57,7 @@ worker `stage`/`stages` receipts; `ui/video_worker_progress.js`).
 **Dec 2:** voxel grid is the default reflection volume (keys `reflection-volume`/
 `reflection-voxel-dim`); specs carry `em_colors`; RunPod may run `renderer=
 'dedicated'` (frames hard-linked into `frames/` checkpoints, single outer encode)
-— NOT yet validated on a pod. EM tab sectioned, no "experimental" naming.
+— validated on a pod for the NAMD DNA surface case below; compiled cloud EM is not covered by that check. EM tab sectioned, no "experimental" naming.
 
 ## Experimental local dedicated movie renderer — November 30, 2026
 
@@ -1222,6 +1222,21 @@ Timing excludes initial provisioning/deployment and final retrieval. The experim
 shows that full remote production works in a controlled harness, separately from the subsequent durable cloud video integration below.
 
 
+## Compact NAMD RunPod export (2026-12-02)
+
+NAMD DNA trajectory animation now uploads a lossless compact dependency archive
+before remote surface preparation/rendering. Source numbering, atom metadata and
+periodic cells are preserved; selected keyframe ranges/stride, interpolation neighbors
+and startup frames are retained. No full DCD or solvent trajectory is transferred.
+The controller prepares/hashes it before rental, freezes it for recovery and sizes
+the worker disk accordingly. Other engines, feature animation and trajectory solvent/EM
+remain gated. See `project_animation_all_reprs.md` for exact scope and evidence.
+Browser review/submission and real compiled OptiX rendering passed for 2hb_1xT:
+three 1920×1080 frames at 128 samples on RTX 4090; dependency upload 2.56 MB versus
+1.99 GB of source DCDs; cost $0.1107, pod absence confirmed. Movie is available in
+View/Download Videos as job `9e6dcf5c` and evidence under
+`.development-artifacts/compact-video-20261202/`.
+
 ## Cloud video UI and durable jobs (2026-11-30)
 
 Appearance → **Export through Runpod** opens a review dialog using the simulation
@@ -1250,7 +1265,7 @@ inputs remain read-only; no molecular authoring or source-file rewrite occurs.
 
 Supported now: part camera animations with Appearance and optional static EM,
 including Smooth EM; native OptiX or raster; MP4/H.264 and WebM/VP9. Assemblies need
-portable referenced parts; trajectories/features need their playback dependencies;
+portable referenced parts; oxDNA trajectories/features need their playback dependencies;
 changing configurations with EM need per-frame optical evaluation. These cases
 fail review before rental rather than silently changing the animation. Runtime
 installation is still cold bootstrap, not a published prebuilt container. PowerPoint
@@ -1651,3 +1666,189 @@ Verified six decoded MP4 frames of `2hb_1xT.nadoc` animation 1 at 1280×720,
 64 samples, metallic high-detail surface, Native OptiX on RTX 2080 SUPER.
 Smooth trajectory deformation still shows stretched surface patches in later
 frames; this is separate from the corrected representation fallback.
+
+## Compact 2hb trajectory GPU benchmark — December 2, 2026
+
+Evidence: `.development-artifacts/runpod-benchmark-20261202/comparison.json`,
+`input-parity.json`, `verification.json`, `comparison.png`. 24 consecutive moving
+2hb_1xT frames120–143,1080p,512-sample budget, adaptive/denoise on, compiled
+dedicated OptiX,8 CPU threads both machines. Excluding first frame: local
+RTX2080SUPER median5.268s/frame vs RunPod RTX4090 2.620s (**2.01x**). Native render
+phase4.493s vs1.376s (**3.26x**; not pure GPU kernels). Renderer totals130.20s vs
+68.70s. Whole local worker318.59s; cloud submission through cleanup548.51s.
+Cold cloud installation and surface preparation outweigh GPU savings for this
+short workload. GPU polling during rendering/checkpointing averaged~22%, peaked95%;
+CPU preparation/readback/composition still limit utilization. No long-video estimate
+calibration imported from this benchmark.
+
+All120 mesh buffers byte-identical; all96 tile requests match after normalizing
+the environment texture reference. Browser depth/environment captures differ, so
+these are matched animation inputs, not byte-identical graphics packages. Original
+remote-package collection timed out; late download interrupted by successful pod
+teardown. Retained complete cloud report/manifest and independently prepared local
+graphics; discarded partial tar. Both movies decode24frames; inspected first/middle/
+last pairs (foreground RGB MAE2.21–3.83/255). One trial per machine, different host
+CPUs/OS, diagnostic telemetry/transfer overhead; no universal hardware ranking.
+Cloud job a6724880ce8a45408137e997ff702276 cost$0.14025; exact podrg7kolyb9wo9no
+confirmed absent through provider listing. Isolated local browser/runtime workspace
+removed, no active children, no molecular authoring/source-design saves.
+
+## RunPod preparation cache failure — December 2, 2026
+
+Job `9977013e4414457bb7f96514f28ee13d` failed at trajectory 79/79, zero rendered
+frames. Isolated replay of its saved input and compact archive reproduced it:
+prebuild token/epoch still live, initial grid79 replaced by grid77 as mesh sizes
+grew, cached cells0/3 evicted by the per-map512MiB ceiling. The final check read
+the obsolete grid and raised misleading “Frame preparation was interrupted”.
+`oxdna_display.prebuildHeavy` now follows the current grid, prunes obsolete cells,
+counts resident cells, and reduces the preview grid if eviction prevents retention.
+Every response mesh contributes to the maximum size estimate; missing responses
+fail explicitly. Exact exported surfaces are still generated on demand. Cloud
+controller retains a bounded worker log on reported failure before pod teardown.
+
+Validation:266 frontend tests across display, MD adapter, preparation cache,
+keyframes and shared memory;24 backend video/history tests. Saved-job replay
+prepared all76 final cells and exported/decoded3frames at2560x1440,256samples,
+compiled OptiX on localRTX2080SUPER; inspected frame1. No new cloud rental/full600
+frame rerun. Compact receipts and reproduction script:
+`.development-artifacts/runpod-preparation-20261203/`. Both isolated runtimes and
+all generated video/graphics files removed. Resume intentionally uses frozen old
+runtime; create a NEW export to pick up this fix.
+
+## Local asynchronous preparation/rendering trial — December 3, 2026
+
+Local opt-in `NADOC_VIDEO_STREAMING=1` in the background worker; RunPod now enables
+this by default (cloud verification below). Immutable per-frame manifests start one persistent OptiX session
+on frame0, with a four-frame queue and backpressure. Validate referenced assets
+before commit; verify consumed frame hashes against the final seal before encoding.
+Atomic receipt updates preserve producer/consumer fields. Separate producer liveness,
+cancellable waits, immediate PNG checkpoints, sealed-prefix resume; incomplete
+inner streams require fresh preparation. Portable runtime includes dedicated_stream.
+
+Same frozen 2hb_1xT benchmark inputs, moving outputframes120–131,1920x1080,
+512-sample budget, compiled OptiX, RTX2080SUPER,8 native threads. One local run per
+mode: serial242.59s vs streaming181.98s; first decoded-render PNG168.28s vs108.49s.
+Initial setup varied109.63s vs93.68s, so not all elapsed gain is overlap. After
+per-frame preparation starts: export132.95s vs88.30s (~34% shorter), first frame
+58.65s vs14.81s. Streaming first PNG finished47.68s before final frame manifest;
+first observed rendered frame had only3/12 prepared. Queue never exceeded4.
+All48 native tile requests match exactly. Pixel MAE1.1e-6–8.1e-6/255; inspected
+first/middle/last pairs, no visible difference. Both MP4s decode12frames.
+73 focused tests passed (60 backend,13 frontend);1 optional GPU test skipped,
+actual browser+compiled GPU validated separately by the paired export. Evidence:
+`.development-artifacts/streaming-video-20261203/comparison.json` and replay script.
+Both temporary workspaces, videos, packages and review image removed; compact
+receipts/logs retained. That local trial did not rent a pod. Initial trajectory-cache
+preparation still precedes the pipeline.
+
+## RunPod streaming verification — December 3, 2026
+
+Cloud workers now default to streaming; receipts include `streaming` and simultaneous
+prepare/render counts. Existing controller downloads each completed PNG during
+preparation. New exports carry this runtime; resuming an older frozen export does not.
+Real cloud-dialog submission `9719f5916c1344c9b8155c361d418205`: 12 moving 2hb_1xT
+frames120–131,1080p,512 samples,compiled OptiX RTX4090. First PNG rendered and
+downloaded when only2/12 frames were prepared; first completion preceded observed
+final preparation by33.94s. Queue observed at most2 (limit4). All12 frames decoded,
+downloaded SHA256 matched remote receipt, and first/middle/last video frames visually
+inspected. Median native frame1.867s; whole submission through cleanup256.6s,
+cost$0.0634. This is an overlap verification, not a paired cloud speedup benchmark.
+Cold installation and initial trajectory preparation still delay first GPU rendering;
+the GPU can also wait when per-frame preparation is slower than rendering.
+Provider query confirmed pod6p6qwilwjbli1w absent after automatic termination.
+31 focused backend and13 frontend tests passed. Compact evidence/scripts in
+`.development-artifacts/runpod-streaming-20261203/`; managed movie retained in
+video library, disposable review image removed, browser closed in finally.
+
+## Streaming time/cost estimator — December 3, 2026
+
+The old unmatched-workload fallback used116.62s at1080p/16samples from an EM pilot
+for non-EM dedicated renders too: the2400-frame1440p/256samples export quoted
+3317s/frame,$2078.85 before planning margin. Dedicated non-EM now uses the measured
+RTX4090 pilot median1.867s at1080p/512samples and provisional3.5s preparation cadence,
+scaling by pixels (samples affect rendering only), taking max for streaming overlap.
+Other scenes/cards remain explicitly provisional, with3x planning margin.
+Matching streaming job receipts (>=20frames, same full workload/GPU, RunPod timing
+only) override with observed wall-clock throughput, including preparation waits;
+partial runs stay labeled projected,1.5x planning margin. Existing active frozen
+workers work via elapsed/count including startup, conservatively plus300s setup
+for new quotes. New controllers separately measure steady pipeline cadence from
+receipt timestamp/count deltas (>=5frames), persisting it for later calibration.
+Live job ETA and total cost now include pipeline throughput rather than GPU time only.
+No cap changes or active worker restart. Exact-workload matching remains strict.
+
+Verified real review dialog and live job98a1376cfbf741fab2c10b8df1f78067: quote3.07h,
+$2.89/$4.33 planning; live remaining158min, projected total$2.81 at4.5s/frame.
+These are changing projections, not completed-run costs.27 backend+12 frontend tests
+passed; estimator regression subset rerun after follow-up changes. Browser only
+created a review quote, deleted in finally; no submission or new pod. Evidence in
+`.development-artifacts/video-estimator-20261203/app-review.json`.
+
+## Offline RunPod completion — December 3, 2026
+
+Video exports now arm a pod-side supervisor plus independent deadline/parent-death
+watchdog before reporting `remote_supervisor_ready`. The controller can disappear
+without killing healthy rendering after this handoff; the local watchdog still
+honors the budget deadline. Reused simulation supervision patterns, but intentionally
+do not apply its local-heartbeat-loss kill policy to offline video work. Explicit
+cancellation still terminates. Resume upgrades older cancelled jobs to supervision.
+
+The pod uploads the finished movie to the existing RunPod S3 network volume,
+reads it back and checks SHA256, then publishes/reads back an identity-bound result
+receipt before self-deleting. Uses authenticated boto3: signed upload URLs returned
+401 on this volume. Kill key uses simulation launcher preference (dedicated kill key,
+account fallback), avoiding historically unreliable pod-injected DELETE credentials.
+Keys are transferred via protected mode0600 configuration, never public job receipts.
+Storage failure has bounded retries and still terminates by the budget deadline.
+Startup background recovery retrieves results without UI polling, validates content,
+confirms pod absence and publishes to Videos. Persistent backups currently retained;
+existing volume billing continues. Offline spend is conservatively marked estimated.
+
+Paid verification killed the isolated local controller after handoff: 3 frames of
+2hb_1xT at1080p/128samples, compiled OptiX RTX4090. Pod8mmn3mbxb51o3w self-terminated
+before recovery; local watchdog audit shows no deletion trigger. Recovery downloaded
+and verified the movie from S3 alone; all3 frames decoded. Recorded cost about$0.13.
+42 focused backend+18 frontend tests passed, plus actual running-app review/status
+checks. Test pod confirmed absent, exact test S3 objects removed, temporary quote and
+isolated workspace removed. Compact evidence and recovered movie retained under
+`.development-artifacts/video-offline-20261203/`. User's cancelled export
+98a1376cfbf741fab2c10b8df1f78067 and its resumable files were left untouched.
+
+## Resume capacity rejection — December 3, 2026
+
+Resume of98a1376cfbf741fab2c10b8df1f78067 failed with provider SUPPLY_CONSTRAINT;
+no pod existed and1272 saved PNGs remained. Live Secure4090 catalog showed Low
+stock at$0.89/hr. Catalog stock does not guarantee a host meeting the requested
+32GB RAM/16vCPU/CUDA constraints; video allocation is not volume-region pinned.
+VideoRunpodClient now retries only typed, explicit GraphQL SUPPLY_CONSTRAINT
+rejections (no allocation data), at most3 attempts20seconds apart. Keeps original
+GPU, requirements, expiry, accepted rate and cumulative cap. Unknown/network/auth
+failures are never retried by this path; cancellation interrupts the wait. Exhaustion
+reports a concise recoverable message instead of raw GraphQL account details.
+Shared multi-GPU fallback still recognizes the typed rejection.80 focused tests
+passed across provisioning, RunPod API and video jobs; Ruff/diff checks clean.
+Read-only provider verification only; no production render launched for this fix.
+
+## Cancelled cloud export completed locally — December 3, 2026
+
+Monitored user-started Finish locally for98a1376cfbf741fab2c10b8df1f78067 through
+completion. Reused1272 cloud PNGs, prepared/rendered1128 remaining frames on
+RTX2080SUPER using the frozen compiled OptiX runtime at1440p/256samples. This job
+uses serial local preparation (about75minutes) before rendering (mean6.213s/frame);
+no restart or rendering-code intervention was needed. Local owner published the
+final video and cleaned its temporary runtime/private workspace. Original cloud
+checkpoint samples remained byte-identical. No pod was rented for this recovery.
+
+Independent FFprobe/full FFmpeg decode verifies2400frames,2560x1440,60fps,40.000s;
+71,466,971-byte MP4 SHA25675cd63ce5ec4074d4c5b14490daa00273ecc85cd55b24f78e862cd984967dbcd.
+Inspected both sides of the cloud/local join and first/later/final decoded frames:
+consistent surface, camera and material appearance, no obvious join discontinuity.
+Managed output: `workspace/Videos/NADOC_animation_1_2026-12-03_002755_98a1376c.mp4`.
+Compact monitoring/verification receipts and review sheets retained under
+`.development-artifacts/local-recovery-20261203/`; disposable review PNGs removed.
+Focused backend validation:83 passed across local recovery, video jobs/history,
+durable supervision, provisioning retries, compact trajectories, streaming,
+estimation and watchdog. Relevant Python Ruff and diff whitespace checks passed.
+Focused frontend validation:199 passed across cloud review, dedicated local export,
+video history and trajectory display. Running app API reports completed2400/2400
+with execution_target=local. Main frontend composition root LOC delta:0.

@@ -9,16 +9,23 @@ import {resolve} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {chromium} from '../../frontend/node_modules/playwright/index.mjs'
 const directory=resolve(process.argv[2]),spec=JSON.parse(await readFile(`${directory}/input.json`,'utf8'))
+// Compact dependencies contain no symlinks or original trajectory files.
+if (await access(`${directory}/trajectory.tar.gz`).then(() => true, error => {if (error.code === 'ENOENT') return false; throw error})) {
+  await promisify(execFile)('.venv/bin/python', ['-c', 'from backend.video.compact_trajectory import unpack; import sys; unpack(sys.argv[1],sys.argv[2])', `${directory}/trajectory.tar.gz`, `${directory}/workspace`])
+}
 const children=[];let browser,complete=0
 const local=process.env.NADOC_VIDEO_LOCAL==='1', apiPort=process.env.NADOC_VIDEO_API_PORT||'8002', uiPort=process.env.NADOC_VIDEO_UI_PORT||'5175'
 const profiling=process.env.NADOC_VIDEO_PROFILE==='1'
+// Cloud renders consume committed frames immediately; local exports retain the
+// opt-in used for serial/streaming comparisons.
+const streaming=!local||process.env.NADOC_VIDEO_STREAMING==='1'
 const frameTimings={}
 let receiptQueue=Promise.resolve()
 const atomic=async(name,data)=>{await writeFile(`${directory}/${name}.tmp`,JSON.stringify(data));await rename(`${directory}/${name}.tmp`,`${directory}/${name}`)}
 // Per-stage progress for the job card (trajectory / em / prepare): {done,total}.
 const stageState={};let currentStage=null
 const noteStage=stage=>{if(stage?.key){stageState[stage.key]={done:stage.done??0,total:stage.total??0};currentStage=stage.key}}
-const receipt=(status,extra={})=>{const data={status,completed_frames:complete,frames:spec.frame_count,frame_timings:{...frameTimings},updated_at:Date.now()/1000,stage:currentStage,stages:{...stageState},...extra};receiptQueue=receiptQueue.then(()=>atomic('progress.json',data));return receiptQueue}
+const receipt=(status,extra={})=>{const data={status,streaming,completed_frames:complete,frames:spec.frame_count,frame_timings:{...frameTimings},updated_at:Date.now()/1000,stage:currentStage,stages:{...stageState},...extra};receiptQueue=receiptQueue.then(()=>atomic('progress.json',data));return receiptQueue}
 const start=(cmd,args,options={})=>{const p=spawn(cmd,args,{stdio:'inherit',...options});children.push(p);return p}
 const wait=p=>new Promise((resolve,reject)=>{p.on('error',reject);p.on('exit',code=>code===0?resolve():reject(new Error(`Process failed (${code})`)))})
 const exists=async path=>{try{await access(path);return true}catch{return false}}
@@ -64,8 +71,9 @@ async function pollInner(id){
   const job=await readInner(id)
   if(['failed','cancelled'].includes(job.status))throw new Error(job.error||job.detail||'Native rendering stopped')
   if(job.package_ready&&(INNER_STAGES[job.status]||job.status==='completed')){
-    if(!nativeOwnsProgress&&stageState.prepare)stageState.prepare.done=stageState.prepare.total
+    if(!streaming&&!nativeOwnsProgress&&stageState.prepare)stageState.prepare.done=stageState.prepare.total
     nativeOwnsProgress=true;currentStage='render'
+    if(streaming)stageState.prepare={done:job.prepared_frames??0,total:job.frames}
     await mirrorInner(id,job.completed_frames??0)
     complete=frameOffset+(job.completed_frames??0)
     // Native sub-stages (meshes, acceleration, samples) restart their own
@@ -109,7 +117,7 @@ async function renderDedicated(page){
   // Mirrors native progress once the package is submitted; the page surfaces errors.
   const follower=(async()=>{while(running){if(innerId)await pollInner(innerId).catch(()=>{});await new Promise(r=>setTimeout(r,1000))}})()
   try{
-    await page.evaluate(async({spec,offset})=>{
+    await page.evaluate(async({spec,offset,streaming})=>{
       const mode=window.__photoMode,player=window.__nadocTest.animPlayer,scene=window.__nadocScene
       const gl=document.getElementById('canvas').getContext('webgl2'),ext=gl.getExtension('WEBGL_debug_renderer_info')
       const gpu=ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):'unknown'
@@ -134,10 +142,10 @@ async function renderDedicated(page){
           }}
         const reason=dedicatedEligibility(args)
         if(reason){stages.stop();throw new Error(`The dedicated renderer cannot render this animation: ${reason}`)}
-        try{await renderDedicatedVideo(args,{range:{start:spec.start_frame+offset,count:spec.frame_count-offset},keepFrames:true,onJob:job=>window.cloudInner(job.id)})}
+        try{await renderDedicatedVideo(args,{range:{start:spec.start_frame+offset,count:spec.frame_count-offset},keepFrames:true,streaming,onJob:job=>window.cloudInner(job.id)})}
         finally{stages.stop()}
       }finally{overlay.dispose();mode.deactivate()}
-    },{spec,offset:frameOffset})
+    },{spec,offset:frameOffset,streaming})
   }finally{running=false;await follower}
   await finishDedicated(innerId)
 }

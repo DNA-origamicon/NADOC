@@ -1253,8 +1253,8 @@ async def md_run_ws(websocket: WebSocket) -> None:
                 #   streaked a full box across the scene.  reassemble_to_posed_reference
                 #   estimates the rigid-body pose (rotation+translation) FIRST, poses the
                 #   design reference into the box frame, and only then snaps — so every
-                #   atom's reference sits beside its true position.  Free ssDNA
-                #   (~snap_mask) keeps its raw sequential-unwrap position, as before.
+                #   atom's reference sits beside its true position. Unpaired bases
+                #   follow their strand's integer shift, preserving its conformation.
                 #   c_box is the PBC-robust (circular-mean) centroid, used for T_dyn.
                 if (
                     eq_pos is not None

@@ -53,7 +53,7 @@ export function initTrajectoryPreparationCache({ context, download, createSessio
           { budgetBytes: plan?.budgetBytes ?? null },
         )
         if (entry.cancelled) throw new DOMException('cancelled', 'AbortError')
-        if (!result?.ok) throw new Error('Frame preparation was interrupted')
+        if (!result?.ok) throw new Error(result?.reason || 'Frame preparation was interrupted')
         entry.snapshot = entry.session.trajectoryPreparationState()
         entry.state = 'ready'
         report({ phase: 'ready', done: result.frames ?? result.n ?? 0,

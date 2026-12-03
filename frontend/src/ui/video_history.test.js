@@ -54,3 +54,9 @@ it('offers matching folder and partial download buttons for cancelled checkpoint
  root.innerHTML=videoJobCard({...job,status:'cancelled',source:'dedicated',preview_available_frames:0},{history:true})
  expect(root.querySelector('[data-download-preview]').disabled).toBe(true)
 })
+
+it('only marks disconnect safe after confirmed remote handoff',()=>{
+ const cloud={...job,status:'rendering',durable_storage:{volume_id:'test'}}
+ expect(videoJobCard(cloud)).toContain('Keep this computer awake')
+ expect(videoJobCard({...cloud,remote_supervisor_ready:true})).toContain('this computer can disconnect')
+})

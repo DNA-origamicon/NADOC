@@ -1,4 +1,5 @@
 """Atomic job receipts and immutable input bundles; no document authoring."""
+import fcntl
 import json
 import hashlib
 import os
@@ -38,10 +39,14 @@ def present(job):
 
 
 def update(job_id, **changes):
-    job = read(job_id)
-    job.update(changes, updated_at=time.time())
-    write(directory(job_id) / 'job.json', job)
-    return job
+    # Preparation and rendering may publish independent fields concurrently.
+    with (directory(job_id)/'receipt.lock').open('a') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        job = read(job_id)
+        job.update(changes, updated_at=time.time())
+        write(directory(job_id) / 'job.json', job)
+        return job
+
 
 
 def create(spec, quote, gpu, budget, request_id):

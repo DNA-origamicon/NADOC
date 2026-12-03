@@ -515,6 +515,7 @@ def compute_split_surfaces_from_cloud(
     nuc_ids: list | None = None,
     continuous_field: bool = False,
     local_remesh: bool = False,
+    temporal_positions=None,
 ) -> SurfaceMesh:
     """Per-STRAND independent solvent-excluded surfaces, concatenated into ONE mesh.
 
@@ -563,16 +564,26 @@ def compute_split_surfaces_from_cloud(
                 )
             )
             sub_nuc = [nuc_ids[i] for i in rows] if nuc_ids else None
-            m = compute_surface_from_cloud(
-                sub_pos,
-                sub_r,
-                None,
-                grid_spacing=gs,
-                probe_radius=probe_radius,
-                radius_scale=radius_scale,
-                nuc_ids=sub_nuc,
-                **({"continuous_field": True} if continuous_field else {}),
-            )
+            if temporal_positions is not None:
+                from backend.core.surface_temporal import interpolated_field
+                from backend.core.surface_tiled import continuous_cloud_surface
+                first, last, fraction = temporal_positions
+                sampler = interpolated_field(sub_pos, first[rows], last[rows],
+                                             sub_r * radius_scale, fraction, gs, probe_radius)
+                m = continuous_cloud_surface(sub_pos, sub_r * radius_scale,
+                    grid_spacing=gs, probe_radius=probe_radius, nuc_ids=sub_nuc,
+                    field_sampler=sampler)
+            else:
+                m = compute_surface_from_cloud(
+                    sub_pos,
+                    sub_r,
+                    None,
+                    grid_spacing=gs,
+                    probe_radius=probe_radius,
+                    radius_scale=radius_scale,
+                    nuc_ids=sub_nuc,
+                    **({"continuous_field": True} if continuous_field else {}),
+                )
             if m.vertices.shape[0] == 0:
                 continue
             m = smooth_mesh(m, iterations=smooth)
@@ -943,7 +954,7 @@ def surface_to_json(
     return out
 
 
-def figure_surface_from_atoms(atoms, probe_radius=0.06, *, local_remesh=True):
+def figure_surface_from_atoms(atoms, probe_radius=0.06, *, local_remesh=True, temporal_positions=None):
     """Figure-quality strand shells from actual simulated atom coordinates."""
     from backend.core.atomistic import VDW_RADIUS
 
@@ -955,4 +966,5 @@ def figure_surface_from_atoms(atoms, probe_radius=0.06, *, local_remesh=True):
         probe_radius=probe_radius,
         continuous_field=True,
         local_remesh=local_remesh,
+        temporal_positions=temporal_positions,
     )

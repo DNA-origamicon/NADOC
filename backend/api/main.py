@@ -368,9 +368,14 @@ async def lifespan(app: FastAPI):
     from backend.api import routes_runpod
 
     runpod_connect = asyncio.create_task(routes_runpod.autoconnect())
+    from backend.video.durable_recovery import recovery_loop
+    video_recovery = asyncio.create_task(recovery_loop())
     yield
     # FIRST shutdown instruction: setting this after even one await has killed live pods.
     _begin_runpod_reload_handoff()
+    video_recovery.cancel()
+    with contextlib.suppress(asyncio.CancelledError):
+        await video_recovery
     from backend.api.vr_lifecycle import shutdown as shutdown_vr
     await asyncio.to_thread(shutdown_vr)
     await asyncio.to_thread(shutdown_tours)

@@ -126,6 +126,7 @@ def start_watchdog_service(
     poll_seconds: float = 30.0,
     python: Path | None = None,
     script: Path | None = None,
+    remote_owner_record: Path | None = None,
 ) -> str:
     """Start a user-systemd watchdog and fail closed if it cannot be installed.
 
@@ -180,6 +181,8 @@ def start_watchdog_service(
     ]
     if campaign_ledger is not None:
         command.extend(["--campaign-ledger", str(Path(campaign_ledger).resolve())])
+    if remote_owner_record is not None:
+        command.extend(["--remote-owner-record", str(Path(remote_owner_record).resolve())])
     completed = subprocess.run(
         command,
         check=False,
