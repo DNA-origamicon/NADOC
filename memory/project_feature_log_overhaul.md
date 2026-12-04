@@ -9,6 +9,16 @@ originSessionId: 9f1bf930-958e-498b-bcf5-3b65f7fbdd52
 
 ## Current state and navigation
 
+December 4 Sweep edits with explicit scaffold sequencing: `part_recipe_edit`
+collects scaffold selection evidence during independent source replay, then
+`part_sequence_edit_binding` rebinds a missing sequence target to the unique
+scaffold occupying the same directed helices. The rewritten target is stored in
+the rebuilt feature parameters; ordinary independent replay remains strict.
+Shared/split/merged footprints refuse rebinding. No recovery snapshots or
+first-scaffold fallback are used. Regression: `test_sweep_sequence_edit.py`;
+the new-loadout browser flow in `sweep_history.spec.js` now includes explicit
+scaffold sequencing before the Sweep edit.
+
 December 3 scrubber visibility: `ui/feature_scrub_rail.js` keeps the history
 thumb inside the visible sidebar rail, below the sticky loadout bar. Scrolling
 clamps only its displayed position; the selected history step stays unchanged.

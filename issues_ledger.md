@@ -1,5 +1,19 @@
 # Issues & bugs ledger — "fix next issue" loop
 
+## ISSUE-299 — Sweep edit leaves scaffold sequence target stale (2026-12-04, FIXED)
+
+G-clef loadout editing fails at F5 Assign scaffold sequence after changing a
+Sweep point: native scaffold routing changes its nick-derived strand identity,
+but the downstream explicit sequence selector retains the old ID. Reproduced
+with native Sweep → Auto Scaffold → Full Sequence. Edit-time binding now uses
+independently replayed source selections and unique directed-helix ownership;
+it persists the new selector in the rebuilt feature. Missing or ambiguous
+ownership still refuses atomically. Source files/loadouts are not migrated.
+Focused coverage includes independent replay and undo/redo, split ownership
+refusal, and new-loadout UI Apply/save/reopen.
+Validation: two focused regression tests, eight recipe-edit tests, and the
+isolated new-loadout browser test pass; scratch cleanup verified.
+
 ## ISSUE-298 — NP application replay diverges from native math (2026-12-02, OPEN)
 
 After integrating the outstanding nanoparticle application/distal work, five
