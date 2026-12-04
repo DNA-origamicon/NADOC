@@ -6072,6 +6072,7 @@ async function main() {
     setColoringMode: _setColoringMode,
   })
   const _multiOverlay = initMultiOverlay({
+    comparisonSource: createMultiViewSource({ request: api._request, store, scene }),
     document, scene, camera, renderer, canvas, controls, store,
     setRenderFn, resetRenderFn,
     getRepresentation: () => _currentRepr, setRepresentation: _setComparisonRepresentation, simulationDisplay: simulationRepresentations, designRenderer, getSimulationStamp: () => [mdDisplayController.mode(), mdDisplayController.trajectoryInfo()],

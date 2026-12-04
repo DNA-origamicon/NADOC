@@ -1,6 +1,37 @@
 
 # Mixed Representation — per-region representation for a single structure
 
+## Multi-overlay state comparison parity (2026-12-04)
+
+Each overlay layer now has the same read-only loadout, feature-log position and
+assembly-instance selectors as multi-view. It uses the existing preview source;
+no editor branch or authored geometry is changed. Highlight differences compares
+layer 1 against all other layers, using the shared displacement limit, spinner,
+cooperative cancellation, residue markers and cached GPU/filter data. Disabling
+highlighting removes its controls and overlays; switching sources cancels stale
+work. Broadcast capture waits for pending comparisons. The standard viewport
+camera/controls remain the camera for every overlay layer.
+
+Highlights render in a final pass above all representation layers, with layer
+separation preserved and opacity independent of representation sliders. Source
+selectors reset when the document changes, including while overlays are closed.
+Initializing the simulation signature on activation avoids an unnecessary second
+geometry rebuild when the first comparison control changes. Unselected live
+simulation overlays retain their existing refresh behavior; selected histories
+and difference previews show authored geometry.
+
+Validation: 20 focused frontend tests passed. The real G-clef browser comparison
+reduced 335,501 moved sites to 3,017 at 8.845 nm, and magenta pixels from 4,460 to
+456, with no slider-triggered preview requests and an unchanged source hash.
+Removing the redundant rebuild reduced initial preparation from 161 to 99 seconds
+in isolated headless runs. Final end-to-end filtering took 12 seconds in the
+software renderer; initial geometry loading remains expensive. These timings are
+not desktop GPU latency promises. Four final browser checks passed (overlay and
+multi-view history/assembly, G-clef overlay, existing navigation/interoperability),
+as did all 29 isolated smoke tests. Temporary roots and Playwright outputs were
+verified removed. Repository lint retains five unrelated existing errors.
+`main.js` adds one source-factory wiring line.
+
 ## Multi-view displacement limit and cancellable filtering (2026-12-04)
 
 Highlight differences now mounts a **Difference limit** slider (nm, minimum

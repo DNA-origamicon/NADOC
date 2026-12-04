@@ -17,7 +17,7 @@ export function differenceSiteKey(key) {
   if (key.includes('/a/') || key.includes('/n/')) return key.slice(0, key.lastIndexOf('/')).replace('/a/', '/site/').replace('/n/', '/site/')
   return key
 }
-export async function prepareDifferenceFilter(scenes, signal) {
+export async function prepareDifferenceFilter(scenes, signal, { referenceLabel = 'Pane' } = {}) {
   const groups = scenes.map(() => {
     const group = new THREE.Group(); group.name = 'multi-view-differences'; group.userData.overlay = true
     return group
@@ -134,7 +134,7 @@ export async function prepareDifferenceFilter(scenes, signal) {
         updateSignal?.throwIfAborted()
         threshold.value = value
         groups.forEach((group, i) => { if (!group.parent) scenes[i].add(group); group.visible = true })
-        return `${summaries.join('; ')}. Showing displacement > ${value.toFixed(3)} nm. Magenta: moved; cyan: only in this state; amber: other state / changed bonds. Markers show the largest displacement per nucleotide/residue. Additions, removals and changed bonds are always shown. Pane 1 is the reference.`
+        return `${summaries.join('; ')}. Showing displacement > ${value.toFixed(3)} nm. Magenta: moved; cyan: only in this state; amber: other state / changed bonds. Markers show the largest displacement per nucleotide/residue. Additions, removals and changed bonds are always shown. ${referenceLabel} 1 is the reference.`
       },
       hide() { for (const group of groups) group.visible = false },
       dispose,

@@ -10,7 +10,7 @@ const { PNG } = require(join(dirname(require.resolve('playwright-core/package.js
 // workspace/project/cache writes; autosave is blocked and session caching is off.
 const fixture = process.env.NADOC_DIFFERENCE_FIXTURE
 
-test('G-clef threshold removes sweep ripples without rebuilding comparison geometry', async ({ page }) => {
+for (const mode of ['multi-view', 'multi-overlay']) test(`${mode}: G-clef threshold removes sweep ripples without rebuilding comparison geometry`, async ({ page }) => {
   test.skip(!fixture || !existsSync(fixture), 'Set NADOC_DIFFERENCE_FIXTURE to the local G-clef design')
   test.setTimeout(240_000)
   const content = readFileSync(fixture, 'utf8')
@@ -34,10 +34,11 @@ test('G-clef threshold removes sweep ripples without rebuilding comparison geome
   await page.locator('.right-tab-btn[data-tab="visualization"]').click()
   const loadouts = JSON.parse(content).loadouts
   const started = Date.now()
-  await page.evaluate(async ids => window.__nadocTest.configureMultiView({ count: 2, representations: ['hull-prism', 'hull-prism'], sources: ids.map(loadoutId => ({ loadoutId })) }), loadouts.slice(0, 2).map(l => l.id))
+  await page.evaluate(async ({ ids, mode }) => window.__nadocTest[mode === 'multi-view' ? 'configureMultiView' : 'configureMultiOverlay']({ count: 2, representations: ['hull-prism', 'hull-prism'], sources: ids.map(loadoutId => ({ loadoutId })) }), { ids: loadouts.slice(0, 2).map(l => l.id), mode })
   console.log(`G-clef preview panes loaded in ${Date.now() - started} ms`)
-  await page.locator('.mv-highlight-differences').check()
-  const slider = page.locator('.mv-difference-limit'), spinner = page.locator('.mv-difference-spinner'), status = page.locator('.mv-difference-status')
+  await page.locator(mode === 'multi-view' ? '.mv-highlight-differences' : '.mo-highlight-differences').check()
+  const host = page.locator(`#right-${mode}-body`)
+  const slider = host.locator('.mv-difference-limit'), spinner = host.locator('.mv-difference-spinner'), status = host.locator('.mv-difference-status')
   await expect(slider).toBeVisible()
   await expect(spinner).toBeVisible()
   await expect(status).toContainText('Showing displacement', { timeout: 180_000 })
@@ -70,7 +71,7 @@ test('G-clef threshold removes sweep ripples without rebuilding comparison geome
   expect(afterPixels).toBeLessThan(beforePixels)
   expect(previews).toBe(requests)
   console.log(JSON.stringify({ fixture: 'G-clef', initialMs, filterMs, beforePixels, afterPixels, allSites: all, filteredSites: filtered, thresholdNm: threshold, maxDisplacementNm: maximum, additionalPreviewRequests: previews - requests }))
-  await page.locator('.mv-highlight-differences').uncheck()
+  await page.locator(mode === 'multi-view' ? '.mv-highlight-differences' : '.mo-highlight-differences').uncheck()
   await expect(slider).toHaveCount(0); await expect(spinner).toHaveCount(0)
   expect(createHash('sha256').update(readFileSync(fixture)).digest('hex')).toBe(digest)
   expect(errors).toEqual([])

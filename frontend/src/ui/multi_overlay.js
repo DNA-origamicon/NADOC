@@ -7,6 +7,9 @@ import { simulationRepresentationAllowed } from '../scene/simulation_representat
 import { simulationViewActive } from '../scene/vr_simulations.js'
 import { MULTI_VIEW_REPRESENTATIONS, cloneMultiScene, disposeMultiScene,
   multiViewContentBounds, multiViewDesignCentroid } from './multi_view.js'
+import { mountMultiViewSelection } from './multi_view_selection.js'
+import { initDifferenceControls } from './multi_view_difference_controls.js'
+import { prepareDifferenceFilter } from '../scene/multi_view_difference_filter.js'
 import './multi_overlay.css'
 
 export function overlayOffsets(count, separation, longestDimension) {
@@ -43,6 +46,7 @@ export function designGeometryBounds(state) {
 
 function setSceneOpacity(scene, opacity) {
   scene?.traverse?.(obj => {
+    for (let parent = obj; parent; parent = parent.parent) if (parent.name === 'multi-view-differences') return
     const materials = Array.isArray(obj.material) ? obj.material : [obj.material]
     for (const material of materials) {
       if (!material) continue
@@ -60,10 +64,12 @@ function setSceneOpacity(scene, opacity) {
 
 export function initMultiOverlay({ document, scene, camera, renderer, canvas, controls,
   store, setRenderFn, resetRenderFn, setRepresentation, setColoringMode, getRepresentation = () => 'full', buildAssemblyScene,
-  simulationDisplay, designRenderer, getSimulationStamp = () => null }) {
+  comparisonSource, simulationDisplay, designRenderer, getSimulationStamp = () => null }) {
   const host = document?.getElementById('right-multi-overlay-body')
   if (!host) return null
   const sharedScene = new THREE.Scene()
+  let highlightDifferences = false
+  const highlightScene = new THREE.Scene()
   let count = 0
   let generation = 0
   let rebuildFlight = Promise.resolve(), refreshTimer = null, sourceDirty = false
@@ -81,7 +87,7 @@ export function initMultiOverlay({ document, scene, camera, renderer, canvas, co
     representation: 'cylinders',
     coloring: 'strand',
     opacity: i === 0 ? 1 : 0.65,
-    renderScene: null,
+    renderScene: null, loadoutId: '', instanceId: '', position: null, selectionControls: null,
   }))
 
   const buttons = document.createElement('div'); buttons.className = 'mo-count-buttons'
@@ -104,6 +110,29 @@ export function initMultiOverlay({ document, scene, camera, renderer, canvas, co
     positionLayers()
   })
   host.append(buttons, separationRow)
+  const highlightLabel = document.createElement('label')
+  const highlightToggle = document.createElement('input'); highlightToggle.type = 'checkbox'; highlightToggle.className = 'mo-highlight-differences'
+  highlightLabel.append(highlightToggle, ' Highlight differences')
+  highlightLabel.title = 'Compare authored loadout/history geometry. Layer 1 is the reference.'
+  host.append(highlightLabel)
+  const differenceControls = initDifferenceControls({ document, host,
+    prepare: (scenes, signal) => prepareDifferenceFilter(scenes, signal, { referenceLabel: 'Layer' }),
+  })
+  const reportError = error => {
+    differenceControls.setScenes([])
+    for (const row of viewportControls.children) {
+      row.dataset.ready = 'false'; row.querySelector('.mo-loading').textContent = error.message
+    }
+    showToast(error.message, { severity: 'error' })
+  }
+  const requestRebuild = () => { void rebuild({ refit: false }).catch(reportError) }
+  const updateHighlights = () => differenceControls.setScenes(layers.slice(0, count).map(layer => layer.renderScene))
+  highlightToggle.addEventListener('change', () => {
+    highlightDifferences = highlightToggle.checked; differenceControls.setEnabled(highlightDifferences)
+    if (!highlightDifferences) return
+    if (!sourceDirty && layers.slice(0, count).every(layer => layer.renderScene?.comparisonGeometry)) updateHighlights()
+    else if (count) requestRebuild()
+  })
 
   const viewportControls = document.createElement('div')
   viewportControls.className = 'mo-viewport-controls'
@@ -111,6 +140,7 @@ export function initMultiOverlay({ document, scene, camera, renderer, canvas, co
 
   function renderControls() {
     controlsSimulationActive = simulationActive()
+    for (const layer of layers) { layer.selectionControls?.dispose(); layer.selectionControls = null }
     viewportControls.replaceChildren()
     viewportControls.hidden = count === 0
     for (let i = 0; i < count; i++) {
@@ -139,9 +169,9 @@ export function initMultiOverlay({ document, scene, camera, renderer, canvas, co
       }
       fillColors()
       select.addEventListener('change', () => {
-        layers[i].representation = select.value; fillColors(); rebuild()
+        layers[i].representation = select.value; fillColors(); requestRebuild()
       })
-      coloring.addEventListener('change', () => { layers[i].coloring = coloring.value; rebuild() })
+      coloring.addEventListener('change', () => { layers[i].coloring = coloring.value; requestRebuild() })
       const opacity = document.createElement('input')
       opacity.type = 'range'; opacity.className = 'mo-opacity'; opacity.min = '0'; opacity.max = '1'; opacity.step = '0.01'; opacity.value = String(layers[i].opacity)
       opacity.title = `Layer ${i + 1} opacity`
@@ -152,6 +182,10 @@ export function initMultiOverlay({ document, scene, camera, renderer, canvas, co
       })
       const loading = document.createElement('span'); loading.className = 'mo-loading'; loading.textContent = 'Loading…'
       row.append(number, select, coloring, opacity, output, loading); viewportControls.append(row)
+      if (comparisonSource) layers[i].selectionControls = mountMultiViewSelection({
+        document, row, panel: layers[i], index: i, label: 'Layer', store, source: comparisonSource,
+        onChange: requestRebuild, onError: reportError,
+      })
     }
   }
 
@@ -186,16 +220,17 @@ export function initMultiOverlay({ document, scene, camera, renderer, canvas, co
     for (const row of viewportControls.children) row.dataset.ready = 'false'
     try {
       for (let i = 0; i < count; i++) {
+        const selectedSource = comparisonSource && (highlightDifferences || layers[i].loadoutId || layers[i].position != null || layers[i].instanceId)
         const assemblyMode = store.getState().assemblyActive && buildAssemblyScene
-        const representation = assemblyMode ? layers[i].representation : effectiveRepresentation(layers[i].representation)
-        const rendered = assemblyMode ? await buildAssemblyScene(representation, layers[i].coloring) : null
-        const available = assemblyMode ? true : await setRepresentation(representation)
+        const representation = selectedSource || assemblyMode ? layers[i].representation : effectiveRepresentation(layers[i].representation)
+        const rendered = selectedSource ? await comparisonSource.build({ ...layers[i], includeComparison: highlightDifferences }) : assemblyMode ? await buildAssemblyScene(representation, layers[i].coloring) : null
+        const available = selectedSource || assemblyMode ? true : await setRepresentation(representation)
         if (mine !== generation || count === 0) { disposeMultiScene(rendered); return }
         if (available === false) {
           throw new Error(`Could not load overlay layer ${i + 1} (${representation})`)
         }
-        if (!assemblyMode && layers[i].coloring) setColoringMode(layers[i].coloring)
-        if (!assemblyMode) await simulationDisplay?.refresh?.(representation)
+        if (!selectedSource && !assemblyMode && layers[i].coloring) setColoringMode(layers[i].coloring)
+        if (!selectedSource && !assemblyMode) await simulationDisplay?.refresh?.(representation)
         if (mine !== generation || count === 0) return
         const copy = rendered ?? cloneMultiScene(scene)
         replacements.push(copy)
@@ -220,12 +255,16 @@ export function initMultiOverlay({ document, scene, camera, renderer, canvas, co
   function rebuild({ refit = true } = {}) {
     const mine = ++generation
     sourceDirty = true
+    differenceControls.loading()
     rebuildFlight = rebuildFlight.catch(() => {}).then(async () => {
       if (mine !== generation || !count) return
       building = true; refreshAgain = false
       try {
         await build(mine, refit)
-        if (mine === generation && !refreshAgain) sourceDirty = false
+        if (mine === generation && !refreshAgain) { sourceDirty = false; updateHighlights() }
+      } catch (error) {
+        differenceControls.clear()
+        throw error
       } finally {
         building = false
         if (refreshAgain && count) queueRefresh()
@@ -249,13 +288,16 @@ export function initMultiOverlay({ document, scene, camera, renderer, canvas, co
       })
     }, 50)
   }
+  const captureSimulationSignature = () => {
+    const colors = designRenderer?.getScalarColors?.()
+    return JSON.stringify([simulationActive(), getSimulationStamp(), designRenderer?.getFemPositions?.(),
+      colors instanceof Map ? [...colors] : colors])
+  }
   const simulationChanged = () => {
     if (!count) return
     // Reapplying a representation republishes the same coordinates. Ignore it
     // so capturing a layer cannot recursively restart the entire overlay.
-    const colors = designRenderer?.getScalarColors?.()
-    const signature = JSON.stringify([simulationActive(), getSimulationStamp(), designRenderer?.getFemPositions?.(),
-      colors instanceof Map ? [...colors] : colors])
+    const signature = captureSimulationSignature()
     if (signature === simulationSignature) return
     simulationSignature = signature
     queueRefresh()
@@ -265,7 +307,13 @@ export function initMultiOverlay({ document, scene, camera, renderer, canvas, co
   globalThis.window?.addEventListener('nadoc:md-display-state', simulationChanged)
   document.addEventListener('change', simulationChanged)
   const unsubscribe = store.subscribe?.((next, previous) => {
-    if (!count || !['currentDesign', 'currentGeometry', 'currentHelixAxes', 'currentAssembly', 'assemblyActive'].some(key => next[key] !== previous[key])) return
+    if (!['currentDesign', 'currentGeometry', 'currentHelixAxes', 'currentAssembly', 'assemblyActive'].some(key => next[key] !== previous[key])) return
+    if (next.assemblyActive !== previous.assemblyActive || next.currentDesign?.id !== previous.currentDesign?.id || next.currentAssembly?.id !== previous.currentAssembly?.id) {
+      for (const layer of layers) { layer.instanceId = ''; layer.loadoutId = ''; layer.position = null }
+    }
+    if (!count) return
+    for (const layer of layers) void layer.selectionControls?.refresh().catch(reportError)
+    differenceControls.loading()
     generation++
     queueRefresh()
   })
@@ -276,6 +324,11 @@ export function initMultiOverlay({ document, scene, camera, renderer, canvas, co
     renderer.setViewport(0, 0, width, height)
     renderer.setScissorTest(false)
     const oldAutoClear = renderer.autoClear
+    const highlights = layers.slice(0, count).flatMap(layer => {
+      const group = layer.renderScene?.getObjectByName('multi-view-differences')
+      return group?.visible ? [{ group, source: layer.renderScene }] : []
+    })
+    for (const { group } of highlights) group.visible = false
     const order = overlayRenderOrder(layers, count, camera)
     for (let drawIndex = 0; drawIndex < order.length; drawIndex++) {
       renderer.autoClear = drawIndex === 0
@@ -283,6 +336,17 @@ export function initMultiOverlay({ document, scene, camera, renderer, canvas, co
       const layerIndex = order[drawIndex]
       renderer.render(layers[layerIndex].renderScene ?? scene, camera)
     }
+    // Draw highlights last, independently of layer opacity and depth clearing.
+    for (const { group, source } of highlights) {
+      group.visible = true
+      source.updateMatrixWorld(true)
+      highlightScene.matrixAutoUpdate = false
+      highlightScene.matrix.copy(source.matrixWorld)
+      highlightScene.children = [group]
+      renderer.autoClear = false
+      renderer.render(highlightScene, camera)
+    }
+    highlightScene.children = []
     renderer.autoClear = oldAutoClear
   }
 
@@ -305,6 +369,7 @@ export function initMultiOverlay({ document, scene, camera, renderer, canvas, co
     }
     renderControls()
     if (!count) {
+      differenceControls.clear()
       clearTimeout(refreshTimer); refreshTimer = null; sourceDirty = false
       generation++; resetRenderFn(); sharedScene.children = []
       for (const layer of layers) { disposeMultiScene(layer.renderScene); layer.renderScene = null }
@@ -324,6 +389,7 @@ export function initMultiOverlay({ document, scene, camera, renderer, canvas, co
       position: camera.position.toArray(), target: controls.target.toArray(), up: camera.up.toArray(),
       fov: camera.fov, near: camera.near, far: camera.far,
     }
+    simulationSignature = captureSimulationSignature()
     setRenderFn(renderOverlay); await rebuild()
   }
 
@@ -334,8 +400,9 @@ export function initMultiOverlay({ document, scene, camera, renderer, canvas, co
   }
   globalThis.window?.addEventListener('nadoc:comparison-mode', exclusiveMode)
   renderControls()
-  async function configure({ count: nextCount = count || 1, representations = [], colorings = [], opacities = [], separation: nextSeparation = separation } = {}) {
+  async function configure({ count: nextCount = count || 1, representations = [], sources = [], colorings = [], opacities = [], separation: nextSeparation = separation } = {}) {
     for (let i = 0; i < layers.length; i++) {
+      if (sources[i]) { layers[i].loadoutId = sources[i].loadoutId || ''; layers[i].instanceId = sources[i].instanceId || ''; layers[i].position = sources[i].position ?? null }
       if (representations[i]) layers[i].representation = representations[i]
       if (colorings[i] !== undefined) layers[i].coloring = colorings[i]
       if (Number.isFinite(Number(opacities[i]))) layers[i].opacity = Math.min(1, Math.max(0, Number(opacities[i])))
@@ -353,7 +420,7 @@ export function initMultiOverlay({ document, scene, camera, renderer, canvas, co
   return { activate, configure,
     getBroadcastView() {
       if (!count) return null
-      if (sourceDirty || layers.slice(0, count).some(layer => !layer.renderScene)) throw Object.assign(new Error('Waiting for multi-overlay layers to finish loading'), { code: 'VIEW_NOT_READY' })
+      if (sourceDirty || differenceControls.isBusy() || layers.slice(0, count).some(layer => !layer.renderScene)) throw Object.assign(new Error('Waiting for multi-overlay layers to finish loading'), { code: 'VIEW_NOT_READY' })
       // Borrow the frozen scenes without reparenting or cloning their GPU resources.
       sharedScene.children = layers.slice(0, count).map(layer => layer.renderScene)
       return { scene: sharedScene, camera, controls,
@@ -417,6 +484,6 @@ export function initMultiOverlay({ document, scene, camera, renderer, canvas, co
     globalThis.window?.removeEventListener('nadoc:md-display-state', simulationChanged)
     document.removeEventListener('change', simulationChanged)
     globalThis.window?.removeEventListener('nadoc:comparison-mode', exclusiveMode)
-    activate(0); viewportControls.remove()
+    differenceControls.dispose(); activate(0); viewportControls.remove()
   } }
 }

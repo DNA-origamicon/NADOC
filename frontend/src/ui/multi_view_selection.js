@@ -1,10 +1,10 @@
 /** Per-pane source controls. Source choices never mutate the editor document. */
-export function mountMultiViewSelection({ document, row, panel, index, store, source, onChange, onError }) {
+export function mountMultiViewSelection({ document, row, panel, index, label = 'Panel', store, source, onChange, onError }) {
   let disposed = false, generation = 0
   const controls = document.createElement('span'); controls.className = 'mv-source-controls'
   const select = (kind, title) => {
     const node = document.createElement('select'); node.className = `mv-${kind}`
-    node.title = `Panel ${index + 1} ${title}`; node.setAttribute('aria-label', node.title)
+    node.title = `${label} ${index + 1} ${title}`; node.setAttribute('aria-label', node.title)
     controls.append(node); return node
   }
   const option = (node, value, label) => {

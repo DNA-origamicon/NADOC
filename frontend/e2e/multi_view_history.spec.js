@@ -44,7 +44,7 @@ test('compares loadouts and history without changing the active editor branch', 
   })
   expect(await meshCount()).toBeGreaterThan(0)
   const toggle = page.locator('.mv-highlight-differences')
-  const status = page.locator('.mv-difference-status')
+  const status = page.locator('#right-multi-view-body .mv-difference-status')
   await toggle.check()
   await expect(status).toContainText(/1 ↔ 2: \d+ moved, [1-9]\d* one-sided sites/, { timeout: 30_000 })
   const overlays = await page.evaluate(() => window.__nadocTest.comparisonScenesForTest().views.slice(0, 2).map(p => p.renderScene.getObjectByName('multi-view-differences')?.children.length))
