@@ -27,3 +27,10 @@
 
 .mv-navigation-surface { position: absolute; inset: 0; z-index: 0; }
 .mv-difference-status { font-size: 11px; line-height: 1.5; margin-top: 8px; }
+
+.mv-difference-controls label { display: block; font-size: 12px; }
+.mv-difference-controls input { display: block; width: 100%; margin: 8px 0; }
+.mv-difference-value { font-variant-numeric: tabular-nums; }
+.mv-difference-spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid #484f58; border-top-color: #58a6ff; border-radius: 50%; animation: mv-difference-spin .7s linear infinite; }
+.mv-difference-spinner[hidden] { display: none; }
+@keyframes mv-difference-spin { to { transform: rotate(360deg); } }

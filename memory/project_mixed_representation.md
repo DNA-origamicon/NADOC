@@ -1,6 +1,41 @@
 
 # Mixed Representation — per-region representation for a single structure
 
+## Multi-view displacement limit and cancellable filtering (2026-12-04)
+
+Highlight differences now mounts a **Difference limit** slider (nm, minimum
+0.001 nm, range extended to the measured maximum), plus an accessible spinning
+calculation indicator. Disabling highlighting removes both controls and overlays.
+Slider changes cancel obsolete work and debounce the latest value; source changes,
+closing multi-view and disposal also cancel. Prepared comparisons retain canonical
+geometry and GPU buffers. Raising the limit changes a shader uniform, with early
+vertex clipping; exact atom/landmark counts use binary searches in cached sorted
+blocks. Preparation yields between bounded batches. Presentation/export waits for
+the active comparison calculation instead of capturing incomplete highlights.
+
+Markers now show the maximum displacement per nucleotide/protein residue, avoiding
+hundreds of thousands of overlapping atomic markers while retaining every atomic
+measurement in the counts. Added/removed geometry and changed bonds remain visible
+at all limits, as stated in the legend. No alignment or molecular changes occur.
+Slider changes and toggling back on with unchanged pane states do not refetch
+comparison previews. Initial full geometry preparation remains expensive.
+
+Validation: 20 focused frontend tests passed, including cancellation, latest-input
+handling, resource disposal, GPU-buffer reuse, residue maxima and exact multi-block
+counts. The branch/history/assembly browser flow passed. The real workstation
+`G-clef - p8064.nadoc` was read without modification in an isolated browser:
+8.845 nm reduced 335,501 changed sites to 3,017 and magenta pixels from 4,365 to
+406, with zero extra preview requests. Initial preview/comparison preparation was
+76.5 seconds; the final headless end-to-end filter update was 5.6 seconds versus
+27.9 seconds before marker/index optimizations. These are software-rendered browser
+measurements, not desktop GPU latency promises. The first beads-based run timed
+out during geometry loading; the final hull-based check passed and verified the
+source file hash unchanged. A test initialization race was also corrected.
+Scratch roots and Playwright outputs were removed after each run. Repository lint
+still reports five unrelated pre-existing errors. The isolated smoke gate passed
+all 29 tests; its workspace/project stores, caches and Playwright output were
+removed and verified absent. `main.js` LOC delta: 0.
+
 ## Multi-view navigation and geometric differences (2026-12-04)
 
 Multi-view and the standard viewport now share `viewer/navigation_controls.js`:

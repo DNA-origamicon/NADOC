@@ -3,7 +3,7 @@ import { makeViewportControls, attachNavigationGestures, applyNavigationPreferen
 import { readPreferences, SETTINGS_EVENT } from '../settings/preferences.js'
 import { axisSegments } from '../scene/multiscale_nav.js'
 import { navigationDesign } from '../scene/reference_navigation.js'
-import { mountDifferenceHighlights } from '../scene/multi_view_differences.js'
+import { initDifferenceControls } from './multi_view_difference_controls.js'
 import { COLORING_LABELS, supportedColoringSet } from '../scene/coloring_modes.js'
 import { showToast } from './toast.js'
 import './multi_view.css'
@@ -129,7 +129,6 @@ export function initMultiView({ document, scene, camera, renderer, canvas, store
   const host = document?.getElementById('right-multi-view-body')
   if (!host) return null
   let activePanel = 0, navigationMode = getOrbitMode(), highlightDifferences = false
-  let clearHighlights = () => {}
   const viewportGrid = document.createElement('div')
   viewportGrid.className = 'mv-viewport-grid'
   canvas.parentElement?.append(viewportGrid)
@@ -158,8 +157,14 @@ export function initMultiView({ document, scene, camera, renderer, canvas, store
   differenceToggle.type = 'checkbox'; differenceToggle.className = 'mv-highlight-differences'
   differenceToggle.disabled = !comparisonSource
   differenceLabel.append(differenceToggle, ' Highlight differences'); host.append(differenceLabel)
-  const differenceStatus = document.createElement('div'); differenceStatus.className = 'mv-difference-status'; differenceStatus.setAttribute('role', 'status'); host.append(differenceStatus)
-  differenceToggle.addEventListener('change', () => { highlightDifferences = differenceToggle.checked; requestRebuild() })
+  const differenceControls = initDifferenceControls({ document, host })
+  differenceToggle.addEventListener('change', () => {
+    highlightDifferences = differenceToggle.checked
+    differenceControls.setEnabled(highlightDifferences)
+    if (!highlightDifferences) return
+    if (count > 1 && panels.slice(0, count).every(p => p.renderScene?.comparisonGeometry)) updateHighlights()
+    else if (count > 1) requestRebuild()
+  })
   const hint = document.createElement('div'); hint.className = 'mv-sidebar-hint'; hint.textContent = 'Choose a layout, then configure each view in the viewport.'; host.append(hint)
 
   const reportError = error => showToast(error.message, { severity: 'error' })
@@ -256,7 +261,6 @@ export function initMultiView({ document, scene, camera, renderer, canvas, store
 
   let rebuildFlight = Promise.resolve(), refreshTimer = null, sourceDirty = false
   async function build(mine) {
-    clearHighlights(); clearHighlights = () => {}
     for (const panel of panels) { disposeMultiScene(panel.renderScene); panel.renderScene = null }
     for (const element of viewportGrid.querySelectorAll('.mv-viewport-panel')) element.dataset.ready = 'false'
     for (let i = 0; i < count; i++) {
@@ -328,22 +332,13 @@ export function initMultiView({ document, scene, camera, renderer, canvas, store
   }
 
   function updateHighlights() {
-    clearHighlights(); clearHighlights = () => {}
-    differenceStatus.textContent = ''
-    if (!highlightDifferences || count <= 1) return
-    if (panels.slice(0, count).some(p => p.error || !p.renderScene?.comparisonGeometry)) {
-      differenceStatus.textContent = 'Differences unavailable: a comparison state could not be loaded.'; return
-    }
-    const result = mountDifferenceHighlights(panels.slice(0, count).map(p => p.renderScene))
-    clearHighlights = result.dispose
-    differenceStatus.textContent = result.summary
+    differenceControls.setScenes(count > 1 ? panels.slice(0, count).map(p => p.error ? null : p.renderScene) : [])
   }
 
   function rebuild() {
     const mine = ++generation
     sourceDirty = true
-    differenceStatus.textContent = highlightDifferences && count > 1 ? 'Comparing geometry…' : ''
-    clearHighlights(); clearHighlights = () => {}
+    differenceControls.loading()
     for (const panel of panels) { disposeMultiScene(panel.renderScene); panel.renderScene = null }
     for (const element of viewportGrid.querySelectorAll('.mv-viewport-panel')) {
       element.dataset.ready = 'false'
@@ -409,9 +404,9 @@ export function initMultiView({ document, scene, camera, renderer, canvas, store
     }
     renderControls()
     if (count === 1) {
-      clearTimeout(refreshTimer); sourceDirty = false; differenceStatus.textContent = ''
+      clearTimeout(refreshTimer); sourceDirty = false
       generation++; resetRenderFn(); renderer.setScissorTest(false)
-      clearHighlights(); clearHighlights = () => {}
+      differenceControls.clear()
       for (const panel of panels) { disposeMultiScene(panel.renderScene); panel.renderScene = null }
       const width = canvas.clientWidth || canvas.parentElement?.clientWidth || 1
       const height = canvas.clientHeight || canvas.parentElement?.clientHeight || 1
@@ -471,12 +466,12 @@ export function initMultiView({ document, scene, camera, renderer, canvas, store
       if (count <= 1) return null
       const panel = panels[activePanel]
       if (panel.error) throw panel.error
-      if (sourceDirty || !panel.renderScene || !panel.controls) throw Object.assign(new Error('Waiting for the active multi-view pane to finish loading'), { code: 'VIEW_NOT_READY' })
+      if (sourceDirty || differenceControls.isBusy() || !panel.renderScene || !panel.controls) throw Object.assign(new Error('Waiting for the active multi-view pane to finish loading'), { code: 'VIEW_NOT_READY' })
       return { controls: panel.controls, scene: panel.renderScene, camera: panel.camera, pose: { position: panel.camera.position.toArray(),
         target: panel.controls.target.toArray(), up: panel.camera.up.toArray(), fov: panel.camera.fov, orbitMode: navigationMode },
         view: { coloring: panel.coloring, representation: panel.representation }, pane: activePanel + 1 }
     }, dispose: () => {
-    unsubscribe?.(); clearTimeout(refreshTimer)
+    unsubscribe?.(); clearTimeout(refreshTimer); differenceControls.dispose()
     globalThis.window?.removeEventListener('nadoc:comparison-mode', exclusiveMode)
     globalThis.window?.removeEventListener(SETTINGS_EVENT, refreshPreferences)
     void activate(1).catch(reportError); viewportGrid.remove()
