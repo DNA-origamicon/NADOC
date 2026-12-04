@@ -1126,20 +1126,22 @@ export function initOxdnaDisplay({
         ? await api.getOxdnaFramesAtomistic(_jobId, want.map(sourceFrame), _align, _trajScope, _trajStride)
         : await api.getOxdnaFramesSurface(_jobId, want.map(sourceFrame), { ...getSurfaceParams(), stride: _trajStride }, _align, _trajScope)
       if (epoch !== _epoch || (kind === 'surface' && surfaceKey !== surfaceSettingsKey())) return
-      let first = null
+      let largest = null, largestBytes = 0
       for (const g of want) {
         const data = resp?.[String(sourceFrame(g))]
-        if (!data && _stream) throw new Error(api.lastErrorMessage?.() || `Missing trajectory frame ${g}`)
-        if (!data) continue
+        if (!data) throw new Error(api.lastErrorMessage?.() || `Missing trajectory frame ${sourceFrame(g)}`)
         const narrowed = _narrowFrame(data)
         bake.byIdx.set(g, narrowed)
-        if (first === null) first = narrowed
+        if (kind === 'surface') {
+          const bytes = trajectoryStorageBytes(narrowed)
+          if (bytes > largestBytes) { largest = narrowed; largestBytes = bytes }
+        }
       }
       // AFTER the writes, never inside the loop: learning the frame size can re-grid,
       // which REPLACES `_bakedSurf`, and the remaining writes would then land in an
       // orphaned bake (the same hazard this function's header warns about). The re-grid
       // carries `bake.byIdx` across, so everything just written survives.
-      if (kind === 'surface' && first !== null) _noteSurfFrameBytes(first)
+      if (largest !== null) _noteSurfFrameBytes(largest)
     })
   }
 
@@ -1239,58 +1241,43 @@ export function initOxdnaDisplay({
       if (seed?.grid?.length) await _coarseFrame(kind, seed.grid[0], _epoch)
     }
     if (!live()) return { ok: false, n: 0 }
-    const bake = _ensureGrid(kind)
-    if (!bake || !bake.grid.length) return { ok: false, n: 0 }
-    const total = bake.grid.length
-    let done = bake.grid.filter((g) => bake.byIdx.has(g)).length
-    onProgress?.(done, total, trajectoryPreparationProgress())
-    const todo = bake.grid.filter((g) => !bake.byIdx.has(g))
-    // Warming one cell alone first pays off only when the per-request setup is CACHED
-    // server-side for the requests that follow (oxDNA's alignment cache). On the batching
-    // backend that setup is per-call and not cached, so a lone warm-up frame is a whole
-    // extra context build — precisely the cost this is meant to avoid.
-    if (todo.length && !_heavyBatch) {
-      await _coarseFrame(kind, todo[0], epoch)
-      if (!live()) return { ok: false, n: total }
-      done++; onProgress?.(done, total, trajectoryPreparationProgress())
-    }
-    const rest = _heavyBatch ? todo : todo.slice(1)
-    if (_heavyBatch) {
-      // Only where the backend amortizes its per-CALL setup across the batch (MD: the
-      // analysis context is a ~30 s PSF parse + model build, against ~0.2 s per extra
-      // frame in the same call). oxDNA reconstructs each frame independently, so
-      // batching there would just trade many short waits for one long one — hence the
-      // capability flag rather than a blanket change.
-      //
-      // Chunks are ordered by distance from the PLAYHEAD and re-sorted between chunks,
-      // so the frames around where the user is actually looking arrive first and a seek
-      // mid-build redirects the remaining work — the "buffer from here" behaviour, as
-      // close as this backend allows. The fixed per-request cost is why the chunk is
-      // large: every extra chunk is another whole context build.
-      const CHUNK = 32
-      let queue = rest.slice()
-      while (queue.length && live()) {
-        queue.sort((a, b) => Math.abs(a - _frameIdx) - Math.abs(b - _frameIdx))
-        const chunk = queue.slice(0, CHUNK)
-        queue = queue.slice(CHUNK)
-        await _coarseFrames(kind, chunk, epoch)
-        if (live()) { done += chunk.length; onProgress?.(done, total, trajectoryPreparationProgress()) }
-        if (preparationOnly) await new Promise(resolve => setTimeout(resolve, 0))
+    let bake = _ensureGrid(kind)
+    if (!bake || !bake.grid.length) return { ok: false, n: 0, reason: 'No trajectory frames to prepare' }
+    let attempted = new Set()
+    // Mesh sizes vary along a trajectory. Each response can replace the grid,
+    // and the shared memory pool can evict earlier frames. Prepare the CURRENT
+    // grid and count resident cells, rather than counting attempted downloads.
+    while (live()) {
+      const current = _bakeFor(kind)
+      if (current !== bake) { bake = current; attempted = new Set() }
+      const wanted = new Set(bake.grid)
+      for (const g of bake.byIdx.keys()) if (!wanted.has(g)) bake.byIdx.delete(g)
+      const missing = bake.grid.filter(g => !bake.byIdx.has(g))
+      onProgress?.(bake.grid.length - missing.length, bake.grid.length, trajectoryPreparationProgress())
+      if (!missing.length) return { ok: true, n: bake.grid.length, capped: !!bake.capped,
+        cap: bake.cap, frames: bake.grid.length, trajFrames: bake.total ?? bake.grid.length }
+      const todo = missing.filter(g => !attempted.has(g))
+      if (!todo.length) {
+        // All cells were fetched but cannot coexist (other clips/coordinate pages
+        // share the allowance). Reduce the preview grid and retry. Exact export
+        // frames are still reconstructed on demand; no surface detail is reduced.
+        if (bake.grid.length <= 1) throw new Error('Trajectory frame could not be retained in the memory budget')
+        const cap = Math.max(1, Math.min(bake.grid.length - 1, bake.byIdx.size))
+        bake.cap = cap; bake.capped = cap < bake.total
+        bake.grid = strideIndices(0, bake.total - 1, cap)
+        attempted.clear()
+        continue
       }
-    } else {
-      let next = 0
-      const worker = async () => {
-        while (next < rest.length && live()) {
-          const g = rest[next++]
-          await _coarseFrame(kind, g, epoch)
-          if (live()) { done++; onProgress?.(done, total, trajectoryPreparationProgress()) }
-          if (preparationOnly) await new Promise(resolve => setTimeout(resolve, 0))
-        }
-      }
-      await Promise.all(Array.from({ length: Math.min(3, rest.length) }, worker))
+      todo.sort((a, b) => Math.abs(a - _frameIdx) - Math.abs(b - _frameIdx))
+      // oxDNA warms its alignment cache with one frame first. MD amortizes setup
+      // across batches, which _coarseFrames further splits by response size.
+      const chunk = todo.slice(0, _heavyBatch ? 32 : attempted.size ? 3 : 1)
+      chunk.forEach(g => attempted.add(g))
+      if (_heavyBatch) await _coarseFrames(kind, chunk, epoch)
+      else await Promise.all(chunk.map(g => _coarseFrame(kind, g, epoch)))
+      if (preparationOnly) await new Promise(resolve => setTimeout(resolve, 0))
     }
-    return { ok: live() && bake.grid.every(g => bake.byIdx.has(g)), n: total, capped: !!bake.capped, cap: bake.cap,
-             frames: bake.grid.length, trajFrames: bake.total ?? total }
+    return { ok: false, n: bake.grid.length, reason: 'Trajectory preparation was cancelled or superseded' }
   }
 
   /** Reconstruct + apply the heavy rep for the CURRENT mode/frame (no-op in CG).

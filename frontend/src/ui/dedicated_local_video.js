@@ -34,7 +34,7 @@ export function initDedicatedRange(anchor) {
   return {describe:args=>{const reason=dedicatedEligibility(args);hint.textContent=!['mp4','webm'].includes(args.options?.format)?'GIF renders in this tab':reason?`Background worker · browser renderer (${reason})`:'Background worker · compiled Native OptiX renderer'},read:()=>({start:Number(host.querySelector('[data-native-start]').value),count:host.querySelector('[data-native-count]').value===''?null:Number(host.querySelector('[data-native-count]').value)}),dispose:()=>{host.remove();hint.remove()}}
 }
 
-export async function renderDedicatedVideo(args,{fetchImpl=fetch,onChanged=()=>{},onJob=()=>{},range={start:0,count:null},getSpec=async()=>null,keepFrames=false}={}) {
+export async function renderDedicatedVideo(args,{fetchImpl=fetch,onChanged=()=>{},onJob=()=>{},range={start:0,count:null},getSpec=async()=>null,keepFrames=false,streaming=false}={}) {
   const signal=args.signal
   const api=async(path,options={},abortable=true)=>{
     const response=await fetchImpl(`/api/video-jobs${path}`,{...options,...(abortable?{signal}:{})})
@@ -93,12 +93,22 @@ export async function renderDedicatedVideo(args,{fetchImpl=fetch,onChanged=()=>{
             current.tiles.push({request:requestName,post})
           })})
         for(let ordinal=0;ordinal<count;ordinal++){
-          signal?.throwIfAborted();current={index:start+ordinal,tiles:[]}
+          signal?.throwIfAborted()
+          if(streaming && ordinal){
+            while(true){
+              const row=await api(`/${job.id}`)
+              if(['failed','cancelled'].includes(row.status))throw new Error(row.error??'Streaming render stopped')
+              if(ordinal-(row.completed_frames??0)<4)break
+              await new Promise(resolve=>setTimeout(resolve,250));signal?.throwIfAborted()
+            }
+          }
+          current={index:start+ordinal,tiles:[]}
           args.onPhase?.('session',{done:ordinal,total:count,detail:`Preparing frame ${ordinal+1}/${count} for Native OptiX`})
           args.player.seekTo((start+ordinal)/fps)
           if(await args.player.settleFrame?.({exact:true})===false)throw new Error('Animation frame is not ready')
           if(args.player.getActiveTextOverlay?.()?.text)throw new Error('Animation text requires the browser exporter')
           await session.settleOverlays?.();await session.renderFrameToCanvas();frames.push(current)
+          if(streaming)await post(`/dedicated/${job.id}/frame/${ordinal}`,{format:PACKAGE_FORMAT_V2,width:args.width,height:args.height,fps,frames:[current],assets:pkg.assets,encodings:pkg.encodings})
         }
       }finally{
         args.player.setLockFov?.(false)
@@ -106,7 +116,8 @@ export async function renderDedicatedVideo(args,{fetchImpl=fetch,onChanged=()=>{
       }
     })
     signal?.throwIfAborted()
-    await post(`/dedicated/${job.id}/start`,{format:PACKAGE_FORMAT_V2,width:args.width,height:args.height,fps,frames,assets:pkg.assets,encodings:pkg.encodings,package_stats:pkg.stats})
+    if(streaming)await post(`/dedicated/${job.id}/seal`)
+    else await post(`/dedicated/${job.id}/start`,{format:PACKAGE_FORMAT_V2,width:args.width,height:args.height,fps,frames,assets:pkg.assets,encodings:pkg.encodings,package_stats:pkg.stats})
     submitted=true;clearInterval(heartbeat);onChanged()
     while(true){
       signal?.throwIfAborted()

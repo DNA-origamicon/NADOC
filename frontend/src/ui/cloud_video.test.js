@@ -100,3 +100,45 @@ it('uses live local preparation progress and reports transfer ETA before any ren
  const transfer=jobProgress({status:'uploading',frames:100,transfer:{done:2e6,total:10e6,bytes_per_second:1e6}})
  expect(transfer.eta).toBe('Transfer ~8 s remaining')
 })
+
+
+it('shows validation messages without dumping the submitted molecular document',async()=>{
+ HTMLDialogElement.prototype.showModal=function(){this.open=true}
+ const message='Value error, Cloud export of trajectory or feature animation requires its portable dependencies; use local export for this animation'
+ let invalid=true
+ const fetchImpl=vi.fn(async path=>({ok:!path.endsWith('/preview')||!invalid,status:invalid?422:200,json:async()=>path.endsWith('/preview')?(invalid?{detail:[{loc:['body'],msg:message,type:'value_error',input:{document:{strands:'PRIVATE_DOCUMENT_PAYLOAD'.repeat(1000)}}}]}:preview):{jobs:[]}}))
+ ui=initCloudVideo({getSpec:()=>({animation:{},frame_count:3}),fetchImpl});await ui.open()
+ expect(document.querySelector('[data-message]').textContent).toBe(message)
+ expect(document.querySelector('dialog').textContent).not.toContain('PRIVATE_DOCUMENT_PAYLOAD')
+ expect(document.querySelector('[data-submit]').disabled).toBe(true)
+ invalid=false;document.querySelector('[data-refresh]').click();await tick();await tick()
+ expect(document.querySelector('[data-submit]').disabled).toBe(false)
+ expect(document.querySelector('[data-message]').textContent).toBe('')
+})
+
+it('explains compact trajectory transfer while allowing a valid reviewed quote',async()=>{
+ HTMLDialogElement.prototype.showModal=function(){this.open=true}
+ ui=initCloudVideo({getSpec:()=>({animation:{},frame_count:3}),fetchImpl:async path=>({ok:true,json:async()=>path.endsWith('/preview')?{...preview,trajectory_dependencies:[{frames:[0,100,200],source_frames:5000}]}:{jobs:[]}})})
+ await ui.open()
+ expect(document.querySelector('[data-resources]').textContent).toContain('3 selected source frames')
+ expect(document.querySelector('[data-resources]').textContent).toContain('full trajectory files stay local')
+ expect(document.querySelector('[data-submit]').disabled).toBe(false)
+})
+
+it('streaming ETA uses elapsed pipeline throughput rather than render-only times',()=>{
+ const job={status:'rendering',frames:2400,completed_frames:200,created_at:100,
+   measured_frame_seconds:2.5,quoted_rate:.89,spent_usd:.25,
+   progress:{streaming:true,completed_frames:200,updated_at:1100}}
+ const result=jobProgress(job,1100000)
+ expect(result.eta).toContain('5.0 s/frame observed pipeline throughput')
+ expect(result.eta).toContain('184 min remaining')
+ expect(result.eta).toContain('projected total $3.13')
+ expect(jobProgress({...job,pipeline_frame_seconds:4},1100000).eta).toContain('4.0 s/frame')
+})
+
+it('explains automatic retrieval after the pod has stopped',()=>{
+ const result=jobProgress({status:'retrieval_pending',frames:3,completed_frames:0})
+ expect(result.text).toContain('Retrieve video')
+ expect(result.eta).toContain('retry retrieving the saved cloud video automatically')
+ expect(result.terminal).toBe(false)
+})

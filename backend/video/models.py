@@ -57,8 +57,14 @@ class VideoSpec(BaseModel):
             if self.appearance.get('pathTracing') is False or self.appearance.get('pathTraceExportBackend') != 'optix':
                 raise ValueError('The dedicated renderer requires GPU path tracing with Native OptiX')
         for kf in self.animation['keyframes']:
-            if self.execution == 'cloud' and (kf.get('trajectory_job_id') or kf.get('feature_log_index') is not None):
-                raise ValueError('Cloud export of trajectory or feature animation requires its portable dependencies; use local export for this animation')
+            if self.execution == 'cloud':
+                if kf.get('feature_log_index') is not None:
+                    raise ValueError('Cloud feature animation requires portable dependencies; use local export')
+                if kf.get('trajectory_job_id'):
+                    if kf.get('trajectory_engine') != 'namd':
+                        raise ValueError('Compact cloud trajectory export currently supports NAMD only')
+                    if kf.get('trajectory_show_ions') or kf.get('trajectory_show_box') or kf.get('trajectory_include_em'):
+                        raise ValueError('Compact cloud trajectories currently support DNA without solvent or trajectory EM overlays')
             if self.em and any(kf.get(key) for key in ('joint_values', 'binding_states', 'configuration_id')):
                 raise ValueError('EM for changing particle configurations needs per-frame optical evaluation; use local export for this animation')
         duration = sum(float(k.get('transition_duration_s', 0)) + float(k.get('hold_duration_s', 0)) for k in self.animation['keyframes'])
@@ -95,14 +101,24 @@ def estimate(spec, rate, gpu, measured=None):
     calibrated = measured is not None and measured > 0
     if calibrated:
         seconds = measured
-    elif not spec.em:
-        # No no-EM cloud baseline: do not invent a speedup.
-        seconds = max(seconds, 1)
     reference = 'Measured reference from matching workload/GPU' if calibrated else 'Provisional 4090 / Smooth EM pilot reference; scene and GPU scaling uncalibrated'
+    render_seconds = seconds
+    prepare_seconds = 0
+    if not calibrated and spec.renderer == 'dedicated' and not spec.em:
+        # Dec 3 2hb_1xT RTX4090 streaming pilot: 1080p, 512 samples,
+        # median native frame 1.867s; preparation cadence approximately 3.5s.
+        # Overlap follows the slower stage, not their sum. Other scenes/cards
+        # remain explicitly provisional; never scale CPU preparation by samples.
+        render_seconds = 1.867 * pixels / (1920 * 1080) * float(spec.appearance.get('pathTraceSamples', 16)) / 512
+        prepare_seconds = 3.5 * pixels / (1920 * 1080)
+        seconds = max(render_seconds, prepare_seconds)
+        reference = 'Provisional non-EM dedicated RTX 4090 streaming reference (2hb_1xT); other scenes and GPUs uncalibrated'
     hours = (300 + seconds * spec.frame_count) / 3600
     storage = pixels * 4 * spec.frame_count + 2_000_000_000
     disk_rate = max(.05, (max(60, math.ceil(storage/1e9)+20))*.00025)
-    return {'frame_seconds': seconds, 'hours': hours, 'cost': hours * (rate + disk_rate),
+    return {'frame_seconds': seconds, 'render_frame_seconds': render_seconds,
+            'prepare_frame_seconds': prepare_seconds, 'setup_seconds': 300,
+            'hours': hours, 'cost': hours * (rate + disk_rate),
             'planning_cost': hours * (rate + disk_rate) * (1.5 if calibrated else 3),
             'calibrated': calibrated, 'basis': reference, 'gpu': gpu,
             'storage_bytes': storage, 'disk_allowance_per_hour': disk_rate}

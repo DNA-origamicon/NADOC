@@ -44,6 +44,12 @@ class _DcdPrefixFile:
         from backend.core.dcd_fast import read_layout, UnsupportedDCD
 
         self.fd = None
+        self.compact_reader = None
+        from backend.video.compact_trajectory import metadata, CompactReader
+        if metadata(path) is not None:
+            self.compact_reader = CompactReader(path, prefix_atoms)
+            self.__dict__.update({k: getattr(self.compact_reader, k) for k in ("n_frames", "n_atoms", "prefix_atoms", "path", "compact")})
+            return
         self.path = os.fspath(path)
         try:
             layout = read_layout(path)
@@ -60,6 +66,8 @@ class _DcdPrefixFile:
             os.posix_fadvise(self.fd, 0, 0, os.POSIX_FADV_RANDOM)
 
     def frame(self, index: int) -> tuple[np.ndarray, np.ndarray | None]:
+        if self.compact_reader is not None:
+            return self.compact_reader.frame(index)
         if index < 0 or index >= self.n_frames:
             raise IndexError(index)
         base = self.frame_start + int(index) * self.frame_bytes
@@ -79,6 +87,8 @@ class _DcdPrefixFile:
         return xyz, dims
 
     def close(self):
+        if self.compact_reader is not None:
+            self.compact_reader.close()
         if self.fd is not None:
             os.close(self.fd)
             self.fd = None
@@ -860,7 +870,7 @@ def _extract_md_nadoc_frame(
         # snap grabs the WRONG periodic image → the whole structure streaks a full box across
         # the viewer.  reassemble_to_posed_reference estimates the rigid pose FIRST, poses the
         # design reference into the box frame, then snaps — so every bead's reference sits
-        # beside its true position.  Free ssDNA (~snap_mask) keeps its sequential-unwrap spot.
+        # beside its true position.  Unpaired bases follow the same integer shift as their connected strand.
         if (
             eq_pos is not None
             and eq_centroid is not None
@@ -1083,7 +1093,7 @@ def _extract_md_atoms_frame(
             # POSE-FIRST PBC reassembly — same fix as the bead path (mirror ws.py :657): pose
             # the design reference into the (possibly ~180°-rotated) box frame BEFORE the
             # nearest-image snap, else a large rotated bundle's rod ends get mis-imaged a full
-            # box away.  Free ssDNA (~snap_mask) keeps its sequential-unwrap position.
+            # box away.  Unpaired bases follow their connected strand without changing its shape.
             if (
                 eq_pos is not None
                 and eq_centroid is not None
@@ -1631,7 +1641,9 @@ def md_frames_surface(
     from backend.core.surface import compute_surface, smooth_mesh, vertex_index_tables
 
     seg_paths = [s[2] for s in segments]
-    ctx = _build_md_nadoc_ctx(
+    from backend.video.compact_trajectory import metadata as compact_metadata
+    build_ctx = _build_playback_ctx if seg_paths and compact_metadata(seg_paths[0]) else _build_md_nadoc_ctx
+    ctx = build_ctx(
         topology_path, seg_paths, coordinate_path, design, with_atoms=True
     )
     try:
@@ -1671,7 +1683,13 @@ def md_frames_surface(
             ]
             if detail in {"chimerax", "continuous", "remeshed"}:
                 from backend.core.surface import figure_surface_from_atoms
-                mesh = figure_surface_from_atoms(atoms, probe_radius, local_remesh=detail != "continuous")
+                temporal = None
+                if sample is not None and 0 < sample['t'] < 1 and sample['to'] != idx:
+                    endpoints = [extract(i) for i in (idx, sample['to'])]
+                    temporal = (*[np.asarray([[a[k] for k in ('x', 'y', 'z')] for a in frame])
+                                  for frame in endpoints], sample['t'])
+                mesh = figure_surface_from_atoms(atoms, probe_radius, local_remesh=detail != "continuous",
+                                                 temporal_positions=temporal)
             else:
                 mesh = compute_surface(
                     atoms,
@@ -1701,6 +1719,8 @@ def md_frames_surface(
         universe = ctx.get("universe")
         if universe is not None:
             universe.trajectory.close()
+        if ctx.get("dcd_prefix") is not None:
+            ctx["dcd_prefix"].close()
 
 
 
@@ -1858,6 +1878,10 @@ def count_md_frames(segments) -> int:
 
 def _dcd_complete_frame_count(path) -> int:
     """Complete frames on disk, including frames beyond a stale live NSET header."""
+    from backend.video.compact_trajectory import metadata
+    compact = metadata(path)
+    if compact is not None:
+        return compact["n_frames"]
     try:
         from backend.core.dcd_fast import read_layout
 

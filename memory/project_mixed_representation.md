@@ -1,6 +1,129 @@
 
 # Mixed Representation — per-region representation for a single structure
 
+## Multi-overlay state comparison parity (2026-12-04)
+
+Each overlay layer now has the same read-only loadout, feature-log position and
+assembly-instance selectors as multi-view. It uses the existing preview source;
+no editor branch or authored geometry is changed. Highlight differences compares
+layer 1 against all other layers, using the shared displacement limit, spinner,
+cooperative cancellation, residue markers and cached GPU/filter data. Disabling
+highlighting removes its controls and overlays; switching sources cancels stale
+work. Broadcast capture waits for pending comparisons. The standard viewport
+camera/controls remain the camera for every overlay layer.
+
+Highlights render in a final pass above all representation layers, with layer
+separation preserved and opacity independent of representation sliders. Source
+selectors reset when the document changes, including while overlays are closed.
+Initializing the simulation signature on activation avoids an unnecessary second
+geometry rebuild when the first comparison control changes. Unselected live
+simulation overlays retain their existing refresh behavior; selected histories
+and difference previews show authored geometry.
+
+Validation: 20 focused frontend tests passed. The real G-clef browser comparison
+reduced 335,501 moved sites to 3,017 at 8.845 nm, and magenta pixels from 4,460 to
+456, with no slider-triggered preview requests and an unchanged source hash.
+Removing the redundant rebuild reduced initial preparation from 161 to 99 seconds
+in isolated headless runs. Final end-to-end filtering took 12 seconds in the
+software renderer; initial geometry loading remains expensive. These timings are
+not desktop GPU latency promises. Four final browser checks passed (overlay and
+multi-view history/assembly, G-clef overlay, existing navigation/interoperability),
+as did all 29 isolated smoke tests. Temporary roots and Playwright outputs were
+verified removed. Repository lint retains five unrelated existing errors.
+`main.js` adds one source-factory wiring line.
+
+## Multi-view displacement limit and cancellable filtering (2026-12-04)
+
+Highlight differences now mounts a **Difference limit** slider (nm, minimum
+0.001 nm, range extended to the measured maximum), plus an accessible spinning
+calculation indicator. Disabling highlighting removes both controls and overlays.
+Slider changes cancel obsolete work and debounce the latest value; source changes,
+closing multi-view and disposal also cancel. Prepared comparisons retain canonical
+geometry and GPU buffers. Raising the limit changes a shader uniform, with early
+vertex clipping; exact atom/landmark counts use binary searches in cached sorted
+blocks. Preparation yields between bounded batches. Presentation/export waits for
+the active comparison calculation instead of capturing incomplete highlights.
+
+Markers now show the maximum displacement per nucleotide/protein residue, avoiding
+hundreds of thousands of overlapping atomic markers while retaining every atomic
+measurement in the counts. Added/removed geometry and changed bonds remain visible
+at all limits, as stated in the legend. No alignment or molecular changes occur.
+Slider changes and toggling back on with unchanged pane states do not refetch
+comparison previews. Initial full geometry preparation remains expensive.
+
+Validation: 20 focused frontend tests passed, including cancellation, latest-input
+handling, resource disposal, GPU-buffer reuse, residue maxima and exact multi-block
+counts. The branch/history/assembly browser flow passed. The real workstation
+`G-clef - p8064.nadoc` was read without modification in an isolated browser:
+8.845 nm reduced 335,501 changed sites to 3,017 and magenta pixels from 4,365 to
+406, with zero extra preview requests. Initial preview/comparison preparation was
+76.5 seconds; the final headless end-to-end filter update was 5.6 seconds versus
+27.9 seconds before marker/index optimizations. These are software-rendered browser
+measurements, not desktop GPU latency promises. The first beads-based run timed
+out during geometry loading; the final hull-based check passed and verified the
+source file hash unchanged. A test initialization race was also corrected.
+Scratch roots and Playwright outputs were removed after each run. Repository lint
+still reports five unrelated pre-existing errors. The isolated smoke gate passed
+all 29 tests; its workspace/project stores, caches and Playwright output were
+removed and verified absent. `main.js` LOC delta: 0.
+
+## Multi-view navigation and geometric differences (2026-12-04)
+
+Multi-view and the standard viewport now share `viewer/navigation_controls.js`:
+Multiscale, Trackball and Turntable factories, mouse bindings, sensitivity settings,
+Shift acceleration and lens-normalized pan. Panes follow live orbit-mode changes,
+copy the viewport lens, update Trackball each frame and resize its screen bounds.
+Header controls are outside the navigation surface. Selected historical states
+supply their own world-space axis segments to the same Multiscale zoom law.
+
+The sidebar's **Highlight differences** checkbox requests representation-independent
+native nucleotide/atom geometry through the read-only preview route. Comparisons
+use molecular identities in the common coordinate frame, with a 0.001 nm positional
+tolerance; no alignment or molecular edit is performed. Magenta marks moved sites
+and displacement lines; cyan marks sites unique to the pane; amber shows absent
+counterpart sites and changed atomistic bonds. Sphere extents and protein coating
+sites are included. Display representation/color alone does not create differences.
+For three/four panes, each is compared with pane 1 (whose overlay combines pairs).
+Counts describe sampled geometric sites, including atoms and nucleotide landmarks,
+not a count of unique nucleotides. Failed projections report unavailability instead
+of claiming equality. Overlays own and dispose their resources separately.
+
+Validation: 33 focused frontend tests and 6 backend tests passed. Both browser
+flows passed with real right-drag orbit/wheel zoom, live mode switching, unchanged
+left-drag camera, loadout/history differences, identical states in different
+representations, toggle cleanup and assembly-instance comparison. No active branch
+or assembly changed. Test caches were removed and verified absent. Changed Python
+files pass lint; the whole-repository gate still reports the same five unrelated
+errors. `main.js` LOC delta for this follow-up: +1 (orbit-mode getter wiring), +3
+including the earlier comparison-source wiring. The final isolated smoke gate
+passed all 29 tests; its workspace, project revision stores, caches and browser
+output were removed and independently checked absent.
+
+## Multi-view branch and history comparisons (2026-12-04)
+
+Each viewport pane now selects a loadout and a feature-log cutoff (current,
+latest, before-first, or a named row). Assembly panes can select the assembly log
+or a particular instance's part loadout/history. The read-only `/multi-view/options`
+and `/multi-view/preview` routes reuse native branch decoding/history navigation;
+they never install a branch, advance a revision, write a file, or author a feature.
+Private display scenes use the existing assembly visualization renderer, including
+an identity rendering adapter for standalone parts. Complete source histories are
+retained; missing branches/history fail explicitly. Stale previews are discarded,
+failed panes remain blank with an error, and document changes reset selections.
+Comparison selection is session-only. Arbitrary feature suppression still belongs
+to the ordinary feature editor/loadout workflow; comparison itself is read-only.
+
+Focused validation: 14 frontend tests, 5 backend tests, and both multi-view browser
+flows passed (native meshes, before-first empty state, atomistic rendering, loadout
+independence, assembly ownership, layout/navigation and overlay interoperability).
+The first combined browser run was invalidated by a development reload; the fixed
+source rerun passed both tests with isolated caches and one worker. Workspace test
+artifacts and temporary browser caches were checked absent after teardown.
+`main.js` LOC delta: +2 (import and factory injection). Changed backend files pass
+lint; the repository-wide lint gate reports five unrelated pre-existing errors.
+The isolated smoke gate passed all 29 tests; its workspace, project stores,
+caches and browser output were removed and verified absent.
+
 ## Topic navigation and current boundaries
 
 Reorganized October 17, 2026. Read the retained contracts here, then only the

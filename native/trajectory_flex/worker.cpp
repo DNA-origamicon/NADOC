@@ -111,11 +111,13 @@ Points candidate(const Points &p, const Points &ref, Vec box,
         std::vector<double> shifts;
         shifts.reserve(end - begin);
         for (size_t i = begin; i < end; i++)
-          shifts.push_back(std::nearbyint((p[i][k] - ref[i][k]) / box[k]));
+          if (snap[i])
+            shifts.push_back(std::nearbyint((p[i][k] - ref[i][k]) / box[k]));
+        if (shifts.empty())
+          continue;
         double shift = std::nearbyint(median(shifts)) * box[k];
         for (size_t i = begin; i < end; i++)
-          if (snap[i])
-            out[i][k] -= shift;
+          out[i][k] -= shift;
       }
     begin = end;
   }

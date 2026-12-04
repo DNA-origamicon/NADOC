@@ -22,6 +22,56 @@ All three representations are animated via the same pre-bake pipeline in `animat
 > "Trajectory keyframes". The player's private trajectory pipeline (`_bakedTrajectories`,
 > `_bakedTrajAtom`, `_bakedTrajSurf`, the fixed 40/20-frame caps) is **deleted**.
 
+## Cloud video validation messages (2026-12-02)
+
+Cloud and backend-local video dialogs use `errorDetailToMessage` for API failures,
+so a model-level 422 shows its explanation instead of serializing the complete
+submitted document. Compact NAMD DNA trajectory packaging is now implemented (see below); feature
+animation, oxDNA cloud trajectories, and solvent/trajectory-EM overlays remain blocked.
+The saved `646edfb1` input, submitted to preview with cloud execution, reproduces
+that gate (30,329-byte validation response). The running dialog now displays only
+the explanation and keeps Submit disabled. No pod or job was created. Verified
+40 focused frontend tests and a browser check against the live validation endpoint;
+reproducible read-only harness: `.development-artifacts/cloud-video-validation-20261202/`.
+
+## Compact NAMD cloud dependencies (2026-12-02)
+
+`backend/video/compact_trajectory.py` packages the authored trajectory ranges at
+their selected per-segment stride, adjacent interpolation knots, and startup/model
+frames. It retains original raw/composite numbering and stores lossless DNA-prefix
+float32 arrays and full-precision cell data in streaming NPZ files with explicit
+`.compact.json` sidecars. These are read-only display dependencies, never new
+simulation outputs or authored structures. Missing coordinates fail explicitly.
+Allowlisted shared PSF/PDB/mapping metadata and the upstream frozen design travel
+once. Background full-trajectory scientific precomputation is disabled in the
+private compact workspace. Surface playback uses the same lightweight measured
+atom tables as atomistic playback; five source-frame comparisons were bit-identical
+to the ordinary surface extraction in 2hb_1xT.
+
+The cloud controller builds and hashes dependencies before renting, verifies the
+frozen package on resume, includes dependency storage in worker sizing, uploads
+it separately from the runtime, and the worker unpacks it into its private workspace.
+The dialog reports included source frames. Current scope: NAMD DNA trajectories;
+oxDNA, solvent/box overlays, trajectory EM, and feature animation remain blocked.
+Preparation retains the whole selected keyframe range (not merely the output
+frame timestamps), so a short clip can include extra source frames required by
+current playback preparation. A 2,048-source-frame limit prevents accidental full
+trajectory transfers; narrow the range or increase trajectory stride when needed.
+
+2hb_1xT evidence: 51 source frames out of 5,000, 2,557,471 bytes uploaded versus
+1,992,340,552 source DCD bytes, including shared metadata. All 51 raw coordinate/cell
+frames were exactly equal. Isolated compiled OptiX export completed three frames
+at 1920×1080, 128 samples, using only the compact archive. Evidence and harnesses:
+`.development-artifacts/compact-video-20261202/`.
+Live browser review/submission then completed RunPod job
+`9e6dcf5c055243b398aae25eed47f556`: RTX 4090, three 1080p frames, each native tile
+reported 128 samples. Download/frame-count verification passed; decoded first/last
+frames visually matched the local reference geometry. Recorded spending $0.1107;
+provider absence independently confirmed after teardown. 68 focused backend tests
+and 41 frontend tests passed (three empty-segment fixture regressions corrected and
+the affected nine-test surface file rerun). No full-movie export or broader engine
+support is implied.
+
 ## NAMD smooth surface exports (2026-12-02)
 
 Smooth NAMD movie export now remeshes the heavy atoms at each sampled time,
@@ -47,6 +97,39 @@ Verified five real app/Native OptiX MP4 samples spanning source times 1.667–3.
 including fractional trajectory samples, at the original 1280×720 / 64 samples.
 Decoded before/after frames at 2.000, 2.333 and 2.667 s show the scaffold-end
 sheets removed. Evidence summary: `.development-artifacts/surface-export-20261202/`.
+
+## Temporally interpolated detailed surfaces (2026-12-02)
+
+The latest detailed-surface export was `646edfb1`; newer `9095ef6f` and
+`32e0477f` movies used VdW representation. Consecutive detailed-surface frames
+showed ridges/highlights popping despite smooth Catmull–Rom atom positions.
+Independent per-output-frame occupancy solves snap atom seeds to the 0.05 nm
+lattice; independently changing triangulation/refinement adds temporal variation.
+
+For fractional smooth NAMD export samples, `surface_temporal.py` now interpolates
+solved endpoint SES scalar fields. Each strand remains independent. Inverse
+atom-displacement transport brings both endpoint fields to the current Catmull–Rom
+atom pose; smoothstep blends only the residual fields. It does not ease the atom
+motion. Marching cubes extracts fresh topology, allowing contacts to open instead
+of stretching old triangles. Exact trajectory knots and still surfaces retain the
+existing solve. Interactive approximate preview and oxDNA are unchanged.
+
+Endpoint fields use the existing closing/filter/grid resolution, with halo tiles
+and a reclaimable 128 MiB LRU. Sampling is restricted to a conservative envelope
+around current atoms; it does not coarsen the surface lattice. The motion mapping
+uses four nearby atoms within the same strand and is a display interpolation,
+not a new physical SES solution at every intermediate pose.
+
+Verified 24 actual Native OptiX frames spanning 4.0–4.8 s at 1080p/128 samples.
+Inspected decoded sequences showed reduced abrupt highlights and intact scaffold
+ends. Foreground grayscale temporal second-difference magnitude fell 24.46% after
+1-pixel spatial filtering (no temporal filtering); this includes real motion and
+render noise and is not a pure shimmer metric. Surface settling averaged 2.55 s
+per output frame; performance should not be equated to the earlier different-window
+benchmark. 32 focused tests cover motion transport, separation, strand ownership,
+tile seams, cache bounds, and unchanged stationary/still detail. Evidence and a
+looped before/after video: `.development-artifacts/surface-temporal-20261202/`.
+Temporary runtime/workspace snapshots were removed after the sample export.
 
 ## Video scheduling and WSL clock changes (2026-12-02)
 

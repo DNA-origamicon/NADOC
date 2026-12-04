@@ -23,3 +23,26 @@ it('themes legacy interface colors without altering molecular colors or sizes', 
   expect(themedColorValue('rgb(13, 17, 23)')).toBe('var(--color-bg-canvas)')
   expect(themedColorValue('#ff0000')).toBe('#ff0000')
 })
+
+
+it('hands scaling to runtime without old welcome cleanup stopping new panels', async () => {
+  document.body.replaceChildren()
+  const stopWelcome = initTextScaling()
+  const stopRuntime = initTextScaling()
+  stopWelcome()
+  try {
+    const parent = document.createElement('div')
+    document.body.appendChild(parent)
+    const span = document.createElement('span')
+    parent.appendChild(span)
+    span.style.fontSize = '12px'
+    span.style.fontSize = '18px'
+    span.style.color = '#e6edf3'
+    await new Promise(resolve => setTimeout(resolve, 0))
+    expect(span.style.fontSize).toContain('18px * var(--nadoc-text-scale')
+    expect(span.style.color).toBe('var(--color-text-primary)')
+    span.style.fontSize = '20px'
+    await new Promise(resolve => setTimeout(resolve, 0))
+    expect(span.style.fontSize).toContain('20px * var(--nadoc-text-scale')
+  } finally { stopRuntime() }
+})

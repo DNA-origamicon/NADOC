@@ -41,6 +41,7 @@ def continuous_cloud_surface(
     probe_radius=0.06,
     nuc_ids=None,
     tile_cells=TILE_CELLS,
+    field_sampler=None,
 ):
     from backend.core.surface import SurfaceMesh, _sphere_struct, _stamp_spheres
     from backend.core.surface_acceleration import close_volume
@@ -98,16 +99,19 @@ def continuous_cloud_surface(
         rows = rows[keep]
         if not len(rows):
             continue
-        grid = np.zeros(tuple(outer_high - outer_low + 1), dtype=bool)
-        for radius in np.unique(rounded[rows]):
-            ids = rows[rounded[rows] == radius]
-            _stamp_spheres(
-                grid, seeds[ids] - outer_low, radius / grid_spacing, compiled=True
-            )
-        if struct is not None:
-            grid = close_volume(grid, struct)
-        field = continuous_surface_field(grid, grid_spacing=grid_spacing)
-        core = field[tuple(slice(halo, halo + int(n) + 1) for n in end - begin)]
+        if field_sampler is not None:
+            core = field_sampler(begin, end)
+        else:
+            grid = np.zeros(tuple(outer_high - outer_low + 1), dtype=bool)
+            for radius in np.unique(rounded[rows]):
+                ids = rows[rounded[rows] == radius]
+                _stamp_spheres(
+                    grid, seeds[ids] - outer_low, radius / grid_spacing, compiled=True
+                )
+            if struct is not None:
+                grid = close_volume(grid, struct)
+            field = continuous_surface_field(grid, grid_spacing=grid_spacing)
+            core = field[tuple(slice(halo, halo + int(n) + 1) for n in end - begin)]
         if core.min() >= 0.5 or core.max() <= 0.5:
             continue
         v, f, _, _ = marching_cubes(core, 0.5, allow_degenerate=False)

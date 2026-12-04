@@ -343,6 +343,10 @@ def _dcd_first_step(path: Path) -> float:
     re-touched file reorders under mtime, and ``cont10`` sorts before ``cont2`` under
     name. The trajectory's own clock is the only ordering that cannot lie.
     """
+    from backend.video.compact_trajectory import metadata
+    compact = metadata(path)
+    if compact is not None:
+        return compact["first_step"]
     try:
         from MDAnalysis.coordinates.DCD import DCDReader  # noqa: PLC0415
 

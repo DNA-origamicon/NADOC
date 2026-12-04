@@ -35,8 +35,13 @@ async def resources(spec):
     key = credential()
     stock, balance = await asyncio.gather(fetch_gpu_stock(key), fetch_balance(key))
     client = RunpodClient(key)
+    durable_storage = None
+    durable_error = None
     try:
         pods = await client.list_pods()
+        from backend.video.durable import available_storage
+        try:durable_storage = await available_storage(client)
+        except Exception as exc:durable_error = str(exc) if isinstance(exc, ValueError) else 'Cannot validate persistent video storage; check RunPod S3 access in Clusters'
     finally:
         await client.aclose()
     rows = []
@@ -58,17 +63,24 @@ async def resources(spec):
             watchdog = result.returncode == 0
         except (OSError, subprocess.TimeoutExpired):
             pass
-    return {'gpus': rows, 'balance': balance, 'live_pods': [{'id': p.id, 'status': p.desired_status, 'cost_per_hr': p.cost_per_hr} for p in pods],
+    return {'gpus': rows, 'balance': balance, 'durable_storage':durable_storage, 'live_pods': [{'id': p.id, 'status': p.desired_status, 'cost_per_hr': p.cost_per_hr} for p in pods],
         'checks': [{'key': 'api_key', 'ok': True, 'label': 'RunPod account', 'detail': 'Connected'},
                    {'key': 'ssh', 'ok': ssh, 'label': 'SSH key', 'detail': 'Available' if ssh else 'Create ~/.ssh/id_ed25519 and its public key'},
-                   {'key':'watchdog', 'ok':watchdog, 'label':'Independent job supervision', 'detail':'Available' if watchdog else 'Requires Linux/WSL with user-systemd for the independent spending watchdog'}],
-        'ok': ssh and watchdog and balance.get('available', False), 'connected': True,
+                   {'key':'watchdog', 'ok':watchdog, 'label':'Independent job supervision', 'detail':'Available' if watchdog else 'Requires Linux/WSL with user-systemd for the independent spending watchdog'},
+                   {'key':'durable_video','ok':bool(durable_storage),'label':'Offline completion and retrieval','detail':durable_error or 'Video stored on your network volume before the pod terminates; storage billing continues until removed'}],
+        'ok': ssh and watchdog and bool(durable_storage) and balance.get('available', False), 'connected': True,
         'storage_free_bytes': shutil.disk_usage(store.root().parent).free}
 
 
 @router.post('/preview')
 async def preview(spec: VideoSpec):
+    from backend.video.compact_trajectory import plan
+    try:
+        dependencies = await asyncio.to_thread(plan, spec, store.root().parent)
+    except (ValueError, OSError) as exc:
+        raise HTTPException(422, str(exc)) from exc
     result = await resources(spec)
+    result["trajectory_dependencies"] = dependencies
     for old in (store.root()/'quotes').glob('*.json'):
         if time.time()-old.stat().st_mtime > 600:
             old.unlink(missing_ok=True)
@@ -132,6 +144,8 @@ async def submit(body: Submit):
         raise HTTPException(409, 'Insufficient local space for recoverable video frames')
     try:
         store.create(spec, row, body.gpu, body.budget_usd, body.request_id)
+        if quote['preview'].get('durable_storage'):
+            store.update(body.request_id,durable_storage=quote['preview']['durable_storage'])
     except FileExistsError:
         raise HTTPException(409, 'Submission already in progress; refresh jobs') from None
     try:
@@ -260,7 +274,7 @@ def cancel(job_id: str):
 
 
 @router.post('/{job_id}/resume')
-def resume(job_id: str):
+async def resume(job_id: str):
     from backend.video.recovery import owner_alive
     job = get_job(job_id)
     if owner_alive(job):
@@ -271,6 +285,15 @@ def resume(job_id: str):
         raise HTTPException(409, 'Original cumulative budget exhausted; create a new reviewed export')
     if job['budget_usd']-job.get('spent_usd',0) < (job['quoted_rate']+.05)*7/60:
         raise HTTPException(409,'Remaining cap cannot cover cloud startup; finish locally instead')
+    if not job.get('durable_storage'):
+        from backend.video.durable import available_storage
+        client=RunpodClient(credential())
+        try:
+            storage=await available_storage(client)
+            store.update(job_id,durable_storage=storage)
+        except Exception:
+            raise HTTPException(409,'Configure persistent video storage in Clusters before resuming on RunPod') from None
+        finally:await client.aclose()
     (store.directory(job_id)/'cancel').unlink(missing_ok=True)
     store.update(job_id, status='queued', error=None, launch_requested_at=time.time())
     launch(job_id)
@@ -294,6 +317,8 @@ def finish_local(job_id: str):
     from backend.video.recovery import owner_alive as owner_alive_dedicated
     job=get_job(job_id)
     if job.get('source')=='dedicated':
+        if job.get('streaming') and not job.get('stream_complete'):
+            raise HTTPException(409, 'Incomplete streaming preparation requires a new export')
         if job['status'] not in ('failed','cancelled') or owner_alive_dedicated(job) or not job.get('package_ready'):
             raise HTTPException(409,'Wait for cleanup; a complete graphics package is required to resume')
         from backend.video.dedicated_job import launch as launch_dedicated

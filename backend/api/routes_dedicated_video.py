@@ -19,7 +19,8 @@ _receipt_written={}
 def owned(job_id,upload=False):
     job=job_or_404(job_id)
     if job.get('source')!='dedicated':raise HTTPException(409,'Not a dedicated render')
-    if upload and (job['status']!='preparing' or (store.directory(job_id)/'cancel').exists()):
+    accepting = job['status']=='preparing' or (job.get('streaming') and not job.get('stream_complete') and job['status'] in ('queued','starting','rendering'))
+    if upload and (not accepting or (store.directory(job_id)/'cancel').exists()):
         raise HTTPException(409,'Graphics preparation is no longer accepting data')
     return job
 
@@ -68,7 +69,7 @@ async def upload(job_id:str,token:str,request:Request,offset:int=Query(ge=0,le=1
         # on job.json I/O. Once per second is ample for the 10-minute watchdog.
         if time.time()-_receipt_written.get(job_id,0)>=1:
             _receipt_written[job_id]=time.time()
-            store.update(job_id,updated_at=time.time(),detail='Preparing and saving graphics on this machine')
+            store.update(job_id,producer_updated_at=time.time(), **({} if owned(job_id).get('streaming') else {'detail':'Preparing and saving graphics on this machine'}))
     return {'bytes':len(raw)}
 
 
@@ -89,6 +90,7 @@ def finish_asset(job_id:str,token:str):
 @router.post('/{job_id}/start')
 async def start(job_id:str,request:Request):
     job=owned(job_id,True);jd=store.directory(job_id)
+    if job.get('streaming'):raise HTTPException(409, 'Streaming frames must be sealed')
     raw=bytearray()
     async for part in request.stream():
         raw.extend(part)
@@ -122,5 +124,93 @@ def heartbeat(job_id:str):
     owned(job_id,True)
     with preparation_lock(job_id):
         owned(job_id,True)
-        store.update(job_id,updated_at=time.time())
+        store.update(job_id,updated_at=time.time(),producer_updated_at=time.time())
     return {'ok':True}
+
+
+@router.post('/{job_id}/frame/{ordinal}')
+async def append_frame(job_id: str, ordinal: int, request: Request):
+    """Commit one complete immutable frame, then let the persistent renderer consume it."""
+    from backend.rendering.dedicated_stream import QUEUE_FRAMES
+    raw = bytearray()
+    async for part in request.stream():
+        raw.extend(part)
+        if len(raw) > 32*1024**2:
+            raise HTTPException(413, 'Frame manifest is too large')
+    jd = store.directory(job_id)
+    with preparation_lock(job_id):
+        job = owned(job_id, True)
+        if ordinal != job.get('prepared_frames', 0) or ordinal >= job['frames']:
+            raise HTTPException(409, 'Stream frames must be committed in order')
+        if ordinal - job['completed_frames'] >= QUEUE_FRAMES:
+            raise HTTPException(429, 'Render queue is full')
+        if ordinal == 0 and job.get('package_ready'):
+            raise HTTPException(409, 'Rendering already started')
+        candidate = jd/'package/candidate.json'
+        try:
+            manifest = json.loads(raw)
+            if (manifest['width'], manifest['height'], manifest['fps'], len(manifest['frames'])) != (job['width'], job['height'], job['fps'], 1):
+                raise ValueError('Frame differs from requested video')
+            if ordinal:
+                previous = json.loads((jd/f'package/frame-{ordinal-1:06d}.json').read_text())
+                if manifest['frames'][0]['index'] != previous['frames'][0]['index'] + 1:
+                    raise ValueError('Stream frame identities must be consecutive')
+            store.write(candidate, manifest)
+            from backend.rendering.dedicated_package import RenderPackage
+            source = RenderPackage(jd/'package', manifest='candidate.json')
+            # Keep only this frame's transitive assets. Shared buffers retain their
+            # content-addressed paths, without rechecking all prior frames each time.
+            needed = set()
+            def references(value):
+                if isinstance(value, str) and (value in manifest['assets'] or value.startswith('assets/')):
+                    needed.add(value)
+                elif isinstance(value, dict):
+                    for v in value.values(): references(v)
+                elif isinstance(value, list):
+                    for v in value: references(v)
+            references(manifest['frames'])
+            for tile in manifest['frames'][0]['tiles']:
+                source.read(tile['post']['shaders'])
+                if 'depth' in tile['post']: source.read(tile['post']['depth'])
+                references(json.loads(source.read(tile['request'])))
+                source.request(tile, binary=True)
+            for name in needed: source.read(name)
+            manifest['assets'] = {k: manifest['assets'][k] for k in sorted(needed)}
+            if source.encodings:
+                manifest['encodings'] = {k: source.encodings[k] for k in sorted(needed)}
+            store.write(jd/f'package/frame-{ordinal:06d}.json', manifest)
+        except (ValueError, KeyError, OSError, TypeError) as exc:
+            raise HTTPException(422, str(exc)) from exc
+        finally:
+            candidate.unlink(missing_ok=True)
+        now = time.time()
+        store.update(job_id, streaming=True, prepared_frames=ordinal+1, producer_updated_at=now)
+        if ordinal == 0:
+            store.write(jd/'package/stream.json', {k: job[k] for k in ('width','height','fps')} | {'frame_count': job['frames']})
+            store.update(job_id, status='queued', package_ready=True, launch_requested_at=now)
+            from backend.video.dedicated_job import launch
+            try: launch(job_id)
+            except Exception as exc:
+                store.update(job_id, status='failed', error=str(exc))
+                raise HTTPException(500, 'Could not start streaming renderer') from exc
+        return store.read(job_id)
+
+
+@router.post('/{job_id}/seal')
+def seal_stream(job_id: str):
+    jd = store.directory(job_id)
+    with preparation_lock(job_id):
+        job = owned(job_id, True)
+        if not job.get('streaming') or job.get('prepared_frames') != job['frames']:
+            raise HTTPException(409, 'All frames must be committed before sealing')
+        hashes = [hashlib.sha256((jd/f'package/frame-{i:06d}.json').read_bytes()).hexdigest()
+                  for i in range(job['frames'])]
+        records = [json.loads((jd/f'package/frame-{i:06d}.json').read_text()) for i in range(job['frames'])]
+        full = {**records[0], 'frames': [r['frames'][0] for r in records],
+                'assets': {k:v for r in records for k,v in r['assets'].items()}}
+        if records[0].get('encodings'):
+            full['encodings'] = {k:v for r in records for k,v in r['encodings'].items()}
+        store.write(jd/'package/manifest.json', full)
+        store.write(jd/'package/sealed.json', hashes)
+        store.update(job_id, stream_complete=True, producer_updated_at=time.time())
+        return store.read(job_id)

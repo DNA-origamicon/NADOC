@@ -18,6 +18,7 @@ def bundle(destination):
             "dedicated_renderer",
             "dedicated_gpu",
             "dedicated_package",
+            "dedicated_stream",
             "dedicated_tiles",
             "optix_service",
             "optix_worker",

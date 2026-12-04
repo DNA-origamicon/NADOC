@@ -18,6 +18,9 @@ export default {
   plugins: [viewerTestPlugin(), internetSharePlugin({ autoStart: process.env.NADOC_SHARE_AUTOSTART !== '0' })],
   define: { __NADOC_BUILD_INFO__: JSON.stringify(frontendBuildInfo(__dirname)) },
   server: {
+    // Prepare the editor's module graph when the dev server starts, instead of
+    // charging its transform waterfall to the first file opened from welcome.
+    warmup: { clientFiles: ['./src/main.js', './src/startup.js'] },
     port: 5173,
     // Tailscale Serve forwards the original MagicDNS Host header. Keep the
     // allowlist narrow so Vite's DNS-rebinding protection remains effective.

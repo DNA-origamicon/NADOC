@@ -9,49 +9,17 @@ import { capturePoseThumbnail } from './pose_thumbnail_capture.js'
 
 import * as THREE from 'three'
 import { renderSilhouetteHighlights } from '../scene/silhouette_highlight.js'
-import { configureMouseBindings, attachMouseBindings } from './mouse_bindings.js'
-import { OrbitControls }    from 'three/addons/controls/OrbitControls.js'
-import { TrackballControls } from 'three/addons/controls/TrackballControls.js'
-import { makeMultiscaleControls } from '../scene/multiscale_controls.js'
-import { fovPanScale } from '../scene/fov_pan.js'
+import { makeViewportControls, attachNavigationGestures, applyNavigationPreferences as applyControlPreferences } from './navigation_controls.js'
 import { screenPlaneCameraUp } from '../scene/camera_basis.js'
 import { attachTrajectoryRenderClock } from '../ui/trajectory_render_clock.js'
 import { installPlacementSceneGuard, assertPlacementExportSafe } from './placement_scene_guard.js'
 
-function _makeOrbitControls(camera, canvas, target) {
-  const c = new OrbitControls(camera, canvas)
-  configureMouseBindings(c)
-  c.enableDamping = false
-  c.zoomToCursor = true        // zoom toward cursor position, not just target
-  c.screenSpacePanning = true  // pan moves in screen plane (better for arbitrary 3-D views)
-  if (target) c.target.copy(target)
-  return c
-}
-
-function _makeTrackballControls(camera, canvas, target) {
-  const c = new TrackballControls(camera, canvas)
-  configureMouseBindings(c)
-  c.rotateSpeed = 3.0
-  c.zoomSpeed   = 1.2
-  c.panSpeed    = 0.8
-  c.staticMoving = true
-  if (target) c.target.copy(target)
-  const innerUpdate = c.update.bind(c)
-  c.update = () => {
-    camera.up.copy(screenPlaneCameraUp(camera.position, c.target, camera.up))
-    return innerUpdate()
-  }
-  c.update()
-  return c
-}
-
-import { preference, readPreferences, SETTINGS_EVENT } from '../settings/preferences.js'
+import { readPreferences, SETTINGS_EVENT } from '../settings/preferences.js'
 
 export function initScene(canvas, { pixelRatioCap = 2, pauseWhenHidden = false, placementStore, stopNativeVR } = {}) {
   let displayPreferences = placementStore ? readPreferences() : null
   let disposed = false
   let finishAnimation = null
-  const pendingFrames = new Set()
   const container = canvas.parentElement
 
   function _w() { return container.clientWidth  || window.innerWidth  }
@@ -77,8 +45,8 @@ export function initScene(canvas, { pixelRatioCap = 2, pauseWhenHidden = false, 
   // Mutable reference to whichever controls are currently active.
   // A Proxy is returned to callers so that switchOrbitMode() can swap the
   // underlying instance without invalidating any stored references.
-  let _inner = _makeOrbitControls(camera, canvas)
-  const detachMouseBindings = attachMouseBindings(canvas, () => _inner)
+  let _inner = makeViewportControls(camera, canvas, null, 'orbit')
+  const detachMouseBindings = attachNavigationGestures(canvas, () => _inner, camera, () => placementStore ? readPreferences() : { zoomSpeed: 1, panSpeed: 1 })
   _inner.target.set(0, 0, 7)   // midpoint of 42 bp helix on Z axis
 
   const controls = new Proxy({}, {
@@ -107,11 +75,7 @@ export function initScene(canvas, { pixelRatioCap = 2, pauseWhenHidden = false, 
     if (!placementStore) return
     const values = readPreferences()
     displayPreferences = values
-    const trackball = _inner instanceof TrackballControls
-    _inner.rotateSpeed = (trackball ? 3 : 1) * values.rotateSpeed
-    _inner.zoomSpeed = (trackball ? 1.2 : 1) * values.zoomSpeed
-    _inner.panSpeed = (trackball ? .8 : 1) * values.panSpeed
-    _inner.zoomToCursor = values.zoomToCursor
+    applyControlPreferences(_inner, values)
   }
   applyNavigationPreferences()
   window.addEventListener(SETTINGS_EVENT, applyNavigationPreferences)
@@ -120,13 +84,7 @@ export function initScene(canvas, { pixelRatioCap = 2, pauseWhenHidden = false, 
     _currentOrbitMode = mode
     const savedTarget = _inner.target.clone()
     _inner.dispose()
-    if (mode === 'trackball') {
-      _inner = _makeTrackballControls(camera, canvas, savedTarget)
-    } else if (mode === 'multiscale') {
-      _inner = makeMultiscaleControls(camera, canvas, savedTarget, () => _navSegments())
-    } else {
-      _inner = _makeOrbitControls(camera, canvas, savedTarget)
-    }
+    _inner = makeViewportControls(camera, canvas, savedTarget, mode, () => _navSegments())
     applyNavigationPreferences()
   }
 
@@ -195,36 +153,6 @@ export function initScene(canvas, { pixelRatioCap = 2, pauseWhenHidden = false, 
       _animRaf = requestAnimationFrame(frame)
     })
   }
-
-  // Shift+wheel → fast zoom: boost zoomSpeed for the duration of the event.
-  // Capture phase ensures this runs before the controls' own wheel listener.
-  const fastZoom = e => {
-    if (!e.shiftKey) return
-    const isTrackball = _inner instanceof TrackballControls
-    _inner.zoomSpeed = (isTrackball ? 4.8 : 4.0) * (placementStore ? preference('zoomSpeed') : 1)
-    const frame = requestAnimationFrame(() => {
-      pendingFrames.delete(frame)
-      _inner.zoomSpeed = (isTrackball ? 1.2 : 1.0) * (placementStore ? preference('zoomSpeed') : 1)
-    })
-    pendingFrames.add(frame)
-  }
-  canvas.addEventListener('wheel', fastZoom, { capture: true, passive: true })
-
-  // Shift+drag → fast pan: live-update panSpeed each pointermove while Shift is held.
-  //
-  // The same listener normalises pan against the lens. TrackballControls (and
-  // Multiscale, built on it) pan by |camera − target| with no FOV term, so a
-  // photo-mode FOV change — which dollies to preserve framing — silently
-  // rescales pan: wild at 8°, glacial at 90°. OrbitControls already folds
-  // tan(fov/2) into its own pan maths, so it must NOT get the factor.
-  const fastPan = e => {
-    const isTrackball = _inner instanceof TrackballControls
-    const base = (e.shiftKey && e.buttons !== 0)
-      ? (isTrackball ? 3.2 : 4.0)
-      : (isTrackball ? 0.8 : 1.0)
-    _inner.panSpeed = (isTrackball ? base * fovPanScale(camera.fov) : base) * (placementStore ? preference('panSpeed') : 1)
-  }
-  canvas.addEventListener('pointermove', fastPan, { capture: true, passive: true })
 
   // Double-click → re-center orbit on the clicked 3-D point.
 
@@ -332,13 +260,9 @@ export function initScene(canvas, { pixelRatioCap = 2, pauseWhenHidden = false, 
     placementGuard.dispose()
     renderer.setAnimationLoop(null)
     resizeObserver.disconnect()
-    canvas.removeEventListener('wheel', fastZoom, true)
-    canvas.removeEventListener('pointermove', fastPan, true)
     if (_animRaf) cancelAnimationFrame(_animRaf)
     _animRaf = null
     finishAnimation?.(); finishAnimation = null
-    for (const frame of pendingFrames) cancelAnimationFrame(frame)
-    pendingFrames.clear()
     _frameCallbacks.clear()
     _inner.dispose()
     _onResize = null
