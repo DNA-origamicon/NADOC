@@ -209,7 +209,7 @@ import { initAssemblyPanel }        from './ui/assembly_panel.js'
 import { initAssemblyOverhangListPanel } from './ui/assembly_overhang_list_panel.js'
 import { initAssemblyOverhangConnectionsPanel } from './ui/assembly_overhang_connections_panel.js'
 import { initAssemblyContextMenu }  from './ui/assembly_context_menu.js'
-import { initLibraryPanel }         from './ui/library_panel.js'
+import { attachWelcomePanel } from './app/welcome_startup.js'
 import { pickLattice }              from './ui/lattice_picker.js'
 import { openFileBrowser }          from './ui/file_browser.js'
 import { initHistoryConversion }    from './ui/history_conversion.js'
@@ -361,7 +361,7 @@ import {
 import { initPhotoMode }      from './scene/photo_mode.js'
 import { inflateIcons, observeIcons } from './ui/primitives/icon.js'
 import { getSectionCollapsed, setSectionCollapsed } from './ui/section_collapse_state.js'
-import { initRightSidebarTabs } from './ui/right_sidebar_tabs.js'
+import { initRightSidebarTabs } from './app/startup_presentation.js'
 import { initDesignReadinessHost } from './ui/design_readiness_host.js'
 import { initZoomVolume } from './scene/zoom_volume.js'
 import { initSimulationSubmodel } from './ui/simulation_submodel.js'
@@ -2694,10 +2694,10 @@ async function main() {
     document.getElementById('filter-view-strip')?.classList.toggle('locked-disabled', !enabled)
   }
 
-  function _showWelcome() {
+  function _showWelcome(refreshLibrary = true) {
     if (window.nadocDebug?.verbose)
       console.log('[restore] _showWelcome() called from:', new Error().stack?.split('\n')[2]?.trim())
-    libraryPanel?.refresh()
+    if (refreshLibrary) libraryPanel?.refresh()
     _welcomeScreen?.classList.remove('hidden')
     _setMenusEnabled(false)
     _setLeftPanelEnabled(false)
@@ -5080,7 +5080,7 @@ async function main() {
   // Assigned later (the import-menu region near the bottom of main()); the
   // library panel only *invokes* these on user click, so a lazy wrapper is safe.
   let _importMenu = null
-  const libraryPanel = initLibraryPanel({
+  const libraryPanel = attachWelcomePanel({
     api,
     onImportCadnano:  () => _importMenu?.importCadnanoWithAutodetection(),
     onImportScadnano: () => _importMenu?.importScadnanoWithAutodetection(),
@@ -5109,7 +5109,7 @@ async function main() {
       libraryPanel?.refresh()
       _enterAssemblyMode()
     },
-    onOpenPart:     (path, name) => _fileOpen.openPartFromServer(path, name),
+    onOpenPart:     (path, name, prepared) => _fileOpen.openPartFromServer(path, name, prepared),
     onOpenAssembly: (path) => _fileOpen.openAssemblyFromServer(path),
   })
   initHistoryConversion({ api, store, showToast, openFileBrowser, showConfirm,
@@ -5118,15 +5118,15 @@ async function main() {
   initSaveSelectionAsPart({ api, store, showToast, openFileBrowser,
     getWorkspacePath: () => _workspacePath, refreshLibrary: () => libraryPanel?.refresh() })
 
-  // Deferred welcome refresh — called here because libraryPanel wasn't available
-  // at the session-restore block (lines ~2477) where restoration failure is detected.
+  // Deferred welcome visibility after session restoration. The panel already
+  // started its initial listing, so boot must not start a duplicate scan.
   if (window.nadocDebug?.verbose)
     console.log('[restore] libraryPanel ready — _needsWelcomeOnBoot:', _needsWelcomeOnBoot,
       '| assemblyActive:', store.getState().assemblyActive,
       '| persistedMode:', api.getPersistedMode())
   if (_needsWelcomeOnBoot) {
     if (DEBUG) console.debug('[restore] showing welcome screen (no prior session)')
-    _showWelcome()
+    _showWelcome(false)
   }
 
   // ── Sync status badge + debug panel ──────────────────────────────────────────
@@ -7221,8 +7221,8 @@ window.nadocDebug = (() => {
   console.debug('[nadocDebug] registered — run `await nadocDebug.all()` in DevTools')
   return obj
 })()
-
-main().catch(err => {
+export const editorReady = main()
+editorReady.catch(err => {
   console.error('NADOC boot error:', err)
   const box = document.getElementById('prompt-box')
   if (box) box.innerHTML = `<p style="color:#ff6b6b">Boot error: ${err.message}</p>`

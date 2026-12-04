@@ -1,5 +1,6 @@
+import { prepareLibraryPart } from '../shared/prepared_part.js'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { _syncFromDesignResponse, importDesign, getGeometry, getStraightGeometry, listActiveJobs, resetRevisionWatermark, resizeStrandEnds, addNick, forcedLigation, addDeformation, createSweep, editFeature, undo, redo, refreshNativeVRScene } from './client.js'
+import { _syncFromDesignResponse, importDesign, openLibraryPart, getGeometry, getStraightGeometry, listActiveJobs, resetRevisionWatermark, resizeStrandEnds, addNick, forcedLigation, addDeformation, createSweep, editFeature, undo, redo, refreshNativeVRScene } from './client.js'
 import { store } from '../state/store.js'
 import { activeOperationTiming, beginOperationTiming, finishOperationTiming, markOperationTiming, finishOperationAfterRender } from '../perf/operation_timing.js'
 import { clearProcessLog, processLogSnapshot } from '../perf/process_log.js'
@@ -260,4 +261,51 @@ it('retains committed history when deferred geometry fails', async () => {
   await addNick({ helixId: 'h', bpIndex: 1, direction: 'FORWARD' }, { deferGeometry: true })
   expect(store.getState().currentDesign).toBe(committed)
   expect(traces().some(trace => trace.status === 'Failed')).toBe(true)
+})
+
+it('publishes an opened part and its geometry together without an intermediate topology notification', async () => {
+  let deliverGeometry
+  vi.stubGlobal('fetch', vi.fn(async url => {
+    if (url.includes('/design/geometry')) return new Promise(resolve => { deliverGeometry = resolve })
+    return response({ design: design(), revision: 1 })
+  }))
+  const seen = []
+  const unsubscribe = store.subscribe((next, previous) => {
+    if (next.currentDesign !== previous.currentDesign || next.currentGeometry !== previous.currentGeometry) {
+      seen.push([next.currentDesign, next.currentGeometry])
+    }
+  })
+  try {
+    const opened = importDesign('native part')
+    await vi.waitFor(() => expect(deliverGeometry).toBeTypeOf('function'))
+    expect(seen).toEqual([])
+    const geometry = [{ helix_id: 'h', bp_index: 0 }]
+    deliverGeometry(response({ nucleotides: geometry, helix_axes: [] }))
+    await opened
+    expect(seen).toHaveLength(1)
+    expect(seen[0][0].id).toBe('timing-test')
+    expect(seen[0][1]).toEqual(geometry)
+  } finally { unsubscribe() }
+})
+
+
+it('prepares a welcome part without publishing and consumes it without another server open', async () => {
+  const geometry = [{ helix_id: 'h', bp_index: 0 }]
+  vi.stubGlobal('fetch', vi.fn(async url => response(url.includes('/geometry')
+    ? { nucleotides: geometry, helix_axes: [], straight_positions_by_helix: {} }
+    : { design: design(), revision: 1, identity_disposition: 'confirmed' })))
+  const prepared = await prepareLibraryPart('folder/file.nadoc', 'file.nadoc')
+  expect(store.getState().currentDesign).toBeNull()
+  expect(JSON.parse(fetch.mock.calls[0][1].body).name).toBe('file')
+  expect(await openLibraryPart('folder/file.nadoc', 'file', { prepared })).toEqual({ identityDisposition: 'confirmed' })
+  expect(fetch).toHaveBeenCalledTimes(2)
+  expect(store.getState().currentGeometry).toEqual(geometry)
+})
+
+it('does not retry a failed prepared open or publish a cancelled one', async () => {
+  vi.stubGlobal('fetch', vi.fn())
+  expect(await openLibraryPart('missing.nadoc', 'missing', { prepared: null })).toBeNull()
+  expect(await openLibraryPart('file.nadoc', 'file', { prepared: { design: design(), revision: 1 }, isCancelled: () => true })).toBeNull()
+  expect(fetch).not.toHaveBeenCalled()
+  expect(store.getState().currentDesign).toBeNull()
 })

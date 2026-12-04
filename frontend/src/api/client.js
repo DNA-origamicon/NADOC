@@ -2246,7 +2246,7 @@ export async function loadDesign(path) {
  */
 export async function importDesign(content) {
   const json = await _request('POST', '/design/import', { content })
-  return _syncFromDesignResponse(json)
+  return _syncFromDesignResponse(json, { deferGeometry: true, persistAfterPaint: true })
 }
 
 // Reconstruction rebuilds the import from native recorded features and verifies it by replay.
@@ -5509,10 +5509,12 @@ export async function listSimJobs(designSourcePath = null, showAll = false, { wa
  *  Replaces getLibraryFileContent → importDesign for opening: an 80 MB design used to
  *  cross the wire twice and be re-encoded in the browser. Resolves to
  *  `{ identityDisposition }` on success, `null` on failure (see store.lastError). */
-export async function openLibraryPart(path, name, { isCancelled = () => false } = {}) {
-  const json = await _request('POST', '/library/open-part', { path, name })
+export async function openLibraryPart(path, name, { isCancelled = () => false, prepared } = {}) {
+  const json = prepared === undefined ? await _request('POST', '/library/open-part', { path, name }) : prepared
   if (isCancelled()) return null
-  const ok = await _syncFromDesignResponse(json)
+  // Install topology and its matching geometry together; subscribers must not
+  // build an intermediate scene (or launch dependent reads) before geometry.
+  const ok = await _syncFromDesignResponse(json, { deferGeometry: true, persistAfterPaint: true })
   return ok ? { identityDisposition: json?.identity_disposition ?? null } : null
 }
 
