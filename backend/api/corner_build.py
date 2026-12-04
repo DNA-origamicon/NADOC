@@ -12,7 +12,7 @@ from backend.core.lattice_frame_model import LatticeFrame
 from backend.core.part_scope_references import COLLECTIONS, referenced_resources
 
 
-def _admit_references(design, selected, cluster_id):
+def _admit_references(design, selected, cluster_id, *, preserve_groups=False):
     strands = {s.id for s in design.strands if any(d.helix_id in selected for d in s.domains)}
     if any(s.is_reference for s in design.strands if s.id in strands):
         raise ValueError('Corner cannot author reference strands.')
@@ -34,7 +34,8 @@ def _admit_references(design, selected, cluster_id):
             if resources & references:
                 raise ValueError(f'Corner must remap the selected {field} references before changing this route.')
     for cluster in design.cluster_transforms:
-        if selected.intersection(cluster.helix_ids) and (cluster.domain_ids or cluster.base_ids):
+        if (selected.intersection(cluster.helix_ids) and (cluster.domain_ids or cluster.base_ids)
+                and not (preserve_groups and cluster.id == cluster_id and not cluster.domain_ids)):
             raise ValueError('Corner requires whole-duplex placement membership.')
         if any(ref.strand_id in strands for ref in cluster.domain_ids):
             raise ValueError('Corner must remap domain-scoped placement membership.')
@@ -42,6 +43,9 @@ def _admit_references(design, selected, cluster_id):
         scope = set(op.affected_helix_ids) or {h.id for h in design.helices}
         if scope & selected and scope - selected:
             raise ValueError('Corner must preserve the shared frame of a deformation spanning other clusters.')
+    if preserve_groups:
+        from backend.core.corner_membership import require_preservable_overlap
+        require_preservable_overlap(design, selected, cluster_id)
     return strands
 
 
@@ -57,7 +61,7 @@ def build_corner(design, command, *, on_progress=None, check_cancel=None):
     if command.angle_deg == 0:
         return design.copy_with(), MutationReport()
     selected = {cut['helix_id'] for cut in guide['cuts']}
-    _admit_references(design, selected, command.cluster_id)
+    _admit_references(design, selected, command.cluster_id, preserve_groups=command.proof_version >= 4)
     helices = [h for h in design.helices if h.id in selected]
     outgoing = {h.id: corner_output_id(command.operation_id, 'outgoing-helix', h.id) for h in helices}
     if set(outgoing.values()) & {h.id for h in design.helices}:
@@ -125,14 +129,18 @@ def build_corner(design, command, *, on_progress=None, check_cancel=None):
                    for h in design.helices]
     new_helices.extend(h.model_copy(update={'id': outgoing[h.id], 'lattice_frame_id': frame_b,
                                            'label': (h.label + '′') if h.label else None}) for h in helices)
-    clusters = []
-    for cluster in design.cluster_transforms:
-        if cluster.id == command.cluster_id:
-            clusters.append(cluster.model_copy(update={'helix_ids': [*cluster.helix_ids, *outgoing.values()]}))
-        elif selected.intersection(cluster.helix_ids):
-            clusters.append(cluster.model_copy(update={'helix_ids': [hid for hid in cluster.helix_ids if hid not in selected]}))
-        else:
-            clusters.append(cluster)
+    if command.proof_version >= 4:
+        from backend.core.corner_membership import remap_corner_groups
+        clusters = remap_corner_groups(design, new_helices, list(topology.strands), outgoing, command.cluster_id)
+    else:
+        clusters = []
+        for cluster in design.cluster_transforms:
+            if cluster.id == command.cluster_id:
+                clusters.append(cluster.model_copy(update={'helix_ids': [*cluster.helix_ids, *outgoing.values()]}))
+            elif selected.intersection(cluster.helix_ids):
+                clusters.append(cluster.model_copy(update={'helix_ids': [hid for hid in cluster.helix_ids if hid not in selected]}))
+            else:
+                clusters.append(cluster)
     deformations = []
     all_ids = {h.id for h in design.helices}
     for op in design.deformations:

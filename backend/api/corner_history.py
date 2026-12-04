@@ -12,7 +12,7 @@ from backend.api.part_recipe_edit import prepare_change
 def corner_feature_index(source, feature_id):
     for index, entry in enumerate(source.feature_log):
         if entry.id == feature_id:
-            if getattr(entry, 'op_kind', None) != 'corner' or entry.params.get('_proof_version') not in (1, 2, 3):
+            if getattr(entry, 'op_kind', None) != 'corner' or entry.params.get('_proof_version') not in (1, 2, 3, 4):
                 break
             return index
     raise HTTPException(409, detail='The selected Corner feature changed. Reopen its editor.')

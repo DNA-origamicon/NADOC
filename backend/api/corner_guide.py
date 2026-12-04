@@ -39,8 +39,8 @@ def bundle_axis_paths(design, cluster_id, position_bp, *, all_members=False):
     if len(clusters) != 1:
         raise ValueError("Select an existing cluster for Corner.")
     cluster = clusters[0]
-    if cluster.domain_ids or cluster.base_ids:
-        raise ValueError("Corner needs a cross-section of whole helices.")
+    from backend.core.corner_membership import require_whole_helix_selection
+    require_whole_helix_selection(design, cluster)
     identities = set(cluster.helix_ids)
     helices = [h for h in design.helices if h.id in identities]
     if not helices or len(helices) != len(identities):

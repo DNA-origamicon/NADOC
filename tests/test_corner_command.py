@@ -207,7 +207,7 @@ def test_corner_on_twisted_bent_source_edits_and_deletes_with_stable_outputs():
         edited = state.get_or_404()
         assert edited.feature_log[-1].params['angle_deg'] == 75
         assert edited.feature_log[-1].params['operation_id'] == entry.params['operation_id']
-        assert edited.feature_log[-1].params['_proof_version'] == entry.params['_proof_version'] == 3
+        assert edited.feature_log[-1].params['_proof_version'] == entry.params['_proof_version'] == 4
         assert edited.feature_log[-1].id == entry.id
         assert [h.id for h in edited.helices] == [h.id for h in corner.helices]
         proof = assess_part_history(edited, execute=execute, dependencies=dependencies)

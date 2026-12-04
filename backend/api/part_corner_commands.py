@@ -30,7 +30,7 @@ class CornerRequest(BaseModel):
 
 
 class CornerCommand(CornerRequest):
-    proof_version: Annotated[StrictInt, Field(ge=1, le=3)] = Field(default=3, alias='_proof_version')
+    proof_version: Annotated[StrictInt, Field(ge=1, le=4)] = Field(default=4, alias='_proof_version')
     operation_id: Annotated[str, Field(min_length=1, max_length=64, strict=True)]
 
     def inputs(self):
@@ -40,7 +40,7 @@ class CornerCommand(CornerRequest):
 def dependencies(params):
     from backend.core.part_dependencies import Dependencies, Resource
     try:
-        if params.get('_proof_version') not in (1, 2, 3):
+        if params.get('_proof_version') not in (1, 2, 3, 4):
             return Dependencies(known=False)
         command = CornerCommand.model_validate(params)
     except (ValueError, TypeError, AttributeError):
