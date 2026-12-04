@@ -198,9 +198,16 @@ def prepare_change(source, captured, index, checkpoint, *, params=None, sub_inde
     prefix = ReplayPrefix(source, index, sub_index=sub_index if params is not None else None)
     from backend.core.part_replay_cache import ReplayChain
     proof_executor = ReplayChain.for_design(captured).wrap(executor)
+    from backend.api.part_sequence_edit_binding import SequenceEditBinding
+    sequence_binding = SequenceEditBinding()
+
+    def prove(kind, design, arguments):
+        sequence_binding.observe(kind, design, arguments)
+        return prefix.execute(proof_executor, kind, design, arguments)
+
     proof = assess_part_history(
         captured,
-        execute=lambda kind, d, p: prefix.execute(proof_executor, kind, d, p),
+        execute=prove,
         dependencies=dependency_resolver,
         checkpoint=checkpoint,
     )
@@ -355,7 +362,9 @@ def prepare_change(source, captured, index, checkpoint, *, params=None, sub_inde
         while candidate is None:
             try:
                 candidate = regenerate(source, working_log, checkpoint, prefix=prefix,
-                                       executor=executor, attribute_failures=True)
+                                       executor=executor, attribute_failures=True,
+                                       entry_binder=sequence_binding.bind if params is not None
+                                       and getattr(entry, 'op_kind', None) == 'sweep' else None)
             except CommandReplayError as exc:
                 # cadnano-style: an edit that leaves a fine-routing feature with no
                 # strand at any of its positions removes that feature (reported);

@@ -18,6 +18,9 @@ def spec():
 def client(tmp_path, monkeypatch):
     monkeypatch.setenv('NADOC_WORKSPACE',str(tmp_path))
     monkeypatch.setattr(routes,'credential',lambda:'test')
+    from backend.video import durable
+    async def storage(_client):return {'volume_id':'test-volume','data_center_id':'test-dc'}
+    monkeypatch.setattr(durable,'available_storage',storage)
     async def resources(s):
         return {'ok':True,'gpus':[{'key':'gpu','rate':.89,'available':True,'estimate':estimate(s,.89,'gpu')}],
                 'balance':{'balance':10},'storage_free_bytes':10**12}
@@ -80,6 +83,7 @@ def test_resume_requires_confirmed_termination_and_budget(client):
     assert c.post(f'/video-jobs/{jid}/resume').status_code==409
     store.update(jid,spent_usd=.2)
     assert c.post(f'/video-jobs/{jid}/resume').status_code==200
+    assert store.read(jid)['durable_storage']['volume_id']=='test-volume'
     assert launches==[jid]
 
 
@@ -124,7 +128,7 @@ def test_watchdog_start_failure_still_terminates_pod(tmp_path,monkeypatch):
         async def terminate_pod(self,pod_id,**kwargs):terminated.append(pod_id)
         async def list_pods(self):return []
         async def aclose(self):pass
-    monkeypatch.setattr(controller,'RunpodClient',Client)
+    monkeypatch.setattr(controller,'VideoRunpodClient',Client)
     jid=uuid.uuid4().hex
     store.create(spec(),{'rate':.89,'estimate':estimate(spec(),.89,'gpu')},'gpu',1,jid)
     asyncio.run(controller.run(jid))
@@ -239,7 +243,7 @@ def test_budget_reserve_stops_owner_and_retains_checkpoint(tmp_path,monkeypatch)
         async def terminate_pod(self,pod_id,**kw):terminated.append(pod_id)
         async def list_pods(self):return []
         async def aclose(self):pass
-    monkeypatch.setattr(controller,'RunpodClient',Client)
+    monkeypatch.setattr(controller,'VideoRunpodClient',Client)
     jid=uuid.uuid4().hex;store.create(spec(),{'rate':.89,'estimate':estimate(spec(),.89,'gpu')},'gpu',1,jid)
     frame=store.directory(jid)/'frames/000000.png';frame.parent.mkdir();frame.write_bytes(b'known checkpoint')
     asyncio.run(controller.run(jid));job=store.read(jid)

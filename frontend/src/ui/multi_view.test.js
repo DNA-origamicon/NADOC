@@ -107,7 +107,7 @@ describe('multi-view', () => {
     expect(api.panels.map(panel => panel.representation)).toEqual([
       'hull-prism', 'cylinders', 'mrdna-fine', 'full',
     ])
-    expect(api.panels.slice(0, 3).every(panel => panel.camera.fov === 38)).toBe(true)
+    expect(api.panels.slice(0, 3).every(panel => panel.camera.fov === 55)).toBe(true)
     expect(document.querySelectorAll('.mv-viewport-panel')).toHaveLength(3)
     expect(document.querySelectorAll('.mv-viewport-grid .mv-representation')).toHaveLength(3)
     expect(document.querySelectorAll('.mv-viewport-grid .mv-coloring')).toHaveLength(3)
@@ -165,4 +165,68 @@ it('reports a refused layout button transition without an unhandled rejection', 
     await vi.waitFor(() => expect(showToast).toHaveBeenCalledWith('Resolve the saved result', { severity: 'error' }))
     expect(api.getCount()).toBe(1)
   } finally { window.removeEventListener('nadoc:comparison-mode', block); api.dispose() }
+})
+
+it('isolates pane history selections and exposes failures instead of a live fallback', async () => {
+  document.body.innerHTML = '<div id="right-multi-view-body"></div><canvas id="canvas"></canvas>'
+  const comparisonSource = { options: vi.fn(async () => ({ loadouts: [], features: [] })),
+    build: vi.fn(async panel => { if (panel.position === 3) throw new Error('History unavailable'); return new THREE.Scene() }) }
+  const api = initMultiView({ document, scene: new THREE.Scene(), camera: new THREE.PerspectiveCamera(), canvas: document.getElementById('canvas'),
+    renderer: { setScissorTest: vi.fn(), setViewport: vi.fn() }, controls: { target: new THREE.Vector3(), update: vi.fn(), enabled: true },
+    store: { getState: () => ({}) }, setRenderFn: vi.fn(), resetRenderFn: vi.fn(), setRepresentation: vi.fn(), setColoringMode: vi.fn(), comparisonSource })
+  try {
+    await api.configure({ count: 2, sources: [{ position: -2 }, { position: 3 }] })
+    expect(comparisonSource.build.mock.calls.map(([panel]) => panel.position)).toEqual([-2, 3])
+    expect(document.querySelector('[data-panel="1"]').dataset.ready).toBe('true')
+    expect(document.querySelector('[data-panel="2"]').dataset.ready).toBe('error')
+    expect(document.querySelector('[data-panel="2"] .mv-panel-loading').textContent).toBe('History unavailable')
+    document.querySelector('[data-panel="2"]').dispatchEvent(new Event('pointerdown'))
+    expect(() => api.getBroadcastView()).toThrow('History unavailable')
+  } finally { api.dispose() }
+})
+
+it('uses the viewport orbit mode, bindings, lens and live mode changes', async () => {
+  document.body.innerHTML = '<div id="right-multi-view-body"></div><canvas id="canvas"></canvas>'
+  let mode = 'multiscale', render
+  const camera = new THREE.PerspectiveCamera(55); camera.position.set(0, 0, 20)
+  const api = initMultiView({ document, scene: new THREE.Scene(), camera, canvas: document.getElementById('canvas'),
+    renderer: { setScissorTest: vi.fn(), setViewport: vi.fn(), setScissor: vi.fn(), clear: vi.fn(), render: vi.fn() },
+    controls: { target: new THREE.Vector3(), update: vi.fn(), enabled: true }, store: { getState: () => ({}) },
+    getOrbitMode: () => mode, setRenderFn: fn => { render = fn }, resetRenderFn: vi.fn(), setRepresentation: vi.fn(), setColoringMode: vi.fn(),
+  })
+  await api.activate(2)
+  expect(api.panels[0].controls.probeNavScale).toBeTypeOf('function')
+  expect(api.panels[0].controls.mouseButtons).toMatchObject({ LEFT: null, MIDDLE: THREE.MOUSE.PAN, RIGHT: THREE.MOUSE.ROTATE })
+  expect(api.panels[0].camera.fov).toBe(55)
+  mode = 'orbit'; render()
+  expect(api.panels[0].controls.constructor.name).toBe('OrbitControls')
+  expect(api.getBroadcastView().pose.orbitMode).toBe('orbit')
+  mode = 'trackball'; render()
+  expect(api.panels[0].controls.constructor.name).toBe('TrackballControls')
+  expect(api.panels[0].controls.noZoom).toBe(false)
+  api.dispose()
+})
+
+it('toggles differences through canonical previews and removes highlights on exit', async () => {
+  document.body.innerHTML = '<div id="right-multi-view-body"></div><canvas id="canvas"></canvas>'
+  const comparisonSource = { options: vi.fn(async () => ({ loadouts: [], features: [] })), build: vi.fn(async panel => {
+    const scene = new THREE.Scene()
+    scene.comparisonGeometry = { points: new Map([['a', panel.position === 0 ? [1, 0, 0] : [0, 0, 0]]]), edges: new Map() }
+    return scene
+  }) }
+  const api = initMultiView({ document, scene: new THREE.Scene(), camera: new THREE.PerspectiveCamera(), canvas: document.getElementById('canvas'),
+    renderer: { setScissorTest: vi.fn(), setViewport: vi.fn() }, controls: { target: new THREE.Vector3(), update: vi.fn(), enabled: true },
+    store: { getState: () => ({}) }, comparisonSource, setRenderFn: vi.fn(), resetRenderFn: vi.fn(), setRepresentation: vi.fn(), setColoringMode: vi.fn(),
+  })
+  await api.configure({ count: 2, sources: [{ position: 0 }, {}] })
+  const toggle = document.querySelector('.mv-highlight-differences')
+  toggle.checked = true; toggle.dispatchEvent(new document.defaultView.Event('change'))
+  await vi.waitFor(() => expect(document.querySelector('.mv-difference-status').textContent).toContain('1 moved'))
+  expect(comparisonSource.build).toHaveBeenCalledWith(expect.objectContaining({ includeComparison: true }))
+  const firstScene = api.panels[0].renderScene
+  expect(firstScene.getObjectByName('multi-view-differences')).toBeDefined()
+  toggle.checked = false; toggle.dispatchEvent(new document.defaultView.Event('change'))
+  await vi.waitFor(() => expect(document.querySelector('.mv-difference-status').textContent).toBe(''))
+  expect(firstScene.getObjectByName('multi-view-differences')).toBeUndefined()
+  api.dispose()
 })

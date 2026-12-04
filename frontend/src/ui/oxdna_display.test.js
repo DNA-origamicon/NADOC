@@ -1493,6 +1493,53 @@ describe('initOxdnaDisplay heavy reps (atomistic / surface)', () => {
       expect(r.frames).toBeLessThan(500)
     })
 
+    it('finishes the current surface grid when later meshes grow and evict old cells', async () => {
+      const { ctrl, api } = makeSurfDeps(20, 1)
+      api.getOxdnaFramesSurface.mockImplementation(async (id, idxs) => Object.fromEntries(
+        idxs.map(i => [String(i), { vertices: new Float32Array((i === 0 ? 16 : 24) * 1024 * 1024 / 4) }]),
+      ))
+      try {
+        await ctrl.loadTrajectory('jobT'); await tick()
+        const result = await ctrl.prebuildHeavy(null, { budgetBytes: 128 * 1024 * 1024 })
+        const bake = ctrl.trajectoryPreparationState().surface
+        expect(result.ok).toBe(true)
+        expect(result.frames).toBe(bake.grid.length)
+        expect(bake.grid.every(i => bake.byIdx.has(i))).toBe(true)
+        expect(bake.grid[0]).toBe(0)
+        expect(bake.grid.at(-1)).toBe(19)
+        api.getOxdnaFramesSurface.mockClear()
+        expect((await ctrl.prebuildHeavy()).ok).toBe(true)
+        expect(api.getOxdnaFramesSurface).not.toHaveBeenCalled()
+      } finally { ctrl.discardForDocumentReset() }
+    })
+
+    it('reduces the preview grid when its retained allowance evicts earlier frames', async () => {
+      const { ctrl, api } = makeSurfDeps(20, 1)
+      api.getOxdnaFramesSurface.mockImplementation(async (id, idxs) => Object.fromEntries(
+        idxs.map(i => [String(i), { vertices: new Float32Array(48) }]),
+      ))
+      try {
+        await ctrl.loadTrajectory('jobT'); await tick()
+        ctrl.trajectoryPreparationState().surface.byIdx.maxBytes = 600
+        const result = await ctrl.prebuildHeavy()
+        const bake = ctrl.trajectoryPreparationState().surface
+        expect(result.ok).toBe(true)
+        expect(result.capped).toBe(true)
+        expect(result.frames).toBe(3)
+        expect(bake.grid).toEqual([0, 10, 19])
+        expect(bake.grid.every(i => bake.byIdx.has(i))).toBe(true)
+      } finally { ctrl.discardForDocumentReset() }
+    })
+
+    it('reports a missing surface response instead of silently dropping that frame', async () => {
+      const { ctrl, api } = makeSurfDeps(20, 1)
+      try {
+        await ctrl.loadTrajectory('jobT'); await tick()
+        api.getOxdnaFramesSurface.mockResolvedValue({})
+        await expect(ctrl.prebuildHeavy()).rejects.toThrow('Missing trajectory frame')
+      } finally { ctrl.discardForDocumentReset() }
+    })
+
     it('every baked cell is distinct and spans the whole trajectory', async () => {
       const { ctrl, api } = makeSurfDeps(60, 2_000)
       await ctrl.loadTrajectory('jobT'); await tick()

@@ -15,7 +15,8 @@ import { formatJobTime } from '../scene/trajectory_range.js'
 
 import { showConfirm, showChoice } from './primitives/confirm.js'
 import { formatBytes } from './format_bytes.js'
-import { listActiveJobs, gpuStatus } from '../api/client.js'
+const listActiveJobs = async () => (await import('../api/client.js')).listActiveJobs()
+const gpuStatus = async (...args) => (await import('../api/client.js')).gpuStatus(...args)
 import { recommendationDialogCopy, dialogChoices } from './simulate_policy.js'
 
 /** Pure: short engine label for a job ("oxDNA" / "MD"). */
@@ -156,9 +157,9 @@ export function runningEngines(activeJobs) {
 }
 
 /** Fetch the list of currently-busy MD/oxDNA jobs. Never throws — returns [] on error. */
-export async function fetchActiveJobs() {
+export async function fetchActiveJobs(readJobs = listActiveJobs) {
   try {
-    const d = await listActiveJobs()
+    const d = await readJobs()
     return Array.isArray(d?.jobs) ? d.jobs : []
   } catch {
     return []

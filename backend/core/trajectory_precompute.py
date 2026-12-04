@@ -84,6 +84,9 @@ def _record_unavailable(directory, reason, stamp):
 
 
 def schedule(job, workspace, engine):
+    # A video dependency package is deliberately incomplete for scientific analysis.
+    if (Path(workspace) / "compact-video.json").is_file():
+        return
     if os.environ.get("NADOC_PRECOMPUTE_WORKER") or job.status.value in _DEFER_BACKGROUND:
         return
     directory = job.job_dir(Path(workspace))

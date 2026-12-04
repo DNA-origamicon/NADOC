@@ -86,6 +86,7 @@ from backend.api.routes_export_md import router as export_md_router
 from backend.api.routes_export_structure import router as export_structure_router
 from backend.api.routes_extensions import router as extensions_router
 from backend.api.routes_feature_log import router as feature_log_router
+from backend.api.routes_multi_view import router as multi_view_router
 from backend.api.routes_part_element_copy import router as part_element_copy_router
 from backend.api.routes_part_cadnano_import import router as part_cadnano_import_router
 from backend.api.routes_sequences import router as sequences_router
@@ -369,9 +370,14 @@ async def lifespan(app: FastAPI):
     from backend.api import routes_runpod
 
     runpod_connect = asyncio.create_task(routes_runpod.autoconnect())
+    from backend.video.durable_recovery import recovery_loop
+    video_recovery = asyncio.create_task(recovery_loop())
     yield
     # FIRST shutdown instruction: setting this after even one await has killed live pods.
     _begin_runpod_reload_handoff()
+    video_recovery.cancel()
+    with contextlib.suppress(asyncio.CancelledError):
+        await video_recovery
     from backend.api.vr_lifecycle import shutdown as shutdown_vr
     await asyncio.to_thread(shutdown_vr)
     await asyncio.to_thread(shutdown_tours)
@@ -479,6 +485,7 @@ app.include_router(chain_sim_router, prefix="/api")
 app.include_router(simulate_router, prefix="/api")
 app.include_router(extensions_router, prefix="/api")
 app.include_router(feature_log_router, prefix="/api")
+app.include_router(multi_view_router, prefix="/api")
 app.include_router(part_element_copy_router, prefix="/api")
 app.include_router(part_cadnano_import_router, prefix="/api")
 app.include_router(deformation_router, prefix="/api")

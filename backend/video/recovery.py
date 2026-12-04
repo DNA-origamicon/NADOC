@@ -22,7 +22,8 @@ def claimed_pods(workspace):
     for p in (Path(workspace)/'.video_jobs').glob('*/job.json'):
         try:
             job = json.loads(p.read_text())
-            if job.get('pod_id') and owner_alive(job):
+            from backend.video.durable import remote_owned
+            if job.get('pod_id') and (owner_alive(job) or remote_owned(job)):
                 claimed.add(job['pod_id'])
         except (OSError, ValueError):
             continue
@@ -54,6 +55,9 @@ async def reconcile(job):
         return job
     if owner_alive(job) or time.time()-max(job['created_at'], job.get('launch_requested_at', 0)) < 30:
         return job
+    if job.get('remote_supervisor_ready') and job.get('durable_result'):
+        from backend.video.durable_recovery import reconcile as recover_durable
+        return await recover_durable(job)
     pod_id = job.get('pod_id')
     if pod_id:
         client = RunpodClient(resolve_api_key().value, audit_dir=store.directory(job['id'])/'audit')

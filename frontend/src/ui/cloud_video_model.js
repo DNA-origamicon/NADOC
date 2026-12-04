@@ -10,13 +10,16 @@ export function submissionGate(preview, gpu, budget) {
   if(row.estimate.storage_bytes>preview.storage_free_bytes*.8)return 'Insufficient local space for recoverable frames.'
   return ''
 }
-export const VIDEO_STAGES=[['preparing','Prepare'],['provisioning','Provision GPU'],['uploading','Upload'],['extracting','Unpack'],['installing','Setup'],['starting','Start renderer'],['em_analysis','EM analysis'],['rendering','Render'],['encoding','Encode'],['downloading','Download'],['verifying','Verify'],['stopping','Stop pod']]
+export const VIDEO_STAGES=[['preparing','Prepare'],['provisioning','Provision GPU'],['uploading','Upload'],['extracting','Unpack'],['installing','Setup'],['starting','Start renderer'],['em_analysis','EM analysis'],['rendering','Render'],['encoding','Encode'],['downloading','Download'],['retrieval_pending','Retrieve video'],['verifying','Verify'],['stopping','Stop pod']]
 const clamp=x=>Math.max(0,Math.min(1,x||0))
 export function jobProgress(job,now=Date.now()) {
   const done=job.completed_frames??0,total=job.frames??0,status=job.status
   const terminal=['completed','cancelled','failed','budget_exceeded'].includes(status)
   const measured=job.measured_frame_seconds??job.progress?.metrics?.frame_ms/1000
-  const average=measured||job.estimate?.frame_seconds
+  const streamCount=job.progress?.completed_frames??0
+  const streamCadence=job.progress?.streaming&&streamCount>=20&&job.created_at
+    ? (job.pipeline_frame_seconds||(job.progress.updated_at-job.created_at)/streamCount) : 0
+  const average=Math.max(measured||0,streamCadence||0)||job.estimate?.frame_seconds
   const transfer=job.transfer,partial=job.progress?.partial
   const frameFraction=clamp(partial?.frameFraction??0)
   const rendered=Math.max(done,job.rendered_frames??0)
@@ -35,6 +38,12 @@ export function jobProgress(job,now=Date.now()) {
     else if(['encoding','verifying','stopping'].includes(status))eta='Rendering complete; finishing time depends on encoding, verification and cleanup.'
     else eta=`Estimated completion ~${new Date(now+(seconds+300+30)*1000).toLocaleTimeString()} · ${measured?'measured rendering average':'provisional rendering reference'}, plus uncalibrated setup/finishing allowance`
     if(!measured)eta+=' · provisional until frames complete'
+    if(streamCadence>0&&['rendering','checkpointing'].includes(status)){
+      const remaining=average*Math.max(0,total-rendered)+30
+      const rate=job.rate_usd_per_hour??job.quoted_rate
+      const cost=rate>0?(job.spent_usd??0)+remaining/3600*(rate+(job.estimate?.disk_allowance_per_hour??.05)):null
+      eta=`~${Math.ceil(remaining/60)} min remaining · ${average.toFixed(1)} s/frame observed pipeline throughput (includes preparation waits${job.pipeline_frame_seconds?'':'; startup included'})${cost!==null?` · projected total $${cost.toFixed(2)}`:''}`
+    }
   }
   // Backend preparation: extrapolate from the prepared-frame fraction (the
   // native rendering estimate follows once frames are measured).
@@ -51,6 +60,7 @@ export function jobProgress(job,now=Date.now()) {
   if(terminal&&status!=='completed'&&job.source==='dedicated'&&!job.package_ready)eta='Graphics preparation stopped. Start a new render to prepare the frames again.'
   if(terminal&&status!=='completed'&&job.source==='backend')eta=job.native_package_retained?'Interrupted. Retry resumes from the prepared graphics package.':`${done} verified frames saved. Retry continues from saved progress.`
   if(terminal&&status!=='completed'&&job.source==='browser')eta='Local render stopped before completion. No completed video was saved.'
+  if(status==='retrieval_pending')eta='The pod has stopped. NADOC will retry retrieving the saved cloud video automatically.'
   if(job.live_progress)fraction=clamp(job.live_progress.fraction)
   const title=VIDEO_STAGES.find(([key])=>key===status)?.[1]??({queued:'Queued',checkpointing:'Save checkpoint',budget_exceeded:'Budget reached',cancelled:'Cancelled',failed:'Failed',completed:'Complete'}[status]??status)
   const bytes=transfer?.total?` · ${(transfer.done/1e6).toFixed(1)} / ${(transfer.total/1e6).toFixed(1)} MB`:''
@@ -64,7 +74,7 @@ export function jobProgress(job,now=Date.now()) {
 export const STAGE_LABELS = Object.freeze({setup:'Setup',trajectory:'Trajectory',em:'EM analysis',prepare:'Prepare graphics',
   render:'Render',finish:'Encode & save'})
 const CLOUD_STAGE={provisioning:'setup',uploading:'setup',extracting:'setup',installing:'setup',starting:'setup',
-  em_analysis:'em',rendering:'render',checkpointing:'render',encoding:'finish',downloading:'finish',verifying:'finish',stopping:'finish'}
+  em_analysis:'em',rendering:'render',checkpointing:'render',encoding:'finish',downloading:'finish',retrieval_pending:'finish',verifying:'finish',stopping:'finish'}
 
 export function stagePlan(job) {
   if (Array.isArray(job.stage_plan) && job.stage_plan.length) return job.stage_plan.filter(k => STAGE_LABELS[k])
@@ -119,6 +129,7 @@ export function jobStages(job) {
 
 /** One short line: remaining time when it can be estimated. */
 export function stageEta(job, now = Date.now()) {
+  if(job.status==='retrieval_pending')return 'Waiting to retrieve saved cloud video'
   if (['completed','cancelled','failed','budget_exceeded'].includes(job.status)) return ''
   const partial = job.progress?.partial, frames = job.frames ?? 0
   const rendered = Math.max(job.completed_frames ?? 0, job.rendered_frames ?? 0)

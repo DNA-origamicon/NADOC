@@ -9,6 +9,10 @@ test('Sweep endpoint edit in a new loadout rebuilds local scaffold end turns', a
   await withHistoryFixture({ page, request }, 'bend', async f => {
     await page.evaluate(async file => {
       const api = await import('/src/api/client.js')
+      const { store } = await import('/src/state/store.js')
+      const scaffold = store.getState().currentDesign.strands.find(s => s.strand_type === 'scaffold')
+      if (!await api.assignScaffoldSequence('p8064', { strandId: scaffold.id })) throw new Error('Sequence assignment failed')
+      await api.getDesign()
       if (!await api.saveDesignToWorkspace(file.split('/').at(-1))) throw new Error('Save failed')
       if (!await api.createLoadout('Edited sweep')) throw new Error('Loadout creation failed')
     }, f.file)
@@ -33,6 +37,8 @@ test('Sweep endpoint edit in a new loadout rebuilds local scaffold end turns', a
     expect(after.design.active_loadout_id).toBe(before.design.active_loadout_id)
     expect(after.design.feature_log.map(row => row.id)).toEqual(before.design.feature_log.map(row => row.id))
     expect(after.design.feature_log[1].params.points_nm.at(-1)).toEqual([8, 38, 36])
+    const sequence = after.design.feature_log.find(row => row.op_kind === 'assign-scaffold-sequence')
+    expect(after.design.strands.some(s => s.id === sequence.params.strand_id)).toBe(true)
     expect(after.design.loadouts.find(row => row.id === 'main')).toEqual(before.design.loadouts.find(row => row.id === 'main'))
     await page.evaluate(async file => {
       const api = await import('/src/api/client.js')

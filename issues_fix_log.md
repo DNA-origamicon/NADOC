@@ -1,5 +1,14 @@
 # Issues fix log
 
+## ISSUE-299 — [x] Rebind scaffold sequencing after Sweep edits
+
+Geometry edits can move the scaffold nick and replace its generated strand ID.
+Bind downstream sequence selections from independent source replay only when
+directed-helix ownership identifies one replacement; store that ID in the new
+history and keep ordinary replay strict. Two targeted regressions, eight recipe
+edit tests, and the new-loadout UI Apply/save/reopen test pass. Test scratch
+cleanup verified; no user design/loadout migration.
+
 ## ISSUE-283 — [x] Bundle and build Smooth EM in RunPod video runtime
 
 Added C++ sources to the runtime allowlist and an explicit compiled-kernel
