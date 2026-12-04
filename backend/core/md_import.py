@@ -176,11 +176,29 @@ def resolve_md_config(config_path: str | Path) -> MdTrajectorySource:
 
     if path.suffix.lower() == ".json":
         data = json.loads(path.read_text(errors="replace"))
+        declared_package = Path(data.get("package_dir") or path.parent).expanduser()
         package_dir = (
-            Path(data.get("package_dir") or path.parent).expanduser().resolve()
-        )
+            declared_package if declared_package.is_absolute()
+            else path.parent / declared_package
+        ).resolve()
         name_stem = data.get("name_stem")
         files = data.get("files") if isinstance(data.get("files"), dict) else {}
+        # Downloaded remote packages retain their preparation host's absolute
+        # directory. Resolve the portable copy beside this manifest when that
+        # original directory is unavailable; do not rewrite the saved receipt.
+        if not package_dir.is_dir() and resolve_topology(path.parent, files, name_stem):
+            original_package = package_dir
+            package_dir = path.parent
+            files = dict(files)
+            for key, value in files.items():
+                if isinstance(value, str) and Path(value).is_absolute():
+                    try:
+                        files[key] = str(Path(value).relative_to(original_package))
+                    except ValueError:
+                        pass  # External dependencies keep their explicit paths.
+            warnings.append(
+                f"Package relocated from {original_package} to {package_dir}"
+            )
         raw_stages = data.get("stages")
         if not isinstance(raw_stages, list):
             raw_stages = data.get("segments")
