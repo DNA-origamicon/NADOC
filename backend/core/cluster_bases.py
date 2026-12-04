@@ -75,6 +75,12 @@ def exclusion_mask(design, cluster, helix_id, arrs):
 
 def inherit_base_placement(design, cluster):
     """Transfer a uniform authored frame without changing any molecular coordinates."""
+    # Every composed frame is exactly identity in this common selection path.
+    # Avoid rebuilding ownership sets for every selected nucleotide (quadratic
+    # in exact-base selections). Nonidentity frames retain the existing check.
+    if all(c.translation == [0, 0, 0] and c.rotation == [0, 0, 0, 1]
+           and c.pivot == [0, 0, 0] for c in design.cluster_transforms):
+        return cluster
     import numpy as np
     from scipy.spatial.transform import Rotation
     from backend.core.cluster_member_poses import frame

@@ -6898,7 +6898,7 @@ def revert_to_before_feature(index: int, sub_index: int | None = None) -> dict:
     # the last surviving snapshot and re-derives the deformation / cluster /
     # overhang overlays WITHOUT this entry (and without every entry after it).
     # Same user-facing contract as snapshot revert; Ctrl-Z restores.
-    if entry.feature_type in ("deformation", "cluster_op", "overhang_rotation"):
+    if entry.feature_type in ("deformation", "cluster_op", "cluster_create", "overhang_rotation"):
         # Start from the no-features state while the COMPLETE log is still
         # present.  `_seek_feature_log(..., -2)` uses that log to discover
         # which cluster/overhang overlays must be reset.  Truncating first

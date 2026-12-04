@@ -9,6 +9,18 @@ originSessionId: 9f1bf930-958e-498b-bcf5-3b65f7fbdd52
 
 ## Current state and navigation
 
+December 4 cluster selection latency: identity Make Cluster responses and admitted
+placement-preserving dissolves now advertise `geometry_unchanged`; desktop clients
+retain geometry instead of recomputing/transferring it. Identity exact-base
+placement inheritance avoids per-nucleotide ownership scans; posed sources retain
+the existing frame comparison. Creation rows expose Revert (truncate this row and
+its suffix, undoable), including the rootless overlay recovery route.
+`tests/test_cluster_selection_latency.py` constructs a native 2×3 square bundle
+(64 bp), groups each 1×3 layer by exact bases, checks fresh geometry equality,
+JSON reopen and independent input replay. `frontend/e2e/cluster_latency.spec.js`
+exercises strand selection → Make Cluster, dissolution, Revert and Undo with a
+500 ms per grouping-operation assertion including two animation frames.
+
 December1 Save Selection as New Part (File menu): `backend/core/part_selection_extract.py`
 + `backend/api/part_selection_save.py` slice a native (empty-root, cursor-at-end) part's
 history to the selected helices and the entities wholly on them. Static contracts

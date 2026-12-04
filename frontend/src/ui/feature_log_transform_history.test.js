@@ -51,3 +51,12 @@ it('labels Make Cluster without offering a pose editor', () => {
   expect(f.row.textContent).not.toContain('Move/Rotate')
   expect(f.edit).toBeUndefined()
 })
+
+it('offers revert for cluster creation without a snapshot or pose editor', () => {
+  const f = render({ id: 'birth', feature_type: 'cluster_create', cluster_id: 'c', name: 'Layer' })
+  const revert = [...f.row.querySelectorAll('button')].find(button => button.textContent === '↶')
+  expect(revert).toBeTruthy()
+  expect(revert.disabled).toBe(false)
+  expect(revert.title).toContain('cluster creation')
+  expect(f.edit).toBeUndefined()
+})

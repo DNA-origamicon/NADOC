@@ -104,7 +104,17 @@ def add_cluster(body: AddClusterBody) -> dict:
     from backend.api.part_group_recording import create_group
 
     updated, report = create_group(body)
-    return _design_response(updated, report, normalize_legacy=False)
+    response = _design_response(updated, report, normalize_legacy=False)
+    # Identity grouping changes ownership, not displayed positions, including
+    # exact-base selections. Posed/deformed owners retain authoritative geometry.
+    response["geometry_unchanged"] = (
+        not updated.deformations
+        and all(c.translation == [0, 0, 0] and c.rotation == [0, 0, 0, 1]
+                and c.pivot == [0, 0, 0] and not c.parent_cluster_id
+                and not c.overhang_duplex_driver_id
+                for c in updated.cluster_transforms)
+    )
+    return response
 
 
 @router.post("/design/cluster-unassigned", status_code=200)
@@ -225,12 +235,14 @@ def dissolve_clusters(body: DissolveClustersBody) -> dict:
 
 
 def _dissolve_response(cluster_ids):
-    from backend.api.crud import _design_response_with_geometry
     from backend.api.part_group_recording import dissolve_groups
 
     updated, report = dissolve_groups(cluster_ids)
-    return _design_response_with_geometry(updated, report, normalize_legacy=False,
+    # The native dissolve contract rejects any placement/scope-changing removal.
+    response = _design_response(updated, report, normalize_legacy=False,
         preserve_feature_log_id=updated.feature_log[-1].id)
+    response["geometry_unchanged"] = True
+    return response
 
 
 # ── Overhang-duplex cluster rotation point ([[overhang-duplex-cluster]] P2) ────
