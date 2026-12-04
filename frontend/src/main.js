@@ -304,6 +304,7 @@ import { initMdPanel }    from './ui/md_panel.js'
 import { initReprOptionSliders } from './ui/repr_option_sliders.js'
 import { initColoringOptionsPanel } from './ui/coloring_options_panel.js'
 import { initRepresentationSwitcher } from './ui/representation_switcher.js'
+import { createMultiViewSource } from './scene/multi_view_source.js'
 import { initMultiView, multiViewDesignCentroid } from './ui/multi_view.js'
 import { initMultiOverlay } from './ui/multi_overlay.js'
 import { applyComparisonRepresentation, oxdnaPreviewInputsChanged } from './ui/comparison_representations.js'
@@ -6062,6 +6063,8 @@ async function main() {
   })
 
   const _multiView = initMultiView({
+    getOrbitMode: () => captureCurrentCamera().orbitMode,
+    comparisonSource: createMultiViewSource({ request: api._request, store, scene }),
     document, scene, camera, renderer, canvas, controls, store,
     setRenderFn, resetRenderFn,
     setRepresentation: _setComparisonRepresentation,

@@ -1,8 +1,13 @@
 import * as THREE from 'three'
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
+import { makeViewportControls, attachNavigationGestures, applyNavigationPreferences } from '../viewer/navigation_controls.js'
+import { readPreferences, SETTINGS_EVENT } from '../settings/preferences.js'
+import { axisSegments } from '../scene/multiscale_nav.js'
+import { navigationDesign } from '../scene/reference_navigation.js'
+import { mountDifferenceHighlights } from '../scene/multi_view_differences.js'
 import { COLORING_LABELS, supportedColoringSet } from '../scene/coloring_modes.js'
 import { showToast } from './toast.js'
 import './multi_view.css'
+import { mountMultiViewSelection } from './multi_view_selection.js'
 
 export const MULTI_VIEW_REPRESENTATIONS = [
   ['hull-prism', 'Hull Prism'], ['cylinders', 'Cylinders'], ['beads', 'Beads'], ['full', 'Full'],
@@ -120,10 +125,11 @@ export function multiViewDesignCentroid(state, fallback = new THREE.Vector3()) {
 }
 
 export function initMultiView({ document, scene, camera, renderer, canvas, store,
-  controls, setRenderFn, resetRenderFn, setRepresentation, setColoringMode, buildAssemblyScene }) {
+  controls, setRenderFn, resetRenderFn, setRepresentation, setColoringMode, buildAssemblyScene, comparisonSource, getOrbitMode = () => 'multiscale' }) {
   const host = document?.getElementById('right-multi-view-body')
   if (!host) return null
-  let activePanel = 0
+  let activePanel = 0, navigationMode = getOrbitMode(), highlightDifferences = false
+  let clearHighlights = () => {}
   const viewportGrid = document.createElement('div')
   viewportGrid.className = 'mv-viewport-grid'
   canvas.parentElement?.append(viewportGrid)
@@ -134,8 +140,8 @@ export function initMultiView({ document, scene, camera, renderer, canvas, store
   let savedControlsEnabled = true
   const panels = Array.from({ length: 4 }, (_, i) => ({
     representation: ['hull-prism', 'cylinders', 'mrdna-fine', 'full'][i],
-    coloring: 'strand', renderScene: null,
-    camera: new THREE.PerspectiveCamera(38, 1, 0.01, 10000), controls: null,
+    coloring: 'strand', renderScene: null, loadoutId: '', instanceId: '', position: null, selectionControls: null, error: null,
+    camera: new THREE.PerspectiveCamera(camera.fov, 1, 0.01, 10000), controls: null,
   }))
   const buttons = document.createElement('div'); buttons.className = 'mv-layout-buttons'
   for (const n of [2, 3, 4]) {
@@ -147,11 +153,22 @@ export function initMultiView({ document, scene, camera, renderer, canvas, store
     buttons.append(button)
   }
   host.append(buttons)
+  const differenceLabel = document.createElement('label')
+  const differenceToggle = document.createElement('input')
+  differenceToggle.type = 'checkbox'; differenceToggle.className = 'mv-highlight-differences'
+  differenceToggle.disabled = !comparisonSource
+  differenceLabel.append(differenceToggle, ' Highlight differences'); host.append(differenceLabel)
+  const differenceStatus = document.createElement('div'); differenceStatus.className = 'mv-difference-status'; differenceStatus.setAttribute('role', 'status'); host.append(differenceStatus)
+  differenceToggle.addEventListener('change', () => { highlightDifferences = differenceToggle.checked; requestRebuild() })
   const hint = document.createElement('div'); hint.className = 'mv-sidebar-hint'; hint.textContent = 'Choose a layout, then configure each view in the viewport.'; host.append(hint)
 
+  const reportError = error => showToast(error.message, { severity: 'error' })
+  const requestRebuild = () => { void rebuild().catch(reportError) }
+
   function renderControls() {
-    for (const panel of panels) { panel.controls?.dispose?.(); panel.controls = null }
+    for (const panel of panels) { panel.detachBindings?.(); panel.controls?.dispose?.(); panel.controls = null; panel.selectionControls?.dispose(); panel.selectionControls = null }
     viewportGrid.replaceChildren()
+    if (count === 1) return
     for (let i = 0; i < count; i++) {
       const panel = document.createElement('div'); panel.className = 'mv-viewport-panel'; panel.dataset.panel = String(i + 1)
       panel.addEventListener('pointerdown', () => { activePanel = i }, true)
@@ -179,26 +196,44 @@ export function initMultiView({ document, scene, camera, renderer, canvas, store
         panels[i].coloring = coloring.value
       }
       fillColors()
-      repr.addEventListener('change', () => { panels[i].representation = repr.value; fillColors(); rebuild() })
-      coloring.addEventListener('change', () => { panels[i].coloring = coloring.value; rebuild() })
+      repr.addEventListener('change', () => { panels[i].representation = repr.value; fillColors(); requestRebuild() })
+      coloring.addEventListener('change', () => { panels[i].coloring = coloring.value; requestRebuild() })
       const loading = document.createElement('span'); loading.className = 'mv-panel-loading'; loading.textContent = 'Loading…'
-      row.append(label, repr, coloring, loading); panel.append(row); viewportGrid.append(panel)
-      const panelControls = new OrbitControls(panels[i].camera, panel)
-      panelControls.enableDamping = false
-      panelControls.zoomToCursor = true
-      panelControls.screenSpacePanning = true
+      row.append(label, repr, coloring, loading)
+      if (comparisonSource && count > 1) panels[i].selectionControls = mountMultiViewSelection({
+        document, row, panel: panels[i], index: i, store, source: comparisonSource,
+        onChange: requestRebuild, onError: reportError,
+      })
+      panel.append(row); viewportGrid.append(panel)
       panels[i].camera.position.copy(camera.position)
       panels[i].camera.quaternion.copy(camera.quaternion)
       panels[i].camera.up.copy(camera.up)
+      panels[i].camera.fov = camera.fov
       panels[i].camera.near = camera.near; panels[i].camera.far = camera.far
-      panelControls.target.copy(controls.target)
-      panelControls.addEventListener('change', () => syncPanelNavigation(i))
-      panels[i].controls = panelControls
+      const surface = document.createElement('div'); surface.className = 'mv-navigation-surface'
+      panel.append(surface)
+      panels[i].surface = surface
+      installNavigation(i)
       for (const eventName of ['pointerdown', 'wheel']) {
         row.addEventListener(eventName, event => event.stopPropagation())
       }
     }
   }
+
+  function installNavigation(i) {
+    const panel = panels[i]
+    const target = panel.controls?.target.clone() ?? controls.target.clone()
+    panel.detachBindings?.(); panel.controls?.dispose()
+    panel.detachBindings = attachNavigationGestures(panel.surface, () => panel.controls, panel.camera, readPreferences)
+    panel.controls = makeViewportControls(panel.camera, panel.surface, target, navigationMode,
+      () => panel.renderScene?.navigationSegments ?? axisSegments(navigationDesign(store.getState())))
+    applyNavigationPreferences(panel.controls, readPreferences())
+    panel.controls.addEventListener('change', () => syncPanelNavigation(i))
+  }
+  const refreshPreferences = () => {
+    for (const panel of panels) if (panel.controls) applyNavigationPreferences(panel.controls, readPreferences())
+  }
+  globalThis.window?.addEventListener(SETTINGS_EVENT, refreshPreferences)
 
   function syncPanelNavigation(sourceIndex) {
     if (syncingControls || count === 1) return
@@ -221,80 +256,126 @@ export function initMultiView({ document, scene, camera, renderer, canvas, store
 
   let rebuildFlight = Promise.resolve(), refreshTimer = null, sourceDirty = false
   async function build(mine) {
+    clearHighlights(); clearHighlights = () => {}
     for (const panel of panels) { disposeMultiScene(panel.renderScene); panel.renderScene = null }
     for (const element of viewportGrid.querySelectorAll('.mv-viewport-panel')) element.dataset.ready = 'false'
     for (let i = 0; i < count; i++) {
-      const assemblyMode = store.getState().assemblyActive && buildAssemblyScene
-      const rendered = assemblyMode ? await buildAssemblyScene(panels[i].representation, panels[i].coloring) : null
-      if (mine !== generation || count === 1) { disposeMultiScene(rendered); return }
-      const available = assemblyMode ? true : await setRepresentation(panels[i].representation)
-      if (available === false) {
-        panels[i].renderScene = new THREE.Scene()
+      panels[i].error = null
+      try {
+        const selectedSource = comparisonSource && (highlightDifferences || panels[i].loadoutId || panels[i].position != null || panels[i].instanceId)
+        const assemblyMode = store.getState().assemblyActive && buildAssemblyScene
+        const rendered = selectedSource ? await comparisonSource.build({ ...panels[i], includeComparison: highlightDifferences }) : assemblyMode ? await buildAssemblyScene(panels[i].representation, panels[i].coloring) : null
+        if (mine !== generation || count === 1) { disposeMultiScene(rendered); return }
+        const available = (selectedSource || assemblyMode) ? true : await setRepresentation(panels[i].representation)
+        if (available === false) {
+          panels[i].renderScene = new THREE.Scene()
+          const element = viewportGrid.querySelector(`.mv-viewport-panel[data-panel="${i + 1}"]`)
+          const loading = element?.querySelector('.mv-panel-loading')
+          if (loading) loading.textContent = 'Unavailable'
+          if (element) element.dataset.ready = 'unavailable'
+          continue
+        }
+        if (!selectedSource && !assemblyMode && panels[i].coloring) setColoringMode(panels[i].coloring)
+        await Promise.resolve()
+        if (mine !== generation || count === 1) { disposeMultiScene(rendered); return }
+        panels[i].renderScene = rendered ?? cloneMultiScene(scene)
+        // Molecular Audit frames the inspected geometry once, then synchronizes
+        // navigation. Do the same from the first completed panel.
+        if (needsFit) {
+          const box = multiViewContentBounds(panels[i].renderScene)
+          if (!box.isEmpty()) {
+            const boundsCenter = box.getCenter(new THREE.Vector3())
+            const center = selectedSource ? boundsCenter : multiViewDesignCentroid(store.getState(), boundsCenter)
+            const radius = Math.max(box.getSize(new THREE.Vector3()).length() / 2, 1)
+            const width = canvas.clientWidth || canvas.parentElement?.clientWidth || 1
+            const height = canvas.clientHeight || canvas.parentElement?.clientHeight || 1
+            const aspect = Math.min(...multiViewRects(count, width, height).map(rect => rect.w / Math.max(rect.h, 1)))
+            const halfFov = Math.atan(Math.tan(THREE.MathUtils.degToRad(panels[0].camera.fov / 2)) * Math.min(1, aspect))
+            const distance = radius / Math.sin(halfFov) * 1.1
+            controls.target.copy(center)
+            camera.position.copy(center).add(
+              new THREE.Vector3(1, 0.75, 1).normalize().multiplyScalar(distance),
+            )
+            camera.near = Math.max(0.01, radius / 100)
+            camera.far = Math.max(1000, radius * 20)
+            camera.updateProjectionMatrix(); controls.update()
+            for (let panelIndex = 0; panelIndex < count; panelIndex++) {
+              const panel = panels[panelIndex]
+              panel.camera.position.copy(camera.position)
+              panel.camera.quaternion.copy(camera.quaternion)
+              panel.camera.up.copy(camera.up)
+              panel.camera.near = camera.near; panel.camera.far = camera.far
+              panel.controls?.target.copy(center); panel.controls?.update()
+            }
+            needsFit = false
+          }
+        }
         const element = viewportGrid.querySelector(`.mv-viewport-panel[data-panel="${i + 1}"]`)
         const loading = element?.querySelector('.mv-panel-loading')
-        if (loading) loading.textContent = 'Unavailable'
-        if (element) element.dataset.ready = 'unavailable'
-        continue
-      }
-      if (!assemblyMode && panels[i].coloring) setColoringMode(panels[i].coloring)
-      await Promise.resolve()
-      if (mine !== generation || count === 1) return
-      panels[i].renderScene = rendered ?? cloneMultiScene(scene)
-      // Molecular Audit frames the inspected geometry once, then synchronizes
-      // navigation. Do the same from the first completed panel.
-      if (i === 0 && needsFit) {
-        const box = multiViewContentBounds(panels[i].renderScene)
-        if (!box.isEmpty()) {
-          const boundsCenter = box.getCenter(new THREE.Vector3())
-          const center = multiViewDesignCentroid(store.getState(), boundsCenter)
-          const radius = Math.max(box.getSize(new THREE.Vector3()).length() / 2, 1)
-          const width = canvas.clientWidth || canvas.parentElement?.clientWidth || 1
-          const height = canvas.clientHeight || canvas.parentElement?.clientHeight || 1
-          const aspect = Math.min(...multiViewRects(count, width, height).map(rect => rect.w / Math.max(rect.h, 1)))
-          const halfFov = Math.atan(Math.tan(THREE.MathUtils.degToRad(panels[0].camera.fov / 2)) * Math.min(1, aspect))
-          const distance = radius / Math.sin(halfFov) * 1.1
-          controls.target.copy(center)
-          camera.position.copy(center).add(
-            new THREE.Vector3(1, 0.75, 1).normalize().multiplyScalar(distance),
-          )
-          camera.near = Math.max(0.01, radius / 100)
-          camera.far = Math.max(1000, radius * 20)
-          camera.updateProjectionMatrix(); controls.update()
-          for (let panelIndex = 0; panelIndex < count; panelIndex++) {
-            const panel = panels[panelIndex]
-            panel.camera.position.copy(camera.position)
-            panel.camera.quaternion.copy(camera.quaternion)
-            panel.camera.up.copy(camera.up)
-            panel.camera.near = camera.near; panel.camera.far = camera.far
-            panel.controls?.target.copy(center); panel.controls?.update()
-          }
-          needsFit = false
+        if (loading) loading.textContent = 'Loading…'
+        if (element) element.dataset.ready = 'true'
+      } catch (error) {
+        if (mine !== generation || count === 1) return
+        panels[i].error = error
+        panels[i].renderScene = new THREE.Scene()
+        const element = viewportGrid.querySelector(`.mv-viewport-panel[data-panel="${i + 1}"]`)
+        if (element) {
+          element.dataset.ready = 'error'
+          element.querySelector('.mv-panel-loading').textContent = error.message
         }
       }
-      const element = viewportGrid.querySelector(`.mv-viewport-panel[data-panel="${i + 1}"]`)
-      const loading = element?.querySelector('.mv-panel-loading')
-      if (loading) loading.textContent = 'Loading…'
-      if (element) element.dataset.ready = 'true'
     }
+  }
+
+  function updateHighlights() {
+    clearHighlights(); clearHighlights = () => {}
+    differenceStatus.textContent = ''
+    if (!highlightDifferences || count <= 1) return
+    if (panels.slice(0, count).some(p => p.error || !p.renderScene?.comparisonGeometry)) {
+      differenceStatus.textContent = 'Differences unavailable: a comparison state could not be loaded.'; return
+    }
+    const result = mountDifferenceHighlights(panels.slice(0, count).map(p => p.renderScene))
+    clearHighlights = result.dispose
+    differenceStatus.textContent = result.summary
   }
 
   function rebuild() {
     const mine = ++generation
     sourceDirty = true
+    differenceStatus.textContent = highlightDifferences && count > 1 ? 'Comparing geometry…' : ''
+    clearHighlights(); clearHighlights = () => {}
+    for (const panel of panels) { disposeMultiScene(panel.renderScene); panel.renderScene = null }
+    for (const element of viewportGrid.querySelectorAll('.mv-viewport-panel')) {
+      element.dataset.ready = 'false'
+      element.querySelector('.mv-panel-loading').textContent = 'Loading…'
+    }
     rebuildFlight = rebuildFlight.catch(() => {}).then(async () => {
       if (mine !== generation || count <= 1) return
       await build(mine)
-      if (mine === generation) sourceDirty = false
+      if (mine === generation) { sourceDirty = false; updateHighlights() }
     })
     return rebuildFlight
   }
   const unsubscribe = store.subscribe?.((next, previous) => {
     if (count <= 1 || !['currentDesign', 'currentGeometry', 'currentHelixAxes', 'currentAssembly', 'assemblyActive'].some(k => next[k] !== previous[k])) return
+    const documentChanged = next.assemblyActive !== previous.assemblyActive ||
+      (next.assemblyActive ? next.currentAssembly?.id !== previous.currentAssembly?.id : next.currentDesign?.id !== previous.currentDesign?.id)
+    if (documentChanged) {
+      for (const panel of panels) { panel.instanceId = ''; panel.loadoutId = ''; panel.position = null }
+      renderControls()
+    } else for (const panel of panels) void panel.selectionControls?.refresh().catch(reportError)
     sourceDirty = true; generation++; clearTimeout(refreshTimer)
-    refreshTimer = setTimeout(() => { void rebuild() }, 250)
+    refreshTimer = setTimeout(requestRebuild, 250)
   })
 
   function renderMulti() {
+    if (navigationMode !== getOrbitMode()) {
+      navigationMode = getOrbitMode()
+      for (let i = 0; i < count; i++) installNavigation(i)
+    }
+    controls.enabled = false
+    for (let i = 0; i < count; i++) panels[i].controls?.handleResize?.()
+    panels[activePanel].controls?.update()
     const width = canvas.clientWidth || canvas.parentElement?.clientWidth || 1
     const height = canvas.clientHeight || canvas.parentElement?.clientHeight || 1
     renderer.setScissorTest(true)
@@ -306,7 +387,8 @@ export function initMultiView({ document, scene, camera, renderer, canvas, store
       panelCamera.updateProjectionMatrix()
       renderer.setViewport(r.x, r.y, r.w, r.h)
       renderer.setScissor(r.x, r.y, r.w, r.h)
-      renderer.render(panels[i].renderScene ?? scene, panelCamera)
+      if (panels[i].renderScene) renderer.render(panels[i].renderScene, panelCamera)
+      else { renderer.setClearColor?.(scene.background ?? 0x0d1117); renderer.clear?.() }
     }
     renderer.setScissorTest(false)
   }
@@ -327,8 +409,9 @@ export function initMultiView({ document, scene, camera, renderer, canvas, store
     }
     renderControls()
     if (count === 1) {
-      clearTimeout(refreshTimer); sourceDirty = false
+      clearTimeout(refreshTimer); sourceDirty = false; differenceStatus.textContent = ''
       generation++; resetRenderFn(); renderer.setScissorTest(false)
+      clearHighlights(); clearHighlights = () => {}
       for (const panel of panels) { disposeMultiScene(panel.renderScene); panel.renderScene = null }
       const width = canvas.clientWidth || canvas.parentElement?.clientWidth || 1
       const height = canvas.clientHeight || canvas.parentElement?.clientHeight || 1
@@ -369,10 +452,15 @@ export function initMultiView({ document, scene, camera, renderer, canvas, store
     event.detail?.waits?.push(closing)
   }
   globalThis.window?.addEventListener('nadoc:comparison-mode', exclusiveMode)
-  async function configure({ count: nextCount = count, representations = [], colorings = [] } = {}) {
+  async function configure({ count: nextCount = count, representations = [], colorings = [], sources = [] } = {}) {
     for (let i = 0; i < panels.length; i++) {
       if (representations[i]) panels[i].representation = representations[i]
       if (colorings[i] !== undefined) panels[i].coloring = colorings[i]
+      if (sources[i]) {
+        panels[i].loadoutId = sources[i].loadoutId || ''
+        panels[i].instanceId = sources[i].instanceId || ''
+        panels[i].position = sources[i].position ?? null
+      }
     }
     await activate(Math.min(4, Math.max(1, Number(nextCount) || 1)))
     return panels.slice(0, count).map(panel => ({ representation: panel.representation, coloring: panel.coloring }))
@@ -382,13 +470,15 @@ export function initMultiView({ document, scene, camera, renderer, canvas, store
     getBroadcastView() {
       if (count <= 1) return null
       const panel = panels[activePanel]
+      if (panel.error) throw panel.error
       if (sourceDirty || !panel.renderScene || !panel.controls) throw Object.assign(new Error('Waiting for the active multi-view pane to finish loading'), { code: 'VIEW_NOT_READY' })
       return { controls: panel.controls, scene: panel.renderScene, camera: panel.camera, pose: { position: panel.camera.position.toArray(),
-        target: panel.controls.target.toArray(), up: panel.camera.up.toArray(), fov: panel.camera.fov, orbitMode: 'orbit' },
+        target: panel.controls.target.toArray(), up: panel.camera.up.toArray(), fov: panel.camera.fov, orbitMode: navigationMode },
         view: { coloring: panel.coloring, representation: panel.representation }, pane: activePanel + 1 }
     }, dispose: () => {
     unsubscribe?.(); clearTimeout(refreshTimer)
     globalThis.window?.removeEventListener('nadoc:comparison-mode', exclusiveMode)
-    activate(1); viewportGrid.remove()
+    globalThis.window?.removeEventListener(SETTINGS_EVENT, refreshPreferences)
+    void activate(1).catch(reportError); viewportGrid.remove()
   } }
 }

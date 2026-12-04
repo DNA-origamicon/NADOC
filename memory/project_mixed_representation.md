@@ -1,6 +1,63 @@
 
 # Mixed Representation — per-region representation for a single structure
 
+## Multi-view navigation and geometric differences (2026-12-04)
+
+Multi-view and the standard viewport now share `viewer/navigation_controls.js`:
+Multiscale, Trackball and Turntable factories, mouse bindings, sensitivity settings,
+Shift acceleration and lens-normalized pan. Panes follow live orbit-mode changes,
+copy the viewport lens, update Trackball each frame and resize its screen bounds.
+Header controls are outside the navigation surface. Selected historical states
+supply their own world-space axis segments to the same Multiscale zoom law.
+
+The sidebar's **Highlight differences** checkbox requests representation-independent
+native nucleotide/atom geometry through the read-only preview route. Comparisons
+use molecular identities in the common coordinate frame, with a 0.001 nm positional
+tolerance; no alignment or molecular edit is performed. Magenta marks moved sites
+and displacement lines; cyan marks sites unique to the pane; amber shows absent
+counterpart sites and changed atomistic bonds. Sphere extents and protein coating
+sites are included. Display representation/color alone does not create differences.
+For three/four panes, each is compared with pane 1 (whose overlay combines pairs).
+Counts describe sampled geometric sites, including atoms and nucleotide landmarks,
+not a count of unique nucleotides. Failed projections report unavailability instead
+of claiming equality. Overlays own and dispose their resources separately.
+
+Validation: 33 focused frontend tests and 6 backend tests passed. Both browser
+flows passed with real right-drag orbit/wheel zoom, live mode switching, unchanged
+left-drag camera, loadout/history differences, identical states in different
+representations, toggle cleanup and assembly-instance comparison. No active branch
+or assembly changed. Test caches were removed and verified absent. Changed Python
+files pass lint; the whole-repository gate still reports the same five unrelated
+errors. `main.js` LOC delta for this follow-up: +1 (orbit-mode getter wiring), +3
+including the earlier comparison-source wiring. The final isolated smoke gate
+passed all 29 tests; its workspace, project revision stores, caches and browser
+output were removed and independently checked absent.
+
+## Multi-view branch and history comparisons (2026-12-04)
+
+Each viewport pane now selects a loadout and a feature-log cutoff (current,
+latest, before-first, or a named row). Assembly panes can select the assembly log
+or a particular instance's part loadout/history. The read-only `/multi-view/options`
+and `/multi-view/preview` routes reuse native branch decoding/history navigation;
+they never install a branch, advance a revision, write a file, or author a feature.
+Private display scenes use the existing assembly visualization renderer, including
+an identity rendering adapter for standalone parts. Complete source histories are
+retained; missing branches/history fail explicitly. Stale previews are discarded,
+failed panes remain blank with an error, and document changes reset selections.
+Comparison selection is session-only. Arbitrary feature suppression still belongs
+to the ordinary feature editor/loadout workflow; comparison itself is read-only.
+
+Focused validation: 14 frontend tests, 5 backend tests, and both multi-view browser
+flows passed (native meshes, before-first empty state, atomistic rendering, loadout
+independence, assembly ownership, layout/navigation and overlay interoperability).
+The first combined browser run was invalidated by a development reload; the fixed
+source rerun passed both tests with isolated caches and one worker. Workspace test
+artifacts and temporary browser caches were checked absent after teardown.
+`main.js` LOC delta: +2 (import and factory injection). Changed backend files pass
+lint; the repository-wide lint gate reports five unrelated pre-existing errors.
+The isolated smoke gate passed all 29 tests; its workspace, project stores,
+caches and browser output were removed and verified absent.
+
 ## Topic navigation and current boundaries
 
 Reorganized October 17, 2026. Read the retained contracts here, then only the
