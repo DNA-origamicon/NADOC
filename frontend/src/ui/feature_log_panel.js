@@ -1,3 +1,4 @@
+import { createFeatureScrubRail, featureLogScrollContainer } from './feature_scrub_rail.js'
 import { isNativeRevoluteFeature } from '../app/revolute_history_editor.js'
 import { canEditAtCursor, isLatestHistory, restoreHistoryForEdit } from './feature_edit_cursor.js'
 import { usesExtrudeTool } from '../app/extrude_history_editor.js'
@@ -79,22 +80,23 @@ export function initFeatureLogPanel(store, { api, onEditFeature, onEditSweep, on
   const titleEl   = heading?.querySelector('span')
   if (!panelBody || !heading) return
 
-  // The whole left sidebar owns vertical scrolling; the feature list itself
-  // deliberately grows with its rows so the rail and rows remain aligned.
+  // Sidebar columns can be mounted after this panel initializes; resolve the
+  // current scroll owner whenever following new rows or handling a scroll.
   const scrollContainer = panelBody.closest('#left-panel') ?? panelBody
+  const currentScrollContainer = () => featureLogScrollContainer(panelBody, scrollContainer)
   const featureTab = panelBody.closest('.tab-content')
   let _followNewest = true
   let _bottomScrollFrame = null
 
-  scrollContainer.addEventListener('scroll', () => {
-    _followNewest = isFeatureLogAtBottom(scrollContainer)
-  }, { passive: true })
+  scrollContainer.addEventListener('scroll', event => {
+    if (event.target === currentScrollContainer()) _followNewest = isFeatureLogAtBottom(currentScrollContainer())
+  }, { passive: true, capture: true })
 
   function _scheduleFollowNewest() {
     if (featureTab?.hidden || !_followNewest || _bottomScrollFrame != null) return
     _bottomScrollFrame = requestAnimationFrame(() => {
       _bottomScrollFrame = null
-      if (!featureTab?.hidden && _followNewest) scrollFeatureLogToBottom(scrollContainer)
+      if (!featureTab?.hidden && _followNewest) scrollFeatureLogToBottom(currentScrollContainer())
     })
   }
 
@@ -244,6 +246,7 @@ export function initFeatureLogPanel(store, { api, onEditFeature, onEditSweep, on
     'box-shadow:0 0 0 2px #1f6feb',
   ].join(';')
   rail.appendChild(thumb)
+  const scrubRail = createFeatureScrubRail({ thumb, rail, scrollContainer, header: loadoutBar })
   const seekFeedback = createFeatureSeekFeedback(thumb, panelBody, store)
 
   // List column
@@ -724,7 +727,7 @@ export function initFeatureLogPanel(store, { api, onEditFeature, onEditSweep, on
       const cursorId = _latestAssembly?.configuration_cursor
       let notchIdx = configs.findIndex(c => c.id === cursorId)
       if (notchIdx < 0) notchIdx = Math.max(0, configs.length - 1)
-      thumb.style.top = `${_notchYs[notchIdx] ?? 0}px`
+      scrubRail.setPosition(_notchYs[notchIdx] ?? 0)
       return
     }
     if (_isAssemblyFeatureMode()) {
@@ -733,7 +736,7 @@ export function initFeatureLogPanel(store, { api, onEditFeature, onEditSweep, on
       if (cursor === -2)    notchIdx = 0
       else if (cursor < 0)  notchIdx = _notchYs.length - 1
       else                  notchIdx = Math.min(cursor + 1, _notchYs.length - 1)
-      thumb.style.top = `${_notchYs[notchIdx] ?? 0}px`
+      scrubRail.setPosition(_notchYs[notchIdx] ?? 0)
       return
     }
     if (!_latestDesign) return
@@ -765,7 +768,7 @@ export function initFeatureLogPanel(store, { api, onEditFeature, onEditSweep, on
       }
     }
     const y = _notchYs[notchIdx] ?? 0
-    thumb.style.top = `${y}px`
+    scrubRail.setPosition(y)
   }
 
   // ── Thumb drag ─────────────────────────────────────────────────────────────
@@ -866,7 +869,7 @@ export function initFeatureLogPanel(store, { api, onEditFeature, onEditSweep, on
       if (closest !== _dragNotch) {
         _dragNotch = closest
         // Move thumb immediately for visual feedback — no seek yet.
-        thumb.style.top = `${_notchYs[closest]}px`
+        scrubRail.setPosition(_notchYs[closest])
       }
       _showDragLabel(_labelForNotch(closest), _notchYs[closest])
     }

@@ -16,6 +16,7 @@ from .dedicated_gpu import DedicatedGPU
 from .dedicated_package import RenderPackage
 from .dedicated_tiles import frame_plan
 from .optix_service import OptixSession
+from .dedicated_stream import FrameStream, StreamCancelled, package_frames
 
 
 class RenderCancelled(Exception):
@@ -114,7 +115,9 @@ async def render(
     on_progress=None,
 ):
     started = time.perf_counter()
-    source = RenderPackage(package)
+    stream = FrameStream(package) if (Path(package)/"stream.json").exists() else None
+    source = RenderPackage(package, manifest="frame-000000.json" if stream else "manifest.json")
+    identity = stream.digest if stream else source.digest
     output = Path(output)
     if any(source.spec[k] % 2 for k in ("width", "height")):
         raise ValueError("MP4/WebM output requires even dimensions")
@@ -127,9 +130,9 @@ async def render(
     report = (
         json.loads(report_path.read_text())
         if resume and report_path.exists()
-        else {"package_sha256": source.digest, "frames": [], "status": "preparing"}
+        else {"package_sha256": identity, "frames": [], "status": "preparing"}
     )
-    if report["package_sha256"] != source.digest:
+    if report["package_sha256"] != identity:
         raise ValueError("Resume package changed")
     completed = {row["ordinal"]: row for row in report["frames"]}
     if sorted(completed) != list(range(len(completed))):
@@ -163,7 +166,9 @@ async def render(
         report.pop("error", None)
         save_report(report_path, report)
         retained_scene = None
-        for ordinal, frame in enumerate(source.spec["frames"]):
+        async for ordinal, source, frame in (stream.frames(cancel_file, on_progress) if stream else package_frames(source)):
+            if ordinal in completed and stream and completed[ordinal].get("input_sha256") != source.digest:
+                raise ValueError("Completed stream frame changed")
             begin = time.perf_counter()
             rows = []
             image = np.zeros((source.spec["height"], source.spec["width"], 4), np.uint8)
@@ -232,6 +237,8 @@ async def render(
                 {
                     "ordinal": ordinal,
                     "source_frame": frame["index"],
+                    "input_sha256": source.digest,
+                    "completed_at": time.time(),
                     "device": session.device,
                     "compositor": gpu.device,
                     "frame_ms": (time.perf_counter() - begin) * 1000,
@@ -241,6 +248,9 @@ async def render(
                 }
             )
             save_report(report_path, report)
+            if on_progress:
+                on_progress({"stage":"rendering", "completed":ordinal+1, "checkpoint":True,
+                             "fraction":0, "detail":f"Rendered frame {ordinal+1}"})
         if cancel_file and Path(cancel_file).exists():
             report["status"] = "cancelled"
             return report
@@ -258,7 +268,7 @@ async def render(
             ),
             flush=True,
         )
-        encode(output, source.spec, format, cancel_file)
+        encode(output, stream.encode_spec if stream else source.spec, format, cancel_file)
         report.update(
             status="complete",
             encode_ms=(time.perf_counter() - encoding) * 1000,
@@ -268,7 +278,7 @@ async def render(
             ),
         )
         return report
-    except RenderCancelled:
+    except (RenderCancelled, StreamCancelled):
         report["status"] = "cancelled"
         return report
     except BaseException as error:

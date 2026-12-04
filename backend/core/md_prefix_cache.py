@@ -233,6 +233,8 @@ class CachedPrefixFile:
 def cache_prefix_chain(chain):
     """Only real job readers (or an explicit cache directory) get disk caches."""
     for i, reader in enumerate(chain.readers):
+        if getattr(reader, "compact", False):
+            continue
         root = _root(reader.path)
         if root is not None:
             chain.readers[i] = CachedPrefixFile(reader, root)

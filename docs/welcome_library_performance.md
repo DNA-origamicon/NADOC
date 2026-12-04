@@ -5,21 +5,55 @@ pruned at every depth before scanning. Ordinary nested design folders remain
 selectable, including an empty `Shared Designs` checkout. Setup and explicit Git
 handoff are documented in `START.md`; this does not add automatic synchronization.
 
-The welcome screen deliberately paints its file tree in stages so a large
-workspace does not delay the first useful UI.
+The welcome screen waits for current file metadata before exposing initial click
+targets. Simulation-size enrichment then updates cells without rebuilding rows.
 
 ## Loading sequence
 
-1. `ui/library_panel.js` reads `nadoc:library-files:v1` from `localStorage` and
-   renders the last successful listing immediately.
+1. `ui/library_panel.js` reads `nadoc:library-files:v1` from `localStorage` as
+   a fallback. Initial loading shows “Loading files…” rather than stale targets.
 2. `GET /api/library/files` returns current `.nadoc` / `.nass` metadata and
    folders. This walk prunes engine-owned simulation trees.
 3. `GET /api/library/disk-usage` returns simulation bytes keyed by normalized
    design path. The frontend merges these values into the visible rows without
-   blanking or rebuilding the loading state first.
+   replacing rows, losing focus, or changing their order. Even with Size selected,
+   background replies leave ordering stable; explicit sort/filter actions use the
+   latest sizes. This avoids a full tree rebuild on every disk-usage retry.
 
-Network failure leaves a cached or already-rendered tree visible. A generation
+Network failure restores the cached or already-loaded tree. A generation
 counter prevents an older refresh from overwriting a newer one.
+
+## Lightweight startup (December 3, 2026)
+
+`src/startup.js` starts the current file request while the small welcome UI loads.
+It does not statically import the editor. Job/peer polling waits behind the first
+listing; the editor module graph starts once the lightweight panel is mounted,
+in parallel with completion of the listing. Development builds also warm the
+module graph at server start and preload the entry at low priority. The welcome panel
+no longer pulls the editor client through `job_activity.js`'s imports.
+
+`app/welcome_startup.js` hands the existing panel to the editor without recreating
+rows, timers, or a second initial scan. Early menu and keyboard actions wait for the
+editor's explicit readiness promise and retain the chosen target. Early part
+clicks overlap server preparation with editor initialization; see
+`docs/part_loading_performance.md`. Direct New,
+Open, part-instance, and shared links retain their editor boot path.
+
+Local Chromium/Vite measurements against the real workspace (414 metadata entries):
+initial navigation to rendered file targets fell from 8.79 s to 1.13, 0.95, and
+1.08 s in three repeated startup measurements. The final strict startup/handoff check
+passed at 1.17 s, including early-menu action and stable-row assertions. File
+responses in these runs took 126–185 ms. This measures welcome plus usable file targets, not completion of
+3D-editor initialization. An earlier immediate-close/restart run had a 10.19 s
+backend response, and a combined functional/performance run reached 2.97 s
+(1.83 s in the file response). These results do not guarantee two seconds under
+backend load. Run the timing spec independently with `--workers=1` to separate
+startup cost from preceding editor workloads.
+
+`frontend/e2e/welcome_startup.spec.js` records navigation-relative first-row paint,
+enforces a two-second budget, checks one listing request, preserves row identity
+and position through editor handoff, and
+exercises an early File → New click without creating a design.
 
 ## Identity migration
 
@@ -75,7 +109,7 @@ ownership and concurrency decisions continue to use `execution_target` and
 `resource_class`. Missing hardware metadata degrades to `Alpine` or `RunPod`
 rather than hiding the active simulation.
 
-## Performance reference
+## Historical performance reference (before the December 3 stability change)
 
 Measured 2026-08-09 against the development workspace (75 GB, 8,459 files, 193
 `.nadoc` files):

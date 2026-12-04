@@ -21,6 +21,26 @@ JSON reopen and independent input replay. `frontend/e2e/cluster_latency.spec.js`
 exercises strand selection → Make Cluster, dissolution, Revert and Undo with a
 500 ms per grouping-operation assertion including two animation frames.
 
+December 4 Sweep edits with explicit scaffold sequencing: `part_recipe_edit`
+collects scaffold selection evidence during independent source replay, then
+`part_sequence_edit_binding` rebinds a missing sequence target to the unique
+scaffold occupying the same directed helices. The rewritten target is stored in
+the rebuilt feature parameters; ordinary independent replay remains strict.
+Shared/split/merged footprints refuse rebinding. No recovery snapshots or
+first-scaffold fallback are used. Regression: `test_sweep_sequence_edit.py`;
+the new-loadout browser flow in `sweep_history.spec.js` now includes explicit
+scaffold sequencing before the Sweep edit.
+
+December 3 scrubber visibility: `ui/feature_scrub_rail.js` keeps the history
+thumb inside the visible sidebar rail, below the sticky loadout bar. Scrolling
+clamps only its displayed position; the selected history step stays unchanged.
+Part, assembly-feature and assembly-configuration timelines share this behavior.
+The panel resolves its current `.sidebar-column-body` after sidebar-stack
+reparenting and captures non-bubbling column scrolls; bottom-following uses the
+same owner. Five focused unit tests and three browser checks pass, including
+read-only full-app VoltronCoreArm (94 entries), pinned through scrolling until
+the selected feature enters view. See MV-76 for remaining coverage.
+
 December1 Save Selection as New Part (File menu): `backend/core/part_selection_extract.py`
 + `backend/api/part_selection_save.py` slice a native (empty-root, cursor-at-end) part's
 history to the selected helices and the entities wholly on them. Static contracts

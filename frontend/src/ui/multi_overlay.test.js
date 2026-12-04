@@ -183,3 +183,59 @@ it('refreshes every simulation layer, preserves the camera, and ignores identica
     expect(api.layers[3].effectiveRepresentation).toBe('cylinders')
   } finally { api.dispose() }
 })
+
+it('compares selected states with cached filtering and draws full-opacity highlights last', async () => {
+  document.body.innerHTML = '<div id="right-multi-overlay-body"></div><canvas id="canvas"></canvas>'
+  const source = {
+    options: vi.fn(async () => ({ loadouts: [{ id: 'other', name: 'Other' }], features: [{ position: 0, label: 'Sweep' }] })),
+    build: vi.fn(async layer => {
+      const scene = new THREE.Scene()
+      scene.add(new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshBasicMaterial()))
+      if (layer.includeComparison) scene.comparisonGeometry = {
+        points: new Map([['part/n/a/axis', [layer.loadoutId ? 3 : 0, 0, 0]], ['part/n/b/axis', [layer.loadoutId ? .1 : 0, 1, 0]]]), edges: new Map(),
+      }
+      return scene
+    }),
+  }
+  let renderFn
+  const draws = []
+  const renderer = { autoClear: true, setViewport: vi.fn(), setScissorTest: vi.fn(), clearDepth: vi.fn(),
+    render: scene => draws.push(scene.children.filter(child => child.visible).map(child => child.name)),
+  }
+  const api = initMultiOverlay({ document, scene: new THREE.Scene(), camera: new THREE.PerspectiveCamera(), canvas: document.getElementById('canvas'),
+    renderer, controls: { target: new THREE.Vector3(), update: vi.fn() }, store: { getState: () => ({}) }, comparisonSource: source,
+    setRenderFn: fn => { renderFn = fn }, resetRenderFn: vi.fn(), setRepresentation: vi.fn(), setColoringMode: vi.fn() })
+  try {
+    await api.configure({ count: 2, sources: [{}, { loadoutId: 'other' }] })
+    await vi.waitFor(() => expect(document.querySelectorAll('.mv-loadout')[1].value).toBe('other'))
+    expect(document.querySelector('.mv-history').title).toBe('Layer 1 feature log position')
+    const toggle = document.querySelector('.mo-highlight-differences')
+    const initialCalls = source.build.mock.calls.length
+    toggle.click()
+    await vi.waitFor(() => expect(document.querySelector('.mv-difference-status').textContent).toContain('2 moved'))
+    expect(source.build).toHaveBeenCalledTimes(initialCalls + 2)
+    expect(document.querySelector('.mv-difference-status').textContent).toContain('Layer 1 is the reference')
+    const slider = document.querySelector('.mv-difference-limit'), calls = source.build.mock.calls.length
+    for (const value of ['.2', '2', '1']) { slider.value = value; slider.dispatchEvent(new Event('input')) }
+    expect(document.querySelector('.mv-difference-spinner').hidden).toBe(false)
+    expect(() => api.getBroadcastView()).toThrow('Waiting')
+    await vi.waitFor(() => expect(document.querySelector('.mv-difference-status').textContent).toContain('1 moved'))
+    expect(source.build).toHaveBeenCalledTimes(calls)
+    const opacity = document.querySelectorAll('.mo-opacity')[1]
+    opacity.value = '0'; opacity.dispatchEvent(new Event('input'))
+    const group = api.layers[1].renderScene.getObjectByName('multi-view-differences')
+    expect(group.children[0].material.opacity).toBe(1)
+    expect(group.children[0].material.depthWrite).toBe(false)
+    renderFn()
+    expect(draws.slice(0, 2).flat()).not.toContain('multi-view-differences')
+    expect(draws.slice(2)).toEqual([['multi-view-differences'], ['multi-view-differences']])
+    toggle.click()
+    expect(document.querySelector('.mv-difference-limit')).toBeNull()
+    expect(api.layers[1].renderScene.getObjectByName('multi-view-differences')).toBeUndefined()
+    toggle.click()
+    await vi.waitFor(() => expect(document.querySelector('.mv-difference-status').textContent).toContain('1 moved'))
+    expect(source.build).toHaveBeenCalledTimes(calls)
+    await api.activate(0)
+    expect(document.querySelector('.mv-difference-spinner').hidden).toBe(true)
+  } finally { api.dispose() }
+})

@@ -185,3 +185,18 @@ def test_watchdog_does_not_kill_while_owner_and_deadline_are_healthy(
     )
     assert client.terminated == []
     assert report["trigger"] is None
+
+
+def test_confirmed_remote_video_owner_survives_local_loss_but_not_deadline(tmp_path,monkeypatch):
+    import json
+    from backend.video import durable
+    args=_args(tmp_path);args.remote_owner_record=tmp_path/'video.json'
+    args.remote_owner_record.write_text(json.dumps({'pod_id':'target','deadline':args.deadline}))
+    monkeypatch.setattr(durable,'remote_owned',lambda _:True)
+    monkeypatch.setattr(SCRIPT_MODULE,'process_identity_alive',lambda *_:False)
+    async def no_sleep(_):pass
+    for now,expected in [(datetime(2026,9,4,18,0,tzinfo=timezone.utc),[]),
+                         (datetime(2026,9,4,18,6,tzinfo=timezone.utc),[('target','independent_watchdog:terminate_deadline')])]:
+        client=_FakeClient([[SimpleNamespace(id='target')],[]])
+        asyncio.run(SCRIPT_MODULE.run_watchdog(args,client=client,sleep=no_sleep,now=lambda:now))
+        assert client.terminated==expected

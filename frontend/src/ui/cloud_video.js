@@ -1,3 +1,4 @@
+import {errorDetailToMessage} from '../api/client.js'
 import {holdMediaExport} from '../shared/media_export_activity.js'
 import {initDedicatedRange} from './dedicated_local_video.js'
 import {backendRenderer,submitBackendVideo,usesBackendWorker} from './backend_local_video.js'
@@ -13,7 +14,7 @@ export function initCloudVideo({anchor,getSpec,getLocalArgs,fetchImpl=fetch}) {
   const button=document.createElement('button');button.className=anchor?.className||'pxr-btn';button.textContent='Render on RunPod';button.id='photo-runpod-export-btn';anchor?anchor.after(button):document.body.append(button)
   const dialog=document.createElement('dialog');dialog.className='cloud-video modal modal--xl';dialog.setAttribute('aria-label','Render on RunPod')
   dialog.innerHTML=`<header class="modal__header"><span class="modal__title">Render on RunPod</span></header><div class="modal__body"><p class="cloud-summary"></p>
-    <p>Rendering uses the captured Appearance settings on the selected GPU. Completed frames are downloaded as checkpoints. Jobs continue when this dialog closes.</p>
+    <p>Rendering uses the captured Appearance settings on the selected GPU. Completed frames are downloaded as checkpoints. Jobs continue when this dialog closes. After remote supervision is armed, rendering can also continue while this computer is off. The pod saves the finished video to persistent storage and terminates; NADOC retrieves it on reconnect.</p>
     <div class="cloud-inputs"><label>First frame (0-based)<input data-start type="number" min="0" value="0"></label>
     <label>Frame count<input data-count type="number" min="1"></label>
     <label>Format<select data-format><option value="mp4">MP4 (H.264)</option><option value="webm">WebM (VP9)</option></select></label>
@@ -29,7 +30,7 @@ export function initCloudVideo({anchor,getSpec,getLocalArgs,fetchImpl=fetch}) {
   async function api(path,options={}) {
     const response=await fetchImpl(`/api/video-jobs${path}`,options)
     const value=await response.json()
-    if(!response.ok)throw new Error(typeof value.detail==='string'?value.detail:JSON.stringify(value.detail??value))
+    if(!response.ok)throw new Error(errorDetailToMessage(value.detail, `Video request failed (${response.status})`))
     return value
   }
   let releaseNativePreview=null, localJobId=null, liveProgress=null, cancelLocal=null, rowsCache=[], pollVersion=0, pollInFlight=false
@@ -49,10 +50,11 @@ export function initCloudVideo({anchor,getSpec,getLocalArgs,fetchImpl=fetch}) {
     if(!preview){$('[data-resources]').textContent='Refresh to check current availability, time and cost.';gate();return}
     $('[data-resources]').innerHTML=`${renderPreflightRows({checks:preview.checks})}
       <p>Account balance: ${formatCost(preview.balance?.balance)} · ${preview.live_pods?.length??0} pods currently billing</p>${(preview.live_pods??[]).map(p=>`<small>${esc(p.id)} · ${esc(p.status)} · ${formatCost(p.cost_per_hr)}/h</small><br>`).join('')}
+      ${(preview.trajectory_dependencies??[]).length?`<p>Compact trajectory transfer: ${preview.trajectory_dependencies.reduce((n,r)=>n+r.frames.length,0)} selected source frames, including playback preparation and interpolation neighbors. DNA coordinates and shared topology are uploaded; full trajectory files stay local.</p>`:''}
       <p>Local free space: ${(preview.storage_free_bytes/1e9).toFixed(1)} GB. No network volume is required; frames are copied back to this machine.</p>
       <div class="cloud-gpu-list" role="group" aria-label="Available GPUs"><div class="cloud-gpu-grid cloud-gpu-heading"><span>GPU / memory / stock</span><span>Rate</span><span>Estimated time / speed vs local</span><span>Estimated cost / allowance</span></div>
       ${preview.gpus.map(row=>{const badge=stockBadge(row.available);return `<button type="button" class="cloud-gpu-grid ${selected===row.key?'selected':''}" data-gpu="${esc(row.key)}" aria-pressed="${selected===row.key}" ${row.available?'':'disabled'}><span>${esc(row.label)} · ${row.vram_gb} GB<br><small style="color:${badge.color}">${badge.text}</small></span><span>${formatCost(row.rate)}/h</span><span>${formatRelaxTime(row.estimate.hours)}<br><small>${row.estimate.relative_speed?`${row.estimate.relative_projected?'~':''}${row.estimate.relative_speed.toFixed(2)}× local rendering speed${row.estimate.relative_projected?' (projected)':''}`:'Relative speed uncalibrated'}</small></span><span>${formatCost(row.estimate.cost)} / ${formatCost(row.estimate.planning_cost)}<br><small title="${esc(row.estimate.basis??'')}">${row.estimate.calibrated?`Measured · ${row.estimate.measured_frames??'?'} frames`:row.estimate.projected?'Projected':'Provisional'}</small></span></button>`}).join('')}</div>
-      <p>Measured estimates use median frame times for matching workloads and GPUs. Relative speed compares medians over overlapping frames against your local GPU. Held frames that reuse an image can lower the median; other animation frames may take longer. Unmeasured combinations use a provisional RTX 4090 reference; a faster rendering rate does not include cloud startup or transfer time. Allowance includes a 3× provisional margin (1.5× for a matching measured reference); the spending cap is a separate hard limit. Setup and disk billing are included approximately.</p>`
+      <p>Matching active streaming exports use observed wall-clock throughput, including preparation waits. Completed references use measured frame times for matching workloads and GPUs. Relative speed compares medians over overlapping frames against your local GPU. Held frames that reuse an image can lower the median; other animation frames may take longer. Unmeasured combinations use separate provisional RTX 4090 references for dedicated non-EM and EM rendering; concurrent preparation and rendering use the slower stage. A faster rendering rate does not include cloud startup or transfer time. Allowance includes a 3× provisional margin (1.5× for matching measured or live throughput); the spending cap is a separate hard limit. Setup and disk billing are included approximately.</p>`
     for(const row of dialog.querySelectorAll('[data-gpu]'))row.onclick=()=>{selected=row.dataset.gpu;paint()}
     gate()
   }

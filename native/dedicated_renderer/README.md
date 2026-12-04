@@ -355,3 +355,59 @@ scroll; Cancel stops preparation and requests worker cancellation.
 `video_progress_layout.spec.js` checks both flows and changing estimates with
 staged backend receipts (no rental), at 900px and 720px window heights. This UI
 check supplements the real native movie check above.
+
+### Streaming preparation and rendering
+
+RunPod workers prepare and render concurrently by default.
+`NADOC_VIDEO_STREAMING=1` also opts the local background video worker into this
+pipeline; local workers otherwise submit a complete package. Worker receipts
+record `streaming` and concurrent preparation/rendering progress.
+
+The producer commits immutable `frame-NNNNNN.json` manifests after their referenced
+assets pass checksums. The first commit starts one persistent OptiX session; a
+four-frame queue bounds how far capture can run ahead. Shared assets remain
+content-addressed. The consumer waits for each committed frame, publishes finished
+PNG checkpoints immediately, and encodes only after the final seal is verified.
+Producer heartbeats are separate from rendering updates, so a disconnected producer
+cannot be kept alive by renderer polling. Cancellation works while waiting; a
+sealed stream can resume its verified completed prefix. An unsealed inner job
+requires new preparation (outer-worker PNG checkpoints remain recoverable).
+
+Job receipt updates now use a process lock so concurrent preparation and rendering
+do not overwrite each other's progress. The initial trajectory-cache preparation
+still runs before per-frame capture; streaming does not remove that startup cost.
+
+### Offline RunPod completion
+
+New cloud exports require an accessible existing RunPod network volume and its S3
+credentials (configured in Clusters). The GPU need not be in that volume's region:
+final results are transferred through the S3 API rather than mounting the volume.
+The review reports this prerequisite and the existing volume's ongoing storage
+billing. Resume upgrades older cancelled exports to the same supervision path;
+their frozen rendering runtime and downloaded PNG prefix remain unchanged.
+
+Before bootstrap, the controller installs a stdlib pod supervisor and a separate
+absolute-deadline guard. It follows the simulation deadman's exact-pod DELETE and
+independently revocable `~/.runpod_key_kill` convention (account-key fallback),
+but deliberately does not require a local heartbeat. The S3 and deletion credentials
+are transferred by SSH into a mode-0600 file, never a runtime archive, command-line
+argument, public job receipt, or log. The remote supervisor is confirmed before
+`remote_supervisor_ready` permits the local watchdog to ignore controller loss.
+The local watchdog still enforces the original spending deadline.
+
+On successful rendering, the supervisor uploads the final movie to an attempt-specific
+`nadoc-video/<job>/<attempt>/` prefix, reads it back to verify SHA-256, then publishes
+and verifies its identity-bound completion receipt before deleting its exact pod.
+Failure and deadline paths also delete the pod, retrying transient API failures.
+Upload attempts are bounded; permanent storage failure cannot promise a recovered
+movie. Local PNG checkpoints remain usable. The independent remote deadline guard
+continues even if the rendering supervisor dies or stalls.
+
+On API startup, background recovery polls persistent receipts for jobs whose local
+controller was lost. It verifies job/input/pod identities and the downloaded video
+checksum before publication, and confirms provider absence. It retrieves before
+orphan cleanup. Temporary storage/network failures remain retryable, including after
+pod deletion. Results remain on the existing network volume as a backup; there is
+currently no automatic remote retention cleanup. Offline spend without an observed
+termination time is conservative through the armed deadline, not host downtime;
+provider billing is authoritative.

@@ -359,7 +359,7 @@ export function initFileOpen({
     return raw.replace(/\.[^.]+$/, '') || raw
   }
 
-  async function openPartFromServer(path, name) {
+  async function openPartFromServer(path, name, prepared) {
     const task = tasks.begin()
     if (!task) return false
     showFileLoad('Opening Part')
@@ -369,7 +369,7 @@ export function initFileOpen({
       flAppendLog('Server is reading, migrating and validating the design…')
       resetForNewDesign()
       const partName = _partNameFromPath(path, name)
-      const opened = await api.openLibraryPart(path, partName, { isCancelled: () => task.cancelled })
+      const opened = await api.openLibraryPart(path, partName, { prepared, isCancelled: () => task.cancelled })
       if (await tasks.cancelled(task)) return false
       if (opened) {
         const identityMessages = {

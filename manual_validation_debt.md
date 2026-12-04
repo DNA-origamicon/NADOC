@@ -1967,3 +1967,21 @@ in `frontend/e2e/extrude_defaults.spec.js` and
 `frontend/src/scene/slice_plane_selection.test.js`. Execution was blocked by another
 session's long-running corner continuity check holding the validation guard;
 syntax and diff checks passed, but unit/browser/smoke checks remain pending.
+
+### MV-76 — Feature log edge-railed scrubber (PARTLY VERIFIED, 2026-12-03)
+
+In the full app, open a long feature history and scroll the selected feature
+offscreen in each direction. Confirm the circle stays below the sticky loadout
+controls or above the sidebar bottom, can be dragged to a visible feature, and
+a click without movement leaves history unchanged. Repeat in assembly history
+and configurations, with expanded clusters and after resizing the sidebar.
+Five focused unit tests and three Chromium tests passed. Full-app read-only
+`VoltronCoreArm.nadoc` (94 entries) was opened through the file-open UI, with
+the library request redirected to in-memory import to avoid identity writes,
+workspace saves blocked, and source bytes checked unchanged. Its selected last
+feature moved from screen Y=1809 to Y=917 while the thumb stayed at Y=704;
+at Y=694 the thumb aligned with the now-visible feature. Viewer rendering was
+paused through the test hook to keep this sidebar-only check responsive under
+headless rendering. Both edge drag gestures passed with the isolated panel.
+Remaining: full-app assembly/configuration and expanded-cluster gestures, and
+actual backend seek replay. No molecular fixtures were authored.

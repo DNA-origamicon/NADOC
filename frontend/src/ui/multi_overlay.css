@@ -12,3 +12,6 @@
 .mo-opacity { width:90px; }
 .mo-loading { display:none; color:#8b949e; font-size:9px; }
 .mo-layer-row[data-ready="false"] .mo-loading { display:inline; }
+
+.mo-layer-row .mv-source-controls { grid-column:2 / -1; display:flex; gap:5px; flex-wrap:wrap; }
+.mo-viewport-controls { max-width:calc(100% - 16px); }

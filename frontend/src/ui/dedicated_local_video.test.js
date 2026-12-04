@@ -63,3 +63,32 @@ it('waits for the creation receipt so cancellation cannot orphan an untracked jo
  expect(s.calls.at(-1)[0]).toMatch(/\/cancel$/)
  expect(s.a.player.play).not.toHaveBeenCalled()
 })
+it('streams frame zero before preparing frame one and seals after the final frame',async()=>{
+ const s=setup(),events=[]
+ const original=s.fetchImpl
+ s.a.player.seekTo=t=>events.push(`seek:${t}`)
+ s.fetchImpl=async(path,options)=>{if(path.includes('/frame/')||path.endsWith('/seal'))events.push(path.split('/').slice(-2).join('/'));return original(path,options)}
+ await renderDedicatedVideo(s.a,{fetchImpl:s.fetchImpl,range:{start:0,count:2},streaming:true})
+ expect(events).toEqual(['seek:0','frame/0',`seek:${1/30}`,'frame/1','job/seal'])
+ expect(s.calls.some(([p])=>p.endsWith('/start'))).toBe(false)
+})
+it('does not prepare a fifth queued frame until the renderer advances',async()=>{
+ const s=setup(),original=s.fetchImpl
+ let release,blocked=false
+ const gate=new Promise(resolve=>{release=resolve})
+ s.fetchImpl=async(path,options)=>{
+  if(path==='/api/video-jobs/job'){
+   if(s.seeks.length===4){
+    if(!blocked){blocked=true;return {ok:true,json:async()=>({status:'rendering',completed_frames:0})}}
+    await gate;return {ok:true,json:async()=>({status:'rendering',completed_frames:4})}
+   }
+   if(s.seeks.length<5)return {ok:true,json:async()=>({status:'rendering',completed_frames:0})}
+  }
+  return original(path,options)
+ }
+ const done=renderDedicatedVideo(s.a,{fetchImpl:s.fetchImpl,range:{start:0,count:5},streaming:true})
+ await vi.waitFor(()=>expect(blocked).toBe(true))
+ expect(s.seeks).toHaveLength(4)
+ release();await done
+ expect(s.seeks).toHaveLength(5)
+})

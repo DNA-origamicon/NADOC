@@ -176,3 +176,20 @@ def test_latest_paired_benchmark_wins_independent_of_file_order(tmp_path,monkeyp
         store.write(folder/f'{name}.json',{'workload':work,'device':device,'created_at':created,
                     'family':family(s,'optix'),'samples':{'0':seconds,'1':seconds}})
     assert hardware_reference(s,'NVIDIA RTX 2080 SUPER')['rtx 4090']==4
+
+
+def test_failed_worker_log_is_retained_before_pod_teardown(tmp_path):
+    import asyncio
+    from backend.video.controller import retain_worker_log
+    class Connection:
+        async def run(self, command, **kwargs):
+            assert command == 'tail -c 16000 /workspace/video-job/worker.log'
+            assert kwargs['timeout'] == 10
+            return SimpleNamespace(stdout='underlying preparation failure')
+    asyncio.run(retain_worker_log(Connection(), tmp_path))
+    assert (tmp_path/'worker-tail.log').read_text() == 'underlying preparation failure'
+    class Disconnected:
+        async def run(self, *args, **kwargs):
+            raise RuntimeError('SSH disconnected')
+    asyncio.run(retain_worker_log(Disconnected(), tmp_path))
+    assert (tmp_path/'worker-log-error.txt').read_text() == 'SSH disconnected'

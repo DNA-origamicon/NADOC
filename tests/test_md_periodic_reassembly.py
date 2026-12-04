@@ -44,3 +44,39 @@ def test_even_strand_ties_never_produce_half_cell_translations():
         np.testing.assert_allclose(shifts, np.rint(shifts), atol=1e-12)
         for strand in np.unique(ids):
             np.testing.assert_allclose(np.diff(shifts[ids == strand], axis=0), 0, atol=1e-12)
+
+
+def test_p1_local_unpaired_bases_follow_their_connected_strand():
+    fixture = json.loads((Path(__file__).parent / 'fixtures/md_p1_local_unpaired_images.json').read_text())
+    ids = np.asarray(fixture['strand_ids'])
+    eq = np.asarray(fixture['reference'])
+    rigid, snap = np.asarray(fixture['rigid']), np.asarray(fixture['snap'])
+    for raw, box in zip(fixture['raw'], fixture['boxes']):
+        box = np.asarray(box)
+        whole = _unwrap_min_image(np.asarray(raw), box, ids)
+        actual, _ = reassemble_to_posed_reference(
+            whole, box, eq, eq[rigid].mean(axis=0), rigid, snap, ids)
+        for strand in np.unique(ids):
+            rows = ids == strand
+            np.testing.assert_allclose(np.diff(actual[rows], axis=0),
+                                       np.diff(whole[rows], axis=0), atol=1e-12)
+            assert np.linalg.norm(np.diff(actual[rows], axis=0), axis=1).max() < 0.85
+        np.testing.assert_allclose((actual - whole) / box,
+                                   np.rint((actual - whole) / box), atol=1e-12)
+        # This recorded assembly was already intact: no relative strand move.
+        np.testing.assert_allclose((actual - whole) - (actual - whole)[0], 0, atol=1e-12)
+
+
+def test_entirely_unanchored_strand_stays_in_its_recorded_image():
+    rng = np.random.default_rng(22)
+    eq = rng.normal(size=(30, 3))
+    ids = np.repeat(np.arange(3), 10)
+    box = np.full(3, 10.)
+    rigid = snap = ids != 2
+    measured = eq.copy()
+    measured[ids == 1] += box
+    measured[ids == 2] += 3 * box
+    actual, _ = reassemble_to_posed_reference(
+        measured, box, eq, eq[rigid].mean(axis=0), rigid, snap, ids)
+    np.testing.assert_array_equal(actual[ids == 2], measured[ids == 2])
+    assert aligned_rmsd_nm(actual[rigid], eq[rigid]) < 1e-10

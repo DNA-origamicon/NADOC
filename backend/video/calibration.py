@@ -44,6 +44,8 @@ def record_job(directory, *, destination=None):
     row = {'id':job['id'], 'workload':key,'renderer':renderer,'device':device_key(device),
            'device_label':device,'target':target,'samples':samples,'created_at':job['created_at'],
            'family':family(spec,renderer)}
+    if job.get('pipeline_frame_seconds', 0) > 0:
+        row['pipeline_frame_seconds'] = job['pipeline_frame_seconds']
     store.write((destination or store.root().parent)/'.video_calibration'/f"{job['id']}-{target}.json", row)
     return row
 
@@ -126,6 +128,8 @@ def calibrated_estimate(spec, rate, gpu, local_device=None):
                 projected=True
                 break
     result = estimate(spec, rate, gpu, frame_seconds)
+    if row and row.get('pipeline_frame_seconds', 0) > 0:
+        result = estimate(spec, rate, gpu, max(frame_seconds, row['pipeline_frame_seconds']))
     result.update(timing_statistic='median' if row or projected else 'reference',relative_speed=relative or reference.get(key),local_device=local_device,
                   relative_projected=relative is None and key in reference,
                   projected=projected,measured_frames=len(row['samples']) if row else 0,
@@ -137,4 +141,35 @@ def calibrated_estimate(spec, rate, gpu, local_device=None):
         result['calibrated']=False
         result['planning_cost']=result['cost']*3
         result['basis']='Projected from your measured render and paired GPU benchmarks; not measured on this workload/GPU'
+    live = live_reference(spec, gpu)
+    if live:
+        result = {**result, **estimate(spec, rate, gpu, live['seconds'])}
+        result.update(calibrated=False, projected=True, timing_statistic='elapsed throughput',
+                      measured_frames=live['frames'], reference_job_id=live['id'],
+                      planning_cost=result['cost']*1.5,
+                      basis='Observed throughput of matching streaming export, including preparation waits; setup allowance included. Partial-run throughput may change over the remaining animation.')
     return result
+
+
+def live_reference(spec, gpu):
+    """Use matching streaming throughput, including eligible partial runs."""
+    key, renderer = workload(spec)
+    candidates = []
+    for path in store.root().glob('*/job.json'):
+        try:
+            job = json.loads(path.read_text())
+            progress = job.get('progress') or {}
+            count = progress.get('completed_frames', 0)
+            if (job.get('status') not in ('rendering','checkpointing','completed') or
+                    not progress.get('streaming') or count < 20 or
+                    job.get('timing_target') != 'runpod' or device_key(job.get('gpu')) != device_key(gpu)):
+                continue
+            source = json.loads((path.parent/'input.json').read_text())
+            if workload(source) != (key, renderer):
+                continue
+            seconds = job.get('pipeline_frame_seconds') or (progress['updated_at']-job['created_at'])/count
+            if math.isfinite(seconds) and seconds > 0:
+                candidates.append({'id':job['id'], 'frames':count, 'seconds':seconds, 'created_at':job['created_at']})
+        except (OSError, ValueError, KeyError, TypeError):
+            continue
+    return max(candidates, key=lambda row:row['created_at']) if candidates else None

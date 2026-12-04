@@ -21,9 +21,9 @@ FORMATS = ("nadoc-dedicated-video-v1", "nadoc-dedicated-video-v2")
 
 
 class RenderPackage:
-    def __init__(self, path):
+    def __init__(self, path, *, manifest="manifest.json"):
         self.path = Path(path).resolve()
-        raw = (self.path / "manifest.json").read_bytes()
+        raw = (self.path / manifest).read_bytes()
         self.digest = hashlib.sha256(raw).hexdigest()
         self.spec = json.loads(raw)
         if self.spec["format"] not in FORMATS:
