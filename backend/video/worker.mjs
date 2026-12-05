@@ -8,6 +8,7 @@ import {createHash} from 'node:crypto'
 import {resolve} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {chromium} from '../../frontend/node_modules/playwright/index.mjs'
+import {requireFreePorts,requireRunning,retainedFrameOffset} from './worker_startup.mjs'
 const directory=resolve(process.argv[2]),spec=JSON.parse(await readFile(`${directory}/input.json`,'utf8'))
 // Compact dependencies contain no symlinks or original trajectory files.
 if (await access(`${directory}/trajectory.tar.gz`).then(() => true, error => {if (error.code === 'ENOENT') return false; throw error})) {
@@ -26,7 +27,7 @@ const atomic=async(name,data)=>{await writeFile(`${directory}/${name}.tmp`,JSON.
 const stageState={};let currentStage=null
 const noteStage=stage=>{if(stage?.key){stageState[stage.key]={done:stage.done??0,total:stage.total??0};currentStage=stage.key}}
 const receipt=(status,extra={})=>{const data={status,streaming,completed_frames:complete,frames:spec.frame_count,frame_timings:{...frameTimings},updated_at:Date.now()/1000,stage:currentStage,stages:{...stageState},...extra};receiptQueue=receiptQueue.then(()=>atomic('progress.json',data));return receiptQueue}
-const start=(cmd,args,options={})=>{const p=spawn(cmd,args,{stdio:'inherit',...options});children.push(p);return p}
+const start=(cmd,args,options={})=>{const p=spawn(cmd,args,{stdio:'inherit',...options});p.on('error',error=>{p.startupError=error});children.push(p);return p}
 const wait=p=>new Promise((resolve,reject)=>{p.on('error',reject);p.on('exit',code=>code===0?resolve():reject(new Error(`Process failed (${code})`)))})
 const exists=async path=>{try{await access(path);return true}catch{return false}}
 // ── Dedicated native renderer (backend local exports) ─────────────────────────
@@ -43,10 +44,12 @@ const innerApi=async(path,options={})=>{
 const readInner=async id=>JSON.parse(await readFile(`${innerRoot()}/${id}/job.json`,'utf8'))
 async function retainedInner(){
   let names=[];try{names=await readdir(innerRoot())}catch{return null}
+  const candidates=[]
   for(const name of names){
-    try{const job=await readInner(name);if(job.package_ready&&job.status!=='completed'&&await exists(`${innerRoot()}/${name}/package/manifest.json`))return job.id}catch{}
+    try{const job=await readInner(name);if(job.package_ready&&job.status!=='completed'&&await exists(`${innerRoot()}/${name}/package/manifest.json`))candidates.push(job.id)}catch{}
   }
-  return null
+  if(candidates.length>1)throw new Error('Multiple retained native packages; cannot safely select a scene to resume')
+  return candidates[0]??null
 }
 const INNER_STAGES={queued:'starting',starting:'starting',rendering:'rendering',encoding:'encoding',verifying:'verifying'}
 let nativeOwnsProgress=false,partialFrame=-1,partialMax=0
@@ -97,7 +100,8 @@ async function finishDedicated(id){
   complete=spec.frame_count
 }
 async function resumeDedicated(id){
-  try{frameOffset=JSON.parse(await readFile(`${innerRoot()}/${id}/outer-offset.json`,'utf8')).frameOffset??0}catch{frameOffset=0}
+  const record=JSON.parse(await readFile(`${innerRoot()}/${id}/outer-offset.json`,'utf8'))
+  frameOffset=retainedFrameOffset(record,await readInner(id),spec)
   await receipt('starting',{detail:'Resuming the prepared native graphics package'})
   await innerApi('')
   await innerApi(`/${id}/finish-local`,{method:'POST'})
@@ -152,6 +156,7 @@ async function renderDedicated(page){
 let resumedNative=false
 const env={...process.env,...(profiling?{NADOC_OPTIX_PROFILE_DIR:directory}:{}),NADOC_WORKSPACE:`${directory}/workspace`,NADOC_DISABLE_SESSION_CACHE:'1',NADOC_RUNPOD_AUTOCONNECT:'0',NADOC_SHARE_AUTOSTART:'0',VITE_API_PORT:apiPort}
 try{
+  await requireFreePorts([apiPort,uiPort])
   await mkdir(`${directory}/frames`,{recursive:true});await mkdir(env.NADOC_WORKSPACE,{recursive:true})
   await writeFile(`${directory}/document.json`,JSON.stringify(spec.document))
   // Backend local jobs: booting the private app is part of preparation (the
@@ -163,7 +168,7 @@ try{
   start(process.execPath,['node_modules/vite/bin/vite.js','--config',configPath,'--host','127.0.0.1','--port',uiPort,'--strictPort'],{cwd:resolve('frontend'),env})
   for(const url of [`http://127.0.0.1:${apiPort}/docs`,`http://127.0.0.1:${uiPort}`]){
     let ready=false
-    for(let i=0;i<120;i++){try{ready=(await fetch(url)).ok}catch{}if(ready)break;await new Promise(r=>setTimeout(r,500))}
+    for(let i=0;i<120;i++){requireRunning(children);try{ready=(await fetch(url,{signal:AbortSignal.timeout(2000)})).ok}catch{}requireRunning(children);if(ready)break;await new Promise(r=>setTimeout(r,500))}
     if(!ready)throw new Error('Application startup timed out')
   }
   if(spec.renderer==='dedicated'){

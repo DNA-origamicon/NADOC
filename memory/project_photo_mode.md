@@ -18,6 +18,16 @@ metadata:
 
 # Photo mode
 
+## Worker startup audit — December 5, 2026
+
+See [audit](../docs/audits/video_startup_20261205/README.md). New workers reject
+occupied application ports and failed startup processes; native recovery requires
+an explicit consistent frame offset and refuses multiple eligible packages.
+Historical axis-rebuild fix remains present; this audit did not rerun the cloud
+241-versus-7-mesh experiment. Transient view-state capture, immutable local retry
+dependencies and per-frame content comparison remain open fidelity work. Frozen
+old job runtimes do not automatically receive these changes.
+
 ## Inactive settings and native defaults — December 3, 2026
 
 Appearance settings remain editable before activation and after exit. Profiles
