@@ -1,0 +1,20 @@
+.efield-presentation-toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  color: var(--color-text-secondary);
+  font: var(--weight-regular) var(--text-xs)/var(--leading-normal) var(--font-ui);
+}
+.efield-presentation-toggle > label { display: flex; align-items: center; gap: var(--space-2); cursor: pointer; }
+.efield-presentation-toggle > .btn { margin-left: auto; }
+.efield-presentation-toggle input { accent-color: var(--color-accent); }
+.efield-presentation-settings {
+  min-width: 0;
+  color: var(--color-text-primary);
+  font: var(--weight-regular) var(--text-sm)/var(--leading-normal) var(--font-ui);
+}
+.efield-presentation-settings__fields { display: grid; gap: var(--space-3); }
+.efield-presentation-settings .select { min-width: 7rem; color-scheme: dark; }
+.efield-presentation-settings .select option { background: var(--color-bg-surface); color: var(--color-text-primary); }
+.efield-presentation-settings input[type=color] { width: var(--control-lg); padding: var(--space-1); cursor: pointer; }

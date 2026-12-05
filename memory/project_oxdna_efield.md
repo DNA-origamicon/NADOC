@@ -147,3 +147,22 @@ a selected torque job restores its overlays. Ordinary pre-job anchor setup and
 other engines remain independent. Covered by the integrated lifecycle case in
 `oxdna_torsion.test.js` and the running-app evidence in
 `.development-artifacts/torsion-refinement-20261129/viewport.json`.
+
+## Presentation direction annotation — December 4, 2026
+
+All shared E-field cards now include a default-off “Show direction arrow” toggle
+below the numeric direction inputs, with a gear opening the shared NADOC small modal (standard buttons, theme tokens,
+centered placement and dark dropdown options) for
+flat/thick geometry, arrow color (yellow by default), and outline color. This is
+a fixed upper-right viewport overlay labeled “E-field direction”; it projects the
+card's existing direction into the current camera frame. It has no drag/control
+behavior and does not change the field payload or enable a force. Engine changes
+select the corresponding annotation settings; card collapse and display-preserving
+tabs retain it. The existing world-space control gizmo and its offset are separate.
+The annotation is a DOM/SVG viewport overlay, not part of canvas-only image exports.
+
+Thick-arrow border correction: cull rear-facing and edge-on surfaces with outward
+face winding, then draw visible side walls before the visible cap. Sorting every
+face by average depth produces false rear edges across the cap. The regression
+checks SVG paint visibility against an independent extruded-mesh ray oracle over
+40 orientations, including oblique and edge-on views.

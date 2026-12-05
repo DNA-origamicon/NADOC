@@ -345,6 +345,7 @@ import { initMrdnaConnections } from './scene/mrdna_connections.js'
 import { initOxdnaInputOverlay } from './scene/oxdna_input_overlay.js'
 import { initOxdnaLive } from './ui/oxdna_live_controller.js'
 import { initMdEngines }   from './ui/md_engines.js'
+import { initEfieldPresentation } from './scene/efield_presentation.js'
 import { initEfieldGizmo } from './scene/efield_gizmo.js'
 import { initTorqueAxisGizmo } from './scene/torque_axis_gizmo.js'
 import { torqueDesignCenter, torqueSelectionCenter } from './scene/torque_selection_center.js'
@@ -1621,10 +1622,9 @@ async function main() {
   // ⚠ markers update immediately — driven by the client's `nadoc:design-changed` event
   // on every design sync; both panels self-listen, so no store subscription here.)
   // E-field setup: direction/magnitude arrow gizmo + anchor picker + Run field
-  // (appends a field stage to the panel's selected completed oxDNA job).
   let _viewToolButtons = null   // assigned at initViewToolButtons (further down)
   const efieldGizmo = initEfieldGizmo(scene, camera, canvas, controls)
-
+  initEfieldPresentation({ canvas, getCamera: getRenderCamera, addFrameCallback, removeFrameCallback })
   // Forward-declared (assigned at initEngineSelector below): _refreshAnchorGlow reads it to
   // pick the on-screen engine, and a `const` here would TDZ-throw — not just return
   // undefined — if any future `await` let an anchors-change event land before that line.

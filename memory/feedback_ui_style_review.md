@@ -23,3 +23,28 @@ Inspect the rendered UI in every host where it appears (including 3D and cadnano
 for shared dialogs), at normal viewing size and a constrained viewport. A unit
 test pass alone does not establish visual consistency or visibility. Correct
 mismatches before delivery and report any unverified visual boundary explicitly.
+
+## Explicit standards clarification — December 4, 2026
+
+All NADOC buttons and popups must conform to the existing templates/standards,
+including popup placement, borders, font family/size/weight/color, and dropdown
+menu backgrounds and text. This applies to settings gears and small presentation
+controls just as much as primary tools; browser defaults are not a substitute.
+
+- Use `ui/primitives/button.js` and the shared icon registry for action/icon
+  buttons; use the established size and variant classes rather than custom colors.
+- Use `ui/primitives/modal.js` for centered modal settings, with its shared
+  header, close button, body, footer, backdrop, and viewport limits. For floating
+  CAD tools use `ui/tool_popup.js`; for anchored popovers reuse the relevant
+  placement helper and its viewport clamping. Choose the existing interaction
+  template before implementing placement; do not invent offsets or modal chrome.
+- Use `styles/tokens.css` and `styles/components.css` for borders, radii, shadows,
+  spacing and typography. Use `.input`/`.select` and their size variants. Style
+  dropdown options as well as the closed select: readable theme foreground and
+  background, never an accidental light browser menu in the dark NADOC UI.
+- Scope feature-specific layout CSS narrowly; do not override shared components
+  globally to fix one popup. User-selected illustration/arrow colors are content
+  preferences, separate from UI chrome and its theme tokens.
+- Inspect the actual popup open in the app at normal and constrained sizes:
+  placement, clipping, borders, labels, buttons, focus, and dropdown coloring.
+  Verify Escape/close behavior and focus return to the invoking control.
