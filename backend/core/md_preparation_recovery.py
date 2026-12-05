@@ -9,6 +9,7 @@ from pathlib import Path
 import time
 
 from backend.core.md_preparation_remote import read_state, state_path
+from backend.core.cluster_sessions import manager_for_job
 from backend.core.alpine_transfer_state import atomic_json
 from backend.core.md_preparation_ownership import preparation_owned, recover_owned
 
@@ -25,7 +26,6 @@ def owns_preparation(job, workspace):
 
 async def cancel_preparation(job, workspace):
     """Cancel only the allocation recorded by preparation, never a NAMD allocation."""
-    from backend.core import cluster_ssh
     from backend.core.md_job import MdStatus, finish_runpod_billing
     state = read_state(job.job_dir(workspace))
     if not state or state.get('phase') in ('failed', 'cancelled', 'complete'):
@@ -36,7 +36,7 @@ async def cancel_preparation(job, workspace):
     state['phase'] = 'cancel_pending'
     atomic_json(state_path(job.job_dir(workspace)), state)
     if state['target'] == 'alpine':
-        conn = cluster_ssh.get_manager()
+        conn = manager_for_job(job)
         if not conn.is_connected():
             return {'ok': True, 'status': 'stopped', 'pending_scancel': True}
         allocation = state.get('slurm_job_id')
@@ -109,7 +109,6 @@ async def _recover(job, workspace, state):
 
 
 async def resume_preparations(workspace):
-    from backend.core import cluster_ssh
     from backend.core.md_job import MdJob, MdStatus
     from backend.core.md_prep_progress import is_active_preparation, register_active_preparation, unregister_active_preparation
     for job in await asyncio.to_thread(MdJob.list_jobs, workspace):
@@ -131,7 +130,7 @@ async def resume_preparations(workspace):
                 job.error = 'RunPod preparation was interrupted; its allocation has been released. Retry preparation.'
                 job.save(workspace)
             continue
-        if state['phase'] != 'complete' and not cluster_ssh.get_manager().is_connected():
+        if state['phase'] != 'complete' and not manager_for_job(job).is_connected():
             continue
         register_active_preparation(job.job_id)
         task = asyncio.create_task(recover_owned(_recover, job, workspace, state))

@@ -13,12 +13,13 @@ class EnvironmentCheck(BaseModel):
     settings: SolverClusterSettings
 
 
+@router.post('/solver-cluster/check')
 @router.post('/solver-cluster/alpine-check')
 async def check_environment(body: EnvironmentCheck):
-    from backend.core.alpine_worker import WorkerClient
+    from backend.core.cluster_sessions import manager_for_cluster
     from backend.core.solver_cluster import preflight
     try:
-        await preflight(WorkerClient(), body.engine, body.settings)
+        await preflight(manager_for_cluster(body.settings.cluster_name), body.engine, body.settings)
     except Exception as exc:
         raise HTTPException(422, str(exc)) from exc
     return {'ok': True, 'message': 'Remote Python dependencies are available. GPU execution is checked on the allocated node.'}

@@ -53,7 +53,7 @@ def make_source_tarball(source_dir: Path, out_path: Path) -> Path:
 def build_sbatch(*, build_dir: str, source_name: str, tar_name: str,
                  modules=None, architectures=None, cores: int = 16,
                  partition: str = "acpu", qos: str = "cpu-normal",
-                 walltime: str = "02:00:00") -> str:
+                 walltime: str = "02:00:00", account: str = "", gpus: int = 0, mem_gb: int | None = None) -> str:
     name = _check(source_name, _NAME_RE, "source name")
     tar = _check(tar_name, _NAME_RE, "tarball name")
     mods = [_check(m, _MODULE_RE, "module") for m in (modules or DEFAULT_MODULES)]
@@ -76,7 +76,10 @@ def build_sbatch(*, build_dir: str, source_name: str, tar_name: str,
         f"#SBATCH --output={build_dir}/build_%j.out",
         f"#SBATCH --error={build_dir}/build_%j.out",
         f"#SBATCH --partition={_check(partition, _NAME_RE, 'partition')}",
-        f"#SBATCH --qos={_check(qos, _NAME_RE, 'qos')}",
+        *([f"#SBATCH --qos={_check(qos, _NAME_RE, 'qos')}"] if qos else []),
+        *([f"#SBATCH --account={_check(account, _NAME_RE, 'account')}"] if account else []),
+        *([f"#SBATCH --gpus={int(gpus)}"] if gpus else []),
+        *([f"#SBATCH --mem={int(mem_gb)}G"] if mem_gb else []),
         "#SBATCH --nodes=1",
         f"#SBATCH --ntasks={int(cores)}",
         f"#SBATCH --time={walltime}",
@@ -141,15 +144,16 @@ def build_state() -> dict:
 async def run_build(conn, profile: ClusterProfile, *, source_dir: Path,
                     name: str = "oxdna-adaptive", modules=None, architectures=None,
                     cores: int = 16, partition: str = "acpu",
-                    qos: str = "cpu-normal", walltime: str = "02:00:00") -> dict:
+                    qos: str = "cpu-normal", walltime: str = "02:00:00", account: str = "", gpus: int = 0, mem_gb: int | None = None) -> dict:
     user = getattr(conn, "user", "") or ""
     if not user:
         raise RuntimeError("not connected to the cluster")
     build_dir = build_dir_for(profile, user, name)
     source_dir = Path(source_dir)
     tar_name = f"{_check(name, _NAME_RE, 'build name')}.tar.gz"
-    tar_path = source_dir.parent / tar_name
-    _state.clear(); _state.update(phase="packing", build_dir=build_dir, started_at=time.time())
+    temp = tempfile.TemporaryDirectory(prefix="nadoc-cluster-build-")
+    tar_path = Path(temp.name) / tar_name
+    _state.clear(); _state.update(phase="packing", build_dir=build_dir, cluster_name=profile.name, started_at=time.time())
     await asyncio.get_running_loop().run_in_executor(None, make_source_tarball, source_dir, tar_path)
     _state.update(phase="uploading", tar_bytes=tar_path.stat().st_size)
     await conn.mkdir_p(build_dir)
@@ -157,7 +161,7 @@ async def run_build(conn, profile: ClusterProfile, *, source_dir: Path,
     script = build_sbatch(build_dir=build_dir, source_name=source_dir.name,
                           tar_name=tar_name, modules=modules,
                           architectures=architectures, cores=cores,
-                          partition=partition, qos=qos, walltime=walltime)
+                          partition=partition, qos=qos, walltime=walltime, account=account, gpus=gpus, mem_gb=mem_gb)
     remote_script = f"{build_dir}/build.sbatch"
     if hasattr(conn, "sftp_put_text"):
         await conn.sftp_put_text(script, remote_script)

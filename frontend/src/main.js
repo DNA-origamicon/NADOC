@@ -1309,6 +1309,7 @@ async function main() {
   // seeded MD run with no MD frame yet shows the inherited oxDNA-seed positions via it.
   // ── Compute-cluster (Alpine) connection chip (Phase 1 remote-execution backend) ─
   const clusterConn = initClusterConnection({ mount: document.getElementById('md-cluster-connection-mount') })
+  initClusterConnection({ mount: document.getElementById('md-delta-connection-mount'), clusterName: 'delta' })
 
   // The single adjustable workspace colour-scale legend (middle-right), shared by every
   // scalar-coloured sim output — oxDNA/MD flexibility + deviation maps and the CanDo

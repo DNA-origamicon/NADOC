@@ -130,3 +130,14 @@ def test_new_segment_header_keeps_previous_simulation_frame(tmp_path):
     from backend.core.md_import import _latest_existing_dcd
     assert _latest_existing_dcd(tmp_path, ['relax', 'production']) == (
         (output / 'relax.dcd').resolve(), 'relax')
+
+
+def test_minimization_frame_is_displayable_before_relaxation(tmp_path):
+    from backend.api.routes_md import _latest_display_segment
+    source = resolve_md_config(starting_structure_display(package(tmp_path))).trajectory_path
+    output = tmp_path / 'output'
+    output.mkdir()
+    (output / 'min.dcd').write_bytes(source.read_bytes())
+    job = SimpleNamespace(package_dir=lambda _: tmp_path, current_segment_idx=0,
+        segments=[SimpleNamespace(name='relax')], minimization=SimpleNamespace(name='min'))
+    assert _latest_display_segment(job) == ('min', output / 'min.dcd')

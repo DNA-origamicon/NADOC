@@ -5,18 +5,19 @@ import { createModal } from './primitives/modal.js'
 
 /** Unknown VRAM is ineligible for GPU solvers; host minima are requested at deployment. */
 export function resourceChoiceReason(row, need, target, engine) {
-  if (target === 'alpine' && row.availability?.request_only) return 'Requires partition access'
+  if (['alpine', 'delta'].includes(target) && row.availability?.request_only) return 'Requires partition access'
+  if (target === 'delta' && row.availability?.selectable === false) return 'Partition unavailable for this allocation'
   if (target === 'runpod' && row.stock?.toLowerCase() === 'none') return 'Unavailable for this volume and allocation'
-  if (target === 'alpine' && engine === 'mrdna' && !row.cuda) return 'Requires a CUDA GPU'
+  if (['alpine', 'delta'].includes(target) && engine === 'mrdna' && !row.cuda) return 'Requires a CUDA GPU'
   if (need.min_vram_gb > 0 && !(Number(row.vram_gb) >= need.min_vram_gb)) return 'Insufficient or unknown VRAM'
-  if (target === 'alpine' && row.max_ram_gib < need.min_ram_gib) return 'Insufficient RAM'
+  if (['alpine', 'delta'].includes(target) && row.max_ram_gib < need.min_ram_gib) return 'Insufficient RAM'
   if (target === 'runpod' && (!Number.isFinite(Number(row.on_demand)) || Number(row.on_demand) <= 0)) return 'Live price unavailable'
   if (need.min_ram_gib > 2048) return 'Exceeds supported RAM allocation'
   return ''
 }
 
 /** No submission side effects: resolves an allocation only after explicit review. */
-export function solverResourceWizard({ engine, target, need, rows, initial = {}, signal, checkAllocation, loadRows }) {
+export function solverResourceWizard({ engine, target, need, rows, initial = {}, signal, checkAllocation, loadRows, onSelection = () => {} }) {
   return new Promise(resolve => {
     if (signal?.aborted) { resolve(null); return }
     let result = null
@@ -54,7 +55,7 @@ export function solverResourceWizard({ engine, target, need, rows, initial = {},
     const availabilityNote = document.createElement('p')
     const timing = document.createElement('p')
     timing.textContent = [need.runtime?.basis, need.runtime?.note,
-      target === 'alpine'
+      ['alpine', 'delta'].includes(target)
         ? 'Wait is general partition availability, not a placement forecast for these RAM, CPU and walltime settings. Completion combines that wait with rough solver runtime.'
         : 'Completion shows rough solver runtime plus unknown pod startup; stock is checked for the selected volume and requested RAM/CPUs.',
       'These estimates are not the maximum time limit.'].filter(Boolean).join(' ')
@@ -77,14 +78,14 @@ export function solverResourceWizard({ engine, target, need, rows, initial = {},
     cores.min = 1; cores.max = 256; cores.step = 1
     const qos = target === 'alpine' ? field('qos', 'QoS', 'select') : null
     const time = field('walltime_minutes', 'Maximum time (minutes)', 'number', initial.walltime_minutes || 120)
-    time.min = target === 'alpine' ? 1 : 7; time.max = 10080; time.step = 1
+    time.min = ['alpine', 'delta'].includes(target) ? 1 : 7; time.max = 10080; time.step = 1
     if (target === 'runpod') {
       const budget = field('budget_usd', 'Compute budget ($)', 'number', initial.budget_usd || 5)
       budget.min = .01; budget.max = 1000; budget.step = .01
       const note = document.createElement('p')
       note.textContent = 'Host RAM and CPU minima are requested when renting; availability is confirmed by RunPod. Startup and transfers consume the budget. Network-volume storage is billed separately.'
       form.append(note)
-    } else field('account', 'Account', 'text', initial.account || 'ucb-general')
+    } else field('account', 'Account', 'text', initial.account || (target === 'delta' ? '' : 'ucb-general'))
     const python = field('python', 'Remote Python path', 'text', initial.python || '')
     python.pattern = '/[^\\r\\n]+'
     if (engine === 'mrdna') field('arbd', 'Remote ARBD path', 'text', initial.arbd || '').pattern = '/[^\\r\\n]+'
@@ -94,7 +95,7 @@ export function solverResourceWizard({ engine, target, need, rows, initial = {},
     const cancel = createButton({ label: 'Cancel' })
     const back = createButton({ label: 'Back' }); back.hidden = true
     const next = createButton({ label: 'Review resources', variant: 'primary' })
-    const modal = createModal({ title: `${engine === 'snupi' ? 'SNUPI' : 'mrDNA'} — ${target === 'alpine' ? 'Alpine' : 'RunPod'} resources`, size: 'xl', className: 'solver-resource-wizard', body,
+    const modal = createModal({ title: `${engine === 'snupi' ? 'SNUPI' : 'mrDNA'} — ${target === 'delta' ? 'Delta' : target === 'alpine' ? 'Alpine' : 'RunPod'} resources`, size: 'xl', className: 'solver-resource-wizard', body,
       actions: [cancel, back, next], onClose: () => { closed = true; signal?.removeEventListener('abort', abort); resolve(result) } })
     const abort = () => modal.close()
     signal?.addEventListener('abort', abort, { once: true })
@@ -103,11 +104,11 @@ export function solverResourceWizard({ engine, target, need, rows, initial = {},
       if (checking || closed) return false
       const row = selected()
       let error = !row ? 'No available resource meets the estimated requirements.' : resourceChoiceReason(row, need, target, engine)
-      if (row && target === 'alpine') {
+      if (row && ['alpine', 'delta'].includes(target)) {
         ram.max = Math.min(2048, row.max_ram_gib)
         cores.max = Math.min(256, row.max_cores)
         cores.min = Math.max(1, Math.ceil(Number(ram.value) / row.mem_per_core_gb))
-        time.max = row.qos.find(q => q.name === qos.value)?.minutes || 0
+        time.max = row.qos.find(q => q.name === (qos?.value || ''))?.minutes || 0
       }
       if (!error && !form.checkValidity()) error = `Enter RAM ${ram.min}–${ram.max} GiB, CPU cores ${cores.min}–${cores.max}, time ${time.min}–${time.max} minutes, and absolute executable paths.`
       if (!error && target === 'runpod' && Number(fields.budget_usd.value) <= Number(row.on_demand) * .1) error = 'Budget must cover more than six pod-minutes, including shutdown headroom.'
@@ -117,12 +118,13 @@ export function solverResourceWizard({ engine, target, need, rows, initial = {},
     function selectResource() {
       renderAvailabilityNote()
       const row = selected()
-      if (row && qos) {
-        qos.replaceChildren(...row.qos.map(q => { const o = document.createElement('option'); o.value = q.name; o.textContent = q.name; return o }))
-        if (row.qos.some(q => q.name === initial.qos)) qos.value = initial.qos
+      if (row) onSelection(row)
+      if (row && ['alpine', 'delta'].includes(target)) {
+        if (qos) qos.replaceChildren(...row.qos.map(q => { const o = document.createElement('option'); o.value = q.name; o.textContent = q.name || 'Allocation default'; return o }))
+        if (qos && row.qos.some(q => q.name === initial.qos)) qos.value = initial.qos
         ram.value = Math.min(Number(ram.value), row.max_ram_gib)
         cores.value = Math.min(row.max_cores, Math.max(Number(cores.value), Math.ceil(Number(ram.value) / row.mem_per_core_gb)))
-        time.value = Math.min(Number(time.value), row.qos.find(q => q.name === qos.value)?.minutes || 0)
+        time.value = Math.min(Number(time.value), row.qos.find(q => q.name === (qos?.value || ''))?.minutes || 0)
       }
       validate()
     }
@@ -152,7 +154,7 @@ export function solverResourceWizard({ engine, target, need, rows, initial = {},
     next.addEventListener('click', async () => {
       if (checking || closed) return
       if (reviewing) {
-        result = { execution_target: target, [target === 'alpine' ? 'cluster_settings' : 'runpod_settings']: reviewedSettings }
+        result = { execution_target: target === 'delta' ? 'alpine' : target, [['alpine', 'delta'].includes(target) ? 'cluster_settings' : 'runpod_settings']: reviewedSettings }
         modal.close()
         return
       }
@@ -161,7 +163,7 @@ export function solverResourceWizard({ engine, target, need, rows, initial = {},
       for (const [key, input] of Object.entries(fields)) {
         if (key !== 'resource') settings[key] = input.type === 'number' ? Number(input.value) : input.value.trim()
       }
-      if (target === 'alpine') settings.partition = choice.value
+      if (['alpine', 'delta'].includes(target)) { settings.partition = choice.value; settings.cluster_name = target; if (target === 'delta') settings.qos = '' }
       else { settings.gpu_id = choice.value; settings.quoted_rate = Number(selected().on_demand) }
       if (!reviewing && checkAllocation) {
         checking = true; form.inert = true; next.disabled = true

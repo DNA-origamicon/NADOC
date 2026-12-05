@@ -19,6 +19,8 @@ GET   /md/jobs/{job_id}/display     latest displayable NADOC MD trajectory
 
 from __future__ import annotations
 
+from backend.core.cluster_sessions import manager_for_job, manager_for_cluster
+
 from backend.api.simulation_submodel import SubmodelSelection, read_selection, save_selection
 
 from backend.core.md_surface_sample import SurfaceSample
@@ -313,6 +315,8 @@ def _latest_display_segment(job: MdJob) -> tuple[Optional[str], Optional[Path]]:
     if 0 <= job.current_segment_idx < len(job.segments):
         candidates.append(job.segments[job.current_segment_idx])
     candidates.extend(reversed(job.segments))
+    if getattr(job, "minimization", None):
+        candidates.append(job.minimization)
 
     seen: set[str] = set()
     for seg in candidates:
@@ -3193,7 +3197,7 @@ async def preflight_md_vram(body: CreateJobRequest) -> dict:
         # Seeded job: the atomistic model is resolved later from the source snapshot, so
         # pre-flight cannot size it. Preparation still builds only a full solvent box.
         return {"skipped": False, "tier": "unknown",
-                "reason": "Seeded-run memory requirements have not been characterized. Select Alpine or RunPod."}
+                "reason": "Seeded-run memory requirements have not been characterized. Select Alpine, Delta or RunPod."}
     try:
         # Judge the resolved request exactly as preparation will, including preset padding.
         resolved = _apply_relax_preset(body)
@@ -3201,7 +3205,7 @@ async def preflight_md_vram(body: CreateJobRequest) -> dict:
             return {
                 "skipped": False,
                 "tier": "unknown",
-                "reason": "Implicit-solvent memory requirements have not been characterized. Select Alpine or RunPod.",
+                "reason": "Implicit-solvent memory requirements have not been characterized. Select Alpine, Delta or RunPod.",
             }
         design = design_state.get_or_404().without_reference_geometry()
         advice = await run_in_threadpool(
@@ -4133,13 +4137,13 @@ async def _complete_prepared_job(job_id, body, result, ws):
             job.error = f"RunPod launch failed: {detail}"
             job.save(ws)
     elif body.autostart and job.execution_target == "alpine":
-        logger.info("prep %s: autostart=True, staging and submitting to Alpine", job_id)
+        logger.info("prep %s: autostart=True, staging and submitting to %s", job_id, job.cluster_name or "alpine")
         try:
-            from backend.core import cluster_config, cluster_ssh, md_executor  # noqa: PLC0415
+            from backend.core import cluster_config, md_executor  # noqa: PLC0415
 
-            mgr = cluster_ssh.get_manager()
+            mgr = manager_for_job(job)
             if not mgr.is_connected():
-                raise RuntimeError("Not connected to Alpine — reconnect (Duo) and submit again.")
+                raise RuntimeError(f"Not connected to {(job.cluster_name or 'alpine').title()} — reconnect and submit again.")
             profile = cluster_config.load_profiles(ws).get(job.cluster_name or "alpine")
             if profile is None:
                 raise RuntimeError(f"Unknown cluster profile {job.cluster_name or 'alpine'!r}.")
@@ -4267,9 +4271,8 @@ def _alpine_progress_is_synced(job: MdJob, *, now: float | None = None) -> bool:
     """True when Alpine is connected and this job has a recent successful reading."""
     if job.execution_target != "alpine" or job.status != MdStatus.running:
         return False
-    from backend.core import cluster_ssh  # noqa: PLC0415
 
-    if not cluster_ssh.get_manager().is_connected():
+    if not manager_for_job(job).is_connected():
         return False
     retrieved_at = (job.live_metrics or {}).get("retrieved_at")
     try:
@@ -4916,7 +4919,7 @@ async def get_md_job_display(job_id: str) -> dict:
         has_manifest=manifest.exists(),
         has_trajectory=dcd_path is not None,
         status=job.status.value,
-        execution_target=job.execution_target or "local",
+        execution_target=(job.cluster_name or "alpine") if job.execution_target == "alpine" else job.execution_target or "local",
         has_live_frame=bool(live_marker),
     )
 
@@ -4997,15 +5000,15 @@ async def delete_md_job(job_id: str) -> dict:
             "removing the folder would leave the files behind with nothing pointing at "
             "them.",
         )
-    from backend.core import alpine_deletion, cluster_ssh
+    from backend.core import alpine_deletion
 
-    mgr = cluster_ssh.get_manager()
+    mgr = manager_for_job(job)
     if job.execution_target == "alpine" and job.status == MdStatus.queued and not mgr.is_connected():
-        raise HTTPException(409, "Connect to Alpine before deleting this queued job so it can be cancelled.")
+        raise HTTPException(409, "Connect to the job’s cluster before deleting this queued job so it can be cancelled.")
     try:
         await alpine_deletion.prepare(ws, job, mgr)
     except Exception as exc:
-        raise HTTPException(502, f"Alpine deletion has not finished; cleanup will retry on reconnect: {exc}") from exc
+        raise HTTPException(502, f"Cluster deletion has not finished; cleanup will retry on reconnect: {exc}") from exc
     if job_dir.exists():
         shutil.rmtree(job_dir)
     purge_index_entry(ws, "md_jobs", job_id)  # drop archived-job index entry if any
@@ -5027,7 +5030,7 @@ async def finish_and_download_md_job(job_id: str, body: ArchiveRequest) -> dict:
     job = _load_job(job_id)
     if job.execution_target not in {"alpine", "runpod"}:
         raise HTTPException(
-            400, "Terminate run and download applies to Alpine and RunPod runs."
+            400, "Terminate run and download applies to Alpine, Delta and RunPod runs."
         )
     if job.execution_target == "runpod":
         from backend.api import routes_runpod
@@ -5091,14 +5094,14 @@ async def finish_and_download_md_job(job_id: str, body: ArchiveRequest) -> dict:
             if result.get("pending_scancel"):
                 raise HTTPException(
                     409,
-                    "Connect to Alpine first so the SLURM job can be terminated and its results downloaded.",
+                    "Connect to the job’s cluster first so the SLURM job can be terminated and its results downloaded.",
                 )
         from backend.core import cluster_ssh, md_executor
 
-        mgr = cluster_ssh.get_manager()
+        mgr = manager_for_job(job)
         if not mgr.is_connected():
             raise HTTPException(
-                409, "Connect to Alpine to download and verify the run output."
+                409, "Connect to the job’s cluster to download and verify the run output."
             )
         job = _load_job(job_id)
         try:
@@ -5108,7 +5111,7 @@ async def finish_and_download_md_job(job_id: str, body: ArchiveRequest) -> dict:
         if not fetched:
             raise HTTPException(
                 502,
-                "Some Alpine output files did not finish downloading. Retry Terminate "
+                "Some cluster output files did not finish downloading. Retry Terminate "
                 "run and download; completed bytes are preserved.",
             )
     # stop_md_job fetches Alpine scratch output before writing its terminal state. Re-read
@@ -6889,7 +6892,7 @@ async def submit_md_ensemble(parent_id: str, body: EnsembleSubmitRequest) -> dic
     from backend.core import cluster_config, cluster_ssh, md_executor
 
     _load_job(parent_id)  # 404 if the parent is gone
-    mgr = cluster_ssh.get_manager()
+    mgr = manager_for_cluster(body.cluster_name)
     if not mgr.is_connected():
         raise HTTPException(409, "Not connected to a cluster — connect first (Duo).")
 
@@ -7214,7 +7217,7 @@ class SubmitRemoteRequest(BaseModel):
 
     allow_small_image_gap: bool = False
 
-    cluster_name: str = Field("alpine", description="Cluster profile name")
+    cluster_name: Optional[str] = Field(None, description="Cluster profile name; defaults to the saved job target")
     resources: Optional[dict] = Field(
         None,
         description="Override the auto-recommended SLURM resources (partition/"
@@ -7331,7 +7334,15 @@ def _remote_resources(job: MdJob, profile, body: "SubmitRemoteRequest") -> dict:
             400, "Job is not prepared yet (no manifest.json) — cannot size resources."
         )
     from backend.core.md_resource_floors import alpine_memory_floor
-    return alpine_memory_floor({**_merge_requested(sizing["resources"], job), **explicit}, sizing["resources"], profile)
+    resolved = alpine_memory_floor({**_merge_requested(sizing["resources"], job), **explicit}, sizing["resources"], profile)
+    if profile.name == 'delta':
+        from backend.core.delta_execution import time_seconds
+        resolved['qos'] = ''
+        resolved['gres_type'] = ''
+        if not explicit.get('walltime') and not requested.get('walltime'):
+            resolved['walltime'] = '01:00:00' if str(partition).endswith('-interactive') else '02:00:00'
+        resolved['walltime_h'] = time_seconds(resolved['walltime']) / 3600
+    return resolved
 
 
 def _merge_requested(resources: dict, job: MdJob) -> dict:
@@ -7484,14 +7495,15 @@ async def submit_md_job_remote(job_id: str, body: SubmitRemoteRequest) -> dict:
             409, f"Job already submitted to the cluster as SLURM {job.slurm_job_id}."
         )
 
-    mgr = cluster_ssh.get_manager()
+    cluster_name = body.cluster_name or job.cluster_name or "alpine"
+    mgr = manager_for_cluster(cluster_name)
     if not mgr.is_connected():
         msg = "Not connected to a cluster — connect first (Duo)."
         _record_submit_failure(job, msg)
         raise HTTPException(409, msg)
 
     profiles = cluster_config.load_profiles(_workspace())
-    profile = profiles.get(body.cluster_name)
+    profile = profiles.get(cluster_name)
     if profile is None:
         msg = f"Unknown cluster profile {body.cluster_name!r}."
         _record_submit_failure(job, msg)
@@ -7565,12 +7577,12 @@ async def _resume_md_job_remote_locked(job_id: str, body: ResumeRemoteRequest) -
     if not job.remote_scratch_dir:
         raise HTTPException(400, "Job has no remote scratch dir to resume from.")
 
-    mgr = cluster_ssh.get_manager()
+    mgr = manager_for_job(job)
     if not mgr.is_connected():
         raise HTTPException(409, "Not connected to a cluster — connect first (Duo).")
 
     profiles = cluster_config.load_profiles(_workspace())
-    profile = profiles.get(body.cluster_name or job.cluster_name or "alpine")
+    profile = profiles.get(job.cluster_name or body.cluster_name or "alpine")
     if profile is None:
         raise HTTPException(404, f"Unknown cluster profile {body.cluster_name!r}.")
 
@@ -7880,7 +7892,7 @@ async def fetch_md_job_remote(job_id: str) -> dict:
         raise HTTPException(400, "This is a local job; there is nothing to fetch.")
     if not job.slurm_job_id and not job.restart_snapshot:
         raise HTTPException(400, "Job was never submitted to the cluster.")
-    mgr = cluster_ssh.get_manager()
+    mgr = manager_for_job(job)
     if not mgr.is_connected():
         raise HTTPException(409, "not connected to a cluster")
     try:
@@ -7912,7 +7924,7 @@ async def fetch_md_job_live_frame(job_id: str, force: bool = False) -> dict:
     if job.execution_target == "runpod":
         result = await _fetch_runpod_live_frame(job, force=force)
     else:
-        mgr = cluster_ssh.get_manager()
+        mgr = manager_for_job(job)
         if not mgr.is_connected():
             raise HTTPException(409, "not connected to a cluster")
         try:
@@ -7935,7 +7947,7 @@ async def fetch_md_job_live_frame(job_id: str, force: bool = False) -> dict:
 
 async def _run_live_frame_refresh(job_id: str) -> None:
     """Background refresh with transfer-byte and conversion-phase progress."""
-    from backend.core import cluster_ssh, remote_live_frame
+    from backend.core import remote_live_frame
 
     def progress(phase, percent, message, **extra):
         _LIVE_FRAME_PROGRESS[job_id] = {
@@ -7954,13 +7966,23 @@ async def _run_live_frame_refresh(job_id: str) -> None:
                 job, force=True, on_progress=progress
             )
         else:
-            mgr = cluster_ssh.get_manager()
+            mgr = manager_for_job(job)
             if not mgr.is_connected():
-                raise RuntimeError("Not connected to Alpine")
+                raise RuntimeError(f"Not connected to {(job.cluster_name or 'alpine').title()}")
             result = await remote_live_frame.fetch_live_frame(
                 job, _workspace(), conn=mgr, force=True, on_progress=progress
             )
+        health = None
+        if result.get("ok") and job.execution_target == "alpine":
+            try:
+                from backend.core.remote_frame_health import analyze_refreshed_frame
+                health = await analyze_refreshed_frame(job, _workspace(), result)
+            except Exception:
+                logger.exception("[%s] refreshed-frame health analysis failed", job_id)
         latest = MdJob.load(job.job_id, _workspace())
+        if health:
+            from backend.core.md_executor import apply_live_health
+            apply_live_health(latest, json.dumps(health))
         latest.live_frame = job.live_frame
         latest.save(_workspace())
         _LIVE_FRAME_PROGRESS[job_id] = {
@@ -8116,7 +8138,7 @@ async def _stop_md_job_impl(job_id: str, *, fetch_remote_output: bool = True) ->
     if job.execution_target != "local":
         from backend.core import cluster_ssh, md_executor
 
-        mgr = cluster_ssh.get_manager()
+        mgr = manager_for_job(job)
         if not mgr.is_connected():
             # Can't scancel a disconnected session — but DON'T silently leave the SLURM
             # job running (it would keep burning SUs while the UI reads "stopped").  Defer

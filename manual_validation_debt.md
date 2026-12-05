@@ -1,11 +1,19 @@
 # Manual Validation Debt — shift register
 
-- **MV-DELTA-SETUP-20261203 — PENDING:** Open NAMD → New job → Where it runs,
-  expand the Delta setup checklist, check readability and documentation links,
-  and confirm the selected target stays unchanged. Focused Vitest and real-app
-  Playwright coverage were added but could not run while the existing corner
-  campaign held the validation lock. Live Delta commissioning additionally needs
-  allocation approval and Duo; see `docs/delta_integration.md`.
+- **MV-DELTA-ENGINES-20261204 — PENDING NATIVE EXECUTION:** oxDNA/SNUPI/mrDNA
+  Delta routing, part/assembly browser contracts and background lifecycle checks
+  pass. oxDNA native installation 25000823 is queued; verify build and a bounded
+  compute-node run after admission. SNUPI/mrDNA need remote Python/ARBD environments
+  and native submission/output qualification. Existing NAMD live evidence does not
+  establish execution of these engines. See `docs/delta_integration.md`.
+
+- **MV-DELTA-SETUP-20261203 — LOGIN/NAMD/REFRESH/CANCEL/DOWNLOAD VERIFIED 2026-12-04:**
+  Real Delta login, native job submission (Slurm 24999854), advancing CUDA NAMD,
+  latest-checkpoint retrieval, advisory pairing health, cancellation and checksum
+  verified downloads passed. Shared GPU list/time limits and card selection pass
+  the browser flow. Remaining live qualification: preparation under memory pressure,
+  preemption/reconnect recovery during computation, every NVIDIA partition and long
+  production. See `docs/delta_integration.md`; these are not physical convergence tests.
 
 - **MV-CLOUD-VIDEO-20261130 — PENDING:** Review long cloud MP4/WebM videos for
   temporal quality with/without Smooth EM; calibrate estimator by scene, GPU and

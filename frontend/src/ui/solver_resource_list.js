@@ -12,7 +12,7 @@ export function solverResourceView(row, target, runtime) {
   let wait = 'Unknown'
   let waitMinutes = null
   let waitBasis = 'No queue estimate available'
-  if (target === 'alpine' && row.availability) {
+  if (['alpine', 'delta'].includes(target) && row.availability) {
     const a = row.availability
     const view = availabilityView(a)
     availability = a.request_only ? 'Request access' : `${view.free} GPUs free · ${view.badge.text}`
@@ -35,7 +35,7 @@ export function solverResourceView(row, target, runtime) {
 export function createSolverResourceList({ mount, target, runtime, reason, onChange }) {
   mount.className = 'solver-resource-list'
   mount.setAttribute('role', 'group')
-  mount.setAttribute('aria-label', target === 'alpine' ? 'Alpine resources' : 'RunPod GPUs')
+  mount.setAttribute('aria-label', ['alpine', 'delta'].includes(target) ? `${target === 'delta' ? 'Delta' : 'Alpine'} resources` : 'RunPod GPUs')
   function render(rows, selected) {
     mount.replaceChildren()
     const header = document.createElement('div')
@@ -71,7 +71,8 @@ export function createSolverResourceList({ mount, target, runtime, reason, onCha
       const name = document.createElement('strong'); name.textContent = row.label || row.display || row.id
       const info = document.createElement('small')
       info.textContent = (row.gpu_model ? row.gpu_model + ' · ' : '') + `${row.vram_gb ?? '?'} GB VRAM`
-        + (target === 'alpine' ? ` · up to ${row.max_ram_gib} GiB RAM` : ` · ${row.on_demand ? '$' + row.on_demand + '/h' : 'Price unavailable'} · ${row.data_center_id || 'Volume location'}`)
+        + (['alpine', 'delta'].includes(target) ? ` · up to ${row.max_ram_gib} GiB RAM` : ` · ${row.on_demand ? '$' + row.on_demand + '/h' : 'Price unavailable'} · ${row.data_center_id || 'Volume location'}`)
+      if (row.qos?.length) info.textContent += ' · Limit ' + Math.max(...row.qos.map(q => q.minutes)) + ' min'
       const text = document.createElement('span'); text.append(name, info)
       if (problem) { const why = document.createElement('small'); why.className = 'solver-resource-list__reason'; why.textContent = problem; text.append(why) }
       identity.append(radio, text); label.append(identity)

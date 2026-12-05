@@ -70,7 +70,7 @@ publish(p.design, sys.argv[1])
       const titles = await page.locator(`#${engine}-jobs-body > .ox-card > .ox-card__header .ox-card__title`).allTextContents()
       expect(titles.slice(0, 3)).toEqual(['Jobs', 'Clusters', 'Advanced'])
       await expect(card.locator('.ox-card__chevron')).toBeVisible()
-      await expect(card.locator('input[type=radio]')).toHaveCount(3)
+      await expect(card.locator('input[type=radio]')).toHaveCount(4)
       const position = await card.evaluate(node => {
         const jobs = document.getElementById('simulate-jobs')
         return jobs.getBoundingClientRect().bottom <= node.getBoundingClientRect().top

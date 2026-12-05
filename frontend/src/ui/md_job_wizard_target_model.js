@@ -21,14 +21,12 @@ export const TARGETS = [
     blurb: 'Rented cloud GPU, billed by the second.' },
 ]
 
-export const TARGET_IDS = TARGETS.map(t => t.id)
+export const TARGET_IDS = [...TARGETS.map(t => t.id), 'delta']
 
 /**
  * Targets that are not wired up yet — selectable-looking but blocked, with a reason.
  *
- * Empty now that RunPod has its own block in step 1. The mechanism stays: it is the general
- * escape hatch for a target that exists in the list before its UI does, and re-populating it
- * is a one-line change.
+ * Empty when every offered target has an execution path.
  */
 export const UNWIRED_TARGETS = {}
 
@@ -109,11 +107,20 @@ export function atomCapLabel(hw) {
  * whole protocol is configured and the package built.
  */
 export function targetReadiness(target, {
-  clusterState = 'disconnected', partition = null,
+  clusterState = 'disconnected', partition = null, account = null, walltime = null, maxTime = null,
 } = {}) {
   if (!TARGET_IDS.includes(target)) return { ready: false, reason: 'Choose where this job runs.' }
   if (UNWIRED_TARGETS[target]) return { ready: false, reason: UNWIRED_TARGETS[target] }
   if (target === 'local') return { ready: true, reason: '' }
+  if (target === 'delta') {
+    if (clusterState !== 'connected') return { ready: false, reason: 'Sign in to Delta.' }
+    if (!partition) return { ready: false, reason: 'Select a Delta GPU.' }
+    if (!/^[A-Za-z0-9][A-Za-z0-9_-]*-delta-gpu$/.test(account || '')) return { ready: false, reason: 'Enter your Delta GPU allocation account.' }
+    if (!/^(?:\d+-)?\d+:[0-5]\d:[0-5]\d$/.test(walltime || '')) return { ready: false, reason: 'Enter a wall time as HH:MM:SS.' }
+    const seconds = value => { const [days, clock] = value.includes('-') ? value.split('-') : [0, value]; const [h, m, s] = clock.split(':').map(Number); return Number(days)*86400+h*3600+m*60+s }
+    if (seconds(walltime) <= 0 || (maxTime && maxTime !== 'UNLIMITED' && seconds(walltime) > seconds(maxTime))) return { ready: false, reason: `Choose a wall time within the GPU partition limit (${maxTime || 'positive duration'}).` }
+    return { ready: true, reason: '' }
+  }
   // RunPod is advisory while the job is being designed. The first tab cannot know the final
   // protocol, solvated atom count, or package size yet, so a preview failure must not prevent
   // the user reaching those choices. The authoritative gate belongs to ▶ Rent & Run after
@@ -140,15 +147,15 @@ export function targetPayloadFields(target, {
   runpodEstimatedCostUsd = null, runpodQuotedRateUsdPerHour = null,
   resources = null,
 } = {}) {
-  const alpineResources = target === 'alpine'
+  const alpineResources = ['alpine', 'delta'].includes(target)
     ? { ...(resources || {}), ...(gresType ? { gres_type: gresType } : {}) }
     : {}
   const edits = Object.keys(alpineResources).length ? alpineResources : null
   const isRunpod = target === 'runpod'
   return {
-    execution_target: TARGET_IDS.includes(target) ? target : 'local',
-    cluster_name: target === 'alpine' ? 'alpine' : null,
-    partition: target === 'alpine' ? (partition || null) : null,
+    execution_target: target === 'delta' ? 'alpine' : TARGET_IDS.includes(target) ? target : 'local',
+    cluster_name: ['alpine', 'delta'].includes(target) ? target : null,
+    partition: ['alpine', 'delta'].includes(target) ? (partition || null) : null,
     slurm_resources: edits,
     // Cleared for every other target for the same reason `partition` is: a leftover card or
     // spend cap on a job the user re-pointed at the local GPU would resurface at launch.
@@ -275,7 +282,8 @@ export function partitionChoices(availability, localFactor = null) {
       waitBasis: g.wait_basis || r.wait_basis || '',
       speed: relativeSpeedLabel(g.speed_factor ?? r.speed_factor, localFactor),
       suPerNs: g.job_su_per_ns != null ? `${Math.round(g.job_su_per_ns)} SU/ns` : '',
-      maxWalltimeH: r.max_walltime_h ?? null,
+      maxTime: g.max_time || r.max_time || null,
+      maxWalltimeH: g.max_walltime_h ?? r.max_walltime_h ?? null,
       maxCores: g.max_cores ?? null,
       selectable: !r.request_only && (g.gpus_total ?? 0) > 0,
       note: r.request_only ? 'Needs a CURC support request' : '',

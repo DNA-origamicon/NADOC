@@ -423,13 +423,18 @@ def test_param_overrides_manifest_off(alpine, gpu_resources):
     assert ss.EARLY_STOP_EVAL_NAME not in off
 
 
+@pytest.mark.parametrize("cluster", ["alpine", "delta"])
 def test_early_stop_emits_health_step_and_wc_gate_for_every_nonfinal_chunk(
-    alpine, gpu_resources
+    alpine, gpu_resources, cluster
 ):
     """No tiers: every non-final relaxation chunk — including the low-restraint
     k=0.01 stage and the k=0/MGHH melt — gets the real on-node WC health step
     gating the cutoff evaluator, matching the local runner's energy-AND-WC test
     exactly (no restraint-scale exception, no energy-only mode)."""
+    if cluster == "delta":
+        from backend.core.delta_execution import delta_profile, launch_profile
+        gpu_resources = {**gpu_resources, "partition": "gpuA100x4", "account": "test-delta-gpu", "qos": ""}
+        alpine = launch_profile(delta_profile(), gpu_resources)
     script = _gen(alpine, gpu_resources, _ladder_manifest(early_stop=True))
     for stage_idx, stage in (
         (1, "300K_NPT_ENM_k0p5"),

@@ -1,5 +1,44 @@
 # Issues & bugs ledger — "fix next issue" loop
 
+## ISSUE-303 — [x] Welcome activity lost Delta identity (2026-12-04)
+
+The activity summary omitted cluster_name, resolved GPUs only against Alpine, and
+hardcoded oxDNA as local. Preserve top-level/nested saved cluster identity and
+actual execution target; display Delta GPU/scheduler badges for part and assembly
+rows. Regression coverage includes API, rendering and completion clearing.
+Read-only native evidence also confirms skip acceleration on Delta Slurm 25000605:
+four plateau bridges bypassed 13 relaxation chunks; completed 0:0 in 34m14s.
+
+## ISSUE-302 — [x] Delta parity and destination progress (2026-12-04)
+
+Extend shared cluster execution to oxDNA, SNUPI and mrDNA, including assemblies.
+Persist the actual destination through submission, reconciliation and results;
+show Delta in progress and card details. Native NAMD is verified; other engines
+have UI/API and lifecycle coverage with native qualification explicitly pending.
+See `docs/delta_integration.md`.
+
+## ISSUE-301 — [x] Delta wizard selection did not select a remote execution target (2026-12-04)
+
+Delta discovery previously left the wizard's runnable target local. Carry the saved
+Delta cluster/account/partition through the shared Slurm lifecycle, isolate sessions,
+and synchronize the Clusters card. Also fix orphan preparation progress, show GPU
+time limits, and include minimization in Display MD Refresh. Live Delta NAMD,
+cancellation, frame retrieval and verified downloads demonstrated; see
+`docs/delta_integration.md` for evidence and remaining live qualification scope.
+
+
+## ISSUE-300 — oxDNA start/resume tests outpace asynchronous settings save (2026-12-04, OPEN)
+
+Focused `oxdna_jobs_panel.test.js` has five failing assertions: three never-run
+job states expect `startOxdnaJob` before it is called; polling expects Starting
+while the control still says Saving settings; the following production-resume
+case observes the prior slow-start call. The suite uses fixed microtask flushes.
+An isolated copy of HEAD's unchanged `oxdna_jobs_panel.js` with the same test
+file reproduces exactly 5 failures / 142 passes, matching the Delta-pane change.
+This establishes that the Delta additions do not introduce these failures; the
+underlying save/start timing contract still needs diagnosis. Temporary baseline
+source/test copies were removed in a finally block. No simulations were run.
+
 ## ISSUE-299 — Sweep edit leaves scaffold sequence target stale (2026-12-04, FIXED)
 
 G-clef loadout editing fails at F5 Assign scaffold sequence after changing a

@@ -460,7 +460,8 @@ def load_profiles(workspace_dir: str | Path | None = None) -> dict[str, ClusterP
     partial override, so stale ignored files cannot hide newly shipped partitions.
     """
 
-    profiles: dict[str, ClusterProfile] = {"alpine": alpine_profile()}
+    from backend.core.delta_execution import delta_profile
+    profiles: dict[str, ClusterProfile] = {"alpine": alpine_profile(), "delta": delta_profile()}
     if workspace_dir is None:
         return profiles
     path = Path(workspace_dir) / "clusters.json"

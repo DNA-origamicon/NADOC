@@ -42,7 +42,7 @@ def test_no_cpu_capacity_is_not_certified():
 
 def test_local_capacity_failure_is_actionable():
     result = choose_preparation(10000, 1000, 'local')
-    assert not result['ready'] and 'Alpine or RunPod' in result['detail']
+    assert not result['ready'] and 'Alpine, Delta or RunPod' in result['detail']
 
 
 @pytest.mark.parametrize('required', [0, -1, float('inf'), float('nan')])

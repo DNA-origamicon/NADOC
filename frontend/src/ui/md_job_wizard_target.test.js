@@ -45,15 +45,16 @@ const connectCluster = () => window.dispatchEvent(
 beforeEach(() => { document.body.innerHTML = '' })
 
 describe('render', () => {
-  it('offers an offline Delta checklist without changing the target or connecting', () => {
+  it('offers isolated Delta login without changing the job target', async () => {
     const { mount, step, connect, fetchAvailability } = setup()
     const panel = mount.querySelector('#wiz-delta-setup')
-    expect(panel.textContent).toContain('setup pending')
-    panel.open = true
-    expect(panel.textContent).toContain('gpuA100x4')
-    expect(panel.querySelectorAll('a')).toHaveLength(3)
-    expect(step.payloadFields().execution_target).toBe('local')
+    expect(panel.textContent).toContain('Delta (NCSA / ACCESS)')
     expect(connect).not.toHaveBeenCalled()
+    panel.open = true
+    await vi.waitFor(() => expect(connect).toHaveBeenCalledWith({ mount: expect.any(HTMLElement), clusterName: 'delta' }))
+    expect(panel.textContent).toContain('Est. wait')
+    expect(panel.querySelectorAll('a, li')).toHaveLength(0)
+    expect(step.payloadFields().execution_target).toBe('local')
     expect(fetchAvailability).not.toHaveBeenCalled()
     step.dispose()
   })
@@ -341,4 +342,25 @@ describe('the RunPod block follows the run being designed', () => {
     expect(p.runpod_budget_usd).toBe(15)
     step.dispose()
   })
+})
+
+it('selecting Delta cannot leave a runnable local target and reports the selected GPU', async () => {
+  vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => ({ checked_at: '2026-12-05T00:00:00Z', partitions: [
+    { partition: 'gpuA100x4', gpu_model: 'A100', max_time: '2-00:00:00', gpus_free: 1, gpus_total: 4, selectable: true, cuda: true, state: 'UP' },
+  ] }) })))
+  const { step, mount, onChange } = setup()
+  try {
+    const panel = mount.querySelector('#wiz-delta-setup')
+    panel.open = true
+    await vi.waitFor(() => expect(panel.querySelector('button')).toBeTruthy())
+    panel.querySelector('button').click()
+    await vi.waitFor(() => expect(panel.querySelector('.wiz-part-row')).toBeTruthy())
+    panel.querySelector('.wiz-part-row').click()
+    expect(step.target).toBe('delta')
+    expect(step.isReady()).toBe(false)
+    expect(step.payloadFields()).toMatchObject({ execution_target: 'alpine', partition: 'gpuA100x4', cluster_name: 'delta' })
+    expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ target: 'delta', gpu: expect.objectContaining({ maxTime: '2-00:00:00' }) }))
+    clickTarget(mount, 'local')
+    expect(step.isReady()).toBe(true)
+  } finally { step.dispose(); vi.unstubAllGlobals() }
 })

@@ -333,7 +333,7 @@ def build_plan(package_dir, stem):
             c1_rows.append((index, key, residue))
     c1_rows.sort(key=lambda row: row[0])
     if not c1_rows:
-        raise RuntimeError("no C1' atoms found for Alpine early-stop")
+        raise RuntimeError("no C1' atoms found for cluster early-stop")
     c1_pos = np.asarray([positions[row[0]] for row in c1_rows], dtype=float)
     tree = cKDTree(c1_pos)
 
@@ -433,7 +433,7 @@ def build_plan(package_dir, stem):
                 }
             )
     if not pairs:
-        raise RuntimeError("no Watson-Crick pairs found for Alpine early-stop")
+        raise RuntimeError("no Watson-Crick pairs found for cluster early-stop")
     return {
         "version": PLAN_VERSION,
         "metric": "wc_ref_relative_paired_fraction",

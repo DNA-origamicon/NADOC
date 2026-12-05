@@ -109,11 +109,11 @@ export function reviewSubmitPayload({ clusterName = 'alpine', baseResources = {}
  * Pure: why the Alpine run-target is disabled, or null when it's usable.
  * Drives the toggle's disabled state + tooltip.
  */
-export function alpineTargetDisabledReason(clusterState) {
+export function alpineTargetDisabledReason(clusterState, clusterName = 'alpine') {
   if (clusterState === 'connected') return null
   if (clusterState === 'connecting') return 'Connecting to the cluster…'
   if (clusterState === 'expired') return 'Cluster session expired — reconnect first'
-  return 'Connect to the Alpine cluster first (click the cluster chip)'
+  return `Connect to the ${clusterName === 'delta' ? 'Delta' : 'Alpine'} cluster first (click the cluster chip)`
 }
 
 /**
@@ -168,7 +168,7 @@ export function remoteJobBadge(job) {
   if (job.slurm_job_id) parts.push(`SLURM ${job.slurm_job_id}`)
   const partition = job?.resources?.partition
   if (partition) parts.push(partition)
-  return parts.length ? parts.join(' · ') : 'Alpine'
+  return parts.length ? parts.join(' · ') : job.cluster_name === 'delta' ? 'Delta' : 'Alpine'
 }
 
 // ── Colours (match the dark theme used across MD UI) ──────────────────────────
@@ -283,7 +283,7 @@ export function initMdSubmitReview({
       `background:${_C.bg};border:1px solid ${_C.border};border-radius:6px;padding:16px;width:440px;max-width:95vw;` +
       `max-height:90vh;overflow-y:auto;font-size:var(--text-xs);color:${_C.text}`
     box.innerHTML = `
-      <div style="font-weight:600;font-size:13px;margin-bottom:10px">${ensemble ? `Ensemble production — ${count} replica${count === 1 ? '' : 's'}` : resume ? 'Resume from checkpoint — review' : 'Submit to Alpine — review'}</div>
+      <div style="font-weight:600;font-size:13px;margin-bottom:10px">${ensemble ? `Ensemble production — ${count} replica${count === 1 ? '' : 's'}` : resume ? 'Resume from checkpoint — review' : `Submit to ${_ctx.clusterName === 'delta' ? 'Delta' : 'Alpine'} — review`}</div>
       <div style="color:${_C.muted};margin-bottom:8px">${rec.design_name ?? jobId}</div>
       <div data-submit-metrics style="background:${_C.panel};border:1px solid ${_C.border};border-radius:4px;padding:10px;margin-bottom:10px">
         ${_row('ETA', s.completion !== 'unknown' ? s.completion : s.compute)}
@@ -378,14 +378,14 @@ export function initMdSubmitReview({
       // on the panel's progress bar, not behind a modal the user cannot dismiss.
       const what = ensemble ? `Submitting ${count} replicas` : resume ? 'Resuming' : 'Submitting'
       dispose({ keepGuard: true })
-      onSubmitStart({ jobId, parentId, ensemble, resume, label: what })
+      onSubmitStart({ jobId, parentId, ensemble, resume, clusterName, label: what })
       try {
         if (ensemble) {
           const result = await api.submitMdEnsemble(parentId, { ...payload, partition: partition || 'acpu' })
           if (!result) throw new Error(api.lastErrorMessage?.() ?? 'Ensemble submit failed')
           const nSub = result.submitted?.length ?? 0
           const nErr = result.errors?.length ?? 0
-          _notify(`Submitted ${nSub}/${nSub + nErr} replica${nSub === 1 ? '' : 's'} on Alpine${nErr ? ` (${nErr} failed)` : ''}`,
+          _notify(`Submitted ${nSub}/${nSub + nErr} replica${nSub === 1 ? '' : 's'} on ${clusterName === 'delta' ? 'Delta' : 'Alpine'}${nErr ? ` (${nErr} failed)` : ''}`,
                   nErr ? 'warn' : 'ok')
           await onSubmitted(parentId, result)
           _submitting = false
@@ -396,7 +396,7 @@ export function initMdSubmitReview({
           ? await api.resumeMdJobRemote(jobId, payload)
           : await api.submitMdJobRemote(jobId, payload)
         if (!result) throw new Error(api.lastErrorMessage?.() ?? (resume ? 'Resume failed' : 'Submit failed'))
-        _notify(`${resume ? 'Resumed' : 'Submitted'} on Alpine as SLURM ${result.slurm_job_id}`, 'ok')
+        _notify(`${resume ? 'Resumed' : 'Submitted'} on ${clusterName === 'delta' ? 'Delta' : 'Alpine'} as SLURM ${result.slurm_job_id}`, 'ok')
         await onSubmitted(jobId, result)
         _submitting = false
         await onSubmitEnd({ ok: true })

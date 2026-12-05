@@ -13,6 +13,7 @@ from pathlib import Path
 from backend.core.oxdna_job import OxdnaJob, OxdnaStatus
 
 _RUNPOD_TASKS: dict[str, asyncio.Task] = {}
+_SUBMITTING = set()
 
 
 async def _put_text(conn, text: str, remote_path: str) -> None:
@@ -32,7 +33,8 @@ def _alpine_script(job: OxdnaJob, specs, remote: str, engine: str, resources: di
     lines = [
         "#!/bin/bash", f"#SBATCH --job-name=nadoc_oxdna_{job.job_id[:8]}",
         f"#SBATCH --partition={resources['partition']}",
-        f"#SBATCH --qos={resources['qos']}",
+        *([f"#SBATCH --qos={resources['qos']}"] if resources.get("qos") else []),
+        *([f"#SBATCH --account={resources['account']}"] if resources.get("account") else []),
         f"#SBATCH --time={resources['walltime']}",
         f"#SBATCH --cpus-per-task={resources['cores']}",
         f"#SBATCH --mem={resources['mem_gb']}G",
@@ -55,19 +57,34 @@ def _alpine_script(job: OxdnaJob, specs, remote: str, engine: str, resources: di
 
 
 async def submit_alpine(job: OxdnaJob, workspace: Path, specs) -> None:
+    key = (str(workspace), job.job_id)
+    if key in _SUBMITTING or job.slurm_job_id or (job.remote_state or {}).get("submission_uncertain"):
+        raise ValueError("Cluster submission already owns this job; wait for its receipt")
+    _SUBMITTING.add(key)
+    try:
+        job.status = OxdnaStatus.preparing
+        job.save(workspace)
+        await _submit_alpine(job, workspace, specs)
+    finally:
+        _SUBMITTING.discard(key)
+
+
+async def _submit_alpine(job: OxdnaJob, workspace: Path, specs) -> None:
     """Use the already-authenticated singleton connection; never reconnect here."""
-    from backend.core import cluster_config, cluster_oxdna_build, cluster_ssh
+    from backend.core import cluster_config, cluster_oxdna_build
     from backend.core.runpod_oxdna import stage_inputs
 
-    conn = cluster_ssh.get_manager()
+    from backend.core.cluster_sessions import manager_for_job
+    conn = manager_for_job(job)
+    label = (job.cluster_name or "alpine").title()
     if not conn.is_connected():
-        raise RuntimeError("Not connected to Alpine — sign in once in the wizard.")
+        raise RuntimeError(f"Not connected to {label} — sign in once in the wizard.")
     profile = cluster_config.load_profiles(workspace).get(job.cluster_name or "alpine")
     if profile is None:
         raise RuntimeError(f"Unknown cluster profile {job.cluster_name!r}")
     partition = profile.partition(job.partition or profile.default_partition)
     if partition is None:
-        raise RuntimeError(f"Unknown Alpine partition {job.partition!r}")
+        raise RuntimeError(f"Unknown {label} partition {job.partition!r}")
     defaults = {
         "partition": partition.name, "qos": profile.default_qos,
         "walltime": "02:00:00", "cores": 4, "mem_gb": 16,
@@ -76,8 +93,15 @@ async def submit_alpine(job: OxdnaJob, workspace: Path, specs) -> None:
     if partition.gres_type and defaults["gpus"]:
         defaults["gres"] = f"gpu:{partition.gres_type}:1"
     resources = {**defaults, **(job.requested_resources or {})}
+    if profile.name == "delta":
+        from backend.core.delta_execution import validate_launch
+        profile = await validate_launch(conn, profile, resources)
+        resources.pop("gres", None)
     paths = cluster_config.resolve_paths(profile, conn.user, job.job_id)
     remote = paths["scratch_dir"]
+    job.remote_scratch_dir = remote
+    job.resources = resources
+    job.save(workspace)
     await conn.mkdir_p(remote)
     job_dir = job.job_dir(workspace)
     fd, archive_name = tempfile.mkstemp(prefix="nadoc-oxdna-alpine-", suffix=".tar.gz")
@@ -103,29 +127,37 @@ async def submit_alpine(job: OxdnaJob, workspace: Path, specs) -> None:
         checked = await conn.run(f"test \"$(cat {shlex.quote(marker)} 2>/dev/null)\" = v1")
         if checked.rc:
             raise RuntimeError(
-                "The Alpine oxDNA installation needs the protein thermostat fix. "
+                f"The {label} oxDNA installation needs the protein thermostat fix. "
                 "Rebuild oxDNA in MD Engines before submitting protein-DNA jobs."
             )
     if any(spec.parfile and spec.backend == "CUDA" and spec.sim_type == "MD" for spec in specs):
         marker = f"{build_dir}/install/bussi-cuda-rng"
         checked = await conn.run(f"test \"$(cat {shlex.quote(marker)} 2>/dev/null)\" = v1")
         if checked.rc:
-            raise RuntimeError("Rebuild Alpine oxDNA in MD Engines for the validated CUDA Bussi initialization.")
+            raise RuntimeError(f"Rebuild {label} oxDNA in MD Engines for the validated CUDA Bussi initialization.")
     marker = f"{build_dir}/install/physics-corrections"
     checked = await conn.run(f"test \"$(cat {shlex.quote(marker)} 2>/dev/null)\" = v3")
     if checked.rc:
-        raise RuntimeError("Rebuild Alpine oxDNA in MD Engines for the current physics corrections.")
+        raise RuntimeError(f"Rebuild {label} oxDNA in MD Engines for the current physics corrections.")
     script = _alpine_script(job, specs, remote, engine, resources,
-                             profile.modules_for(partition.kind == "gpu"))
+                             (["gcc-native/14", "cuda/12.9"] if profile.name == "delta" else profile.modules_for(partition.kind == "gpu")))
     await _put_text(conn, script, f"{remote}/submit.sbatch")
-    submitted = await conn.run(f"cd {shlex.quote(remote)} && sbatch submit.sbatch")
+    checked = await conn.run(f"cd {shlex.quote(remote)} && sbatch --test-only submit.sbatch")
+    if checked.rc:
+        raise RuntimeError(checked.stderr or checked.stdout or "Scheduler rejected the allocation")
+    job.remote_scratch_dir = remote
+    job.resources = resources
+    job.remote_state = {"submission_uncertain": True}
+    job.save(workspace)
+    submitted = await conn.run(f"cd {shlex.quote(remote)} && bash -o pipefail -c 'sbatch submit.sbatch | tee submission.id'")
     match = re.search(r"Submitted batch job (\d+)", submitted.stdout or "")
     if not match:
         raise RuntimeError((submitted.stderr or submitted.stdout or "sbatch failed")[-800:])
+    job.remote_state = {"scheduler_state": "PENDING"}
     job.slurm_job_id = match.group(1)
     job.remote_scratch_dir = remote
     job.resources = resources
-    job.status = OxdnaStatus.running
+    job.status = OxdnaStatus.queued
     job.error = None
     job.save(workspace)
 

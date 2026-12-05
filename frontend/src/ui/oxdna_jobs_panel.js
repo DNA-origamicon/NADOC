@@ -1,3 +1,4 @@
+import { syncWizardClusterSelection, paintClusterSelection } from './wizard_cluster_selection.js'
 import { initOxdnaVisualizationOptions } from './oxdna_visualization_options.js'
 import {umbrellaResultActions} from './oxdna_umbrella_results.js'
 import { initThermalSelection } from './oxdna_thermal_selection.js'
@@ -319,7 +320,7 @@ export function oxdnaJobEditable(job) {
 
 /** Pure: is the job actively running a RELAXATION stage (mc/md_relax/equil)? */
 export function isRelaxRunning(job) {
-  return job?.status === 'running' && !isProductionRunning(job)
+  return (job?.status === 'running' || (job?.status === 'queued' && job?.execution_target === 'alpine' && !!job?.slurm_job_id)) && !isProductionRunning(job)
 }
 
 /** Pure: is the job actively running its PRODUCTION stage? */
@@ -640,6 +641,7 @@ export function initOxdnaJobsPanel({ submodel = null, oxdnaDisplay = null, lammp
   const targetPanes = {
     local: document.getElementById('oxdna-jobs-local-pane'),
     alpine: document.getElementById('oxdna-jobs-alpine-pane'),
+    delta: document.getElementById('oxdna-jobs-delta-pane'),
     runpod: document.getElementById('oxdna-jobs-runpod-pane'),
   }
   const alpineConnectionMount = document.getElementById('oxdna-cluster-connection-mount')
@@ -651,6 +653,7 @@ export function initOxdnaJobsPanel({ submodel = null, oxdnaDisplay = null, lammp
   // These are the same live controls used by NAMD's Clusters card. Alpine chips share
   // the backend session through `nadoc:cluster-state-change`; RunPod setup/preflight
   // writes the shared backend session used by both this card and the job wizard.
+  const _deltaConnection = initClusterConnection({ mount: document.getElementById('oxdna-delta-connection-mount'), clusterName: 'delta' })
   const _clusterConnection = initClusterConnection({ mount: alpineConnectionMount })
   const _clusterAvailability = initClusterAvailability({
     mount: alpineAvailabilityMount,
@@ -678,6 +681,7 @@ export function initOxdnaJobsPanel({ submodel = null, oxdnaDisplay = null, lammp
       _selectedRunpodGpu = null
       _runpodPicker.clear()
     }
+    if (target === 'delta') void _deltaConnection.refresh()
     if (target === 'alpine') void _clusterConnection.refresh()
     if (target === 'runpod') {
       void _runpodStatus.refresh()
@@ -1696,7 +1700,7 @@ export function initOxdnaJobsPanel({ submodel = null, oxdnaDisplay = null, lammp
     if (job?.job_id) {
       await submodel?.created('oxdna', job.job_id, submodelBox)
       _selectedId = job.job_id
-      showToast(remoteTarget ? `oxDNA job submitted to ${wizardPayload.execution_target === 'runpod' ? 'RunPod' : 'Alpine'}` : 'oxDNA job created — press Run when ready', 'ok')
+      showToast(remoteTarget ? `oxDNA job submitted to ${wizardPayload.execution_target === 'runpod' ? 'RunPod' : wizardPayload.cluster_name === 'delta' ? 'Delta' : 'Alpine'}` : 'oxDNA job created — press Run when ready', 'ok')
       _setStatus(remoteTarget ? 'Remote job submitted.' : 'Job ready to run.', _C.ok)
       await _fetchJobs()
     } else {
@@ -1741,7 +1745,8 @@ export function initOxdnaJobsPanel({ submodel = null, oxdnaDisplay = null, lammp
       equil_steps: parseInt(equilStepsInput?.value || '100000', 10),
       min_bp_retained: parseFloat(bpGateInput?.value || '0.5'),
     }),
-    getInitialTarget: _currentRunTarget,
+    getInitialTarget: () => _currentRunTarget(),
+    onTargetChange: selection => syncWizardClusterSelection(selection, { prefix: 'oxdna' }),
     launch: payload => _launchRelax(payload),
     spawnProduction: (parentJobId, payload) => _launchProduction(parentJobId, payload),
     getJobs: () => _jobs,
@@ -1961,6 +1966,10 @@ export function initOxdnaJobsPanel({ submodel = null, oxdnaDisplay = null, lammp
     const controlsChanged = _controlsJobId !== jobId || _controlsSignature !== _settingsSignature(_jobSettings.overlay(job))
     if (!thermalSelection.set(job, thermalStage)) return false
     _selectedId = jobId
+    const target = job.execution_target === 'alpine' ? job.cluster_name || 'alpine' : job.execution_target || 'local'
+    for (const radio of runTargetRadios) radio.checked = radio.value === target
+    _syncTargetPane()
+    paintClusterSelection({ target, partition: job.partition, walltime: job.resources?.walltime || job.requested_resources?.walltime, slurmJobId: job.slurm_job_id }, { prefix: 'oxdna' })
     void submodel?.select('oxdna', job.creating ? null : jobId)
     const epoch = ++selectionEpoch
     if (controlsChanged && selectionUpdatesVisualization(job)) _applyRunControls(_jobSettings.overlay(job))
@@ -2281,8 +2290,12 @@ export function initOxdnaJobsPanel({ submodel = null, oxdnaDisplay = null, lammp
         runBtn.textContent = rc.label
       }
       const canStart = canStartJob(job)
-      runBtn.disabled = !!_runActionLabel || rc.disabled || !_available || _launching ||
+      const remoteRestart = job?.execution_target === 'alpine' &&
+        (job.slurm_job_id || job.remote_state?.submission_uncertain) &&
+        [RUN_ACTION.RUN, RUN_ACTION.RESUME].includes(rc.action)
+      runBtn.disabled = !!_runActionLabel || rc.disabled || !_available || _launching || remoteRestart ||
         (rc.action === RUN_ACTION.RUN && (!canStart || prodRunning))
+      runBtn.title = remoteRestart ? 'Use Copy job (new seed) to start another cluster run.' : ''
       runBtn.dataset.runAction = rc.action
     }
     if (depositionBtn) {
@@ -2877,10 +2890,10 @@ export function initOxdnaJobsPanel({ submodel = null, oxdnaDisplay = null, lammp
     const deletingId = _selectedId
     const job = _selectedJob()
     const subtree = new Set([deletingId, ...descendantIds(_jobs, deletingId)])
-    if (_jobs.some(j => subtree.has(j.job_id) && j.execution_target === 'alpine' && j.status === 'queued')) {
-      const status = await api.getClusterStatus().catch(() => null)
+    for (const remoteJob of _jobs.filter(j => subtree.has(j.job_id) && j.execution_target === 'alpine' && j.status === 'queued')) {
+      const status = await (remoteJob.cluster_name === 'delta' ? api.getDeltaStatus() : api.getClusterStatus()).catch(() => null)
       if (status?.state !== 'connected') {
-        window.alert('Connect to Alpine before deleting a queued job or its parent so it can be cancelled. Then try Delete again.')
+        window.alert(`Connect to ${remoteJob.cluster_name === 'delta' ? 'Delta' : 'Alpine'} before deleting a queued job or its parent so it can be cancelled. Then try Delete again.`)
         return false
       }
     }

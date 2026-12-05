@@ -2407,6 +2407,10 @@ async def run_job(
 @runtime.in_workspace
 def start_job(job: OxdnaJob, workspace_dir: Path, specs: list[OxdnaStageSpec]) -> None:
     """Launch the complete protocol independently of the API server."""
+    if job.execution_target != "local":
+        from backend.core.oxdna_cluster_lifecycle import start
+        start(job, workspace_dir, specs)
+        return
     if is_running(job.job_id):
         return
     from backend.core.oxdna_submodel import preflight
@@ -2439,6 +2443,11 @@ def stop_job(job_id: str, workspace_dir: Path) -> bool:
     ORPHAN path (server restarted → registry empty, but a detached oxDNA may still be
     running) finds the orphan via /proc (self-verifying) or the persisted ``oxdna_pid``,
     kills it, and marks the job stopped so it stays controllable."""
+    job = OxdnaJob.load(job_id, workspace_dir)
+    if job.execution_target == "alpine":
+        from backend.core.oxdna_cluster_lifecycle import schedule, cancel
+        schedule(job, workspace_dir, cancel)
+        return True
     local = _RUNNING.get(job_id)
     requested = runtime.request_stop(runtime.job_path("oxdna_jobs", job_id, workspace_dir))
     if not (local and local.thread.is_alive()) and requested:
@@ -2505,6 +2514,11 @@ def reconcile_oxdna_status(
     job is reconsidered because a detached process can finish after an earlier
     reconciliation classified it. Idempotent.
     """
+    if job.execution_target != "local":
+        if job.execution_target == "alpine":
+            from backend.core.oxdna_cluster_lifecycle import reconcile
+            reconcile(job, workspace_dir)
+        return job
     if runtime.is_owned(job.job_dir(workspace_dir)):
         return job
 

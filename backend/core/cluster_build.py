@@ -136,6 +136,7 @@ def build_sbatch(
     qos: str = "cpu-normal",
     walltime: str = "06:00:00",
     job_name: str = "nadoc_namd_build",
+    account: str = "", gpus: int = 0, mem_gb: int | None = None,
 ) -> str:
     """The batch script that unpacks, builds charm++, configures and builds NAMD.
 
@@ -143,8 +144,8 @@ def build_sbatch(
     a 30–90 minute build should not depend on a terminal staying open, and CURC's
     rule is only that compiling must not happen on a *login* node.
 
-    No GPU is requested — ``nvcc`` cross-compiles for the target architectures and
-    never needs a device present.
+    Alpine defaults to a CPU allocation. Delta may request a GPU allocation when
+    the account only has GPU credits; nvcc itself cross-compiles without a device.
     """
     mods = validated_modules(modules)
     gens = validated_gencodes(gencodes)
@@ -163,7 +164,10 @@ def build_sbatch(
             f"#SBATCH --output={build_dir}/build_%j.out",
             f"#SBATCH --error={build_dir}/build_%j.out",
             f"#SBATCH --partition={partition}",
-            f"#SBATCH --qos={qos}",
+            *([f"#SBATCH --qos={qos}"] if qos else []),
+            *([f"#SBATCH --account={_check(account, _NAME_RE, 'account')}"] if account else []),
+            *([f"#SBATCH --gpus={int(gpus)}"] if gpus else []),
+            *([f"#SBATCH --mem={int(mem_gb)}G"] if mem_gb else []),
             "#SBATCH --nodes=1",
             f"#SBATCH --ntasks={cores}",
             f"#SBATCH --time={walltime}",
@@ -388,6 +392,7 @@ async def run_namd_build(
     qos: str = "cpu-normal",
     walltime: str = "06:00:00",
     scratch: Path | None = None,
+    account: str = "", gpus: int = 0, mem_gb: int | None = None,
 ) -> dict:
     """Pack → upload → submit the NAMD build. Returns once SLURM has the job.
 
@@ -404,7 +409,7 @@ async def run_namd_build(
 
     _state.clear()
     _state.update(
-        {"phase": "packing", "build_dir": build_dir, "started_at": time.time()}
+        {"phase": "packing", "build_dir": build_dir, "cluster_name": profile.name, "started_at": time.time()}
     )
     tar_dir = Path(scratch) if scratch else Path(source_dir).parent
     tar_path = tar_dir / tar_name
@@ -428,7 +433,7 @@ async def run_namd_build(
         cores=cores,
         partition=partition,
         qos=qos,
-        walltime=walltime,
+        walltime=walltime, account=account, gpus=gpus, mem_gb=mem_gb,
     )
     _state.update({"phase": "submitting", "script": script})
     remote_sbatch = f"{build_dir}/build.sbatch"

@@ -2,7 +2,7 @@
 export function restartSummary(event) {
   const label = { continued: 'Resumed from checkpoint', restarted: 'Restarted from the original seed',
     blocked: 'Stopped: checkpoint needs review', checking: 'Restart detected; checking recovery',
-    unknown: 'Restart detected; recovery is unverified' }[event.mode] || 'Alpine restart'
+    unknown: 'Restart detected; recovery is unverified' }[event.mode] || 'Cluster restart'
   const details = [label]
   for (const segment of event.segments || []) {
     if (segment.mode === 'continued') {
@@ -28,6 +28,7 @@ export async function acknowledgeRestarts(jobId, events) {
 
 export function appendRestartNotice(row, model, { doc = document, acknowledge = acknowledgeRestarts } = {}) {
   if (!model.restartEvents?.length) return
+  const clusterLabel = model.clusterName === 'delta' ? 'Delta' : 'Alpine'
   let events = model.restartEvents
   const button = doc.createElement('button')
   button.type = 'button'
@@ -36,7 +37,7 @@ export function appendRestartNotice(row, model, { doc = document, acknowledge = 
   function refresh() {
     const pending = !model.restartHistoryOnly && events.some(e => !e.acknowledged_at)
     button.textContent = pending ? '⚠' : 'ⓘ'
-    button.title = pending ? 'Alpine restarted this job — review what happened' : model.restartHistoryOnly ? 'Alpine restart history' : 'Alpine restart history (acknowledged)'
+    button.title = pending ? `${clusterLabel} restarted this job — review what happened` : model.restartHistoryOnly ? `${clusterLabel} restart history` : `${clusterLabel} restart history (acknowledged)`
     button.setAttribute('aria-label', button.title)
   }
   refresh()
@@ -47,7 +48,7 @@ export function appendRestartNotice(row, model, { doc = document, acknowledge = 
     dialog.dataset.alpineRestartDialog = model.jobId
     dialog.style.cssText = 'max-width:640px;background:#20262e;color:#eee;border:1px solid #657080;border-radius:8px;padding:20px'
     const heading = doc.createElement('h3')
-    heading.textContent = 'Alpine restart history'
+    heading.textContent = `${clusterLabel} restart history`
     dialog.append(heading)
     for (const event of events) {
       const text = doc.createElement('p')

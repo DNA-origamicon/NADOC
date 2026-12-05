@@ -93,10 +93,10 @@ def check_resources(engine, design, options, workspace):
     if target == "alpine":
         from backend.core.solver_resource_options import alpine_choices
         values = settings if isinstance(settings, dict) else settings.model_dump()
-        row = next((row for row in alpine_choices(workspace)
+        row = next((row for row in alpine_choices(workspace, values.get("cluster_name", "alpine"))
                     if row["id"] == values.get("partition")), None)
         if row is None:
-            raise MemoryBudgetExceeded("Unknown Alpine resource; choose a supported partition")
+            raise MemoryBudgetExceeded("Unknown cluster resource; choose a supported partition")
         if engine == "mrdna" and not row["cuda"]:
             raise MemoryBudgetExceeded("mrDNA requires a CUDA GPU partition")
         limits.append(("allocated host RAM", mem * GIB,

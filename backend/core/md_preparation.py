@@ -19,7 +19,7 @@ async def preparation_plan(design, body, workspace):
                     detail='This specialized protocol uses its existing preparation checks; automatic remote preparation currently covers explicit-solvent DNA.')
     required, atoms = await asyncio.to_thread(estimate_preparation, design, body.model_dump())
     profile = cluster_config.load_profiles(workspace).get(body.cluster_name or 'alpine') if body.execution_target == 'alpine' else None
-    plan = choose_preparation(required, available_for_work()/1024**2, body.execution_target, profile=profile)
+    plan = choose_preparation(required, available_for_work()/1024**2, body.execution_target, profile=profile, resources={**(body.slurm_resources or {}), **({"partition": body.partition} if body.partition else {})})
     plan['atom_upper_bound'] = atoms
     return plan
 
@@ -43,7 +43,7 @@ async def prepare_for_target(prepare, design, job_dir, *, job_id, workspace, bod
     reclaim_discretionary_memory()
     required, atoms = await asyncio.to_thread(estimate_preparation, design, kwargs)
     profile = cluster_config.load_profiles(workspace).get(body.cluster_name or 'alpine') if body.execution_target == 'alpine' else None
-    plan = choose_preparation(required, available_for_work()/1024**2, body.execution_target, profile=profile)
+    plan = choose_preparation(required, available_for_work()/1024**2, body.execution_target, profile=profile, resources={**(body.slurm_resources or {}), **({"partition": body.partition} if body.partition else {})})
     plan['atom_upper_bound'] = atoms
     state = read_state(job_dir)
     if state.get('phase') in ('staging', 'running', 'fetching'):
@@ -61,7 +61,7 @@ async def prepare_for_target(prepare, design, job_dir, *, job_id, workspace, bod
                 raise
             # Capacity may have changed since the preview; choose the same remote
             # target automatically, with no guard bypass or change to the model.
-            plan = choose_preparation(required, 0, body.execution_target, profile=profile)
+            plan = choose_preparation(required, 0, body.execution_target, profile=profile, resources={**(body.slurm_resources or {}), **({"partition": body.partition} if body.partition else {})})
             plan['atom_upper_bound'] = atoms
     if not plan['ready']:
         raise MemoryBudgetExceeded(plan['detail'])

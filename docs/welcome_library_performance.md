@@ -132,3 +132,11 @@ identity audit and recursively traversed the complete simulation tree.
   merging.
 - `frontend/src/ui/job_activity.test.js` covers execution-location tag formatting.
 - `tests/test_jobs_active_execution_target.py` covers remote GPU-name enrichment.
+
+## Cluster activity identity (December 4, 2026)
+
+The existing four-second activity poll preserves `cluster_name` in `/jobs/active`
+for NAMD/oxDNA and nested solver settings. GPU labels resolve from that cluster's
+profile. Remote oxDNA retains its actual execution target, so welcome badges say
+Delta and local resource guards do not mistake it for desktop load. The same row
+renderer handles part and assembly files; finished jobs lose their activity badge.

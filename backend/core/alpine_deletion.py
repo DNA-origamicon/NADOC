@@ -81,11 +81,13 @@ async def process(path, conn):
         path.unlink()
 
 
-async def drain(workspace, conn):
+async def drain(workspace, conn, cluster_name="alpine"):
     if not conn.is_connected():
         return
     for path in (Path(workspace) / 'alpine_deletions').glob('*.json'):
         try:
+            if (json.loads(path.read_text()).get('cluster_name') or 'alpine') != cluster_name:
+                continue
             await process(path, conn)
         except Exception:
             logger.exception('Deferred Alpine deletion failed; retained for retry: %s', path.name)

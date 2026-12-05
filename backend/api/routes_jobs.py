@@ -186,6 +186,11 @@ def _oxdna_eta_seconds(job, ws: Path) -> Optional[float]:
         return None
 
 
+def _cluster_name(job) -> str | None:
+    remote = getattr(job, "remote", None) or {}
+    return getattr(job, "cluster_name", None) or remote.get("settings", {}).get("cluster_name")
+
+
 def _md_accelerator_name(job, ws: Path) -> Optional[str]:
     """Human GPU name for a remote MD job, when its selected hardware is known."""
     target = getattr(job, "execution_target", "local")
@@ -206,7 +211,7 @@ def _md_accelerator_name(job, ws: Path) -> Optional[str]:
         try:
             from backend.core.cluster_config import get_profile
 
-            profile = get_profile("alpine", ws)
+            profile = get_profile(_cluster_name(job) or "alpine", ws)
             return next(
                 (p.gpu_model for p in profile.partitions if p.name == partition),
                 None,
@@ -306,6 +311,7 @@ def _collect_active() -> list[dict]:
                     # cluster and consumes no local resources — the concurrent-launch guard
                     # ignores remote jobs (they can't contend for the local GPU/disk).
                     "execution_target": getattr(j, "execution_target", "local"),
+                    "cluster_name": _cluster_name(j),
                     "accelerator_name": _md_accelerator_name(j, ws),
                     "slurm_job_id": j.slurm_job_id,
                     "slurm_state": j.slurm_state,
@@ -345,8 +351,11 @@ def _collect_active() -> list[dict]:
                     "design_source_path": _activity_source_path(j, ws),
                     "status": j.status.value,
                     "created_at": getattr(j, "created_at", None),
-                    # oxDNA has no remote backend — every oxDNA job runs locally.
-                    "execution_target": "local",
+                    "execution_target": getattr(j, "execution_target", "local"),
+                    "cluster_name": _cluster_name(j),
+                    "accelerator_name": _md_accelerator_name(j, ws),
+                    "slurm_job_id": getattr(j, "slurm_job_id", None),
+                    "slurm_state": (getattr(j, "remote_state", None) or {}).get("scheduler_state"),
                     # A CUDA-backend oxDNA run holds the GPU; a CPU-backend run (e.g. an
                     # E-field study) uses only spare cores and can share the machine with a
                     # GPU job. The guard keys off this to decide what actually contends.
@@ -365,8 +374,8 @@ def _collect_active() -> list[dict]:
     # The three newer engines share the same job model (list_jobs + a status enum
     # + reconcile_*), so one loop covers them.  Resource class: LAMMPS (CPU-parallel
     # oxDNA) and CanDo (in-process FEM) run on the CPU; mrDNA drives ARBD on the GPU.
-    # None has a remote backend (all local) and none reports a live ETA yet, so the
-    # welcome spinner shows a bare "running…" for these.
+    # Solver cluster identity is nested in remote.settings. These engines do not
+    # report a live ETA here; preserve their destination for the welcome badge.
     for engine, mod_job, mod_runner, cls_name, recon_name, res in (
         (
             "lammps",
@@ -427,6 +436,7 @@ def _collect_active() -> list[dict]:
                         "status": j.status.value,
                         "created_at": getattr(j, "created_at", None),
                         "execution_target": getattr(j, "execution_target", "local"),
+                        "cluster_name": _cluster_name(j),
                         "resource_class": res,
                         "eta_seconds": None,
                     }

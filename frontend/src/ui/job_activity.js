@@ -81,13 +81,14 @@ export function runningEngineForPath(activeJobs, path) {
 /** Pure: hover-tooltip text for a file's activity spinner. */
 export function jobActivityTooltip(job) {
   if (!job) return ''
-  const eng = job.engine === 'oxdna' ? 'oxDNA' : 'MD'
+  const eng = { md: 'MD', oxdna: 'oxDNA', snupi: 'SNUPI', mrdna: 'mrDNA', cando: 'CanDo', lammps: 'LAMMPS' }[job.engine] || 'MD'
   const verb = job.status === 'preparing' ? 'preparing' : 'running'
   const eta = formatEta(job.eta_seconds)
   let text = eta
     ? `${eng} simulation ${verb} · ETA ${eta}`
     : `${eng} simulation ${verb}…`
   if (job.execution_target === 'alpine') {
+    text += ` · ${jobLocationTag(job)}`
     if (job.slurm_job_id) text += ` · SLURM ${job.slurm_job_id} ${job.slurm_state || ''}`
     if (Number.isFinite(job.last_synced_at)) text += ` · Last synced ${formatJobTime(job.last_synced_at)}`
   }
@@ -99,7 +100,7 @@ export function jobLocationTag(job) {
   if (!job) return ''
   const target = job.execution_target ?? 'local'
   if (target === 'alpine') {
-    return `Alpine${job.accelerator_name ? `(${job.accelerator_name})` : ''}`
+    return `${(job.cluster_name || job.remote?.settings?.cluster_name) === 'delta' ? 'Delta' : 'Alpine'}${job.accelerator_name ? `(${job.accelerator_name})` : ''}`
   }
   if (target === 'runpod') {
     return `RunPod${job.accelerator_name ? `(${job.accelerator_name})` : ''}`

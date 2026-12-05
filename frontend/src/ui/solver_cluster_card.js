@@ -1,16 +1,18 @@
+function deltaMinutes(value) { const [day, clock] = value.includes('-') ? value.split('-') : ['0', value]; const [h, m, sec] = clock.split(':').map(Number); return Number(day) * 1440 + h * 60 + m + sec / 60 }
 import { estimateSolverResources, lastErrorMessage, getClusterAvailability } from '../api/client.js'
 import { schedulerWarning } from './cluster_availability_rows.js'
 import { solverResourceWizard } from './solver_resource_wizard.js'
 /** Shared Alpine execution card. Identical controls for part and assembly hosts. */
 import { initSolverRunpodCard } from './solver_runpod_card.js'
 import { initClusterAvailability } from './cluster_availability.js'
+import { paintClusterSelection } from './wizard_cluster_selection.js'
 import { initClusterConnection } from './cluster_connection.js'
 
 export function solverExecutionPayload(target, values = {}) {
   if (target === 'local') return { execution_target: 'local' }
-  if (target !== 'alpine') throw new Error('Unknown execution target')
-  if (!values.python?.startsWith('/')) throw new Error('Enter the absolute path to Python on Alpine.')
-  const settings = { ...values }
+  if (!['alpine', 'delta'].includes(target)) throw new Error('Unknown execution target')
+  if (!values.python?.startsWith('/')) throw new Error('Enter the absolute path to Python on the selected cluster.')
+  const settings = { ...values, cluster_name: target, ...(target === 'delta' ? { qos: '' } : {}) }
   for (const key of ['cores', 'mem_gb', 'walltime_minutes']) {
     settings[key] = Number(values[key])
     if (!Number.isInteger(settings[key]) || settings[key] < 1) throw new Error('CPU, RAM and walltime must be positive whole numbers.')
@@ -22,13 +24,14 @@ export function remoteSolverStatus(job) {
   if (!['alpine', 'runpod'].includes(job?.execution_target)) return ''
   const r = job.remote || {}
   const phase = ['completed', 'failed', 'cancelled'].includes(job.status) ? job.status : r.downloading ? 'Downloading results' : r.scheduler_state || 'Preparing submission'
-  return `${job.execution_target === 'alpine' ? 'Alpine' : 'RunPod'}${r.pod_id ? ` · Pod ${r.pod_id}` : ''}${r.slurm_job_id ? ` · Job ${r.slurm_job_id}` : ''} · ${phase}${r.last_error ? ` · ${r.last_error}` : ''}`
+  return `${job.execution_target === 'alpine' ? (job.remote?.settings?.cluster_name === 'delta' ? 'Delta' : 'Alpine') : 'RunPod'}${r.pod_id ? ` · Pod ${r.pod_id}` : ''}${r.slurm_job_id ? ` · Job ${r.slurm_job_id}` : ''} · ${phase}${r.last_error ? ` · ${r.last_error}` : ''}`
 }
 
 export function initSolverClusterCard({ mount, engine, onChange = () => {}, storage = globalThis.localStorage } = {}) {
   if (!mount) return { prepareLaunch: async () => ({ execution_target: 'local' }), isRemote: () => false, payload: () => ({ execution_target: 'local' }), showJob() {}, dispose() {} }
   const lifetime = new AbortController()
-  const key = `nadoc:${engine}:alpine-settings`
+  const storageKey = name => `nadoc:${engine}:${name}-settings`
+  const key = storageKey('alpine')
   let saved = {}
   try { saved = JSON.parse(storage.getItem(key) || '{}') } catch { /* unavailable storage */ }
   const defaults = { python: '', partition: engine === 'mrdna' ? 'aa100' : 'acpu',
@@ -49,8 +52,15 @@ export function initSolverClusterCard({ mount, engine, onChange = () => {}, stor
                       <input id="${engine}-run-target-alpine" type="radio" name="${engine}-run-target" value="alpine" style="accent-color:#58a6ff">Alpine
                     </label>
                     <label style="display:flex;align-items:center;gap:3px;cursor:pointer">
+                      <input id="${engine}-run-target-delta" type="radio" name="${engine}-run-target" value="delta" style="accent-color:#58a6ff">Delta
+                    </label>
+                    <label style="display:flex;align-items:center;gap:3px;cursor:pointer">
                       <input id="${engine}-run-target-runpod" type="radio" name="${engine}-run-target" value="runpod" style="accent-color:#d29922">RunPod
                     </label>
+                  </div>
+                  <div id="${engine}-jobs-delta-pane" hidden>
+                    <div id="${engine}-delta-connection-mount" style="margin-bottom:6px"></div>
+
                   </div>
                   <div id="${engine}-jobs-local-pane" hidden></div>
                   <div id="${engine}-jobs-alpine-pane" hidden>
@@ -74,6 +84,8 @@ export function initSolverClusterCard({ mount, engine, onChange = () => {}, stor
   const radios = [...mount.querySelectorAll('input[type="radio"]')]
   const target = () => radios.find(radio => radio.checked)?.value || 'local'
   const pane = mount.querySelector(`#${engine}-jobs-alpine-pane`)
+  const deltaPane = mount.querySelector(`#${engine}-jobs-delta-pane`)
+  const deltaConnection = initClusterConnection({ mount: mount.querySelector(`#${engine}-delta-connection-mount`), clusterName: 'delta' })
   const connection = initClusterConnection({ mount: mount.querySelector(`#${engine}-cluster-connection-mount`) })
   const availability = initClusterAvailability({ mount: mount.querySelector(`#${engine}-jobs-alpine-availability`) })
   const settings = document.createElement('details')
@@ -112,8 +124,8 @@ export function initSolverClusterCard({ mount, engine, onChange = () => {}, stor
     check.disabled = true
     try {
       const values = Object.fromEntries([...fields].map(([name, input]) => [name, input.value.trim()]))
-      const { cluster_settings: settings } = solverExecutionPayload('alpine', values)
-      const response = await fetch('/api/solver-cluster/alpine-check', {
+      const { cluster_settings: settings } = solverExecutionPayload(target(), values)
+      const response = await fetch('/api/solver-cluster/check', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ engine, settings }),
       })
       const data = await response.json()
@@ -124,7 +136,7 @@ export function initSolverClusterCard({ mount, engine, onChange = () => {}, stor
   settings.append(check, checkStatus)
   const lifecycle = document.createElement('p')
   lifecycle.style.cssText = note.style.cssText
-  lifecycle.textContent = 'Uses the current part or whole assembly and the solver options below. Results download when Alpine is connected. Timeouts do not auto-resubmit; a new run starts from the original snapshot.'
+  lifecycle.textContent = 'Uses the current part or whole assembly and the solver options below. Results download when the selected cluster is connected. Timeouts do not auto-resubmit; a new run starts from the original snapshot.'
   settings.append(note, lifecycle)
   const status = document.createElement('div')
   status.setAttribute('role', 'status')
@@ -133,6 +145,20 @@ export function initSolverClusterCard({ mount, engine, onChange = () => {}, stor
   const runpodPane = mount.querySelector(`#${engine}-jobs-runpod-pane`)
   const runpod = initSolverRunpodCard({ mount: runpodPane, engine })
   body.append(status)
+  let settingsTarget = 'alpine'
+  function switchSettings(destination) {
+    if (!['alpine', 'delta'].includes(destination)) return
+    if (destination !== settingsTarget) {
+      try { storage.setItem(storageKey(settingsTarget), JSON.stringify(Object.fromEntries([...fields].map(([name, input]) => [name, input.value])))) } catch {}
+      let values = {}
+      try { values = JSON.parse(storage.getItem(storageKey(destination)) || '{}') } catch {}
+      const base = destination === 'delta' ? { ...defaults, python: '', arbd: '', partition: 'gpuA100x4', qos: '', account: '' } : defaults
+      for (const [name, input] of fields) input.value = values[name] ?? base[name]
+      settingsTarget = destination
+    }
+    ;(destination === 'delta' ? deltaPane : pane).append(settings)
+    check.textContent = `Check ${destination === 'delta' ? 'Delta' : 'Alpine'} environment`
+  }
   const toggleBody = () => {
     body.hidden = !body.hidden
     toggle.setAttribute('aria-expanded', String(!body.hidden))
@@ -141,7 +167,7 @@ export function initSolverClusterCard({ mount, engine, onChange = () => {}, stor
   const toggleKey = event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); toggleBody() } }
   toggle.addEventListener('click', toggleBody)
   toggle.addEventListener('keydown', toggleKey)
-  const change = () => { pane.hidden = target() !== 'alpine'; runpodPane.hidden = target() !== 'runpod'; if (!runpodPane.hidden) runpod.refresh(); if (!pane.hidden) void connection.refresh(); onChange() }
+  const change = () => { switchSettings(target()); deltaPane.hidden = target() !== 'delta'; if (!deltaPane.hidden) void deltaConnection.refresh(); pane.hidden = target() !== 'alpine'; runpodPane.hidden = target() !== 'runpod'; if (!runpodPane.hidden) runpod.refresh(); if (!pane.hidden) void connection.refresh(); onChange() }
   radios.forEach(radio => radio.addEventListener('change', change))
   let selectedJobId = null
   return {
@@ -149,19 +175,21 @@ export function initSolverClusterCard({ mount, engine, onChange = () => {}, stor
     async prepareLaunch(options) {
       const destination = target()
       if (destination === 'local') return { execution_target: 'local' }
+      if (destination === 'delta' && deltaConnection.getState() !== 'connected') throw new Error('Connect to Delta before submitting.')
       if (destination === 'alpine' && connection.getState() !== 'connected') throw new Error('Connect to Alpine before submitting.')
       const need = await estimateSolverResources(engine, options)
       if (!need) throw new Error(lastErrorMessage() || 'Could not estimate solver resources')
       const initial = destination === 'runpod' ? runpod.values()
         : Object.fromEntries([...fields].map(([name, input]) => [name, input.type === 'number' ? Number(input.value) : input.value.trim()]))
       const fetchChoices = async (settings, force = true) => {
-        if (destination === 'alpine') {
-          const availability = await getClusterAvailability({ force })
-          if (!availability) throw new Error(lastErrorMessage() || 'Could not read Alpine availability')
-          return need.alpine.map(row => {
+        if (['alpine', 'delta'].includes(destination)) {
+          const availability = destination === 'delta' ? await fetch('/api/delta/availability?force=' + force).then(async r => { const data = await r.json(); if (!r.ok) throw new Error(data.detail || 'Delta availability failed'); return data }) : await getClusterAvailability({ force })
+          if (destination === 'delta' && !initial.account && availability.accounts?.length === 1) initial.account = availability.accounts[0]
+          if (!availability) throw new Error(lastErrorMessage() || `Could not read ${destination === 'delta' ? 'Delta' : 'Alpine'} availability`)
+          return need[destination].map(row => {
             const part = availability.partitions?.find(p => p.partition === row.id)
             const resource = part?.gpu_resources?.find(g => !g.mig && g.gres_type === row.gres_type)
-            return { ...row, availability: resource ? { ...part, ...resource } : part,
+            return { ...row, ...(destination === 'delta' ? { qos: [{ name: '', minutes: part?.max_time ? deltaMinutes(part.max_time) : row.qos[0].minutes }] } : {}), availability: resource ? { ...part, ...resource } : part,
               availability_warning: schedulerWarning(availability, { partition: row.id, gresType: row.gres_type })?.message }
           })
         }
@@ -174,8 +202,8 @@ export function initSolverClusterCard({ mount, engine, onChange = () => {}, stor
       let rows
       try { rows = await fetchChoices({ ...initial, mem_gb: Math.max(need.min_ram_gib, initial.mem_gb) }, false) }
       catch (error) {
-        if (destination !== 'alpine') throw error
-        rows = need.alpine.map(row => ({ ...row, availability_error: 'Availability unknown: ' + error.message }))
+        if (!['alpine', 'delta'].includes(destination)) throw error
+        rows = need[destination].map(row => ({ ...row, availability_error: 'Availability unknown: ' + error.message }))
       }
       const checkAllocation = destination !== 'runpod' ? undefined : async settings => {
         const available = await fetchChoices(settings)
@@ -183,22 +211,25 @@ export function initSolverClusterCard({ mount, engine, onChange = () => {}, stor
         if (!row || row.stock?.toLowerCase() === 'none' || !Number(row.on_demand)) throw new Error('This GPU is unavailable at your volume location with the selected RAM and CPUs. Choose another GPU or adjust the allocation, then review again.')
         if (Number(row.on_demand) !== settings.quoted_rate) throw new Error('The RunPod price changed. Cancel and reopen the wizard for a fresh quote.')
       }
-      const payload = await solverResourceWizard({ engine, target: destination, need, rows, initial, signal: lifetime.signal, checkAllocation, loadRows: fetchChoices })
+      const payload = await solverResourceWizard({ engine, target: destination, need, rows, initial, signal: lifetime.signal, checkAllocation, loadRows: fetchChoices,
+        onSelection: row => destination !== 'runpod' && paintClusterSelection({ target: destination, partition: row.id,
+          gpu: { gpu_model: row.gpu_model, max_time: `${Math.max(...row.qos.map(q => q.minutes))} min` } }, { root: mount, prefix: engine }) })
       if (payload?.runpod_settings) runpod.applySettings(payload.runpod_settings)
       if (payload?.cluster_settings) {
         for (const [name, input] of fields) input.value = payload.cluster_settings[name] ?? ''
-        try { storage.setItem(key, JSON.stringify(payload.cluster_settings)) } catch { /* optional preferences */ }
+        try { storage.setItem(storageKey(target()), JSON.stringify(payload.cluster_settings)) } catch { /* optional preferences */ }
       }
       return payload
     },
     payload() {
       if (target() === 'runpod') return runpod.payload()
+      if (target() === 'delta' && deltaConnection.getState() !== 'connected') throw new Error('Connect to Delta before submitting.')
       if (target() === 'alpine' && connection.getState() !== 'connected') throw new Error('Connect to Alpine before submitting.')
       const values = Object.fromEntries([...fields].map(([name, input]) => [name, input.value.trim()]))
       const payload = solverExecutionPayload(target(), values)
       if (payload.cluster_settings) {
-        if (engine === 'mrdna' && !values.arbd?.startsWith('/')) throw new Error('Enter the absolute path to ARBD on Alpine.')
-        try { storage.setItem(key, JSON.stringify(payload.cluster_settings)) } catch { /* optional preferences */ }
+        if (engine === 'mrdna' && !values.arbd?.startsWith('/')) throw new Error('Enter the absolute path to ARBD on the selected cluster.')
+        try { storage.setItem(storageKey(target()), JSON.stringify(payload.cluster_settings)) } catch { /* optional preferences */ }
       }
       return payload
     },
@@ -211,15 +242,22 @@ export function initSolverClusterCard({ mount, engine, onChange = () => {}, stor
       if (id !== selectedJobId) {
         selectedJobId = id
         if (!job) return
-        const destination = job.execution_target || 'local'
+        const destination = job.execution_target === 'alpine' ? (job.remote?.settings?.cluster_name || 'alpine') : job.execution_target || 'local'
         for (const radio of radios) radio.checked = radio.value === destination
         if (destination === 'runpod') runpod.applySettings(job.remote?.settings || {})
-        if (destination === 'alpine') {
+        switchSettings(destination)
+        if (['alpine', 'delta'].includes(destination)) {
           for (const [name, input] of fields) input.value = job.remote?.settings?.[name] ?? defaults[name]
         }
         change()
+        if (['alpine', 'delta'].includes(destination)) {
+          const saved = job.remote?.settings || {}
+          paintClusterSelection({ target: destination, partition: saved.partition,
+            walltime: saved.walltime_minutes ? `${saved.walltime_minutes} min` : null,
+            slurmJobId: job.remote?.slurm_job_id }, { root: mount, prefix: engine })
+        }
       }
     },
-    dispose() { lifetime.abort(); runpod.dispose(); connection.dispose(); availability.dispose(); radios.forEach(radio => radio.removeEventListener('change', change)); toggle.removeEventListener('keydown', toggleKey); toggle.removeEventListener('click', toggleBody); mount.replaceChildren() },
+    dispose() { lifetime.abort(); deltaConnection.dispose(); runpod.dispose(); connection.dispose(); availability.dispose(); radios.forEach(radio => radio.removeEventListener('change', change)); toggle.removeEventListener('keydown', toggleKey); toggle.removeEventListener('click', toggleBody); mount.replaceChildren() },
   }
 }

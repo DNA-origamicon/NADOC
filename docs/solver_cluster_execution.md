@@ -1,6 +1,6 @@
-# SNUPI and mrDNA on Alpine and RunPod
+# SNUPI and mrDNA on Alpine, Delta and RunPod
 
-The SNUPI and mrDNA **Clusters** cards select Local, Alpine or RunPod for the
+The SNUPI and mrDNA **Clusters** cards select Local, Alpine, Delta or RunPod for the
 existing Coarse/Fine launch buttons. The same cards and solver options apply to
 parts and whole assemblies. Assembly preparation uses the existing simulation
 materializer; this change does not resolve the deferred periodic-strand issue
@@ -13,7 +13,7 @@ resource limits. Unavailable solver time/cost predictions display as dashes.
 
 ## Software preparation
 
-Alpine and custom RunPod Python environments must already exist. Use an absolute
+Alpine, Delta and custom RunPod Python environments must already exist. Use an absolute
 executable path, not an activation command. They need the NADOC worker dependencies;
 mrDNA also needs its package and an executable named `arbd`.
 Follow [mrDNA setup](mrdna_setup.md) for its external dependencies. ARBD must be
@@ -236,3 +236,16 @@ derived from subsequent worker phases, not elapsed time or an equal division of
 the percentage bar. Unknown phases leave scientific stages pending. The current
 phase becomes last-known when transport is stale, and terminal jobs stop showing
 a running stage. Existing workers supply these phases without redeployment.
+
+
+## Delta
+
+Delta shares the part/assembly solver lifecycle, including resource admission,
+submission receipts, scheduler reconciliation, cancellation and result collection.
+Select its radio, then configure its own Python/ARBD paths in Solver settings.
+The review wizard uses the same resource-list appearance as Alpine and includes
+partition time limits and estimated waits. Settings are stored separately for each
+cluster. Delta uses GPU allocation accounts ending in `-delta-gpu`, untyped GPU
+requests and allocation-default QoS. CPU-based SNUPI can run within that allocation;
+this GPU-only ACCESS account does not imply access to a CPU allocation.
+Saved jobs route through their recorded cluster even if another radio is selected.

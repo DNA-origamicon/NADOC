@@ -4,7 +4,7 @@ from __future__ import annotations
 import math
 
 
-def choose_preparation(required_mib, available_mib, target, *, profile=None):
+def choose_preparation(required_mib, available_mib, target, *, profile=None, resources=None):
     if not math.isfinite(required_mib) or required_mib <= 0:
         raise ValueError('Cannot establish preparation memory requirements')
     if target not in ('local', 'alpine', 'runpod'):
@@ -16,7 +16,7 @@ def choose_preparation(required_mib, available_mib, target, *, profile=None):
         return plan
     if target == 'local':
         plan.update(ready=False, detail='There is not enough available desktop RAM to prepare this job. '
-                    'Choose Alpine or RunPod to prepare and run remotely, or free desktop memory.')
+                    'Choose Alpine, Delta or RunPod to prepare and run remotely, or free desktop memory.')
         return plan
     # The admission envelope is additional RAM. Include the same 4 GiB system
     # reserve plus worker/import overhead in the remote allocation, not just RSS.
@@ -25,6 +25,17 @@ def choose_preparation(required_mib, available_mib, target, *, profile=None):
     if target == 'alpine':
         if profile is None:
             raise ValueError('Alpine profile is unavailable')
+        if getattr(profile, 'name', None) == 'delta':
+            resources = resources or {}
+            partition = next((p for p in profile.partitions if p.name == resources.get('partition', profile.default_partition)), None)
+            if not partition or memory_gb > partition.max_cores * partition.mem_per_core_gb:
+                plan.update(ready=False, detail='Selected Delta GPU allocation has insufficient preparation RAM.')
+                return plan
+            plan.update(partition=partition.name, cores=max(4, math.ceil(memory_gb / partition.mem_per_core_gb)),
+                        account=resources.get('account'), gpus=1, qos='',
+                        walltime='01:00:00' if partition.name.endswith('-interactive') else '02:00:00',
+                        detail=f'NADOC will prepare this job on Delta ({memory_gb} GiB RAM).')
+            return plan
         candidates = []
         for partition in profile.partitions:
             per_core = partition.mem_per_core_gb

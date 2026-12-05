@@ -78,3 +78,14 @@ def test_run_build_uses_base_cluster_upload_interface(tmp_path):
     ))
     assert state["slurm_job_id"] == "12345"
     assert any(remote.endswith("/build.sbatch") for _, remote in conn.uploads)
+
+
+def test_delta_build_requests_its_gpu_account_memory_and_cuda_architectures():
+    script = build.build_sbatch(build_dir='/projects/example/build', source_name='source', tar_name='source.tar.gz',
+        partition='gpuA40x4', account='example-delta-gpu', qos='', gpus=1, mem_gb=32,
+        modules=['gcc-native/14', 'cuda/12.9', 'cmake/3.31.8'], architectures=[80, 86, 90])
+    assert '--qos' not in script
+    assert '--account=example-delta-gpu' in script
+    assert '--gpus=1' in script and '--mem=32G' in script
+    assert "-DCMAKE_CUDA_ARCHITECTURES='80;86;90'" in script
+    assert 'namd/' not in script

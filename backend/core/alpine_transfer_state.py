@@ -74,7 +74,7 @@ def apply_transfer_state(job, workspace: Path) -> None:
         job.live_frame = None
 
 
-async def recover_downloads(workspace: Path, conn, *, reconnect: bool = False) -> None:
+async def recover_downloads(workspace: Path, conn, *, reconnect: bool = False, cluster_name: str = 'alpine') -> None:
     """Reattach unfinished transfers, including stopped and preserved jobs."""
     from backend.core.md_job import MdJob
     from backend.core.md_executor import fetch_outputs
@@ -83,7 +83,7 @@ async def recover_downloads(workspace: Path, conn, *, reconnect: bool = False) -
 
     jobs = sorted(MdJob.list_jobs(workspace), key=recovery_order)
     for job in jobs:
-        if job.execution_target != 'alpine':
+        if job.execution_target != 'alpine' or (job.cluster_name or 'alpine') != cluster_name:
             continue
         state = (job.download_status or {}).get('state')
         if state not in {'queued', 'downloading'} and not (reconnect and state == 'interrupted'):

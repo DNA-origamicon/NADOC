@@ -61,14 +61,18 @@ export function connectPayload({ clusterName = 'alpine', host = '', user = '', p
 // id or echo each other's broadcasts forever.
 let _chipSeq = 0
 
-export function initClusterConnection({ mount, fetchImpl = fetch } = {}) {
+export function initClusterConnection({ mount, fetchImpl = fetch, clusterName = 'alpine' } = {}) {
   if (!mount) return { refresh: async () => {}, getState: () => 'disconnected', dispose: () => {} }
 
+  const isDelta = clusterName === 'delta'
+  const apiBase = isDelta ? '/api/delta' : '/api/cluster'
+  const eventName = isDelta ? 'nadoc:delta-state-change' : 'nadoc:cluster-state-change'
+  const siteLabel = isDelta ? 'Delta (NCSA / ACCESS)' : 'Alpine (CURC)'
   const instanceId = `cc${++_chipSeq}`
 
   let state = 'disconnected'
   let status = { state: 'disconnected', who: null, host: null }
-  let defaultHost = 'login.rc.colorado.edu'
+  let defaultHost = isDelta ? 'login.delta.ncsa.illinois.edu' : 'login.rc.colorado.edu'
 
   const chip = document.createElement('button')
   chip.type = 'button'
@@ -103,7 +107,7 @@ export function initClusterConnection({ mount, fetchImpl = fetch } = {}) {
   function render() {
     const s = chipStyleForState(state)
     const who = whoLabel(status)
-    chip.textContent = who && state === 'connected' ? `Cluster: ${who}` : s.label
+    chip.textContent = (who && state === 'connected' ? `Cluster: ${who}` : s.label).replace('Cluster:', isDelta ? 'Delta:' : 'Cluster:')
     chip.style.color = s.color
     chip.style.background = s.bg
     chip.style.border = `1px solid ${s.border}`
@@ -114,20 +118,20 @@ export function initClusterConnection({ mount, fetchImpl = fetch } = {}) {
       state === 'connected' ? 'Click to disconnect from the cluster'
       : state === 'expired' ? `${expiry || 'Session expired'} — click to reconnect`
       : expiry ? `${expiry} — click to reconnect`
-      : 'Click to connect to the CU Alpine cluster'
+      : `Click to connect to ${siteLabel}`
     // Notify listeners (e.g. the MD panel's Alpine run-target toggle) so they can
     // enable/disable promptly on connect/disconnect/expiry.  `source` lets sibling
     // chips tell our broadcast from their own; adopting a sibling's state must not
     // re-broadcast or two chips would ping-pong forever.
     if (!adopting) {
-      window.dispatchEvent(new CustomEvent('nadoc:cluster-state-change',
+      window.dispatchEvent(new CustomEvent(eventName,
         { detail: { state, status, source: instanceId } }))
     }
   }
 
   async function refresh() {
     try {
-      const r = await fetchImpl('/api/cluster/status')
+      const r = await fetchImpl(`${apiBase}/status`)
       status = await _json(r)
       state = status.state || 'disconnected'
     } catch {
@@ -139,9 +143,9 @@ export function initClusterConnection({ mount, fetchImpl = fetch } = {}) {
 
   async function loadDefaultHost() {
     try {
-      const r = await fetchImpl('/api/cluster/profiles')
+      const r = await fetchImpl(`${apiBase}/profiles`)
       const j = await _json(r)
-      const alpine = (j.profiles || []).find((p) => p.name === 'alpine') || (j.profiles || [])[0]
+      const alpine = (j.profiles || []).find((p) => p.name === clusterName) || (j.profiles || [])[0]
       if (alpine && alpine.host) defaultHost = alpine.host
     } catch { /* keep hardcoded default */ }
   }
@@ -155,7 +159,7 @@ export function initClusterConnection({ mount, fetchImpl = fetch } = {}) {
     box.style.cssText =
       'background:#0d1117;border:1px solid #30363d;border-radius:6px;padding:16px;width:320px;font-size:var(--text-xs);color:#c9d1d9'
     box.innerHTML = `
-      <div style="font-weight:600;font-size:13px;margin-bottom:10px">Connect to Alpine (CURC)</div>
+      <div style="font-weight:600;font-size:13px;margin-bottom:10px">Connect to ${siteLabel}</div>
       <label style="display:block;margin-bottom:2px;color:#8b949e">Host</label>
       <input id="cl-host" value="${defaultHost}" style="width:100%;margin-bottom:8px;background:#161b22;border:1px solid #30363d;color:#c9d1d9;border-radius:3px;padding:4px 6px">
       <label style="display:block;margin-bottom:2px;color:#8b949e">Username</label>
@@ -180,15 +184,21 @@ export function initClusterConnection({ mount, fetchImpl = fetch } = {}) {
       input.addEventListener('keydown', e => e.stopPropagation())
     })
 
-    const close = () => overlay.remove()
+    const close = () => {
+      box.querySelector('#cl-pass').value = ''
+      box.querySelector('#cl-duo').value = ''
+      overlay.remove()
+    }
     const errEl = box.querySelector('#cl-err')
     box.querySelector('#cl-cancel').onclick = close
     overlay.onclick = (e) => { if (e.target === overlay) close() }
+    box.querySelector('#cl-host').readOnly = isDelta
     box.querySelector('#cl-user').focus()
 
     box.querySelector('#cl-go').onclick = async () => {
       errEl.textContent = ''
       const payload = connectPayload({
+        clusterName,
         host: box.querySelector('#cl-host').value,
         user: box.querySelector('#cl-user').value,
         password: box.querySelector('#cl-pass').value,
@@ -198,6 +208,7 @@ export function initClusterConnection({ mount, fetchImpl = fetch } = {}) {
         errEl.textContent = 'Username and password are required.'
         return
       }
+      box.querySelector('#cl-go').disabled = true
       state = 'connecting'; render()
       errEl.textContent = 'Waiting for Duo approval…'
       // Authentication can finish before the connect request's response is delivered
@@ -210,7 +221,7 @@ export function initClusterConnection({ mount, fetchImpl = fetch } = {}) {
         if (statusProbeBusy || confirmedByStatus) return
         statusProbeBusy = true
         try {
-          const sr = await fetchImpl('/api/cluster/status')
+          const sr = await fetchImpl(`${apiBase}/status`)
           const sj = await _json(sr)
           if (sj.state === 'connected') {
             confirmedByStatus = true
@@ -224,7 +235,7 @@ export function initClusterConnection({ mount, fetchImpl = fetch } = {}) {
       }
       const statusProbeTimer = setInterval(probeConnected, 500)
       try {
-        const r = await fetchImpl('/api/cluster/connect', {
+        const r = await fetchImpl(`${apiBase}/connect`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload),
@@ -247,12 +258,14 @@ export function initClusterConnection({ mount, fetchImpl = fetch } = {}) {
         await refresh()
       } finally {
         clearInterval(statusProbeTimer)
+        payload.password = ''
+        box.querySelector('#cl-go').disabled = false
       }
     }
   }
 
   async function disconnect() {
-    try { await fetchImpl('/api/cluster/disconnect', { method: 'POST' }) } catch { /* ignore */ }
+    try { await fetchImpl(`${apiBase}/disconnect`, { method: 'POST' }) } catch { /* ignore */ }
     await refresh()
   }
 
@@ -273,14 +286,14 @@ export function initClusterConnection({ mount, fetchImpl = fetch } = {}) {
   const pollTimer = setInterval(() => { if (state === 'connected') refresh() }, 15000)
 
   const onSiblingState = (e) => adopt(e?.detail)
-  window.addEventListener('nadoc:cluster-state-change', onSiblingState)
+  window.addEventListener(eventName, onSiblingState)
 
   return {
     refresh,
     getState: () => state,
     dispose: () => {
       clearInterval(pollTimer)
-      window.removeEventListener('nadoc:cluster-state-change', onSiblingState)
+      window.removeEventListener(eventName, onSiblingState)
       chip.remove()
     },
   }

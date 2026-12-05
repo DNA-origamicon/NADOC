@@ -3848,6 +3848,7 @@ export const stageMdEnsemble     = (id, body = {}) => _oxdnaJSON('POST', `/md/jo
 /** Submit every prepared replica of a parent to the cluster in one action (needs a live session). */
 export const submitMdEnsemble    = (id, body = {}) => _oxdnaJSON('POST', `/md/jobs/${id}/ensemble-submit`, body)
 /** Current cluster connection status ({state, who, host}); used to gate the Alpine target. */
+export const getDeltaStatus = () => _oxdnaJSON('GET', '/delta/status')
 export const getClusterStatus    = ()            => _oxdnaJSON('GET',    '/cluster/status')
 /**
  * Live per-partition GPU availability + queue-wait estimate (needs a live session).

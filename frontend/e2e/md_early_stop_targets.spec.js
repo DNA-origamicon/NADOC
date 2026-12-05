@@ -4,10 +4,10 @@ import { readFileSync } from 'node:fs'
 // Browser-only fixtures: intercept all API/WebSocket traffic. No designs, jobs,
 // sessions, or simulation files are created. Config reporter cleans test output.
 test('remote skip controls explain resubmission; local toggle remains live', async ({ page }) => {
-  const jobs = ['alpine', 'runpod', 'local'].map(execution_target => ({
-    job_id: `__e2e__skip_${execution_target}`, design_name: `__e2e__skip_${execution_target}`,
-    execution_target, status: 'running', early_stop_relax: false,
-    early_stop_pending: execution_target === 'local' ? null : true,
+  const jobs = ['alpine', 'delta', 'runpod', 'local'].map(target => ({
+    job_id: `__e2e__skip_${target}`, design_name: `__e2e__skip_${target}`,
+    execution_target: target === 'delta' ? 'alpine' : target, cluster_name: target, status: 'running', early_stop_relax: false,
+    early_stop_pending: target === 'local' ? null : true,
     created_at: 1795450000, segments: [], health_samples: [],
   }))
   const toggles = []
@@ -40,13 +40,13 @@ test('remote skip controls explain resubmission; local toggle remains live', asy
   await page.goto('/__e2e__skip_controls')
   await page.waitForFunction(() => !!window.panel)
   const toggle = page.locator('#md-jobs-early-stop')
-  for (const target of ['alpine', 'runpod']) {
+  for (const target of ['alpine', 'delta', 'runpod']) {
     await page.evaluate(target => window.panel.selectJob(`__e2e__skip_${target}`), target)
     await expect(toggle).toBeVisible()
     await expect(toggle).toBeDisabled()
     await expect(toggle).not.toBeChecked()
     await expect(page.locator('#md-jobs-early-stop-note')).toContainText('set at submission')
-    await expect(page.locator('#md-jobs-early-stop-note')).toContainText(target === 'alpine' ? 'Alpine' : 'RunPod')
+    await expect(page.locator('#md-jobs-early-stop-note')).toContainText({ alpine: 'Alpine', delta: 'Delta', runpod: 'RunPod' }[target])
     await expect(page.locator('#md-jobs-early-stop-pending')).toBeHidden()
     await toggle.dispatchEvent('change')
   }

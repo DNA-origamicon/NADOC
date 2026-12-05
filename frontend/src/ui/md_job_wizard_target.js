@@ -1,3 +1,4 @@
+import { gpuChoiceHeader, gpuChoiceRow } from './cluster_gpu_choices.js'
 /**
  * Job Wizard step 1 — "Where it runs".
  *
@@ -76,6 +77,8 @@ export function initWizardTargetStep({
   let _availBusy = false
   let _availError = ''
   let _clusterState = 'disconnected'
+  let _deltaPanel = null
+  let _deltaSelection = null
   let _conn = null
   let _chipMount = null
   let _transferRates = { upload_mbps: 11, download_mbps: 50 }
@@ -112,6 +115,8 @@ export function initWizardTargetStep({
     onChange({
       target: _target, partition: _partition, gresType: _gresType,
       ready: readiness().ready,
+      gpu: _target === 'delta' ? _deltaPanel?.getSelection() :
+        _target === 'alpine' ? partitionChoices(_avail, _localFactor()).find(c => c.partition === _partition && c.gresType === _gresType) : null,
     })
   }
 
@@ -121,8 +126,11 @@ export function initWizardTargetStep({
   const readiness = () => (_ro()
     ? { ready: true, reason: '' }
     : targetReadiness(_target, {
-      clusterState: _clusterState,
+      clusterState: _target === 'delta' ? _deltaPanel?.getState() : _clusterState,
       partition: _partition,
+      account: _deltaPanel?.getSelection()?.account,
+      walltime: _deltaPanel?.getSelection()?.walltime,
+      maxTime: _deltaPanel?.getSelection()?.maxTime,
     }))
 
   // ── local ────────────────────────────────────────────────────────────────
@@ -271,6 +279,9 @@ export function initWizardTargetStep({
 
     box.querySelectorAll('.wiz-part-row').forEach(node => {
       if (node.dataset.selectable !== '1') return
+      node.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); node.click() }
+      })
       node.addEventListener('click', () => {
         _partition = node.dataset.partition
         _gresType = node.dataset.gresType || null
@@ -285,24 +296,7 @@ export function initWizardTargetStep({
   }
 
   function _rowHtml(c) {
-    const sel = c.partition === _partition && c.gresType === _gresType
-    const dim = c.selectable ? '' : 'opacity:.5;'
-    return (
-      `<div class="wiz-part-row" data-partition="${c.partition}" ` +
-      `data-gres-type="${c.gresType || ''}" ` +
-      `data-selectable="${c.selectable ? '1' : '0'}" ` +
-      `style="display:grid;grid-template-columns:1.4fr .8fr .9fr 1fr;gap:10px;align-items:baseline;` +
-      `padding:7px 9px;border-radius:4px;margin-bottom:3px;${dim}` +
-      `cursor:${c.selectable ? 'pointer' : 'default'};` +
-      `background:${sel ? 'rgba(31,111,235,.18)' : 'transparent'};` +
-      `border:1px solid ${sel ? '#1f6feb' : '#21262d'}">` +
-      `<span><span style="color:#c9d1d9;font-weight:${sel ? 600 : 400}">${c.partition}</span>` +
-      `<br><span style="color:#6e7681;font-size:9px">${c.gpuModel}${c.isMig ? ' · MIG' : ''}</span></span>` +
-      `<span style="color:#8b949e;font-size:11px">${c.free} free</span>` +
-      `<span style="color:#c9d1d9;font-size:11px" title="${c.waitBasis}">${c.wait}</span>` +
-      `<span style="color:#3fb950;font-size:11px">${c.speed || c.note}</span>` +
-      `</div>`
-    )
+    return gpuChoiceRow(c, c.partition === _partition && c.gresType === _gresType)
   }
 
   /** Mount the existing cluster login chip on first use — one auth path, not two. */
@@ -323,6 +317,7 @@ export function initWizardTargetStep({
       const body = _bodies[card.dataset.target]
       if (body) body.hidden = !on
     })
+    if (_deltaPanel) _deltaPanel.style.borderColor = _target === 'delta' ? '#1f6feb' : '#30363d'
     _paintHint()
   }
 
@@ -438,9 +433,7 @@ export function initWizardTargetStep({
           attrs: { style: 'margin-bottom:8px', hidden: true },
         }))
         body.appendChild(el('div', {
-          html: '<div style="display:grid;grid-template-columns:1.4fr .8fr .9fr 1fr;gap:10px;'
-              + 'padding:2px 9px;font-size:9px;color:#6e7681;text-transform:uppercase">'
-              + '<span>Partition</span><span>GPUs</span><span>Est. wait</span><span>Speed</span></div>'
+          html: gpuChoiceHeader()
               + '<div id="wiz-target-alpine-rows"></div>',
         }))
         // Cores, wall time, memory, GPUs and QoS for the selected node — sized from this
@@ -498,7 +491,25 @@ export function initWizardTargetStep({
       mount.appendChild(card)
     }
 
-    if (!_ro()) mount.appendChild(renderDeltaSetup())
+    _deltaSelection = _deltaPanel?.getSelection() || _deltaSelection
+    _deltaPanel?.dispose()
+    _deltaPanel = null
+    if (_ro() && _target === 'delta') {
+      const r = _recorded?.resources || _recorded?.requested || {}
+      mount.appendChild(el('div', { text: `Delta · ${_partition || 'GPU not recorded'} · ${r.account || ''} · ${r.walltime || 'Wall time not recorded'}` }))
+    }
+    if (!_ro()) {
+      _deltaPanel = renderDeltaSetup({ connect, initialSelection: _target === 'delta' ? _deltaSelection : null, onChange: selection => {
+        _deltaSelection = selection
+        if (!selection && _target !== 'delta') return
+        _target = 'delta'
+        _partition = selection?.partition || null
+        _gresType = null
+        _paintCards()
+        _emit()
+      } })
+      mount.appendChild(_deltaPanel)
+    }
     mount.appendChild(el('div', {
       id: 'wiz-target-hint',
       attrs: { style: 'font-size:11px;margin-top:4px;min-height:16px' },
@@ -532,10 +543,14 @@ export function initWizardTargetStep({
    *  recorded job into the read-only view, and to put the live answer back afterwards —
    *  the step and the wizard hold this choice separately, so leaving it out of step would
    *  show one target while the payload carried another. */
-  function setChoice({ target = 'local', partition = null, gresType = null } = {}) {
+  function setChoice({ target = 'local', partition = null, gresType = null, resources = null } = {}) {
     _target = target
     _partition = partition
     _gresType = gresType
+    if (target === 'delta' && resources) {
+      _deltaPanel?.dispose(); _deltaPanel = null
+      _deltaSelection = { ...resources, partition }
+    }
   }
 
   return {
@@ -546,9 +561,12 @@ export function initWizardTargetStep({
       target = 'local', partition = null, gresType = null, resources = null,
       requested = null, runpod = null,
     } = {}) {
+      _deltaPanel?.dispose()
+      _deltaPanel = null
       const recordedGres = gresType || resources?.gres_type || requested?.gres_type || null
       setChoice({ target, partition, gresType: recordedGres })
       _recorded = { resources, requested }
+      _deltaSelection = target === 'delta' ? { partition, ...(resources || {}), ...(requested || {}) } : null
       // What this job was set up to rent — never re-priced. See _paintRecorded there.
       _recordedRunpod = runpod
       _resources?.reset?.()
@@ -562,7 +580,7 @@ export function initWizardTargetStep({
     payloadFields: () => targetPayloadFields(_target, {
       partition: _partition,
       gresType: _gresType,
-      resources: _resources?.overrides?.() || null,
+      resources: _target === 'delta' ? (() => { const selection = _deltaPanel?.getSelection(); return selection ? { account: selection.account, walltime: selection.walltime, gpus: 1 } : null })() : _resources?.overrides?.() || null,
       runpodGpuKey: _runpod?.gpuKey?.() || null,
       runpodEstimatedCostUsd: _runpod?.estimatedCostUsd?.() ?? null,
       runpodQuotedRateUsdPerHour: _runpod?.quotedRateUsdPerHour?.() ?? null,
@@ -582,6 +600,7 @@ export function initWizardTargetStep({
       window.removeEventListener('nadoc:cluster-state-change', _onClusterState)
       _comparison?.dispose()
       _conn?.dispose?.()
+      _deltaPanel?.dispose()
     },
   }
 }

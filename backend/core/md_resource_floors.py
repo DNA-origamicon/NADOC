@@ -13,7 +13,7 @@ def alpine_memory_floor(resources, recommended, profile):
         resource = partition.gpu_resource(result.get('gres_type'))
         cap = resource.max_cores if resource else partition.max_cores
         if cores > cap:
-            raise ValueError('Selected Alpine resource cannot provide the required host memory')
+            raise ValueError('Selected cluster resource cannot provide the required host memory')
         result['cores'] = cores
     return result
 

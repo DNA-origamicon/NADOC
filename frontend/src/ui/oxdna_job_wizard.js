@@ -95,7 +95,7 @@ export function initOxdnaJobWizard({ api = {}, launch = async () => null, spawnP
   updateJob = async () => null, getInitialValues = () => ({}), getInitialTarget = () => 'local',
   getJobs = () => [], getPartPath = () => null, estimateRunSize = () => null,
   getParentLabels = () => new Map(),
-  onParentChange = () => {} } = {}) {
+  onParentChange = () => {}, onTargetChange = () => {} } = {}) {
   let modal, targetStep, currentTab = 'target', values = oxdnaWizardDefaults(), busy = false
   let editJob = null, derivedEditor = null, derivedError = null
   let readOnly = false
@@ -449,7 +449,7 @@ export function initOxdnaJobWizard({ api = {}, launch = async () => null, spawnP
     const info = await api.getOxdnaAvailable?.().catch(() => null)
     if (!engineDetails) return
     engineDetails.innerHTML = info?.available
-      ? `<strong>Installed engine</strong><br>${info.oxdna_bin || 'oxDNA'}<br>Build: ${info.build_flavor === 'adaptive-memory' ? 'NADOC adaptive-memory (large assemblies)' : 'Upstream oxDNA'}<br>${info.cuda_capable ? 'CUDA and CPU backends available' : 'CPU backend only'}${info.dnanm_capable ? '<br>DNANM hybrid support available' : ''}<br><br><strong>Target behavior</strong><br>Runpod uses NADOC’s adaptive-memory CUDA build for large assemblies. Local uses the binary shown above; Alpine will use the cluster build configured during backend wiring.<br><br><strong>Interaction models</strong><br>oxDNA2 / DNA2 — current NADOC default; improved groove geometry and salt-dependent electrostatics.<br>oxDNA1 / DNA — legacy model for reproducing older studies.`
+      ? `<strong>Installed engine</strong><br>${info.oxdna_bin || 'oxDNA'}<br>Build: ${info.build_flavor === 'adaptive-memory' ? 'NADOC adaptive-memory (large assemblies)' : 'Upstream oxDNA'}<br>${info.cuda_capable ? 'CUDA and CPU backends available' : 'CPU backend only'}${info.dnanm_capable ? '<br>DNANM hybrid support available' : ''}<br><br><strong>Target behavior</strong><br>Runpod uses NADOC’s adaptive-memory CUDA build for large assemblies. Local uses the binary shown above; Alpine and Delta use their installed cluster builds.<br><br><strong>Interaction models</strong><br>oxDNA2 / DNA2 — current NADOC default; improved groove geometry and salt-dependent electrostatics.<br>oxDNA1 / DNA — legacy model for reproducing older studies.`
       : '<strong>Engine not detected.</strong> Set <code>$OXDNA_BIN</code> or install oxDNA. Configuration remains available, but Run stays unavailable.'
   }
 
@@ -662,7 +662,7 @@ export function initOxdnaJobWizard({ api = {}, launch = async () => null, spawnP
       fetchAvailability: api.fetchAvailability, getSlurmPreview: api.getSlurmPreview, getTotalNs: () => 0,
       getJobPreview: api.getRunpodJobPreview, getVolumes: api.getRunpodVolumes, setVolume: api.setRunpodVolume,
       getPlanShape: () => oxdnaRunpodPlanShape(values), fsApi: api.fsApi,
-      onChange: () => { renderSettings(); renderConfig(); paint() } })
+      onChange: selection => { onTargetChange(selection); renderSettings(); renderConfig(); paint() } })
     sourceMount = el('div', { className: 'wizard-source' })
     wizardShell = el('div', { className: 'wizard', children: [sourceMount, el('div', { className: 'wizard-tabbar', children: [
         el('div', { className: 'wizard-tabs', attrs: { role: 'tablist' }, children: Object.values(tabs) })] }),
@@ -876,8 +876,9 @@ export function initOxdnaJobWizard({ api = {}, launch = async () => null, spawnP
       seed: job.random_seed ?? job.run_config?.seed,
     })
     targetStep.setChoice({
-      target: job.execution_target || job.run_config?.execution_target || 'local',
+      target: job.cluster_name === 'delta' && job.execution_target === 'alpine' ? 'delta' : job.execution_target || job.run_config?.execution_target || 'local',
       partition: job.partition || job.run_config?.partition || null,
+      resources: job.requested_resources || job.resources || job.run_config?.slurm_resources || null,
     })
     currentTab = 'target'
     targetStep.render(); renderSource(); renderSettings()
@@ -911,6 +912,7 @@ export function initOxdnaJobWizard({ api = {}, launch = async () => null, spawnP
       job_id: job.job_id,
       kind: config.kind || (job.parent_job_id ? 'run' : 'relax'),
       execution_target: job.execution_target || config.execution_target || 'local',
+      cluster_name: job.cluster_name || config.cluster_name || null,
       backend: job.backend ?? config.backend,
       device: job.device ?? config.device,
       salt_concentration: job.salt_concentration ?? config.salt_concentration,
@@ -932,7 +934,7 @@ export function initOxdnaJobWizard({ api = {}, launch = async () => null, spawnP
       target: el('section', { className: 'wizard-pane wizard-tabpanel', children: [
         el('h3', { text: 'Recorded execution target' }),
         recordedFields([
-          ['Run on', { local: 'Local', alpine: 'Alpine', runpod: 'RunPod' }[target] || target],
+          ['Run on', { local: 'Local', alpine: snapshot.cluster_name === 'delta' ? 'Delta' : 'Alpine', delta: 'Delta', runpod: 'RunPod' }[target] || target],
           ['Backend', snapshot.backend], ['Device', snapshot.device],
           ['Job status', job.status],
           ...(target === 'local' ? [] : [

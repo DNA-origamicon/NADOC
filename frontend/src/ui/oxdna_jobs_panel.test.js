@@ -578,6 +578,8 @@ describe('activity-state helpers (spinner drivers)', () => {
     expect(isRelaxRunning(prod('running'))).toBe(false)   // production running ≠ relax
     expect(isRelaxRunning({ status: 'completed' })).toBe(false)
     expect(isRelaxRunning(null)).toBe(false)
+    expect(isRelaxRunning({ status: 'queued', execution_target: 'alpine', cluster_name: 'delta', slurm_job_id: '123' })).toBe(true)
+    expect(isRelaxRunning({ status: 'queued', execution_target: 'local' })).toBe(false)
   })
 
   it('isProductionRunning: only while the production stage is active', () => {
@@ -1615,6 +1617,18 @@ describe('initOxdnaJobsPanel — production buttons + flexibility map', () => {
     expect(api.updateOxdnaJobSettings).toHaveBeenLastCalledWith('child', expect.objectContaining({ surface_deposition: false }))
     finishSave(); await flush(40)
     expect(toggle.checked).toBe(false)
+  })
+
+  it('an interrupted Delta relaxation offers copying instead of local resume', async () => {
+    api.listOxdnaJobs.mockResolvedValue([{ job_id: 'deltaStopped', design_source_path: 'A.nadoc', status: 'stopped',
+      execution_target: 'alpine', cluster_name: 'delta', slurm_job_id: '123',
+      created_at: 1, current_stage_idx: 1,
+      stages: [{ kind: 'mc', status: 'done' }, { kind: 'md_relax', status: 'running' }] }])
+    const panel = initOxdnaJobsPanel({ getWorkspacePath: () => 'A.nadoc' })
+    await selectFirstJob(panel)
+    const run = $('oxdna-jobs-run-btn')
+    expect(run.disabled).toBe(true)
+    expect(run.title).toContain('Copy job (new seed)')
   })
 
   it('an interrupted relaxation is resumed from the Relax control', async () => {

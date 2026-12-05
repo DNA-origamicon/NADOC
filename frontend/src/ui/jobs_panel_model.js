@@ -112,6 +112,7 @@ export function buildJobRowModel(job, ctx, { depth = 0, index = 0, listIndex = 0
       || (typeof ctx.showIndex === 'function' && !ctx.showIndex(job)) ? '' : `[${listIndex}]`,
     label: job.restart_snapshot ? `${label} · interrupted attempt${job.live_metrics?.step && job.live_metrics?.timestep_fs ? ` (${(job.live_metrics.step * job.live_metrics.timestep_fs / 1e6).toFixed(2)} ns)` : ''}` : label,
     restartEvents: job.restart_events || [],
+    clusterName: job.cluster_name || 'alpine',
     restartHistoryOnly: !!job.restart_snapshot,
     title: isChild && ctx.childTitle ? ctx.childTitle(job) : null,
     progressFraction: transferring ? null : Number.isFinite(job.progress_fraction) ? job.progress_fraction : null,

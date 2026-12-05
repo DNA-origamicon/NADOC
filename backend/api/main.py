@@ -172,6 +172,8 @@ async def _md_supervisor_loop() -> None:
     Runs the (blocking) supervisor pass in a worker thread so health-check I/O
     never stalls the event loop.  Resilient to per-pass errors.
     """
+    if os.environ.get('NADOC_DISABLE_MD_SUPERVISOR') == '1':
+        return  # Isolated browser servers must not adopt the user's live jobs.
     while True:
         try:
             from backend.core.md_preparation_recovery import resume_preparations
@@ -201,6 +203,8 @@ async def _md_supervisor_loop() -> None:
         try:
             from backend.core.md_executor import poll_remote_jobs
 
+            from backend.core.cluster_engine_supervisor import poll_cluster_engines
+            await asyncio.to_thread(poll_cluster_engines, _WORKSPACE_DIR)
             touched = await poll_remote_jobs(_WORKSPACE_DIR)
             if touched:
                 logger.info("MD supervisor polled remote jobs: %s", ", ".join(touched))

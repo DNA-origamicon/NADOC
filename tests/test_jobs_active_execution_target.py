@@ -155,3 +155,41 @@ def test_runpod_job_kept_when_liveness_undeterminable(tmp_path, monkeypatch):
     job = _make_md_job(ws, execution_target="runpod")
     ids = {j["job_id"] for j in routes_jobs._collect_active() if j["engine"] == "md"}
     assert job.job_id in ids
+
+
+def test_delta_activity_preserves_cluster_and_gpu(tmp_path, monkeypatch):
+    import backend.core.namd_runner as runner
+    monkeypatch.setattr(routes_jobs, "_WORKSPACE_DIR", tmp_path)
+    monkeypatch.setattr(routes_jobs, "_md_eta_seconds", lambda *a: None)
+    monkeypatch.setattr(runner, "reconcile_job_status", lambda j, w: j)
+    job = _make_md_job(tmp_path, execution_target="alpine")
+    job.cluster_name = "delta"
+    job.partition = "gpuA100x4"
+    job.slurm_job_id = "123"
+    job.save(tmp_path)
+    row = next(j for j in routes_jobs._collect_active() if j["job_id"] == job.job_id)
+    assert row["cluster_name"] == "delta"
+    assert "A100" in row["accelerator_name"]
+    assert row["execution_target"] == "alpine"
+
+
+def test_remote_oxdna_and_solver_activity_keep_delta(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    import importlib
+    monkeypatch.setattr(routes_jobs, "_WORKSPACE_DIR", tmp_path)
+    monkeypatch.setattr(routes_jobs, "_oxdna_eta_seconds", lambda *a: None)
+    for engine, cls, reconcile in [
+        ("oxdna", "OxdnaJob", "reconcile_oxdna_status"),
+        ("snupi", "SnupiJob", "reconcile_snupi_status"),
+        ("mrdna", "MrdnaJob", "reconcile_mrdna_status"),
+    ]:
+        job = SimpleNamespace(job_id=engine, design_name=engine, status=SimpleNamespace(value="running"),
+            design_source_path="assembly.nass", execution_target="alpine", backend="CUDA",
+            cluster_name="delta" if engine == "oxdna" else None,
+            remote={"settings": {"cluster_name": "delta"}})
+        monkeypatch.setattr(getattr(importlib.import_module(f"backend.core.{engine}_job"), cls),
+                            "list_jobs", lambda ws, job=job: [job])
+        monkeypatch.setattr(importlib.import_module(f"backend.core.{engine}_runner"), reconcile, lambda j, w: j)
+    rows = routes_jobs._collect_active()
+    assert len(rows) == 3
+    assert all(row["cluster_name"] == "delta" and row["execution_target"] == "alpine" for row in rows)

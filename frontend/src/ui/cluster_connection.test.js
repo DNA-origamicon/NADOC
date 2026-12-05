@@ -216,3 +216,44 @@ describe('two chips on screen (Clusters card + Job Wizard)', () => {
     expect(a.getState()).toBe('disconnected')
   })
 })
+
+describe('Delta connection isolation', () => {
+  it('uses Delta routes and events without enabling Alpine consumers', async () => {
+    document.body.innerHTML = '<div id="delta-test-mount"></div>'
+    const alpineEvent = vi.fn()
+    window.addEventListener('nadoc:cluster-state-change', alpineEvent)
+    let connected = false
+    const fetchImpl = vi.fn(async (url, options) => {
+      if (url.endsWith('/connect')) connected = true
+      if (url.endsWith('/disconnect')) connected = false
+      return { ok: true, json: async () => url.endsWith('/profiles')
+        ? { profiles: [{ name: 'delta', host: 'login.delta.ncsa.illinois.edu' }] }
+        : { state: connected ? 'connected' : 'disconnected', who: connected ? 'ncsa@delta' : null } }
+    })
+    const mount = document.querySelector('#delta-test-mount')
+    const api = initClusterConnection({ mount, fetchImpl, clusterName: 'delta' })
+    try {
+      await api.refresh()
+      window.dispatchEvent(new CustomEvent('nadoc:cluster-state-change', { detail: { state: 'connected', status: { who: 'alpine' } } }))
+      expect(api.getState()).toBe('disconnected')
+      alpineEvent.mockClear()
+      mount.querySelector('button').click()
+      expect(document.body.textContent).toContain('Connect to Delta (NCSA / ACCESS)')
+      document.querySelector('#cl-user').value = 'ncsa'
+      document.querySelector('#cl-pass').value = 'test-password'
+      await document.querySelector('#cl-go').onclick()
+      expect(api.getState()).toBe('connected')
+      expect(fetchImpl.mock.calls.every(([url]) => url.startsWith('/api/delta/'))).toBe(true)
+      const body = JSON.parse(fetchImpl.mock.calls.find(([url]) => url.endsWith('/connect'))[1].body)
+      expect(body.cluster_name).toBe('delta')
+      expect(body.host).toBe('login.delta.ncsa.illinois.edu')
+      expect(alpineEvent).not.toHaveBeenCalled()
+      mount.querySelector('button').click()
+      await api.refresh()
+      expect(api.getState()).toBe('disconnected')
+    } finally {
+      api.dispose()
+      window.removeEventListener('nadoc:cluster-state-change', alpineEvent)
+    }
+  })
+})

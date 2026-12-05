@@ -140,7 +140,7 @@ const FIELDS = [
         + 'whose junctions insert 2+ extra bases (a condition on this control flags '
         + 'that case instead). Tick it to minimise against an ss-excluded ENM (so those '
         + 'unpaired residues relax out of clash) and hold the ladder to a gentler tier. '
-        + 'Leaving it off also lets the early-stop accelerator apply on an Alpine '
+        + 'Leaving it off also lets the early-stop accelerator apply on a cluster '
         + 'submit, which a declash package refuses (its reference rebuild cannot run '
         + 'in a bare sbatch).' },
   // ── The three integrator axes, separated (exp51, 2026-08-05) ──
@@ -2123,7 +2123,7 @@ export function initJobWizard({ api, launch, spawnProduction, updateJob, getJobs
       initialTarget: state.target,
       initialGresType: state.gresType,
       readOnly: () => readOnly,
-      onChange: ({ target, partition, gresType }) => {
+      onChange: ({ target, partition, gresType, gpu }) => {
         // A locked view must never write outwards. In live mode this callback is only an
         // optional observer; the wizard's own payload remains authoritative for launch.
         if (readOnly) return
@@ -2146,7 +2146,7 @@ export function initJobWizard({ api, launch, spawnProduction, updateJob, getJobs
         }
         // A different node is a different SLURM request; drop the sized one.
         if (nodeMoved) { slurmPreview = null; slurmKey = '' }
-        onTargetChange({ target, partition, gresType })
+        onTargetChange({ target, partition, gresType, gpu })
         // CPU threads and CUDA devices are settings for THIS machine. On a cluster the
         // allocation decides both, so the settings tab has to be re-rendered without them
         // (and with them again when the run comes back local).

@@ -1318,7 +1318,7 @@ async def create_oxdna_job(body: CreateOxdnaJobRequest) -> dict:
                 await submit_alpine(job, _workspace(), specs)
             except Exception as exc:  # submission remains retryable and visible
                 job.status = OxdnaStatus.queued
-                job.error = f"Alpine submission failed: {exc}"
+                job.error = f"{(job.cluster_name or 'alpine').title()} submission failed: {exc}"
                 job.save(_workspace())
                 raise HTTPException(502, str(exc)) from exc
         else:
@@ -2116,8 +2116,10 @@ async def start_oxdna_job(job_id: str, body: ThermalResumeRequest | None = None)
     job = _load_job(job_id)
     if is_running(job_id):
         return {"ok": True, "message": "Job already running"}
-    if job.status in (OxdnaStatus.running, OxdnaStatus.completed):
+    if job.status in (OxdnaStatus.preparing, OxdnaStatus.running, OxdnaStatus.completed):
         raise HTTPException(400, f"Job is {job.status.value} — cannot start")
+    if job.execution_target == "alpine" and (job.slurm_job_id or (job.remote_state or {}).get("submission_uncertain")):
+        raise HTTPException(409, "This cluster job already has a submission receipt. Copy it to start a new run.")
     if find_oxdna() is None:
         raise HTTPException(400, "oxDNA binary not found.")
     from backend.core.oxdna_balanced_torque import engine_for
@@ -3082,6 +3084,14 @@ async def stop_oxdna_job(job_id: str) -> dict:
     from backend.core.oxdna_thermal_skip import cancel_skip
     job = _load_job(job_id)  # native runner owns every status write
     cancel_skip(job.job_dir(_workspace()))
+    if job.execution_target == "alpine":
+        from backend.core.oxdna_cluster_lifecycle import cancel
+        from backend.core.cluster_sessions import manager_for_job
+        try:
+            await cancel(job, _workspace(), manager_for_job(job))
+        except (ValueError, RuntimeError) as exc:
+            raise HTTPException(409, str(exc)) from exc
+        return {"ok": True, "job_id": job_id, "status": "stopping"}
     cancelled = stop_job(job_id, _workspace())
     if not cancelled:
         return {"ok": True, "message": "Job was not actively running"}
@@ -3118,16 +3128,16 @@ async def delete_oxdna_job(job_id: str) -> dict:
         if j.archived and not (j.job_dir(ws) / "job.json").is_file():
             raise HTTPException(409, f"Storage is unavailable at {j.archive_path}; connect the drive before deleting this job.")
 
-    from backend.core import alpine_deletion, cluster_ssh
-    mgr = cluster_ssh.get_manager()
+    from backend.core import alpine_deletion
+    from backend.core.cluster_sessions import manager_for_job
     for j in (*descendants, job):
-        if j.execution_target == "alpine" and j.status == OxdnaStatus.queued and not mgr.is_connected():
-            raise HTTPException(409, "Connect to Alpine before deleting a queued job or its parent so it can be cancelled.")
+        if j.execution_target == "alpine" and j.status == OxdnaStatus.queued and not manager_for_job(j).is_connected():
+            raise HTTPException(409, "Connect to the job’s cluster before deleting a queued job or its parent so it can be cancelled.")
     for j in (*descendants, job):
         try:
-            await alpine_deletion.prepare(ws, j, mgr)
+            await alpine_deletion.prepare(ws, j, manager_for_job(j))
         except Exception as exc:
-            raise HTTPException(502, f"Alpine deletion has not finished; cleanup will retry on reconnect: {exc}") from exc
+            raise HTTPException(502, f"Cluster deletion has not finished; cleanup will retry on reconnect: {exc}") from exc
 
     deleted: list[str] = []
     for j in (*descendants, job):

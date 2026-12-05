@@ -129,7 +129,7 @@ def resume_clearance_preview() -> dict:
         "status": "verify_on_resume",
         "requires_override": False,
         "detail": "Resume will download and check the selected checkpoint's coordinates "
-                  "and cell before submitting to Alpine. Submission stops if clearance fails.",
+                  "and cell before submitting to the cluster. Submission stops if clearance fails.",
     }
 
 
@@ -142,7 +142,7 @@ def job_image_clearance(job, workspace: Path, *, resume: bool = False) -> dict:
     try:
         if resume:
             raise ValueError(
-                "The resume checkpoint is selected on Alpine; its current coordinates "
+                "The resume checkpoint is selected on the cluster; its current coordinates "
                 "and cell have not been verified locally. Download and inspect that "
                 "checkpoint, or explicitly accept unverified clearance to resume."
             )

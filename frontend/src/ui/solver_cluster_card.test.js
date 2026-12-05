@@ -27,8 +27,17 @@ describe.each(['snupi', 'mrdna'])('%s shared card', engine => {
     expect(standardizeSimulationCardOrder(document.body)).toEqual(['Jobs', 'Clusters'])
     expect(mount.querySelector('.ox-card__chevron')).not.toBeNull()
     expect(card.payload()).toEqual({ execution_target: 'local' })
+    const deltaPane = mount.querySelector(`#${engine}-jobs-delta-pane`)
+    expect(deltaPane.hidden).toBe(true)
+    mount.querySelector(`#${engine}-run-target-delta`).click()
+    expect(deltaPane.hidden).toBe(false)
+    expect(() => card.payload()).toThrow('Python')
+    mount.querySelector(`#${engine}-cluster-python`).value = '/delta/venv/bin/python'
+    if (engine === 'mrdna') mount.querySelector(`#${engine}-cluster-arbd`).value = '/delta/bin/arbd'
+    expect(card.payload()).toMatchObject({ execution_target: 'alpine', cluster_settings: { cluster_name: 'delta', qos: '', python: '/delta/venv/bin/python' } })
     const target = mount.querySelector(`#${engine}-run-target-alpine`)
     target.checked = true; target.dispatchEvent(new Event('change'))
+    expect(deltaPane.hidden).toBe(true)
     mount.querySelector(`#${engine}-cluster-python`).value = '/remote/venv/bin/python'
     if (engine === 'mrdna') mount.querySelector(`#${engine}-cluster-arbd`).value = '/remote/bin/arbd'
     expect(card.payload()).toMatchObject({ execution_target: 'alpine', cluster_settings: { cores: 8, python: '/remote/venv/bin/python' } })
@@ -108,4 +117,32 @@ it.each(['snupi', 'mrdna'])('%s selects the job provider and preserves edits acr
   card.showJob({ job_id: 'local' })
   expect(mount.querySelector(`#${engine}-run-target-local`).checked).toBe(true)
   card.dispose()
+})
+
+it('reviews and submits Delta resources with its own account and time limit', async () => {
+  const { estimateSolverResources } = await import('../api/client.js')
+  estimateSolverResources.mockResolvedValueOnce({ ram_gib: 2, vram_gib: 0, disk_gib: 1, min_ram_gib: 3, min_vram_gb: 0,
+    delta: [{ id: 'gpuA100x4-interactive', cuda: true, vram_gb: 40, max_ram_gib: 64, max_cores: 16,
+      mem_per_core_gb: 4, qos: [{ name: '', minutes: 60 }] }] })
+  vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => ({ accounts: ['bkhc-delta-gpu'],
+    partitions: [{ partition: 'gpuA100x4-interactive', selectable: true, max_time: '01:00:00', gpus_free: 2, gpus_total: 4, wait_min: 8 }] }) })))
+  const mount = document.createElement('div'); document.body.append(mount)
+  const card = initSolverClusterCard({ mount, engine: 'snupi' })
+  mount.querySelector('#snupi-run-target-delta').click()
+  mount.querySelector('#snupi-cluster-python').value = '/delta/env/bin/python'
+  const pending = card.prepareLaunch({})
+  await vi.waitFor(() => expect(document.querySelector('[role=dialog]')).not.toBeNull())
+  const dialog = document.querySelector('[role=dialog]')
+  expect(dialog.textContent).toContain('Delta resources')
+  expect(dialog.textContent).toContain('Limit 60 min')
+  expect(dialog.querySelector('[name=account]').value).toBe('bkhc-delta-gpu')
+  const review = [...dialog.querySelectorAll('button')].find(b => b.textContent === 'Review resources')
+  expect(review.disabled).toBe(false)
+  review.click()
+  ;[...dialog.querySelectorAll('button')].find(b => b.textContent === 'Submit job').click()
+  expect(await pending).toMatchObject({ execution_target: 'alpine', cluster_settings: { cluster_name: 'delta', partition: 'gpuA100x4-interactive', qos: '', walltime_minutes: 60, account: 'bkhc-delta-gpu' } })
+  card.showJob({ job_id: 'delta-job', execution_target: 'alpine', remote: { settings: { cluster_name: 'delta' }, slurm_job_id: '42', scheduler_state: 'RUNNING' } })
+  expect(mount.querySelector('#snupi-run-target-delta').checked).toBe(true)
+  expect(mount.textContent).toContain('Delta · Job 42')
+  card.dispose(); vi.unstubAllGlobals()
 })

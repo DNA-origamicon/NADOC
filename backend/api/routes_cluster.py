@@ -23,6 +23,8 @@ import logging
 import time
 from pathlib import Path
 
+from backend.core.cluster_sessions import manager_for_cluster
+
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
@@ -33,7 +35,10 @@ logger = logging.getLogger(__name__)
 
 from backend.api.routes_alpine_restart import router as restart_router
 
+from backend.api.routes_delta import router as delta_router
+
 router = APIRouter()
+router.include_router(delta_router)
 router.include_router(restart_router)
 
 # Strong references for post-authentication reconciliation tasks. Authentication and
@@ -136,8 +141,8 @@ def list_profiles():
 
 
 @router.get("/cluster/status")
-def cluster_status():
-    return cluster_ssh.get_manager().status()
+def cluster_status(cluster_name: str = "alpine"):
+    return manager_for_cluster(cluster_name).status()
 
 
 @router.post("/cluster/connect")
@@ -151,7 +156,7 @@ async def cluster_connect(req: ConnectRequest):
     host = req.host or profile.host
     if not req.user or not req.password:
         raise HTTPException(status_code=400, detail="user and password are required")
-    mgr = cluster_ssh.get_manager()
+    mgr = manager_for_cluster(req.cluster_name)
     try:
         await mgr.connect(host, req.user, req.password, req.duo_method)
     except cluster_ssh.ClusterSSHError as exc:
@@ -166,17 +171,17 @@ async def cluster_connect(req: ConnectRequest):
 
 
 @router.post("/cluster/disconnect")
-async def cluster_disconnect():
-    mgr = cluster_ssh.get_manager()
+async def cluster_disconnect(cluster_name: str = "alpine"):
+    mgr = manager_for_cluster(cluster_name)
     await mgr.disconnect()
     return mgr.status()
 
 
 @router.get("/cluster/namd-modules")
-async def cluster_namd_modules():
+async def cluster_namd_modules(cluster_name: str = "alpine"):
     """Live-list the NAMD modules on the cluster so the exact GPU (CUDA) vs CPU build
     name can be confirmed and set in ``gpu_module_loads`` (workspace/clusters.json)."""
-    mgr = cluster_ssh.get_manager()
+    mgr = manager_for_cluster(cluster_name)
     if not mgr.is_connected():
         raise HTTPException(status_code=409, detail="not connected to a cluster")
     from backend.core import md_executor
@@ -190,6 +195,7 @@ async def cluster_namd_modules():
 
 class NamdBuildRequest(BaseModel):
     cluster_name: str = "alpine"
+    account: str = ""
     source_dir: str  # local NAMD source tree to ship
     name: str = "namd-git"  # build folder under <project>/nadoc_builds/
     modules: list[str] | None = None  # None → gcc/11.2.0 + cuda/12.1.1
@@ -202,6 +208,7 @@ class NamdBuildRequest(BaseModel):
 
 class OxdnaBuildRequest(BaseModel):
     cluster_name: str = "alpine"
+    account: str = ""
     source_dir: str
     name: str = "oxdna-adaptive"
     modules: list[str] | None = None
@@ -232,13 +239,25 @@ async def cluster_build_namd(req: NamdBuildRequest):
         raise HTTPException(
             status_code=404, detail=f"unknown cluster '{req.cluster_name}'"
         )
-    mgr = cluster_ssh.get_manager()
+    mgr = manager_for_cluster(req.cluster_name)
     if not mgr.is_connected():
         raise HTTPException(status_code=409, detail="not connected to a cluster")
 
     src = Path(req.source_dir).expanduser()
     if not src.is_dir():
         raise HTTPException(status_code=400, detail=f"source_dir not found: {src}")
+    gpus = 0
+    if req.cluster_name == "delta":
+        from backend.core.delta_execution import validate_launch
+        resources = dict(account=req.account, partition=req.partition, cores=req.cores,
+                         mem_gb=req.cores * 4, gpus=1, walltime=req.walltime)
+        try:
+            profile = await validate_launch(mgr, profile, resources)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        req.qos = ""
+        req.modules = req.modules or ["gcc-native/14", "cuda/12.9", "cmake/3.31.8", "fftw/3.3.10-gcc13.3.1", "tcl/8.6.12"]
+        gpus = 1
     try:
         return await cluster_build.run_namd_build(
             mgr,
@@ -250,7 +269,8 @@ async def cluster_build_namd(req: NamdBuildRequest):
             cores=req.cores,
             partition=req.partition,
             qos=req.qos,
-            walltime=req.walltime,
+            walltime=req.walltime, account=req.account, gpus=gpus,
+            mem_gb=req.cores * 4 if req.cluster_name == "delta" else None,
         )
     except ValueError as exc:  # a rejected module/gencode/name
         raise HTTPException(status_code=400, detail=str(exc)) from exc
@@ -264,7 +284,7 @@ async def cluster_build_namd_status(tail: int = 40):
     from backend.core import cluster_build, cluster_queue  # noqa: PLC0415
 
     state = cluster_build.build_state()
-    mgr = cluster_ssh.get_manager()
+    mgr = manager_for_cluster(state.get("cluster_name", "alpine"))
     jid = state.get("slurm_job_id")
     if jid and mgr.is_connected():
         try:
@@ -291,17 +311,32 @@ async def cluster_build_oxdna(req: OxdnaBuildRequest):
     profile = cluster_config.load_profiles(_WORKSPACE_DIR).get(req.cluster_name)
     if profile is None:
         raise HTTPException(404, f"unknown cluster '{req.cluster_name}'")
-    mgr = cluster_ssh.get_manager()
+    from backend.core.cluster_sessions import manager_for_cluster
+    mgr = manager_for_cluster(req.cluster_name)
     if not mgr.is_connected():
         raise HTTPException(409, "not connected to a cluster")
     source = Path(req.source_dir).expanduser()
     if not source.is_dir():
         raise HTTPException(400, f"source_dir not found: {source}")
+    gpus = 0
+    if req.cluster_name == "delta":
+        from backend.core.delta_execution import validate_launch
+        resources = dict(account=req.account, partition=req.partition, cores=req.cores,
+                         mem_gb=req.cores * 4, gpus=1, walltime=req.walltime)
+        try:
+            profile = await validate_launch(mgr, profile, resources)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        req.qos = ""
+        req.modules = req.modules or ["gcc-native/14", "cuda/12.9", "cmake/3.31.8"]
+        req.architectures = req.architectures or [80, 86, 90]
+        gpus = 1
     try:
         return await cluster_oxdna_build.run_build(
             mgr, profile, source_dir=source, name=req.name, modules=req.modules,
             architectures=req.architectures, cores=req.cores,
-            partition=req.partition, qos=req.qos, walltime=req.walltime,
+            partition=req.partition, qos=req.qos, walltime=req.walltime, account=req.account, gpus=gpus,
+            mem_gb=req.cores * 4 if req.cluster_name == "delta" else None,
         )
     except ValueError as exc:
         raise HTTPException(400, str(exc)) from exc
@@ -314,7 +349,8 @@ async def cluster_build_oxdna_status(tail: int = 80):
     from backend.core import cluster_oxdna_build, cluster_queue
 
     state = cluster_oxdna_build.build_state()
-    mgr = cluster_ssh.get_manager()
+    from backend.core.cluster_sessions import manager_for_cluster
+    mgr = manager_for_cluster(state.get("cluster_name", "alpine"))
     job_id = state.get("slurm_job_id")
     if job_id and mgr.is_connected():
         try:
@@ -334,7 +370,7 @@ async def cluster_build_oxdna_status(tail: int = 80):
 
 
 @router.get("/cluster/probe")
-async def cluster_probe(name: str, arg: str | None = None):
+async def cluster_probe(name: str, arg: str | None = None, cluster_name: str = "alpine"):
     """Run one NAMED read-only probe on the cluster and return its raw output.
 
     Not a shell: ``name`` selects from a fixed registry in ``cluster_queue._PROBES``
@@ -348,7 +384,8 @@ async def cluster_probe(name: str, arg: str | None = None):
     """
     from backend.core import cluster_queue  # noqa: PLC0415
 
-    mgr = cluster_ssh.get_manager()
+    from backend.core.cluster_sessions import manager_for_cluster
+    mgr = manager_for_cluster(cluster_name)
     if not mgr.is_connected():
         raise HTTPException(status_code=409, detail="not connected to a cluster")
     try:
@@ -485,6 +522,9 @@ async def cluster_availability(
     ``job_id`` to shape the estimate around a specific prepared job; ``force=true``
     bypasses the 60 s probe cache (the popup's "Re-check" button).
     """
+    if cluster_name == "delta":
+        from backend.api.routes_delta import availability
+        return await availability(force=force)
     profiles = cluster_config.load_profiles(_WORKSPACE_DIR)
     profile = profiles.get(cluster_name)
     if profile is None:
