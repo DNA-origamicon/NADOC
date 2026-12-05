@@ -1,3 +1,4 @@
+import { createToolClusterPicker } from './tool_cluster_picker.js'
 import { openStrandLoopDialog, loopAt } from '../ui/strand_loop_dialog.js'
 import { coarseSelectionGeometry, coarseConnectionVisible } from './selection_representation.js'
 import { excludedAttachmentNucleotide } from './nanoparticle_attachment_selection.js'
@@ -1942,12 +1943,13 @@ export function initSelectionManager(canvas, camera, designRenderer, opts = {}) 
   // Nearest selectable backbone bead within _NEAR_HOVER_PX of canvas-relative (sx,sy).
   // Alloc-free projection (reuses scratch); respects scaffold/staple gates (overhang
   // beads always pickable). Drives the snap preview/commit for strand/domain/cluster.
-  function _nearestBead(sx, sy) {
+  function _nearestBead(sx, sy, eligible = () => true) {
     const { selectableTypes } = store.getState()
     const rect = canvas.getBoundingClientRect()
     const cam  = _cam()
     let best = null, bestD = _NEAR_HOVER_PX
     for (const e of _drillBeadEntries()) {
+      if (!eligible(e)) continue
       if (!e.instMesh.visible || _isHiddenEntry(e)) continue
       if (designRenderer.isColumnAtomistic?.(e.nuc.helix_id, e.nuc.bp_index)) continue
       if (!e.nuc.overhang_id) {
@@ -4838,7 +4840,18 @@ export function initSelectionManager(canvas, camera, designRenderer, opts = {}) 
     }
   })
 
+  const toolClusterPicker = createToolClusterPicker({
+    getDesign: () => store.getState().currentDesign,
+    exact: (x,y) => { const hit = _pickNearestBeadCone(x,y); return hit?.kind === 'bead' ? hit.entry : null },
+    nearest: (x,y,eligible) => { const r=canvas.getBoundingClientRect(); return _nearestBead(x-r.left,y-r.top,eligible) },
+    entries: () => _drillBeadEntries().filter(e => !_isHiddenEntry(e)),
+    position: e => _instWorld(e.instMesh,e.id,new THREE.Vector3()),
+    show: beads => { _clearHoverPreview(); _hoverKey = 'tool-cluster'; designRenderer.setPreviewGlow(beads) },
+    clear: _clearHoverPreview,
+  })
   return {
+    previewToolCluster: toolClusterPicker.pick,
+    clearToolClusterPreview: toolClusterPicker.clear,
     /** Programmatically select a strand by ID, applying the same 3D highlight
      *  as a manual bead click (white beads at 1.3× scale). */
     selectStrand(strandId) {

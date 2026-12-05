@@ -1639,6 +1639,8 @@ export function initFeatureLogPanel(store, { api, onEditFeature, onEditSweep, on
         }
       } else if (entry.feature_type === 'cluster_op' || entry.feature_type === 'cluster_create') {
         const creation = entry.feature_type === 'cluster_create'
+        const renaming = entry.source === 'rename'
+        const operation = creation ? 'cluster creation' : renaming ? 'cluster rename' : 'move/rotate'
         const cluster = clusterMap[entry.cluster_id]
         // `source` is set by ops other than the manual move/rotate UI — e.g.
         // 'relax' from Relax-Linker, 'bind-relax'/'unbind-revert' from the
@@ -1650,13 +1652,14 @@ export function initFeatureLogPanel(store, { api, onEditFeature, onEditSweep, on
         if (entry.source === 'bind-relax')        { iconText = '🔗'; humanSource = 'bind' }
         else if (entry.source === 'unbind-revert') { iconText = '🔓'; humanSource = 'unbind' }
         else if (entry.source === 'folding-order') { humanSource = entry.authored_fields?.folding_order == null ? 'Undefined' : `stage ${entry.authored_fields.folding_order}` }
+        else if (renaming) { iconText = '✎'; humanSource = null }
         icon.textContent = iconText
-        const detail = [humanSource, cluster?.name].filter(Boolean).join(' · ')
+        const detail = [humanSource, renaming ? entry.authored_fields?.name : cluster?.name].filter(Boolean).join(' · ')
         if (detail && !creation) label.textContent += ` [${detail}]`
 
         const revertBtn = document.createElement('button')
         revertBtn.textContent = '↶'
-        revertBtn.title = `Revert to before this ${creation ? 'cluster creation' : 'move/rotate'} (removes this and all later features)`
+        revertBtn.title = `Revert to before this ${operation} (removes this and all later features)`
         revertBtn.style.cssText = [
           'background:#2d2410;border:1px solid #d29922;color:#d29922;cursor:pointer',
           'border-radius:3px;font-size:var(--text-xs);line-height:1.4',
@@ -1668,7 +1671,7 @@ export function initFeatureLogPanel(store, { api, onEditFeature, onEditSweep, on
             vr: true,
             title: `Revert to before "${label.textContent}"`,
             message:
-              `This restores the design to its state before this ${creation ? 'cluster creation' : 'move/rotate'}, ` +
+              `This restores the design to its state before this ${operation}, ` +
               'and removes all feature-log entries from this point onward.\n\n' +
               '(You can undo this with Ctrl-Z.)',
             danger: true,
@@ -1682,7 +1685,7 @@ export function initFeatureLogPanel(store, { api, onEditFeature, onEditSweep, on
           }
         })
 
-        if (!suppressed && !creation) {
+        if (!suppressed && !creation && !renaming) {
           const editBtn = document.createElement('button')
           editBtn.textContent = '✎'
           editBtn.title = 'Edit this move/rotate feature'

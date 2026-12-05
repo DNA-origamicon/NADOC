@@ -1,3 +1,4 @@
+import { COLORING_ORDER } from './scene/coloring_modes.js'
 import { createClusterPreview } from './scene/cluster_preview.js'
 import { createFlexibleSegmentActions } from './ui/flexible_segment_actions.js'
 import { createAuthoringDisplay } from './scene/authoring_display.js'
@@ -3857,21 +3858,11 @@ async function main() {
   function _setColoringMode(mode) {
     store.setState({ coloringMode: mode })
     mrdnaDisplay?.setOxdnaColoringMode?.(mode)
-    document.getElementById('menu-view-coloring-strand') ?.classList.toggle('is-checked', mode === 'strand')
-    document.getElementById('menu-view-coloring-base')   ?.classList.toggle('is-checked', mode === 'base')
-    document.getElementById('menu-view-coloring-cluster')?.classList.toggle('is-checked', mode === 'cluster')
-    document.getElementById('menu-view-coloring-overhang-only')?.classList.toggle('is-checked', mode === 'overhang-only')
-    document.getElementById('menu-view-coloring-cpk')    ?.classList.toggle('is-checked', mode === 'cpk')
-    document.getElementById('menu-view-coloring-source') ?.classList.toggle('is-checked', mode === 'source')
+    for (const option of COLORING_ORDER) document.getElementById(`menu-view-coloring-${option}`)?.classList.toggle('is-checked', mode === option)
     // The sidebar coloring array (ui/coloring_options_panel.js) mirrors the
     // active mode on its own via a store.coloringMode subscription.
   }
-  document.getElementById('menu-view-coloring-strand') ?.addEventListener('click', () => _setColoringMode('strand'))
-  document.getElementById('menu-view-coloring-base')   ?.addEventListener('click', () => _setColoringMode('base'))
-  document.getElementById('menu-view-coloring-cluster')?.addEventListener('click', () => _setColoringMode('cluster'))
-  document.getElementById('menu-view-coloring-overhang-only')?.addEventListener('click', () => _setColoringMode('overhang-only'))
-  document.getElementById('menu-view-coloring-cpk')    ?.addEventListener('click', () => _setColoringMode('cpk'))
-  document.getElementById('menu-view-coloring-source') ?.addEventListener('click', () => _setColoringMode('source'))
+  for (const mode of COLORING_ORDER) document.getElementById(`menu-view-coloring-${mode}`)?.addEventListener('click', () => _setColoringMode(mode))
 
   document.getElementById('menu-view-reset')?.addEventListener('click', () => {
     const { currentGeometry } = store.getState()
@@ -3993,6 +3984,8 @@ async function main() {
   })
 
   clusterJoinTool = initClusterJoinTool({
+    selectionManager, getLiveRoot: () => designRenderer.getDisplayGeometry()?.root,
+    getHelixCtrl: () => designRenderer.getHelixCtrl(),
     store, scene, canvas, camera, controls, api, showToast,
     getCamera: () => sceneCtx.getRenderCamera(),
     getControls: () => sceneCtx.getActiveControls(),

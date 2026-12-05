@@ -1,5 +1,26 @@
 # Issues & bugs ledger — "fix next issue" loop
 
+## ISSUE-302 — Free Corner-style Join is confused with opposed-cluster Corner (2026-12-02, OPEN, experimental)
+
+A `FreeClusterJoinRequest(method='corner', mode='free')` also contains
+`fixed_cluster_id`. `part_join_command.is_cluster_corner` therefore returns true
+and selects the older `propose_corner_join` replay path instead of the recorded
+free-pose builder. `corner_seam_placement.corner_insert_links` uses the same
+insufficient method/field discriminator and can assign the older Corner fitting
+provider to the new free-style operation. Imported point-picked Join passes;
+that does not qualify free-movement replay or molecular placement. Preserve the
+separation described in `docs/cluster_join.md`; correcting provider admission
+needs focused replay and geometry validation. No geometry change made here.
+Schema-only reproduction (no design generated):
+`.development-artifacts/git-corner-join-integration-20261202/free-join-classifier.json`.
+
+## ISSUE-301 — [x] Beveled Join browser test selects two Method controls (2026-12-02)
+
+The imported browser test used an unscoped exact `Method` label, matching both
+the existing workflow selector and new seam-method selector. Scope it to the
+`Joining method` group. Isolated Corner-style preview/Apply now passes; preview
+visually checked, test designs/revision stores/screenshots/credentials cleaned.
+
 ## ISSUE-298 — NP application replay diverges from native math (2026-12-02, OPEN)
 
 After integrating the outstanding nanoparticle application/distal work, five
@@ -6570,3 +6591,172 @@ EM solve, and `queued` had no label. Profiling showed preparation waited mostly 
 the API: each trajectory EM field was re-triangulated and re-serialized per fetch
 inside the API interpreter (≈11 s, fetched twice), uploads used 1 MiB chunks with a
 job.json rewrite each, and SHA-256/shuffle/gzip ran serially on the main thread.
+
+
+### ISSUE-302 follow-up — December 4, 2026
+
+The replay and Corner-provider discriminators now explicitly exclude
+`mode='free'`; the new depth-controlled T method has its own `corner_t`
+discriminator. A schema regression plus existing terminal-Join, legacy Corner,
+API and history checks pass. This fixes the observed dispatcher collision;
+the broader saved free-movement molecular qualification remains open and is
+not implied by the new T method's atom/replay checks.
+
+## ISSUE-307 — [x] Join mode-specific rows ignore the hidden attribute (2026-12-04)
+
+The shared `.def-row` display rule overrode the browser's hidden styling. The
+T Join browser screenshot showed legacy outward-shift/cap controls and the
+minimum-length row although their `hidden` properties were true. Scope an
+explicit `[hidden] { display: none !important }` rule to the Join panel; allow
+selects to shrink beside their labels. The real browser regression checks
+visibility, rather than only the DOM property.
+
+## ISSUE-308 — [x] End to side hull picks used triangle winding (2026-12-04)
+
+The new picker initially treated Hull Prism triangle winding as its outward
+face direction and used one-sided materials. Native panel geometry supplies
+outward vertex normals separately and the existing picker uses two-sided
+surfaces. The Join picker now follows those contracts; raycast tests cover
+end and lateral faces, and the live workflow asserts actual face identities.
+The first camera-centered test also selected an occluding stem correctly;
+the corrected test targets an exposed crossbar region. Failed observation is
+retained as `.development-artifacts/corner-t-join-20261204/join-picking-occluded.png`.
+
+## ISSUE-309 — [x] Long Join reports push Apply outside the visible popup (2026-12-04)
+
+Native End to side visual review at 1600×1100 showed Apply below the scroll
+viewport. Join now uses a fixed flex action footer and a scrolling options body;
+per-helix cuts are collapsed by default. The browser asserts the complete Apply
+button fits within the viewport. The native model is framed clear of the panel
+in the retained review image; this is an observation adjustment only.
+
+## ISSUE-310 — [x] Join browser runner SIGTERM skipped cleanup (2026-12-04)
+
+A layout rerun received SIGTERM after its checked preview, leaving its isolated
+servers and scratch directory. The run was not counted as passed. Only its
+owned processes were stopped and its temporary root was removed. The runner
+now handles SIGTERM through the same KeyboardInterrupt/finally cleanup pattern
+as the existing deformation-history runner. Normal and failed test runs still
+use owned-process verification before scratch removal.
+
+## ISSUE-311 — [ ] Fresh display cache can report SQLite locked (2026-12-04)
+
+The isolated End to side layout run logged `sqlite3.OperationalError: database
+is locked` in `display_result_cache._connect` during initial table creation.
+Both load and save fell back to native geometry as designed; no molecular
+mutation or cache bypass was introduced. Inspect concurrent fresh-cache
+initialization separately. Reproducer context: `run_join_t_e2e --layout-only`,
+fresh `NADOC_DISPLAY_CACHE_DIR`; occurrence is intermittent.
+
+## ISSUE-312 — [x] Staged hull selector misses late geometry (2026-12-04)
+
+Join previously built staged hulls only on selection/catalog changes. A cold
+fixture run showed blank geometry at its first click. The controller now
+rebuilds targets when native axes or nucleotide geometry arrive; a unit test
+activates without axes, supplies them later, and checks real hull targets.
+The app test refreshes its loaded fixture and waits for nonempty geometry
+before attempting canvas gestures, distinguishing setup readiness from picking.
+
+## ISSUE-313 — [x] Partial curved-cylinder overrides reference an out-of-scope radius (2026-12-04)
+
+Restoring a saved partial curved-cylinder override raised `CYL_TUBE_R is not
+defined`. That constant only existed in the initial domain builder. The clipped
+builder now uses the same radius expression in its own scope. Polarity coverage
+exercises partial override → temporary whole-helix cylinders → restore.
+
+## ISSUE-314 — [x] Curved coloring discards domain ownership (2026-12-04)
+
+Both native and shared-assembly curved recoloring hardcoded domain index zero.
+They now retain actual domain metadata, needed for direction coverage as well
+as cluster ownership. Shared/native color parity includes polarity; clipped
+mixed cylinders refresh their colors too.
+
+## ISSUE-315 — [x] Join browser fixture races New Part initialization (2026-12-04)
+
+The modal hides before New Part finishes creation and its first workspace upload.
+Installing the fixture at modal dismissal could leave a blank scene and no hull
+targets. The app test now awaits the initial upload response and both actual hull
+proxies before clicking. A direct createDesign-only fixture attempt did not
+establish the complete editor lifecycle and was stopped with verified cleanup.
+The complete native browser flow then passed. No application workaround added.
+
+## ISSUE-316 — [x] End to side placement ghost overlaps its original cluster (2026-12-04)
+
+The quick placement stage used a translucent cyan overlay and left the live model
+visible, unlike the checked native preview. The placement endpoint now supplies
+the posed native component to the same private preview owner. Selected clusters
+use their temporary blue/red cylinder styling; the live display root is hidden
+and restored on preview clear. Backend coverage verifies the source document is
+unchanged. Browser coverage holds the checked request to inspect this stage alone.
+
+## ISSUE-317 — [x] Corner cylinder joints have independent flat ends (2026-12-04)
+
+Add welded-ring miter geometry to Corner guides and reciprocal native Corner
+seams. Terminal-axis intersection prevents skew short links from becoming rigid
+elbows. Tests cover multiple angles, rail pairing, visibility and shared assembly
+coloring. Shared assembly Full preloading initially hid the new meshes; give them
+the existing cylinder detail bucket and source-row offset instead of classifying
+them as fixed-LOD linkers.
+
+## ISSUE-318 — [x] End to side settings revert and overlap while checking (2026-12-04)
+
+Clearing the preview on every edit restored the source pose, then awaited full
+native placement projection. Use cached native face frames for synchronous
+provisional miter paths, omit participating untrimmed cylinders, and preserve
+preview ownership while debounced native validation runs. Apply remains tied to
+the latest checked token. Invalid edits keep the last display but disable Apply.
+
+## ISSUE-319 — [x] Join cluster stages omit ordinary snap highlighting (2026-12-04)
+
+Join previously intercepted cluster picks through invisible hull meshes, bypassing
+the selection manager's nearest-bead magnet and yellow cluster preview. Its two
+cluster stages now share the ordinary resolver through a tool-owned adapter;
+face stages retain hull picking. Eligible/visible cluster filtering excludes the
+fixed cluster during moving-cluster selection. Stage/leave/reset/close clear glow.
+
+## ISSUE-320 — [x] Corner Join fixes one layer pairing before polarity matching (2026-12-04)
+
+Add algorithm-v2 bounded directed arrangement enumeration, explicit selectable
+side/end slice pairs, shared native planning and immediate display of those rows.
+Keep version-1 authoring replay stable. Separate polarity discovery from native
+feasibility; selected alternatives cannot borrow another arrangement's Apply
+check. Expose the same catalog/selection through headless commands.
+
+## ISSUE-321 — [x] Join arrangements delete outer arms or cross retained cylinders (2026-12-04)
+
+Version-2 polarity matching admitted geometrically invalid layer assignments.
+Version 3 enforces nested outer-to-inner pairs and both arms of every host slice,
+checks side-end clearance, and guards retained native bp planes at all three
+outer cross-sections. Unsafe alternatives are rejected before preview/routing.
+Checked display retains the continuous envelope; short arrows show scaffold
+5′→3′ flow at the three outer ends. Historical replay remains versioned.
+
+
+## ISSUE-322 — [x] T-shape3 published outside the active workspace (2026-12-04)
+
+The example was saved in the checkout's `workspace/Join Tests`, while the live
+app resolves `.nadoc-workspace` to runtime storage. The welcome listing was
+correctly scanning a different root. Published the unchanged, reviewed document
+through the structure guard into `default_workspace()/Join Tests/T-shape3.nadoc`
+and independently audited the reopened destination. The live library API and
+welcome tree both now show T-shape3 beside T-shape1 and T-shape2. The authoring
+recipe resolves the intended workspace before switching to scratch storage.
+
+## ISSUE-323 — [x] Autoscaffold omitted End to side seams; renames looked like moves (2026-12-05)
+
+Rebuilding T-shape3 exposed that Corner-aware scaffold routing recognized native
+Corner features but not Corner-style Join bridge seeds. Routing after an unrouted
+Join therefore did not receive its authored seams. The shared discovery now
+includes these joins, preserving explicit historical connection selections.
+Regression constructs two automatic clusters, renames them, lets End to side
+position them, and routes both seamed/seamless to one strand across all 32 helices.
+It checks complete occupancy, unchanged seams/staples/poses and native replay.
+Name-only group edits now record source `rename` and display Rename Cluster;
+they no longer imply a Move/Rotate or open its unrelated pose editor.
+
+The native geometry check rejects this unrouted example at bp 47 for two ring
+piercings; the ordinary attachment control at adjacent bp 48 passes, including
+checks repeated after Autoscaffold. No geometry kernels or thresholds changed.
+The rebuilt active-workspace T-shape3 has six native features and one scaffold;
+guarded replacement and saved/reopened independent replay passed. Evidence:
+`.development-artifacts/join-t-shape3-20261205/`.

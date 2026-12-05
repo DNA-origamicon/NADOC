@@ -48,3 +48,19 @@ it('defaults to whole-face Corner-style joining with direct seams allowed', () =
   expect(panel.panel.querySelector('[name=min_bridge_nt]').min).toBe('0')
   expect(panel.panel.querySelector('[data-join-terminal-options]').hidden).toBe(false)
 })
+
+it('offers depth-controlled T Join without legacy seam-refinement controls', () => {
+  const onParameters = vi.fn()
+  panel = createClusterJoinPanel({ onParameters, helixLabel: id => id === 'h' ? '4' : '9' })
+  panel.render({ method: 'corner_t', params: { corner_depth: 2, max_bridge_nt: 8 }, preview: {
+    valid: true, cuts: [{ host_helix_id: 'h', host_bp: 40, shaft_helix_id: 's', shaft_bp: 60 }],
+  } })
+  expect(panel.panel.querySelector('[data-join-t-depth]').hidden).toBe(false)
+  expect(panel.panel.querySelector('[data-join-legacy]').hidden).toBe(true)
+  expect(panel.panel.querySelector('[data-join-standard]').hidden).toBe(true)
+  expect(panel.panel.querySelector('#join-max-bridge').max).toBe('16')
+  expect(panel.panel.querySelector('[data-join-adjustments]').textContent).toContain('Helix 4 bp 40 ↔ Helix 9 bp 60')
+  const depth = panel.panel.querySelector('#join-corner-depth')
+  depth.value = '1'; depth.dispatchEvent(new Event('input'))
+  expect(onParameters).toHaveBeenLastCalledWith(expect.objectContaining({ corner_depth: 1 }))
+})

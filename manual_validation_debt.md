@@ -1974,3 +1974,102 @@ in `frontend/e2e/extrude_defaults.spec.js` and
 `frontend/src/scene/slice_plane_selection.test.js`. Execution was blocked by another
 session's long-running corner continuity check holding the validation guard;
 syntax and diff checks passed, but unit/browser/smoke checks remain pending.
+
+
+### MV-T-JOIN-20261204 — Corner depth and layer readability (PENDING user review)
+
+Tools → Join → Corner-style T. Select a face-aligned square-lattice crossbar
+and perpendicular stem. Compare depths 1 and 2 on two 4×4 beams: eight versus
+sixteen duplex corners, with the inner stem connected at depth 1. Inspect the
+remaining continuous crossbar layers, local native crossover reinforcement and
+reported scaffold count. Confirm selection labels and colored bridge overlays
+are readable at the desired medium-detail representation. Review undo/redo
+and reject an intentionally rolled or nonperpendicular pair. Automated native
+routing, atom checks, replay and control tests cover correctness; human visual
+and design-quality review remains pending as requested by the user.
+
+### MV-END-SIDE-20261204 — End to side face selection (PENDING user review)
+
+Tools → Join → End to side: pick side cluster, lateral Hull Prism face,
+end cluster, end cap. Inspect the native preview at the default midpoint,
+then change attachment bp, Center, quarter turns and depths 1/2. Confirm
+face highlighting, keyboard alternatives, Escape/back navigation, and panel
+legibility on the user's display. The prior T Join row's prerequisite of
+manually perpendicular beams no longer applies to this method. Honeycomb
+and incomplete/single-row cross sections remain unsupported. Final routing
+may reject a geometrically valid pose for polarity, material or atom checks.
+
+### MV-POLARITY-20261204 — Scaffold-direction cylinders (PENDING user review)
+
+End to side: before a cluster pick no hull faces; after a pick only that hull
+appears and the selected cluster uses lattice-canvas blue/red polarity cylinders
+without arrows. Check readability on the user's display, back/reset/cancel restoration,
+and rotated bundles. Visualization → Coloring → Cylinder polarity applies to
+helix-level elements in Full, Beads, Cylinders and mixed regions. Gray means
+unknown/mixed. Review curved and shared-assembly appearance, partial visibility
+and opacity controls. Automated native Join browser flow and shared GPU-buffer
+checks pass; these do not replace human review of all assembly/view combinations.
+
+### MV-CORNER-CYLINDERS-20261204 — Connected corner surfaces (PENDING user review)
+
+Inspect the blue/red End to side placement preview while the corner check runs:
+the end cluster's original location should not appear. Cancel/back should restore
+the live model. Inspect the continuous miter surfaces at the eight depth-1 T
+corners, then Apply and switch to Cylinders. Review standalone Corner guides at
+other angles, radius changes, colors, hidden/partial regions, deformation and
+assembly distance-based detail changes. These surfaces are display geometry,
+not a modification of the molecular corner or its routing.
+
+- **MV-END-SIDE-INSTANT-20261204 — PARTIALLY REVIEWED:** Real 4×4 square-lattice
+  app test holds native validation while changing depth/bp/rotation; synchronous
+  layout measured 2.5 ms, with 16 complete miter paths at depth two and original
+  hidden. Screenshot inspected; checked Apply and independent replay pass.
+  Larger-design interaction feel and subjective cylinder styling await human
+  review. Provisional geometry is a cylinder guide; exact cuts/short seams still
+  come from the checked native result.
+
+- **MV-JOIN-CLUSTER-SNAP-20261204 — PARTIALLY REVIEWED:** Both End to side
+  cluster stages use the ordinary selection magnet and yellow cluster glow.
+  Real browser clicks verify hover glow and its removal on the face-stage
+  transition; screenshot visually inspected. Full Join Apply/replay passes.
+  Broad representation combinations and subjective picking feel remain for
+  manual review; no separate Join snap radius was introduced.
+
+- **MV-JOIN-ARRANGEMENTS-20261204 — PARTIALLY REVIEWED:** Native matcher tests
+  cover both end faces, four quarter-turns, depths one/two, ambiguity rejection,
+  deterministic choices and bounded discovery. Browser exercises the real
+  Arrangement selector, immediate redraw, selected checked state, Apply and
+  independent replay; selector screenshot inspected after improving wrapping.
+  The 4×4 display update measured 2.1 ms. Non-default native validation may take
+  about a minute. User review of alternative physical layouts and larger models
+  remains open; polarity compatibility is explicitly not a feasibility claim.
+
+- **MV-JOIN-OUTER-SECTIONS-20261204 — PARTIALLY REVIEWED:** Supersedes the v2
+  arrangement acceptance. Tests now enforce both host-arm inventories, the full
+  free end section, protected native bp planes, and nonpenetrating cylinder
+  volumes including miters at depths one/two. The actual browser checked all
+  48 outer endpoints/arrows on the 4×4 fixture and completed Apply/replay.
+  Checked preview screenshot inspected with a three-quarter camera exposing
+  all three outer ends. Broader manually authored cross-sections remain for
+  user review. Unsupported pairings are rejected, not offered as solutions.
+
+
+## MV-JOIN-DEFAULT-COLORS-20261204 — T-shape3 manual review
+
+Default strand colors replace the red/blue Join override and global polarity
+option. Short scaffold end arrows retain their 5′→3′ direction in standard axis
+gray. Focused frontend (77) and live Join selection/preview/Apply checks pass;
+32-helix T-shape3 was inspected in the native cylinder renderer at overview and
+joint-detail scales, and publication/reopened independent replay passed.
+Human acceptance of the example and larger/irregular cross-sections remains
+open; see `workspace/Join Tests/T-shape3.nadoc` and `docs/cluster_join.md`.
+
+## MV-JOIN-POST-SCAFFOLD-20261205 — rebuilt T-shape3
+
+The previous seven-feature example is superseded in the active workspace by
+six native steps: Extrude, Rename Cluster, Extrude, Rename Cluster, End to side,
+Autoscaffold. One scaffold covers all 32 helices; all 32 seam records, staples
+and poses survive routing. Native geometry and saved/reopened replay pass.
+Overview and miter-detail views inspected; normal editor reopening and cluster
+rename are checked in an isolated copy. User acceptance and broader cross-section
+coverage remain open. Open **This computer → Join Tests → T-shape3**.

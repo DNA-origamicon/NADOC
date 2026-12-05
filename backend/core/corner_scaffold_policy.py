@@ -40,11 +40,20 @@ def native_corner_links(design):
     # Routing clusters count both the parent and its native child commands.
     # Recognition scans existing history; it must not truncate a valid long part.
     limit = sum(1 + len(getattr(entry, "children", [])) for entry in design.feature_log)
-    operations = {
-        params.get("operation_id")
-        for _, kind, params in command_rows(design, limit)
-        if kind == "corner" and params.get("_proof_version") in (1, 2, 3, 4)
-    }
+    operations = set()
+    for _, kind, params in command_rows(design, limit):
+        version = params.get("_proof_version")
+        if type(version) is not int:
+            continue
+        if kind == "corner" and version in (1, 2, 3, 4):
+            operations.add(params.get("operation_id"))
+        elif (kind == "cluster-join" and version == 1
+              and params.get("method") in ("corner", "corner_t", "end_to_side")
+              and "fixed_cluster_id" in params and params.get("mode") != "free"):
+            # These joins author the same reciprocal Corner seams, including
+            # zero-insert connections. Preserve their selected identities when
+            # routing after Join; old histories retain their recorded selection.
+            operations.add(params.get("bridge_identity_seed"))
     return tuple(
         link for link in design.forced_ligations
         if link.id.rpartition(":seam:")[0] in operations
