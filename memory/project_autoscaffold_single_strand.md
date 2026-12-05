@@ -9,6 +9,17 @@ metadata:
 
 # Single-scaffold routing
 
+## End to side after extrusion — 2026-12-05
+
+Autoscaffold runs after Join. Native Corner-style Join seams are now discovered
+from the recorded bridge seed, then pinned as directed connections by the
+existing Corner-aware router. Both seamed and seamless modes must preserve
+all occupied sites, forced records, staple paths and poses while producing one
+scaffold across the connected beams. Old commands keep their explicit recorded
+connection selection. T-shape3 was rebuilt with two automatic named extrusion
+clusters, Join-owned placement, then one seamless scaffold through all 32
+helices. See `tests/test_join_after_extrusion.py` and `docs/cluster_join.md`.
+
 ## Topic navigation and current boundaries
 
 Reorganized October 17, 2026. Read the retained contracts here, then only the

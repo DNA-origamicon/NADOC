@@ -243,7 +243,8 @@ def update_group(cluster_id, fields):
     with state._lock:
         session, source, revision, identity = _start("group_edit")
         candidate, _ = prepare_group_update(source, cluster_id, fields,
-            entry_source="folding-order" if set(fields) == {"folding_order"} else None)
+            entry_source={frozenset({"folding_order"}): "folding-order",
+                          frozenset({"name"}): "rename"}.get(frozenset(fields)))
         return _publish(session, source, revision, identity, candidate)
 
 

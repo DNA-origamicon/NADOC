@@ -1,3 +1,4 @@
+import { miterCylinderGeometry } from './corner_cylinder_geometry.js'
 import * as THREE from 'three'
 import { buildHelixObjects } from './helix_renderer.js'
 import { buildCrossoverConnections } from './crossover_connections.js'
@@ -33,7 +34,7 @@ function addPlane(root, guide) {
 }
 
 /** Own only private meshes. The live Design and its geometry remain untouched. */
-export function createCornerPreview({ scene, getLiveRoot, onFullBuilt }) {
+export function createCornerPreview({ scene, getLiveRoot, onFullBuilt, helixDisplay = false }) {
   let root = null, live = null, wasVisible = false, palette = null, lastGuide = null
   function clear() {
     if (root) disposeRoot(root)
@@ -49,24 +50,14 @@ export function createCornerPreview({ scene, getLiveRoot, onFullBuilt }) {
   function guide(value) {
     const next = new THREE.Group(); next.name = 'corner-cylinder-preview'
     try {
-      for (const [field, color] of [['incoming_path_nm', 0x318acb], ['outgoing_path_nm', 0xe7a346]]) {
-        const matrices = [], pose = new THREE.Object3D()
-        for (const cut of value.cuts) {
-          const points = cut[field].map(point => new THREE.Vector3(...point))
-          for (let i = 1; i < points.length; i++) {
-            const delta = points[i].clone().sub(points[i - 1]), length = delta.length()
-            if (length < 1e-9) continue
-            pose.position.copy(points[i]).add(points[i - 1]).multiplyScalar(.5)
-            pose.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), delta.normalize())
-            pose.scale.set(1, length, 1); pose.updateMatrix(); matrices.push(pose.matrix.clone())
-          }
-        }
-        if (matrices.length) {
-          const mesh = new THREE.InstancedMesh(new THREE.CylinderGeometry(1, 1, 1, 10),
-            new THREE.MeshStandardMaterial({ color, transparent: true, opacity: .65 }), matrices.length)
-          matrices.forEach((matrix, index) => mesh.setMatrixAt(index, matrix))
-          mesh.instanceMatrix.needsUpdate = true; next.add(mesh)
-        }
+      for (const cut of value.cuts) {
+        const incoming = cut.incoming_path_nm, outgoing = cut.outgoing_path_nm
+        const points = [...incoming, ...outgoing]
+        const colors = points.map((_,i) => i < incoming.length ? 0x318acb : 0xe7a346)
+        const geometry = miterCylinderGeometry(points,1,colors,true)
+        if (!geometry) continue
+        const mesh = new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,transparent:true,opacity:.65}))
+        mesh.name = 'corner-guide-connected-cylinder'; next.add(mesh)
       }
       addPlane(next, value)
       install(next, true); lastGuide = value
@@ -83,7 +74,7 @@ export function createCornerPreview({ scene, getLiveRoot, onFullBuilt }) {
       const axes = Object.fromEntries(component.helix_axes.map(axis => [axis.helix_id,
         { start: axis.start, end: axis.end, samples: axis.samples, segments: axis.segments, ovhgAxes: axis.ovhg_axes }]))
       const native = buildHelixObjects(geometry, { ...topology, id: token }, next, {}, [], axes, 'full',
-        { curvedCylinders: false, axisMeshes: false })
+        { curvedCylinders: helixDisplay, axisMeshes: helixDisplay })
       const extras = buildCrossoverConnections(topology, geometry, native.getPaletteColors(), {})
       if (extras) next.add(extras.group)
       const inserted = new Set((component.seam_inserts ?? []).map(row => row.connection_id))
@@ -108,5 +99,5 @@ export function createCornerPreview({ scene, getLiveRoot, onFullBuilt }) {
       onFullBuilt?.({ root: next, native, extras, connections, lines })
     } catch (error) { disposeRoot(next); _resetStapleColorPins(token); throw error }
   }
-  return { guide, full, clear, dispose: clear }
+  return { guide, full, installDisplay: next => install(next, true), clear, dispose: clear }
 }

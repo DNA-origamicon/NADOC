@@ -1,9 +1,105 @@
+## Join construction order — 2026-12-05 user correction
+
+Separate fresh extrusions automatically make separate, renamable clusters.
+Use native `headless_build.rename_cluster` for automation; UI name-only patches
+record source `rename` and display Rename Cluster instead of Move/Rotate.
+End to side owns the complete stem placement; do not add a preparatory Move.
+Run Autoscaffold **after** Join and require one strand covering every helix.
+`corner_scaffold_policy.native_corner_links` now recognizes authored Join bridge
+seeds, including zero-insert seams. Recorded Autoscaffold selections preserve
+old replay behavior. Preserve every seam, staple path and posed cluster.
+
+Rebuilt active-workspace T-shape3: six features, 4×4 beams, depth 1, attachment
+bp 48 (bp 47 on the unrouted beams fails native ring checks), one scaffold,
+32 preserved seam records. Final native checks have zero clashes/piercings;
+publication and reopened replay passed. Evidence/recipe:
+`.development-artifacts/join-t-shape3-20261205/`. Regression:
+`tests/test_join_after_extrusion.py`; default seamed and seamless workflows.
+
+## Current Join colors — 2026-12-04 user revision
+
+Removed the red/blue scaffold-polarity display and its Visualization/menu option.
+Join temporarily shows selected clusters as cylinders without changing their
+normal colors. The instant miter preview samples the current cylinder palette;
+short 5′→3′ scaffold arrows use the standard axis gray. Unknown/mixed scaffold
+coverage still has no arrow. Molecular polarity matching is unchanged.
+`helix_polarity.js` now only resolves recorded traversal for arrow direction.
+The earlier polarity-color sections below are historical and superseded.
+
+`Join Tests/T-shape3.nadoc` under `default_workspace()` is the requested centered depth-1 4×4
+example. Resolve user workspace destinations through `default_workspace()`
+before creating isolated authoring sessions; the checkout `workspace/` is not
+the active library when `.nadoc-workspace` or `NADOC_WORKSPACE` selects storage.
+The example has six independently replayed native commands, saved cylinders and an
+overview camera. All intentional seam records are accounted for in its
+exact-design bond review; see `docs/cluster_join.md`.
+
+## Current End to side invariant — 2026-12-04 correction
+
+Live joins use algorithm v3. Version-2 arbitrary polarity-compatible slice choices
+were structurally wrong: they could delete outer host arms or cross retained
+cylinders. Only nested outer-to-inner pairs are currently supported, preserving
+all three outer cross-sections; a fixed selection yields at most one solution.
+No solution is preferable to deleting arms. Preserve v1/v2 history replay, but
+reject old algorithms in live End to side routes. Native kept intervals protect
+four bp planes at each outer end. Both provisional and checked previews retain
+continuous miter envelopes, with short 5′→3′ arrows at both side ends and the free
+stem end. See `join_t_envelope.py` and ISSUE-321. Earlier v2 notes below are history.
+
 ---
 name: Cluster Joint System — current state and known issues
 description: ClusterJoint revolute axis feature: what's built, hull prism rendering fixed (2026-04-24), hull tracking rebake (2026-05-05), rotation tool bugs outstanding
 type: project
 originSessionId: 96a8235a-e27a-4ded-baaf-0d9bf2a43d2f
 ---
+
+## Polarity display (2026-12-04)
+
+User revised the convention to **colors only, no arrows**, matching initial
+cell canvasing: FORWARD blue #29b6f6, REVERSE red #ef5350. Cylinder polarity is
+available in Visualization → Coloring for Full, Beads and Cylinders.
+Unknown/mixed coverage stays gray. Scaffold domains
+are authoritative, with recorded Helix.direction as fallback when no scaffold
+routing exists. No inference from grid position or world orientation.
+
+`helix_polarity.js` owns the store-free lookup and native axis coloring. Native and
+shared assembly paths reuse it; straight/curved and mixed cylinder colors use
+the same lookup. Join temporarily overrides selected helix columns to cylinders
+and restores the latest authored/view overrides and global coloring on reset,
+cancel or Apply. Neither the design nor its saved overrides are mutated.
+Hull raycast proxies remain invisible during cluster selection; faces appear
+only after the cluster pick. Checked Join previews use the same native display.
+
+Browser verification exercised all four picks, two polarity colors, no override
+mutation, checked preview, Apply, saved history replay and Coloring-tab toggles.
+Human review of appearance and complex assembly/visibility combinations remains
+in manual_validation_debt.md. No authored test files were retained.
+
+## Native placement and connected cylinder follow-up (2026-12-04)
+
+Placement now emits the posed native preview component, using the same private
+owner as the checked join. It hides the original live display and keeps selected
+clusters blue/red. `corner_cylinder_geometry.js` makes welded miter rings;
+`corner_cylinders.js` renders only reciprocal Corner seam pairs whose terminal
+axes meet. The depth-1 square T has eight elbows matching eight planned cuts;
+short connections stay distinct. Guides, part cylinders and shared assembly
+cylinder detail use the surface. All poses and routing remain native-owned.
+App checks cover held placement, Apply/replay and applied Cylinders, with 73
+focused frontend checks, native API coverage and 29 smoke passes. Human review
+of extreme angles and complex assembly/deformation cases remains pending.
+
+## End to side Join (2026-12-04)
+
+The depth-controlled Corner-style T menu entry is now **End to side**. It owns
+staged Hull Prism cluster → side → cluster → end picking, matching dropdowns,
+attachment bp/Center, quarter-turn rotation, and native Corner full preview.
+`join_end_side.py` composes a recorded rigid cluster pose before the existing
+T depth/routing engine. Saved `corner_t` histories remain unchanged; new
+`end_to_side` histories include face/bp/roll choices. The native seam provider
+admits these features through the same canonical library path. Python
+`backend.api.headless_join.EndToSide` and `/cluster-join/faces`, `/placement`,
+`/preview`, `/apply` provide matching actions with revision/token guards.
+See `docs/cluster_join.md` for supported rectangular SQ faces and limits.
 
 ## Live crossover endpoints (2026-11-05)
 
@@ -208,3 +304,43 @@ When backbone positions are unavailable, the fallback used all `cluster.helix_id
 6. **`exitDefineMode` cleanup in `_resetForNewDesign`** — confirm listener cleanup path is reached when File > New fires before tool deactivation.
 
 7. **Hover ring fade performance** — `_updateHoverGrid` iterates all bp rings on every `pointermove`. Not yet profiled for long clusters.
+
+## Corner-style T Join — December 4, 2026
+
+New distinct `corner_t` request/feature method, separate from legacy end-face
+`corner` and existing-seam experimental refinement. User explicitly authorizes
+local scaffold/staple nicking and rerouting. Rectangular square-lattice faces,
+perpendicular axes, common-row alignment; depth pairs outer stem layers with
+bottom crossbar layers moving inward. Stem slides axially; native atom support
+sets miters. Short reciprocal connections and native local lattice crossovers
+complete residual connectivity. Full per-base backbone plus duplex-component
+check, final native atom gate, bounded ±4 bp short-register search, atomic
+preview/apply, stored accepted register and deterministic native replay.
+Core modules `cluster_join_t`, `join_t_plan`, `join_t_routing`,
+`join_t_connectivity`; UI in existing Join panel/controller. No molecular
+placement formulas, phase constants or library qualification rules changed.
+See `docs/cluster_join.md` for exact scope and exclusions.
+
+End to side immediate display follow-up (2026-12-04): `end_side_preview.js`
+uses `face_catalog.display_frame` native axes and frame to draw complete miter
+paths synchronously on bp/depth/quarter-turn edits. No interactive placement API
+roundtrip; native routing check still gates Apply. Keep the original root hidden
+between edits; restore only on reset/cancel. This supersedes the previous slow
+native-placement stage for interactive rendering. Inner short seams are shown
+by the checked result, not invented as rigid elbows in the provisional display.
+
+Cluster-stage snap follow-up (2026-12-04): Join calls selectionManager's
+`previewToolCluster` adapter, backed by the ordinary exact/nearest bead resolver
+and yellow preview glow. Hover and click share the resolution and eligible-ID
+filter; exclude the fixed cluster during end selection. Face stages retain the
+hull raycaster. Clear tool hover on stage changes, leave, reset and deactivate.
+
+Directed arrangement matcher (2026-12-04): EndSide algorithm v2 uses
+`join_t_matcher.py` for explicit side/end slice assignments. Version 1 stays
+unchanged for replay. Shared `corner_rails` drives both polarity filtering and
+native seam endpoints; equal display colors alone are not the predicate.
+`/cluster-join/arrangements` + headless `arrangements/select_arrangement` share
+native planning. UI `join_arrangements.js` caches catalogs separately from exact
+bp/seam validation; selected ID is in the feature parameters/token. Alternatives
+are only polarity compatible until selected and checked. The native validator
+may reject crossings, inadequate short links, material or routing changes.

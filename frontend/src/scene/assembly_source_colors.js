@@ -38,6 +38,7 @@ export function repaintAssemblySourceColors(source, mode = 'strand') {
     return cluster?.({ helix_id: domain.helixId, strand_id: domain.strandId,
       domain_index: domain.domainIndex ?? 0 }) ?? strandHex(domain.strandId)
   }
+  ctrl.setCornerCylinderColorResolver?.(domain => domainHex(domain, false))
   const activeByMesh = new Map((source.activeMeshes ?? []).map(active => [active.mesh, active]))
   const rgbCache = new Map()
   const color = new THREE.Color()
@@ -108,7 +109,7 @@ export function repaintAssemblySourceColors(source, mode = 'strand') {
   if (attribute) {
     for (const range of source.curvedColorRanges ?? []) {
       // Match the part renderer's existing curved-domain coloring convention.
-      const values = rgb(domainHex({ ...range.domain, domainIndex: 0 }, range.overhang))
+      const values = rgb(domainHex(range.domain, range.overhang))
       const end = (range.start + range.count) * 3
       for (let i = range.start * 3; i < end; i += 3) {
         attribute.array[i] = values[0]; attribute.array[i + 1] = values[1]; attribute.array[i + 2] = values[2]

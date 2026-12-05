@@ -3,10 +3,25 @@
 
 def is_cluster_corner(params):
     """Opposed Corner refinement rows; end-to-end corner-style rows use ports."""
-    return params.get("method") == "corner" and "fixed_cluster_id" in params
+    return params.get("method") == "corner" and "fixed_cluster_id" in params and params.get("mode") != "free"
 
 
 def build(design, params):
+    if params.get("method") == "end_to_side":
+        from backend.core.join_end_side import EndSideJoinRequest, propose_end_side
+        from backend.core.cluster_reconcile import MutationReport
+        values = {k: v for k, v in params.items() if k in EndSideJoinRequest.model_fields}
+        values.setdefault("algorithm_version", 1)
+        values.update(expected_design_id=design.id, expected_revision=0, preview_token=None)
+        result, _ = propose_end_side(design, values, identity_seed=params["bridge_identity_seed"])
+        return result, MutationReport()
+    if params.get("method") == "corner_t":
+        from backend.core.cluster_join_t import TCornerJoinRequest, propose_t_join
+        from backend.core.cluster_reconcile import MutationReport
+        values = {k: v for k, v in params.items() if k in TCornerJoinRequest.model_fields}
+        values.update(expected_design_id=design.id, expected_revision=0, preview_token=None)
+        result, _ = propose_t_join(design, values, identity_seed=params["bridge_identity_seed"])
+        return result, MutationReport()
     if is_cluster_corner(params):
         from backend.core.cluster_join_corner import CornerJoinRequest, propose_corner_join
         from backend.core.cluster_reconcile import MutationReport

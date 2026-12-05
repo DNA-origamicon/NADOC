@@ -120,3 +120,8 @@ describe('coloringOptionStates', () => {
     expect(src).toMatchObject({ enabled: true, active: true })
   })
 })
+
+it('falls back from retired polarity coloring to the default strand palette', () => {
+  expect(coloringFallbackMode('cylinders', 'polarity')).toBe('strand')
+  expect(coloringOptionStates('cylinders', false, 'strand').some(o => o.mode === 'polarity')).toBe(false)
+})

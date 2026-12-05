@@ -34,6 +34,23 @@ async function choosePair() { tool.testApi.pickSite('a-side'); tool.testApi.pick
 afterEach(() => { tool?.dispose(); tool = null; vi.useRealTimers(); document.body.innerHTML = '' })
 
 describe('native Join controller', () => {
+  it('previews depth-controlled T Join and invalidates it when depth changes', async () => {
+    const { api } = setup()
+    await tool.activate(); tool.testApi.setMethod('corner_t')
+    tool.testApi.setCornerSelection('first', 'A'); tool.testApi.setCornerSelection('second', 'B')
+    await vi.advanceTimersByTimeAsync(130)
+    expect(api.previewClusterJoin).toHaveBeenLastCalledWith(expect.objectContaining({
+      method: 'corner_t', corner_depth: 1, fixed_cluster_id: 'A', moving_cluster_id: 'B', max_bridge_nt: 8,
+    }), expect.anything())
+    const depth = document.querySelector('#join-corner-depth')
+    depth.value = '2'; depth.dispatchEvent(new Event('input'))
+    expect(await tool.apply()).toBe(false)
+    await vi.advanceTimersByTimeAsync(130)
+    expect(api.previewClusterJoin).toHaveBeenLastCalledWith(expect.objectContaining({ corner_depth: 2 }), expect.anything())
+    expect(await tool.apply()).toBe(true)
+    expect(api.applyClusterJoin).toHaveBeenCalledWith(expect.objectContaining({ method: 'corner_t', corner_depth: 2, preview_token: 'token-1' }))
+  })
+
   it('selects Experimental Corner Join through the panel and commits only its checked preview', async () => {
     const { api } = setup()
     api.getClusterJoinSites.mockResolvedValue({ ...catalog(), clusters: catalog().clusters.map(c => ({ ...c, eligible: false })), sites: [] })
@@ -211,7 +228,7 @@ describe('native Join controller', () => {
     expect(tool.isActive()).toBe(true)
     expect(tool.getState().first.id).toBe('a-side')
     expect(tool.getState().second.id).toBe('b-end')
-    expect(document.querySelector('#cluster-join-panel').style.display).toBe('block')
+    expect(document.querySelector('#cluster-join-panel').style.display).not.toBe('none')
     await vi.advanceTimersByTimeAsync(130)
     expect(tool.getState().preview.preview_token).toBe('after-save')
     expect(api.applyClusterJoin).not.toHaveBeenCalled()
@@ -473,4 +490,71 @@ it('keeps placement-level saved Join hiding and makes visibility refresh inert a
   expect(layer.children).toHaveLength(0)
   expect(scene.getObjectByName('cluster-join-constraints')).toBeUndefined()
   expect(isSiteVisible).not.toHaveBeenCalled()
+})
+
+it('stages side and end picks, exposes bp and quarter-turn API, and invalidates previews', async () => {
+  let level = 'strand'
+  const selectionManager = { getSelectionLevel: () => level, setSelectionLevel: vi.fn(value => { level = value }) }
+  const setTemporaryCylinderHelices = vi.fn()
+  const { api } = setup({ selectionManager, getHelixCtrl: () => ({setTemporaryCylinderHelices}) })
+  api.getClusterJoinFaces = vi.fn(async () => ({ design_id: 'part', revision: 7, clusters: ['A', 'B'].map(id => ({
+    cluster_id:id, name:id, eligible:true, min_bp:0, max_bp:95, midpoint_bp:47,
+    faces:[{id:'row-',kind:'side',normal:[-1,0,0]},{id:'end',kind:'end',normal:[0,1,0]}],
+  })) }))
+  api.previewClusterJoinPlacement = vi.fn(async () => validPreview())
+  api.getClusterJoinArrangements = vi.fn(async () => ({valid:true,design_id:'part',revision:7,
+    arrangements:[{id:'one',label:'First',pairs:[]},{id:'two',label:'Second',pairs:[]}]}))
+  await tool.activate(); tool.testApi.setMethod('end_to_side')
+  expect(tool.getState().faceStage).toBe('side-cluster')
+  expect(level).toBe('cluster')
+  expect(tool.testApi.pickFace('A')).toBe(true)
+  expect(setTemporaryCylinderHelices).toHaveBeenLastCalledWith(['a'])
+  expect(level).toBe('default')
+  expect(tool.testApi.pickFace('A','end')).toBe(false)
+  expect(tool.testApi.pickFace('A','row-')).toBe(true)
+  expect(level).toBe('cluster')
+  expect(tool.testApi.pickFace('A')).toBe(false)
+  expect(tool.testApi.pickFace('B')).toBe(true)
+  expect(setTemporaryCylinderHelices).toHaveBeenLastCalledWith(['a', 'b'])
+  expect(api.previewClusterJoin).not.toHaveBeenCalled()
+  expect(tool.testApi.pickFace('B','end')).toBe(true)
+  await vi.advanceTimersByTimeAsync(130)
+  expect(api.previewClusterJoin).toHaveBeenCalledWith(expect.objectContaining({method:'end_to_side',side_face:'row-',end_face:'end',attachment_bp:47,quarter_turns:0}),expect.anything())
+  document.querySelector('[data-turn="1"]').click()
+  expect(await tool.apply()).toBe(false)
+  await vi.advanceTimersByTimeAsync(130)
+  expect(api.previewClusterJoin).toHaveBeenLastCalledWith(expect.objectContaining({quarter_turns:1}),expect.anything())
+  tool.updateParameters({attachment_bp:40})
+  await vi.advanceTimersByTimeAsync(130)
+  expect(api.previewClusterJoinPlacement).not.toHaveBeenCalled()
+  expect(api.previewClusterJoin).toHaveBeenLastCalledWith(expect.objectContaining({attachment_bp:40}),expect.anything())
+  expect(tool.getState().arrangements).toHaveLength(2)
+  expect(tool.getState().params.arrangement_id).toBe('one')
+  tool.updateParameters({arrangement_id:'two'})
+  expect(await tool.apply()).toBe(false)
+  await vi.advanceTimersByTimeAsync(130)
+  expect(api.previewClusterJoin).toHaveBeenLastCalledWith(expect.objectContaining({arrangement_id:'two',algorithm_version:3}),expect.anything())
+  expect(tool.getState().arrangements.find(a=>a.id==='two').validation).toBe('fully checked')
+  tool.testApi.selectFaceStage('side-face')
+  expect(tool.getState().second).toBe(null)
+  expect(tool.getState().first.face_id).toBeUndefined()
+  expect(await tool.apply()).toBe(false)
+  await tool.refreshSites()
+  expect(tool.getState().faceStage).toBe('side-cluster')
+  expect(tool.getState().first).toBe(null)
+  tool.deactivate()
+  expect(level).toBe('strand')
+  expect(setTemporaryCylinderHelices).toHaveBeenLastCalledWith([])
+})
+
+
+it('rebuilds staged hull targets when native geometry arrives after activation', async () => {
+  const {api,store,scene} = setup()
+  const axes = store.getState().currentHelixAxes
+  store.setState({currentHelixAxes:null})
+  api.getClusterJoinFaces = vi.fn(async () => ({design_id:'part',revision:7,clusters:['A','B'].map(id => ({cluster_id:id,eligible:true,faces:[]}))}))
+  await tool.activate(); tool.testApi.setMethod('end_to_side')
+  expect(scene.getObjectByName('join-face-selector').children).toHaveLength(0)
+  store.setState({currentHelixAxes:axes})
+  expect(scene.getObjectByName('join-face-selector').children).toHaveLength(2)
 })

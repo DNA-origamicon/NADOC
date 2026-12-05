@@ -1539,6 +1539,12 @@ def add_cluster(name: str, helix_ids, *, domain_ids=(), log: bool = False) -> De
     return design_state.get_or_404()
 
 
+def rename_cluster(cluster_id: str, name: str) -> Design:
+    """Rename an existing (including extrusion-created) cluster through the UI route."""
+    _route_update_cluster(cluster_id, PatchClusterBody(name=name))
+    return design_state.get_or_404()
+
+
 def transform_cluster(
     cluster_id: str,
     *,

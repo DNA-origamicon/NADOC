@@ -46,6 +46,14 @@ history and keep ordinary replay strict. Two targeted regressions, eight recipe
 edit tests, and the new-loadout UI Apply/save/reopen test pass. Test scratch
 cleanup verified; no user design/loadout migration.
 
+## ISSUE-301 — [x] Scope beveled Join method selector
+
+Select `Method` within the `Joining method` fieldset. The imported test previously
+matched two controls. Isolated Corner-style Join preview and Apply pass; cleanup
+verified. Product geometry and controls are unchanged.
+
+
+
 ## ISSUE-283 — [x] Bundle and build Smooth EM in RunPod video runtime
 
 Added C++ sources to the runtime allowlist and an explicit compiled-kernel
@@ -5036,3 +5044,220 @@ no "experimental" naming. Verified: isolated real render with saved magma
 colormap renders magma glow, voxel default and outer encode (4 frames); 282
 related frontend tests, 54 backend tests, Ruff, smoke 27/27. RunPod dedicated
 path NOT validated on a pod (no paid run). `main.js` LOC Δ: 0.
+
+
+
+## ISSUE-302 partial correction — December 4, 2026
+
+[x] Exclude `mode='free'` from legacy opposed-cluster replay and molecular-provider
+admission. New `corner_t` history is distinct. Classifier regression and 34
+existing Join API/Corner/history checks pass. Remaining free-movement geometry
+qualification is still tracked by ISSUE-302; no phase or placement formula changed.
+
+## ISSUE-307 — [x] Honor hidden Join rows (December 4, 2026)
+
+Native T Join visual review exposed legacy controls rendered despite `hidden`.
+Added scoped hidden styling and bounded select width; real browser checks now
+assert that outward shift, scaffold caps and minimum length are not visible
+in T mode. Standard and existing-seam modes retain their controls.
+
+## ISSUE-308 / ISSUE-309 — [x] End to side picking and visible actions (2026-12-04)
+
+Use the existing Hull Prism's two-sided surfaces and stored outward normals.
+Real canvas picks assert both cluster identity and selected face; the test
+avoids an occluded target without changing pick geometry. Keep Apply/Cancel
+in a fixed footer, scroll options/results, and collapse the cut list. Retain
+review images of the native preview and the previously occluded picking view.
+
+## ISSUE-310 — [x] Interrupted Join browser cleanup (2026-12-04)
+
+Recovered the SIGTERM-interrupted isolated run and added the existing runner's
+signal-to-finally cleanup convention. Do not count the interrupted run as a pass.
+
+## ISSUE-311 — [ ] Display cache initialization race (2026-12-04)
+
+Logged an intermittent fresh-cache SQLite lock during the Join app check.
+Native fallback remained available; cache-concurrency repair is separate work.
+
+## ISSUE-312 — [x] Refresh Join hull targets after geometry delivery (2026-12-04)
+
+Subscribe to native axes/geometry delivery while staged End to side picking
+is active. Unit coverage starts with missing axes and verifies later targets.
+The browser fixture explicitly waits for a visible native model before clicking.
+
+Final December 4 checks: all 29 smoke tests passed. A separate SIGTERM fault
+check verified that the Join browser runner removes its owned server/browser
+processes and temporary workspace after interruption. No test parts were retained.
+
+## ISSUE-313 / ISSUE-314 — [x] Curved display restoration and domain coloring (2026-12-04)
+
+Fixed the clipped builder's out-of-scope radius reference and kept actual curved
+domain indices during native/shared recoloring. Regression tests cover partial
+curved overrides, temporary polarity cylinders, restoration of custom strand
+colors, and shared/native color parity. Following the user’s revised preference,
+polarity uses lattice-canvas blue/red with no extra arrow geometry.
+
+## ISSUE-315 — [x] Wait for the real New Part lifecycle in the Join test (2026-12-04)
+
+Await the initial workspace upload and populated hull proxies, rather than only
+modal dismissal. Final blue/red, no-arrow browser check passed selection,
+preview/Apply, saved history replay and Coloring toggles. Earlier failed and
+interrupted setup runs were cleaned and are not counted as passes.
+
+## ISSUE-316 / ISSUE-317 — [x] Native placement ownership and connected cylinders (2026-12-04)
+
+Placement uses the native preview DTO and existing ownership/restoration logic.
+Corner guides and native cylinder representations use shared-ring miter surfaces;
+the T example's eight corner cuts produce eight elbows, with short connections
+left separate. Shared assembly sleeves use the cylinder bucket, including Full
+preloading and later representation changes, and preserve vertex buffers when
+recoloring. Geometry and routing are unchanged.
+
+One browser run was terminated by SIGTERM before completion. Its owned servers
+and temporary root were explicitly cleaned; only the permitted review PNGs were
+retained. It is not counted as a pass. Earlier harness failures involved testing
+local rather than inherited root visibility and removing a held route before it
+continued; those checks were corrected without changing application behavior.
+
+Final checks: native placement/Apply/reopen passed; 73 focused frontend tests,
+the complete Join browser flow with independent replay, and all 29 smoke tests
+passed. Shared corner colors preserve their adjoining cylinder's strand/domain
+identity; polarity, cluster and custom strand-color transitions are regression
+covered. Existing lint debt remains six unrelated errors. No test parts retained.
+
+## ISSUE-318 — Immediate End to side miter preview (2026-12-04)
+
+Added native face-frame/occupied-axis display metadata and a store-free local
+miter layout. Each paired side arm and end helix is one connected cylinder path;
+its uncut source cylinders are excluded. Settings synchronously replace the
+private display while the original remains hidden, and checked routing remains
+debounced with epoch guards and a fresh Apply token. Failures keep the last view
+rather than restoring the original pose. No molecular authoring path changed.
+
+The browser held the native check while updating depth, bp and rotation: 2.5 ms
+for the measured 4×4 fixture edit, 16 miter paths at depth two. The complete
+selection/checked preview/Apply/reopen/replay flow passed. The screenshot was
+visually inspected. An earlier run timed out on a hidden method control before
+selection; the repeat showed normal bounds and passed. Source files were left
+unchanged during the successful run to avoid Vite reload interference. This
+fixture result is not a universal performance guarantee for arbitrary designs.
+
+Final verification: 39 focused frontend tests, two backend tests, the real Join
+flow and all 29 smoke tests passed. `just lint` reports the same six unrelated
+baseline errors. Isolated scratch roots and owned servers were cleaned. No
+parts were retained/published; `main.js` delta for this change is 0.
+
+## ISSUE-319 — Join cluster snap highlighting (2026-12-04)
+
+Added a tool cluster picker using the existing selection manager exact-first and
+nearest-bead resolver with an eligible-cluster predicate and existing yellow glow.
+Join hover and click use that same resolution in both cluster stages. Face-stage
+transitions clear the tool glow before showing selected hull faces. Canonical
+selection stays untouched. The shared resolver's default behavior is unchanged.
+
+Validation: 45 focused frontend tests, the real Join browser flow (both cluster
+hover/commit stages, face transitions, checked preview and Apply/replay), and all
+29 smoke tests passed. The cluster-stage screenshot was visually inspected.
+Smoke repeated the known ISSUE-311 temporary display-cache SQLite lock warning;
+native geometry fallback worked and the tests passed. Scratch roots and owned
+servers were removed. `main.js` delta for this change: 0 lines.
+
+## ISSUE-320 — Directed corner arrangements (2026-12-04)
+
+Added algorithm-v2 bounded enumeration of side/end slice pairings using actual
+scaffold domains and the same reciprocal directed endpoint rule used to build
+native seams. Depth counts paired layers, independent of their slice positions.
+Native planning and immediate display consume the explicit selected pair rows;
+remaining stems use the selected plan's continuous host layer. Mixed/incomplete
+scaffold directions fail closed. Candidate catalogs report truncation at their
+search/output bounds and make no atomistic-feasibility claim.
+
+The UI provides a readable Arrangement selector, wrapped slice summary and
+separate polarity-compatible/fully-checked/not-feasible states. Discovery is
+cached independently of exact bp/seam checks; changing choices invalidates
+Apply immediately. Headless catalog/selection use the same guarded routes.
+The selected ID and version are recorded in feature parameters. Explicit v1
+and unversioned legacy history preserve their earlier replay semantics.
+
+The native non-default-candidate test took about 59 seconds; exact native
+validation remains asynchronous and may be slow even though display updates
+are immediate. It cannot authorize an unchecked or differently selected
+arrangement. This change does not claim every polarity-compatible candidate is
+geometrically feasible or that large bounded searches are exhaustive.
+
+Final checks: 37 focused frontend tests, 13 targeted backend cases, the real
+Join arrangement/Apply/replay browser flow and all 29 smoke tests passed.
+Selector and applied-model screenshots were inspected. Smoke again observed
+ISSUE-311's temporary display-cache lock; native fallback worked. `just lint`
+reports the same six unrelated baseline errors. Scratch roots and owned servers
+were removed; no test parts were retained/published. `main.js` delta: 0 lines.
+
+## ISSUE-321 — Preserve three outer sections; reject crossing Join arrangements
+
+The user correctly identified a structural failure in the v2 matcher: unlike
+its polarity checks, its host/stem layer choices did not preserve the outer-arm
+inventory or prevent untouched stems from crossing retained horizontal arms.
+The earlier passing tests checked the default arrangement and selector state,
+not this invariant for every offered arrangement.
+
+Live End to side now uses v3 and offers only nested arrangements compatible
+with the current construction. Both side-arm inventories and the complete end
+cross-section are preserved; invalid depth/position/polarity produces no solution.
+Native kept intervals must retain four bp planes at all protected ends. Short
+5′→3′ arrows use the posed helix axis and recorded scaffold direction, and the
+checked display retains continuous miter envelopes instead of reinstating
+independent overlapping cylinder pieces. No molecular phase constants changed.
+
+The representative 4×4 browser flow verified 48 preserved outer helix endpoints,
+48 short arrows, the checked miter display, Apply and independent replay. A
+three-quarter camera exposed all three ends; the resulting screenshot was
+visually inspected. Independent display tests sample the miter solids (surface
+vertices and axis samples) for penetration at both depths, and exercise all
+quarter-turns/end faces for outer-section and arrow placement. Native tests
+reject forbidden layer assignments and guard retained bp planes. Arrows do not
+infer scaffold direction from a bare helix's lattice direction.
+
+Final validation: 40 focused frontend tests, 12 backend cases, real browser
+selection/preview/Apply/independent replay, and all 29 smoke tests passed.
+The final focused browser run also verifies arrows require recorded scaffold
+ownership. Preview update measured 5–5.5 ms on the 4×4 fixture. Six existing
+unrelated lint errors and ISSUE-311's native-fallback display-cache warning
+remain. Temporary test roots and owned servers were removed; no authored parts
+were published or retained. `main.js` delta: 0 lines.
+
+
+## ISSUE-322 — T-shape3 active workspace destination (2026-12-04)
+
+Corrected the publication destination to the configured runtime workspace.
+No molecular or application source changes. The original reviewed bytes and
+seven-command history are preserved; publication/reopened replay passed.
+Verified the live `/api/library/files` response and actual welcome-screen row
+under Join Tests. A read-only browser check created no document cache or design
+files; its temporary profile was removed. Evidence: `active-workspace-publication.json`
+and `welcome-list.png` in `.development-artifacts/join-t-shape3-20261204/`.
+
+## ISSUE-323 — Post-Join Autoscaffold and truthful rename labels (2026-12-05)
+
+Corner seam discovery now includes authored Corner-style Join bridge seeds.
+The headless rename helper uses the same recording route as the cluster panel;
+name-only changes appear as Rename Cluster. Rebuilt T-shape3 through two fresh
+automatically grouped extrusions, two renames, End to side, then Autoscaffold.
+There is no preparatory move or explicit grouping step. Both routing modes
+produce one scaffold, preserve every join seam/staple/pose, cover the entire
+structure and independently replay. The delivered example uses seamless mode.
+
+Publication and reopened audit passed. Final geometry has zero clashes and
+ring piercings; all 4,988 backbone edges have complete geometry and none exceeds
+1.2 nm. The 73.45% forced junction fraction was investigated and documented as
+32 intentional join connections. No molecular placement changed. Attachment bp
+48 passes the normal native checks; bp 47's two piercings were retained as a
+failed diagnostic attempt, with no rejected design published.
+
+Focused validation: 23 distinct backend cases (12 extrusion, 4 seam recognition,
+5 group-edit recording, 2 full workflow/replay) and 24 frontend cases pass.
+`main.js` LOC delta: 0. App reopen/rename and smoke results are recorded in the
+local evidence directory.
+
+Final app reopen and native cluster rename passed with no console errors. All
+29 smoke checks passed; owned scratch was removed and absence rechecked. The
+existing display-cache fallback warning and six unrelated lint findings remain.

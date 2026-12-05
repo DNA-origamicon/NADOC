@@ -1,0 +1,116 @@
+import { Color } from 'three'
+import { C } from './helix_renderer/palette.js'
+import { expect, it } from 'vitest'
+import { endSidePreview } from './end_side_preview.js'
+function fixture() {
+  const axes = offset => Array.from({length:16},(_,i)=>({helix_id:`${offset}-${i}`,start:[offset+2.5*(Math.floor(i/4)-1.5),2.5*(i%4-1.5),0],end:[offset+2.5*(Math.floor(i/4)-1.5),2.5*(i%4-1.5),32]}))
+  const catalog=[0,30].map(offset=>({cluster_id:String(offset),min_bp:0,max_bp:100,display_frame:{axis:[0,0,1],row:[1,0,0],rise:.32,axes:axes(offset)},faces:[{id:'row-',normal:[-1,0,0],center:[offset-4.875,0,16]},{id:'end',normal:[0,0,1],center:[offset,0,32]},{id:'start',normal:[0,0,-1],center:[offset,0,0]}]}))
+  return {catalog,first:{cluster_id:'0',face_id:'row-'},second:{cluster_id:'30',face_id:'end'},params:{attachment_bp:50,quarter_turns:0,corner_depth:1},design:{strands:catalog.flatMap(c=>c.display_frame.axes.map((a,i)=>({strand_type:'scaffold',domains:[{helix_id:a.helix_id,start_bp:i%2?100:0,end_bp:i%2?0:100,direction:i%2?'REVERSE':'FORWARD'}]}))),helices:catalog.flatMap(c=>c.display_frame.axes.map((a,i)=>({id:a.helix_id,direction:i%2?'REVERSE':'FORWARD'})))}}
+}
+it('replaces participating straight helices with complete right-angle miter paths at every depth and rotation',()=>{
+  for(const corner_depth of [1,2]) for(const quarter_turns of [0,1,2,3]) for(const face_id of ['start','end']) {
+    const input=fixture();input.params={...input.params,corner_depth,quarter_turns};input.second.face_id=face_id
+    const before=JSON.stringify(input), root=endSidePreview(input)
+    const paths=root.children.filter(m=>m.name==='join-miter-path')
+    expect(paths).toHaveLength(corner_depth*8)
+    for(const mesh of paths) {
+      const [a,b,c]=mesh.userData.path
+      expect(a[0]).toBeCloseTo(b[0]);expect(b[2]).toBeCloseTo(c[2])
+      expect(a[2]).not.toBeCloseTo(b[2]);expect(b[0]).not.toBeCloseTo(c[0])
+      expect(mesh.geometry.attributes.position.array.every(Number.isFinite)).toBe(true)
+    }
+    const used=new Set(paths.flatMap(m=>m.userData.helixIds))
+    expect(root.children.filter(m=>m.name==='join-preview-cylinder').every(m=>!used.has(m.userData.helixIds[0]))).toBe(true)
+    expect(JSON.stringify(input)).toBe(before)
+  }
+})
+it('moves the miter attachment immediately with bp and rejects unavailable depth',()=>{
+  const input=fixture(), a=endSidePreview(input).children[0].userData.path[1]
+  input.params.attachment_bp+=10
+  const b=endSidePreview(input).children[0].userData.path[1]
+  expect(b[2]-a[2]).toBeCloseTo(3.2)
+  input.params.corner_depth=3
+  expect(()=>endSidePreview(input)).toThrow('depth')
+})
+it('rejects unequal host arms and inner stem assignments before drawing',()=>{
+  const input=fixture()
+  for(const pairs of [
+    [{host_layer:0,stem_layer:0,side:-1},{host_layer:1,stem_layer:2,side:1}],
+    [{host_layer:0,stem_layer:0,side:-1},{host_layer:0,stem_layer:1,side:1}],
+  ]) {
+    input.arrangement={id:'bad',pairs,short_host_layer:2}
+    expect(()=>endSidePreview(input)).toThrow('outer arm')
+  }
+})
+it('preserves the three outer sections and points all 48 end arrows along scaffold traversal',()=>{
+  for(const end of ['start','end']) for(const turn of [0,1,2,3]) {
+    const input=fixture();input.second.face_id=end;input.params.quarter_turns=turn
+    const root=endSidePreview(input), paths=root.children.filter(m=>m.userData.path)
+    const endpoints=paths.flatMap(m=>[m.userData.path[0],m.userData.path.at(-1)])
+    const outer=root.userData.outerSections
+    for(const p of [...outer.host.flatMap(h=>[h.start,h.end]),...outer.stem.map(h=>h.point)])
+      expect(endpoints.some(q=>q.every((x,i)=>Math.abs(x-p[i])<1e-8))).toBe(true)
+    const arrows=root.children.filter(m=>m.name==='join-scaffold-end-arrow')
+    expect(arrows).toHaveLength(48)
+    expect(arrows.filter(a=>a.userData.moving).every(a=>a.userData.end!==end)).toBe(true)
+    for(const a of arrows.filter(a=>!a.userData.moving))
+      expect(a.userData.direction[2]).toBe(a.userData.scaffoldDirection==='FORWARD'?1:-1)
+  }
+})
+
+it('keeps every cylinder volume separate at both corner depths (including the miter regions)',async()=>{
+  const {Vector3}=await import('three')
+  for(const depth of [1,2]) {
+    const input=fixture();input.params.corner_depth=depth
+    // Native square spacing: tangency is allowed, penetration is not.
+    for(const c of input.catalog) for(const a of c.display_frame.axes) {
+      const offset=Number(c.cluster_id)
+      for(const p of [a.start,a.end]) {p[0]=offset+(p[0]-offset)*.9;p[1]*=.9}
+    }
+    const root=endSidePreview(input)
+    const meshes=root.children.filter(m=>m.userData.path)
+    const solids=meshes.map(m=>{
+      const points=m.userData.path.map(p=>new Vector3(...p)), dirs=points.slice(1).map((p,i)=>p.clone().sub(points[i]).normalize())
+      return points.slice(1).map((end,i)=>({start:points[i],end,axis:dirs[i],
+        n0:dirs[i].clone().add(dirs[Math.max(0,i-1)]).normalize(),
+        n1:dirs[i].clone().add(dirs[Math.min(dirs.length-1,i+1)]).normalize()}))
+    })
+    const inside=(p,s)=>{
+      const v=p.clone().sub(s.start)
+      return v.dot(s.n0)>1e-5 && p.clone().sub(s.end).dot(s.n1)<-1e-5 && v.clone().addScaledVector(s.axis,-v.dot(s.axis)).length()<1.125-1e-5
+    }
+    for(let i=0;i<meshes.length;i++) {
+      const attr=meshes[i].geometry.attributes.position
+      const samples=Array.from({length:attr.count},(_,k)=>new Vector3().fromBufferAttribute(attr,k))
+      for(const s of solids[i]) for(let k=0;k<=20;k++) samples.push(s.start.clone().lerp(s.end,k/20))
+      for(let j=0;j<meshes.length;j++) if(i!==j)
+        expect(samples.some(p=>solids[j].some(s=>inside(p,s))),`cylinder ${i} penetrates ${j} at depth ${depth}`).toBe(false)
+    }
+  }
+})
+
+it('does not infer scaffold arrows from a bare helix direction',()=>{
+  const input=fixture();input.design.strands=[]
+  expect(endSidePreview(input).children.filter(m=>m.name==='join-scaffold-end-arrow')).toHaveLength(0)
+})
+
+it('uses normal cylinder colors and the standard axis color for both arrow directions',()=>{
+  const input=fixture();input.colorFor=()=>0x6bcb77
+  const root=endSidePreview(input)
+  const color=new Color(0x6bcb77)
+  for(const mesh of root.children.filter(m=>m.userData.path)) {
+    const attr=mesh.geometry.getAttribute('color')
+    expect(attr.count).toBeGreaterThan(0)
+    for(let i=0;i<attr.count;i++) {
+      expect(attr.getX(i)).toBeCloseTo(color.r)
+      expect(attr.getY(i)).toBeCloseTo(color.g)
+      expect(attr.getZ(i)).toBeCloseTo(color.b)
+    }
+  }
+  const arrows=root.children.filter(m=>m.name==='join-scaffold-end-arrow')
+  expect(new Set(arrows.map(a=>a.userData.scaffoldDirection)).size).toBe(2)
+  for(const a of arrows) {
+    expect(a.line.material.color.getHex()).toBe(C.axis)
+    expect(a.cone.material.color.getHex()).toBe(C.axis)
+  }
+})
