@@ -315,3 +315,21 @@ def test_group_creation_holds_one_nonreentrant_lock_without_proof_or_reconciliat
     assert not lock.held
     assert events == ["build", "validate", "publish", "undo"]
     _verified(state.get_or_404())
+
+
+def test_cluster_creation_revert_drops_suffix_and_undo_restores(document):
+    original = _stored(document)
+    grouped, _, _ = _create(document)
+    _create(grouped, name="Second")
+    created = _stored(state.get_or_404())
+    crud.revert_to_before_feature(1)
+    assert _stored(state.get_or_404()) == original
+    _verified(state.get_or_404())
+    restored, _ = state.undo()
+    assert _stored(restored) == created
+    _verified(restored)
+
+
+def test_whole_helix_creation_advertises_unchanged_geometry(document):
+    _, _, response = _create(document)
+    assert response["geometry_unchanged"] is True

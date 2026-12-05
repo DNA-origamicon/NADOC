@@ -9,6 +9,18 @@ originSessionId: 9f1bf930-958e-498b-bcf5-3b65f7fbdd52
 
 ## Current state and navigation
 
+December 4 cluster selection latency: identity Make Cluster responses and admitted
+placement-preserving dissolves now advertise `geometry_unchanged`; desktop clients
+retain geometry instead of recomputing/transferring it. Identity exact-base
+placement inheritance avoids per-nucleotide ownership scans; posed sources retain
+the existing frame comparison. Creation rows expose Revert (truncate this row and
+its suffix, undoable), including the rootless overlay recovery route.
+`tests/test_cluster_selection_latency.py` constructs a native 2×3 square bundle
+(64 bp), groups each 1×3 layer by exact bases, checks fresh geometry equality,
+JSON reopen and independent input replay. `frontend/e2e/cluster_latency.spec.js`
+exercises strand selection → Make Cluster, dissolution, Revert and Undo with a
+500 ms per grouping-operation assertion including two animation frames.
+
 December 4 Sweep edits with explicit scaffold sequencing: `part_recipe_edit`
 collects scaffold selection evidence during independent source replay, then
 `part_sequence_edit_binding` rebinds a missing sequence target to the unique

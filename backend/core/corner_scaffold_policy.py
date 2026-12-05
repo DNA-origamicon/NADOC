@@ -43,7 +43,7 @@ def native_corner_links(design):
     operations = {
         params.get("operation_id")
         for _, kind, params in command_rows(design, limit)
-        if kind == "corner" and params.get("_proof_version") in (1, 2, 3)
+        if kind == "corner" and params.get("_proof_version") in (1, 2, 3, 4)
     }
     return tuple(
         link for link in design.forced_ligations

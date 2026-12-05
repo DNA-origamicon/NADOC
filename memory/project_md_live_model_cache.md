@@ -5,6 +5,16 @@ metadata:
   type: project
 ---
 
+**Downloaded package path resolution (2026-12-04):** Gerling extra-T job
+`3ec95fb07c6b` retained Alpine's absolute `package_dir` in its downloaded
+`nadoc_md_run.json`, causing `No PSF found` despite local PSF/PDB/frame files.
+`md_import.resolve_md_config` now uses the manifest's directory when the declared
+directory is unavailable and a local topology exists; absolute file entries under
+the old root are rebased in memory. Available explicit directories retain priority,
+and relative package directories resolve beside the manifest. Saved manifests and
+simulation files remain unchanged. All 10 `test_md_import.py` tests pass; the real
+job resolves to its local 7,561,135-atom, one-frame DCD. Rendering was not checked.
+
 The FastAPI worker was observed at **~20 GB RSS on a 30 GB box (swapping)** while a
 NAMD relaxation ran. Root cause was NOT the MD engine and NOT a slow leak.
 

@@ -221,3 +221,18 @@ it('returns null for a dissolve cancelled by document replacement even when fetc
   expect(await pending).toBeNull(); expect(store.getState().currentDesign).toBe(replacement)
   expect(getPersistedDesign()).toBeNull(); expect(nadocBroadcast.emit).not.toHaveBeenCalled()
 })
+
+it.each(['create', 'single', 'batch'])('retains geometry for placement-preserving %s grouping', async mode => {
+  const result = { ...payload(1), geometry_unchanged: true }
+  const fetch = transport(result)
+  const geometry = store.getState().currentGeometry
+  const axes = store.getState().currentHelixAxes
+  if (mode === 'create') await client.createCluster({ name: 'Layer', helix_ids: ['h'] })
+  else if (mode === 'single') await client.deleteCluster('group')
+  else await client.dissolveClusters(['group'])
+  expect(fetch).toHaveBeenCalledTimes(1)
+  expect(store.getState().currentGeometry).toBe(geometry)
+  expect(store.getState().currentHelixAxes).toBe(axes)
+  expect(store.getState().currentDesign).toBe(result.design)
+  expect(getPersistedDesign().feature_log).toEqual(store.getState().currentDesign.feature_log)
+})

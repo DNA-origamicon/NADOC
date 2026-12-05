@@ -203,3 +203,59 @@ def test_resolve_manifest_streams_continuation_dcd(tmp_path: Path) -> None:
 
     assert source.trajectory_path == (output / "prod.cont1.dcd").resolve()
     assert source.stage_name == "prod"
+
+
+def test_downloaded_manifest_uses_local_package_without_rewriting(tmp_path: Path) -> None:
+    package = tmp_path / 'download'
+    output = package / 'output'
+    output.mkdir(parents=True)
+    original = tmp_path / 'unavailable-remote' / 'package'
+    (package / 'tube.psf').write_text('PSF\n')
+    (package / 'tube.pdb').write_text('CRYST1\n')
+    (output / 'stage.dcd').write_bytes(b'frame')
+    manifest = package / 'nadoc_md_run.json'
+    for absolute in (False, True):
+        files = {
+            'topology': 'tube.psf', 'coordinates': 'tube.pdb',
+            'output_dir': 'output',
+        }
+        if absolute:
+            files = {key: str(original / value) for key, value in files.items()}
+        saved = json.dumps({
+            'package_dir': str(original), 'name_stem': 'tube',
+            'files': files, 'segments': [{'name': 'stage'}],
+        })
+        manifest.write_text(saved)
+        source = resolve_md_config(manifest)
+        assert source.package_dir == package
+        assert source.topology_path == package / 'tube.psf'
+        assert source.coordinate_path == package / 'tube.pdb'
+        assert source.trajectory_path == output / 'stage.dcd'
+        assert len(source.warnings) == 1
+        assert manifest.read_text() == saved
+
+
+def test_manifest_relative_package_is_relative_to_manifest(tmp_path: Path) -> None:
+    package = tmp_path / 'package'
+    (package / 'output').mkdir(parents=True)
+    (package / 'tube.psf').write_text('PSF\n')
+    (package / 'tube.pdb').write_text('CRYST1\n')
+    (package / 'output' / 'stage.dcd').write_bytes(b'frame')
+    manifest = tmp_path / 'display.json'
+    manifest.write_text(json.dumps({'package_dir': 'package', 'name_stem': 'tube'}))
+    assert resolve_md_config(manifest).package_dir == package
+
+
+def test_manifest_keeps_available_explicit_package(tmp_path: Path) -> None:
+    package = tmp_path / 'original'
+    (package / 'output').mkdir(parents=True)
+    for base in (package, tmp_path):
+        (base / 'tube.psf').write_text('PSF\n')
+        (base / 'tube.pdb').write_text('CRYST1\n')
+    (package / 'output' / 'stage.dcd').write_bytes(b'frame')
+    manifest = tmp_path / 'display.json'
+    manifest.write_text(json.dumps({'package_dir': str(package), 'name_stem': 'tube'}))
+    source = resolve_md_config(manifest)
+    assert source.package_dir == package
+    assert source.topology_path == package / 'tube.psf'
+    assert source.warnings == []

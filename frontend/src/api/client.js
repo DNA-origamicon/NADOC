@@ -3910,7 +3910,7 @@ export const editRoutingFeatureInputs = (index, subIndex, params, context, featu
 
 export async function createCluster(body) {
   const json = await _request('POST', '/design/cluster', body)
-  return _syncFromDesignResponse(json)
+  return _syncFromDesignResponse(json, { skipGeometry: json?.geometry_unchanged === true })
 }
 
 export async function patchCluster(clusterId, body) {
@@ -3951,13 +3951,13 @@ export async function patchCluster(clusterId, body) {
 
 export async function deleteCluster(clusterId) {
   const json = await _request('DELETE', `/design/cluster/${clusterId}`)
-  return _syncFromDesignResponse(json)
+  return _syncFromDesignResponse(json, { skipGeometry: json?.geometry_unchanged === true })
 }
 
 /** Dissolve all selected group wrappers atomically, retaining their members. */
 export async function dissolveClusters(clusterIds) {
   const json = await _request('POST', '/design/clusters/dissolve', { cluster_ids: clusterIds })
-  return _syncFromDesignResponse(json)
+  return _syncFromDesignResponse(json, { skipGeometry: json?.geometry_unchanged === true })
 }
 
 // ── Independent atomistic nucleotide transforms ─────────────────────────────

@@ -1,3 +1,24 @@
+## Complete selection clusters and encompassing groups — December 4, 2026
+
+Corner v4 recognizes exact-base clusters covering every occupied base of their
+selected helices (including insertion copies). This fixes the full 1×3 layers
+created by Make Cluster from a 2×3 beam; partial or superseded base selections
+remain refused. The native Corner output remaps the selected exact membership
+onto retained incoming/outgoing material and retains identity encompassing groups,
+including the default Cluster 1, with outgoing helix membership added. Other layers
+remain unchanged. Overlapping partial groups and posed encompassing groups still
+require an explicit remapping contract and refuse; no placement fitting is changed.
+Versions 1–3 retain their original grouping/replay semantics. v4 is recognized by
+history editing, independent replay and native seam/scaffold consumers.
+
+Validation: `test_corner_selection_groups.py` (5), `test_corner_command.py` (11),
+Corner parameter/tool frontend tests (17), and `corner_selection_groups.spec.js`
+(real preview/Apply; keyed native geometry equality for the untouched layer).
+The app was visually inspected after framing the result from its geometry bounds.
+The exact saved `Join Tests/T-shape1.nadoc` independently verifies; both Cluster 2
+and Cluster 3 pass preflight at 48 bp / 90°. Source file was read only.
+Main.js change for this task: zero lines.
+
 ---
 name: project_corner_primitive
 description: Native Corner and Bevel tools, replayable routing/truncation, approved Corner seam geometry, Full preview, validation and limits.

@@ -19,7 +19,7 @@ def test_dissolve_records_only_inputs_and_one_undo_with_exact_geometry(document,
     source, other, _ = _create(source, name="Other")
     selected = [group.id, other.id] if batch else [group.id]
     before, depth, revision = _stored(source), state.undo_depth(), state.revision()
-    response_helper = crud._design_response_with_geometry
+    response_helper = routes._design_response
 
     def response(candidate, report, **kwargs):
         assert state._lock.acquire(blocking=False), "Response geometry must run outside publication lock"
@@ -28,7 +28,7 @@ def test_dissolve_records_only_inputs_and_one_undo_with_exact_geometry(document,
         assert kwargs == {"normalize_legacy": False, "preserve_feature_log_id": candidate.feature_log[-1].id}
         return response_helper(candidate, report, **kwargs)
 
-    monkeypatch.setattr(crud, "_design_response_with_geometry", response)
+    monkeypatch.setattr(routes, "_design_response", response)
     result = (routes.dissolve_clusters(routes.DissolveClustersBody(cluster_ids=selected))
               if batch else routes.delete_cluster(group.id))
     current = state.get_or_404()
@@ -40,7 +40,8 @@ def test_dissolve_records_only_inputs_and_one_undo_with_exact_geometry(document,
     assert current.helices == source.helices and current.strands == source.strands
     assert state.undo_depth() == depth + 1
     assert state.revision() == revision + 1 == result["revision"]
-    assert result["nucleotides"] and result["helix_axes"]
+    assert result["geometry_unchanged"] is True
+    assert "nucleotides" not in result and "helix_axes" not in result
     assert result["design"]["feature_log"][-1] == entry.model_dump(mode="json")
     assert _stored(source) == before
     assert state.decode_design_snapshot(entry.design_snapshot_gz_b64).cluster_transforms == source.cluster_transforms
