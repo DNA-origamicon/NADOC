@@ -1,6 +1,8 @@
 """Drive discovery and Windows path input for the archive folder picker."""
 import subprocess
 from pathlib import Path
+import errno
+import pytest
 
 from backend.api import routes_fs as fs
 
@@ -28,6 +30,27 @@ def test_locations_include_mounted_external_drive_and_capacity(monkeypatch, tmp_
     assert entry['total_bytes'] > 0
     assert 'free_bytes' in entry
     assert not any(x['path'] == str(tmp_path / 'disconnected') for x in locations)
+
+
+@pytest.mark.parametrize('unavailable', ['/mnt/f', '/media'])
+def test_unavailable_location_does_not_break_accessible_directory(monkeypatch, tmp_path, unavailable):
+    working = tmp_path / 'working'
+    working.mkdir()
+    failed = Path(unavailable)
+    is_dir = Path.is_dir
+
+    def disconnected(path):
+        if path == failed:
+            raise OSError(errno.ENODEV, 'No such device', str(path))
+        return is_dir(path)
+
+    monkeypatch.setattr(fs, '_mounted_paths', lambda: [Path('/mnt/f'), working])
+    monkeypatch.setattr(Path, 'is_dir', disconnected)
+    result = fs.fs_listdir(str(tmp_path))
+    assert result['path'] == str(tmp_path)
+    assert any(item['path'] == str(working) for item in result['locations'])
+    assert all(item['path'] != unavailable for item in result['locations'])
+    assert any(item['name'] == 'Home' for item in result['locations'])
 
 
 def test_mount_paths_decode_spaces_and_exclude_wsl_internals(monkeypatch):

@@ -53,8 +53,13 @@ def cache_path():
 def _connect(path):
     path.parent.mkdir(parents=True, exist_ok=True)
     db = sqlite3.connect(path, timeout=.1)
-    db.execute('CREATE TABLE IF NOT EXISTS results '
-               '(key TEXT PRIMARY KEY, digest TEXT, payload BLOB, touched REAL)')
+    try:
+        db.execute('CREATE TABLE IF NOT EXISTS results '
+                   '(key TEXT PRIMARY KEY, digest TEXT, payload BLOB, touched REAL)')
+    except BaseException:
+        # The caller cannot close a handle that initialization never returned.
+        db.close()
+        raise
     return db
 
 

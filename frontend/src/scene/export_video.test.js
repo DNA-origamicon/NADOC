@@ -14,6 +14,9 @@ import { registerZoomVolumes } from './zoom_volume_export.js'
 
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 
+const encodeVideo = vi.hoisted(() => vi.fn())
+vi.mock('./encode_video.js', () => ({ encodeVideo }))
+
 // gifenc is a real dependency but does real quantization; stub it so the tests
 // pin the loop rather than the encoder.
 const writeFrame  = vi.fn()
@@ -68,6 +71,7 @@ function makePhotoRenderer({ canvasPath = true } = {}) {
 }
 
 beforeEach(() => {
+  encodeVideo.mockReset()
   writeFrame.mockClear()
   quantizeSpy.mockClear()
   encoderOpts.length = 0
@@ -96,6 +100,41 @@ it('renders ordinary WebM frames without an undefined frame counter', async () =
   const render = editorVideoFrame({ player, renderer, scene: {}, camera: {}, canvas, ctx: canvas.getContext('2d'), w: 10, h: 10 })
   await render(0); await render(.1)
   expect(player.seeks).toEqual([0, .1]); expect(renderer.render).toHaveBeenCalledTimes(2)
+})
+
+it.each(['mp4', 'webm'])('exports ordinary %s frames and downloads the encoded video', async (format) => {
+  const player = makePlayer(.2)
+  const scene = {}, camera = { aspect: 4 / 3, updateProjectionMatrix: vi.fn() }
+  const renderer = {
+    domElement: Object.assign(document.createElement('canvas'), { width: 320, height: 240 }),
+    render: vi.fn(),
+  }
+  const blob = new Blob(['encoded video'], { type: `video/${format}` })
+  encodeVideo.mockImplementation(async ({ renderFrame }) => {
+    await renderFrame(0)
+    await renderFrame(.2)
+    return blob
+  })
+  const downloads = []
+  const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function () {
+    downloads.push({ filename: this.download, href: this.href })
+  })
+  try {
+    await exportVideo({
+      animation: { name: 'clip', keyframes: [{}] }, player, renderer, scene, camera,
+      options: { format, fps: 10 },
+    })
+    expect(encodeVideo).toHaveBeenCalledOnce()
+    expect(encodeVideo.mock.calls[0][0]).toMatchObject({ format, fps: 10, totalDur: .2 })
+    expect(player.seeks).toEqual([0, .2])
+    expect(renderer.render).toHaveBeenCalledTimes(2)
+    expect(renderer.render).toHaveBeenCalledWith(scene, camera)
+    expect(URL.createObjectURL).toHaveBeenCalledWith(blob)
+    expect(downloads).toEqual([{ filename: `clip.${format}`, href: 'blob:x' }])
+    expect(player.stop).toHaveBeenCalledOnce()
+  } finally {
+    click.mockRestore()
+  }
 })
 
 describe('exportPhotoVideo', () => {

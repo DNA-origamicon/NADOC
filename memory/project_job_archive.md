@@ -105,3 +105,11 @@ and reports storage available. Audit manifests and hashes retained under
 about 300 GiB. Progress fix validation: 22 backend archive tests, interrupted-task
 UI regression test, frontend production build. New tasks are registered before
 worker scheduling so an immediate poll cannot falsely report interruption.
+
+## Optional folder-picker locations — December 5, 2026
+
+Drive discovery skips optional mounted/browse locations whose directory probe
+raises OSError (including disconnected WSL ENODEV), so an unavailable drive cannot
+prevent listing another accessible folder. Explicit target-path errors and archive
+job availability remain independent. Filesystem/archive regression selection: 29
+passed, including two failure-first disconnected-location cases (ISSUE-173).

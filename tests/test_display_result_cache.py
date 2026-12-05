@@ -160,3 +160,37 @@ def test_returned_values_do_not_alias_saved_result(source):
     first = item.load()
     first['nucleotides'][0]['backbone_position'][0] = 999
     assert item.load()['nucleotides'][0]['backbone_position'][0] == 1.
+
+
+def test_locked_initialization_closes_connection_and_recovers(tmp_path, monkeypatch):
+    path = tmp_path / 'contended.sqlite3'
+    connect = sqlite3.connect
+    opened = []
+
+    def tracked_connect(*args, **kwargs):
+        db = connect(*args, **kwargs)
+        opened.append(db)
+        return db
+
+    # A real independent writer holds the fresh schema unavailable beyond the
+    # disposable cache's short wait. Retain the failed handle so GC cannot hide
+    # an initialization leak.
+    blocker = connect(path)
+    try:
+        blocker.execute('BEGIN EXCLUSIVE')
+        monkeypatch.setattr(cache.sqlite3, 'connect', tracked_connect)
+        with pytest.raises(sqlite3.OperationalError, match='locked'):
+            cache._connect(path)
+        assert len(opened) == 1
+        with pytest.raises(sqlite3.ProgrammingError, match='closed'):
+            opened[0].execute('SELECT 1')
+        blocker.rollback()
+        recovered = cache._connect(path)
+        try:
+            assert recovered.execute('SELECT count(*) FROM results').fetchone() == (0,)
+        finally:
+            recovered.close()
+    finally:
+        blocker.close()
+        for db in opened:
+            db.close()

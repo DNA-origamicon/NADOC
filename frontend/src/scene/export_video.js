@@ -70,7 +70,7 @@ async function captureVideo({ animation, renderer, scene, camera, player, option
     if (format === 'gif') {
       await _captureGIF({ animation, canvas, renderer, scene, camera, player, fps, totalDur, onProgress, onPhase, signal })
     } else {
-      await _captureEncoded({ animation, canvas, renderer, scene, camera, player, fps, totalDur, onProgress, onPhase, signal, videoDestination, format, onArtifact, onFrameTiming })
+      await _captureEncoded({ animation, canvas, renderer, scene, camera, player, fps, totalDur, onProgress, onPhase, signal, videoDestination, format })
     }
   } finally {
     player.stop()
