@@ -1,5 +1,12 @@
 # Manual Validation Debt — shift register
 
+- **MV-DELTA-SETUP-20261203 — PENDING:** Open NAMD → New job → Where it runs,
+  expand the Delta setup checklist, check readability and documentation links,
+  and confirm the selected target stays unchanged. Focused Vitest and real-app
+  Playwright coverage were added but could not run while the existing corner
+  campaign held the validation lock. Live Delta commissioning additionally needs
+  allocation approval and Duo; see `docs/delta_integration.md`.
+
 - **MV-CLOUD-VIDEO-20261130 — PENDING:** Review long cloud MP4/WebM videos for
   temporal quality with/without Smooth EM; calibrate estimator by scene, GPU and
   cold-start cost. Three-frame 1080p production-flow checks cannot establish long

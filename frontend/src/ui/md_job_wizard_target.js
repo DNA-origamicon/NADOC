@@ -20,6 +20,7 @@
 
 import { el } from './primitives/dom.js'
 import { initRuntimeComparison } from './md_runtime_comparison.js'
+import { renderDeltaSetup } from './delta_setup.js'
 import { initClusterConnection } from './cluster_connection.js'
 import { getRunDir, mountDirectoryButton, runDirLabel } from './run_location.js'
 import { initWizardResources } from './md_job_wizard_resources.js'
@@ -497,6 +498,7 @@ export function initWizardTargetStep({
       mount.appendChild(card)
     }
 
+    if (!_ro()) mount.appendChild(renderDeltaSetup())
     mount.appendChild(el('div', {
       id: 'wiz-target-hint',
       attrs: { style: 'font-size:11px;margin-top:4px;min-height:16px' },
