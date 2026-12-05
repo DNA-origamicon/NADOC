@@ -1704,6 +1704,18 @@ export function getClusterJoinSites({ signal } = {}) {
   return _request('GET', '/design/cluster-join/candidates', undefined, { signal, suppressBusy: true })
 }
 
+export function getClusterJoinFaces({ signal } = {}) {
+  return _request('GET', '/design/cluster-join/faces', undefined, { signal, suppressBusy: true })
+}
+
+export function getClusterJoinArrangements(body, { signal } = {}) {
+  return _request('POST', '/design/cluster-join/arrangements', body, { signal, suppressBusy: true })
+}
+
+export function previewClusterJoinPlacement(body, { signal } = {}) {
+  return _request('POST', '/design/cluster-join/placement', body, { signal, suppressBusy: true })
+}
+
 export function previewClusterJoin(body, { signal } = {}) {
   return _request('POST', '/design/cluster-join/preview', body, { signal, suppressBusy: true })
 }

@@ -393,6 +393,7 @@ export function _createSharedInstancingRenderer({ scene, store, api, prepareFull
       if (!_isImpostor) _priorOnBeforeCompile?.(shader)
       shader.uniforms.u_instanceXform   = uniformsBundle.uXform
       shader.uniforms.u_numBpPerInstance = { value: numBpPerInstance }
+      shader.uniforms.u_sourceRowOffset = uniformsBundle.uRowOffset ?? { value: 0 }
       shader.uniforms.u_activeInstanceIdx = uniformsBundle.uActiveIdx
       shader.uniforms.u_visibilityTex   = uniformsBundle.uVis
       shader.uniforms.u_bpXform         = uniformsBundle.uBpTex
@@ -433,6 +434,7 @@ export function _createSharedInstancingRenderer({ scene, store, api, prepareFull
           uniform sampler2D u_visibilityTex;
           uniform sampler2D u_bpXform;
           uniform float u_numBpPerInstance;
+          uniform float u_sourceRowOffset;
           uniform float u_activeInstanceIdx;
           flat varying int v_instanceIdx;
           varying float v_visible;
@@ -446,6 +448,7 @@ export function _createSharedInstancingRenderer({ scene, store, api, prepareFull
           #include <beginnormal_vertex>
           int normalInstanceIdx = int(floor(float(gl_InstanceID) / max(u_numBpPerInstance, 1.0)));
           int normalBpIdx = gl_InstanceID - normalInstanceIdx * int(u_numBpPerInstance);
+          normalInstanceIdx += int(u_sourceRowOffset);
           int normalBpCol = normalBpIdx % BP_TILE_W;
           int normalBpRow = normalBpIdx / BP_TILE_W;
           mat4 normalInstTransform = mat4(
@@ -474,6 +477,7 @@ export function _createSharedInstancingRenderer({ scene, store, api, prepareFull
           // to one source-instance.
           int instanceIdx = int(floor(float(gl_InstanceID) / max(u_numBpPerInstance, 1.0)));
           int bpIdx       = gl_InstanceID - instanceIdx * int(u_numBpPerInstance);
+          instanceIdx += int(u_sourceRowOffset);
           int bpCol       = bpIdx % BP_TILE_W;
           int bpRow       = bpIdx / BP_TILE_W;
           v_instanceIdx = instanceIdx;
@@ -580,6 +584,7 @@ export function _createSharedInstancingRenderer({ scene, store, api, prepareFull
     registerPreparedAssemblyMaterial(material, {
       xform: uniformsBundle.uXform, visibility: uniformsBundle.uVis,
       local: uniformsBundle.uBpTex, color: uniformsBundle.uBpColorTex,
+      offset: uniformsBundle.uRowOffset,
       baseCount: numBpPerInstance, baseCompile: _isImpostor ? null : _priorOnBeforeCompile,
       radius: _isImpostor ? (material.userData.impostorRadius ?? 0.1) : null,
       visibilityChannel: uniformsBundle.fullOnly ? 1 : null,
@@ -1169,6 +1174,8 @@ export function _createSharedInstancingRenderer({ scene, store, api, prepareFull
         obj.count = 0
         return
       }
+      // Populate the source-local elbow before shared buffers/shaders are installed.
+      if (obj.name === 'cornerCylinder') { obj.userData.sharedInstanced = true; obj.onBeforeRender() }
       const baseCount = obj.count
       if (baseCount === 0) return
       const newCount = baseCount * numInstances
@@ -1266,6 +1273,7 @@ export function _createSharedInstancingRenderer({ scene, store, api, prepareFull
         uXform:      uniformsBundle.uXform,
         uActiveIdx:  uniformsBundle.uActiveIdx,
         uVis:        uniformsBundle.uVis,
+        uRowOffset:  obj.name === 'cornerCylinder' ? { value: 0 } : null,
         uBpTex,
         uBpColorTex,
         hasBpColor:  bpColorTex !== null,
@@ -1308,7 +1316,9 @@ export function _createSharedInstancingRenderer({ scene, store, api, prepareFull
       // activeMeshes so the per-frame LOD updater (which zeroes the close
       // bucket at cylinders rep) doesn't hide them. They stay force-visible
       // (set above) as the linker's cylinder rep alongside sharedLodMid.
-      if (!isLinkerCyl) {
+      if (obj.name === 'cornerCylinder') {
+        (source.cornerMeshes ??= []).push({mesh:obj,baseCount,rowOffset:meshUniforms.uRowOffset})
+      } else if (!isLinkerCyl) {
         activeMeshes.push({ mesh: obj, baseCount, bpTex, bpData, bpColorTex, bpColorData, fullOnly: meshUniforms.fullOnly })
       }
     })
@@ -1574,6 +1584,7 @@ export function _createSharedInstancingRenderer({ scene, store, api, prepareFull
       visTex,
       visData,
       activeMeshes,
+      cornerMeshes: sourceCollector.cornerMeshes ?? [],
       bpTextures: sourceCollector.bpTextures,
       uActiveIdxUniform: uActiveIdx,
       uXformUniform: uXform,
@@ -2883,6 +2894,10 @@ export function _createSharedInstancingRenderer({ scene, store, api, prepareFull
       // state the first time nClose hits zero. drawElementsInstanced with
       // count=0 is a zero-cost no-op.
       am.mesh.visible = true
+    }
+    for (const elbow of srcEntry.cornerMeshes ?? []) {
+      elbow.mesh.count = nMid * elbow.baseCount
+      elbow.rowOffset.value = nClose
     }
     // Phase 3f stage 2 follow-up: with rows sorted by distance, mid-LOD
     // reads texture rows starting at nClose, hull starting at nClose+nMid.

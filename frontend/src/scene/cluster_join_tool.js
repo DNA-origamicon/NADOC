@@ -1,6 +1,10 @@
+import { createJoinArrangements } from './join_arrangements.js'
 import { helixDisplayLabel } from '../ui/design_display_labels.js'
 /** Native cluster Join: backend-owned ports, pose preview and atomic scaffold splice. */
 import * as THREE from 'three'
+import { createJoinFacePicker } from './join_face_picker.js'
+import { createCornerPreview } from './corner_preview.js'
+import { endSidePreview } from './end_side_preview.js'
 import { joinAxisPaths } from './join_axis_paths.js'
 import { createJoinMovement } from './cluster_join_movement.js'
 import { createClusterJoinPanel } from '../ui/cluster_join_panel.js'
@@ -45,8 +49,8 @@ export function nearbyJoinSites(sites, { camera, rect, clientX, clientY, isVisib
 }
 
 export function initClusterJoinTool({
-  store, scene, canvas, camera, getCamera, controls, getControls, api,
-  onActivate, onApplied, onDeactivate, showToast = () => {},
+  store, scene, canvas, camera, getCamera, controls, getControls, api, selectionManager,
+  getLiveRoot = () => null, getHelixCtrl = () => null, onActivate, onApplied, onDeactivate, showToast = () => {},
   getDocumentToken = () => store.getState().currentDesign?.id,
   isSiteVisible = () => true,
   panelFactory = createClusterJoinPanel,
@@ -95,11 +99,28 @@ export function initClusterJoinTool({
   let lifecycle = 0, sitesEpoch = 0, previewEpoch = 0, timer = null, siteAbort = null, previewAbort = null
   let bound = null, resyncPin = null, clusters = [], sites = [], first = null, second = null, preview = null, previewBody = null
   let status = '', lastPointer = null, visible = [], hovered = null, pendingPick = null, consumedPointer = null, listenedControls = null
+  const arrangementSession = createJoinArrangements(api)
+  let faceCatalog = [], faceStage = 'side-cluster', previousSelectionLevel = null
+  let styledCtrl = null
+  function selectedHelices() {
+    const ids = new Set([first?.cluster_id, second?.cluster_id].filter(Boolean))
+    return (store.getState().currentDesign?.cluster_transforms ?? []).filter(c => ids.has(c.id)).flatMap(c => c.helix_ids ?? [])
+  }
+  function syncSelectedDisplay() {
+    const ctrl = getHelixCtrl()
+    if (styledCtrl && styledCtrl !== ctrl) styledCtrl.setTemporaryCylinderHelices?.([])
+    styledCtrl = ctrl
+    ctrl?.setTemporaryCylinderHelices?.(active && method === 'end_to_side' ? selectedHelices() : [])
+  }
+  const nativePreview = createCornerPreview({ scene, getLiveRoot, helixDisplay: true,
+    onFullBuilt: ({ native }) => native.setTemporaryCylinderHelices(selectedHelices()),
+  })
+  const facePicker = createJoinFacePicker({ scene, canvas, getCamera: () => getCamera?.() ?? camera, getState: () => store.getState(), onPick: pickFace })
   let method = 'standard'
   let freeMovement = false, selectionTarget = 'second', hintCount = 0
   let freePose = { world_translation: [0, 0, 0], world_rotation: [0, 0, 0, 1] }
-  let params = { gap_nm: 0.8, roll_deg: 0, tilt_deg: 0, reach_nm: 3, min_bridge_nt: 0, max_bridge_nt: 8, method: 'corner', max_trim_bp: 8, max_extend_bp: 8, outward_nm: 0.2, preserve_scaffold_caps: false }
-  const panel = panelFactory({ helixLabel: id => helixDisplayLabel(store.getState().currentDesign, id), onApply: apply, onReset: reset, onCancel: deactivate, onParameters: updateParameters, onRefresh: refreshSites, onClearSelection: clearSelection, onFreeMovement: toggleFreeMovement, onMovementMode: setMovementMode, onSelectField: selectField, onMethod: setMethod, onCornerSelection: setCornerSelection })
+  let params = { gap_nm: 0.8, roll_deg: 0, tilt_deg: 0, reach_nm: 3, min_bridge_nt: 0, max_bridge_nt: 8, method: 'corner', max_trim_bp: 8, max_extend_bp: 8, outward_nm: 0.2, preserve_scaffold_caps: false, corner_depth: 1, attachment_bp: null, quarter_turns: 0 }
+  const panel = panelFactory({ helixLabel: id => helixDisplayLabel(store.getState().currentDesign, id), onApply: apply, onReset: reset, onCancel: deactivate, onParameters: updateParameters, onRefresh: refreshSites, onClearSelection: clearSelection, onFreeMovement: toggleFreeMovement, onMovementMode: setMovementMode, onSelectField: selectField, onMethod: setMethod, onCornerSelection: setCornerSelection, onFacePick: pickFace, onFaceStage: selectFaceStage })
   const liveCamera = () => getCamera?.() ?? camera
   const movement = movementFactory({ scene, canvas, getCamera: liveCamera, getControls: () => getControls?.() ?? controls,
     getAxes: () => store.getState().currentHelixAxes ?? {}, getClusters: () => clusters,
@@ -113,13 +134,15 @@ export function initClusterJoinTool({
     const watermark = api.currentRevisionWatermark?.()
     return !Number.isSafeInteger(watermark) || !Number.isSafeInteger(pin?.revision) || watermark <= pin.revision
   }
-  const eligibleSites = () => method === 'corner' ? [] : sites.filter(site => (!first || site.cluster_id !== first.cluster_id) && isSiteVisible(site))
+  const eligibleSites = () => ['corner', 'corner_t', 'end_to_side'].includes(method) ? [] : sites.filter(site => (!first || site.cluster_id !== first.cluster_id) && isSiteVisible(site))
   function renderPanel() {
     movement.setEnabled(!applying && !loading && !needsResync)
-    panel.render({ method, cornerClusters: (bound?.design?.cluster_transforms ?? []).filter(c => c.helix_ids?.length), first, second, clusters, loading, applying, previewLoading, status, params, preview, needsResync, freeMovement, selectionTarget, hintCount, movementMode: movement.getMode(),
+    const arrangementCatalog = method === 'end_to_side' && first?.face_id && second?.face_id && bound ? arrangementSession.peek(requestBody()) : null
+    panel.render({ arrangementSearch: {ready:!!arrangementCatalog,truncated:!!arrangementCatalog?.truncated}, arrangements: method === 'end_to_side' && first?.face_id && second?.face_id && bound ? arrangementSession.options(requestBody()) : [], faceCatalog, faceStage, method, cornerClusters: (bound?.design?.cluster_transforms ?? []).filter(c => c.helix_ids?.length), first, second, clusters, loading, applying, previewLoading, status, params, preview, needsResync, freeMovement, selectionTarget, hintCount, movementMode: movement.getMode(),
       canApply: !!preview?.valid && !!preview.preview_token && !!previewBody && documentMatches(bound) && revisionCurrent(bound) })
   }
   function clearPreview() {
+    nativePreview.clear()
     preview = null; previewBody = null
     disposeLayer(ghost); ghost.matrix.identity(); ghost.matrixAutoUpdate = true
     disposeLayer(bridges)
@@ -147,6 +170,11 @@ export function initClusterJoinTool({
   }
   function updateHover(event = lastPointer) {
     if (!active || !event || applying || loading) return
+    if (method === 'end_to_side') {
+      if (faceStage.endsWith('cluster')) canvas.style.cursor = snapCluster(event) ? 'crosshair' : ''
+      else facePicker.hover(event)
+      return
+    }
     if (freeMovement) { movement.syncCamera(); return }
     if (!needsResync && !revisionCurrent(bound)) { void refreshSites({ preserveSelection: true }); return }
     lastPointer = { clientX: event.clientX, clientY: event.clientY }
@@ -158,6 +186,8 @@ export function initClusterJoinTool({
   function drawPreview(result) {
     disposeLayer(ghost); disposeLayer(bridges)
     if (!result.valid || result.donor_world_delta?.length !== 16 || !result.donor_world_delta.every(Number.isFinite)) return
+    if (method === 'end_to_side' && result.native_preview) { showEndSideLayout(); return }
+    if (result.native_preview) { facePicker.clear(); nativePreview.full(result.native_preview); return }
     const donor = clusters.find(cluster => cluster.cluster_id === second?.cluster_id)
     const native = store.getState().currentDesign?.cluster_transforms?.find(cluster => cluster.id === second?.cluster_id)
     const ids = result.donor_helix_ids ?? donor?.helix_ids ?? native?.helix_ids ?? []
@@ -174,6 +204,10 @@ export function initClusterJoinTool({
       }
     }
     ghost.matrix.fromArray(result.donor_world_delta); ghost.matrixAutoUpdate = false
+    for (const range of result.trimmed_ranges ?? []) {
+      const mesh = polylineTube(range.points, 0xff7799, 1.12, 0.6)
+      if (mesh) { mesh.userData.joinRemovedMaterial = range.helix_id; bridges.add(mesh) }
+    }
     for (const change of result.terminal_adjustments ?? []) {
       if (!change.delta_bp) continue
       const mesh = polylineTube(change.points, change.delta_bp > 0 ? 0xa4f078 : 0xff7799, 1.12, 0.6)
@@ -220,29 +254,36 @@ export function initClusterJoinTool({
     const selectedFirst = preserveSelection ? first : null, selectedSecond = preserveSelection ? second : null
     cancelPreviewRequest(); clearPreview()
     first = selectedFirst; second = selectedSecond
-    if (!preserveSelection) { sites = []; visible = []; hovered = null; pendingPick = null }
+    if (!preserveSelection) { faceStage = 'side-cluster'; params.attachment_bp = null; sites = []; visible = []; hovered = null; pendingPick = null }
     loading = true; status = 'Finding native scaffold attachment sites…'; renderPanel(); refreshMarkers()
     const version = ++sitesEpoch, session = lifecycle, pin = bound
     let loaded = false
     siteAbort?.abort(); siteAbort = new AbortController()
     try {
-      const response = await api.getClusterJoinSites({ signal: siteAbort.signal })
+      const [response, faces] = await Promise.all([
+        api.getClusterJoinSites({ signal: siteAbort.signal }),
+        api.getClusterJoinFaces?.({ signal: siteAbort.signal }),
+      ])
       if (!active || session !== lifecycle || version !== sitesEpoch || !documentMatches(pin)) return false
       if (!response) throw new Error(store.getState().lastError?.message || 'Attachment sites could not be loaded.')
       if (response.design_id !== pin.design.id || !Number.isSafeInteger(response.revision)) throw new Error('Attachment sites belong to another document revision. Refresh the design and try again.')
+      if (faces && (faces.design_id !== response.design_id || faces.revision !== response.revision)) throw new Error('Design changed while loading faces. Refresh sites.')
+      arrangementSession.clear()
+      faceCatalog = faces?.clusters ?? []
       bound.revision = response.revision
       clusters = response.clusters ?? []
       sites = (response.sites ?? clusters.filter(cluster => cluster.eligible).flatMap(cluster => cluster.ports ?? [])).filter(site => finitePoint(site.position))
       if (!revisionCurrent(bound)) throw new Error('The design changed while sites were loading. Refresh sites.')
       // Rebind the current intent, not the request-start snapshot: Reset or
       // Escape may have cancelled either pick while this read was in flight.
-      const rebind = value => !value ? null : method === 'corner' ? bound.design.cluster_transforms.some(c => c.id === value.cluster_id) ? value : null : freeMovement
+      const rebind = value => !value ? null : ['corner', 'corner_t', 'end_to_side'].includes(method) ? bound.design.cluster_transforms.some(c => c.id === value.cluster_id) ? value : null : freeMovement
         ? clusters.some(c => c.cluster_id === value.cluster_id && c.eligible) ? value : null
         : sites.find(site => siteKey(site) === siteKey(value) && isSiteVisible(site)) ?? null
       first = rebind(first); second = rebind(second)
       if (freeMovement && !second) movement.detach()
       const count = new Set(sites.map(site => site.cluster_id)).size
       status = first ? 'Fixed point selected. Choose an attachment on a different cluster.' : count >= 2 ? `${sites.length} attachment sites in ${count} clusters. Hover near a cluster, then click a marker.` : 'Join needs two eligible clusters with available attachment sites. See cluster eligibility below.'
+      if (method === 'end_to_side') syncFacePicker()
       loaded = true
       return true
     } catch (error) {
@@ -258,20 +299,76 @@ export function initClusterJoinTool({
     }
   }
   function setMethod(value) {
-    if (!active || applying || loading || needsResync || !['standard', 'corner'].includes(value)) return false
-    reset(); method = value; freeMovement = false; movement.detach()
-    status = value === 'corner' ? 'Choose the existing routed crossbar and shaft.' : 'Choose a fixed attachment point.'
+    if (!active || applying || loading || needsResync || !['standard', 'corner', 'corner_t', 'end_to_side'].includes(value)) return false
+    const priorLevel = previousSelectionLevel ?? selectionManager?.getSelectionLevel?.() ?? 'default'
+    reset(); method = value
+    if (value === 'end_to_side') previousSelectionLevel = priorLevel
+    freeMovement = false; movement.detach()
+    if (['corner_t', 'end_to_side'].includes(value)) params.max_bridge_nt = 8
+    faceStage = 'side-cluster'; params.attachment_bp = null; params.quarter_turns = 0; syncFacePicker()
+    status = value === 'end_to_side' ? 'Select the side cluster, its lateral face, then the moving cluster and end.' : value === 'corner_t' ? 'Choose a face-aligned crossbar and perpendicular stem, then set corner depth.' : value === 'corner' ? 'Choose the existing routed crossbar and shaft.' : 'Choose a fixed attachment point.'
     renderPanel(); refreshMarkers(); return true
   }
   function setCornerSelection(which, id) {
-    if (!active || method !== 'corner' || applying || loading || needsResync || !['first', 'second'].includes(which)) return false
+    if (!active || !['corner', 'corner_t'].includes(method) || applying || loading || needsResync || !['first', 'second'].includes(which)) return false
     if (!id) return clearSelection(which)
     if (!(bound?.design.cluster_transforms ?? []).some(c => c.id === id && c.helix_ids?.length)) return false
     if (id === (which === 'first' ? second : first)?.cluster_id) return false
     if (which === 'first') first = { cluster_id: id }; else second = { cluster_id: id }
     schedulePreview(); return true
   }
+  function restoreSelectionLevel() {
+    selectionManager?.clearToolClusterPreview?.()
+    if (previousSelectionLevel == null) return
+    const level = previousSelectionLevel; previousSelectionLevel = null
+    selectionManager?.setSelectionLevel(level)
+  }
+  function syncFacePicker() {
+    selectionManager?.clearToolClusterPreview?.()
+    if (faceStage !== 'review') params.arrangement_id = null
+    syncSelectedDisplay()
+    if (method === 'end_to_side') {
+      const level = faceStage.endsWith('cluster') ? 'cluster' : 'default'
+      if (selectionManager?.getSelectionLevel?.() !== level) selectionManager?.setSelectionLevel(level)
+    } else restoreSelectionLevel()
+    facePicker.configure(method === 'end_to_side' ? faceCatalog : [], faceStage,
+      faceStage === 'side-face' ? first?.cluster_id : faceStage === 'end-face' ? second?.cluster_id : null,
+      faceStage.startsWith('end-') ? first?.cluster_id : null)
+    if (method !== 'end_to_side') facePicker.clear()
+  }
+  function selectFaceStage(stage) {
+    if (!active || applying || loading || needsResync || method !== 'end_to_side') return false
+    if (stage === 'side-cluster') { first = null; second = null; params.attachment_bp = null }
+    else if (stage === 'side-face' && first) { first = { cluster_id: first.cluster_id }; second = null }
+    else if (stage === 'end-cluster' && first?.face_id) second = null
+    else if (stage === 'end-face' && second) second = { cluster_id: second.cluster_id }
+    else return false
+    faceStage = stage; cancelPreviewRequest(); clearPreview(); syncFacePicker(); renderPanel(); return true
+  }
+  function pickFace(clusterId, faceId = null) {
+    if (!active || applying || loading || needsResync || method !== 'end_to_side' || !documentMatches(bound)) return false
+    const entry = faceCatalog.find(c => c.cluster_id === clusterId && c.eligible)
+    if (!entry) return false
+    if (faceStage === 'side-cluster') {
+      first = { cluster_id: clusterId }; second = null; params.attachment_bp = entry.midpoint_bp; faceStage = 'side-face'
+    } else if (faceStage === 'end-cluster' && clusterId !== first?.cluster_id) {
+      second = { cluster_id: clusterId }; faceStage = 'end-face'
+    } else {
+      const face = entry.faces.find(f => f.id === faceId)
+      if (faceStage === 'side-face' && clusterId === first?.cluster_id && face?.kind === 'side') {
+        first = { ...first, face_id: faceId }; faceStage = 'end-cluster'
+      } else if (faceStage === 'end-face' && clusterId === second?.cluster_id && face?.kind === 'end') {
+        second = { ...second, face_id: faceId }; faceStage = 'review'
+      } else return false
+    }
+    syncFacePicker(); schedulePreview(); return true
+  }
   function requestBody() {
+    if (method === 'end_to_side') return { method, fixed_cluster_id: first.cluster_id, moving_cluster_id: second.cluster_id,
+      algorithm_version: 3, arrangement_id: params.arrangement_id ?? null, side_face: first.face_id, end_face: second.face_id, attachment_bp: params.attachment_bp, quarter_turns: params.quarter_turns,
+      corner_depth: params.corner_depth, max_bridge_nt: params.max_bridge_nt, expected_design_id: bound.design.id, expected_revision: bound.revision }
+
+    if (method === 'corner_t') return { method, fixed_cluster_id: first.cluster_id, moving_cluster_id: second.cluster_id, corner_depth: params.corner_depth, max_bridge_nt: params.max_bridge_nt, expected_design_id: bound.design.id, expected_revision: bound.revision }
     if (method === 'corner') return { method, fixed_cluster_id: first.cluster_id, moving_cluster_id: second.cluster_id, outward_nm: params.outward_nm, preserve_scaffold_caps: Boolean(params.preserve_scaffold_caps), expected_design_id: bound.design.id, expected_revision: bound.revision }
     const bounds = { method: params.method, max_trim_bp: params.max_trim_bp, max_extend_bp: params.max_extend_bp, min_bridge_nt: params.min_bridge_nt, max_bridge_nt: params.max_bridge_nt }
     if (freeMovement) return { mode: 'free', moving_cluster_id: second.cluster_id, fixed_cluster_id: first?.cluster_id ?? null, ...freePose, ...bounds, reach_nm: params.reach_nm, expected_design_id: bound.design.id, expected_revision: bound.revision }
@@ -279,49 +376,84 @@ export function initClusterJoinTool({
       ...bounds, expected_design_id: bound.design.id, expected_revision: bound.revision }
   }
   function validParameters() {
+    if (method === 'end_to_side' && (!Number.isInteger(params.attachment_bp) || !Number.isInteger(params.quarter_turns) || params.quarter_turns < 0 || params.quarter_turns > 3)) return false
+    if (['corner_t', 'end_to_side'].includes(method)) return Number.isInteger(params.corner_depth) && params.corner_depth >= 1 && params.corner_depth <= 32 && Number.isInteger(params.max_bridge_nt) && params.max_bridge_nt >= 1 && params.max_bridge_nt <= 16
     if (method === 'corner') return Number.isFinite(params.outward_nm) && params.outward_nm >= 0 && params.outward_nm <= 1
     if (!['flexible', 'end_to_end', 'corner'].includes(params.method) || ![params.max_trim_bp, params.max_extend_bp].every(v => Number.isInteger(v) && v >= 0 && v <= 32)) return false
     if (!Number.isInteger(params.min_bridge_nt) || !Number.isInteger(params.max_bridge_nt) || params.min_bridge_nt < 0 || params.max_bridge_nt > 64 || params.min_bridge_nt > params.max_bridge_nt) return false
     if (freeMovement) return Number.isFinite(params.reach_nm) && params.reach_nm >= 0.3 && params.reach_nm <= 10
     return Number.isFinite(params.gap_nm) && params.gap_nm >= 0.3 && params.gap_nm <= 10 && Number.isFinite(params.roll_deg) && Math.abs(params.roll_deg) <= 180 && Number.isFinite(params.tilt_deg) && Math.abs(params.tilt_deg) <= 60
   }
+  function showEndSideLayout() {
+    const state = store.getState(), catalog = arrangementSession.peek(requestBody())
+    const arrangement = catalog?.arrangements.find(a=>a.id === params.arrangement_id)
+    const display = endSidePreview({catalog:faceCatalog, first, second, params, arrangement, design:state.currentDesign, axes:state.currentHelixAxes, colorFor:id=>getHelixCtrl()?.cylinderColorForHelix?.(id)})
+    if (display) { display.userData.provisional = !preview?.valid; facePicker.clear(); nativePreview.installDisplay(display) }
+  }
+  function useArrangementCatalog(catalog) {
+    if (!catalog.arrangements.length) { nativePreview.clear(); throw new Error(catalog.reason || 'No polarity-compatible arrangements found.') }
+    if (!params.arrangement_id) params.arrangement_id = catalog.arrangements[0].id
+    if (!catalog.arrangements.some(a=>a.id === params.arrangement_id)) throw new Error('This arrangement is unavailable. Choose another arrangement.')
+  }
   function schedulePreview() {
-    cancelPreviewRequest(); clearPreview(); refreshMarkers()
+    cancelPreviewRequest()
+    if (method === 'end_to_side' && faceStage === 'review') { preview = null; previewBody = null }
+    else clearPreview()
+    refreshMarkers()
+    if (method === 'end_to_side' && faceStage !== 'review') { renderPanel(); return }
     if (!active || (!first && !freeMovement) || !second || applying) { renderPanel(); return }
     if (needsResync) { status = 'The previous join result is unknown. Refresh the design before continuing.'; renderPanel(); return }
     if (freeMovement) hintCount = movement.showHints(params.reach_nm, first?.cluster_id)
-    if (!validParameters()) { movement.clearHints(); status = 'Enter whole-number bridge lengths from 3–64 nt, with minimum ≤ maximum. ' + (freeMovement ? 'Connection reach must be 0.3–10 nm.' : 'Gap must be 0.3–10 nm, roll −180–180°, and tilt −60–60°.'); renderPanel(); return }
+    if (!validParameters()) { movement.clearHints(); status = method === 'end_to_side' ? 'Enter a whole-number attachment bp, corner depth from 1–32, and seam limit from 1–16 nt.' : 'Enter whole-number bridge lengths from 3–64 nt, with minimum ≤ maximum. ' + (freeMovement ? 'Connection reach must be 0.3–10 nm.' : 'Gap must be 0.3–10 nm, roll −180–180°, and tilt −60–60°.'); renderPanel(); return }
     if (!documentMatches(bound)) { status = 'The design changed. Refresh attachment sites before joining.'; renderPanel(); return }
     if (!revisionCurrent(bound)) { void refreshSites({ preserveSelection: true }); return }
-    previewLoading = true; status = 'Checking all nearby attachments and clearance…'; renderPanel()
+    if (method === 'end_to_side') {
+      try {
+        const catalog = arrangementSession.peek(requestBody())
+        if (catalog) useArrangementCatalog(catalog)
+        showEndSideLayout()
+      } catch (error) { status = describe(error); renderPanel(); return }
+    }
+    previewLoading = true; status = method === 'end_to_side' ? (arrangementSession.peek(requestBody()) ? 'Polarity-compatible layout. Checking native cuts and routing…' : 'Provisional layout. Finding polarity-compatible arrangements…') : 'Checking all nearby attachments and clearance…'; renderPanel()
     const version = previewEpoch
     timer = setTimeout(() => fetchPreview(version), previewDelay)
   }
   async function fetchPreview(version) {
-    const pin = bound, session = lifecycle, request = requestBody()
+    const pin = bound, session = lifecycle
+    let request = requestBody()
     previewAbort = new AbortController()
     try {
+      if (method === 'end_to_side' && api.getClusterJoinArrangements) {
+        const catalog = await arrangementSession.load(request,previewAbort.signal)
+        if (!active || version !== previewEpoch || session !== lifecycle || !documentMatches(pin)) return
+        useArrangementCatalog(catalog)
+        request = requestBody()
+        showEndSideLayout()
+        status = 'Polarity-compatible arrangement. Checking native corners and short connections…' + (catalog.truncated ? ' Showing a bounded set of arrangements.' : '')
+        renderPanel()
+      }
       const result = await api.previewClusterJoin(request, { signal: previewAbort.signal })
       if (!active || version !== previewEpoch || session !== lifecycle || !documentMatches(pin)) return
       if (!result) throw new Error(store.getState().lastError?.message || 'Join preview failed.')
       if (result.design_id !== pin.design.id || result.revision !== pin.revision) throw new Error('The preview is stale. Refresh attachment sites.')
       if (!revisionCurrent(pin)) { void refreshSites({ preserveSelection: true }); return }
+      if (method === 'end_to_side') arrangementSession.record(request,result)
       preview = result
       previewBody = result.valid && result.preview_token ? request : null
       if (result.valid) {
         drawPreview(result)
         if (freeMovement) movement.clearHints()
-        status = method === 'corner' ? 'Corner atoms checked. Apply records the pose, miter cuts and directed scaffold/staple seams in one undoable feature.' : ['end_to_end', 'corner'].includes(result.method) ? 'Green terminal overlays show extension; pink shows trimming. Amber/green bridges join scaffolds; purple bridges join staples. Review the per-helix changes before Apply.' : freeMovement ? `${result.connection_count ?? 1} compatible connections. Apply commits this pose and all colored bridges in one undoable edit.` : 'Cyan shows the moved cluster. Amber and green arrows show the two scaffold bridges. Apply joins them in one undoable edit.'
+        status = ['corner', 'corner_t', 'end_to_side'].includes(method) ? 'Corner atoms checked. Apply records the pose, miter cuts and directed scaffold/staple seams in one undoable feature.' : ['end_to_end', 'corner'].includes(result.method) ? 'Green terminal overlays show extension; pink shows trimming. Amber/green bridges join scaffolds; purple bridges join staples. Review the per-helix changes before Apply.' : freeMovement ? `${result.connection_count ?? 1} compatible connections. Apply commits this pose and all colored bridges in one undoable edit.` : 'Cyan shows the moved cluster. Amber and green arrows show the two scaffold bridges. Apply joins them in one undoable edit.'
       } else status = (result.errors ?? []).map(describe).join(' · ') || 'These attachment points cannot be joined. Choose another point or adjust placement.'
       refreshMarkers()
     } catch (error) {
-      if (active && version === previewEpoch && session === lifecycle) { clearPreview(); status = describe(error); refreshMarkers() }
+      if (active && version === previewEpoch && session === lifecycle) { if (method !== 'end_to_side') clearPreview(); status = describe(error); refreshMarkers() }
     } finally {
       if (active && version === previewEpoch && session === lifecycle) { previewLoading = false; renderPanel() }
     }
   }
   function pickSite(id, clusterId = null) {
-    if (!active || method === 'corner' || applying || loading || freeMovement || !documentMatches(bound)) return false
+    if (!active || ['corner', 'corner_t', 'end_to_side'].includes(method) || applying || loading || freeMovement || !documentMatches(bound)) return false
     const site = typeof id === 'object' ? sites.find(item => siteKey(item) === siteKey(id)) : sites.find(item => item.id === id && (!clusterId || item.cluster_id === clusterId))
     if (!site || !isSiteVisible(site)) return false
     if (!first) {
@@ -339,7 +471,7 @@ export function initClusterJoinTool({
   }
   function setMovementMode(mode) { if (active && freeMovement && !applying) { movement.setMode(mode); renderPanel() } }
   function toggleFreeMovement() {
-    if (method === 'corner') return false
+    if (['corner', 'corner_t', 'end_to_side'].includes(method)) return false
     if (!active || applying || loading || needsResync) return false
     cancelPreviewRequest(); clearPreview(); movement.detach(); hintCount = 0
     freeMovement = !freeMovement; selectionTarget = 'second'; visible = []; hovered = null; pendingPick = null
@@ -365,11 +497,13 @@ export function initClusterJoinTool({
   }
   function updateParameters(next) {
     if (!active || applying) return
+    if ('corner_depth' in next || 'quarter_turns' in next) params.arrangement_id = null
     params = { ...params, ...next }; schedulePreview()
   }
   function clearSelection(which) {
     if (!active || applying || !['first', 'second'].includes(which)) return false
     cancelPreviewRequest(); clearPreview(); pendingPick = null
+    if (method === 'end_to_side') return selectFaceStage(which === 'first' ? 'side-cluster' : 'end-cluster')
     if (which === 'first') first = null
     else { second = null; if (freeMovement) movement.detach() }
     hintCount = 0; movement.clearHints()
@@ -381,6 +515,7 @@ export function initClusterJoinTool({
   function reset() {
     if (!active || applying) return false
     cancelPreviewRequest(); clearPreview(); first = null; second = null; pendingPick = null; visible = []; hovered = null
+    faceStage = 'side-cluster'; syncFacePicker()
     movement.detach(); hintCount = 0; selectionTarget = 'second'
     status = freeMovement ? 'Choose a moving cluster.' : 'Hover near a cluster and choose a fixed attachment point.'
     renderPanel(); refreshMarkers(); return true
@@ -422,9 +557,23 @@ export function initClusterJoinTool({
       if (active) renderPanel()
     }
   }
+  function snapCluster(event) {
+    const ids = faceCatalog.filter(c => c.eligible &&
+      !(faceStage === 'end-cluster' && c.cluster_id === first?.cluster_id) &&
+      !(store.getState().currentDesign?.visibility_state?.hidden_cluster_ids ?? []).includes(c.cluster_id)).map(c => c.cluster_id)
+    return selectionManager?.previewToolCluster?.(event.clientX,event.clientY,ids)
+  }
   function onMove(event) { if (!event.buttons) updateHover(event) }
   function onDown(event) {
-    if (method === 'corner') return
+    if (method === 'end_to_side') {
+      if (!active || event.button !== 0 || applying || loading || needsResync) return
+      const clusterStage = faceStage.endsWith('cluster')
+      const clusterId = clusterStage ? snapCluster(event) : null
+      const picked = clusterStage ? !!clusterId && pickFace(clusterId) : facePicker.pick(event)
+      if (picked) { event.preventDefault(); event.stopImmediatePropagation(); consumedPointer = event.pointerId; canvas.setPointerCapture?.(event.pointerId) }
+      return
+    }
+    if (['corner', 'corner_t', 'end_to_side'].includes(method)) return
     if (!active || event.button !== 0 || applying || needsResync) return
     if (freeMovement) {
       movement.syncCamera()
@@ -452,13 +601,14 @@ export function initClusterJoinTool({
     event.stopImmediatePropagation(); consumedPointer = null
     if (canvas.hasPointerCapture?.(event.pointerId)) canvas.releasePointerCapture(event.pointerId)
   }
-  function onLeave() { if (consumedPointer == null) { lastPointer = null; visible = []; hovered = null; canvas.style.cursor = ''; refreshMarkers() } }
+  function onLeave() { selectionManager?.clearToolClusterPreview?.(); if (consumedPointer == null) { lastPointer = null; visible = []; hovered = null; canvas.style.cursor = ''; refreshMarkers() } }
   function onKey(event) {
     if (active && freeMovement && event.key === 'Tab' && !/INPUT|TEXTAREA|SELECT/.test(event.target?.tagName)) { event.preventDefault(); event.stopImmediatePropagation(); setMovementMode(movement.getMode() === 'translate' ? 'rotate' : 'translate'); return }
     if (!active || event.key !== 'Escape') return
     event.preventDefault(); event.stopImmediatePropagation()
     if (applying) return
     pendingPick = null
+    if (method === 'end_to_side') { if (faceStage === 'review') selectFaceStage('end-face'); else if (faceStage === 'end-face') selectFaceStage('end-cluster'); else if (faceStage === 'end-cluster') selectFaceStage('side-face'); else if (faceStage === 'side-face') selectFaceStage('side-cluster'); else deactivate(); return }
     if (second) { movement.detach(); hintCount = 0; cancelPreviewRequest(); clearPreview(); second = null; status = 'Choose another moving attachment point.'; renderPanel(); refreshMarkers() }
     else if (first) reset()
     else deactivate()
@@ -477,7 +627,7 @@ export function initClusterJoinTool({
       needsResync = !!resyncPin && documentMatches(resyncPin)
       if (!needsResync) resyncPin = null
       bound = { token: getDocumentToken(), design, signature: nativeSignature(design), revision: null }
-      active = true; root.visible = true; first = null; second = null; sites = []; clusters = []; params = { gap_nm: 0.8, roll_deg: 0, tilt_deg: 0, reach_nm: 3, min_bridge_nt: 0, max_bridge_nt: 8, method: 'corner', max_trim_bp: 8, max_extend_bp: 8, outward_nm: 0.2, preserve_scaffold_caps: false }; method = 'standard'; freeMovement = false; selectionTarget = 'second'; hintCount = 0
+      active = true; root.visible = true; first = null; second = null; sites = []; clusters = []; params = { gap_nm: 0.8, roll_deg: 0, tilt_deg: 0, reach_nm: 3, min_bridge_nt: 0, max_bridge_nt: 8, method: 'corner', max_trim_bp: 8, max_extend_bp: 8, outward_nm: 0.2, preserve_scaffold_caps: false, corner_depth: 1, attachment_bp: null, quarter_turns: 0 }; method = 'standard'; freeMovement = false; selectionTarget = 'second'; hintCount = 0
       store.setState({ joinActive: true })
       canvas.addEventListener('pointermove', onMove, true)
       canvas.addEventListener('pointerdown', onDown, true)
@@ -494,7 +644,10 @@ export function initClusterJoinTool({
     if (applying && force !== true) return false
     lifecycle++; opening = false; siteAbort?.abort(); siteAbort = null; sitesEpoch++
     cancelPreviewRequest(); clearPreview(); movement.detach()
+    facePicker.clear(); nativePreview.clear()
     const wasActive = active; active = false; loading = false; first = null; second = null; pendingPick = null; visible = []; hovered = null; lastPointer = null
+    restoreSelectionLevel()
+    syncSelectedDisplay()
     root.visible = false; markers.clear(); panel.hide(); canvas.style.cursor = ''
     canvas.removeEventListener('pointermove', onMove, true); canvas.removeEventListener('pointerdown', onDown, true)
     canvas.removeEventListener('pointerup', onUp, true); canvas.removeEventListener('pointercancel', onUp, true); canvas.removeEventListener('pointerleave', onLeave)
@@ -509,6 +662,7 @@ export function initClusterJoinTool({
   const unsubscribe = store.subscribe((next, previous) => {
     if (next.currentDesign !== previous.currentDesign || next.currentGeometry !== previous.currentGeometry || next.assemblyActive !== previous.assemblyActive) refreshSavedJoins(next)
     if (!active) return
+    if (method === 'end_to_side' && (next.currentGeometry !== previous.currentGeometry || next.currentHelixAxes !== previous.currentHelixAxes)) syncFacePicker()
     if (next.assemblyActive || !next.currentDesign || getDocumentToken() !== bound?.token) { deactivate(true); return }
     if (next.joinActive === false || OTHER_TOOLS.some(key => next[key] && !previous[key])) { deactivate(true); return }
     if (!syncing && next.currentDesign !== bound.design) {
@@ -530,7 +684,7 @@ export function initClusterJoinTool({
       isVisible: isSiteVisible, radius: Infinity, limit: Infinity,
     }).map(item => ({ ...item.site, x: item.x, y: item.y, z: item.depth }))
   }
-  const getState = () => ({ method, active, opening, busy: applying, loading, previewLoading, needsResync, freeMovement, freePose, hintCount, movementMode: movement.getMode(), sites, clusters, first, second, preview, status, params: { ...params }, visibleSiteIds: visible.map(item => item.site.id), hoveredSiteId: hovered?.id ?? null, revision: bound?.revision })
+  const getState = () => ({ arrangements: method === 'end_to_side' && first?.face_id && second?.face_id && bound ? arrangementSession.options(requestBody()) : [], faceCatalog, faceStage, method, active, opening, busy: applying, loading, previewLoading, needsResync, freeMovement, freePose, hintCount, movementMode: movement.getMode(), sites, clusters, first, second, preview, status, params: { ...params }, visibleSiteIds: visible.map(item => item.site.id), hoveredSiteId: hovered?.id ?? null, revision: bound?.revision })
   const refreshVisibility = () => { if (!disposed) refreshSavedVisibility(store.getState()) }
   return {
     activate, deactivate, reset, apply, refreshSites, refreshVisibility, updateParameters, getState,
@@ -538,9 +692,10 @@ export function initClusterJoinTool({
     testApi: { projectWorld(point) {
       const rect = canvas.getBoundingClientRect(), p = new THREE.Vector3(...point).project(liveCamera())
       return { x: rect.left + (p.x + 1) * rect.width / 2, y: rect.top + (1 - p.y) * rect.height / 2 }
-    }, getState, getSiteScreenPositions, setMethod, setCornerSelection, pickSite, updateParameters, refreshSites, apply, reset, clearSelection, toggleFreeMovement, pickCluster, setMovementMode, setFreePose: movement.setPose },
+    }, getState, getSiteScreenPositions, setMethod, pickFace, selectFaceStage, setCornerSelection, pickSite, updateParameters, refreshSites, apply, reset, clearSelection, toggleFreeMovement, pickCluster, setMovementMode, setFreePose: movement.setPose },
     dispose() {
       if (disposed) return
+      facePicker.dispose(); nativePreview.dispose()
       disposed = true; deactivate(true); unsubscribe?.(); panel.dispose(); movement.dispose()
       markerGeometry.dispose(); sideGeometry.dispose(); Object.values(markerMaterials).forEach(material => material.dispose()); root.removeFromParent(); disposeLayer(savedJoins); savedJoins.removeFromParent()
       savedJoinLines.length = 0

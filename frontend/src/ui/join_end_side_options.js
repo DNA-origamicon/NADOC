@@ -1,0 +1,73 @@
+/** Compact staged face selection, shared by mouse and keyboard controls. */
+export function createEndSideOptions({ onPick, onStage, onParameters }) {
+  const root = document.createElement('fieldset')
+  root.className = 'tool-section join-end-side'; root.hidden = true
+  root.innerHTML = `<legend>End to side</legend>
+    <ol class="join-face-steps" aria-label="Join selection steps">
+      <li><button type="button" class="def-btn" data-stage="side-cluster">1 · Side cluster</button><span data-side-name>Choose cluster</span></li>
+      <li><button type="button" class="def-btn" data-stage="side-face">2 · Side face</button><span data-side-face>Choose side</span></li>
+      <li><button type="button" class="def-btn" data-stage="end-cluster">3 · End cluster</button><span data-end-name>Choose cluster</span></li>
+      <li><button type="button" class="def-btn" data-stage="end-face">4 · End face</button><span data-end-face>Choose end</span></li>
+    </ol>
+    <p class="tool-picking-hint" data-face-hint></p>
+    <p class="tool-help">End arrows point 5′ → 3′ along the scaffold. Unknown or mixed directions have no arrow.</p>
+    <div class="def-row" data-choice-row><label for="join-face-choice">Select</label><select id="join-face-choice" aria-label="Join cluster or face"></select></div>
+    <div class="join-interface-options">
+      <div class="def-row"><label for="join-attachment-bp">Attachment</label><input id="join-attachment-bp" type="number" step="1" aria-label="Attachment bp"><span class="unit">bp</span><button type="button" class="def-btn" data-center>Center</button></div>
+      <div class="def-row"><label>Rotation</label><div class="join-quarter-turns" role="group" aria-label="End rotation">${[0,1,2,3].map(i => `<button type="button" class="def-btn" data-turn="${i}" aria-pressed="false">${i*90}°</button>`).join('')}</div></div>
+      <p class="tool-help">Rotate about the selected end. Square lattices use 90° steps. Corner depth counts paired corner layers; remaining layers receive short routed connections.</p>
+      <div class="def-row join-arrangement-row" data-arrangement-row hidden><label for="join-arrangement">Arrangement</label><select id="join-arrangement" aria-label="Corner arrangement"></select></div>
+      <p class="tool-help" data-arrangement-state aria-live="polite" hidden></p>
+      <p class="tool-help" data-arrangement-help hidden>Slice numbers run from the selected side inward, and from left to right across the end. Left/right lists show side → end pairs. Polarity compatibility is preliminary; native checks validate the selected arrangement.</p>
+    </div>`
+  let state = null
+  const q = selector => root.querySelector(selector)
+  for (const b of root.querySelectorAll('[data-stage]')) b.onclick = () => onStage(b.dataset.stage)
+  q('#join-face-choice').onchange = event => {
+    if (!event.target.value) return
+    const stage = state.faceStage
+    onPick(stage.endsWith('cluster') ? event.target.value : (stage === 'side-face' ? state.first : state.second)?.cluster_id,
+      stage.endsWith('cluster') ? null : event.target.value)
+  }
+  q('#join-arrangement').onchange = event => onParameters({arrangement_id:event.target.value})
+  q('#join-attachment-bp').oninput = event => onParameters({ attachment_bp: event.target.value === '' ? NaN : Number(event.target.value) })
+  q('[data-center]').onclick = () => onParameters({ attachment_bp: state.faceCatalog.find(c => c.cluster_id === state.first?.cluster_id)?.midpoint_bp })
+  for (const b of root.querySelectorAll('[data-turn]')) b.onclick = () => onParameters({ quarter_turns: Number(b.dataset.turn) })
+  return { root, render(value) {
+    state = value; const { arrangementSearch = {}, arrangements = [], method, faceStage, faceCatalog = [], first, second, params, applying, loading, needsResync } = value
+    root.hidden = method !== 'end_to_side'; if (root.hidden) return
+    const arrangementSelect=q('#join-arrangement')
+    q('[data-arrangement-row]').hidden = faceStage !== 'review'
+    q('[data-arrangement-help]').hidden = faceStage !== 'review'
+    const chosen=arrangements.find(a=>a.id===params.arrangement_id)
+    q('[data-arrangement-state]').hidden = faceStage !== 'review' || !chosen
+    q('[data-arrangement-state]').textContent = chosen ? `${chosen.label} · ${chosen.validation}` : ''
+    q('[data-arrangement-help]').textContent = 'Left/right lists show side → end slice pairs. All three outer cross-sections are preserved. Native checks validate the selected arrangement.' + (arrangementSearch.truncated ? ' Search limit reached; this list is not exhaustive.' : '')
+    arrangementSelect.replaceChildren(...(arrangements.length ? arrangements.map((a,i)=>new Option(`${i+1} · ${a.validation}`,a.id)) : [new Option(arrangementSearch.ready ? 'No compatible arrangements' : 'Finding arrangements…','')]))
+    arrangementSelect.value=params.arrangement_id??''
+    arrangementSelect.disabled=applying || loading || needsResync || !arrangements.length
+    const blocked = applying || loading || needsResync
+    const host = faceCatalog.find(c => c.cluster_id === first?.cluster_id), stem = faceCatalog.find(c => c.cluster_id === second?.cluster_id)
+    const faceLabel = id => ({'row-':'Side 1', 'column+':'Side 2', 'row+':'Side 3', 'column-':'Side 4', start:'Start end', end:'Finish end'})[id] ?? 'Choose face'
+    q('[data-side-name]').textContent = host?.name || 'Choose cluster'
+    q('[data-end-name]').textContent = stem?.name || 'Choose cluster'
+    q('[data-side-face]').textContent = faceLabel(first?.face_id)
+    q('[data-end-face]').textContent = faceLabel(second?.face_id)
+    for (const b of root.querySelectorAll('[data-stage]')) {
+      b.setAttribute('aria-current', String(b.dataset.stage === faceStage))
+      b.disabled = blocked || (b.dataset.stage === 'side-face' && !first) || (b.dataset.stage === 'end-cluster' && !first?.face_id) || (b.dataset.stage === 'end-face' && !second)
+    }
+    q('[data-face-hint]').textContent = ({'side-cluster':'Click the cluster that will receive the join.', 'side-face':'Click a lateral face of the highlighted hull.', 'end-cluster':'Click the cluster whose end will move.', 'end-face':'Click an end cap of the highlighted hull.', review:'Review the placed end and native Corner preview.'})[faceStage]
+    const select = q('#join-face-choice')
+    q('[data-choice-row]').hidden = faceStage === 'review'
+    const choices = faceStage.endsWith('cluster') ? faceCatalog.filter(c => faceStage !== 'end-cluster' || c.cluster_id !== first?.cluster_id).map(c => ({id:c.cluster_id, label:c.name, disabled:!c.eligible, reason:c.reason})) :
+      (faceStage === 'side-face' ? host : stem)?.faces?.filter(f => f.kind === (faceStage === 'side-face' ? 'side' : 'end')).map(f => ({id:f.id,label:faceLabel(f.id)})) ?? []
+    select.replaceChildren(new Option('Choose in viewport or here…', ''), ...choices.map(c => { const o = new Option(c.label, c.id); o.disabled = c.disabled; o.title = c.reason || ''; return o }))
+    select.disabled = blocked
+    const input = q('#join-attachment-bp'); input.min = host?.min_bp ?? 0; input.max = host?.max_bp ?? 0
+    if (document.activeElement !== input) input.value = Number.isFinite(params.attachment_bp) ? params.attachment_bp : ''
+    input.disabled = blocked || !host
+    q('[data-center]').disabled = blocked || !host
+    for (const b of root.querySelectorAll('[data-turn]')) { b.disabled = blocked || !second?.face_id; b.setAttribute('aria-pressed', String(Number(b.dataset.turn) === params.quarter_turns)) }
+  } }
+}

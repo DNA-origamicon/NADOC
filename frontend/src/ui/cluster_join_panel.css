@@ -28,3 +28,27 @@
   outline: 2px solid var(--color-accent);
   outline-offset: 1px;
 }
+
+/* The shared .def-row flex rule must not reveal mode-specific hidden rows. */
+#cluster-join-panel [hidden] { display: none !important; }
+#cluster-join-panel .def-row select { min-width: 0; flex: 1; }
+
+#cluster-join-panel .join-face-steps { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 5px; }
+#cluster-join-panel .join-face-steps li { display: grid; grid-template-columns: 128px minmax(0, 1fr); align-items: center; gap: 8px; }
+#cluster-join-panel .join-face-steps span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--color-text-secondary); }
+#cluster-join-panel .join-face-steps button { text-align: left; }
+#cluster-join-panel .join-face-steps [aria-current="true"],
+#cluster-join-panel .join-quarter-turns [aria-pressed="true"] { border-color: var(--color-accent); color: var(--color-accent); background: color-mix(in srgb, var(--color-accent) 12%, transparent); }
+#cluster-join-panel .join-quarter-turns { display: flex; flex: 1; gap: 4px; }
+#cluster-join-panel .join-quarter-turns button { flex: 1; min-width: 0; }
+#cluster-join-panel .join-interface-options { border-top: 1px solid var(--color-border-strong); margin-top: 12px; padding-top: 10px; }
+#cluster-join-panel .join-end-side input[type="number"] { min-width: 50px; }
+
+.tool-popup[data-tool-panel="cluster-join-panel"] .tool-popup__content { display: flex; overflow: hidden; }
+.tool-popup .tool-popup__content > #cluster-join-panel { padding: 0; min-height: 0; width: 100%; flex-direction: column; overflow: hidden; }
+#cluster-join-panel .join-panel-body { min-height: 0; overflow: auto; padding: var(--space-4); overscroll-behavior: contain; }
+#cluster-join-panel .join-panel-footer { flex-shrink: 0; margin: 0; padding: var(--space-3) var(--space-4); border-top: 1px solid var(--color-border-strong); background: var(--color-bg-surface); }
+
+#cluster-join-panel .join-arrangement-row { flex-direction: column; align-items: stretch; gap: var(--space-1); }
+#cluster-join-panel .join-arrangement-row select { width: 100%; flex: none; }
+#cluster-join-panel [data-arrangement-state] { overflow-wrap: anywhere; color: var(--color-text-primary); }

@@ -60,3 +60,12 @@ it('offers revert for cluster creation without a snapshot or pose editor', () =>
   expect(revert.title).toContain('cluster creation')
   expect(f.edit).toBeUndefined()
 })
+
+it('shows the recorded cluster name and rename revert without a pose editor', () => {
+  const f = render({ ...entryFor('cluster_op'), source: 'rename', authored_fields: { name: 'Crossbar' } })
+  expect(f.row.textContent).toContain('F1: Rename Cluster 1 [Crossbar]')
+  expect(f.row.textContent).not.toContain('Move/Rotate')
+  expect(f.edit).toBeUndefined()
+  const revert = [...f.row.querySelectorAll('button')].find(button => button.textContent === '↶')
+  expect(revert.title).toContain('cluster rename')
+})

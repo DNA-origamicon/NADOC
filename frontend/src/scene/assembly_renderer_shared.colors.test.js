@@ -174,3 +174,41 @@ describe('assembly atomistic colors', () => {
     } finally { f.renderer.dispose() }
   })
 })
+
+
+it('renders corner sleeves through shared instance shaders and repaints their existing vertices', async () => {
+  const f=fixture('cylinders')
+  const complement=d=>d==='FORWARD'?'REVERSE':'FORWARD'
+  f.design.strands.push(...f.design.strands.map(s=>({...s,id:`st-${s.id}`,strand_type:'staple',color:'#885511',
+    domains:s.domains.map(d=>({...d,direction:complement(d.direction)}))})))
+  f.nucleotides.push(...f.nucleotides.map(n=>({...n,strand_id:`st-${n.strand_id}`,strand_type:'staple',direction:complement(n.direction)})))
+  f.design.helices=f.nucleotides.filter(n=>n.strand_type==='scaffold').map(n=>({id:n.helix_id,bp_start:0,length_bp:1,
+    axis_start:n.helix_id==='h0a'?{x:-1,y:0,z:0}:n.helix_id==='h0b'?{x:0,y:1,z:0}:{x:0,y:0,z:0},
+    axis_end:n.helix_id==='h0a'?{x:-4,y:0,z:0}:n.helix_id==='h0b'?{x:0,y:4,z:0}:{x:0,y:0,z:1}}))
+  f.design.forced_ligations=['FORWARD','REVERSE'].map((d,i)=>({id:`op:seam:${i}`,
+    three_prime_helix_id:'h0a',three_prime_bp:0,three_prime_direction:d,
+    five_prime_helix_id:'h0b',five_prime_bp:0,five_prime_direction:d}))
+  const axes=Object.fromEntries(f.design.helices.map(h=>[h.id,{start:Object.values(h.axis_start),end:Object.values(h.axis_end)}]))
+  f.api.getAssemblyGeometry.mockResolvedValue({instances:{part:{design:f.design,nucleotides:f.nucleotides,helix_axes:axes}}})
+  f.assembly.instances.push({...f.assembly.instances[0],id:'part2'})
+  try {
+    await f.renderer.rebuild(f.assembly)
+    f.renderer.updateColoringMode('strand')
+    const mesh=f.scene.getObjectByName('cornerCylinder')
+    const camera=new THREE.PerspectiveCamera(); camera.position.z=20
+    const gpu={getContext:()=>({}),properties:{get:()=>({})},domElement:{height:800}}
+    f.renderer.setSuppressLodDemotion(true)
+    f.scene.getObjectByName('backboneSpheres').onBeforeRender(gpu,f.scene,camera)
+    mesh.onBeforeRender()
+    expect(mesh.count).toBe(2)
+    expect(mesh.material.opacity).toBe(1)
+    expect(mesh.geometry.attributes.position.count).toBe(72)
+    expectRgb(mesh.geometry.attributes.color.array,0,0x885511)
+    const geometry=mesh.geometry
+    f.renderer.updateColoringMode('cluster')
+    expect(mesh.geometry).toBe(geometry)
+    expectRgb(mesh.geometry.attributes.color.array,0,0xff2200)
+    f.renderer.updateColoringMode('strand')
+    expectRgb(mesh.geometry.attributes.color.array,0,0x885511)
+  } finally {f.renderer.dispose()}
+})

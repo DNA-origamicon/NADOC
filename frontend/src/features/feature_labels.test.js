@@ -58,6 +58,11 @@ it('labels recorded folding assignments separately from moves', () => {
     { feature_type: 'cluster_op' }])).toEqual(['F1: Folding Order 1', 'F2: Move/Rotate 1'])
 })
 
+it('labels cluster renames without implying a placement change', () => {
+  expect(featureLabels([{ feature_type: 'cluster_op', source: 'rename' },
+    { feature_type: 'cluster_op' }])).toEqual(['F1: Rename Cluster 1', 'F2: Move/Rotate 1'])
+})
+
 it('labels recorded joint edits and mate refreshes in their tool families', () => {
   expect(featureLabels([
     { op_kind: 'assembly-add-joint' }, { op_kind: 'assembly-patch-joint' },

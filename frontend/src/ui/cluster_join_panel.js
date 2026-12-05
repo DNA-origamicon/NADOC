@@ -1,20 +1,23 @@
 /** Native Join controls use the shared non-modal CAD tool popup. */
 import './cluster_join_panel.css'
+import { createEndSideOptions } from './join_end_side_options.js'
 import { createToolPopup } from './tool_popup.js'
 
-export function createClusterJoinPanel({ onApply, onReset, onCancel, onParameters, onRefresh, onClearSelection, onFreeMovement, onMovementMode, onSelectField, onMethod, onCornerSelection, helixLabel = () => '?' } = {}) {
+export function createClusterJoinPanel({ onApply, onReset, onCancel, onParameters, onRefresh, onClearSelection, onFreeMovement, onMovementMode, onSelectField, onMethod, onCornerSelection, onFacePick, onFaceStage, helixLabel = () => '?' } = {}) {
   const panel = document.createElement('div')
   panel.id = 'cluster-join-panel'
   panel.className = 'panel-section'
   panel.style.display = 'none'
   panel.innerHTML = `<h2>Join clusters</h2>
-    <div class="def-row"><label for="join-method">Method</label><select id="join-method" data-join-method><option value="standard">Standard</option><option value="corner">Experimental Corner Join</option></select></div>
+    <div class="def-row"><label for="join-method">Method</label><select id="join-method" data-join-method><option value="standard">Standard</option><option value="end_to_side">End to side</option><option value="corner">Experimental Corner Join (existing seams)</option></select></div>
     <fieldset class="tool-section" data-join-corner hidden><legend>Corner interface</legend>
       <div class="def-row"><label for="join-corner-fixed">Fixed cluster</label><select id="join-corner-fixed" data-join-corner-select="first"></select></div>
       <div class="def-row"><label for="join-corner-moving">Moving cluster</label><select id="join-corner-moving" data-join-corner-select="second"></select></div>
-      <div class="def-row"><label for="join-corner-outward">Outward shift</label><input id="join-corner-outward" name="outward_nm" type="number" min="0" max="1" step="0.05" value="0.2"><span class="unit">nm</span></div>
-      <div class="def-row"><label><input id="join-corner-caps" name="preserve_scaffold_caps" type="checkbox"> Preserve scaffold caps at staple-only attachments</label></div>
-      <p class="tool-help">Refine an existing routed 90° interface. Retains staple attachment choices and crossovers, trims duplex tips, minimizes inserts, and restores one scaffold. Supports either terminal end. Reassigns M13mp18 scaffold and complementary staples. Preview checks final atoms; this can take a minute.</p>
+      <div class="def-row" data-join-t-depth hidden><label for="join-corner-depth">Corner depth</label><input id="join-corner-depth" name="corner_depth" type="number" min="1" max="32" step="1" value="1"><span class="unit">layers</span></div>
+      <p class="tool-help" data-join-t-help hidden>Square-lattice rectangular beams with matching face rows and perpendicular axes. Fixed is the crossbar; Moving is the stem. Depth pairs bottom crossbar layers with outer stem layers, moving inward. The stem slides along its axis. Local nicks and rerouting connect the remaining layers; routing elsewhere is preserved. Preview checks final atoms.</p>
+      <div class="def-row" data-join-legacy><label for="join-corner-outward">Outward shift</label><input id="join-corner-outward" name="outward_nm" type="number" min="0" max="1" step="0.05" value="0.2"><span class="unit">nm</span></div>
+      <div class="def-row" data-join-legacy><label><input id="join-corner-caps" name="preserve_scaffold_caps" type="checkbox"> Preserve scaffold caps at staple-only attachments</label></div>
+      <p class="tool-help" data-join-legacy>Refine an existing routed 90° interface. Retains staple attachment choices and crossovers, trims duplex tips, minimizes inserts, and restores one scaffold. Supports either terminal end. Reassigns M13mp18 scaffold and complementary staples. Preview checks final atoms; this can take a minute.</p>
     </fieldset>
     <p class="tool-picking-hint" data-join-step>Choose a fixed attachment point.</p>
     <fieldset class="tool-section" data-join-standard><legend>Selection</legend>
@@ -49,11 +52,18 @@ export function createClusterJoinPanel({ onApply, onReset, onCancel, onParameter
     </fieldset>
     <p class="tool-help" data-join-status role="status" aria-live="polite"></p>
     <p class="tool-help" data-join-report></p>
-    <ul class="tool-scroll-list" data-join-adjustments hidden></ul>
+    <details data-join-cut-details hidden><summary>Per-helix changes</summary><ul class="tool-scroll-list" data-join-adjustments hidden></ul></details>
     <details data-join-details hidden><summary>Cluster eligibility</summary><ul class="tool-scroll-list"></ul></details>
     <div class="def-btn-row"><button class="def-btn" data-join-refresh type="button">Refresh sites</button><button class="def-btn" data-join-reset type="button">Reset picks</button></div>
     <div class="def-btn-row"><button class="def-btn" data-join-cancel type="button">Cancel</button><button class="def-btn primary" data-join-apply type="button" disabled>Apply join</button></div>`
-  const popup = createToolPopup({ panel, title: 'Join clusters', onClose: onCancel })
+  const endSide = createEndSideOptions({ onPick: onFacePick, onStage: onFaceStage, onParameters })
+  panel.querySelector('[data-join-corner]').before(endSide.root)
+  const popup = createToolPopup({ panel, title: 'Join clusters', onClose: onCancel, panelDisplay: 'flex' })
+  const footer = panel.lastElementChild
+  footer.classList.add('join-panel-footer')
+  const body = document.createElement('div'); body.className = 'join-panel-body'
+  for (const child of [...panel.children]) if (child !== footer) body.append(child)
+  panel.prepend(body)
   panel.querySelector('[data-join-method]').addEventListener('change', event => onMethod?.(event.target.value))
   for (const select of panel.querySelectorAll('[data-join-corner-select]')) select.addEventListener('change', () => onCornerSelection?.(select.dataset.joinCornerSelect, select.value))
   panel.querySelector('[data-join-apply]').addEventListener('click', () => onApply?.())
@@ -74,8 +84,15 @@ export function createClusterJoinPanel({ onApply, onReset, onCancel, onParameter
   return {
     panel, root: popup.root,
     show: () => popup.show(), hide: () => popup.hide(),
-    render({ method = 'standard', cornerClusters = [], first, second, clusters = [], loading = false, applying = false, previewLoading = false, needsResync = false, status = '', canApply = false, preview = null, params, freeMovement = false, movementMode = 'translate', selectionTarget = 'second', hintCount = 0 }) {
-      const corner = method === 'corner'
+    render({ arrangementSearch = {}, arrangements = [], faceCatalog = [], faceStage = 'side-cluster', method = 'standard', cornerClusters = [], first, second, clusters = [], loading = false, applying = false, previewLoading = false, needsResync = false, status = '', canApply = false, preview = null, params, freeMovement = false, movementMode = 'translate', selectionTarget = 'second', hintCount = 0 }) {
+      endSide.render({ arrangementSearch, arrangements, faceCatalog, faceStage, method, first, second, params, applying, loading, needsResync })
+      const corner = ['corner', 'corner_t', 'end_to_side'].includes(method)
+      const t = ['corner_t', 'end_to_side'].includes(method)
+      panel.querySelector('[data-join-t-depth]').hidden = !t
+      panel.querySelector('[data-join-t-help]').hidden = method !== 'corner_t'
+      for (const select of panel.querySelectorAll('[data-join-corner-select]')) select.closest('.def-row').hidden = method === 'end_to_side'
+      panel.querySelector('[data-join-corner] legend').textContent = t ? 'Corner routing' : 'Corner interface'
+      for (const row of panel.querySelectorAll('[data-join-legacy]')) row.hidden = t
       panel.querySelector('#join-corner-caps').checked = Boolean(params?.preserve_scaffold_caps)
       panel.querySelector('[data-join-method]').value = method
       panel.querySelector('[data-join-method]').disabled = applying || loading || needsResync
@@ -117,7 +134,10 @@ export function createClusterJoinPanel({ onApply, onReset, onCancel, onParameter
       joinMethod.disabled = applying
       panel.querySelector('[data-join-terminal-options]').hidden = joinMethod.value === 'flexible'
       panel.querySelector('[data-join-standard-method]').hidden = corner
-      panel.querySelector('[data-join-bridge-lengths]').hidden = corner
+      panel.querySelector('[data-join-bridge-lengths]').hidden = corner && !t
+      panel.querySelector('#join-min-bridge').closest('.def-row').hidden = t
+      panel.querySelector('#join-max-bridge').max = t ? '16' : '64'
+      panel.querySelector('[data-join-bridge-lengths] .tool-help').hidden = t
       const adjustments = panel.querySelector('[data-join-adjustments]')
       adjustments.hidden = !preview?.valid || !preview?.terminal_adjustments?.length
       adjustments.replaceChildren(...(preview?.valid ? preview.terminal_adjustments ?? [] : []).map(change => {
@@ -137,10 +157,22 @@ export function createClusterJoinPanel({ onApply, onReset, onCancel, onParameter
       }
       panel.querySelector('[data-join-report]').textContent = preview?.valid
         ? `${freeMovement ? `${preview.connection_count ?? 1} connections · ` : ''}${preview.scaffold_count_before} → ${preview.scaffold_count_after} scaffold paths · ${preview.bridges?.length ?? 0} directed bridges${Number.isFinite(preview.added_connector_nt) ? ` · +${preview.added_connector_nt} connector nt` : ''}${preview.warnings?.length ? ` · ${preview.warnings.join(' · ')}` : ''}` : freeMovement && hintCount ? `${hintCount} proximity hints · ${previewLoading ? 'checking routing and clearance' : 'no checked connections'}` : ''
+      if (t && preview?.cuts) {
+        adjustments.hidden = false
+        adjustments.replaceChildren(...preview.cuts.map(cut => {
+          const item = document.createElement('li')
+          item.textContent = `Corner: Helix ${helixLabel(cut.host_helix_id)} bp ${cut.host_bp} ↔ Helix ${helixLabel(cut.shaft_helix_id)} bp ${cut.shaft_bp}`
+          return item
+        }))
+      }
+      if (t && preview?.valid) panel.querySelector('[data-join-report]').textContent += ` · ${preview.reinforcement_crossovers ?? 0} local lattice crossovers · ${preview.routing_edits?.removed_nucleotides ?? 0} trimmed nt.${method === 'end_to_side' ? '' : ' Pink overlays mark removed material.'}`
       if (corner) {
         panel.querySelector('[data-join-step]').textContent = 'Select the crossbar as Fixed and shaft as Moving; review the checked Corner preview.'
         if (preview?.geometry) panel.querySelector('[data-join-report]').textContent += ` · ${preview.geometry.join_clashes} join clashes · ${preview.geometry.ring_piercings} ring piercings · max seam bond ${preview.geometry.max_seam_bond_nm.toFixed(3)} nm`
       }
+      panel.querySelector('[data-join-cut-details]').hidden = adjustments.hidden
+      if (method === 'end_to_side') panel.querySelector('[data-join-step]').hidden = true
+      else panel.querySelector('[data-join-step]').hidden = false
       const excluded = clusters.filter(cluster => !cluster.eligible)
       const details = panel.querySelector('[data-join-details]')
       details.hidden = corner || !excluded.length

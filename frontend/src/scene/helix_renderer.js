@@ -1,3 +1,4 @@
+import { createCornerCylinders } from './corner_cylinders.js'
 import { displayHelixOffset, expandRevoluteTube } from './revolute_expansion.js'
 import { clusterBaseKey } from './cluster_base_members.js'
 import { segmentAxisSamples, segmentAxisEndpoints } from './native_axis_samples.js'
@@ -3111,7 +3112,7 @@ export function buildHelixObjects(geometry, design, scene, customColors = {}, lo
         bp => _effCol(dom.helixId, bp) === 'cylinders')
       if (runs.length === 1 && runs[0][0] === dom.bp_lo && runs[0][1] === dom.bp_hi) continue
       for (const [bpLo, bpHi] of runs) {
-        const built = _buildDomainTubeGeo(dom.arrow, bpLo, bpHi, CYL_TUBE_R, 2 * Math.PI)
+        const built = _buildDomainTubeGeo(dom.arrow, bpLo, bpHi, 1.125 * _cylRadiusScale, 2 * Math.PI)
         if (!built) continue
         const alpha = _refAlphaFor(dom.strandId) * _clusterAlphaForCyl(dom) * _hiddenAlphaForCyl(dom)
         const mesh = new THREE.Mesh(built.geo, new THREE.MeshLambertMaterial({
@@ -3250,11 +3251,40 @@ export function buildHelixObjects(geometry, design, scene, customColors = {}, lo
     // Make every driven mesh renderable; alpha selects what actually shows.
     iSpheres.visible = iCubes.visible = iCones.visible = iSlabs.visible = iSlabConnectors.visible = iFluoros.visible = true
     iHelixCylinders.visible = iOverhangCylinders.visible = iOverhangFullCylinders.visible = iLinkerBridgeCylinders.visible = true
+    // Curved domains obey the same per-column alpha as straight cylinders.
+    // Their parent groups must remain renderable even when global LOD is Full.
+    iCurvedHelixCylinders.visible = _curvedCylGroup.visible = true
+    iCurvedOverhangCylinders.visible = iCurvedOverhangFullCylinders.visible = _curvedOvhgGroup.visible = true
     // Re-gate axis lines per-region: only full-rendered columns keep their axis.
     if (_axisArrowsVisible) _applyShaftModeVisibility(_currentShaftMode)
   }
 
   const polymerizationPreview = createPolymerizationPreview(root, design, backboneEntries, slabEntries, BEAD_RADIUS)
+
+  let temporaryCylinderHelices = new Set(), savedRepColumns = new Map()
+  const cornerDomains = new Map()
+  for (const domain of [..._domainCylData, ..._curvedDomainCylData]) {
+    if (!cornerDomains.has(domain.helixId)) cornerDomains.set(domain.helixId, [])
+    cornerDomains.get(domain.helixId).push(domain)
+  }
+  let cornerColorResolver = null
+  const cornerCylinders = createCornerCylinders({ root, design, axes: axisArrows,
+    columnRep: _axisColRep, radius: () => 1.125 * _cylRadiusScale, shaftMode: () => _currentShaftMode,
+    visible: (id, segment) => !_hiddenNucKeys.has(`h:${id}`) && !(_refHidden && _refOnlyHelixIds.has(id)) &&
+      _clusterAlphaForCyl({ ...segment, helixId: id }) > 0 && _hiddenAlphaForCyl({ ...segment, helixId: id }) > 0,
+    colorFor: dom => {
+      const domain = cornerDomains.get(dom.helixId)?.find(d => d.bp_lo <= dom.bp_lo && d.bp_hi >= dom.bp_hi)
+      return cornerColorResolver?.({ ...domain, ...dom }) ?? domain?.defaultColor ?? C.unassigned
+    },
+  })
+  function applyTemporaryRep() {
+    _repColumnRep = new Map(savedRepColumns)
+    for (const h of design.helices ?? []) if (temporaryCylinderHelices.has(h.id))
+      for (let bp = h.bp_start; bp < h.bp_start + h.length_bp; bp++) _repColumnRep.set(`${h.id}:${bp}`, 'cylinders')
+    _repActive = _repColumnRep.size > 0
+    _applyRepOverrides()
+    cornerCylinders.refresh()
+  }
 
   // ── Public interface ───────────────────────────────────────────────────────
 
@@ -3458,9 +3488,8 @@ export function buildHelixObjects(geometry, design, scene, customColors = {}, lo
      * Pass an empty map (or no args) to clear and hand visibility back to the LOD.
      */
     applyRepOverrides(columnRep) {
-      _repColumnRep = columnRep instanceof Map ? columnRep : new Map()
-      _repActive    = _repColumnRep.size > 0
-      _applyRepOverrides()
+      savedRepColumns = columnRep instanceof Map ? new Map(columnRep) : new Map()
+      applyTemporaryRep()
       return { active: _repActive }
     },
 
@@ -3746,6 +3775,13 @@ export function buildHelixObjects(geometry, design, scene, customColors = {}, lo
      * @param {object} effectiveCols — strand_id → hex (strandColors+groups merged)
      * @param {Set<string>} loopSet — circular strand IDs (red overlay in strand)
      */
+    setCornerCylinderColorResolver(resolver) { cornerColorResolver = resolver; cornerCylinders.refresh() },
+    // Join borrows cylinders without overriding the user's colors or saved representation.
+    setTemporaryCylinderHelices(ids = []) {
+      temporaryCylinderHelices = new Set(ids)
+      applyTemporaryRep()
+    },
+    cylinderColorForHelix(id) { return cornerDomains.get(id)?.[0]?.defaultColor ?? C.unassigned },
     applyColoring(mode, design, effectiveCols, loopIds) {
       const m = mode || 'strand'
       const eff = effectiveCols || customColors
@@ -3830,7 +3866,7 @@ export function buildHelixObjects(geometry, design, scene, customColors = {}, lo
       const isOvhgOnly = (m === 'overhang-only')
 
       for (const dom of _domainCylData) {
-        const c = isOvhgOnly ? C.dim_gray : cylColorFor(dom)
+        const c = (isOvhgOnly ? C.dim_gray : cylColorFor(dom))
         dom.defaultColor = c
         iHelixCylinders.setColorAt(dom.cylIdx, _tColor.setHex(c))
       }
@@ -3845,13 +3881,12 @@ export function buildHelixObjects(geometry, design, scene, customColors = {}, lo
 
       for (const mesh of _curvedCylGroup.children) {
         const ud = mesh.userData ?? {}
-        const c = isOvhgOnly ? C.dim_gray
-          : cylColorFor({ helixId: ud.helixId, strandId: ud.strandId, domainIndex: 0 })
+        const c = (isOvhgOnly ? C.dim_gray : cylColorFor(ud))
         mesh.material.color.setHex(c)
         ud.defaultColor = c
       }
       for (const dom of _curvedDomainCylData) {
-        const c = isOvhgOnly ? C.dim_gray : cylColorFor(dom)
+        const c = (isOvhgOnly ? C.dim_gray : cylColorFor(dom))
         dom.defaultColor = c
         iCurvedHelixCylinders.setColorAt(dom.cylIdx, _tColor.setHex(c))
       }
@@ -3859,7 +3894,7 @@ export function buildHelixObjects(geometry, design, scene, customColors = {}, lo
 
       for (const mesh of _curvedOvhgGroup.children) {
         const ud = mesh.userData ?? {}
-        const c = cylColorFor({ helixId: ud.helixId, strandId: ud.strandId, domainIndex: 0 })
+        const c = cylColorFor(ud)
         mesh.material.color.setHex(c)
         ud.defaultColor = c
       }
@@ -3870,6 +3905,8 @@ export function buildHelixObjects(geometry, design, scene, customColors = {}, lo
       }
       _markCurvedOvhgCylColorsDirty()
       _refreshMergedCylinderRuns()
+      if (_repActive) _rebuildClippedCylinderRuns()
+      cornerCylinders.refresh()
     },
 
     /** Look up a backbone entry by "helix_id:bp_index:direction" key (for Fix B part 2). */
@@ -4011,6 +4048,8 @@ export function buildHelixObjects(geometry, design, scene, customColors = {}, lo
       }
       _markCurvedOvhgCylColorsDirty()
       _refreshMergedCylinderRuns()
+      if (_repActive) _rebuildClippedCylinderRuns()
+      cornerCylinders.refresh()
     },
 
     /**
@@ -4454,6 +4493,7 @@ export function buildHelixObjects(geometry, design, scene, customColors = {}, lo
       if (needsRebuild) return { needsRebuild: true }
 
       _detailLevel = level
+      cornerCylinders.refresh()
       const coarse = level === 2
       iSpheres.visible        = !coarse
       iCubes.visible          = !coarse

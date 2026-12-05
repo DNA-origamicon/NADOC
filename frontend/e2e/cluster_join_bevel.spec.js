@@ -38,8 +38,9 @@ for (const method of ['flexible', 'end_to_end', 'corner']) test(`beveled Join ${
   const panel = page.locator('#cluster-join-panel')
   await expect(panel).toBeVisible()
   await expect.poll(() => page.evaluate(() => window.__nadocTest.clusterJoin.getState().loading)).toBe(false)
-  if (method === 'corner') await expect(panel.getByLabel('Method', { exact: true })).toHaveValue('corner')
-  await panel.getByLabel('Method', { exact: true }).selectOption(method)
+  const joiningMethod = panel.getByRole('group', { name: 'Joining method', exact: true }).getByLabel('Method', { exact: true })
+  if (method === 'corner') await expect(joiningMethod).toHaveValue('corner')
+  await joiningMethod.selectOption(method)
   if (method !== 'flexible') {
     await panel.getByLabel('Maximum trim', { exact: true }).fill('4')
     await panel.getByLabel('Maximum extension', { exact: true }).fill('4')
