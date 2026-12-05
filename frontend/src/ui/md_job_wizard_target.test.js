@@ -45,6 +45,25 @@ const connectCluster = () => window.dispatchEvent(
 beforeEach(() => { document.body.innerHTML = '' })
 
 describe('render', () => {
+  it('offers an offline Delta checklist without changing the target or connecting', () => {
+    const { mount, step, connect, fetchAvailability } = setup()
+    const panel = mount.querySelector('#wiz-delta-setup')
+    expect(panel.textContent).toContain('setup pending')
+    panel.open = true
+    expect(panel.textContent).toContain('gpuA100x4')
+    expect(panel.querySelectorAll('a')).toHaveLength(3)
+    expect(step.payloadFields().execution_target).toBe('local')
+    expect(connect).not.toHaveBeenCalled()
+    expect(fetchAvailability).not.toHaveBeenCalled()
+    step.dispose()
+  })
+
+  it('does not show Delta preparation on a recorded job', () => {
+    const { mount, step } = setup({ readOnly: () => true })
+    expect(mount.querySelector('#wiz-delta-setup')).toBeNull()
+    step.dispose()
+  })
+
   it('can re-check stale Alpine availability without changing a valid GPU choice', async () => {
     const { mount, step, fetchAvailability } = setup()
     clickTarget(mount, 'alpine')
