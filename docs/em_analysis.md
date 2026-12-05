@@ -1,5 +1,160 @@
 # EM analysis
 
+## Molecular optical response research tools (December 3, 2026)
+
+An isolated, read-only reference implementation now supports supplied anisotropic
+molecular polarizabilities. It is **not yet connected to the gold-sphere solver or
+the EM sidebar**, and ships no fitted DNA parameters. It produces optical response
+records, not `.nadoc`/`.nass` structures. Existing sphere/shell analysis is unchanged.
+
+Three modules separate parameter preparation, molecular mapping and electrodynamics:
+
+- `backend.physics.em_optical_parameters`: converts externally computed TDDFT
+  excitation energies and **real, length-gauge transition dipole vectors** into
+  complex 3×3 tensors using both resonant and antiresonant poles. Retains exact
+  input transitions, Lorentzian half widths and conversion constants. Vacuum only;
+  does not run TDDFT or infer solvent corrections. Scalar oscillator strengths
+  alone cannot recover these tensor orientations.
+- `backend.physics.em_molecular`: selects a supplied parameter record per site,
+  interpolates in frequency, rotates tensors into world coordinates, and solves a
+  homogeneous-host plane-wave response. Sites carry explicit optical centers,
+  proper local-to-world frames and stable IDs. `orientation_frame(a1,a3)` reads
+  existing oxDNA axes as columns `(a1, a3×a1, a3)` without modifying them.
+  Optical centers are supplied explicitly: no silent COM/base-site substitution,
+  atomistic reconstruction, topology inference, or ssDNA/dsDNA classification.
+- `backend.physics.em_dipoles`: retarded electric Green tensors and a dense
+  self-consistent complex solve, with radiation dressing, reciprocity/passivity
+  admission checks, a condition-number gate and a residual check. Maximum 256
+  sites; this is a small-system reference, not an origami-scale production solver.
+
+### Conventions and gold coupling contract
+
+Time dependence is `exp(-i omega t)`. Wavelength is the vacuum wavelength in nm;
+the host index is real and positive, with `k=2πn/λ`. Input **bare** tensors use
+`alpha = alpha_SI/(4π epsilon_0 n²)` expressed in nm³. The induced variable is
+`q = p/(4π epsilon_0 n²)`, in nm³ times the input electric-field unit. In vacuum,
+one atomic unit of polarizability becomes `a0³` in nm³. These definitions do not
+constitute a prescription for transferring a vacuum molecular response to water.
+Host matching is mandatory and mismatches reject.
+
+The solver applies `alpha_dressed=(I-i 2 k³ alpha_bare/3)^-1 alpha_bare` once and
+solves `q_i=alpha_dressed_i [E_bg,i + Σ_j G_ij q_j]`. Direct homogeneous self
+interaction is excluded. Complex symmetric reciprocal bare tensors must have a
+positive-semidefinite dissipative part. Singular/zero tensors are supported;
+coincident sites reject. Arbitrarily short nonzero separations are mathematically
+permitted, not scientifically qualified; no empirical damping is silently added.
+
+The Python solver accepts an optional `(N,N,3,3)` **environment-scattered** Green
+tensor, including its finite diagonal reaction blocks. `E_bg` must include the
+gold response to illumination without DNA. An eventual gold adapter must compute
+each scattered block from three independent dipole-source illuminations of the
+**entire coupled multipole cluster**. This accounts for DNA→gold→DNA feedback;
+feeding only existing gold intensity maps into the DNA model cannot do so.
+World frames, phases, source normalization and multipole convergence all need
+independent qualification. A supplied reciprocal matrix alone does not prove
+that qualification; the present tests use analytical abstract environments.
+
+Do not retain a homogeneous DNA shell representing the same explicit DNA sites.
+Any remaining solvent/backbone/coating response requires a documented partition
+and consistent excess-polarization/local-field model. Gold higher multipoles must
+be retained near surfaces; replacing each existing sphere with one dipole is not
+an equivalent integration. Existing metal-gap guards do not establish a valid
+molecule-to-metal distance for this new model.
+
+### Command-line contracts
+
+Run from the repository with its Python environment (no optional MiePy install
+needed for these reference tools):
+
+```bash
+.venv/bin/python -m backend.physics.em_optical_parameters < transitions.json > tensor.json
+.venv/bin/python -m backend.physics.em_molecular < optical-input.json > optical-result.json
+```
+
+Use new result paths; shell redirection overwrites existing paths. Neither command
+reads or writes molecular documents. Errors go to stderr with a nonzero exit code.
+
+Transition input has exactly these fields:
+
+| Field | Meaning |
+|---|---|
+| `schema` | `nadoc-optical-transitions-v1` |
+| `excitation_energy_ev` | Positive excitation energies, length M |
+| `transition_dipoles_au` | M×3 real vectors in e·a0, in the declared local frame |
+| `half_width_ev` | M positive Lorentzian half widths; not full widths |
+| `wavelength_nm` | Positive strictly increasing output grid |
+| `provenance` | Metadata described below |
+
+The resulting tensor record has `units: host_normalized_nm3`, `response: bare`,
+`host_index: 1.0`, `time_convention: exp(-i omega t)`,
+`frame_convention: columns: a1, a3_cross_a1, a3`, `wavelength_nm`, and `real`/`imag`
+arrays with shape wavelength-count×3×3. Externally calculated complex tensors may
+also be supplied directly in this schema, with the correct host convention.
+Provenance requires `chemical_fragment`, `charge`, `method`, `environment`,
+`source`, `broadening`, `optical_center`, `frame_definition`, `validation_status`.
+Record method/basis, solvent, capping/protonation, electronic-structure version,
+source hashes and convergence details in these fields as appropriate. The tool
+checks presence and physical tensor constraints, not the truth of a QM calculation.
+The transition converter additionally embeds its complete input under `construction`.
+
+Optical input has `schema: nadoc-molecular-optics-v1`, a nonempty `source` string
+identifying the source configuration/frame, `wavelength_nm`, `host_index`,
+`parameters` (record-key→tensor-record), `sites`, and `illumination`.
+Each site has exactly `id`, `parameter`, `position_nm` (three coordinates), and
+`frame` (3×3 proper rotation). `illumination` has a unit `direction`, and `real` /
+`imag` three-vectors for a nonzero transverse electric amplitude. There is no
+automatic default for unknown bases, parameters, frames, or frequencies outside
+the table. The CLI rejects gold/shell fields instead of ignoring them.
+
+Output embeds the complete optical input and its canonical SHA-256, ordered site
+IDs, complex induced dipoles, local fields, dressed tensors and solve diagnostics.
+Re-running `analyze(result['input'])` reproduces the calculation; this is optical
+analysis provenance, not certification of a source molecular construction history.
+Tests use synthetic abstract optical points, never deliverable molecular candidates.
+
+### Scientific milestones still required
+
+1. Define the chemical fragment and optical site: base, nucleoside or capped
+   nucleotide; distinguish backbone, hydration and counterion response. Specify
+   an atom-defined QM frame and its transformation into the oxDNA frame. A rigid
+   oxDNA nucleotide cannot encode every atomistic conformational degree of freedom.
+2. Generate and converge tensor data over the target spectral band. A finite
+   transition list can omit important high-energy contributions to visible
+   dispersion. Tabulated interpolation is not a causal oscillator fit or a
+   Kramers–Kronig validation. Independently broadened transitions are a model.
+3. Implement and qualify the multipole-scattered Green adapter, including self
+   reaction, reciprocity, energy balance, transparent-particle limits and
+   molecule–surface distance/multipole-order convergence. Add cross sections and
+   field sampling with the **combined** metal and molecular response.
+4. Fit short-range corrections against the *already classically coupled* monomer
+   baseline at identical geometry and environment. A total dimer 3×3 tensor does
+   not uniquely identify a distributed 6×6 response. Use constrained response data
+   or an explicit excitonic/nonlocal susceptibility model; avoid adding classical
+   dipole coupling twice. Enforce reciprocity, passivity and causal dispersion.
+5. Validate isolated bases, pairs, stacks, ssDNA/dsDNA ensembles and finally
+   gold–DNA assemblies. Compare polarized absorption, dispersion and appropriate
+   experimental spectra, with parameter, ensemble and discretization uncertainties.
+   UV electronic delocalization and metal charge transfer may exceed this model.
+6. Add matrix-free/block-iterative acceleration, trajectory ingestion preserving
+   site identity, resource-controlled jobs and the existing EM UI after reference
+   qualification. No optical forces, mechanical feedback or excited-state dynamics
+   are implemented; “optical response parameterization” is the current scope.
+
+The premise is supported by existing work, but this review does not establish
+novelty of a unified force field. Relevant primary sources:
+[DNA bases and assemblies with TDDFT](https://pubmed.ncbi.nlm.nih.gov/16599476/),
+[polyadenine electronic delocalization and charge transfer](https://pmc.ncbi.nlm.nih.gov/articles/PMC5621053/),
+[coupled-dipole response and radiation conventions](https://www.sciencedirect.com/science/article/pii/S0022407319303590),
+[Octopus tensor extraction](https://octopus-code.org/documentation//main/tutorial/response/use_of_symmetries_in_optical_spectra_from_time-propagation/?series=molecule),
+[oxDNA configuration frames](https://lorenzo-rovigatti.github.io/oxDNA/configurations.html),
+and [MiePy arbitrary-source multipole scattering](https://github.com/johnaparker/miepy/blob/main/README.md).
+
+Software validation: `tests/test_em_molecular.py` checks independent static/far-field
+Green limits, analytical retarded dimers, the single-site optical theorem, tensor
+rotation covariance, diagonal/off-diagonal environment feedback, transition-sum
+poles and units, admission failures, and deterministic CLI/input replay. These
+checks do not constitute experimental DNA/gold validation.
+
 The optional [compiled Smooth EM component](../native/smooth_em/README.md)
 accelerates CPU exterior-field evaluation with C++ and browser tetrahedral
 preparation with WebAssembly. It preserves existing sampling and interpolation.

@@ -5,6 +5,17 @@ description: Display-layer nanoparticle authoring and automation.
 
 # Nanoparticles
 
+**December 3 — molecular optical response foundation:** isolated read-only
+`em_optical_parameters.py`, `em_molecular.py`, and `em_dipoles.py` provide a
+vacuum TDDFT transition-to-tensor converter, explicit site/frame parameter mapping,
+and a bounded retarded anisotropic dipole reference solve. No DNA parameter set,
+gold Green adapter, trajectory importer, UI integration or force calculation is
+claimed. The Python solver accepts environment-scattered Green blocks including
+self reaction; the CLI supports homogeneous hosts only and rejects gold/shell
+inputs. Complete optical inputs accompany results; no molecular documents are
+authored. Analytical checks and the remaining scientific milestones/schema are in
+`tests/test_em_molecular.py` and [EM analysis](../docs/em_analysis.md).
+
 **December 2 — ISSUE-298 test-oracle correction:** historical NP application
 commands without `placement_engine` must be compared with the native route's
 `fit=False` mode. The default route now includes approved distal fitting; comparing
