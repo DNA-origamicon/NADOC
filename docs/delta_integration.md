@@ -127,8 +127,9 @@ above uses the site's installed module, not a custom build.
 Focused backend checks cover receipts, cancellation, terminal result validation,
 background collection, build directives and session isolation. Focused frontend
 checks cover destination labels, solver resources and queued/retry controls.
-Five pre-existing oxDNA panel timing assertions remain tracked as ISSUE-300; five
-unrelated repository Ruff errors remain outside this change. See local validation
+The five pre-existing oxDNA panel timing assertions were resolved in ISSUE-300
+on December 5 (148 panel tests pass); unrelated repository Ruff errors remain
+outside the Delta change. See local validation
 logs under `.development-artifacts/delta-integration/`.
 
 ## Site references

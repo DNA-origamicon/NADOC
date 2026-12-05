@@ -1656,8 +1656,8 @@ describe('initOxdnaJobsPanel — production buttons + flexibility map', () => {
     expect(run.disabled).toBe(false)
     if (status === 'queued') expect($('oxdna-jobs-list').querySelector('.nadoc-spinner')).toBeTruthy()
     run.click()
-    await flush()
-    expect(api.startOxdnaJob).toHaveBeenCalledWith('jReady')
+    await vi.waitFor(() => expect(api.startOxdnaJob).toHaveBeenCalledWith('jReady'))
+    await vi.waitFor(() => expect(run.disabled).toBe(false))
   })
 
   it('polling cannot erase an in-flight start or restore the old Run control after success', async () => {
@@ -1673,16 +1673,23 @@ describe('initOxdnaJobsPanel — production buttons + flexibility map', () => {
     const panel = initOxdnaJobsPanel({ getWorkspacePath: () => 'A.nadoc' })
     await selectFirstJob(panel)
     const run = $('oxdna-jobs-run-btn')
-    run.click(); await flush()
-    await panel.refresh()
-    expect(run.disabled).toBe(true)
-    expect(run.textContent).toContain('Starting')
     run.click()
-    expect(api.startOxdnaJob).toHaveBeenCalledTimes(1)
-    finishStart(); await flush(40)
-    expect(run.disabled).toBe(false)
-    expect(run.textContent).toBe('■ Stop Run')
-    expect(run.dataset.runAction).toBe('stop')
+    try {
+      // Settings must finish saving before the start request owns the control.
+      await vi.waitFor(() => expect(api.startOxdnaJob).toHaveBeenCalledWith('slow-start'))
+      await panel.refresh()
+      expect(run.disabled).toBe(true)
+      expect(run.textContent).toContain('Starting')
+      run.click()
+      expect(api.startOxdnaJob).toHaveBeenCalledTimes(1)
+    } finally {
+      finishStart?.()
+    }
+    await vi.waitFor(() => {
+      expect(run.disabled).toBe(false)
+      expect(run.textContent).toBe('■ Stop Run')
+      expect(run.dataset.runAction).toBe('stop')
+    })
   })
 
   it('an interrupted production run is resumed from the single Run control, not a separate Full Sim button', async () => {
@@ -1701,8 +1708,8 @@ describe('initOxdnaJobsPanel — production buttons + flexibility map', () => {
     expect($('oxdna-jobs-run-btn').dataset.runAction).toBe('resume')
 
     $('oxdna-jobs-run-btn').click()
-    await flush()
-    expect(api.startOxdnaJob).toHaveBeenCalledWith('jRun2')
+    await vi.waitFor(() => expect(api.startOxdnaJob).toHaveBeenCalledWith('jRun2'))
+    await vi.waitFor(() => expect($('oxdna-jobs-run-btn').disabled).toBe(false))
   })
 
   it('a completed full run stays production done and status invites a new run via "+ New job"', async () => {

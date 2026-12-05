@@ -29,11 +29,13 @@ Progress updates now update one operation token instead of incrementing the popu
 operation count. Focused tests and browser evidence are recorded in Delta docs.
 
 
-## ISSUE-300 — [ ] Diagnose oxDNA start/resume test timing
+## ISSUE-300 — [x] Await observable oxDNA launch transitions
 
-Five focused start/resume assertions fail identically against HEAD's unchanged
-panel and the Delta-enabled panel (142 pass). Recorded baseline comparison;
-no production behavior or test expectations changed for this unrelated issue.
+Replace fixed microtask counts in start/resume assertions with bounded waits for
+the actual request and finished run control. Always release the deferred slow-start
+response so a failed assertion cannot leak a launch into the next test. Baseline:
+5 failed / 143 passed; after correction: 148 passed. Production behavior unchanged.
+
 
 ## ISSUE-299 — [x] Rebind scaffold sequencing after Sweep edits
 
@@ -5034,4 +5036,3 @@ no "experimental" naming. Verified: isolated real render with saved magma
 colormap renders magma glow, voxel default and outer encode (4 frames); 282
 related frontend tests, 54 backend tests, Ruff, smoke 27/27. RunPod dedicated
 path NOT validated on a pod (no paid run). `main.js` LOC Δ: 0.
-

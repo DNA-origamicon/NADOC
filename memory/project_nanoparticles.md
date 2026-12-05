@@ -5,6 +5,17 @@ description: Display-layer nanoparticle authoring and automation.
 
 # Nanoparticles
 
+**December 2 — ISSUE-298 test-oracle correction:** historical NP application
+commands without `placement_engine` must be compared with the native route's
+`fit=False` mode. The default route now includes approved distal fitting; comparing
+those different operations caused five false parity failures. All 47 application
+tests pass with exact authored-state equality. The old distal review fixture now
+starts at the production full-extension pose; its four tests check the distance
+bound, clearances, preserved roots and independent recorded-process replay rather
+than expecting the obsolete initial collision and >2 nm improvement. Production
+geometry and engine fingerprints are unchanged. Mobile-gold origami health and
+physical linker calibration remain separate unresolved scientific gates.
+
 **November 25 — remove EM direction arrows:** Polarization/propagation arrows
 are no longer rendered in standalone or simulation fields, crossfades, or
 Appearance exports. Numeric direction vectors remain in results. Optical inputs,

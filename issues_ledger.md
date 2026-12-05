@@ -1,5 +1,16 @@
 # Issues & bugs ledger — "fix next issue" loop
 
+## ISSUE-304 — Local Join example review receipt mismatch (2026-12-05, OPEN)
+
+Before publishing the untracked `Shared Designs/Join Examples/Beveled end-to-end.nadoc`,
+the mandatory agent structure guard rejected its supplied bond-review receipt:
+`DESIGN_BOND_REVIEW_REQUIRED: Review design_sha256 does not match the current design/report`.
+No publication, geometry changes, replacement receipt or history bypass performed.
+Example and review artifacts remain local for Corner development on the other
+computer. Fetch/pull on December 5 found origin/master already at 8c7db0b8; the
+latest Corner commits were already integrated. Evidence:
+`.development-artifacts/remaining-session-work-20261205/beveled-example-audit.log`.
+
 ## ISSUE-303 — [x] Welcome activity lost Delta identity (2026-12-04)
 
 The activity summary omitted cluster_name, resolved GPUs only against Alpine, and
@@ -27,17 +38,15 @@ cancellation, frame retrieval and verified downloads demonstrated; see
 `docs/delta_integration.md` for evidence and remaining live qualification scope.
 
 
-## ISSUE-300 — oxDNA start/resume tests outpace asynchronous settings save (2026-12-04, OPEN)
+## ISSUE-300 — [x] oxDNA launch tests waited a fixed microtask count (2026-12-05)
 
-Focused `oxdna_jobs_panel.test.js` has five failing assertions: three never-run
-job states expect `startOxdnaJob` before it is called; polling expects Starting
-while the control still says Saving settings; the following production-resume
-case observes the prior slow-start call. The suite uses fixed microtask flushes.
-An isolated copy of HEAD's unchanged `oxdna_jobs_panel.js` with the same test
-file reproduces exactly 5 failures / 142 passes, matching the Delta-pane change.
-This establishes that the Delta additions do not introduce these failures; the
-underlying save/start timing contract still needs diagnosis. Temporary baseline
-source/test copies were removed in a finally block. No simulations were run.
+Reproduced five failures / 143 passes before the fix. The launch contract saves
+settings before calling start; fixed microtask flushes asserted too early. The
+slow-start test then failed before releasing its deferred request, contaminating
+the following resume assertion. Tests now wait for the named start request and
+final enabled control, and release the deferred request in finally. All 148 panel
+tests pass. No production launch behavior or simulation settings changed.
+
 
 ## ISSUE-299 — Sweep edit leaves scaffold sequence target stale (2026-12-04, FIXED)
 
@@ -53,7 +62,7 @@ refusal, and new-loadout UI Apply/save/reopen.
 Validation: two focused regression tests, eight recipe-edit tests, and the
 isolated new-loadout browser test pass; scratch cleanup verified.
 
-## ISSUE-298 — NP application replay diverges from native math (2026-12-02, OPEN)
+## ISSUE-298 — Stale NP application and distal-review test expectations (2026-12-02, FIXED)
 
 After integrating the outstanding nanoparticle application/distal work, five
 `tests/test_part_np_application_commands.py` cases and
@@ -62,9 +71,21 @@ fail. The replayed design differs from the existing native helper result in
 nanoparticle, helix and duplex records (explicit 5p end-to-root and 3p
 root-to-root application, apply-pending lifecycle, conflict-selector switch and
 unequal-length handles). Present before the master merge, so not a merge artifact.
-A fix changes molecular placement: diagnose, then provide an A/B review under the
-geometry authorization gate before changing behaviour. User chose to push to
-master with this tracked.
+The initial diagnosis incorrectly assumed a production molecular-placement fix
+was necessary. The five application tests supply historical commands without
+`placement_engine`, but their oracle called the route helper with its new default
+distal fit enabled. Compare with `fit=False` to retain the documented historical
+topology-only contract; full authored-state equality now passes.
+
+The review fixture now uses the previously approved production distal fitter,
+so it already reaches full extension without the formerly expected collision.
+Its test now checks the bound before/after the recorded review rotation, clearances,
+unchanged root lengths, source immutability and independent saved-process replay.
+No production placement, engine fingerprint, tolerance or golden changed.
+Focused validation: 47 application tests and four distal-review tests pass.
+The initial failures were present before the master merge; the user had accepted
+pushing them with this issue tracked. Scientific mobile-gold qualification is a
+separate concern; these test corrections do not clear its origami health gate.
 
 ## ISSUE-278 — Cloud video scene differs between benchmark worker startups (2026-11-30)
 
