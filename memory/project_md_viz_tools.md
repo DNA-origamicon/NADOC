@@ -21,6 +21,13 @@ overlays, alignment, and atomistic/surface representations. Detailed incident hi
 
 ## Current state
 
+- Nanopore ion controls (2026-12-03): paths/vector switches retain their pending
+  shared request, including switches during average-representation application.
+  Progress accepts the shared flex reader's `backfill` stage instead of appearing
+  stalled while averaging. Saved trajectories and analysis sampling are unchanged.
+  Regression coverage: `md_ion_paths_controls.test.js`,
+  `md_ion_paths_progress.test.js`, and `namd_ion_controls.spec.js`.
+
 - UV analysis acceleration and frame settings (2026-11-30): streaming PSF
   metadata + raw reactive-prefix reads/cache replace solvent-wide loading for
   PSF/DCD jobs; original geometry and per-frame SQLite commits remain unchanged.

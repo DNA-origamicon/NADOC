@@ -5,13 +5,13 @@ import { createGeometryLoads } from '../geometry_loads.js'
 import { makeMultiscaleControls } from '../multiscale_controls.js'
 const flush=()=>new Promise(resolve=>setTimeout(resolve,0))
 function setup(load,buffer=[100,100],maxTextureSize=8192,prepare=()=>{},realFingerprint=false){
-  let clock=0,key='a'
+  let clock=0,key='a',active=true
   const settings={pathTracing:true,pathTraceSamples:2},scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera()
   const renderer={capabilities:{maxTextureSize},domElement:{width:buffer[0],height:buffer[1]},getDrawingBufferSize:v=>v.set(...buffer),getSize:v=>v.set(100,100)}
   const geometry=createGeometryLoads()
-  const mode=createTracePreview({scene,camera,renderer,settings,isActive:()=>true,load,now:()=>clock,fingerprint:realFingerprint?undefined:()=>key,geometry,prepare})
+  const mode=createTracePreview({scene,camera,renderer,settings,isActive:()=>active,load,now:()=>clock,fingerprint:realFingerprint?undefined:()=>key,geometry,prepare})
   const raster={render:vi.fn()},pass=mode.pass(raster),render=()=>pass.render(renderer,null,{})
-  return {mode,render,raster,geometry,scene,camera,settings,advance(ms=250){clock+=ms},change(){key+='x'}}
+  return {mode,render,raster,geometry,scene,camera,settings,setActive(value){active=value},advance(ms=250){clock+=ms},change(){key+='x'}}
 }
 const engine=()=>({samples:0,emSamples:8,step(){this.samples++},draw:vi.fn(),dispose:vi.fn()})
 it('starts and resumes refinement with idle multiscale controls at an oblique pose',async()=>{
@@ -258,4 +258,17 @@ it('does not claim unfinished native scene work is reused when samples change du
   ready=true;e.diagnostics.pending=false;d.render();await flush()
   expect(e.update).toHaveBeenCalledOnce();expect(d.mode.getStatus().target).toBe(8)
   d.mode.stop()
+})
+
+it('keeps saved tracing enabled without loading or reporting work while Appearance is off', async () => {
+  const load = vi.fn(async () => engine()), d = setup(load)
+  d.setActive(false)
+  for (let i=0;i<3;i++) { d.advance(); d.render(); await flush() }
+  expect(load).not.toHaveBeenCalled()
+  expect(d.settings.pathTracing).toBe(true)
+  expect(d.mode.getStatus()).toMatchObject({enabled:false,state:'off'})
+  d.setActive(true)
+  expect(d.mode.getStatus().enabled).toBe(true)
+  d.setActive(false); d.mode.stop()
+  expect(d.mode.getStatus()).toMatchObject({enabled:false,state:'off'})
 })

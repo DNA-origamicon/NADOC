@@ -3,6 +3,7 @@ import {initCloudVideo} from './cloud_video.js'
 import {captureEMCloud} from '../scene/em_export.js'
 import { exportPhotoImage } from './photo_image_export.js'
 import { initPhotoPathTracing } from './photo_path_tracing.js'
+import { initPhotoBackendDefaults } from './photo_backend_defaults.js'
 /**
  * Photo-mode panel — the controls for scene/photo_mode.js.
  *
@@ -245,6 +246,8 @@ export function initPhotoPanel(photoMode, { onExit, store, player, exportPhotoVi
   let _statusTimer = null
   let _persistTimer = null
   const factorySettings = photoMode.getSettings()
+  const savedProfiles = loadPhotoProfiles()
+  const savedSettings = savedProfiles[_activeProfileName()] ?? savedProfiles[Object.keys(savedProfiles).sort()[0]] ?? {}
 
   let artControls = null, traceControls = null
 
@@ -970,12 +973,27 @@ export function initPhotoPanel(photoMode, { onExit, store, player, exportPhotoVi
     _schedulePersist()
   })
 
+  // Load once while inactive. Entry uses the current settings so a last-second
+  // edit is not replaced by the debounced, previously saved profile.
+  _applyProfile(loadPhotoProfiles()[_activeProfileName()])
+  const backendDefaults = initPhotoBackendDefaults({ mode: photoMode, saved: savedSettings,
+    defaults: factorySettings, changed: () => { syncToState(); _schedulePersist() } })
+  const onAppearanceTab = event => {
+    if (event.detail?.activeTab === 'photo') { syncToState(); _refreshAnimList() }
+  }
+  const onRepresentation = () => artControls?.sync()
+  window.addEventListener('nadoc:left-tab-change', onAppearanceTab)
+  window.addEventListener('nadoc:representation-change', onRepresentation)
+
   return {
     syncToState,
     applyActiveProfile: () => _applyProfile(loadPhotoProfiles()[_activeProfileName()]),
-    onEnter: ({applyProfile=true}={}) => { if(applyProfile)_applyProfile(loadPhotoProfiles()[_activeProfileName()]); else {syncToState();_schedulePersist()} _refreshAnimList(); _startStatusPolling() },
-    onExit:  () => { _stopStatusPolling() },
+    onEnter: ({applyProfile=true}={}) => { if(applyProfile)_applyProfile(loadPhotoProfiles()[_activeProfileName()]); else {syncToState();_schedulePersist()} _refreshAnimList(); _startStatusPolling(); backendDefaults.start() },
+    onExit:  () => { backendDefaults.stop(); _stopStatusPolling(); traceControls?.sync() },
     dispose: () => {
+      backendDefaults.dispose()
+      window.removeEventListener('nadoc:left-tab-change', onAppearanceTab)
+      window.removeEventListener('nadoc:representation-change', onRepresentation)
       cloudVideo.dispose()
       artControls?.dispose()
       traceControls?.dispose()

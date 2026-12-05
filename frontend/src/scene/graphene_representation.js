@@ -61,13 +61,14 @@ export function graphenePreviewSites(half, radius, layers, spacing) {
 
 /** Retains visual adjacency between trajectory frames; coordinates update in place. */
 export function initGrapheneRepresentation(scene) {
-  let mesh = null, xyz = null, mode = 'ball', visible = true, neighbors = null
+  let mesh = null, xyz = null, mode = 'ball', bonds = null, visible = true, neighbors = null
   const matrix = new THREE.Matrix4(), q = new THREE.Quaternion()
   const a = new THREE.Vector3(), b = new THREE.Vector3(), scale = new THREE.Vector3()
   const up = new THREE.Vector3(0, 1, 0)
   function release() {
     if (!mesh) return
     mesh.visible = false
+    if (bonds) { bonds.geometry.dispose(); bonds.material.dispose(); bonds.dispose(); bonds = null }
     scene.remove(mesh); mesh.geometry.dispose(); mesh.material.dispose(); mesh.dispose?.(); mesh = null
   }
   function draw() {
@@ -82,9 +83,16 @@ export function initGrapheneRepresentation(scene) {
         geometry.setIndex(grapheneTriangles(neighbors))
         mesh = new THREE.Mesh(geometry, material)
       } else {
-        const count = mode === 'ball' ? xyz.length / 3 : neighbors.reduce((n, row) => n + row.length, 0) / 2
-        mesh = new THREE.InstancedMesh(mode === 'ball'
-          ? new THREE.SphereGeometry(0.07, 8, 6) : new THREE.CylinderGeometry(0.025, 0.025, 1, 6), material, count)
+        const count = mode === 'ball' || mode === 'ball-stick' ? xyz.length / 3 : neighbors.reduce((n, row) => n + row.length, 0) / 2
+        mesh = new THREE.InstancedMesh(mode === 'ball' || mode === 'ball-stick'
+          ? new THREE.SphereGeometry(mode === 'ball-stick' ? 0.045 : 0.07, 8, 6) : new THREE.CylinderGeometry(0.025, 0.025, 1, 6), material, count)
+      }
+      if (mode === 'ball-stick') {
+        bonds = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.025, 0.025, 1, 6),
+          material.clone(), neighbors.reduce((n, row) => n + row.length, 0) / 2)
+        bonds.name = 'Graphene bonds'; bonds.userData.solventKey = 'graphene'
+        bonds.frustumCulled = false
+        mesh.add(bonds)
       }
       mesh.name = 'Graphene nanopore'
       mesh.userData.solventKey = 'graphene'
@@ -97,12 +105,14 @@ export function initGrapheneRepresentation(scene) {
       mesh.geometry.attributes.position.array.set(xyz)
       mesh.geometry.attributes.position.needsUpdate = true
       mesh.geometry.computeVertexNormals()
-    } else if (mode === 'ball') {
+    } else if (mode === 'ball' || mode === 'ball-stick') {
       for (let i = 0; i < xyz.length / 3; i++) {
         matrix.makeTranslation(xyz[3 * i], xyz[3 * i + 1], xyz[3 * i + 2]); mesh.setMatrixAt(i, matrix)
       }
       mesh.instanceMatrix.needsUpdate = true
-    } else {
+    }
+    if (mode === 'stick' || bonds) {
+      const target = bonds || mesh
       let index = 0
       for (let i = 0; i < neighbors.length; i++) for (const j of neighbors[i]) {
         if (j <= i) continue
@@ -110,9 +120,9 @@ export function initGrapheneRepresentation(scene) {
         const length = b.length()
         q.setFromUnitVectors(up, b.clone().normalize())
         a.addScaledVector(b, 0.5); scale.set(1, length, 1)
-        matrix.compose(a, q, scale); mesh.setMatrixAt(index++, matrix)
+        matrix.compose(a, q, scale); target.setMatrixAt(index++, matrix)
       }
-      mesh.instanceMatrix.needsUpdate = true
+      target.instanceMatrix.needsUpdate = true
     }
   }
   return {
@@ -122,7 +132,7 @@ export function initGrapheneRepresentation(scene) {
     },
     setDisplay(settings) {
       visible = settings.visible !== false
-      const next = ['plane', 'ball', 'stick'].includes(settings.representation) ? settings.representation : mode
+      const next = ['plane', 'ball', 'stick', 'ball-stick'].includes(settings.representation) ? settings.representation : mode
       if (next !== mode) { mode = next; release(); draw() }
       if (mesh) mesh.visible = visible && !!xyz?.length
     },

@@ -8,7 +8,7 @@ export function initGrapheneDisplayControls({ preview, simulation, ionPaths, sto
     storage ??= globalThis.localStorage
     const saved = JSON.parse(storage.getItem('nadoc.grapheneDisplay') || 'null')
     if (saved) settings = { visible: saved.visible !== false,
-      representation: ['plane', 'ball', 'stick'].includes(saved.representation) ? saved.representation : 'plane' }
+      representation: ['plane', 'ball', 'stick', 'ball-stick'].includes(saved.representation) ? saved.representation : 'plane' }
   } catch { /* unavailable storage or an obsolete preference */ }
   function apply() {
     if (toggle) toggle.checked = settings.visible

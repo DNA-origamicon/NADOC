@@ -1,6 +1,6 @@
 # Issues & bugs ledger — "fix next issue" loop
 
-## ISSUE-304 — Local Join example review receipt mismatch (2026-12-05, OPEN)
+## ISSUE-304 — Local Join example withheld; upstream rewrite owns replacement (2026-12-05, DEFERRED)
 
 Before publishing the untracked `Shared Designs/Join Examples/Beveled end-to-end.nadoc`,
 the mandatory agent structure guard rejected its supplied bond-review receipt:
@@ -10,6 +10,9 @@ Example and review artifacts remain local for Corner development on the other
 computer. Fetch/pull on December 5 found origin/master already at 8c7db0b8; the
 latest Corner commits were already integrated. Evidence:
 `.development-artifacts/remaining-session-work-20261205/beveled-example-audit.log`.
+User clarification: Join is being completely rewritten on the other computer;
+that implementation will supersede this machine's Join work. Do not repair or
+publish this local example as part of the remaining-session cleanup.
 
 ## ISSUE-303 — [x] Welcome activity lost Delta identity (2026-12-04)
 

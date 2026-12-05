@@ -6346,7 +6346,7 @@
 <label class="namd-surface-field">DNA clearance (nm)<input id="md-surface-dna-clearance" type="number" value="0.32" min="0" max="2" step="0.01"></label>
 <label class="namd-surface-field">Water clearance (nm)<input id="md-surface-water-clearance" type="number" value="0.30" min="0" max="1" step="0.01"></label>
 <label class="namd-surface-field">Sheet margin (nm)<input id="md-surface-sheet-margin" type="number" value="1.5" min="0.5" max="10" step="0.1"></label>
-<label class="namd-surface-field">Representation<select id="md-graphene-representation"><option value="plane">Simple plane</option><option value="ball">Ball</option><option value="stick">Stick</option></select></label>
+<label class="namd-surface-field">Representation<select id="md-graphene-representation"><option value="plane">Simple plane</option><option value="ball">Ball</option><option value="stick">Stick (bonds)</option><option value="ball-stick">Ball and stick</option></select></label>
 <label title="Show the setup preview or the selected job’s surface."><input type="checkbox" id="md-graphene-show" checked> View surface</label>
 
 </div></details></section>
@@ -7088,7 +7088,7 @@
             <label style="display:flex;align-items:center;gap:8px"><input id="photo-lighting-enabled" type="checkbox">Enable lighting &amp; appearance</label>
           </div>
 
-          <fieldset id="photo-settings" disabled>
+          <fieldset id="photo-settings">
           <div id="photo-status" class="pxr-note" style="padding:6px 14px;border-bottom:1px solid #21262d">
             inactive
           </div>

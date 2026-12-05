@@ -18,6 +18,35 @@ metadata:
 
 # Photo mode
 
+## Inactive settings and native defaults — December 3, 2026
+
+Appearance settings remain editable before activation and after exit. Profiles
+load when the panel initializes; enabling lighting uses the current draft, avoiding
+the 250ms persistence race. Tab/representation changes refresh material choices.
+`photo_backend_defaults.js` probes `/render/optix/capabilities?verify=true` and
+defaults new preview/export choices to OptiX only after native device initialization
+succeeds. Saved/manual choices are preserved; Reset uses the detected defaults.
+Detection starts only when lighting/Appearance is enabled, never at panel creation
+or when opening the tab. Exit aborts the request and cancels probe startup on the
+backend. Trace status is off while Appearance is inactive, even with a saved
+path-tracing preference enabled; exit immediately hides its progress indicators.
+The backend serializes probes with session admission, reuses active-device evidence,
+caches results for five minutes and closes probe workers without rendering a scene.
+Coverage: `photo_backend_defaults.test.js`, `test_optix_capabilities.py`,
+`appearance_setup.spec.js` (supported and unsupported devices).
+
+## Nanopore ion paths — December 3, 2026
+
+Appearance keeps `LineMaterial` intact in raster rendering; mesh-material and
+depth/shadow overrides cannot represent its instanced wide-line geometry. The
+shared trace snapshot converts tagged ion paths into colored round-capped tubes
+(`path_trace_ion_paths.js`), respecting `instanceCount`, visibility, the parent
+transform and screen-space thickness. Preparation keys include the camera for
+these pixel-sized paths. This is disposable render geometry, not authoring state.
+Tubes have subtle emission (0.15) through a per-segment species/time-color palette,
+including native export, so dense paths remain readable without incoming light.
+Coverage: `path_trace_ion_paths.test.js` and `ion_paths_lighting.spec.js`.
+
 ## Backend-owned local video export — December 1, 2026
 
 Appearance **Render locally** for MP4/WebM submits `POST /api/video-jobs/local-render`

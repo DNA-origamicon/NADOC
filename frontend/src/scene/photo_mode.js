@@ -244,7 +244,7 @@ export function swapToFlatMaterials(root, presets = null) {
     if ((!obj.isMesh && !obj.isInstancedMesh) || !obj.material) return
     const src = obj.material
     if (Array.isArray(src)) return
-    if (src.isLineBasicMaterial || src.isLineDashedMaterial) return
+    if (src.isLineBasicMaterial || src.isLineDashedMaterial || src.isLineMaterial) return
     if (src.blending === THREE.AdditiveBlending || obj.userData.emSmooth) return
     if ((src.userData?.isImpostor || src.userData?.impostorRadius != null) && photoBackboneRadius(obj) == null) return
     // Assembly surfaces use ordinary instanceMatrix transforms and can safely
@@ -1695,7 +1695,6 @@ export function initPhotoMode({
 
   async function enter() {
     if (mode.isActive()) return
-    _panel.applyActiveProfile()
     const approval=confirmEMRender({scene:sceneCtx.scene,mode})
     if(approval?.then&&await approval==='cancel'){syncLightingControl();return}
     if(mode.isActive())return
@@ -1745,7 +1744,7 @@ export function initPhotoMode({
     const control = document.getElementById('photo-lighting-enabled')
     if (control) control.checked = active
     const settings = document.getElementById('photo-settings')
-    if (settings) settings.disabled = !active
+    if (settings) settings.disabled = false
     window.dispatchEvent(new CustomEvent('nadoc:lighting-change', { detail: { active } }))
   }
   document.getElementById('photo-lighting-enabled')?.addEventListener('change', event => {

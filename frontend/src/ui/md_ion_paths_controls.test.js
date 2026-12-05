@@ -17,6 +17,34 @@ function setup(request = vi.fn().mockResolvedValue({ crossings: 2, frames: 30, p
 }
 const tick = () => new Promise(resolve => setTimeout(resolve, 15))
 describe('nanopore ion path controls', () => {
+  it('honors a mode switch while the average representation is being applied', async () => {
+    let finish
+    const display = { displayRmsf: vi.fn(() => new Promise(resolve => { finish = resolve })) }
+    const s = setup(vi.fn().mockResolvedValue({ crossings: 2, frames: 30, paths: [],
+      origami: { display_rmsf: {}, n_frames: 30 } }), display)
+    s.start(); await tick()
+    expect(display.displayRmsf).toHaveBeenCalledOnce()
+    const vector = document.getElementById('md-ion-vector-field-toggle')
+    vector.checked = true; vector.dispatchEvent(new Event('change'))
+    finish({ ok: true }); await tick()
+    expect(s.request).toHaveBeenCalledOnce()
+    expect(s.overlay.setMode).toHaveBeenLastCalledWith('vector-field')
+    expect(document.getElementById('md-ion-paths-status').textContent).toContain('vector arrows')
+  })
+  it('switches modes during loading without cancelling or restarting the shared request', async () => {
+    let resolve
+    const s = setup(vi.fn(() => new Promise(done => { resolve = done })))
+    s.start()
+    const vector = document.getElementById('md-ion-vector-field-toggle')
+    vector.checked = true; vector.dispatchEvent(new Event('change'))
+    expect(s.request).toHaveBeenCalledOnce()
+    expect(s.request.mock.calls[0][3].aborted).toBe(false)
+    resolve({ crossings: 2, frames: 30, paths: [] })
+    await tick()
+    expect(s.overlay.setMode).toHaveBeenLastCalledWith('vector-field')
+    expect(s.overlay.setData).toHaveBeenCalledOnce()
+    expect(vector.checked).toBe(true)
+  })
   it('loads asymmetric windows and changes thickness without fetching', async () => {
     const s = setup(); s.start(); await tick()
     expect(s.request).toHaveBeenCalledWith('P1', 3, 5, expect.any(AbortSignal), expect.objectContaining({ requestId: expect.any(String), onProgress: expect.any(Function) }))

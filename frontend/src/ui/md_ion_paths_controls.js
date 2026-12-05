@@ -8,7 +8,7 @@ export function initMdIonPathsControls({ api, getOverlay, getJobId, getDisplay, 
   const options = el('options'), status = el('status'), bar = el('progress')
   let generation = 0, representationRevision = 0
   let abort = null, pollTimer = null
-  let active = false, ownsAverage = false, loading = false, loadedKey = null
+  let active = false, ownsAverage = false, loading = false, loadedKey = null, loadingKey = null
   let percentage = 0, summary = '', mode = 'paths'
   function progress(value, label, reset = false) {
     percentage = reset ? value : Math.max(percentage, value)
@@ -25,7 +25,7 @@ export function initMdIonPathsControls({ api, getOverlay, getJobId, getDisplay, 
     generation++; representationRevision++
     abort?.abort(); abort = null
     stopPolling()
-    active = false; loading = false; loadedKey = null
+    active = false; loading = false; loadedKey = null; loadingKey = null
     getOverlay?.()?.clear()
     getFlexScale?.()?.hide?.()
     if (ownsAverage) { ownsAverage = false; getDisplay?.()?.stopAndRestore() }
@@ -101,6 +101,9 @@ export function initMdIonPathsControls({ api, getOverlay, getJobId, getDisplay, 
     const job = getJobId()
     if (!job || !active || toggles.every(toggle => !toggle.checked || toggle.disabled)) return
     const key = requestKey(job)
+    // Both radios share the same payload. Switching while it is downloading
+    // must not abort/restart that request (the server may still be computing it).
+    if (!force && loadingKey === key) return
     if (!force && loadedKey === key) {
       const result = applyMode()
       progress(100, result && mode === 'vector-field' ? `${result.arrows.toLocaleString()} ${result.species} vector arrows · ${summary}` : summary, true)
@@ -110,7 +113,7 @@ export function initMdIonPathsControls({ api, getOverlay, getJobId, getDisplay, 
     abort = new AbortController()
     const signal = abort.signal, token = ++generation
     const requestId = globalThis.crypto?.randomUUID?.() || `${Date.now()}-${token}-${Math.random().toString(36).slice(2)}`
-    loading = true
+    loading = true; loadingKey = key
     showModeOptions()
     progress(0, mode === 'paths' ? 'Preparing nanopore ion paths' : 'Preparing ion vector field', true)
     poll(job, requestId, token, signal)
@@ -128,7 +131,8 @@ export function initMdIonPathsControls({ api, getOverlay, getJobId, getDisplay, 
       await new Promise(resolve => setTimeout(resolve, 0))
       if (token !== generation) return
       getOverlay?.()?.setData(data)
-      const viewResult = applyMode()
+      const renderedMode = mode
+      let viewResult = applyMode()
       const display = getDisplay?.()
       if (data.origami?.display_rmsf && display) {
         progress(85, 'Applying average origami and selected representation')
@@ -140,6 +144,7 @@ export function initMdIonPathsControls({ api, getOverlay, getJobId, getDisplay, 
         if (revision !== representationRevision) await applyLatestRepresentation(token)
         if (token !== generation) return
       }
+      if (mode !== renderedMode) viewResult = applyMode()
       loadedKey = key
       summary = `${data.crossings.toLocaleString()} aperture crossings · ${data.frames.toLocaleString()} saved frames${data.crossings ? '' : ' · No ions crossed the pore aperture'}${data.origami ? ` · RMSF average: ${data.origami.n_frames} sampled frames` : ''}`
       progress(100, viewResult && mode === 'vector-field' ? `${viewResult.arrows.toLocaleString()} ${viewResult.species} vector arrows · ${summary}` : summary)
@@ -147,7 +152,7 @@ export function initMdIonPathsControls({ api, getOverlay, getJobId, getDisplay, 
       if (token !== generation) return
       if (status) status.textContent = `${Math.floor(percentage)}% · ${err.message || 'Could not load ion data'}`
     } finally {
-      if (token === generation) { loading = false; if (bar) bar.dataset.loading = 'false'; stopPolling() }
+      if (token === generation) { loading = false; loadingKey = null; if (bar) bar.dataset.loading = 'false'; stopPolling() }
     }
   }
   async function applyLatestRepresentation(token) {
