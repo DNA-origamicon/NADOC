@@ -1221,7 +1221,8 @@ export function initAnimationPanel(store, { player, captureCurrentCamera, captur
     }
     if (_assemblyMode && jointCount > 0) {
       const jBadge = document.createElement('span')
-      jBadge.textContent = `Joints: ${jointCount}`
+      jBadge.textContent = kf.configuration_id ? 'Configuration pose' : `Joints: ${jointCount}`
+      if (kf.configuration_id) jBadge.title = 'The saved configuration controls the pose; automatically captured joint values do not override it.'
       jBadge.style.cssText = 'font-size:var(--text-xs);color:#ff8c00;background:#1a1200;border:1px solid #ff8c00;border-radius:3px;padding:0 3px;flex-shrink:0'
       topRow.append(handle, badge, spacer, jBadge, textBtn, delBtn)
     } else if (saBadge) {

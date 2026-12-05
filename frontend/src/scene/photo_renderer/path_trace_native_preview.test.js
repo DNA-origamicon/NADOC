@@ -29,3 +29,18 @@ it('amortizes dense-volume setup while still publishing an intermediate image',a
   while(engine.samples<64){engine.advance(64);await tick();delivered.push(engine.samples)}
   expect(delivered).toEqual([16,64]);await engine.dispose()
 })
+
+it('resets after an obsolete render completes so its samples cannot seed the new camera',async()=>{
+  let finish
+  const native={samples:0,advance:vi.fn(n=>new Promise(r=>{finish=()=>{native.samples=n;r()}})),reset:vi.fn(function(){this.samples=0}),dispose:vi.fn()}
+  const engine=await createNativeTracePreviewEngine({}, {create:async()=>native})
+  engine.advance(64);await tick()
+  engine.reset('camera A',640,480);engine.reset('camera B',320,240)
+  expect(native.reset).not.toHaveBeenCalled()
+  finish();await tick()
+  expect(native.reset).toHaveBeenCalledExactlyOnceWith('camera B',320,240)
+  expect(engine.samples).toBe(0)
+  engine.advance(64);await tick()
+  expect(native.advance).toHaveBeenLastCalledWith(1,{quick:true,sampleTarget:64})
+  finish();await tick();await engine.dispose()
+})

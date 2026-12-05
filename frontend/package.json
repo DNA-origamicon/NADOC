@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "postinstall": "npm --prefix trace_webgpu ci --ignore-scripts --no-audit --no-fund",
+    "postinstall": "node scripts/patch_mediabunny.mjs && npm --prefix trace_webgpu ci --ignore-scripts --no-audit --no-fund",
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
@@ -15,7 +15,7 @@
   },
   "dependencies": {
     "gifenc": "^1.0.3",
-    "mediabunny": "^1.61.3",
+    "mediabunny": "1.61.3",
     "obscenity": "0.4.6",
     "qrcode-generator": "^2.0.4",
     "svg-pan-zoom": "^3.6.2",

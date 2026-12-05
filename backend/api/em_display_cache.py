@@ -20,7 +20,7 @@ import os
 from pathlib import Path
 import uuid
 
-WARM_AHEAD = 4   # background encodes in flight per archive; bounds how long an on-demand request can queue
+WARM_AHEAD = 4   # global background limit; bounds delay before an on-demand encode
 
 
 def _encode_to_file(volumes: str, ordinal: int, target: str) -> int:
@@ -29,9 +29,12 @@ def _encode_to_file(volumes: str, ordinal: int, target: str) -> int:
     temporary = f'{target}.{uuid.uuid4().hex}.tmp'
     # Never recreate a deleted archive: only the display folder is created here.
     Path(temporary).parent.mkdir(exist_ok=True)
-    with open(temporary, 'wb') as stream:
-        stream.write(body)
-    os.replace(temporary, target)
+    try:
+        with open(temporary, 'wb') as stream:
+            stream.write(body)
+        os.replace(temporary, target)
+    finally:
+        Path(temporary).unlink(missing_ok=True)
     return len(body)
 
 
@@ -59,7 +62,10 @@ class DisplayCache:
             future = loop.run_in_executor(self._executor, _encode_to_file, str(volumes), ordinal,
                                           str(self.path(volumes, ordinal)))
             self._pending[key] = future
-            future.add_done_callback(lambda _f, k=key: self._pending.pop(k, None))
+            def retire(completed, k=key):
+                if self._pending.get(k) is completed:
+                    self._pending.pop(k, None)
+            future.add_done_callback(retire)
         return future
 
     async def get(self, volumes: Path, ordinal: int) -> Path:
@@ -69,8 +75,8 @@ class DisplayCache:
         return target
 
     def warm(self, volumes: Path, ordinals) -> int:
-        """Queue background encodes for committed frames; bounded per archive."""
-        inflight = sum(1 for (folder, _) in self._pending if folder == str(volumes))
+        """Bound speculative work across archives sharing the same executor."""
+        inflight = len(self._pending)
         started = 0
         for ordinal in ordinals:
             if inflight + started >= WARM_AHEAD:
@@ -85,6 +91,7 @@ class DisplayCache:
     def forget(self, volumes: Path) -> None:
         for (folder, ordinal), future in list(self._pending.items()):
             if folder == str(volumes):
+                self._pending.pop((folder, ordinal), None)
                 future.cancel()
 
     def shutdown(self) -> None:

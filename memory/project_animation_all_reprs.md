@@ -350,3 +350,20 @@ On `stopped` or `finished` events: `_atomDataCache = null` + re-fetch atomistic,
 
 <a id="automatic-trajectory-preparation-2026-09-04"></a>
 - [Automatic trajectory preparation (2026-09-04)](details/project_animation_all_reprs/02-automatic-trajectory-preparation-2026-09-04.md#automatic-trajectory-preparation-2026-09-04)
+
+## December 5, 2026 — playback/export follow-up
+
+Partial WebM/MP4 endpoints preserve 0.25/0.30-second durations at 10 FPS in real
+encode/demux checks. MediaBunny 1.61.3 is pinned with a version-checked postinstall
+patch adding explicit BlockDuration for variable-rate video; Vite consumes its
+patched ESM directly. Whole-frame exports retain frame-rate metadata. Assembly
+whole-instance configuration playback works; see project_assembly_configurations.md
+for refusal boundaries. Live oxDNA cadence has no two-second ceiling; synthetic
+slow-producer and real display tests pass, but native MV-59 remains open.
+See `issues_fix_log.md` for the complete validation receipt.
+
+December 5 deeper Live follow-up: capture errors retain the last valid frame
+identity but now surface as snapshot-unavailable/retrying instead of healthy Live.
+A successful native capture clears its prior capture error; presentation resumes
+without stopping the live engine. Fake-engine, controller and real-display browser error/recovery checks pass;
+this does not qualify the native MV-59 timing target.

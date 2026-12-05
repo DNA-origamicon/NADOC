@@ -296,7 +296,9 @@ export function initOxdnaLive({
       showToast(note, { severity: 'warn', duration: 8000 })
     }
     if (f.backend) _backend = f.backend
-    if (f.ready && Array.isArray(f.positions) && f.positions.length) {
+    if (f.error) {
+      _setStatus(`Live snapshot unavailable — retrying: ${f.error}`, _C.err)
+    } else if (f.ready && Array.isArray(f.positions) && f.positions.length) {
       playback.push(f.positions, f.frame_id ?? f.n_bursts)
       _setStatus(liveStatusLine({ ready: true, nPositions: f.n_positions,
                                   nBursts: f.n_bursts, backend: _backend, peg: getSelectedJob?.()?.run_config?.surface_strands?.material === 'PEG' }), _C.ok)

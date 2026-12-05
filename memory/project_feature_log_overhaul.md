@@ -9,6 +9,16 @@ originSessionId: 9f1bf930-958e-498b-bcf5-3b65f7fbdd52
 
 ## Current state and navigation
 
+December 5 unsupported-history warning: `part_history_support.py` checks roots
+and existing versioned command metadata without replay/certification. Read-only
+part and instance endpoints drive `ui/part_history_warning.js`: an accessible
+warning beside the loadout selector or assembly row explains that the part may
+load but its history is not replayable and may result in errors. Assembly checks
+are deduplicated and bounded-cached by source version until document reset;
+late responses cannot mark a replacement document. Absence of a warning is not
+proof of replay. Real part/assembly hover coverage and focused tests passed.
+Unsupported legacy regeneration remains open (ISSUE-82).
+
 December 4 cluster selection latency: identity Make Cluster responses and admitted
 placement-preserving dissolves now advertise `geometry_unchanged`; desktop clients
 retain geometry instead of recomputing/transferring it. Identity exact-base

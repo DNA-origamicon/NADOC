@@ -133,10 +133,14 @@ export function initLivePlayback({ draw, interval = 500, bufferFrames = 4, maxBu
       lastSequence = sequence
       const time = now()
       if (lastArrival !== null) {
+        const firstInterval = stats.arrivalMs === 0
         stats.arrivalMs = time - lastArrival
         // Low-pass the producer cadence instead of replaying each network hiccup
         // as a sudden speed change in the next spline segment.
-        cadence += .1 * (Math.max(interval, Math.min(2000, stats.arrivalMs)) - cadence)
+        // A source may legitimately need more than two seconds per snapshot.
+        // Capping its cadence drains every reserve and produces periodic stalls.
+        const observed = Math.max(interval, stats.arrivalMs)
+        cadence = firstInterval ? observed : cadence + .1 * (observed - cadence)
       }
       lastArrival = time; latest = positions
       if (!smooth || !current) { previous = null; current = positions; paint(current); return }

@@ -65,6 +65,34 @@ describe('roll-design client calls apply the seeked design', () => {
     expect(events.some(e => e.label.includes('Loading geometry'))).toBe(true)
     expect(events.at(-1)).toMatchObject({ action: 'hide', visible: false })
   })
+
+  it.each([rollMdJobDesign, rollOxdnaJobDesign])('does not install a late rolled snapshot after closing the document', async roll => {
+    let resolve
+    fetch.mockImplementationOnce(() => new Promise(r => { resolve = r }))
+    const pending = roll('late-job')
+    await vi.waitFor(() => expect(resolve).toBeTypeOf('function'))
+    window.dispatchEvent(new Event('nadoc:document-reset'))
+    store.setState({ currentDesign: null })
+    resolve(rollResponse())
+    expect(await pending).toBeNull()
+    expect(store.getState().currentDesign).toBeNull()
+  })
+  it.each([rollMdJobDesign, rollOxdnaJobDesign])('does not authorize follow-up actions after close during geometry sync', async roll => {
+    let geometryStarted = false
+    const response = rollResponse()
+    response.json = async () => ({ design: { feature_log: [], strands: [], helices: [], loadouts: [] }, matches_job: true })
+    fetch.mockResolvedValueOnce(response).mockImplementationOnce((_url, options) => new Promise((_resolve, reject) => {
+      geometryStarted = true
+      options.signal.addEventListener('abort', () => reject(options.signal.reason))
+    }))
+    const pending = roll('geometry-job')
+    await vi.waitFor(() => expect(geometryStarted).toBe(true))
+    window.dispatchEvent(new Event('nadoc:document-reset'))
+    store.setState({ currentDesign: null })
+    expect(await pending).toBeNull()
+    expect(store.getState().currentDesign).toBeNull()
+  })
+
 })
 
 describe('design syncs fire the in-page nadoc:design-changed event', () => {

@@ -13,6 +13,17 @@ function harness(options = { bufferFrames: 2, maxBufferedFrames: 2 }) {
   } }
 }
 describe('live frame playback', () => {
+  it('does not repeatedly exhaust the buffer for a steady source slower than two seconds', () => {
+    const h = harness({}); h.player.setSmooth(true); h.player.push(frame(0), 0)
+    for (let time = 250; time <= 120000; time += 250) {
+      if (time % 3000 === 0) { h.at(time); h.player.push(frame(time / 300), time / 3000) }
+      h.tick(time)
+    }
+    expect(h.player.diagnostics().cadenceMs).toBe(3000)
+    expect(h.player.diagnostics().underruns).toBe(0)
+    expect(h.values.at(-1)).toBeGreaterThan(300)
+    h.player.reset()
+  })
   it('uses the trajectory two-frame interpolation without mutating endpoints', () => {
     const a = frame(0), b = frame(10), blend = liveFrameBlend(a, b)
     expect(blend(.25)[0].backbone_position).toEqual([2.5, 0, 0])

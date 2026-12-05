@@ -29,6 +29,7 @@ it('encodes all frames at explicit timeline timestamps, including a partial last
   expect(fake.add.mock.calls[2][1]).toBeCloseTo(0.05)
   expect(fake.add.mock.calls.map(c => c[1]).reduce((a, b) => a + b, 0)).toBeCloseTo(0.25)
   expect(blob.type).toBe('video/webm')
+  expect(fake.outputs[0].metadata).toEqual({})
   expect(fake.finalize).toHaveBeenCalledOnce()
 })
 it('cancels resources on render failure and never writes a partial movie', async () => {

@@ -27,10 +27,10 @@ export async function encodeVideo({ format = 'webm', canvas, fps, totalDur, rend
   const output = new Output({ format: format === 'mp4' ? new Mp4OutputFormat({ fastStart: false }) : new WebMOutputFormat(), target: writable ? new StreamTarget(writable, { chunked: true, chunkSize: 1 << 20 }) : new BufferTarget() })
   const source = new CanvasSource(canvas, { codec, bitrate: dimensions.bitrate, hardwareAcceleration, latencyMode: 'quality', alpha: 'discard' })
   // A fixed-rate track rounds packet durations to whole frames in the muxer.
-  // For MP4, leave it unspecified when the authored end needs a shorter final
-  // frame. WebM retains its existing fixed-frame-rate container behavior.
+  // Leave it unspecified when the authored end needs a shorter final frame.
+  // The pinned WebM muxer patch writes explicit BlockDuration for this case.
   const wholeFrames = Math.abs(totalDur * fps - Math.round(totalDur * fps)) < 1e-8
-  output.addVideoTrack(source, format !== 'mp4' || wholeFrames ? { frameRate: fps } : {})
+  output.addVideoTrack(source, wholeFrames ? { frameRate: fps } : {})
   const frames = Math.ceil(totalDur * fps)
   try {
     await output.start()

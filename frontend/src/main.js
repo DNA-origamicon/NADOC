@@ -247,6 +247,7 @@ import { initAnimationPanel }                     from './ui/animation_panel.js'
 // the Feature Log panel (target dropdown → "Configurations").
 import { createFeatureSeekPreview } from './scene/feature_seek_preview.js'
 import { initFeatureLogPanel }                    from './ui/feature_log_panel.js'
+import { initPartHistoryWarnings } from './ui/part_history_warning.js'
 import { initAnimationPlayer }                    from './scene/animation_player.js'
 import { initTrajectoryKeyframes }                from './scene/trajectory_keyframes.js'
 import { initTrajPrebuildPlan }                   from './ui/traj_prebuild_plan.js'
@@ -1089,8 +1090,11 @@ async function main() {
   const animPlayer = initAnimationPlayer({
     camera,
     controls,
-    getCameraPoses:         () => store.getState().currentDesign?.camera_poses        ?? [],
+    getCameraPoses:         () => (store.getState().assemblyActive ? store.getState().currentAssembly : store.getState().currentDesign)?.camera_poses ?? [],
     getDesign:              () => store.getState().currentDesign,
+    getAssembly: () => store.getState().assemblyActive ? store.getState().currentAssembly : null,
+    getAssemblyRenderer: () => assemblyRenderer,
+    getAssemblyJointRenderer: () => assemblyJointRenderer,
     getPresentationDocument: () => store.getState()[store.getState().assemblyActive ? "currentAssembly" : "currentDesign"],
     getClusterTransforms:   () => store.getState().currentDesign?.cluster_transforms   ?? [],
     getHelixCtrl:           () => designRenderer.getHelixCtrl(),
@@ -5531,7 +5535,7 @@ async function main() {
   // Drive assembly panel + assembly renderer only after all pointer/overlay
   // dependencies exist. The subscriber may run synchronously on registration.
   initAssemblyModeSync({
-    store, animPanel, setDesignGeometryVisible: _setDesignGeometryVisible,
+    store, getAnimPanel: () => animPanel, setDesignGeometryVisible: _setDesignGeometryVisible,
     assemblyPanel, applyAssemblyLoadDefaults: _applyAssemblyLoadDefaults,
     runAssemblyRebuild: _runAssemblyRebuild, controls,
     updateFixedLockPositions: _updateFixedLockPositions, canvas,
@@ -5680,6 +5684,8 @@ async function main() {
     },
   })
 
+
+  initPartHistoryWarnings({ store, api })
 
   // ── Expandable sidebar controls ────────────────────────────────────────────
   // Expandable sidebar sections share scene state. Their visibility is independent

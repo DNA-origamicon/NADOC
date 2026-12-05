@@ -13,7 +13,8 @@ separately. Detailed validation and nested coverage are in `issues_fix_log.md`.
 
 | Category | Entries / remaining decision | Next action |
 |---|---|---|
-| Actionable software | ISSUE-23 assembly configuration playback; partial SQLite ISSUE-311; Close Session ISSUE-105 | Use each recorded repro/ownership boundary; retain failure evidence before a bounded correction. Ordinary video callback ISSUE-285 is now resolved with browser acceptance. |
+| Actionable software | Partial SQLite ISSUE-311 | Use each recorded repro/ownership boundary; retain failure evidence before a bounded correction. Close Session ISSUE-105 and ordinary video callback ISSUE-285 are resolved with browser acceptance. |
+| Blocked on feature development | ISSUE-23 assembly configuration playback | User decision December 5: defer remaining scope until Edit in assembly context is developed; retain the completed whole-instance playback fixes. |
 | Reproduction / app acceptance | ISSUE-22 roll-return; MV-59 native Live stalls; cadnano MV-55/56; remaining VR physical checks | Run the exact requested workflow on the current build; unit success alone does not close user acceptance. |
 | Performance | ISSUE-80 assembly cold load/Full; video preparation ISSUE-297; native preview 200 ms target; EM field-free parity | Measure representative workloads and quality, including cold cost, against unchanged targets. |
 | Molecular / scientific review | ISSUE-163 polymer simulation semantics; ISSUE-164 long extensions; mrDNA zero-step; Corner reference/clash and rod overlap failures | Preserve deferred scope and constants; review concrete native evidence before changing or promoting geometry. |
@@ -1261,6 +1262,10 @@ Main.js task LOC delta 0; broader regression debt unchanged.
   Task main.js LOC delta: 0. Broader regression debt remains unchanged.
 
 ## PHOTO-NATIVE-PREVIEW-20261126 — Native hardware rendering and 200 ms quality baseline
+
+**Deeper follow-up 2026-12-05 — MIXED — QUALITY/TIME TARGET REMAINS.** Inspected the current retained-scene native path: it already reuses scene uploads and reports preparation, rendering, readback and transfer separately. Each camera frame still crosses the native render/readback/Float32 delivery boundary. Historical matched tests place one native sample above 200 ms, before final-quality convergence. The reset-order correction does not resolve this architectural/quality budget. A matched foreground-quality benchmark and a reduced fixed per-frame cost remain required; no new convergence claim.
+
+**Core-fix pass 2026-12-05 — MIXED.** Camera resets during native rendering now queue the latest reset until obsolete rendering completes, preventing old samples from contaminating the next camera accumulation. Four unit tests and a real OptiX idle-preview/camera-motion check pass on RTX 2080 SUPER. The 200 ms quality target remains unproven. See `issues_fix_log.md` for validation.
 
 **Goal audit 2026-12-05 — PARTIAL — HARDWARE PREVIEW IMPLEMENTED; FINAL-IMAGE TARGET UNMET. Retained three-trial evidence explicitly fails the requested 200 ms native target and keeps foreground error separate from whole-image SSIM. Later upload/startup/chunk improvements do not automatically qualify that target. Next work needs matched foreground-quality/time comparisons with cold cost reported separately; full Plasmonic/backend physical equivalence and deferred silhouettes remain review scope. No GPU benchmark ran.**
 
@@ -4624,6 +4629,10 @@ routing code changed during the audit.
 
 ## ISSUE-22 — Roll/return staleness workflow remains broken after multiple fixes
 
+**Deeper follow-up 2026-12-05 — MIXED — CLOSE DURING GEOMETRY FIXED.** Added a generation check after asynchronous geometry synchronization, so closing while the roll geometry is loading returns null instead of authorizing a follow-up run/view on a closed document. Both MD/oxDNA regressions pass; real browser Close Session checks pass for delayed roll response and delayed geometry. Nine roll tests plus eight shared staleness-controller tests pass. Complete native roll/follow/return acceptance remains open.
+
+**Core-fix pass 2026-12-05 — MIXED.** MD/oxDNA roll requests capture document generation, own their exact progress token, and ignore responses after reset, including reset before dispatch. Unit and real Close Session/late-roll checks pass. Full native roll/follow/return workflow acceptance remains open. See `issues_fix_log.md` for validation.
+
 **Goal audit 2026-12-05 — OPEN / EXACT APP REVALIDATION.** toast.js replaces controls when
 reusing the persistent slot and toast.test.js retains the discriminating action-swap case.
 Those source/test contracts and prior API lifecycle passes do not resolve the user-confirmed
@@ -4662,6 +4671,12 @@ snapshot was rolled into a document and no app pass is claimed.
 
 ## ISSUE-23 — Assembly animation playback ignores keyframe `configuration_id`
 
+**User decision 2026-12-05 — BLOCKED ON EDIT IN ASSEMBLY CONTEXT.** Remaining ISSUE-23 work is blocked until an explicit **Edit in assembly context** feature is developed. Preserve the completed whole-instance configuration playback, seeking/export, restoration, and joint-capture precedence fixes. The prerequisite must define replayable part-owned edits with recorded assembly context and explicit source/update ownership before revisiting legacy part-internal configuration states and the broader assembly-animation workflow. This status supersedes the earlier MIXED/ACTIONABLE queue notes below; it does not claim the prerequisite is implemented or authorize implicit source mutation.
+
+**Deeper follow-up 2026-12-05 — MIXED — ORDINARY JOINTED CONFIGURATIONS FIXED.** Deeper review found that the create-keyframe endpoint automatically captures all assembly joint values. Rejecting every configuration plus joint-values record therefore rejected ordinary jointed assemblies. Configuration-bearing keyframes now use the named saved pose as authority, ignoring incidental auto-captured joint values. A following nonconfiguration frame may carry matching joint values; a separate joint-only pose change still requires a saved configuration and fails explicitly. UI labels this Configuration pose. Seven focused playback tests and real assembly playback/export pass. Legacy part-internal overrides remain unsupported under the part/assembly ownership boundary.
+
+**Core-fix pass 2026-12-05 — MIXED.** Whole-instance configuration playback now interpolates saved poses, supports seeking/export, and restores the original display on Stop without mutating the assembly. Fixed lazy animation-panel initialization in assembly mode. Real browser playback verified halfway/end/restoration and WebM export. Missing configurations, loading sources, mixed configuration/joint-value timelines and differing legacy part-internal overrides fail explicitly; unsupported channels remain open. See `issues_fix_log.md` for validation.
+
 **Goal audit 2026-12-05 — ACTIONABLE ANIMATION SOFTWARE / UNIMPLEMENTED CONTRACT.** Current
 animation_panel.js still persists configuration_id, while animation_player.js contains no
 direct configuration_id consumption and only applies joint values through its optional
@@ -4671,7 +4686,7 @@ export settlement. Do not infer configuration support from joint interpolation o
 trajectory export work. Real playback/export and cancellation/reload qualification remain
 required; no assembly state or frontend behavior changed here.
 
-- **Status:** OPEN — promoted from MV-8 on 2026-08-08.
+- **Status:** BLOCKED — awaiting Edit in assembly context (user decision 2026-12-05); originally promoted from MV-8 on 2026-08-08.
 - **Static repro:** `ui/animation_panel.js` persists and displays `configuration_id`, while
   `scene/animation_player.js` has no `configuration_id` reference. Playback therefore cannot apply a
   configuration attached to a keyframe.
@@ -6158,6 +6173,10 @@ evidence: [.development-artifacts/vr-temporal-fix-20261015/index.html](.developm
 
 ## ISSUE-80 — Assembly cold loading and Full frame rates remain costly (2026-10-13, PARTIAL)
 
+**Deeper follow-up 2026-12-05 — MIXED — GPU AND SERVER WORK REMAIN.** Deeper review confirms that client abort does not cancel already-running synchronous source geometry work. The retained measured Hinge500 workload submits about 1.517 billion triangles and reaches 2.36/1.85 Full FPS versus 59.21 Cylinders FPS (October 13 evidence, not a new benchmark). Closing this requires cancellable server preparation and a measured Full-representation rendering improvement while preserving its visual contract; request cleanup alone cannot close it. New history-warning inspection deduplicates/caches source versions to avoid adding per-repeat reads.
+
+**Core-fix pass 2026-12-05 — MIXED.** Assembly GET reads and read-only POST geometry now participate in document cancellation; closed/replaced assemblies cannot leave client reads and progress alive. Cancellation regressions pass. Already-running backend work, representative cold-load timing and 500-instance Full FPS remain open. See `issues_fix_log.md` for validation.
+
 **Goal audit 2026-12-05 — OPEN — PERFORMANCE / USER PRIORITIZATION. The retained assembly-loading audit still falls short of the sub-five-second and large-instance goals; the final measured 500-hinge Full rate is only about 1.9–2.4 fps. Preserve the unresolved selector/state evidence discrepancy and distinguish repeated-instance from unique-part cost. Next work is an isolated cold-load/render profile with new artifact names, then targeted optimization; do not close this based on ISSUE-79 selection improvements.**
 
 - **Status:** `[~]` PARTIAL for measured cold-load/GPU limits. Implementation, final frontend, post-fix smoke, hardware measurements and cleanup are complete. This follows ISSUE-79's resolved selection/recoloring defects and does not reopen them. Sub-five-second cold loading and historical 2,000/5,000-instance targets remain unmet.
@@ -6183,6 +6202,10 @@ evidence: [.development-artifacts/vr-temporal-fix-20261015/index.html](.developm
 
 
 ## ISSUE-82 — Producer parameter edits retain stale downstream routing (2026-10-14, PARTIAL)
+
+**Deeper follow-up 2026-12-05 — WARNING MITIGATION FIXED.** User-requested warning symbols now identify parts with missing roots, unsupported root versions, unsupported commands or invalid command metadata. Hover/accessible text: “This part may load, but its history is not replayable and may result in errors.” The symbol appears beside the standalone loadout selector and beside assembly instances. Read-only support endpoints use the existing command-contract registry, never replay, certify, or migrate parts. Repeated assembly sources share versioned, document-scoped results. Three backend and two UI tests plus real part/assembly hover coverage pass; source hashes are unchanged. This completes the requested mitigation, not general legacy regeneration.
+
+**Core-fix pass 2026-12-05 — FAILED.** Remaining unsupported/legacy-history scope was not resolved. Existing truthful producer/downstream regeneration passes all eight recipe-edit tests, including poisoned recovery data and concurrent publication. Missing authoring operations cannot be recovered by inventing history or trusting snapshots. A concrete refused recipe and its missing user-facing replay operation remain needed; compound/CPD coverage is not claimed. See `issues_fix_log.md` for validation.
 
 **Goal audit 2026-12-05 — PARTIAL — HISTORY COVERAGE REVIEW. Current recipe evaluation documentation still publishes unsupported selection/command boundaries; the recorded producer regeneration fix is not blanket legacy-history support. Keep general unsupported/legacy regeneration and unverified compound/CPD branches open. Next action is to identify the exact refused recipe and capability boundary before implementing its user-facing replayable operation; do not repair it by trusting recovery snapshots. No molecular replay or CPD execution was performed in this audit.**
 
@@ -8239,6 +8262,8 @@ Evidence: `docs/audits/vr_gpu_iterations_20261021.json`. Main.js task LOC delta:
 
 ## ISSUE-105 — Close Session smoke leaves operation-progress overlay visible (2026-10-27)
 
+**Core-fix pass 2026-12-05 — FIXED.** Document reset retires document-owned progress immediately, including completed requests awaiting minimum-visible timers and in-flight mutations, without aborting mutations or hiding independent owners. Real Close Session browser coverage passes with held geometry and a late roll response. See `issues_fix_log.md` for validation.
+
 **Goal audit 2026-12-05 — OPEN — INTERMITTENT CLOSE-SESSION CLEANUP / APP REPRODUCTION. The actual smoke test still asserts that #op-progress loses visible after closing a loaded document; current progress UI tracks concurrent owners. Later unrelated smoke passes do not identify the root cause or prove this intermittent report resolved. Next action is the isolated Close Session case with progress-token acquisition/release diagnostics and document-reset timing; do not blindly hide all owners or attribute it to the inventory menu. No browser reproduction was run in this batch.**
 
 - Status: open; observed during Nanobase inventory validation outside the feature workflow.
@@ -8400,6 +8425,10 @@ Evidence: `.development-artifacts/scaffold-sequence-scope-validation.json`.
 
 
 ## ISSUE-179 — Live oxDNA intermittently stalls despite smooth playback (2026-11-09)
+
+**Deeper follow-up 2026-12-05 — MIXED — SNAPSHOT FAILURE DIAGNOSTICS FIXED.** The producer already retained the last valid frame identity on capture failure, but the UI ignored its error and reported healthy Live status; successful captures also retained the stale error indefinitely. The worker now clears capture errors on success; the UI reports snapshot unavailable/retrying and resumes normal presentation after recovery. The fake-engine capture regression, 38 controller tests and real-display browser error/recovery check pass. Native slow-producer/transport acceptance still needs a matched job trace; no new scientific run was launched.
+
+**Core-fix pass 2026-12-05 — MIXED.** Live playback no longer caps measured producer cadence at two seconds. The first interval initializes cadence, later intervals smooth it. A steady three-second producer regression runs 120 simulated seconds without underruns. Playback/controller and real display checks with intercepted frames pass; no new native simulation was run, so MV-59 remains unqualified. See `issues_fix_log.md` for validation.
 
 **Goal audit 2026-12-05 — LIVE SOFTWARE FIX RETAINED; MV-59 VISUAL CONFIRMATION OPEN. Current Live adoption uses frame identity (with burst fallback), consistent with the atomic snapshot/queued-playback correction. Deterministic capture/jitter results below remain historical; this batch ran no native simulation or new playback checks. Next acceptance must observe native Live timing/queue behavior and distinguish source, network and render stalls using the existing diagnostics.**
 
@@ -8689,6 +8718,8 @@ replay remains unverified and no derived part was published.
 
 ## ISSUE-279 — Partial video endpoint rounds to frame grid (2026-11-29)
 
+**Core-fix pass 2026-12-05 — FIXED.** Partial endpoints omit constant-frame-rate metadata for both formats. MediaBunny 1.61.3 is pinned with an idempotent postinstall patch emitting explicit WebM BlockDuration for variable-rate video. Vite consumes patched ESM directly to avoid stale optimized dependencies. Real encode/demux checks verified WebM and MP4 durations of 0.25 and 0.30 seconds at 10 FPS; whole frames retain FPS metadata. See `issues_fix_log.md` for validation.
+
 **Goal audit 2026-12-05 — PARTIAL — MP4 FIX RETAINED; WEBM ENDPOINT ROUNDING OPEN. Current encoder omits fixed-FPS track metadata only for partial MP4 endpoints; WebM retains it. This matches the documented muxer limitation and must not be marked globally resolved from mocked frame timestamps. Next work requires actual WebM duration/BlockDuration support and browser-encoded measurement at a partial endpoint, preserving full-frame behavior.**
 
 Browser encoding of 0.25 s at 10 fps yielded 0.20 s in new MP4 and 0.30 s in
@@ -8969,6 +9000,10 @@ Exiting also restored the entry-time (stale) selection material.
 
 ## ISSUE-297 — [x] Background export looked stuck on frame 1; slow graphics preparation (2026-12-01)
 
+**Deeper follow-up 2026-12-05 — MIXED — RETRY AND FAILURE CLEANUP FIXED.** Two new regressions reproduced cancelled-future reuse on immediate retry and orphaned temporary payloads after failed atomic publication. Forget now retires the exact pending future before cancellation, completion callbacks cannot evict a replacement, and failed encoding publication cleans its temporary file. Seven EM cache tests pass. Global prewarming remains bounded; this does not establish end-to-end 90-frame 1080p preparation throughput.
+
+**Core-fix pass 2026-12-05 — MIXED.** EM speculative prewarming is capped globally at four outstanding jobs per executor, replacing four per archive. An eight-archive regression verifies the bound; five cache tests pass. Existing progress fixes stand. Representative complete export throughput and quality/convergence targets remain open. See `issues_fix_log.md` for validation.
+
 **Goal audit 2026-12-05 — PROGRESS MODEL VERIFIED; PERFORMANCE CLAIMS REQUIRE MEASUREMENTS. Current per-stage card tests passed (five cases within 18 total), and worker preparation waits for tracked geometry settlement. This supports stage presentation, not fresh proof that every reported triangulation/upload/compression bottleneck is resolved; retain representative preparation timings as performance review before claiming a speed target. The nested December 4 ISSUE-302 discriminator follow-up is confirmed in current `part_join_command.py`: legacy Corner excludes mode=free and corner_t is distinct. Broader saved free-movement molecular qualification remains open.**
 
 A 90-frame 1080p trajectory-EM export showed "EM field ready for this trajectory
@@ -9038,6 +9073,10 @@ as the existing deformation-history runner. Normal and failed test runs still
 use owned-process verification before scratch removal.
 
 ## ISSUE-311 — [ ] Fresh display cache can report SQLite locked (2026-12-04)
+
+**Deeper follow-up 2026-12-05 — MIXED — CONCURRENT READERS FIXED.** A real exclusive writer still defeated the previous timestamp-only fix at CREATE TABLE. Cache connections now use WAL, avoiding journal-mode transitions once configured. The regression failed before and passes after; existing reads survive both immediate and exclusive writers. Eight concurrent threads and four independent processes initialize fresh databases successfully. Twelve cache tests pass, with the molecular Corner fixture excluded. An externally held pre-initialization schema lock still uses bounded fallback; no timeout increase, polling loop or user-cache deletion. Broad intermittent application incidence is not certified eliminated.
+
+**Core-fix pass 2026-12-05 — MIXED.** Valid cached payloads survive contention on the optional eviction timestamp write, with a zero-timeout best-effort touch. A real BEGIN IMMEDIATE writer regression passes. Fresh/exclusive schema-lock contention still falls back to native computation. Cache suite: 9 passed, 1 molecular-fixture case deselected. See `issues_fix_log.md` for validation.
 
 **Implementation follow-up 2026-12-05 — PARTIAL FIX, CONTENTION STILL OPEN.**
 A real exclusive SQLite writer reproduces CREATE TABLE failure after the existing

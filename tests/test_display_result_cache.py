@@ -194,3 +194,81 @@ def test_locked_initialization_closes_connection_and_recovers(tmp_path, monkeypa
         blocker.close()
         for db in opened:
             db.close()
+
+
+def test_writer_does_not_discard_a_valid_cache_hit(source):
+    item = cache.DisplayResult(source)
+    payload = {'nucleotides': [], 'helix_axes': []}
+    item.save(payload)
+    blocker = sqlite3.connect(item.path)
+    try:
+        blocker.execute('BEGIN IMMEDIATE')
+        assert item.load() == payload
+        assert item.status == 'hit'
+    finally:
+        blocker.rollback()
+        blocker.close()
+
+
+def test_exclusive_cache_writer_does_not_block_existing_readers(source):
+    item = cache.DisplayResult(source)
+    payload = {'nucleotides': [], 'helix_axes': []}
+    item.save(payload)
+    blocker = sqlite3.connect(item.path)
+    try:
+        blocker.execute('BEGIN EXCLUSIVE')
+        blocker.execute('UPDATE results SET touched=0')
+        assert item.load() == payload
+    finally:
+        blocker.rollback()
+        blocker.close()
+
+
+def test_concurrent_fresh_initialization(tmp_path):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+    path = tmp_path / 'fresh.sqlite3'
+    barrier = Barrier(8)
+    def connect(_):
+        barrier.wait(timeout=5)
+        db = cache._connect(path)
+        try:
+            return db.execute('SELECT count(*) FROM results').fetchone()[0]
+        finally:
+            db.close()
+    with ThreadPoolExecutor(8) as pool:
+        assert list(pool.map(connect, range(8))) == [0] * 8
+
+
+def test_fresh_initialization_across_processes(tmp_path):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+    path = tmp_path / 'multi-process.sqlite3'
+    script = '''
+import sys
+from backend.api.display_result_cache import _connect
+from pathlib import Path
+print('ready', flush=True)
+sys.stdin.readline()
+db = _connect(Path(sys.argv[1]))
+try:
+    assert db.execute('SELECT count(*) FROM results').fetchone() == (0,)
+finally:
+    db.close()
+'''
+    barrier = Barrier(4)
+    def worker(_):
+        with subprocess.Popen([sys.executable, '-c', script, str(path)],
+                              stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                              text=True) as process:
+            try:
+                assert process.stdout.readline().strip() == 'ready'
+                barrier.wait(timeout=20)
+                _, errors = process.communicate('\n', timeout=20)
+                assert process.returncode == 0, errors
+            finally:
+                if process.poll() is None:
+                    process.kill()
+                    process.wait()
+    with ThreadPoolExecutor(4) as pool:
+        list(pool.map(worker, range(4)))

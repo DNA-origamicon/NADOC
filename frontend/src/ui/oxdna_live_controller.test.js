@@ -167,6 +167,19 @@ describe('initOxdnaLive factory', () => {
   })
   afterEach(() => { clearDom(); vi.clearAllMocks() })
 
+  it('reports transient snapshot failures and resumes on the next valid frame', async () => {
+    api.getOxdnaLiveFrame.mockResolvedValue({ ready: true, status: 'running', error: 'frame: capture unavailable', positions: [{}], frame_id: 1 })
+    const live = make()
+    try {
+      await live.toggle()
+      await vi.waitFor(() => expect(els['oxdna-jobs-live-status'].textContent).toContain('snapshot unavailable'))
+      expect(display.displayLiveFrame).not.toHaveBeenCalled()
+      api.getOxdnaLiveFrame.mockResolvedValue({ ready: true, status: 'running', error: null, positions: [{}], frame_id: 2, n_positions: 1, n_bursts: 2 })
+      await vi.waitFor(() => expect(display.displayLiveFrame).toHaveBeenCalled(), { timeout: 1500 })
+      expect(els['oxdna-jobs-live-status'].textContent).not.toContain('unavailable')
+    } finally { await live.stop() }
+  })
+
   it('starts PEG using its own capability and displays PEG CM frames, then stops', async () => {
     job.run_config = { surface_strands: { material: 'PEG', enabled: true } }
     api.oxdnaLiveAvailable.mockResolvedValue({ available: false, peg: { available: true } })

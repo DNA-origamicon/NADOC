@@ -18,6 +18,13 @@ metadata:
 
 # Photo mode
 
+## Native preview reset ordering — December 5, 2026
+
+Latest camera resets wait for pending native work to finish, preventing obsolete
+completion from repopulating the next camera sample count. Four focused tests
+and the real OptiX idle-preview check pass. The 200 ms quality target remains
+unproven. See the ten-issue receipt in `issues_fix_log.md`.
+
 ## Worker startup audit — December 5, 2026
 
 See [audit](../docs/audits/video_startup_20261205/README.md). New workers reject

@@ -21,7 +21,7 @@ export function createAssemblyLoadDefaults({ api, setColoringMode, updateReprRad
 
 /** Owns assembly-mode transitions and incremental renderer updates. */
 export function initAssemblyModeSync({
-  store, animPanel, setDesignGeometryVisible: _setDesignGeometryVisible,
+  store, animPanel, getAnimPanel = () => animPanel, setDesignGeometryVisible: _setDesignGeometryVisible,
   assemblyPanel, applyAssemblyLoadDefaults: _applyAssemblyLoadDefaults,
   runAssemblyRebuild: _runAssemblyRebuild, controls,
   updateFixedLockPositions: _updateFixedLockPositions, canvas,
@@ -46,7 +46,7 @@ export function initAssemblyModeSync({
     const activeChanged   = newState.activeInstanceId  !== prevState.activeInstanceId
 
     if (modeChanged) {
-      animPanel?.setAssemblyMode(newState.assemblyActive)
+      getAnimPanel()?.setAssemblyMode(newState.assemblyActive)
       if (newState.assemblyActive) {
         _setDesignGeometryVisible(false)
         assemblyPanel.show()

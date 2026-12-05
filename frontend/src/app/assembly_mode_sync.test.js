@@ -5,7 +5,7 @@ import { createAssemblyLoadDefaults, initAssemblyModeSync } from './assembly_mod
 
 const stub = () => vi.fn()
 
-function harness() {
+function harness(overrides = {}) {
   let subscriber
   const elementTarget = { addEventListener: stub(), removeEventListener: stub() }
   const deps = {
@@ -53,11 +53,19 @@ function harness() {
     clusterGlowLayer: { clear: stub() },
     getClusterPanel: () => null,
   }
-  initAssemblyModeSync(deps)
+  initAssemblyModeSync({ ...deps, ...overrides })
   return { deps, subscriber }
 }
 
 describe('initAssemblyModeSync', () => {
+  it('resolves the animation panel after its later initialization', () => {
+    let panel = null
+    const { subscriber } = harness({ animPanel: null, getAnimPanel: () => panel })
+    panel = { setAssemblyMode: stub() }
+    subscriber({ assemblyActive: true, currentAssembly: { instances: [], joints: [] }, activeInstanceId: null },
+      { assemblyActive: false, currentAssembly: null, activeInstanceId: null })
+    expect(panel.setAssemblyMode).toHaveBeenCalledWith(true)
+  })
   it('normalizes assembly load representation in one batched persistence call', async () => {
     const api = { batchPatchInstances: vi.fn(() => Promise.resolve()) }
     const setColoringMode = stub()

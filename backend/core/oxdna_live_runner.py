@@ -229,6 +229,8 @@ class LiveSession:
             return
         with self._lock:
             self._latest = positions
+            if self.error and self.error.startswith("frame:"):
+                self.error = None
             # Publish identity and coordinates atomically. A reader during frame
             # construction must not see old coordinates tagged as a new burst.
             self._published_bursts = self._n_bursts

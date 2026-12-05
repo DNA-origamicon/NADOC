@@ -93,7 +93,7 @@ function _signalDesignChanged({
   }
 }
 import { showToast } from '../ui/toast.js'
-import { showOpProgress, hideOpProgress, setOpProgressLabel } from '../ui/op_progress.js'
+import { showOpProgress, hideOpProgress, setOpProgressLabel, updateOpProgress } from '../ui/op_progress.js'
 import { notifyRequestFailure, notifyRequestSuccess, pokeProbe } from '../shared/connection_monitor.js'
 import { docHeaders, docHeadersFor, docKey, docKeyFor, getDocId } from '../shared/doc_id.js'
 import { createAssemblySimulationContext } from './simulation_context.js'
@@ -491,7 +491,7 @@ async function _performRequest(method, path, body, { signal, suppressBusy = fals
   }
   const version = _documentRequests.capture()
   if (sequenceActivity.pending && /^\/design\/(?:overhang|connection-versions|geometry)/.test(path)) suppressBusy = true
-  const scoped = docId === undefined && /^\/design(?:\/|\?|$)/.test(path)
+  const scoped = docId === undefined && /^\/(?:design|assembly)(?:\/|\?|$)/.test(path)
   const retired = () => scoped && !_documentRequests.isCurrent(version)
   if (!skipSimulationPrepare && docId === undefined) {
     await _ensureAssemblySimulation(path, { method, timeoutMs, protectedRetry })
@@ -534,7 +534,8 @@ async function _performRequest(method, path, body, { signal, suppressBusy = fals
   // default so it never aborts a legitimately long op; the fast "is the server
   // actually wedged?" signal comes from pokeProbe() below, not from this ceiling.
   const _timeoutCtrl = new AbortController()
-  const untrack = scoped && method === 'GET' ? _documentRequests.track(_timeoutCtrl) : () => {}
+  const displayRead = method === 'GET' || (method === 'POST' && /^\/assembly\/geometry(?:\?|$)/.test(path))
+  const untrack = scoped && displayRead ? _documentRequests.track(_timeoutCtrl) : () => {}
   const _timeoutTimer = setTimeout(
     () => _timeoutCtrl.abort(new DOMException('Request timed out', 'TimeoutError')), timeoutMs)
   if (signal) {
@@ -590,6 +591,7 @@ async function _performRequest(method, path, body, { signal, suppressBusy = fals
     finishOperationTiming(operationTrace, { status: 'Superseded', phase: 'document-reset' })
   }
   _timeoutCtrl.signal.addEventListener('abort', retireDisplay, { once: true })
+  const untrackDisplay = scoped ? _documentRequests.trackDisplay(retireDisplay) : () => {}
   let r, json, tNetwork = 0
   try {
     r = await fetch(`${BASE}${path}`, opts)
@@ -629,11 +631,12 @@ async function _performRequest(method, path, body, { signal, suppressBusy = fals
       const wait = Math.max(0, _BUSY_POPUP_MIN_VISIBLE_MS - visibleFor)
       const hide = () => {
         hideOpProgress(_busyToken)
+        untrackDisplay()
         _emitRequestDiagnostic({ phase: 'busy-hide', id: diagnosticId, method, path })
       }
       if (wait > 0) setTimeout(hide, wait)
       else hide()
-    }
+    } else untrackDisplay()
   }
   const tTotal = performance.now() - t0
   _emitRequestDiagnostic({
@@ -4168,31 +4171,33 @@ export async function rollMdJobDesign(jobId) {
  * through the complete sync; the generic request popup starts after five seconds and
  * used to disappear before the subsequent geometry/render work was finished. */
 async function _rollJobDesign(engine, jobId) {
-  showOpProgress(
+  const version = _documentRequests.capture()
+  const progress = showOpProgress(
     'Switching simulation loadout',
     'Restoring the design saved with this job…',
     { indeterminate: true },
   )
+  const untrackDisplay = _documentRequests.trackDisplay(() => hideOpProgress(progress))
   // Yield once so the popup is painted before snapshot decoding can occupy either side.
   await new Promise(resolve => {
     if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => resolve())
     else setTimeout(resolve, 0)
   })
   try {
+    if (!_documentRequests.isCurrent(version)) return null
     const json = await _request(
       'POST', `/${engine}/jobs/${jobId}/roll-design`, undefined,
       { suppressBusy: true },
     )
-    if (!json) return null
-    setOpProgressLabel(
-      'Switching simulation loadout',
-      'Loading geometry and rebuilding the 3D view…',
-    )
+    if (!json || !_documentRequests.isCurrent(version)) return null
+    updateOpProgress(progress, { label: 'Loading geometry and rebuilding the 3D view…' })
     await _syncFromDesignResponse(json, { transient: true })
-    setOpProgressLabel('Switching simulation loadout', '3D view updated')
+    if (!_documentRequests.isCurrent(version)) return null
+    updateOpProgress(progress, { label: '3D view updated' })
     return json
   } finally {
-    hideOpProgress()
+    hideOpProgress(progress)
+    untrackDisplay()
   }
 }
 
@@ -5202,6 +5207,11 @@ export async function convertHistory({ apply = false, expectedRevision = null } 
   if (!json || !apply || !json.design) return json
   await _syncFromDesignResponse(json)
   return json
+}
+
+export function getPartHistorySupport(instanceId = null) {
+  const path = instanceId ? `/assembly/instances/${encodeURIComponent(instanceId)}/history-support` : '/design/history-support'
+  return _request('GET', path, undefined, { suppressBusy: true })
 }
 
 /** Save current in-memory design to an explicit workspace path.
