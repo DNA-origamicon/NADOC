@@ -1,3 +1,5 @@
+import {createEMMapJob} from './em_map_job.js'
+import {createEMMapDisplay} from '../scene/em_map_display.js'
 import {initEMKeyframes} from './em_keyframes.js'
 import { EM_DEFAULTS, loadEMSettings, saveEMSettings, opticalSettings } from './em_settings.js'
 import {initEMLegend} from './em_legend.js'
@@ -30,7 +32,7 @@ export function captureEMParticles({ state, nanoparticleSubsystem, assemblyRende
     particles = nanoparticleSubsystem.getQuenchingParticles()
   }
   if (particles.some(p => p.kind !== 'gold_nanosphere')) throw new Error('This experimental model supports gold spheres only; other particle materials cannot be silently omitted.')
-  if (particles.length < 1 || particles.length > 64) throw new Error('EM analysis requires 1–64 gold nanospheres across the current part or assembly.')
+  if (particles.length < 1 || particles.length > 1024) throw new Error('EM analysis requires 1–1024 gold nanospheres across the current part or assembly.')
   return particles.map(p => ({ id: p.id, diameter_nm: p.diameter_nm,
     center_nm: [p.pos.x, p.pos.y, p.pos.z] }))
 }
@@ -38,7 +40,14 @@ export function captureEMParticles({ state, nanoparticleSubsystem, assemblyRende
 export function initEMAnalysis({ scene, store, nanoparticleSubsystem, assemblyRenderer, api,
   rightSidebar = null, addFrameCallback, removeFrameCallback, overlayFactory = createEMFieldOverlay, simulationDisplays = null }) {
   let panel = null, overlay = null, result = null, controller = null, generation = 0, signature = null
-  let interval = null, started = 0, lastCheck = 0
+  let lastCheck = 0, mapJob = null, retirement = null
+  const progress = ({stage, completed, total} = {}) => {
+    if (!panel) return
+    panel.querySelector('[data-progress-label]').textContent = stage || 'Working…'
+    const bar=panel.querySelector('[data-progress]')
+    if (total > 0) {bar.max=total;bar.value=completed ?? 0} else bar.removeAttribute('value')
+  }
+  const mapDisplay=createEMMapDisplay({scene,overlayFactory,onProgress:progress})
   const legend=initEMLegend(scene)
   const button = document.getElementById('menu-tools-em-analysis')
   const railButton=document.querySelector('#right-tab-strip [data-tab="em"]')
@@ -58,17 +67,20 @@ export function initEMAnalysis({ scene, store, nanoparticleSubsystem, assemblyRe
     if (!panel || (!result && !controller)) return
     if (controller) throw new Error('Wait for the EM calculation to finish before exporting.')
     if (fingerprint() !== signature) { invalidate(); throw new Error('Particle positions changed. Recalculate EM before exporting.') }
-    redraw()
+    return redraw(true)
   })
   function cancel(message = 'Cancelled.') {
     generation++; controller?.abort(); controller = null
-    clearInterval(interval); interval = null
+    const previousJob=mapJob;mapJob=null
+    if(previousJob)retirement=Promise.all([retirement,previousJob.dispose()]).then(()=>{},()=>{})
+    mapDisplay.clear(); result=null; overlay?.clear()
+    if(panel)panel.querySelector('[data-download]').disabled=true
     if (panel) { panel.querySelector('[data-bare-retry]').hidden = true; panel.querySelector('[data-run]').disabled = false; panel.querySelector('[data-cancel]').disabled = true }
-    status(message)
+    status(message); progress({stage:message,completed:0,total:1})
   }
   function invalidate() {
     cancel('Particle configuration changed. Recalculate the field map.')
-    result = null; signature = null; overlay?.clear()
+    result = null; signature = null
     if (panel) panel.querySelector('[data-download]').disabled = true
   }
   function check() {
@@ -76,18 +88,20 @@ export function initEMAnalysis({ scene, store, nanoparticleSubsystem, assemblyRe
     lastCheck = performance.now()
     try { if (fingerprint() !== signature) invalidate() } catch { invalidate() }
   }
-  function redraw() {
+  function redraw(strict=false) {
     if (!panel) return
     updateEMPanel(panel)
     if (!result) return
-    overlay.show(result, { mode: panel.querySelector('[data-mode]').value,
+    const options = { mode: panel.querySelector('[data-mode]').value,
       slice: Number(panel.querySelector('[data-slice]').value), minimum: Number(panel.querySelector('[data-minimum]').value),
-      ...loadEMColors(), dotSize: Number(panel.querySelector('[data-dot-size]').value), lighting:panel.querySelector('[data-lighting]').value })
+      ...loadEMColors(), dotSize: Number(panel.querySelector('[data-dot-size]').value), lighting:panel.querySelector('[data-lighting]').value }
+    if(result.map_id) return mapDisplay.show(result,mapJob,options).catch(error=>{status(error.message);progress({stage:error.message,completed:0,total:1});if(strict===true)throw error})
+    overlay.show(result,options)
   }
   async function run() {
     if([...panel.querySelectorAll('input:not(:disabled)')].some(input=>!input.reportValidity()))return
     cancel('Preparing current particle snapshot…')
-    overlay.clear(); result = null; panel.querySelector('[data-download]').disabled = true
+    result = null; panel.querySelector('[data-download]').disabled = true
     const current = generation
     try {
       const particles = capture()
@@ -95,33 +109,29 @@ export function initEMAnalysis({ scene, store, nanoparticleSubsystem, assemblyRe
       const payload = { particles, ...opticalSettings(Object.fromEntries(Object.keys(EM_DEFAULTS).map(key=>[key,panel.querySelector(`[data-${key}]`).value]))) }
       controller = new AbortController()
       panel.querySelector('[data-run]').disabled = true; panel.querySelector('[data-cancel]').disabled = false
-      started = performance.now()
-      const update = () => status(`Solving ${payload.wavelength_nm} nm field · ${((performance.now() - started) / 1000).toFixed(0)} s elapsed`)
-      update(); interval = setInterval(update, 1000)
-      let requestError = null
-      const next = await api._request('POST', '/em-analysis/solve', payload,
-        { signal: controller.signal, timeoutMs: 190000, suppressBusy: true, protectedRetry: false,
-          onError: (status, detail) => {
-            requestError = api.errorDetailToMessage?.(detail)
-              ?? (typeof detail === 'string' ? detail : detail?.message || `EM analysis failed (HTTP ${status}).`)
-          } })
+      if(retirement)await retirement
+      if(generation!==current||!panel)return
+      mapJob=createEMMapJob(api,entry=>{if(generation===current)progress(entry)})
+      const next=await mapJob.solve({...payload,prepare_smooth:panel.querySelector('[data-mode]').value==='smooth'})
       if (generation !== current || !panel) return
       if (fingerprint() !== signature) { invalidate(); return }
-      if (!next) throw new Error(requestError || 'The EM request ended without a result. Try Calculate again.')
+      if (!next) throw new Error('The EM request ended without a result. Try Calculate again.')
       result = next
-      clearInterval(interval); interval = null; controller = null
-      panel.querySelector('[data-run]').disabled = false; panel.querySelector('[data-cancel]').disabled = true
       panel.querySelector('[data-download]').disabled = false
       status(`${particles.length} sphere(s) · minimum gap ${next.gap_nm === null ? 'n/a' : next.gap_nm.toFixed(2) + ' nm'}\n` +
         `${next.dna_shell ? 'DNA shell: ' + next.dna_shell.thickness_nm.toFixed(2) + ' nm, n=' + next.dna_shell.refractive_index + ' (' + next.dna_shell.model + ')\n' : ''}` +
         `Sampled peak ${next.peak_intensity.toFixed(2)}× intensity · ${next.elapsed_seconds.toFixed(2)} s solver time\n` +
         `Multipole order ${next.multipole_order}; probe change ${(100 * next.probe_relative_error).toFixed(3)}%. ` +
-        (next.sampling?.layout === 'octree'
-          ? `Adaptive samples: ${next.sampling.sample_count}; cell widths ${next.sampling.minimum_cell_width_nm.toFixed(2)}–${next.sampling.maximum_cell_width_nm.toFixed(2)} nm. ${next.sampling.gap_refined_cells ?? 0} close-gap cells refined ×4.${next.sampling.budget_limited ? ' Sample budget reached; increase quality to refine further.' : ''}\n`
+        (next.sampling?.maximum_base_spacing_nm ? `Density floor: ≤${next.sampling.maximum_base_spacing_nm} nm base spacing across ${next.sampling.particle_count ?? 1} particle(s).\n` : '') +
+        (next.sampling?.layout === 'tiled'
+          ? `${next.sampling.sample_count.toLocaleString()} samples in ${next.tile_count} tiles.${next.sampling.budget_limited ? ' Adaptive refinement limit reached in some tiles; compare resolutions.' : ''}\n`
+          : next.sampling?.layout === 'octree'
+          ? `Adaptive samples: ${next.sampling.sample_count}; cell widths ${next.sampling.minimum_cell_width_nm.toFixed(2)}–${next.sampling.maximum_cell_width_nm.toFixed(2)} nm. ${next.sampling.gap_refined_cells ?? 0} close-gap cells refined ×4.${next.sampling.budget_limited ? ' Surface refinement budget reached; nominal surface spacing remains unresolved.' : ''}\n`
           : 'Grid spacing ' + next.upper_nm.map((v, i) => ((v - next.lower_nm[i]) / (next.shape[i] - 1)).toFixed(2)).join(' × ') + ' nm.\n') +
         (next.sampling?.field_refinement ? `Field refinement: ${next.sampling.field_refinement.rounds} passes, ${next.sampling.field_refinement.refined_cells} cells refined.${next.sampling.field_refinement.limit_reached ? ' Refinement limit reached; unresolved variation remains.' : ''}\n` : '') +
         `E direction: ${next.polarization_world.map(v => v.toFixed(3)).join(', ')}; k: ${next.propagation_world.map(v => v.toFixed(3)).join(', ')}`)
-      redraw()
+      await redraw()
+      if(generation===current){controller=null;panel.querySelector('[data-run]').disabled=false;panel.querySelector('[data-cancel]').disabled=true}
     } catch (error) {
       if (generation === current && panel) {
         cancel(error.message || 'EM analysis failed.')
@@ -143,7 +153,8 @@ export function initEMAnalysis({ scene, store, nanoparticleSubsystem, assemblyRe
   function configure(settingsOnly=false){
     if(!panel)return
     for(const key of ['run','download'])panel.querySelector(`[data-${key}]`).parentElement.hidden=settingsOnly===true
-    panel.querySelector('[data-clear]').hidden=settingsOnly===true
+    panel.querySelector('.em-secondary').hidden=settingsOnly===true
+    panel.querySelector('[data-progress-region]').hidden=settingsOnly===true
     if(settingsOnly===true)status('These settings apply to the simulation EM visualization.')
   }
   function open(settingsOnly = false, reveal = true) {
@@ -197,6 +208,7 @@ export function initEMAnalysis({ scene, store, nanoparticleSubsystem, assemblyRe
     }
     panel.querySelector('[data-download]').onclick = () => {
       if (!result) return
+      if(result.map_id){mapJob.download();return}
       const url = URL.createObjectURL(new Blob([JSON.stringify(result)], { type: 'application/json' }))
       const a = document.createElement('a'); a.href = url; a.download = `em-analysis-${result.wavelength_nm ?? 520}nm.json`; a.click()
       setTimeout(() => URL.revokeObjectURL(url), 1000)
@@ -213,5 +225,5 @@ export function initEMAnalysis({ scene, store, nanoparticleSubsystem, assemblyRe
   const keyframes = simulationDisplays ? initEMKeyframes({scene,api,displays:simulationDisplays,onStart:invalidate,captureSimulation:()=>captureEMParticles({state:{},nanoparticleSubsystem})}) : null
   railButton?.addEventListener('click',standalone)
   button?.addEventListener('click', open)
-  return { open, close, dispose() { availability.dispose(); unregisterCloud(); unregisterClear(); unregisterExport(); simulation?.dispose(); keyframes?.dispose(); cancel(); removeFrameCallback?.(check); overlay?.dispose(); panel?.remove(); panel=null; legend.dispose(); railButton?.removeEventListener('click',standalone); window.removeEventListener('nadoc:em-colors',redraw); button?.removeEventListener('click', open) } }
+  return { open, close, dispose() { availability.dispose(); unregisterCloud(); unregisterClear(); unregisterExport(); simulation?.dispose(); keyframes?.dispose(); cancel(); removeFrameCallback?.(check); overlay?.dispose(); mapDisplay.dispose(); panel?.remove(); panel=null; legend.dispose(); railButton?.removeEventListener('click',standalone); window.removeEventListener('nadoc:em-colors',redraw); button?.removeEventListener('click', open) } }
 }

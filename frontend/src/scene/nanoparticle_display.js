@@ -30,3 +30,15 @@ export function createNanoparticleMesh(particle, material) {
   mesh.applyMatrix4(nanoparticlePoseMatrix(particle))
   return mesh
 }
+
+/** Exact Full surface connector shared by part and assembly views. */
+export function nanoparticleSurfaceConnector(particle, conjugation, record, geometry) {
+  const matrix = nanoparticlePoseMatrix(particle), radius = particle.diameter_nm / 2
+  const dir = new THREE.Vector3(...record.site_local)
+  const sulfur = dir.clone().multiplyScalar(radius).applyMatrix4(matrix)
+  const strandNucs = geometry.filter(n => n.strand_id === record.strand_id)
+  const rootNuc = strandNucs.find(n => conjugation.attach_end === '3p' ? n.is_three_prime : n.is_five_prime) ?? strandNucs[0]
+  const dna = rootNuc?.backbone_position ? new THREE.Vector3(...rootNuc.backbone_position)
+    : dir.clone().multiplyScalar(radius + conjugation.spacer_nm).applyMatrix4(matrix)
+  return { sulfur, dna, dir }
+}

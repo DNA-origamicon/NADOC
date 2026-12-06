@@ -15,7 +15,9 @@ export function updateVolumeColors(mesh,options){
 /** One instanced hull per retained tetrahedron. Hulls only bound ray intervals;
  * they are never drawn as colored surfaces or exported into a tracing BVH. */
 export function createEMVolume(result,grid,options={}){
- const cells=prepareVolumeCells(result,grid,options.minimum??3)
+ return createEMVolumeFromCells(prepareVolumeCells(result,grid,options.minimum??3),options)
+}
+export function createEMVolumeFromCells(cells,options={}){
  if(!cells.count)return []
  const geometry=new THREE.InstancedBufferGeometry()
  geometry.setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(36),3))

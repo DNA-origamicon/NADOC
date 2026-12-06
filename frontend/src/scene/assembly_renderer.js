@@ -1,3 +1,4 @@
+import { createAssemblyNanoparticles } from './assembly_nanoparticles.js'
 import { retainAssemblyContext } from './assembly_context_scene.js'
 import { assemblyRenderSourceKey } from '../api/assembly_instance_design_cache.js'
 import { geometryLoads } from './geometry_loads.js'
@@ -449,6 +450,7 @@ export function initAssemblyRenderer(scene, store, api) {
   }
 
   function _disposeGroup(entry) {
+    entry.nanoparticles?.dispose()
     geometryLoads.cancel(entry)
     if (_boxHelperGroup === entry.group) {
       scene.remove(_boxHelper)
@@ -641,6 +643,7 @@ export function initAssemblyRenderer(scene, store, api) {
 
   async function _applyRepresentationLoaded(entry, instId, repr) {
     const ticket = entry.representationGeneration = (entry.representationGeneration ?? 0) + 1
+    entry.nanoparticles?.setRepresentation(instId, repr)
     const lod = CG_LOD[repr]
 
     // Always dispose previous non-CG renderers when switching away from them.
@@ -1298,6 +1301,7 @@ export function initAssemblyRenderer(scene, store, api) {
         proteinTraceRenderer: null, hullGroups: [],
         design, helixAxes, nucleotides, labelGroup, overhangNameGroup, arcGroup, xoverResult,
       }
+      entry.nanoparticles = createAssemblyNanoparticles(instanceGroup, design, nucleotides, [inst], () => new THREE.Matrix4())
       _cache.set(inst.id, entry)
 
       // Carry photo-mode annotation hides onto newly built instances so a

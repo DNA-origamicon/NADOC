@@ -1,5 +1,123 @@
 # Issues fix log
 
+## December 6, 2026 — Reuse smooth EM geometry for palette edits — FIXED
+
+The tiled assembly display was clearing and fetching every tile even when only
+the color transfer changed. Smooth glow now retains scalar cells, mesh identity,
+GPU attributes and materials, updating only the 256-entry palette texture and
+color-bound uniforms. The existing palette-version cache key requests a fresh
+GPU integration. Palette/bound edits during loading use the same pending load
+and its final mesh receives the latest settings. Visibility-cutoff and
+scene-illumination changes retain the full preparation path.
+
+Validation: 18 focused display, volume and legend tests passed. The assembly
+browser workflow verified retained mesh identity, no tile requests on palette
+change, and a subsequent GPU integration. Both console-error and teardown smoke
+gates passed; both owned browser roots were verified removed. main.js task LOC
+delta: 0.
+
+## December 6, 2026 — EM legend commits bounds on drag release — FIXED
+
+The EM legend previously published color settings on every pointer movement,
+rebuilding the smooth field repeatedly. It now previews handles, readouts and
+the ramp locally and commits the field color bounds once on pointer release.
+Pointer cancellation, focus loss and disposal discard unfinished drags.
+Numeric bounds still commit on change; palette choices commit on click.
+The shared scale retains live recoloring by default for other visualizations.
+
+Validation: 23 focused frontend tests passed, including both bounds and canceled
+drags. The real assembly browser workflow passed with smooth-field dragging and
+palette selection. Console-error and teardown smoke gates passed; both isolated
+browser roots were verified removed. No molecular documents changed; main.js
+task LOC delta: 0.
+
+## December 5, 2026 — Fine assembly smooth-glow calculation speed — FIXED
+
+The ten-mer optical snapshot benchmark improved from 646.4 s to 91.6 s for Fine
+field-adaptive sampling plus smooth connectivity (162 tiles, ~5.66 million
+samples, bare 30 nm spheres at 520 nm). Baseline profiling was enabled; browser,
+transfer and archive costs are excluded. No molecular document or optical model
+was changed, and the ≤1 nm base-spacing floor remains. Native angular/prefactor
+reuse, bounded completion-based tile scheduling, and pinned MeshPy/TetGen
+connectivity remove the main costs. Mesh acceptance requires exact original
+vertices, complete node coverage and hull volume; Qhull remains the fallback.
+Smooth connectivity is retained per tile, exact cutoff culling reduces response
+work, and glow skips unused point-cloud buffers. All subprocesses are retired on
+Cancel; final archive ordinals remain stable despite completion order.
+
+All 72 focused tests, both assembly browser flows, and both smoke gates passed.
+The dense Fine headless browser flow required an extended interaction allowance;
+its software-GL display/interaction time is not part of the 7.1× numerical claim.
+Independent field error was ≤4.1e-14 across qualified orders/polarizations. See
+`docs/em_analysis.md` and the compact local benchmark evidence for scope/settings.
+
+## December 5, 2026 — Assembly EM maps exceed the global sample budget — FIXED
+
+Snapshot maps now use cancellable disk-backed jobs and bounded spatial tiles.
+Fine retains ≤1 nm base spacing across the full assembly rather than spending a
+fixed global sample allowance. The particles remain in one coupled full-wave
+solution; larger interaction matrices are constructed/read in blocks with an
+independently checked linear residual and the existing 1% field-probe check.
+The sidebar shows real stage/sample/tile progress beneath Clear field and Cancel;
+verbose results are inside a collapsed Details disclosure. Download preserves
+lossless float64 tile data. Smooth rendering shares boundary samples and a single
+combined display volume. Source molecular documents are untouched.
+
+Validation covers >10 million Fine-grid evaluations with an analytic field oracle,
+a real 100-particle/4.2 µm coupled Preview map, native bare/coated solver parity,
+real job cancellation/download/cleanup, and the reopened 20-particle assembly in
+uniform and Fine adaptive browser workflows. The 100-particle Fine full-wave map
+was not run as a production simulation. Display memory still scales with visible
+samples/cells; the job has finite particle, tile and scratch-space limits.
+
+
+## December 5, 2026 — Physical EM density floors and assembly-aware refinement
+
+Added a shared physical-spacing policy with a 588,245-sample resource ceiling.
+Uniform grids use axis-specific counts; adaptive grids begin with physical tiles
+whose maximum width is 4/2/1 nm, then refine surfaces and gaps. Surface work scales
+with particle count and resolves equal-score ties fairly across particle regions.
+Field refinement uses local hotspot thresholds and distributes candidate slots
+across regions, retaining exact solver evaluations and lossless archive geometry.
+Quality labels and result status expose the spacing guarantee. Molecular geometry
+and field equations are unchanged; density is not a convergence certificate.
+main.js LOC delta for this task: 0.
+
+Focused validation: 8 spatial sampling/partition/archive tests, 6 manufactured-field
+refinement tests, 13 EM solve/API tests, 6 assembly admission/field-symmetry tests
+(up to 64 particles) and 26 frontend tests passed. Coverage
+includes elongated assemblies, ten-repeat coverage balance, resource refusal and
+a weaker hotspot beside a much brighter particle. Changed-file lint passes.
+The live twenty-particle field-adaptive browser flow passed in 2.5 minutes,
+including native replay/reopen, density status, rendered field and motion
+invalidation. The first run's solve succeeded, but duplicating the large response
+through Chromium's inspector exceeded its cache; the check now uses the app's
+own displayed result. Both owned scratch roots were verified absent.
+Console and teardown smoke gates passed. The console check was rerun alone after
+a development reload during setup closed its New Design dialog; the unchanged-source
+rerun passed in 18.1 seconds. All smoke scratch roots were verified absent.
+
+## December 5, 2026 — Render inherited nanoparticles in assemblies
+
+Added `scene/assembly_nanoparticles.js` as the shared display adapter for both
+assembly renderers. It uses existing core/material, streptavidin and biotin
+renderers and a shared native surface-connector endpoint helper. Each occurrence
+owns its display transform and visibility; representation changes and source
+replacement/disposal retain the normal lifecycle. The shared renderer includes
+particle extents in its source bounds. No molecular placements, source histories
+or assembly commands change. main.js LOC delta for this task: 0.
+
+Validation: 31 focused frontend tests passed, covering native part display, both
+assembly paths, rotated placements, live transforms, hidden particles, quantum
+dot color, connector endpoints, source reuse, bounds and cleanup. The isolated
+running-app test authored a part through public commands, saved it, added its file
+source, patterned ten instances, reopened the assembly, verified ten visible
+particle cores and distinct world positions, moved an instance, switched its
+representation, hid it and independently replayed the native assembly history.
+The browser scratch root was verified absent.
+Both isolated console-error and teardown smoke gates passed, with scratch cleanup
+verified. Lint retains the same five pre-existing unrelated Python findings.
+
 ## December 5, 2026 — Generate and bind a handle to an unsequenced overhang
 
 Preserved the selected blank overhang through Generate/Create/Apply and derived

@@ -1,3 +1,4 @@
+import { createAssemblyNanoparticles } from './assembly_nanoparticles.js'
 import { assemblyAtomColorContext, assemblyAtomRGB, repaintAssemblyAtoms } from './assembly_atom_colors.js'
 import { geometryLoads } from './geometry_loads.js'
 import { recordOperationMetric } from '../shared/operation_metrics.js'
@@ -1757,6 +1758,8 @@ export function _createSharedInstancingRenderer({ scene, store, api, prepareFull
     if (design.protein_attachments?.length && instancesForKey.some(i => ['full', 'cylinders'].includes(i.representation ?? 'full'))) {
       await _buildProteinTraceBatch(srcEntry, instancesForKey[0].id, helixGroup, instancesForKey)
     }
+    srcEntry.nanoparticles = createAssemblyNanoparticles(helixGroup, design, nucleotides, instancesForKey, _instMat4)
+    if (srcEntry.nanoparticles) srcEntry.instBoundingBox?.union(srcEntry.nanoparticles.localBox)
     markBuildStage('accessories')
     buildTimings.total = performance.now() - buildStarted
     helixGroup.userData.assemblyBuildTimings = buildTimings
@@ -1766,6 +1769,7 @@ export function _createSharedInstancingRenderer({ scene, store, api, prepareFull
   // ── Dispose one source entry ──────────────────────────────────────────────
   function _disposeSource(srcEntry) {
     if (!srcEntry) return
+    srcEntry.nanoparticles?.dispose()
     srcEntry.group.traverse(obj => {
       if (obj.geometry && !obj.geometry.userData?.shared) obj.geometry.dispose()
       if (obj.material) {
@@ -3736,6 +3740,7 @@ export function _createSharedInstancingRenderer({ scene, store, api, prepareFull
     if (!srcEntry) return
     const row = srcEntry.instanceIndex.get(instanceId)
     if (row == null) return
+    srcEntry.nanoparticles?.setTransform(instanceId, matrix4)
     _packMatrixIntoRow(matrix4, srcEntry.xformData, row * 16)
     // Full texture re-upload.  The per-row texSubImage2D optimisation in
     // `_installDirtyUploader` is gated on activeMeshes.length > 0 (the
@@ -4189,6 +4194,7 @@ export function _createSharedInstancingRenderer({ scene, store, api, prepareFull
       const proteinBatches = srcEntry.proteinAbstractBatches ?? []
       for (const [id, row] of srcEntry.instanceIndex.entries()) {
         const vis = _externallyVisible && (selfVisible.get(id) ?? true) && !hidden.has(id)
+        srcEntry.nanoparticles?.setVisible(id, vis)
         srcEntry.visibility[row]        = vis ? 1.0 : 0.0
         srcEntry.visData[row * 16 + 0]  = srcEntry.visibility[row]
         srcEntry.dirtyVisRows.add(row)

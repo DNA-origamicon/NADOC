@@ -5,10 +5,51 @@ description: Display-layer nanoparticle authoring and automation.
 
 # Nanoparticles
 
+**December 5 — smooth assembly acceleration:** native phase/prefactor reuse plus
+completion-based bounded tiles and MeshPy 2026.1.1 Delaunay preparation reduced
+the Fine ten-mer sampling/connectivity benchmark from 646.4 s (profiled) to 91.6 s
+(unprofiled); this excludes browser/transfer/archive time. All sampled values and
+≤1 nm base spacing remain. Optional mesher acceptance requires unchanged vertices,
+all nodes and full hull volume. Smooth jobs retain connectivity sidecars and apply
+exact vertex-maximum cutoff culling; glow avoids unused point-cloud buffers.
+POSIX jobs own a process group, including meshing children, for complete cancellation.
+Resource observations cap combined sampling/meshing tasks at 4; environment
+`NADOC_EM_MAP_WORKERS` can lower this. Archive files are staged and renamed in
+ordinal order after out-of-order completion. See `docs/em_analysis.md` for setup.
+
+**December 5 — tiled large assembly maps:** the sidebar now uses `/em-analysis/maps`
+jobs with real stage progress, cancellation, disk-backed float64 tile archives and
+one-tile-at-a-time display decoding. Clear/Cancel sit below Calculate and above
+progress; diagnostics are collapsed in Details. All particles remain in one full
+coupled solve. For large systems, exact MiePy interaction blocks are stored on disk
+and consumed by bounded matvecs with independently checked linear residuals; the
+1% multipole probe requirement remains. Snapshot admission is 1024 particles,
+100 µm/axis, 16,384 tiles (not unlimited). Fine keeps ≤1 nm base spacing. Shared face
+samples close adaptive smooth hulls; one combined smooth volume avoids a screen
+render target per tile. Legacy single-volume solve/trajectory limits remain.
+
+**December 5 — EM assembly sampling density:** Preview/Standard/Fine enforce
+4/2/1 nm maximum base spacing. Uniform grids use independent axis counts;
+adaptive seeds tile the full volume at physical spacing before surface/gap
+refinement. Surface budgets scale with particle count and equal scores are
+balanced across particles. Field hotspots use local particle-region thresholds
+and balanced candidates. The later tiled snapshot workflow removes the global
+588,245-sample limit from the sidebar; legacy single-volume clients retain it. See `em_sampling_policy.py` and
+`tests/test_em_sampling.py`; sampling is separate from multipole convergence.
+
+**December 5 — inherited assembly display:** both assembly renderers now mount
+`scene/assembly_nanoparticles.js` for every source occurrence. Core/material,
+coating and native connector primitives are shared with part display. Assembly
+transform, representation, visibility, source-refresh disposal and source bounds
+include the particles. This fixes missing cores despite particles already being
+present in the pinned source revision and available to EM capture. It is a display
+adapter, not an assembly-owned particle mutation or a geometry reconstruction.
+
 **December 5 — assembly EM:** the EM rail is always available in assembly mode,
 including empty/loading assemblies. The shared capture retains every repeated
 AuNP in its live world pose (hidden particles included); incomplete captures fail
-explicitly. Full-wave admission is now 1–64 spheres, retaining metal-gap,
+explicitly. Initial full-wave admission was 1–64 spheres (superseded by the tiled
+map workflow above), retaining metal-gap,
 shell-overlap, 500 nm volume and 1% probe-convergence checks. A conservative
 4 GiB interaction-matrix budget refuses excessive orders without a field result.
 Large trajectory batches serialize dense solves. See `docs/em_analysis.md` and

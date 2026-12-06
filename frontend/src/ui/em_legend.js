@@ -15,7 +15,7 @@ export function initEMLegend(scene){
  root.title='Intensity enhancement |E|² / |Eincident|² · logarithmic colors. Color bounds do not change the 3D cutoff.'
  ;(flex?.parentElement??document.getElementById('canvas-area')??document.body).append(root)
  root.querySelector('#em-scale-reset').title='Reset color bounds to 0.1–100×'
- const scale=initFlexScale({prefix:'em-scale',logarithmic:true,help:false,resetBounds:[.1,100]})
+ const scale=initFlexScale({prefix:'em-scale',logarithmic:true,help:false,resetBounds:[.1,100],recolorOnRelease:true})
  let syncing=false
  const sync=()=>{
   syncing=true
