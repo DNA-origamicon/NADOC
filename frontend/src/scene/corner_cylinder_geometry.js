@@ -1,16 +1,17 @@
 import * as THREE from 'three'
 
-/** A single welded miter tube. Rings share a plane at each designed turn. */
+/** A welded miter tube. Material groups allow a sharp color boundary at each turn. */
 export function miterCylinderGeometry(points, radius = 1.125, colors = [], capped = false) {
-  const p = points.map(v => v.isVector3 ? v.clone() : new THREE.Vector3(...v))
-    .filter((v, i, all) => !i || v.distanceToSquared(all[i - 1]) > 1e-12)
+  const stations = points.map((v, index) => ({point:v.isVector3 ? v.clone() : new THREE.Vector3(...v), index}))
+    .filter((v, i, all) => !i || v.point.distanceToSquared(all[i - 1].point) > 1e-12)
+  const p = stations.map(v=>v.point)
   if (p.length < 2) return null
   const dirs = p.slice(1).map((v, i) => v.clone().sub(p[i]).normalize())
   let normal = new THREE.Vector3()
   for (let i = 1; i < dirs.length && normal.lengthSq() < 1e-8; i++) normal.crossVectors(dirs[i - 1], dirs[i])
   if (normal.lengthSq() < 1e-8) normal.crossVectors(dirs[0], Math.abs(dirs[0].y) < .9 ? new THREE.Vector3(0,1,0) : new THREE.Vector3(1,0,0))
   normal.normalize()
-  const positions = [], rgb = [], indices = [], sides = 24
+  const positions = [], rgb = [], indices = [], groups = [], sides = 24
   for (let i = 0; i < p.length; i++) {
     const before = dirs[Math.max(0,i-1)], after = dirs[Math.min(i,dirs.length-1)]
     const tangent = before.clone().add(after).normalize(), cosine = tangent.dot(before)
@@ -28,19 +29,23 @@ export function miterCylinderGeometry(points, radius = 1.125, colors = [], cappe
         indices.push(a,c,b,b,c,d)
       }
     }
+    if (i) groups.push({start:indices.length-sides*6, count:sides*6, materialIndex:stations[i].index-1})
   }
   if (capped) for (const i of [0,p.length-1]) {
+    const start=indices.length
     const center=positions.length/3; positions.push(...p[i].toArray())
     rgb.push(...new THREE.Color(colors[i] ?? colors.at(-1) ?? 0xffffff).toArray())
     for(let j=0;j<sides;j++) {
       const a=i*sides+j,b=i*sides+(j+1)%sides
       indices.push(...(i===0?[center,a,b]:[center,b,a]))
     }
+    groups.push({start, count:indices.length-start, materialIndex:stations[i===0?1:i].index-1})
   }
   const geometry = new THREE.BufferGeometry()
   geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3))
   geometry.setAttribute('color',new THREE.Float32BufferAttribute(rgb,3))
   geometry.setIndex(indices); geometry.computeVertexNormals()
+  geometry.groups=groups
   return geometry
 }
 

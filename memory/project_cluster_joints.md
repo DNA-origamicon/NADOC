@@ -1,3 +1,16 @@
+## Miter colors and first latency reduction — 2026-12-05
+
+Provisional End to side uses blue side / red end cluster roles, with solid arm
+materials meeting on shared miter rings. These are not polarity colors. Full
+solved representation and saved appearance remain ordinary. Arrows are unchanged.
+Request-scoped exact input/model and corner-rank reuse removes repeated cutting
+work while retaining native command comparison, fitting and full validation.
+Twelve serial T-shape3 comparisons: 9–37% faster; all34 attempted atom/bond arrays
+bit-identical, all12 final recipes replay. Midpoints4.58–8.74s; difficult105°/
+bp15/d1 61.38→44.66s and120°/bp16/d2 37.91→23.88s. Two-second target remains open;
+most remaining time is native seam fitting. These are headless solve+Apply times,
+not browser interaction latency. Full table and limits: docs/cluster_join.md.
+
 ## Current End to side oblique construction — 2026-12-05
 
 New UI/headless actions use algorithm 5 and expose Beam angle 60/75/90/105/120°.

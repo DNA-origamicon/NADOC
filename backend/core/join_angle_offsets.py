@@ -1,5 +1,6 @@
 """Rank canonical construction alternatives without changing molecular fitting."""
 from collections import defaultdict
+from copy import deepcopy
 import math
 
 import numpy as np
@@ -12,7 +13,7 @@ from backend.library.join_angle_tables import manifest, table
 
 
 class AngleCornerOffsets(SolvedCornerOffsets):
-    def __init__(self, model, choices):
+    def __init__(self, model, choices, *, rank_cache=None):
         from backend.core.corner_tip_support import FLEXIBLE_PHOSPHATE_ATOMS
         self.residues, self.rigid = defaultdict(list), defaultdict(list)
         for atom in model.atoms:
@@ -22,6 +23,7 @@ class AngleCornerOffsets(SolvedCornerOffsets):
                     self.rigid[atom.helix_id].append(atom)
         self.choices, self.digest = choices, manifest()[1]
         self.clouds = {}
+        self.rank_cache = rank_cache
 
     def cloud(self, hid, span):
         key = hid, span
@@ -30,7 +32,31 @@ class AngleCornerOffsets(SolvedCornerOffsets):
             self.clouds[key] = xyz, cKDTree(xyz)
         return self.clouds[key]
 
-    def select(self, pair, plan, geo, support, maximum, *, _native_contour=False):
+    def select(self, pair, plan, geo, support, maximum):
+        # The cache belongs to the exact uncut model for this request. Bind the
+        # remaining planner inputs bit for bit; alternatives remain individually
+        # selected, routed, replayed and checked on every attempt.
+        key = candidate_key(pair)
+        h, s = pair['host'], pair['stem']
+        identity = (key, pair['center'].tobytes(), plan['u'].tobytes(), plan['v'].tobytes(),
+                    plan['spans'][h], plan['spans'][s], bool(plan.get('oblique')), maximum)
+        cached = self.rank_cache.get(identity) if self.rank_cache is not None else None
+        if cached is None:
+            cached = self._rank(pair, plan, geo, support, maximum)
+            if self.rank_cache is not None and len(self.rank_cache) < 128:
+                self.rank_cache[identity] = cached
+        ranked, rejected, angle = cached
+        selected = self.choices.get(key, 0)
+        if selected >= len(ranked):
+            raise JoinConstructionFailure('No remaining canonical construction fits this corner.',
+                code='canonical-angle-candidates-exhausted', details=dict(candidate_key=key,
+                    host_helix_id=h, stem_helix_id=s, turn_angle_deg=angle, candidate_count=len(ranked),
+                    requested_index=selected, rejected_groups=dict(rejected), proves_geometric_impossibility=False))
+        result = deepcopy(ranked[selected][1])
+        result[-1].update(candidate_index=selected, candidate_count=len(ranked))
+        return result
+
+    def _rank(self, pair, plan, geo, support, maximum, *, _native_contour=False):
         from backend.core.atomistic_validation import CLASH_NM
         from backend.core.join_t_matcher import corner_rails
         from backend.core.join_corner import shortest_seam
@@ -132,13 +158,5 @@ class AngleCornerOffsets(SolvedCornerOffsets):
                 candidates[construction] = rank, (hr, hb, sr, sb, counts, receipt)
         ranked = sorted(candidates.values(), key=lambda c: c[0])
         if not ranked and not _native_contour and rejected.get('connector-contour'):
-            return self.select(pair, plan, geo, support, maximum, _native_contour=True)
-        selected = self.choices.get(key, 0)
-        if selected >= len(ranked):
-            raise JoinConstructionFailure('No remaining canonical construction fits this corner.',
-                code='canonical-angle-candidates-exhausted', details=dict(candidate_key=key,
-                    host_helix_id=h, stem_helix_id=s, turn_angle_deg=angle, candidate_count=len(ranked),
-                    requested_index=selected, rejected_groups=dict(rejected), proves_geometric_impossibility=False))
-        result = ranked[selected][1]
-        result[-1].update(candidate_index=selected, candidate_count=len(ranked))
-        return result
+            return self._rank(pair, plan, geo, support, maximum, _native_contour=True)
+        return ranked, dict(rejected), angle

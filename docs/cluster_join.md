@@ -1273,3 +1273,32 @@ errors outside this task's changed files. Smoke logs reproduce the already-open
 ISSUE-311 SQLite display-cache contention, with successful native fallback and
 all smoke gates passing. Composition-root main.js line delta for this task:0.
 The concise audit is `.development-artifacts/join-oblique-solve/validation.json`.
+
+## Sharp miter colors and first construction optimization — 2026-12-05
+
+Provisional End to side cylinders use cluster roles: blue (`#58a6ff`) for the fixed side and red (`#ef5350`) for the moving end. Each arm has a solid material, meeting on the shared miter ring; no vertex-color interpolation. The same translucent Extrude preview style and ordinary scaffold arrows remain. Solved Full geometry and saved appearance are unchanged.
+
+Each preview request now retains one exact uncut native atom model and canonical corner rankings for identical cutting inputs. The complete source JSON and unrounded planner coordinates bind reuse. Candidate choices, routing, native replay, molecular fitting and whole-design validation still execute. Receipts are detached; cancellation/exception exit releases the cache. The model retention allowance is 256 MiB and rankings are capped at 128 corners.
+
+Paired serial native solve + Apply measurements on the actual T-shape3 recipe follow, using the existing shared working-tree Corner runtime (including its local fused-objective optimization). Those unrelated Corner edits are not included in the Join commits. Numerical fit, projection and prepared-result caches were cleared before each case. These are headless timings, excluding browser rendering; the first case includes numerical-runtime initialization. No before/after suites overlapped.
+
+| Beam angle | Attachment bp | Depth | Before (s) | After (s) | Reduction | Attempts |
+|---|---:|---:|---:|---:|---:|---:|
+| 60° | 48 | 1 | 10.696 | 8.707 | 18.6% | 2 |
+| 60° | 48 | 2 | 9.753 | 7.417 | 24.0% | 2 |
+| 75° | 48 | 1 | 5.952 | 5.387 | 9.5% | 1 |
+| 75° | 48 | 2 | 5.809 | 4.604 | 20.7% | 1 |
+| 90° | 48 | 1 | 6.058 | 5.263 | 13.1% | 1 |
+| 90° | 48 | 2 | 5.420 | 4.666 | 13.9% | 1 |
+| 105° | 48 | 1 | 10.667 | 8.743 | 18.0% | 2 |
+| 105° | 48 | 2 | 5.993 | 4.793 | 20.0% | 1 |
+| 120° | 48 | 1 | 6.648 | 5.903 | 11.2% | 1 |
+| 120° | 48 | 2 | 5.529 | 4.576 | 17.2% | 1 |
+| 105° | 15 | 1 | 61.379 | 44.656 | 27.2% | 13 |
+| 120° | 16 | 2 | 37.911 | 23.878 | 37.0% | 8 |
+
+The two-second goal is **not met**. The first pass reduces these samples by 9–37% (median 18.3%). All 34 attempted models retain bit-identical ordered coordinates and bonds, identical cuts/requests/verdicts, and the same final native parameters. All 12 saved applied states independently replay. This rerun samples five angles, both depths and two difficult edges; it does not replace the earlier 960-case coverage with a new exhaustive timing sweep.
+
+The remaining main cost is native atom construction and seam fitting. At 90°/bp48/depth2, geometry validation consumes 2.85 of 4.67 seconds; at 105°/bp15/depth1, it consumes 34.32 of 44.66 seconds. Routing, native replay and full checks remain in place. Next work should separate initial insert construction, two-pass seam fitting and environment-query costs before choosing another exact optimization.
+
+Portable timing summary: `docs/performance/raw/join-first-optimization-2026-12-05.json`. Local reproducible inputs, native histories, per-attempt hashes, profiler data and UI evidence: `.development-artifacts/join-optimization/`. `main.js` line delta: 0.

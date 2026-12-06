@@ -6,6 +6,7 @@ from pydantic import BaseModel
 from backend.api import state, part_join_preview
 from backend.core.cluster_join import join_preview_token
 from backend.core.cluster_join_corner import propose_corner_join
+from backend.core.join_construction_cache import construction_cache
 
 
 def propose(design, body, *, identity_seed):
@@ -116,6 +117,7 @@ def geometry_report(design, seam_ids, moving_ids, fixed_ids, *, added_crossover_
     return checks
 
 
+@construction_cache()
 def preview_corner(body):
     from backend.api.routes_cluster_join import _guard
 

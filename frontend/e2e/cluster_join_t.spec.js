@@ -121,6 +121,21 @@ test('End to side hull picks, pose controls, native preview, Apply and replay', 
   expect(immediate.count).toBe(16)
   expect(immediate.points.every(n=>n===3)).toBe(true)
   console.log('Immediate miter update',immediate.ms,'ms')
+  const ghostColors=await page.evaluate(()=>{
+    const tool=window.__nadocTest.clusterJoin.getState()
+    const stem=new Set(tool.faceCatalog.find(c=>c.cluster_id===tool.second.cluster_id).display_frame.axes.map(a=>a.helix_id))
+    return window.__nadocTest.scene.getObjectByName('end-side-cylinder-preview').children
+      .filter(m=>m.userData.path).map(m=>({corner:m.name==='join-miter-path',
+        colors:m.material.map(material=>material.color.getHex()),
+        expected:m.userData.helixIds.slice(1).map(id=>stem.has(id)?0xef5350:0x58a6ff),
+        interpolated:m.material.some(material=>material.vertexColors)}))
+  })
+  expect(ghostColors.filter(m=>m.corner).length).toBeGreaterThan(0)
+  for(const row of ghostColors) {
+    expect(row.colors).toEqual(row.expected)
+    expect(row.interpolated).toBe(false)
+    if(row.corner) expect(row.colors).toEqual([0x58a6ff,0xef5350])
+  }
   await page.evaluate(() => window.__nadocTest.applyCameraPoseForTest({ position: [54,-55,76], target:[-8,-4,27], up:[0,1,0] }))
   await page.screenshot({path:testInfo.outputPath('join-placement-default.png')})
   await expect.poll(()=>page.evaluate(()=>window.__nadocTest.clusterJoin.getState().arrangements.length)).toBe(1)
