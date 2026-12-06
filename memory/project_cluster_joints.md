@@ -1,3 +1,20 @@
+## Canonical-guided corner count priority — 2026-12-05
+
+After canonical cut alternatives are exhausted, pure corner faults try longer
+inserts on failing directed seams before moving successful short connections.
+Failed probes restore the canonical state and resume the station search; mixed
+or unattributed faults retain the broader path. Native fitting, gates, user
+length bound and 64-attempt cap remain. Accepted algorithm-5 parameters replay.
+
+Serial paired 34-case panel (all 24 historical >30s plus 10 midpoint controls):
+105°/bp15/d1 improves 44.66→20.56s,
+13→6 attempts, same final model. The other 33 searches are unchanged. All 68
+Applies/replays pass; all 34 final models/parameters and all 190
+shared candidate models are bit-identical. Benefit is localized; two seconds
+remains unmet. Remaining latency is primarily short-link retries/native fitting.
+35 focused tests and actual 105° edge preview/Apply/Autoscaffold pass; owned
+artifacts cleaned. See docs/cluster_join.md and its portable raw timing JSON.
+
 ## Miter colors and first latency reduction — 2026-12-05
 
 Provisional End to side uses blue side / red end cluster roles, with solid arm
@@ -20,8 +37,12 @@ transverse frames, true intersections and normalized bisectors replace the old
 perpendicular assumptions. Immutable join-offsets-v2 packages all five canonical
 angle shards; native fitting and detector thresholds are unchanged.
 
-Bounded search retries only conflicting corners, then short stations, then
-increases failed directed seam counts within max_bridge_nt. If the ordinary
+Bounded search retries conflicting canonical cuts. After those alternatives
+are exhausted, corner-only faults try local directed seam counts before moving
+successful short connections; a failed count branch restores its prior state
+and resumes the short-station search. Mixed/unattributed faults retain the
+broader search. Its terminal fallback increases failed directed seam counts
+within max_bridge_nt. If the ordinary
 canonical count pool is empty, native contour counts may use the same canonical
 cuts. Actual choices/counts are native recorded Join parameters, reused by Apply.
 No donor atom override or unsupported diagnostic authoring operation is used.
