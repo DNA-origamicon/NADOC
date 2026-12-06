@@ -90,6 +90,44 @@ particles with the occurrence transform, visibility and representation lifecycle
 Source-local particle bounds also contribute to selection/camera framing. Source
 and assembly documents are not rewritten by this display correction.
 
+## ISSUE-333 — [ ] Honeycomb End to side misses neighboring retained helices when capping non-corner stems (2026-12-05)
+
+The subsequent [length control](docs/performance/join_honeycomb_length.md)
+removes all 14 original material rejections with a 222 bp Crossbar and 127 bp
+Stem. Thirteen now Apply/replay; 120°/former bp80→143/depth0.5 exposes another
+non-corner clearance failure. All local intersections are inside the longer
+beams, but nine offsets retain at least two clashes on the same non-corner
+helices. Best candidate has zero piercings; rejection takes 72.23 s. Depth2
+passes. No new atom-pair inspection or production fix in this follow-up.
+
+Subsequent native summary-figure inspection reproduced the padded benchmark
+verdict and independently replayed its offset-zero candidate. The contacts are
+Stem Helix26 bp110 OP1 ↔ Crossbar Helix1 bp143 O5′ (0.0702 nm) and Stem Helix26
+bp110 O5′ ↔ Crossbar Helix1 bp143 OP1 (0.0762 nm), using actual viewer labels.
+[Native model and contact figure](docs/performance/figures/join_honeycomb_rejections.png).
+
+The native 4×4 HC screen at 120°/bp32/depth0.5 exhausts nine short-offset
+trials in 40.42 s. All retain two 0.0719 nm phosphate clashes between Stem
+cells (10,0)/(10,2), bp47 OP2, and Crossbar cells (0,1)/(0,3), bp32 OP1.
+These helices lie outside all four corner pairs. Short connectors target deeper
+Crossbar cells (1,0)/(1,2); their selected target planes do not account for the
+shallower retained neighbors. Changing connector offsets leaves the clashing
+atoms unchanged. The best rejected candidate has zero ring piercings; Apply
+correctly remains blocked. Depth2 at the same angle/station passes. No placement
+or threshold changes made. Native reproducer, atom inspection and scope:
+[honeycomb panel](docs/performance/join_honeycomb_panel.md).
+
+## ISSUE-334 — [ ] Join non-corner fitting/search depends on global scene orientation (2026-12-05)
+
+The native HC 90°/bp48/depth0.5 case accepts short offset +2 after five trials;
+rotating both source clusters together by 30° accepts −3 after six. Canonical
+template IDs, cut offsets and insert counts are identical. Both final results
+pass Join gates and independent replay, but rejected-trial clash/piercing counts
+differ. A changed initial stem pose that Join subsequently replaces also changes
+intermediate checks. Investigate fitter initialization/local-frame covariance;
+do not relax detector gates to hide this. No production fix attempted. Evidence
+and exact controls: [honeycomb panel](docs/performance/join_honeycomb_panel.md).
+
 ## December 5, 2026 — Generated NP handle loses blank overhang target — FIXED
 
 `NP_poly_test.nadoc` had an unsequenced 10 nt OH1 and an unbound 16 nt NP-1:S1.

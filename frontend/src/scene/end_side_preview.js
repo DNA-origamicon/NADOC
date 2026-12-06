@@ -30,13 +30,13 @@ export function endSidePreview({catalog, first, second, params, arrangement, des
   const targetAxis = away.clone().multiplyScalar(second.face_id === 'start' ? 1 : -1)
   const transverse=u.clone().addScaledVector(targetAxis,-targetAxis.dot(u)).normalize()
   const source = new THREE.Matrix4().makeBasis(sourceRow,new THREE.Vector3().crossVectors(sourceAxis,sourceRow),sourceAxis)
-  const rotation = new THREE.Matrix4().makeRotationAxis(targetAxis,params.quarter_turns*Math.PI/2)
+  const rotation = new THREE.Matrix4().makeRotationAxis(targetAxis,(params.rotation_deg ?? params.quarter_turns*90)*Math.PI/180)
     .multiply(new THREE.Matrix4().makeBasis(transverse,new THREE.Vector3().crossVectors(targetAxis,transverse),targetAxis)).multiply(source.transpose())
   const target = vec(side.center).addScaledVector(u,host.display_frame.rise*(params.attachment_bp-(host.min_bp+host.max_bp)/2))
   const translation = target.sub(vec(end.center).applyMatrix4(rotation))
   const convert = (a, moving) => ({id:a.helix_id, start: moving ? vec(a.start).applyMatrix4(rotation).add(translation) : vec(a.start), end:moving ? vec(a.end).applyMatrix4(rotation).add(translation) : vec(a.end)})
   const hs=host.display_frame.axes.map(a=>convert(a,false)), ss=stem.display_frame.axes.map(a=>convert(a,true))
-  const hg=layers(hs,hn), sg=layers(ss,sn), depth=params.corner_depth
+  const hg=layers(hs,hn), sg=layers(ss,sn), depth=params.corner_depth/(host.depth_step ?? 1)
   const intersection=(h,s)=>{
     const delta=s.start.clone().sub(h.start)
     return h.start.clone().addScaledVector(u,(delta.dot(u)-cosine*delta.dot(v))/(1-cosine*cosine))
@@ -45,14 +45,17 @@ export function endSidePreview({catalog, first, second, params, arrangement, des
   if (params.attachment_bp < host.min_bp || params.attachment_bp > host.max_bp) throw new Error('Attachment bp is outside the selected face.')
   if (sg.length > 2*depth && depth >= hg.length) throw new Error('Inner helices need a remaining side layer for short connections.')
   const widths = group => group.axes.map(a=>a.start.dot(w)).sort((a,b)=>a-b)
-  const hw=widths(hg[0]), sw=widths(sg[0])
-  if (hw.length !== sw.length || hw.some((x,i)=>Math.abs(x-sw[i])>.05)) throw new Error('Matching beam widths are required.')
   const pairRows=arrangement?.pairs ?? Array.from({length:depth},(_,i)=>[
     {host_layer:i,stem_layer:i,side:-1},{host_layer:i,stem_layer:sg.length-1-i,side:1}]).flat()
   const expected = new Set(Array.from({length:depth},(_,i)=>[`${i}/${i}/-1`,`${i}/${sg.length-1-i}/1`]).flat())
   if (pairRows.length !== 2*depth || new Set(pairRows.map(p=>`${p.host_layer}/${p.stem_layer}/${p.side}`)).size !== expected.size ||
       pairRows.some(p=>!expected.has(`${p.host_layer}/${p.stem_layer}/${p.side}`)))
     throw new Error('This arrangement would remove an outer arm or cross retained cylinders.')
+  for (const pair of pairRows) {
+    const hw=widths(hg[pair.host_layer]), sw=widths(sg[pair.stem_layer])
+    if (hw.length !== sw.length || hw.some((x,i)=>Math.abs(x-sw[i])>.05))
+      throw new Error('Helix positions across the join width do not match at this depth and rotation. Choose another face or rotation.')
+  }
   for (const row of params.intersection_angle_deg == null ? pairRows : []) {
     const hsRow=[...hg[row.host_layer].axes].sort((a,b)=>a.start.dot(w)-b.start.dot(w))
     const ssRow=[...sg[row.stem_layer].axes].sort((a,b)=>a.start.dot(w)-b.start.dot(w))
@@ -99,7 +102,9 @@ export function endSidePreview({catalog, first, second, params, arrangement, des
   for(const h of hs) if(!used.has(h.id)) tube([h.start,h.end],[h.id,h.id])
   for(const s of ss) if(!used.has(s.id)) {
     const bottom=s.start.dot(v)<s.end.dot(v)?s.start:s.end
-    const tip=bottom.clone().addScaledVector(v,(hg[shortLayer].height-1.2-bottom.dot(hn))/v.dot(hn))
+    const layer=host.lattice_type === 'HONEYCOMB' ? hg.slice(shortLayer).find(g=>g.axes.some(h=>Math.abs(h.start.dot(w)-s.start.dot(w))<=.05)) : hg[shortLayer]
+    if (!layer) throw new Error('No continuous side helix aligns with an unjoined half-layer. Reduce depth or change the face/rotation.')
+    const tip=bottom.clone().addScaledVector(v,(layer.height-1.2-bottom.dot(hn))/v.dot(hn))
     tube([bottom,tip],[s.id,s.id])
   }
   // Preserve other clusters as context while the original display is hidden.

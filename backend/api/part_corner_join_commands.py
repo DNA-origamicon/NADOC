@@ -142,7 +142,7 @@ def preview_corner(body):
         failures = []
         last_failure = None
         search = None
-        if getattr(body, 'algorithm_version', None) == 5:
+        if getattr(body, 'algorithm_version', 0) >= 5:
             from backend.core.join_candidate_search import CornerCandidateSearch
             search = CornerCandidateSearch(body)
         requests = search if search is not None else (
@@ -310,7 +310,7 @@ def apply_corner(body):
                         ]
                     }
                 )
-            if getattr(body, 'algorithm_version', None) == 5:
+            if getattr(body, 'algorithm_version', 0) >= 5:
                 choices = checked['corner_candidate_indices']
                 params['corner_candidate_indices'] = choices
                 selected = selected.model_copy(update={'corner_candidate_indices': choices})

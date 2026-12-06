@@ -30,3 +30,25 @@ it('raycasts native hulls and restricts lateral/end selection with disposable hi
   expect(pick).toHaveBeenLastCalledWith('A','row-')
   picker.dispose(); expect(scene.children).toHaveLength(0)
 })
+
+it('picks a native honeycomb 30° supporting face with the same catalog normals',async()=>{
+  const {catalogPrismGeometry}=await import('./join_face_picker.js')
+  const start=Array.from({length:12},(_,i)=>{const t=(i*30+15)*Math.PI/180;return [4*Math.cos(t),4*Math.sin(t),-5]})
+  const hull={start,end:start.map(([x,y])=>[x,y,5])}
+  const geometry=catalogPrismGeometry(hull)
+  const normals=geometry.getAttribute('normal')
+  const normal=new THREE.Vector3(Math.cos(Math.PI/6),Math.sin(Math.PI/6),0)
+  expect(Array.from({length:normals.count},(_,i)=>new THREE.Vector3().fromBufferAttribute(normals,i).dot(normal)).some(d=>d>.999)).toBe(true)
+  geometry.dispose()
+  const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(45,1,.1,100)
+  camera.position.copy(normal.clone().multiplyScalar(30));camera.up.set(0,0,1);camera.lookAt(0,0,0);camera.updateMatrixWorld()
+  const canvas=document.createElement('canvas');canvas.getBoundingClientRect=()=>({left:0,top:0,width:600,height:600})
+  const pick=vi.fn(),picker=createJoinFacePicker({scene,canvas,getCamera:()=>camera,
+    getState:()=>({currentDesign:{cluster_transforms:[{id:'A'}]}}),onPick:pick})
+  const entries=[{cluster_id:'A',eligible:true,selection_hull:hull,faces:[{id:'hc-1',kind:'side',normal:normal.toArray()}]}]
+  picker.configure(entries,'side-face','A')
+  expect(picker.hover({clientX:300,clientY:300})).toBe(true)
+  expect(picker.pick({clientX:300,clientY:300})).toBe(true)
+  expect(pick).toHaveBeenCalledWith('A','hc-1')
+  picker.dispose();expect(scene.children).toHaveLength(0)
+})

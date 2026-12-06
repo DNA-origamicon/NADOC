@@ -52,7 +52,7 @@ def arrangement_catalog(
     for hi, hosts in enumerate(host_rows):
         for si, stems in enumerate(stem_rows):
             for side in (-1, 1):
-                compatible[hi, si, side] = all(
+                compatible[hi, si, side] = len(hosts) == len(stems) and all(
                     h in directions
                     and s in directions
                     and all(
@@ -76,6 +76,15 @@ def arrangement_catalog(
             return
         seen.add(key)
         if not all(compatible[row] for row in rows):
+            if plan.get('honeycomb'):
+                hi, si, side = next(row for row in rows if not compatible[row])
+                unknown = any(h not in directions for h in host_rows[hi]+stem_rows[si])
+                rejected.append(
+                    'Honeycomb corner pairing requires complete, unambiguous scaffold directions.' if unknown else
+                    f"Honeycomb directed-strand mismatch on the {'left' if side < 0 else 'right'} arm "
+                    f'(side plane {hi+1}, end plane {si+1}). The opposed corners would connect scaffold to staple. '
+                    'Choose another face, end or rotation; this coplanar arrangement cannot preserve both strand roles.'
+                )
             return
         used_hosts = {h for h, _, _ in rows}
         short_layer = next(

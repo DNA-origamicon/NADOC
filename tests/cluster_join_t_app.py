@@ -10,11 +10,18 @@ router = APIRouter()
 
 @router.post('/api/test/corner-t/source')
 def source():
+    import os
     from backend.api import headless_build as hb
     from backend.api.doc_context import _skip_geometry
     from backend.core.models import LatticeType
     token = _skip_geometry.set(True)
     try:
+        if os.environ.get('NADOC_T_JOIN_HONEYCOMB') == '1':
+            from tests.test_join_honeycomb import native_source
+            with hb.scratch_session(LatticeType.HONEYCOMB):
+                design, _, _ = native_source()
+            state.load_design(design)
+            return _design_response_with_geometry(design, validate_design(design))
         with hb.scratch_session(LatticeType.SQUARE):
             design = hb.create_bundle([(r, c) for r in range(4) for c in range(4)], 96,
                 lattice=LatticeType.SQUARE, name='__e2e__corner_t')

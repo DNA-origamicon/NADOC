@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "purpose": "Canonical Join construction offsets/counts and fixed anchors only; native fitting and whole-join validation required.",
+  "source_manifest_sha256": "e2ed1fb6756d5f961369b6d69904c733459948a0cbc834095bf5de9db1df3825",
+  "shards": {
+    "60": {
+      "file": "hc-a60.json.gz",
+      "sha256": "79302d507bb174e4c47efb913bdb4733a7cb2731dc7dcabfde38f66cf485afd1",
+      "count": 882,
+      "source_shards": {
+        "hc-a60.json.gz": "6f369ac3db5411f90f59daa158c3faf4ca8b42483c8fb8174fcc4c8bdaf1087b",
+        "hc-a60.npz": "911e1cf8d972cddf7ab472cba2ca88f1e3270ee0dc4eb2ad0329a353026bf93e"
+      }
+    },
+    "75": {
+      "file": "hc-a75.json.gz",
+      "sha256": "7afb8fbd2a1b6192a4476cadafc31be913bdc276c107d1bba624f12bf11425e6",
+      "count": 882,
+      "source_shards": {
+        "hc-a75.json.gz": "22ac1e23a0e6277fbb33d0b2e143af260790bb8f9757c4e14c5eb0fc4834701e",
+        "hc-a75.npz": "6d818e6b0e3e095fc375ade48cd0de2d8042b570e12a1f58d6757f9cb73a2686"
+      }
+    },
+    "90": {
+      "file": "hc-a90.json.gz",
+      "sha256": "5b58fb4920cffe7513b21885d8a644545d0e2ae8c012718288bc0fec72950848",
+      "count": 882,
+      "source_shards": {
+        "hc-a90.json.gz": "002b52ae9850cd6d021ad89b7b94b429e80f80575909afdbf3a04a4acbe1cfd9",
+        "hc-a90.npz": "ea8499f0d395d14e6220977fa44bf744511f70f742ead02d870c1aa16fdf8ece"
+      }
+    },
+    "105": {
+      "file": "hc-a105.json.gz",
+      "sha256": "a6b48efeb7c12790751683bbea68cbc6fdd7a3f5ebde6fcb963aee9805a36866",
+      "count": 882,
+      "source_shards": {
+        "hc-a105.json.gz": "77b850a44249d9888d82095a91bf876e56ff4e4b0964b1855a44ff7e3ea046e8",
+        "hc-a105.npz": "aacf8551c9bed9fb3f208d7d25639fdef8851a5adb052ca833f44c2d1de46509"
+      }
+    },
+    "120": {
+      "file": "hc-a120.json.gz",
+      "sha256": "e2ad8311af945f74db1ac88ca4473f301e0fadb9502acfac2496e23eaf1b99ae",
+      "count": 882,
+      "source_shards": {
+        "hc-a120.json.gz": "682e99421e4a6a6d2e869af971654e0603d0eb711e23fdc672fa9399fb7be074",
+        "hc-a120.npz": "0f790ebd60d40e9d53ac60885c1413656feb0badd8f9e6b8268412e9fef3d063"
+      }
+    }
+  },
+  "family": "hc"
+}

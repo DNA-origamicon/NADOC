@@ -1,0 +1,21 @@
+original_case,angle,depth,original_bp,long_bp,face,roll,status,seconds,attempts,clashes,piercings,replay,reason
+grid-a90-bp16-d0.5,90,0.5,16,79,0,180,applied,31.955044289992657,4,0,0,verified,
+grid-a90-bp16-d2,90,2,16,79,0,180,applied,21.70537163800327,3,0,0,verified,
+grid-a90-bp80-d0.5,90,0.5,80,143,0,180,applied,25.858813948987518,3,0,0,verified,
+grid-a90-bp80-d2,90,2,80,143,0,180,applied,10.111017405986786,1,0,0,verified,
+grid-a60-bp16-d0.5,60,0.5,16,79,0,180,applied,33.17422576498939,4,0,0,verified,
+grid-a60-bp16-d2,60,2,16,79,0,180,applied,21.258730655012187,3,0,0,verified,
+grid-a60-bp80-d0.5,60,0.5,80,143,0,180,applied,18.276009019988123,2,0,0,verified,
+grid-a60-bp80-d2,60,2,80,143,0,180,applied,15.635627245996147,2,0,0,verified,
+grid-a120-bp16-d0.5,120,0.5,16,79,0,180,applied,10.531334943021648,1,0,0,verified,
+grid-a120-bp16-d2,120,2,16,79,0,180,applied,15.49757182400208,2,0,0,verified,
+grid-a120-bp80-d0.5,120,0.5,80,143,0,180,geometry-failed,72.22766468202462,9,2,0,,"Final Corner geometry fails the clash, piercing or covalent-bond screen."
+grid-a120-bp80-d2,120,2,80,143,0,180,applied,10.215730381023604,1,0,0,verified,
+terminal-bp0,90,0.5,0,63,0,180,applied,10.886030181020033,1,0,0,verified,
+terminal-bp95,90,0.5,95,158,0,180,applied,25.85139381099725,3,0,0,verified,
+orientation-roll150,90,0.5,48,111,0,150,precheck-rejected,0.09376649896148592,0,,,,The selected honeycomb half-layers do not align across the beam width. Choose a matching side face and end rotation.
+orientation-roll210,90,0.5,48,111,0,210,precheck-rejected,0.0896410730201751,0,,,,The selected honeycomb half-layers do not align across the beam width. Choose a matching side face and end rotation.
+orientation-roll270,90,0.5,48,111,0,270,precheck-rejected,0.09152010700199753,0,,,,The selected honeycomb half-layers do not align across the beam width. Choose a matching side face and end rotation.
+orientation-roll0,90,0.5,48,111,0,0,precheck-rejected,0.1032421609852463,0,,,,The selected honeycomb half-layers do not align across the beam width. Choose a matching side face and end rotation.
+orientation-face30-roll30,90,0.5,48,111,1,30,precheck-rejected,0.09591313294367865,0,,,,The selected honeycomb half-layers do not align across the beam width. Choose a matching side face and end rotation.
+hex-face30-roll30,90,0.5,48,111,1,30,precheck-rejected,0.02582737396005541,0,,,,"Honeycomb directed-strand mismatch on the left arm (side plane 1, end plane 1). The opposed corners would connect scaffold to staple. Choose another face, end or rotation; this coplanar arrangement cannot preserve both strand roles."

@@ -1,5 +1,5 @@
 /** Geometry-only depth bound; the server retains final routing validation. */
-export function joinDepthLimit(catalog, first, second, turns = 0) {
+export function joinDepthLimit(catalog, first, second, turns = 0, rotationDeg = null) {
   const host = catalog.find(c=>c.cluster_id===first?.cluster_id)
   const stem = catalog.find(c=>c.cluster_id===second?.cluster_id)
   const normal = host?.faces.find(f=>f.id===first?.face_id)?.normal
@@ -11,10 +11,13 @@ export function joinDepthLimit(catalog, first, second, turns = 0) {
     return layers
   }
   const {row,axis} = stem.display_frame
-  const direction = turns%2 ? [axis[1]*row[2]-axis[2]*row[1],axis[2]*row[0]-axis[0]*row[2],axis[0]*row[1]-axis[1]*row[0]] : row
+  const cross = [axis[1]*row[2]-axis[2]*row[1],axis[2]*row[0]-axis[0]*row[2],axis[0]*row[1]-axis[1]*row[0]]
+  const angle = (rotationDeg ?? turns*90)*Math.PI/180
+  const direction = row.map((v,i)=>v*Math.cos(angle)-cross[i]*Math.sin(angle))
   const sideLayers = count(host.display_frame.axes,normal), endLayers = count(stem.display_frame.axes,direction)
   const maximum = Math.min(sideLayers,Math.floor(endLayers/2))
-  return Math.max(0, Math.min(32, endLayers > 2*maximum && maximum === sideLayers ? maximum-1 : maximum))
+  const slices = endLayers > 2*maximum && maximum === sideLayers ? maximum-1 : maximum
+  return Math.max(0, Math.min(32, slices*(host.depth_step ?? 1)))
 }
 
 export function updateJoinHelp(panel, {loading, applying, previewLoading, arrangementSearch, preview, status}) {
@@ -27,7 +30,9 @@ export function updateJoinHelp(panel, {loading, applying, previewLoading, arrang
     tips.set(target, [...(tips.get(target) || []), help.textContent.trim()])
     help.hidden = true
   }
-  for (const [target, texts] of tips) {
+  // Section help follows its descendants in DOM order. Apply it first so a
+  // field's own guidance takes precedence over a generic enclosing hint.
+  for (const [target, texts] of [...tips].reverse()) {
     target.title = texts.filter(Boolean).join(' · ')
     for (const control of target.querySelectorAll('input, select, button')) control.title = target.title
   }

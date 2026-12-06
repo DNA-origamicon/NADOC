@@ -1,4 +1,4 @@
-"""Face-aligned rectangular square-lattice T layer correspondence.
+"""Face-aligned square and honeycomb T layer correspondence.
 
 Coordinates are queried from native geometry; molecular placement is unchanged.
 """
@@ -31,7 +31,10 @@ def layer_pairs(horizontal, vertical, depth):
 
 
 def plan_t_layers(design, body, *, match=True):
-    if design.lattice_type.value != "SQUARE":
+    honeycomb = design.lattice_type.value == 'HONEYCOMB' and body.algorithm_version == 6
+    if body.algorithm_version == 6 and not honeycomb:
+        raise ValueError('Join algorithm 6 requires a honeycomb lattice; use algorithm 5 for square lattices.')
+    if design.lattice_type.value != 'SQUARE' and not honeycomb:
         raise ValueError("Corner-style T Join currently requires square lattices.")
     clusters = {c.id: c for c in design.cluster_transforms}
     if body.fixed_cluster_id == body.moving_cluster_id:
@@ -54,7 +57,7 @@ def plan_t_layers(design, body, *, match=True):
         h = design.find_helix(hid)
         if h.grid_pos is None or h.loop_skips or h.native_residues:
             raise ValueError(
-                "T Join needs straight, unmodified square-lattice duplexes."
+                "T Join needs straight, unmodified lattice duplexes."
             )
         if hid not in spans:
             raise ValueError(
@@ -79,7 +82,7 @@ def plan_t_layers(design, body, *, match=True):
         origins[hid] = (geo[hid, lo, "FORWARD"][1] + geo[hid, hi, "FORWARD"][1]) / 2
     u = axes[host.helix_ids[0]]
     v = axes[stem.helix_ids[0]]
-    oblique = body.algorithm_version == 5
+    oblique = body.algorithm_version >= 5
     if not oblique and abs(np.dot(u, v)) > 1e-5:
         from backend.core.join_failures import JoinConstructionFailure
         raise JoinConstructionFailure(
@@ -125,15 +128,30 @@ def plan_t_layers(design, body, *, match=True):
                 )
         return width
 
-    hw = rectangular(hg, host.helix_ids, hn)
-    sw = rectangular(sg, stem.helix_ids, sn)
-    if len(hw) != len(sw) or not np.allclose(
-        [x for x, _ in hw], [x for x, _ in sw], atol=0.05
-    ):
-        raise ValueError(
-            "Align the beam faces across their common width; matching rows are required."
-        )
-    paired = layer_pairs(hg, sg, body.corner_depth)
+    depth = body.corner_depth
+    maximum_slices = min(len(hg), len(sg)//2)
+    if len(sg) > 2*maximum_slices and maximum_slices == len(hg):
+        maximum_slices -= 1
+    if honeycomb:
+        from backend.core.join_honeycomb import slice_count, matched_widths
+        depth = slice_count(depth)
+        maximum = maximum_slices / 2
+        if body.corner_depth > maximum:
+            raise ValueError(f'Maximum honeycomb corner depth for these faces and rotation is {maximum:g}.')
+    else:
+        hw = rectangular(hg, host.helix_ids, hn)
+        sw = rectangular(sg, stem.helix_ids, sn)
+        if len(hw) != len(sw) or not np.allclose([x for x, _ in hw], [x for x, _ in sw], atol=.05):
+            raise ValueError('Align the beam faces across their common width; matching rows are required.')
+    paired = layer_pairs(hg, sg, depth)
+    if honeycomb:
+        for (_, hosts), (_, stems), side in paired:
+            if not matched_widths(hosts, stems, origins, w):
+                from backend.core.join_failures import JoinConstructionFailure
+                raise JoinConstructionFailure(
+                    'The selected honeycomb half-layers do not align across the beam width. Choose a matching side face and end rotation.',
+                    code='incompatible-honeycomb-widths', details=dict(corner_depth=body.corner_depth,
+                    side=side, host_count=len(hosts), stem_count=len(stems), proves_geometric_impossibility=False))
     pairs = []
     for (height, hosts), (_, stems), side in paired:
         for h, s in zip(
@@ -155,6 +173,9 @@ def plan_t_layers(design, body, *, match=True):
         stem_layers=sg,
         pairs=pairs,
         oblique=oblique,
+        honeycomb=honeycomb,
+        depth_slices=depth,
+        maximum_corner_depth=maximum_slices*.5 if honeycomb else maximum_slices,
         host_normal=hn,
         stem_normal=sn,
     )
@@ -163,13 +184,13 @@ def plan_t_layers(design, body, *, match=True):
             pair['center'] = pair_center(plan, pair['host'], pair['stem'])
 
     plan.update(
-        deepest_host_layer=body.corner_depth - 1, short_host_layer=body.corner_depth
+        deepest_host_layer=depth - 1, short_host_layer=depth
     )
     if match and body.algorithm_version >= 2:
         from backend.core.join_t_matcher import arrangement_catalog, apply_arrangement
 
         catalog = arrangement_catalog(
-            design, plan, body.corner_depth, version=body.algorithm_version
+            design, plan, depth, version=body.algorithm_version
         )
         options = catalog["arrangements"]
         chosen = (

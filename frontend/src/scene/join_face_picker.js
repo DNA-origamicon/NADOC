@@ -2,6 +2,27 @@
 import * as THREE from 'three'
 import { buildBundleGeometry, buildPanelSurface, buildPrismGeometry } from './joint_renderer.js'
 
+/** The honeycomb face catalog owns its supporting prism, including 30° faces. */
+export function catalogPrismGeometry({start, end}) {
+  const a=start.map(p=>new THREE.Vector3(...p)), b=end.map(p=>new THREE.Vector3(...p))
+  const center=a.reduce((sum,p)=>sum.add(p),new THREE.Vector3()).divideScalar(a.length)
+  const axis=b[0].clone().sub(a[0]).normalize(), positions=[], normals=[]
+  const triangle=(p,q,r,n)=>{ positions.push(...p,...q,...r); for(let i=0;i<3;i++) normals.push(...n) }
+  for(let i=0;i<a.length;i++) {
+    const j=(i+1)%a.length, normal=new THREE.Vector3().crossVectors(a[j].clone().sub(a[i]),axis).normalize()
+    if(normal.dot(a[i].clone().sub(center))<0) normal.negate()
+    triangle(a[i],a[j],b[j],normal); triangle(a[i],b[j],b[i],normal)
+  }
+  for(let i=1;i<a.length-1;i++) {
+    triangle(a[0],a[i],a[i+1],axis.clone().negate())
+    triangle(b[0],b[i],b[i+1],axis)
+  }
+  const geometry=new THREE.BufferGeometry()
+  geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3))
+  geometry.setAttribute('normal',new THREE.Float32BufferAttribute(normals,3))
+  return geometry
+}
+
 export function createJoinFacePicker({ scene, canvas, getCamera, getState, onPick }) {
   const root = new THREE.Group(); root.name = 'join-face-selector'; scene.add(root)
   const ray = new THREE.Raycaster()
@@ -18,13 +39,14 @@ export function createJoinFacePicker({ scene, canvas, getCamera, getState, onPic
     const state = getState(), hidden = new Set(state.currentDesign?.visibility_state?.hidden_cluster_ids ?? [])
     for (const c of state.currentDesign?.cluster_transforms ?? []) {
       if (hidden.has(c.id) || c.id === excluded || (selected && selected !== c.id) || !catalog.find(e => e.cluster_id === c.id)?.eligible) continue
-      const shape = buildBundleGeometry(c, state.currentHelixAxes, state.currentGeometry, 4, undefined, undefined, 'SQUARE')
-      if (!shape) continue
-      const raw = shape.panels?.length >= 3 ? buildPanelSurface(shape.panels, shape.corners, shape.halfLen) : buildPrismGeometry(shape.corners, shape.halfLen)
+      const hull = catalog.find(e=>e.cluster_id===c.id)?.selection_hull
+      const shape = hull ? null : buildBundleGeometry(c, state.currentHelixAxes, state.currentGeometry, 4, undefined, undefined, 'SQUARE')
+      if (!shape && !hull) continue
+      const raw = hull ? catalogPrismGeometry(hull) : shape.panels?.length >= 3 ? buildPanelSurface(shape.panels, shape.corners, shape.halfLen) : buildPrismGeometry(shape.corners, shape.halfLen)
       const geometry = raw.index ? raw.toNonIndexed() : raw
       if (geometry !== raw) raw.dispose()
       const mesh = new THREE.Mesh(geometry, materials)
-      mesh.position.copy(shape.bundleMid); mesh.quaternion.copy(shape.rotQ)
+      if (shape) { mesh.position.copy(shape.bundleMid); mesh.quaternion.copy(shape.rotQ) }
       mesh.userData.clusterId = c.id; root.add(mesh)
       paint(mesh, null)
     }
