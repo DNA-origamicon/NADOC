@@ -15,8 +15,8 @@ export function createEndSideOptions({ onPick, onStage, onParameters }) {
     <div class="join-interface-options">
       <div class="def-row"><label for="join-attachment-bp">Attachment</label><input id="join-attachment-bp" type="number" step="1" aria-label="Attachment bp"><span class="unit">bp</span><button type="button" class="def-btn" data-center>Center</button></div>
       <div class="def-row" title="Angle from the side beam’s forward axis to the end beam pointing away from the join. Both corner turns are checked before Apply."><label for="join-intersection-angle">Beam angle</label><select id="join-intersection-angle" aria-label="Beam intersection angle">${[60,75,90,105,120].map(a => `<option value="${a}"${a===90?' selected':''}>${a}°</option>`).join('')}</select></div>
-      <div class="def-row"><label>Rotation</label><div class="join-quarter-turns" role="group" aria-label="End rotation">${[0,1,2,3].map(i => `<button type="button" class="def-btn" data-turn="${i}" aria-pressed="false">${i*90}°</button>`).join('')}</div></div>
-      <p class="tool-help">Rotate about the selected end. Square lattices use 90° steps. Corner depth counts paired corner layers; remaining layers receive short routed connections.</p>
+      <div class="def-row" data-rotation-row><label>Rotation</label><div class="join-quarter-turns" role="group" aria-label="End rotation">${[0,1,2,3].map(i => `<button type="button" class="def-btn" data-turn="${i}" aria-pressed="false">${i*90}°</button>`).join('')}</div><select id="join-rotation-deg" aria-label="End rotation in degrees" hidden>${Array.from({length:12},(_,i)=>`<option value="${i*30}">${i*30}°</option>`).join('')}</select></div>
+      <p class="tool-help" data-rotation-help></p>
       <div class="def-row join-arrangement-row" data-arrangement-row hidden><label for="join-arrangement">Arrangement</label><select id="join-arrangement" aria-label="Corner arrangement"></select></div>
       <p class="tool-help" data-arrangement-state aria-live="polite" hidden></p>
       <p class="tool-help" data-arrangement-help hidden>Slice numbers run from the selected side inward, and from left to right across the end. Left/right lists show side → end pairs. Polarity compatibility is preliminary; native checks validate the selected arrangement.</p>
@@ -34,7 +34,8 @@ export function createEndSideOptions({ onPick, onStage, onParameters }) {
   q('#join-attachment-bp').oninput = event => onParameters({ attachment_bp: event.target.value === '' ? NaN : Number(event.target.value) })
   q('#join-intersection-angle').onchange = event => onParameters({ intersection_angle_deg: Number(event.target.value) })
   q('[data-center]').onclick = () => onParameters({ attachment_bp: state.faceCatalog.find(c => c.cluster_id === state.first?.cluster_id)?.midpoint_bp })
-  for (const b of root.querySelectorAll('[data-turn]')) b.onclick = () => onParameters({ quarter_turns: Number(b.dataset.turn) })
+  for (const b of root.querySelectorAll('[data-turn]')) b.onclick = () => onParameters({ quarter_turns: Number(b.dataset.turn), rotation_deg: null })
+  q('#join-rotation-deg').onchange = event => onParameters({rotation_deg:Number(event.target.value), quarter_turns:0})
   return { root, render(value) {
     state = value; const { arrangementSearch = {}, arrangements = [], method, faceStage, faceCatalog = [], first, second, params, applying, loading, needsResync } = value
     root.hidden = method !== 'end_to_side'; if (root.hidden) return
@@ -50,7 +51,13 @@ export function createEndSideOptions({ onPick, onStage, onParameters }) {
     arrangementSelect.disabled=applying || loading || needsResync || !arrangements.length
     const blocked = applying || loading || needsResync
     const host = faceCatalog.find(c => c.cluster_id === first?.cluster_id), stem = faceCatalog.find(c => c.cluster_id === second?.cluster_id)
-    const faceLabel = id => ({'row-':'Side 1', 'column+':'Side 2', 'row+':'Side 3', 'column-':'Side 4', start:'Start end', end:'Finish end'})[id] ?? 'Choose face'
+    const faceLabel = id => host?.faces?.find(f=>f.id===id)?.label ?? ({'row-':'Side 1', 'column+':'Side 2', 'row+':'Side 3', 'column-':'Side 4', start:'Start end', end:'Finish end'})[id] ?? 'Choose face'
+    const honeycomb = (host ?? faceCatalog[0])?.lattice_type === 'HONEYCOMB'
+    q('.join-quarter-turns').hidden = honeycomb
+    q('#join-rotation-deg').hidden = !honeycomb
+    q('#join-rotation-deg').disabled = blocked || !second?.face_id
+    q('#join-rotation-deg').value = String(params.rotation_deg ?? params.quarter_turns*90)
+    q('[data-rotation-help]').textContent = `Rotate about the selected end. ${honeycomb ? 'Honeycomb uses 30° rotation steps and 0.5 depth steps. Each half-layer is one plane of helix centers. Width alignment and scaffold direction must match on both arms.' : 'Square lattices use 90° rotation steps and whole-layer depth.'} Remaining helices receive short routed connections.`
     q('[data-side-name]').textContent = host?.name || 'Choose cluster'
     q('[data-end-name]').textContent = stem?.name || 'Choose cluster'
     q('[data-side-face]').textContent = faceLabel(first?.face_id)

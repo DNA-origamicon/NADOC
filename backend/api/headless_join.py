@@ -20,7 +20,7 @@ class EndToSide:
     def reset(self):
         self.values = dict(
             method="end_to_side",
-            algorithm_version=5,
+            algorithm_version=6 if self.catalog.get("lattice_type") == "HONEYCOMB" else 5,
             intersection_angle_deg=90.,
             expected_design_id=self.catalog["design_id"],
             expected_revision=self.catalog["revision"],
@@ -40,6 +40,7 @@ class EndToSide:
                 "side_face",
                 "end_face",
                 "quarter_turns",
+                "rotation_deg",
                 "corner_depth",
                 "intersection_angle_deg",
             )
@@ -104,13 +105,17 @@ class EndToSide:
         )
 
     def rotate(self, quarter_turns):
-        return self._change(quarter_turns=quarter_turns)
+        return self._change(quarter_turns=quarter_turns, rotation_deg=None)
+
+    def set_rotation_deg(self, degrees):
+        """Roll around the selected end: HC uses 30°, square uses 90° steps."""
+        return self._change(rotation_deg=degrees, quarter_turns=0)
 
     def set_corner_depth(self, layers):
         return self._change(corner_depth=layers)
 
     def set_intersection_angle(self, degrees):
-        return self._change(algorithm_version=5, intersection_angle_deg=degrees)
+        return self._change(intersection_angle_deg=degrees)
 
     def set_seam_limit(self, nucleotides):
         return self._change(max_bridge_nt=nucleotides)

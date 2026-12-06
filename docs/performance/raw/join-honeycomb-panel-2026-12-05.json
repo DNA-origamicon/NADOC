@@ -1,0 +1,4478 @@
+{
+  "date": "2026-12-05",
+  "scope": "46 native honeycomb End to side cases; no production solver changes",
+  "methodology": {
+    "python": "3.12.3",
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+    "cpu_count": 32,
+    "execution": "serial; fresh process per case; BLAS/OpenMP threads=1",
+    "case_timeout_seconds": 180,
+    "algorithm_version": 6,
+    "code_sha256": "f3f8d39af9a3641af2280e958111128331fdcc46ed06eefd0caeb6ba9ac5a450",
+    "no_production_changes": true
+  },
+  "statuses": {
+    "applied": 25,
+    "construction-rejected": 14,
+    "geometry-failed": 1,
+    "precheck-rejected": 6
+  },
+  "classifications": {
+    "applied": 25,
+    "intersection-outside-material": 14,
+    "geometry-failed": 1,
+    "width-mismatch": 5,
+    "strand-direction-mismatch": 1
+  },
+  "timing": {
+    "success_min_s": 2.7021331089781597,
+    "success_median_s": 10.235913673008326,
+    "success_max_s": 36.16196803399362
+  },
+  "limits": [
+    "Single observation per case; exploratory screen, not replicated performance estimates.",
+    "Fresh serial Python workers; BLAS/OpenMP threads=1; existing compiled-code and OS caches may be warm.",
+    "Solve/Apply includes face catalog, selections and native arrangements; excludes input construction, replay and F6.",
+    "All applied outputs reopened in memory from JSON and independently replayed; no authored part files published.",
+    "F6 tested on five selected cases for one scaffold, full helix coverage, preserved corner bonds and replay; no post-F6 atomic geometry screen.",
+    "Unscreened geometry is null, not zero. Geometry-failed metrics are from the best rejected candidate.",
+    "Relative orientations only sampled at depth0.5; no exhaustive angle/position boundary search."
+  ],
+  "rows": [
+    {
+      "id": "grid-a90-bp48-d0.5",
+      "domain": "angle-position",
+      "shape": "rect",
+      "angle": 90,
+      "bp": 48,
+      "depth": 0.5,
+      "face": 0,
+      "roll": 180,
+      "world_rotation": 0,
+      "initial_stem_rotation": 0,
+      "scaffold": true,
+      "status": "applied",
+      "classification": "applied",
+      "timings": {
+        "source_and_proof_seconds": 0.027796861017122865,
+        "selection_seconds": 0.11022443900583312,
+        "solve_seconds": 22.76908670400735,
+        "decision_seconds": 22.890142095042393,
+        "apply_seconds": 0.026436003972776234,
+        "solve_apply_seconds": 22.91668283502804,
+        "replay_seconds": 1.019192114006728,
+        "autoscaffold_seconds": 1.5897432450437918,
+        "autoscaffold_replay_seconds": 2.290935149998404,
+        "worker_total_seconds": 27.84546176501317
+      },
+      "geometry": {
+        "join_clashes": 0,
+        "other_contacts": 0,
+        "ring_piercings": 0,
+        "max_seam_bond_nm": 0.17866854989097805,
+        "clash_threshold_nm": 0.08,
+        "conflict_link_ids": [],
+        "conflict_helix_ids": []
+      },
+      "errors": [],
+      "failure": null,
+      "attempts": 5,
+      "search_stop": "validated",
+      "short_offset_trials": [
+        0,
+        -1,
+        1,
+        -2,
+        2
+      ],
+      "corner_choice_trials": [
+        {},
+        {},
+        {},
+        {},
+        {}
+      ],
+      "seam_count_trials": [
+        {},
+        {},
+        {},
+        {},
+        {}
+      ],
+      "attempt_checks": [
+        {
+          "join_clashes": 3,
+          "other_contacts": 0,
+          "ring_piercings": 8,
+          "max_seam_bond_nm": 0.18153747454522695,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [
+            "3608729d2e65e5:seam:0fd32263a3779f3cdee1621b",
+            "3608729d2e65e5:seam:33a3cb7d64064248ac29c7c5",
+            "3608729d2e65e5:seam:3ffeaa8ad1fa99b801f3856f",
+            "3608729d2e65e5:seam:745d120088e110e1718835d4",
+            "3608729d2e65e5:seam:7cb892beb195a0593893af05"
+          ],
+          "conflict_helix_ids": []
+        },
+        {
+          "join_clashes": 0,
+          "other_contacts": 0,
+          "ring_piercings": 2,
+          "max_seam_bond_nm": 0.18646683791922322,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [
+            "3608729d2e65e5:seam:21d125941006eac266d7f9b3",
+            "3608729d2e65e5:seam:7ab426ee2c09785152ec366f"
+          ],
+          "conflict_helix_ids": []
+        },
+        {
+          "join_clashes": 1,
+          "other_contacts": 0,
+          "ring_piercings": 2,
+          "max_seam_bond_nm": 0.17596240702461136,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [
+            "3608729d2e65e5:seam:501eebb0951b19c1c72351e0"
+          ],
+          "conflict_helix_ids": []
+        },
+        {
+          "join_clashes": 0,
+          "other_contacts": 0,
+          "ring_piercings": 4,
+          "max_seam_bond_nm": 0.17369215609481478,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [
+            "3608729d2e65e5:seam:7e69776d5a178cc5217422a9",
+            "3608729d2e65e5:seam:9a7385749233df32daa1987a",
+            "3608729d2e65e5:seam:cc5280459f9ac270aa951267"
+          ],
+          "conflict_helix_ids": []
+        },
+        {
+          "join_clashes": 0,
+          "other_contacts": 0,
+          "ring_piercings": 0,
+          "max_seam_bond_nm": 0.17866854989097805,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [],
+          "conflict_helix_ids": []
+        }
+      ],
+      "replay": "verified",
+      "autoscaffold": {
+        "status": "passed",
+        "scaffold_count": 1,
+        "covered_helices": 32,
+        "total_helices": 32,
+        "corner_bonds_preserved": true
+      },
+      "autoscaffold_replay": "verified",
+      "peak_rss_mib": 529.06640625,
+      "local_process_record": ".development-artifacts/join-honeycomb-panel/grid-a90-bp48-d0.5/process.json.gz",
+      "process_sha256": "e5914b0f729a1038c168123965cd360eb01bfd951de9bb1b8ad7bb69f400c7ce"
+    },
+    {
+      "id": "grid-a90-bp48-d2",
+      "domain": "angle-position",
+      "shape": "rect",
+      "angle": 90,
+      "bp": 48,
+      "depth": 2,
+      "face": 0,
+      "roll": 180,
+      "world_rotation": 0,
+      "initial_stem_rotation": 0,
+      "scaffold": true,
+      "status": "applied",
+      "classification": "applied",
+      "timings": {
+        "source_and_proof_seconds": 0.023806025041267276,
+        "selection_seconds": 0.09966096800053492,
+        "solve_seconds": 5.477290479000658,
+        "decision_seconds": 5.586160423990805,
+        "apply_seconds": 0.02006572700338438,
+        "solve_apply_seconds": 5.606331749004312,
+        "replay_seconds": 1.2305449229897931,
+        "autoscaffold_seconds": 1.1515502959955484,
+        "autoscaffold_replay_seconds": 2.369771916011814,
+        "worker_total_seconds": 10.383153898001183
+      },
+      "geometry": {
+        "join_clashes": 0,
+        "other_contacts": 0,
+        "ring_piercings": 0,
+        "max_seam_bond_nm": 0.16888526071287285,
+        "clash_threshold_nm": 0.08,
+        "conflict_link_ids": [],
+        "conflict_helix_ids": []
+      },
+      "errors": [],
+      "failure": null,
+      "attempts": 1,
+      "search_stop": "validated",
+      "short_offset_trials": [
+        0
+      ],
+      "corner_choice_trials": [
+        {}
+      ],
+      "seam_count_trials": [
+        {}
+      ],
+      "attempt_checks": [
+        {
+          "join_clashes": 0,
+          "other_contacts": 0,
+          "ring_piercings": 0,
+          "max_seam_bond_nm": 0.16888526071287285,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [],
+          "conflict_helix_ids": []
+        }
+      ],
+      "replay": "verified",
+      "autoscaffold": {
+        "status": "passed",
+        "scaffold_count": 1,
+        "covered_helices": 32,
+        "total_helices": 32,
+        "corner_bonds_preserved": true
+      },
+      "autoscaffold_replay": "verified",
+      "peak_rss_mib": 494.6640625,
+      "local_process_record": ".development-artifacts/join-honeycomb-panel/grid-a90-bp48-d2/process.json.gz",
+      "process_sha256": "a83ed24f33fa693dfcd5d3516977bb98681439ae260994a257af5d08ab3c8651"
+    },
+    {
+      "id": "grid-a90-bp32-d0.5",
+      "domain": "angle-position",
+      "shape": "rect",
+      "angle": 90,
+      "bp": 32,
+      "depth": 0.5,
+      "face": 0,
+      "roll": 180,
+      "world_rotation": 0,
+      "initial_stem_rotation": 0,
+      "scaffold": false,
+      "status": "applied",
+      "classification": "applied",
+      "timings": {
+        "source_and_proof_seconds": 0.022170113981701434,
+        "selection_seconds": 0.09820719802519307,
+        "solve_seconds": 27.002554716018494,
+        "decision_seconds": 27.111211261013523,
+        "apply_seconds": 0.026247061032336205,
+        "solve_apply_seconds": 27.137576554028783,
+        "replay_seconds": 1.007819164020475,
+        "worker_total_seconds": 28.168707717966754
+      },
+      "geometry": {
+        "join_clashes": 0,
+        "other_contacts": 0,
+        "ring_piercings": 0,
+        "max_seam_bond_nm": 0.1908535314551716,
+        "clash_threshold_nm": 0.08,
+        "conflict_link_ids": [],
+        "conflict_helix_ids": []
+      },
+      "errors": [],
+      "failure": null,
+      "attempts": 6,
+      "search_stop": "validated",
+      "short_offset_trials": [
+        0,
+        -1,
+        1,
+        -2,
+        2,
+        -3
+      ],
+      "corner_choice_trials": [
+        {},
+        {},
+        {},
+        {},
+        {},
+        {}
+      ],
+      "seam_count_trials": [
+        {},
+        {},
+        {},
+        {},
+        {},
+        {}
+      ],
+      "attempt_checks": [
+        {
+          "join_clashes": 0,
+          "other_contacts": 0,
+          "ring_piercings": 5,
+          "max_seam_bond_nm": 0.17618122768539496,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [
+            "582b078351a14b:seam:0e81475406013cb82f97c6ea",
+            "582b078351a14b:seam:b4983e188214d49b8b2952b1",
+            "582b078351a14b:seam:ed7bc6a1eb9f301bf84897d6",
+            "582b078351a14b:seam:efe140891a88619df920ab75"
+          ],
+          "conflict_helix_ids": []
+        },
+        {
+          "join_clashes": 0,
+          "other_contacts": 0,
+          "ring_piercings": 2,
+          "max_seam_bond_nm": 0.18441325268069617,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [
+            "582b078351a14b:seam:5a776ba0309f7cadfe85d6e4",
+            "582b078351a14b:seam:b9836d537a0a01aac0dd0032"
+          ],
+          "conflict_helix_ids": []
+        },
+        {
+          "join_clashes": 1,
+          "other_contacts": 0,
+          "ring_piercings": 3,
+          "max_seam_bond_nm": 0.18515964059279955,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [
+            "582b078351a14b:seam:33b23dae1583034f292cacd3",
+            "582b078351a14b:seam:6f0df958d1236826ad045e69",
+            "582b078351a14b:seam:8bf99cf76328a515b5da488b"
+          ],
+          "conflict_helix_ids": [
+            "h_XY_0_3"
+          ]
+        },
+        {
+          "join_clashes": 0,
+          "other_contacts": 0,
+          "ring_piercings": 1,
+          "max_seam_bond_nm": 0.18410378813927214,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [
+            "582b078351a14b:seam:d86e27cf543ce93dcc7b501b"
+          ],
+          "conflict_helix_ids": []
+        },
+        {
+          "join_clashes": 0,
+          "other_contacts": 0,
+          "ring_piercings": 7,
+          "max_seam_bond_nm": 0.1686021451759847,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [
+            "582b078351a14b:seam:0bc698baca8f017d12709374",
+            "582b078351a14b:seam:2055da0e5adceb772e9271c5",
+            "582b078351a14b:seam:310033023522009cf79318eb",
+            "582b078351a14b:seam:40624722ef344a107c4cadb7",
+            "582b078351a14b:seam:466a2b6041f129d1275bda4f",
+            "582b078351a14b:seam:6e6345ae6267e819dc26933a"
+          ],
+          "conflict_helix_ids": []
+        },
+        {
+          "join_clashes": 0,
+          "other_contacts": 0,
+          "ring_piercings": 0,
+          "max_seam_bond_nm": 0.1908535314551716,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [],
+          "conflict_helix_ids": []
+        }
+      ],
+      "replay": "verified",
+      "autoscaffold": {},
+      "autoscaffold_replay": null,
+      "peak_rss_mib": 526.953125,
+      "local_process_record": ".development-artifacts/join-honeycomb-panel/grid-a90-bp32-d0.5/process.json.gz",
+      "process_sha256": "e23b6373beaa45e35895f11082b49cfc164a2f590e67e15ae0ec452d61e02b4e"
+    },
+    {
+      "id": "grid-a90-bp32-d2",
+      "domain": "angle-position",
+      "shape": "rect",
+      "angle": 90,
+      "bp": 32,
+      "depth": 2,
+      "face": 0,
+      "roll": 180,
+      "world_rotation": 0,
+      "initial_stem_rotation": 0,
+      "scaffold": false,
+      "status": "applied",
+      "classification": "applied",
+      "timings": {
+        "source_and_proof_seconds": 0.02158182399580255,
+        "selection_seconds": 0.09861399896908551,
+        "solve_seconds": 7.939615076000337,
+        "decision_seconds": 8.048625293013174,
+        "apply_seconds": 0.025143616017885506,
+        "solve_apply_seconds": 8.073889605992008,
+        "replay_seconds": 1.173003987991251,
+        "worker_total_seconds": 9.269620519015007
+      },
+      "geometry": {
+        "join_clashes": 0,
+        "other_contacts": 0,
+        "ring_piercings": 0,
+        "max_seam_bond_nm": 0.19515944702148427,
+        "clash_threshold_nm": 0.08,
+        "conflict_link_ids": [],
+        "conflict_helix_ids": []
+      },
+      "errors": [],
+      "failure": null,
+      "attempts": 2,
+      "search_stop": "validated",
+      "short_offset_trials": [
+        0,
+        0
+      ],
+      "corner_choice_trials": [
+        {},
+        {
+          "h_XY_0_0|h_XY_8_0|1": 1
+        }
+      ],
+      "seam_count_trials": [
+        {},
+        {}
+      ],
+      "attempt_checks": [
+        {
+          "join_clashes": 0,
+          "other_contacts": 0,
+          "ring_piercings": 1,
+          "max_seam_bond_nm": 0.19515944702148427,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [
+            "c2fd5961aafb0e:seam:0975cbcf52ca318f4de62160"
+          ],
+          "conflict_helix_ids": []
+        },
+        {
+          "join_clashes": 0,
+          "other_contacts": 0,
+          "ring_piercings": 0,
+          "max_seam_bond_nm": 0.19515944702148427,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [],
+          "conflict_helix_ids": []
+        }
+      ],
+      "replay": "verified",
+      "autoscaffold": {},
+      "autoscaffold_replay": null,
+      "peak_rss_mib": 504.203125,
+      "local_process_record": ".development-artifacts/join-honeycomb-panel/grid-a90-bp32-d2/process.json.gz",
+      "process_sha256": "967c25ce27c8d07784c02e7e12640286e72cf42850343b21906387338a4b95c1"
+    },
+    {
+      "id": "grid-a90-bp64-d0.5",
+      "domain": "angle-position",
+      "shape": "rect",
+      "angle": 90,
+      "bp": 64,
+      "depth": 0.5,
+      "face": 0,
+      "roll": 180,
+      "world_rotation": 0,
+      "initial_stem_rotation": 0,
+      "scaffold": false,
+      "status": "applied",
+      "classification": "applied",
+      "timings": {
+        "source_and_proof_seconds": 0.022067552024964243,
+        "selection_seconds": 0.10171292599989101,
+        "solve_seconds": 22.773805986042134,
+        "decision_seconds": 22.88533111801371,
+        "apply_seconds": 0.026631017972249538,
+        "solve_apply_seconds": 22.912066361983307,
+        "replay_seconds": 1.0449874729965813,
+        "worker_total_seconds": 24.141610869031865
+      },
+      "geometry": {
+        "join_clashes": 0,
+        "other_contacts": 0,
+        "ring_piercings": 0,
+        "max_seam_bond_nm": 0.16376586025065265,
+        "clash_threshold_nm": 0.08,
+        "conflict_link_ids": [],
+        "conflict_helix_ids": []
+      },
+      "errors": [],
+      "failure": null,
+      "attempts": 5,
+      "search_stop": "validated",
+      "short_offset_trials": [
+        0,
+        -1,
+        1,
+        -2,
+        2
+      ],
+      "corner_choice_trials": [
+        {},
+        {},
+        {},
+        {},
+        {}
+      ],
+      "seam_count_trials": [
+        {},
+        {},
+        {},
+        {},
+        {}
+      ],
+      "attempt_checks": [
+        {
+          "join_clashes": 0,
+          "other_contacts": 0,
+          "ring_piercings": 4,
+          "max_seam_bond_nm": 0.17837430566867052,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [
+            "de747bfcade996:seam:00e4d6e1a0073bd62486a9d1",
+            "de747bfcade996:seam:6a52ec4611144cb22f09a03b",
+            "de747bfcade996:seam:f963613807d7baf372bc00d7"
+          ],
+          "conflict_helix_ids": []
+        },
+        {
+          "join_clashes": 0,
+          "other_contacts": 0,
+          "ring_piercings": 6,
+          "max_seam_bond_nm": 0.1736857468351244,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [
+            "de747bfcade996:seam:5c02c9937ce515b5f8df7f04",
+            "de747bfcade996:seam:cabe8af1ac46d7e90cdb29af",
+            "de747bfcade996:seam:d5d1878a099caa791d61d8a1",
+            "de747bfcade996:seam:d883146a035fecf49794fde5"
+          ],
+          "conflict_helix_ids": []
+        },
+        {
+          "join_clashes": 0,
+          "other_contacts": 0,
+          "ring_piercings": 8,
+          "max_seam_bond_nm": 0.16616699115993452,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [
+            "de747bfcade996:seam:46f1b09b20f8489186b50005",
+            "de747bfcade996:seam:5e19899a34b026f0b8dd64f0",
+            "de747bfcade996:seam:63b7a7f9d78bfdd18038c0b1",
+            "de747bfcade996:seam:6551a337f68153f8222a7610",
+            "de747bfcade996:seam:bc6f4f6c27514e956719030c"
+          ],
+          "conflict_helix_ids": []
+        },
+        {
+          "join_clashes": 0,
+          "other_contacts": 0,
+          "ring_piercings": 7,
+          "max_seam_bond_nm": 0.18761935786250752,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [
+            "de747bfcade996:seam:55d9c0d7902ac44e58e896ea",
+            "de747bfcade996:seam:6728a919a0658a0e15256ce5",
+            "de747bfcade996:seam:6cf18ab94772961911d6084b",
+            "de747bfcade996:seam:a9822837a701ffa61d7efff6",
+            "de747bfcade996:seam:ecfe36533a76233fad95c4b4"
+          ],
+          "conflict_helix_ids": []
+        },
+        {
+          "join_clashes": 0,
+          "other_contacts": 0,
+          "ring_piercings": 0,
+          "max_seam_bond_nm": 0.16376586025065265,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [],
+          "conflict_helix_ids": []
+        }
+      ],
+      "replay": "verified",
+      "autoscaffold": {},
+      "autoscaffold_replay": null,
+      "peak_rss_mib": 526.5390625,
+      "local_process_record": ".development-artifacts/join-honeycomb-panel/grid-a90-bp64-d0.5/process.json.gz",
+      "process_sha256": "1d3e9ce3b0cdda69a027f19ee8fc9ed96a3378fff6c67680bf28efd76bc9fcca"
+    },
+    {
+      "id": "grid-a90-bp64-d2",
+      "domain": "angle-position",
+      "shape": "rect",
+      "angle": 90,
+      "bp": 64,
+      "depth": 2,
+      "face": 0,
+      "roll": 180,
+      "world_rotation": 0,
+      "initial_stem_rotation": 0,
+      "scaffold": false,
+      "status": "applied",
+      "classification": "applied",
+      "timings": {
+        "source_and_proof_seconds": 0.022257937991525978,
+        "selection_seconds": 0.10867890703957528,
+        "solve_seconds": 5.748289438022766,
+        "decision_seconds": 5.866276337008458,
+        "apply_seconds": 0.02817505702842027,
+        "solve_apply_seconds": 5.894562553032301,
+        "replay_seconds": 1.1987593459780328,
+        "worker_total_seconds": 7.116723957005888
+      },
+      "geometry": {
+        "join_clashes": 0,
+        "other_contacts": 0,
+        "ring_piercings": 0,
+        "max_seam_bond_nm": 0.19299253198664504,
+        "clash_threshold_nm": 0.08,
+        "conflict_link_ids": [],
+        "conflict_helix_ids": []
+      },
+      "errors": [],
+      "failure": null,
+      "attempts": 1,
+      "search_stop": "validated",
+      "short_offset_trials": [
+        0
+      ],
+      "corner_choice_trials": [
+        {}
+      ],
+      "seam_count_trials": [
+        {}
+      ],
+      "attempt_checks": [
+        {
+          "join_clashes": 0,
+          "other_contacts": 0,
+          "ring_piercings": 0,
+          "max_seam_bond_nm": 0.19299253198664504,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [],
+          "conflict_helix_ids": []
+        }
+      ],
+      "replay": "verified",
+      "autoscaffold": {},
+      "autoscaffold_replay": null,
+      "peak_rss_mib": 477.10546875,
+      "local_process_record": ".development-artifacts/join-honeycomb-panel/grid-a90-bp64-d2/process.json.gz",
+      "process_sha256": "619ada012604b7ff1b5cbadf6fd637a6f437f39875b447bf33907e0cdf753cb3"
+    },
+    {
+      "id": "grid-a90-bp16-d0.5",
+      "domain": "angle-position",
+      "shape": "rect",
+      "angle": 90,
+      "bp": 16,
+      "depth": 0.5,
+      "face": 0,
+      "roll": 180,
+      "world_rotation": 0,
+      "initial_stem_rotation": 0,
+      "scaffold": false,
+      "status": "construction-rejected",
+      "classification": "intersection-outside-material",
+      "timings": {
+        "source_and_proof_seconds": 0.021776266978122294,
+        "selection_seconds": 0.09720802796073258,
+        "solve_seconds": 0.5080884080380201,
+        "decision_seconds": 0.6067604849813506,
+        "worker_total_seconds": 0.6291778819868341
+      },
+      "geometry": null,
+      "errors": [
+        "The local corner intersection needs material on both sides."
+      ],
+      "failure": null,
+      "attempts": 1,
+      "search_stop": "construction-rejected",
+      "short_offset_trials": [
+        0
+      ],
+      "corner_choice_trials": [
+        {}
+      ],
+      "seam_count_trials": [
+        {}
+      ],
+      "attempt_checks": [
+        null
+      ],
+      "replay": null,
+      "autoscaffold": {},
+      "autoscaffold_replay": null,
+      "peak_rss_mib": 195.73046875,
+      "local_process_record": ".development-artifacts/join-honeycomb-panel/grid-a90-bp16-d0.5/process.json.gz",
+      "process_sha256": "14b43ae45ef187e0a2679c56724eb8e174dc460384a82dc2d704c6e202d39e60"
+    },
+    {
+      "id": "grid-a90-bp16-d2",
+      "domain": "angle-position",
+      "shape": "rect",
+      "angle": 90,
+      "bp": 16,
+      "depth": 2,
+      "face": 0,
+      "roll": 180,
+      "world_rotation": 0,
+      "initial_stem_rotation": 0,
+      "scaffold": false,
+      "status": "construction-rejected",
+      "classification": "intersection-outside-material",
+      "timings": {
+        "source_and_proof_seconds": 0.022181715990882367,
+        "selection_seconds": 0.10311693197581917,
+        "solve_seconds": 0.5126072309794836,
+        "decision_seconds": 0.6162977259955369,
+        "worker_total_seconds": 0.639123858010862
+      },
+      "geometry": null,
+      "errors": [
+        "The local corner intersection needs material on both sides."
+      ],
+      "failure": null,
+      "attempts": 1,
+      "search_stop": "construction-rejected",
+      "short_offset_trials": [
+        0
+      ],
+      "corner_choice_trials": [
+        {}
+      ],
+      "seam_count_trials": [
+        {}
+      ],
+      "attempt_checks": [
+        null
+      ],
+      "replay": null,
+      "autoscaffold": {},
+      "autoscaffold_replay": null,
+      "peak_rss_mib": 195.484375,
+      "local_process_record": ".development-artifacts/join-honeycomb-panel/grid-a90-bp16-d2/process.json.gz",
+      "process_sha256": "3568b6bfa0f56945398e4f6775664e87836eb46f210049cba003ca147fcd9809"
+    },
+    {
+      "id": "grid-a90-bp80-d0.5",
+      "domain": "angle-position",
+      "shape": "rect",
+      "angle": 90,
+      "bp": 80,
+      "depth": 0.5,
+      "face": 0,
+      "roll": 180,
+      "world_rotation": 0,
+      "initial_stem_rotation": 0,
+      "scaffold": false,
+      "status": "construction-rejected",
+      "classification": "intersection-outside-material",
+      "timings": {
+        "source_and_proof_seconds": 0.021299224987160414,
+        "selection_seconds": 0.10210758401080966,
+        "solve_seconds": 0.7205212690168992,
+        "decision_seconds": 0.8232536319992505,
+        "worker_total_seconds": 0.8451826650416479
+      },
+      "geometry": null,
+      "errors": [
+        "The local corner intersection needs material on both sides."
+      ],
+      "failure": null,
+      "attempts": 1,
+      "search_stop": "construction-rejected",
+      "short_offset_trials": [
+        0
+      ],
+      "corner_choice_trials": [
+        {}
+      ],
+      "seam_count_trials": [
+        {}
+      ],
+      "attempt_checks": [
+        null
+      ],
+      "replay": null,
+      "autoscaffold": {},
+      "autoscaffold_replay": null,
+      "peak_rss_mib": 219.5,
+      "local_process_record": ".development-artifacts/join-honeycomb-panel/grid-a90-bp80-d0.5/process.json.gz",
+      "process_sha256": "4c3c08a6a34cc6521e1d30ed61d679c0fc8f62a50dc53c0baf91dd27cbf1772a"
+    },
+    {
+      "id": "grid-a90-bp80-d2",
+      "domain": "angle-position",
+      "shape": "rect",
+      "angle": 90,
+      "bp": 80,
+      "depth": 2,
+      "face": 0,
+      "roll": 180,
+      "world_rotation": 0,
+      "initial_stem_rotation": 0,
+      "scaffold": false,
+      "status": "construction-rejected",
+      "classification": "intersection-outside-material",
+      "timings": {
+        "source_and_proof_seconds": 0.021667173015885055,
+        "selection_seconds": 0.10209884704090655,
+        "solve_seconds": 0.8396295469719917,
+        "decision_seconds": 0.942361809022259,
+        "worker_total_seconds": 0.9647586469654925
+      },
+      "geometry": null,
+      "errors": [
+        "The local corner intersection needs material on both sides."
+      ],
+      "failure": null,
+      "attempts": 1,
+      "search_stop": "construction-rejected",
+      "short_offset_trials": [
+        0
+      ],
+      "corner_choice_trials": [
+        {}
+      ],
+      "seam_count_trials": [
+        {}
+      ],
+      "attempt_checks": [
+        null
+      ],
+      "replay": null,
+      "autoscaffold": {},
+      "autoscaffold_replay": null,
+      "peak_rss_mib": 219.6015625,
+      "local_process_record": ".development-artifacts/join-honeycomb-panel/grid-a90-bp80-d2/process.json.gz",
+      "process_sha256": "764cf640f5eb6842cc28f9c8f7558bb92bbe922c0d6ead6fc23a5dd04d2376c9"
+    },
+    {
+      "id": "grid-a60-bp48-d0.5",
+      "domain": "angle-position",
+      "shape": "rect",
+      "angle": 60,
+      "bp": 48,
+      "depth": 0.5,
+      "face": 0,
+      "roll": 180,
+      "world_rotation": 0,
+      "initial_stem_rotation": 0,
+      "scaffold": false,
+      "status": "applied",
+      "classification": "applied",
+      "timings": {
+        "source_and_proof_seconds": 0.022053985972888768,
+        "selection_seconds": 0.09977739496389404,
+        "solve_seconds": 22.77787630300736,
+        "decision_seconds": 22.888369804946706,
+        "apply_seconds": 0.028724345029331744,
+        "solve_apply_seconds": 22.917199616960716,
+        "replay_seconds": 1.0002600890002213,
+        "worker_total_seconds": 23.940653955971356
+      },
+      "geometry": {
+        "join_clashes": 0,
+        "other_contacts": 0,
+        "ring_piercings": 0,
+        "max_seam_bond_nm": 0.16815956539938492,
+        "clash_threshold_nm": 0.08,
+        "conflict_link_ids": [],
+        "conflict_helix_ids": []
+      },
+      "errors": [],
+      "failure": null,
+      "attempts": 5,
+      "search_stop": "validated",
+      "short_offset_trials": [
+        0,
+        -1,
+        1,
+        -2,
+        2
+      ],
+      "corner_choice_trials": [
+        {},
+        {},
+        {},
+        {},
+        {}
+      ],
+      "seam_count_trials": [
+        {},
+        {},
+        {},
+        {},
+        {}
+      ],
+      "attempt_checks": [
+        {
+          "join_clashes": 0,
+          "other_contacts": 0,
+          "ring_piercings": 3,
+          "max_seam_bond_nm": 0.17871577194993357,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [
+            "14da9b57e8a308:seam:27ad35313030260675cc4ad2",
+            "14da9b57e8a308:seam:f91105f93aaa31dcac873ebb",
+            "14da9b57e8a308:seam:fb9f065bbf2a2b7b682aff42"
+          ],
+          "conflict_helix_ids": []
+        },
+        {
+          "join_clashes": 1,
+          "other_contacts": 0,
+          "ring_piercings": 3,
+          "max_seam_bond_nm": 0.18236033151563427,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [
+            "14da9b57e8a308:seam:5902af8c41b3a23ac3457db9"
+          ],
+          "conflict_helix_ids": []
+        },
+        {
+          "join_clashes": 2,
+          "other_contacts": 0,
+          "ring_piercings": 1,
+          "max_seam_bond_nm": 0.18223824528840946,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [
+            "14da9b57e8a308:seam:291cf05ba28f9842b2a4715b",
+            "14da9b57e8a308:seam:5faca1ae908e84ee26786594",
+            "14da9b57e8a308:seam:9f580a8f0f1152b2472fc4a5"
+          ],
+          "conflict_helix_ids": []
+        },
+        {
+          "join_clashes": 0,
+          "other_contacts": 0,
+          "ring_piercings": 3,
+          "max_seam_bond_nm": 0.1670758989020471,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [
+            "14da9b57e8a308:seam:419cefcca1ce895fdbb2e8e4",
+            "14da9b57e8a308:seam:93d7f9bd25f14653e8699fb5",
+            "14da9b57e8a308:seam:a8b43cde3b48c889455c83ee"
+          ],
+          "conflict_helix_ids": []
+        },
+        {
+          "join_clashes": 0,
+          "other_contacts": 0,
+          "ring_piercings": 0,
+          "max_seam_bond_nm": 0.16815956539938492,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [],
+          "conflict_helix_ids": []
+        }
+      ],
+      "replay": "verified",
+      "autoscaffold": {},
+      "autoscaffold_replay": null,
+      "peak_rss_mib": 519.9609375,
+      "local_process_record": ".development-artifacts/join-honeycomb-panel/grid-a60-bp48-d0.5/process.json.gz",
+      "process_sha256": "4b131b6cbc54568bf3c7bcfccacc028614dd6f5463beef5febffcfda23b3ba44"
+    },
+    {
+      "id": "grid-a60-bp48-d2",
+      "domain": "angle-position",
+      "shape": "rect",
+      "angle": 60,
+      "bp": 48,
+      "depth": 2,
+      "face": 0,
+      "roll": 180,
+      "world_rotation": 0,
+      "initial_stem_rotation": 0,
+      "scaffold": false,
+      "status": "applied",
+      "classification": "applied",
+      "timings": {
+        "source_and_proof_seconds": 0.021569791017100215,
+        "selection_seconds": 0.10023144498700276,
+        "solve_seconds": 8.115364281984512,
+        "decision_seconds": 8.226964583969675,
+        "apply_seconds": 0.14006777695612982,
+        "solve_apply_seconds": 8.367131165985484,
+        "replay_seconds": 1.1087473510415293,
+        "worker_total_seconds": 10.221162707020994
+      },
+      "geometry": {
+        "join_clashes": 0,
+        "other_contacts": 0,
+        "ring_piercings": 0,
+        "max_seam_bond_nm": 0.19211178520306116,
+        "clash_threshold_nm": 0.08,
+        "conflict_link_ids": [],
+        "conflict_helix_ids": []
+      },
+      "errors": [],
+      "failure": null,
+      "attempts": 2,
+      "search_stop": "validated",
+      "short_offset_trials": [
+        0,
+        0
+      ],
+      "corner_choice_trials": [
+        {},
+        {
+          "h_XY_0_3|h_XY_8_3|1": 1,
+          "h_XY_0_1|h_XY_8_1|1": 1
+        }
+      ],
+      "seam_count_trials": [
+        {},
+        {}
+      ],
+      "attempt_checks": [
+        {
+          "join_clashes": 0,
+          "other_contacts": 0,
+          "ring_piercings": 2,
+          "max_seam_bond_nm": 0.19211178520306116,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [
+            "d7efa95d1ec8ef:seam:05fbbccb08ddc5d20c2394b7",
+            "d7efa95d1ec8ef:seam:0fa3d3f4d7de66f4f796d7b2"
+          ],
+          "conflict_helix_ids": []
+        },
+        {
+          "join_clashes": 0,
+          "other_contacts": 0,
+          "ring_piercings": 0,
+          "max_seam_bond_nm": 0.19211178520306116,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [],
+          "conflict_helix_ids": []
+        }
+      ],
+      "replay": "verified",
+      "autoscaffold": {},
+      "autoscaffold_replay": null,
+      "peak_rss_mib": 500.0625,
+      "local_process_record": ".development-artifacts/join-honeycomb-panel/grid-a60-bp48-d2/process.json.gz",
+      "process_sha256": "87c63e4ae1ce30b4eec740d4306a434fe31dd3bed7db409834ade4b34451ef17"
+    },
+    {
+      "id": "grid-a60-bp32-d0.5",
+      "domain": "angle-position",
+      "shape": "rect",
+      "angle": 60,
+      "bp": 32,
+      "depth": 0.5,
+      "face": 0,
+      "roll": 180,
+      "world_rotation": 0,
+      "initial_stem_rotation": 0,
+      "scaffold": true,
+      "status": "applied",
+      "classification": "applied",
+      "timings": {
+        "source_and_proof_seconds": 0.021585834037978202,
+        "selection_seconds": 0.09644217800814658,
+        "solve_seconds": 8.642376740986947,
+        "decision_seconds": 8.74904272297863,
+        "apply_seconds": 0.023279960034415126,
+        "solve_apply_seconds": 8.772436215018388,
+        "replay_seconds": 0.9925064150011167,
+        "autoscaffold_seconds": 1.3999581989482976,
+        "autoscaffold_replay_seconds": 2.1011548769893125,
+        "worker_total_seconds": 13.288736755028367
+      },
+      "geometry": {
+        "join_clashes": 0,
+        "other_contacts": 0,
+        "ring_piercings": 0,
+        "max_seam_bond_nm": 0.1709306884375393,
+        "clash_threshold_nm": 0.08,
+        "conflict_link_ids": [],
+        "conflict_helix_ids": []
+      },
+      "errors": [],
+      "failure": null,
+      "attempts": 2,
+      "search_stop": "validated",
+      "short_offset_trials": [
+        0,
+        0
+      ],
+      "corner_choice_trials": [
+        {},
+        {
+          "h_XY_0_2|h_XY_8_2|1": 1,
+          "h_XY_0_0|h_XY_8_0|1": 1
+        }
+      ],
+      "seam_count_trials": [
+        {},
+        {}
+      ],
+      "attempt_checks": [
+        {
+          "join_clashes": 0,
+          "other_contacts": 0,
+          "ring_piercings": 4,
+          "max_seam_bond_nm": 0.17666423886973426,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [
+            "d7d69ea89c2e1e:seam:b8377a86a86b0db5f24ac7f8",
+            "d7d69ea89c2e1e:seam:ea966e0e610e1d73b384b8ea"
+          ],
+          "conflict_helix_ids": []
+        },
+        {
+          "join_clashes": 0,
+          "other_contacts": 0,
+          "ring_piercings": 0,
+          "max_seam_bond_nm": 0.1709306884375393,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [],
+          "conflict_helix_ids": []
+        }
+      ],
+      "replay": "verified",
+      "autoscaffold": {
+        "status": "passed",
+        "scaffold_count": 1,
+        "covered_helices": 32,
+        "total_helices": 32,
+        "corner_bonds_preserved": true
+      },
+      "autoscaffold_replay": "verified",
+      "peak_rss_mib": 519.109375,
+      "local_process_record": ".development-artifacts/join-honeycomb-panel/grid-a60-bp32-d0.5/process.json.gz",
+      "process_sha256": "3967adc33802b9999c828b287df9508575f63a6d3e37acc743db45daff968faa"
+    },
+    {
+      "id": "grid-a60-bp32-d2",
+      "domain": "angle-position",
+      "shape": "rect",
+      "angle": 60,
+      "bp": 32,
+      "depth": 2,
+      "face": 0,
+      "roll": 180,
+      "world_rotation": 0,
+      "initial_stem_rotation": 0,
+      "scaffold": false,
+      "status": "applied",
+      "classification": "applied",
+      "timings": {
+        "source_and_proof_seconds": 0.02181034500245005,
+        "selection_seconds": 0.10204059100942686,
+        "solve_seconds": 5.464903453015722,
+        "decision_seconds": 5.576518908026628,
+        "apply_seconds": 0.01927029195940122,
+        "solve_apply_seconds": 5.595908022020012,
+        "replay_seconds": 1.095712012029253,
+        "worker_total_seconds": 6.71459677797975
+      },
+      "geometry": {
+        "join_clashes": 0,
+        "other_contacts": 0,
+        "ring_piercings": 0,
+        "max_seam_bond_nm": 0.1633562424088101,
+        "clash_threshold_nm": 0.08,
+        "conflict_link_ids": [],
+        "conflict_helix_ids": []
+      },
+      "errors": [],
+      "failure": null,
+      "attempts": 1,
+      "search_stop": "validated",
+      "short_offset_trials": [
+        0
+      ],
+      "corner_choice_trials": [
+        {}
+      ],
+      "seam_count_trials": [
+        {}
+      ],
+      "attempt_checks": [
+        {
+          "join_clashes": 0,
+          "other_contacts": 0,
+          "ring_piercings": 0,
+          "max_seam_bond_nm": 0.1633562424088101,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [],
+          "conflict_helix_ids": []
+        }
+      ],
+      "replay": "verified",
+      "autoscaffold": {},
+      "autoscaffold_replay": null,
+      "peak_rss_mib": 466.83203125,
+      "local_process_record": ".development-artifacts/join-honeycomb-panel/grid-a60-bp32-d2/process.json.gz",
+      "process_sha256": "b56205e6c4ee3d59302d1370a53db5eb0ff8509f7856730a8dc95e2db4323cd7"
+    },
+    {
+      "id": "grid-a60-bp64-d0.5",
+      "domain": "angle-position",
+      "shape": "rect",
+      "angle": 60,
+      "bp": 64,
+      "depth": 0.5,
+      "face": 0,
+      "roll": 180,
+      "world_rotation": 0,
+      "initial_stem_rotation": 0,
+      "scaffold": false,
+      "status": "applied",
+      "classification": "applied",
+      "timings": {
+        "source_and_proof_seconds": 0.021387845976278186,
+        "selection_seconds": 0.0960989979794249,
+        "solve_seconds": 14.11527471197769,
+        "decision_seconds": 14.221155520004686,
+        "apply_seconds": 0.02298909903038293,
+        "solve_apply_seconds": 14.244266186025925,
+        "replay_seconds": 0.9737277289968915,
+        "worker_total_seconds": 15.240545003965963
+      },
+      "geometry": {
+        "join_clashes": 0,
+        "other_contacts": 0,
+        "ring_piercings": 0,
+        "max_seam_bond_nm": 0.18478698608465216,
+        "clash_threshold_nm": 0.08,
+        "conflict_link_ids": [],
+        "conflict_helix_ids": []
+      },
+      "errors": [],
+      "failure": null,
+      "attempts": 3,
+      "search_stop": "validated",
+      "short_offset_trials": [
+        0,
+        -1,
+        1
+      ],
+      "corner_choice_trials": [
+        {},
+        {},
+        {}
+      ],
+      "seam_count_trials": [
+        {},
+        {},
+        {}
+      ],
+      "attempt_checks": [
+        {
+          "join_clashes": 0,
+          "other_contacts": 0,
+          "ring_piercings": 2,
+          "max_seam_bond_nm": 0.18361522882452774,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [
+            "1d5c4a020cce37:seam:6878484d636a1b893a0199e7",
+            "1d5c4a020cce37:seam:d850b0862e30699389e00e4f"
+          ],
+          "conflict_helix_ids": []
+        },
+        {
+          "join_clashes": 1,
+          "other_contacts": 0,
+          "ring_piercings": 5,
+          "max_seam_bond_nm": 0.18226838397647135,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [
+            "1d5c4a020cce37:seam:15e19e9884169b6db1b36652",
+            "1d5c4a020cce37:seam:95b479c636acb6d974ef5de7",
+            "1d5c4a020cce37:seam:b94305d6d5ffeec076823e24",
+            "1d5c4a020cce37:seam:b98c786f9a579e3d58044e85"
+          ],
+          "conflict_helix_ids": []
+        },
+        {
+          "join_clashes": 0,
+          "other_contacts": 0,
+          "ring_piercings": 0,
+          "max_seam_bond_nm": 0.18478698608465216,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [],
+          "conflict_helix_ids": []
+        }
+      ],
+      "replay": "verified",
+      "autoscaffold": {},
+      "autoscaffold_replay": null,
+      "peak_rss_mib": 518.84375,
+      "local_process_record": ".development-artifacts/join-honeycomb-panel/grid-a60-bp64-d0.5/process.json.gz",
+      "process_sha256": "8192ab0ad4ac7ceab94da894b0a03bc70d057e688b1186b34770b45fe2348add"
+    },
+    {
+      "id": "grid-a60-bp64-d2",
+      "domain": "angle-position",
+      "shape": "rect",
+      "angle": 60,
+      "bp": 64,
+      "depth": 2,
+      "face": 0,
+      "roll": 180,
+      "world_rotation": 0,
+      "initial_stem_rotation": 0,
+      "scaffold": false,
+      "status": "applied",
+      "classification": "applied",
+      "timings": {
+        "source_and_proof_seconds": 0.022002607001923025,
+        "selection_seconds": 0.09933440899476409,
+        "solve_seconds": 5.348910984001122,
+        "decision_seconds": 5.457447439956013,
+        "apply_seconds": 0.019767202029470354,
+        "solve_apply_seconds": 5.47732152196113,
+        "replay_seconds": 1.2307828509947285,
+        "worker_total_seconds": 7.724177330965176
+      },
+      "geometry": {
+        "join_clashes": 0,
+        "other_contacts": 0,
+        "ring_piercings": 0,
+        "max_seam_bond_nm": 0.16403780047671465,
+        "clash_threshold_nm": 0.08,
+        "conflict_link_ids": [],
+        "conflict_helix_ids": []
+      },
+      "errors": [],
+      "failure": null,
+      "attempts": 1,
+      "search_stop": "validated",
+      "short_offset_trials": [
+        0
+      ],
+      "corner_choice_trials": [
+        {}
+      ],
+      "seam_count_trials": [
+        {}
+      ],
+      "attempt_checks": [
+        {
+          "join_clashes": 0,
+          "other_contacts": 0,
+          "ring_piercings": 0,
+          "max_seam_bond_nm": 0.16403780047671465,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [],
+          "conflict_helix_ids": []
+        }
+      ],
+      "replay": "verified",
+      "autoscaffold": {},
+      "autoscaffold_replay": null,
+      "peak_rss_mib": 473.23046875,
+      "local_process_record": ".development-artifacts/join-honeycomb-panel/grid-a60-bp64-d2/process.json.gz",
+      "process_sha256": "79d2f59bc0ee5f24660df9e45b5121f08012ef79e01d571edb7e644c5d298002"
+    },
+    {
+      "id": "grid-a60-bp16-d0.5",
+      "domain": "angle-position",
+      "shape": "rect",
+      "angle": 60,
+      "bp": 16,
+      "depth": 0.5,
+      "face": 0,
+      "roll": 180,
+      "world_rotation": 0,
+      "initial_stem_rotation": 0,
+      "scaffold": false,
+      "status": "construction-rejected",
+      "classification": "intersection-outside-material",
+      "timings": {
+        "source_and_proof_seconds": 0.023182270990218967,
+        "selection_seconds": 0.09977713995613158,
+        "solve_seconds": 0.5202891579829156,
+        "decision_seconds": 0.6206676819710992,
+        "worker_total_seconds": 0.6445069600013085
+      },
+      "geometry": null,
+      "errors": [
+        "The local corner intersection needs material on both sides."
+      ],
+      "failure": null,
+      "attempts": 1,
+      "search_stop": "construction-rejected",
+      "short_offset_trials": [
+        0
+      ],
+      "corner_choice_trials": [
+        {}
+      ],
+      "seam_count_trials": [
+        {}
+      ],
+      "attempt_checks": [
+        null
+      ],
+      "replay": null,
+      "autoscaffold": {},
+      "autoscaffold_replay": null,
+      "peak_rss_mib": 194.30078125,
+      "local_process_record": ".development-artifacts/join-honeycomb-panel/grid-a60-bp16-d0.5/process.json.gz",
+      "process_sha256": "9d6f2e85a11f2bda3f7a4d46864fccdf949110554fd1fa8a14492b9093c940d3"
+    },
+    {
+      "id": "grid-a60-bp16-d2",
+      "domain": "angle-position",
+      "shape": "rect",
+      "angle": 60,
+      "bp": 16,
+      "depth": 2,
+      "face": 0,
+      "roll": 180,
+      "world_rotation": 0,
+      "initial_stem_rotation": 0,
+      "scaffold": false,
+      "status": "construction-rejected",
+      "classification": "intersection-outside-material",
+      "timings": {
+        "source_and_proof_seconds": 0.02162802900420502,
+        "selection_seconds": 0.10313639498781413,
+        "solve_seconds": 0.50955558399437,
+        "decision_seconds": 0.6134468079544604,
+        "worker_total_seconds": 0.6359151169890538
+      },
+      "geometry": null,
+      "errors": [
+        "The local corner intersection needs material on both sides."
+      ],
+      "failure": null,
+      "attempts": 1,
+      "search_stop": "construction-rejected",
+      "short_offset_trials": [
+        0
+      ],
+      "corner_choice_trials": [
+        {}
+      ],
+      "seam_count_trials": [
+        {}
+      ],
+      "attempt_checks": [
+        null
+      ],
+      "replay": null,
+      "autoscaffold": {},
+      "autoscaffold_replay": null,
+      "peak_rss_mib": 195.3203125,
+      "local_process_record": ".development-artifacts/join-honeycomb-panel/grid-a60-bp16-d2/process.json.gz",
+      "process_sha256": "c03a73bb57530ebab009d3eeb871c01b292778d126b14ed979bab89f93a1ca17"
+    },
+    {
+      "id": "grid-a60-bp80-d0.5",
+      "domain": "angle-position",
+      "shape": "rect",
+      "angle": 60,
+      "bp": 80,
+      "depth": 0.5,
+      "face": 0,
+      "roll": 180,
+      "world_rotation": 0,
+      "initial_stem_rotation": 0,
+      "scaffold": false,
+      "status": "construction-rejected",
+      "classification": "intersection-outside-material",
+      "timings": {
+        "source_and_proof_seconds": 0.021606729016639292,
+        "selection_seconds": 0.09876758500467986,
+        "solve_seconds": 0.6071159769780934,
+        "decision_seconds": 0.7065111249685287,
+        "worker_total_seconds": 0.7287933960324153
+      },
+      "geometry": null,
+      "errors": [
+        "The local corner intersection needs material on both sides."
+      ],
+      "failure": null,
+      "attempts": 1,
+      "search_stop": "construction-rejected",
+      "short_offset_trials": [
+        0
+      ],
+      "corner_choice_trials": [
+        {}
+      ],
+      "seam_count_trials": [
+        {}
+      ],
+      "attempt_checks": [
+        null
+      ],
+      "replay": null,
+      "autoscaffold": {},
+      "autoscaffold_replay": null,
+      "peak_rss_mib": 218.6796875,
+      "local_process_record": ".development-artifacts/join-honeycomb-panel/grid-a60-bp80-d0.5/process.json.gz",
+      "process_sha256": "ad01506c21c17ac8f54d1be7e505924a87392ca12e046f61bbc884911e9c474f"
+    },
+    {
+      "id": "grid-a60-bp80-d2",
+      "domain": "angle-position",
+      "shape": "rect",
+      "angle": 60,
+      "bp": 80,
+      "depth": 2,
+      "face": 0,
+      "roll": 180,
+      "world_rotation": 0,
+      "initial_stem_rotation": 0,
+      "scaffold": false,
+      "status": "construction-rejected",
+      "classification": "intersection-outside-material",
+      "timings": {
+        "source_and_proof_seconds": 0.021784902026411146,
+        "selection_seconds": 0.09793474001344293,
+        "solve_seconds": 0.67003295494942,
+        "decision_seconds": 0.7686424750136212,
+        "worker_total_seconds": 0.7911136290058494
+      },
+      "geometry": null,
+      "errors": [
+        "The local corner intersection needs material on both sides."
+      ],
+      "failure": null,
+      "attempts": 1,
+      "search_stop": "construction-rejected",
+      "short_offset_trials": [
+        0
+      ],
+      "corner_choice_trials": [
+        {}
+      ],
+      "seam_count_trials": [
+        {}
+      ],
+      "attempt_checks": [
+        null
+      ],
+      "replay": null,
+      "autoscaffold": {},
+      "autoscaffold_replay": null,
+      "peak_rss_mib": 219.75,
+      "local_process_record": ".development-artifacts/join-honeycomb-panel/grid-a60-bp80-d2/process.json.gz",
+      "process_sha256": "b098f0004a503079d58af715444c72ce08026f0dee3b4ae053a79369132964ad"
+    },
+    {
+      "id": "grid-a120-bp48-d0.5",
+      "domain": "angle-position",
+      "shape": "rect",
+      "angle": 120,
+      "bp": 48,
+      "depth": 0.5,
+      "face": 0,
+      "roll": 180,
+      "world_rotation": 0,
+      "initial_stem_rotation": 0,
+      "scaffold": false,
+      "status": "applied",
+      "classification": "applied",
+      "timings": {
+        "source_and_proof_seconds": 0.021828373020980507,
+        "selection_seconds": 0.09994727000594139,
+        "solve_seconds": 13.9083097630064,
+        "decision_seconds": 14.019491309009027,
+        "apply_seconds": 0.14953690901165828,
+        "solve_apply_seconds": 14.169134525989648,
+        "replay_seconds": 0.8801862829714082,
+        "worker_total_seconds": 15.072260026005097
+      },
+      "geometry": {
+        "join_clashes": 0,
+        "other_contacts": 0,
+        "ring_piercings": 0,
+        "max_seam_bond_nm": 0.17237788073982616,
+        "clash_threshold_nm": 0.08,
+        "conflict_link_ids": [],
+        "conflict_helix_ids": []
+      },
+      "errors": [],
+      "failure": null,
+      "attempts": 3,
+      "search_stop": "validated",
+      "short_offset_trials": [
+        0,
+        -1,
+        1
+      ],
+      "corner_choice_trials": [
+        {},
+        {},
+        {}
+      ],
+      "seam_count_trials": [
+        {},
+        {},
+        {}
+      ],
+      "attempt_checks": [
+        {
+          "join_clashes": 0,
+          "other_contacts": 0,
+          "ring_piercings": 4,
+          "max_seam_bond_nm": 0.19196759243241973,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [
+            "8bb64361a770b1:seam:b4363d30a35e8a1f46700471",
+            "8bb64361a770b1:seam:e4148affc13841054d06ebff"
+          ],
+          "conflict_helix_ids": []
+        },
+        {
+          "join_clashes": 0,
+          "other_contacts": 0,
+          "ring_piercings": 2,
+          "max_seam_bond_nm": 0.1918783024656665,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [
+            "8bb64361a770b1:seam:24c1336d65029630feb18e5b"
+          ],
+          "conflict_helix_ids": []
+        },
+        {
+          "join_clashes": 0,
+          "other_contacts": 0,
+          "ring_piercings": 0,
+          "max_seam_bond_nm": 0.17237788073982616,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [],
+          "conflict_helix_ids": []
+        }
+      ],
+      "replay": "verified",
+      "autoscaffold": {},
+      "autoscaffold_replay": null,
+      "peak_rss_mib": 517.6640625,
+      "local_process_record": ".development-artifacts/join-honeycomb-panel/grid-a120-bp48-d0.5/process.json.gz",
+      "process_sha256": "39afa4d0cb84e9053c89adb98c51e84f8ddf36fc10922374d9066dc19eed2860"
+    },
+    {
+      "id": "grid-a120-bp48-d2",
+      "domain": "angle-position",
+      "shape": "rect",
+      "angle": 120,
+      "bp": 48,
+      "depth": 2,
+      "face": 0,
+      "roll": 180,
+      "world_rotation": 0,
+      "initial_stem_rotation": 0,
+      "scaffold": false,
+      "status": "applied",
+      "classification": "applied",
+      "timings": {
+        "source_and_proof_seconds": 0.022158310981467366,
+        "selection_seconds": 0.0989936760161072,
+        "solve_seconds": 5.622038002999034,
+        "decision_seconds": 5.730313608015422,
+        "apply_seconds": 0.023267774027772248,
+        "solve_apply_seconds": 5.753686448035296,
+        "replay_seconds": 1.1082678189850412,
+        "worker_total_seconds": 6.8852513959864154
+      },
+      "geometry": {
+        "join_clashes": 0,
+        "other_contacts": 0,
+        "ring_piercings": 0,
+        "max_seam_bond_nm": 0.17969994484693896,
+        "clash_threshold_nm": 0.08,
+        "conflict_link_ids": [],
+        "conflict_helix_ids": []
+      },
+      "errors": [],
+      "failure": null,
+      "attempts": 1,
+      "search_stop": "validated",
+      "short_offset_trials": [
+        0
+      ],
+      "corner_choice_trials": [
+        {}
+      ],
+      "seam_count_trials": [
+        {}
+      ],
+      "attempt_checks": [
+        {
+          "join_clashes": 0,
+          "other_contacts": 0,
+          "ring_piercings": 0,
+          "max_seam_bond_nm": 0.17969994484693896,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [],
+          "conflict_helix_ids": []
+        }
+      ],
+      "replay": "verified",
+      "autoscaffold": {},
+      "autoscaffold_replay": null,
+      "peak_rss_mib": 468.14453125,
+      "local_process_record": ".development-artifacts/join-honeycomb-panel/grid-a120-bp48-d2/process.json.gz",
+      "process_sha256": "9ec4a7561544036f6d73b4c764053323686087c70b524ea5b3b95d6482e760f6"
+    },
+    {
+      "id": "grid-a120-bp32-d0.5",
+      "domain": "angle-position",
+      "shape": "rect",
+      "angle": 120,
+      "bp": 32,
+      "depth": 0.5,
+      "face": 0,
+      "roll": 180,
+      "world_rotation": 0,
+      "initial_stem_rotation": 0,
+      "scaffold": false,
+      "status": "geometry-failed",
+      "classification": "geometry-failed",
+      "timings": {
+        "source_and_proof_seconds": 0.0215270429616794,
+        "selection_seconds": 0.09760181000456214,
+        "solve_seconds": 40.32124485599343,
+        "decision_seconds": 40.42334616195876,
+        "worker_total_seconds": 40.44562821596628
+      },
+      "geometry": {
+        "join_clashes": 2,
+        "other_contacts": 0,
+        "ring_piercings": 0,
+        "max_seam_bond_nm": 0.18341308641536913,
+        "clash_threshold_nm": 0.08,
+        "conflict_link_ids": [],
+        "conflict_helix_ids": [
+          "h_XY_0_1",
+          "h_XY_0_3",
+          "h_XY_10_0",
+          "h_XY_10_2"
+        ]
+      },
+      "errors": [
+        "Final Corner geometry fails the clash, piercing or covalent-bond screen."
+      ],
+      "failure": null,
+      "attempts": 9,
+      "search_stop": "native-seam-count-search-exhausted",
+      "short_offset_trials": [
+        0,
+        -1,
+        1,
+        -2,
+        2,
+        -3,
+        3,
+        -4,
+        4
+      ],
+      "corner_choice_trials": [
+        {},
+        {},
+        {},
+        {},
+        {},
+        {},
+        {},
+        {},
+        {}
+      ],
+      "seam_count_trials": [
+        {},
+        {},
+        {},
+        {},
+        {},
+        {},
+        {},
+        {},
+        {}
+      ],
+      "attempt_checks": [
+        {
+          "join_clashes": 2,
+          "other_contacts": 0,
+          "ring_piercings": 3,
+          "max_seam_bond_nm": 0.17669746296951594,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [
+            "8fe7518e46ffc0:seam:20358c1f453aed242aab0832",
+            "8fe7518e46ffc0:seam:eb0bdca2997d8664a79f2be9",
+            "8fe7518e46ffc0:seam:ec56b36d8e906fcf96bdc485"
+          ],
+          "conflict_helix_ids": [
+            "h_XY_0_1",
+            "h_XY_0_3",
+            "h_XY_10_0",
+            "h_XY_10_2"
+          ]
+        },
+        {
+          "join_clashes": 2,
+          "other_contacts": 0,
+          "ring_piercings": 0,
+          "max_seam_bond_nm": 0.18341308641536913,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [],
+          "conflict_helix_ids": [
+            "h_XY_0_1",
+            "h_XY_0_3",
+            "h_XY_10_0",
+            "h_XY_10_2"
+          ]
+        },
+        {
+          "join_clashes": 2,
+          "other_contacts": 0,
+          "ring_piercings": 8,
+          "max_seam_bond_nm": 0.17188596824593028,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [
+            "8fe7518e46ffc0:seam:28e056f51a7e688ae17550a9",
+            "8fe7518e46ffc0:seam:76349e824922a5d42c2ef761",
+            "8fe7518e46ffc0:seam:e721709f9433f4ca46ece524",
+            "8fe7518e46ffc0:seam:fd1d9899c4f62827d34effbb"
+          ],
+          "conflict_helix_ids": [
+            "h_XY_0_1",
+            "h_XY_0_3",
+            "h_XY_10_0",
+            "h_XY_10_2"
+          ]
+        },
+        {
+          "join_clashes": 2,
+          "other_contacts": 0,
+          "ring_piercings": 2,
+          "max_seam_bond_nm": 0.17702972187893903,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [
+            "8fe7518e46ffc0:seam:9496cb8b16c13881bf6c12bc",
+            "8fe7518e46ffc0:seam:a05f9220da18202559667820"
+          ],
+          "conflict_helix_ids": [
+            "h_XY_0_1",
+            "h_XY_0_3",
+            "h_XY_10_0",
+            "h_XY_10_2"
+          ]
+        },
+        {
+          "join_clashes": 2,
+          "other_contacts": 0,
+          "ring_piercings": 2,
+          "max_seam_bond_nm": 0.1795883451363462,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [
+            "8fe7518e46ffc0:seam:0aa7c843779341f1ffb82fa6",
+            "8fe7518e46ffc0:seam:30c496eb7e3017034c3026c3"
+          ],
+          "conflict_helix_ids": [
+            "h_XY_0_1",
+            "h_XY_0_3",
+            "h_XY_10_0",
+            "h_XY_10_2"
+          ]
+        },
+        {
+          "join_clashes": 2,
+          "other_contacts": 0,
+          "ring_piercings": 8,
+          "max_seam_bond_nm": 0.1703451283038309,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [
+            "8fe7518e46ffc0:seam:0b1c0281b1eee94c03ea3f72",
+            "8fe7518e46ffc0:seam:26dc53165d72ab4684540da8",
+            "8fe7518e46ffc0:seam:3f8e5665e883371d6b4ed506",
+            "8fe7518e46ffc0:seam:6e45479f5468fedbd66a5cc2",
+            "8fe7518e46ffc0:seam:b48889f3f68b891ef6978dd1",
+            "8fe7518e46ffc0:seam:c253d6899ba760a9e75af6a4"
+          ],
+          "conflict_helix_ids": [
+            "h_XY_0_1",
+            "h_XY_0_3",
+            "h_XY_10_0",
+            "h_XY_10_2"
+          ]
+        },
+        {
+          "join_clashes": 2,
+          "other_contacts": 0,
+          "ring_piercings": 3,
+          "max_seam_bond_nm": 0.17634373912404147,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [
+            "8fe7518e46ffc0:seam:0c6fd0f75fab2270814493dd",
+            "8fe7518e46ffc0:seam:711546f97556a3eadc0c2516",
+            "8fe7518e46ffc0:seam:a64db778a5030ce0f9bced16"
+          ],
+          "conflict_helix_ids": [
+            "h_XY_0_1",
+            "h_XY_0_3",
+            "h_XY_10_0",
+            "h_XY_10_2"
+          ]
+        },
+        {
+          "join_clashes": 2,
+          "other_contacts": 0,
+          "ring_piercings": 1,
+          "max_seam_bond_nm": 0.18273945999222344,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [
+            "8fe7518e46ffc0:seam:1ff359b8a3af6f25dfb63d24"
+          ],
+          "conflict_helix_ids": [
+            "h_XY_0_1",
+            "h_XY_0_3",
+            "h_XY_10_0",
+            "h_XY_10_2"
+          ]
+        },
+        {
+          "join_clashes": 2,
+          "other_contacts": 0,
+          "ring_piercings": 4,
+          "max_seam_bond_nm": 0.17384035235095166,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [
+            "8fe7518e46ffc0:seam:5a747fbe1f201f895b6c2b18",
+            "8fe7518e46ffc0:seam:a6dee4ba0cb710a3caad61d5",
+            "8fe7518e46ffc0:seam:abff4e1ffaf9766b808199f4",
+            "8fe7518e46ffc0:seam:e4058b562a550605bc92bde9"
+          ],
+          "conflict_helix_ids": [
+            "h_XY_0_1",
+            "h_XY_0_3",
+            "h_XY_10_0",
+            "h_XY_10_2"
+          ]
+        }
+      ],
+      "replay": null,
+      "autoscaffold": {},
+      "autoscaffold_replay": null,
+      "peak_rss_mib": 520.88671875,
+      "local_process_record": ".development-artifacts/join-honeycomb-panel/grid-a120-bp32-d0.5/process.json.gz",
+      "process_sha256": "f6e94ca21c5f901400021e9f4878559b2bbc5251da8a7a53c0568b1a214aeed4"
+    },
+    {
+      "id": "grid-a120-bp32-d2",
+      "domain": "angle-position",
+      "shape": "rect",
+      "angle": 120,
+      "bp": 32,
+      "depth": 2,
+      "face": 0,
+      "roll": 180,
+      "world_rotation": 0,
+      "initial_stem_rotation": 0,
+      "scaffold": false,
+      "status": "applied",
+      "classification": "applied",
+      "timings": {
+        "source_and_proof_seconds": 0.021750373009126633,
+        "selection_seconds": 0.10031042899936438,
+        "solve_seconds": 5.664989475975744,
+        "decision_seconds": 5.774114682979416,
+        "apply_seconds": 0.019734198052901775,
+        "solve_apply_seconds": 5.793961280956864,
+        "replay_seconds": 1.065816871006973,
+        "worker_total_seconds": 6.88266218296485
+      },
+      "geometry": {
+        "join_clashes": 0,
+        "other_contacts": 0,
+        "ring_piercings": 0,
+        "max_seam_bond_nm": 0.16313441514647045,
+        "clash_threshold_nm": 0.08,
+        "conflict_link_ids": [],
+        "conflict_helix_ids": []
+      },
+      "errors": [],
+      "failure": null,
+      "attempts": 1,
+      "search_stop": "validated",
+      "short_offset_trials": [
+        0
+      ],
+      "corner_choice_trials": [
+        {}
+      ],
+      "seam_count_trials": [
+        {}
+      ],
+      "attempt_checks": [
+        {
+          "join_clashes": 0,
+          "other_contacts": 0,
+          "ring_piercings": 0,
+          "max_seam_bond_nm": 0.16313441514647045,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [],
+          "conflict_helix_ids": []
+        }
+      ],
+      "replay": "verified",
+      "autoscaffold": {},
+      "autoscaffold_replay": null,
+      "peak_rss_mib": 470.86328125,
+      "local_process_record": ".development-artifacts/join-honeycomb-panel/grid-a120-bp32-d2/process.json.gz",
+      "process_sha256": "0d5f85c6efa9f7385613f5e85ec3b99f76c50fbc9fbaba40ba229a385a7cdc77"
+    },
+    {
+      "id": "grid-a120-bp64-d0.5",
+      "domain": "angle-position",
+      "shape": "rect",
+      "angle": 120,
+      "bp": 64,
+      "depth": 0.5,
+      "face": 0,
+      "roll": 180,
+      "world_rotation": 0,
+      "initial_stem_rotation": 0,
+      "scaffold": false,
+      "status": "applied",
+      "classification": "applied",
+      "timings": {
+        "source_and_proof_seconds": 0.022071294020861387,
+        "selection_seconds": 0.09986533998744562,
+        "solve_seconds": 36.02409579302184,
+        "decision_seconds": 36.13546957500512,
+        "apply_seconds": 0.02638827299233526,
+        "solve_apply_seconds": 36.16196803399362,
+        "replay_seconds": 0.9964460449991748,
+        "worker_total_seconds": 37.181726452021394
+      },
+      "geometry": {
+        "join_clashes": 0,
+        "other_contacts": 0,
+        "ring_piercings": 0,
+        "max_seam_bond_nm": 0.1743442649096021,
+        "clash_threshold_nm": 0.08,
+        "conflict_link_ids": [],
+        "conflict_helix_ids": []
+      },
+      "errors": [],
+      "failure": null,
+      "attempts": 8,
+      "search_stop": "validated",
+      "short_offset_trials": [
+        0,
+        -1,
+        1,
+        -2,
+        2,
+        -3,
+        3,
+        -4
+      ],
+      "corner_choice_trials": [
+        {},
+        {},
+        {},
+        {},
+        {},
+        {},
+        {},
+        {}
+      ],
+      "seam_count_trials": [
+        {},
+        {},
+        {},
+        {},
+        {},
+        {},
+        {},
+        {}
+      ],
+      "attempt_checks": [
+        {
+          "join_clashes": 0,
+          "other_contacts": 0,
+          "ring_piercings": 2,
+          "max_seam_bond_nm": 0.18538492643398807,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [
+            "3698e3e11e297e:seam:f5e696684a94071282b930c4"
+          ],
+          "conflict_helix_ids": [
+            "h_XY_1_2"
+          ]
+        },
+        {
+          "join_clashes": 0,
+          "other_contacts": 0,
+          "ring_piercings": 5,
+          "max_seam_bond_nm": 0.17141312824587498,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [
+            "3698e3e11e297e:seam:52ce4e50083071a712f01329",
+            "3698e3e11e297e:seam:9ea5364af2999c5c51c7eae5",
+            "3698e3e11e297e:seam:b1c954b403a3303a17719005"
+          ],
+          "conflict_helix_ids": []
+        },
+        {
+          "join_clashes": 0,
+          "other_contacts": 0,
+          "ring_piercings": 4,
+          "max_seam_bond_nm": 0.16955950342965703,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [
+            "3698e3e11e297e:seam:262a702414cbd2249a640cf5",
+            "3698e3e11e297e:seam:de18b1eda4302392c59745ef"
+          ],
+          "conflict_helix_ids": []
+        },
+        {
+          "join_clashes": 0,
+          "other_contacts": 0,
+          "ring_piercings": 3,
+          "max_seam_bond_nm": 0.1764250595221774,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [
+            "3698e3e11e297e:seam:23a1d62342d3e6f3b79f02b5",
+            "3698e3e11e297e:seam:3b1c9513cd10d3b1841dd450",
+            "3698e3e11e297e:seam:692244b319304dfd5941a2a7",
+            "3698e3e11e297e:seam:6c06fb850742c5552a938899"
+          ],
+          "conflict_helix_ids": []
+        },
+        {
+          "join_clashes": 0,
+          "other_contacts": 0,
+          "ring_piercings": 2,
+          "max_seam_bond_nm": 0.17479534389191698,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [
+            "3698e3e11e297e:seam:65a9a1c7e02401fd37b496d8"
+          ],
+          "conflict_helix_ids": []
+        },
+        {
+          "join_clashes": 0,
+          "other_contacts": 0,
+          "ring_piercings": 6,
+          "max_seam_bond_nm": 0.18316827035285596,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [
+            "3698e3e11e297e:seam:87b9b5021c4edecff850cef7",
+            "3698e3e11e297e:seam:92d01b44a1d67693ef3a39b7",
+            "3698e3e11e297e:seam:a9948bfe03033b6633cfd527",
+            "3698e3e11e297e:seam:b1bed01b491ba25e790616a8"
+          ],
+          "conflict_helix_ids": []
+        },
+        {
+          "join_clashes": 1,
+          "other_contacts": 0,
+          "ring_piercings": 4,
+          "max_seam_bond_nm": 0.17935620618677633,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [
+            "3698e3e11e297e:seam:23c943f5a72071e33391676d",
+            "3698e3e11e297e:seam:3148024cebeaa32965269c5a",
+            "3698e3e11e297e:seam:59ff943f39ade8e4c71b099f",
+            "3698e3e11e297e:seam:e479d68e420d60b5a03e59b3"
+          ],
+          "conflict_helix_ids": []
+        },
+        {
+          "join_clashes": 0,
+          "other_contacts": 0,
+          "ring_piercings": 0,
+          "max_seam_bond_nm": 0.1743442649096021,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [],
+          "conflict_helix_ids": []
+        }
+      ],
+      "replay": "verified",
+      "autoscaffold": {},
+      "autoscaffold_replay": null,
+      "peak_rss_mib": 521.4609375,
+      "local_process_record": ".development-artifacts/join-honeycomb-panel/grid-a120-bp64-d0.5/process.json.gz",
+      "process_sha256": "c1b40586f15e3f1881efd877d18303cdc4671547a622432e53b5d894c8bdcdd9"
+    },
+    {
+      "id": "grid-a120-bp64-d2",
+      "domain": "angle-position",
+      "shape": "rect",
+      "angle": 120,
+      "bp": 64,
+      "depth": 2,
+      "face": 0,
+      "roll": 180,
+      "world_rotation": 0,
+      "initial_stem_rotation": 0,
+      "scaffold": true,
+      "status": "applied",
+      "classification": "applied",
+      "timings": {
+        "source_and_proof_seconds": 0.02247470204019919,
+        "selection_seconds": 0.10146914201322943,
+        "solve_seconds": 7.898854151018895,
+        "decision_seconds": 8.010393236996606,
+        "apply_seconds": 0.019619115977548063,
+        "solve_apply_seconds": 8.030127628997434,
+        "replay_seconds": 1.1907956069917418,
+        "autoscaffold_seconds": 0.9250768200145103,
+        "autoscaffold_replay_seconds": 2.070178850030061,
+        "worker_total_seconds": 12.239750798034947
+      },
+      "geometry": {
+        "join_clashes": 0,
+        "other_contacts": 0,
+        "ring_piercings": 0,
+        "max_seam_bond_nm": 0.16482191778549962,
+        "clash_threshold_nm": 0.08,
+        "conflict_link_ids": [],
+        "conflict_helix_ids": []
+      },
+      "errors": [],
+      "failure": null,
+      "attempts": 2,
+      "search_stop": "validated",
+      "short_offset_trials": [
+        0,
+        0
+      ],
+      "corner_choice_trials": [
+        {},
+        {
+          "h_XY_0_2|h_XY_11_2|-1": 1,
+          "h_XY_0_0|h_XY_11_0|-1": 1
+        }
+      ],
+      "seam_count_trials": [
+        {},
+        {}
+      ],
+      "attempt_checks": [
+        {
+          "join_clashes": 0,
+          "other_contacts": 0,
+          "ring_piercings": 2,
+          "max_seam_bond_nm": 0.16482191778549962,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [
+            "4d7f8992aa5adb:seam:1b5b1949bfbc08eba5870968",
+            "4d7f8992aa5adb:seam:c9ab84c8c8fe2887c909ac12"
+          ],
+          "conflict_helix_ids": []
+        },
+        {
+          "join_clashes": 0,
+          "other_contacts": 0,
+          "ring_piercings": 0,
+          "max_seam_bond_nm": 0.16482191778549962,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [],
+          "conflict_helix_ids": []
+        }
+      ],
+      "replay": "verified",
+      "autoscaffold": {
+        "status": "passed",
+        "scaffold_count": 1,
+        "covered_helices": 32,
+        "total_helices": 32,
+        "corner_bonds_preserved": true
+      },
+      "autoscaffold_replay": "verified",
+      "peak_rss_mib": 499.75,
+      "local_process_record": ".development-artifacts/join-honeycomb-panel/grid-a120-bp64-d2/process.json.gz",
+      "process_sha256": "f50b7c67de510b349a5308fb40536e9d51c49a4316d4098832af69f4638f8765"
+    },
+    {
+      "id": "grid-a120-bp16-d0.5",
+      "domain": "angle-position",
+      "shape": "rect",
+      "angle": 120,
+      "bp": 16,
+      "depth": 0.5,
+      "face": 0,
+      "roll": 180,
+      "world_rotation": 0,
+      "initial_stem_rotation": 0,
+      "scaffold": false,
+      "status": "construction-rejected",
+      "classification": "intersection-outside-material",
+      "timings": {
+        "source_and_proof_seconds": 0.021708900982048362,
+        "selection_seconds": 0.09782575001008809,
+        "solve_seconds": 0.5091896309750155,
+        "decision_seconds": 0.6076287269825116,
+        "worker_total_seconds": 0.6299765119911171
+      },
+      "geometry": null,
+      "errors": [
+        "The local corner intersection needs material on both sides."
+      ],
+      "failure": null,
+      "attempts": 1,
+      "search_stop": "construction-rejected",
+      "short_offset_trials": [
+        0
+      ],
+      "corner_choice_trials": [
+        {}
+      ],
+      "seam_count_trials": [
+        {}
+      ],
+      "attempt_checks": [
+        null
+      ],
+      "replay": null,
+      "autoscaffold": {},
+      "autoscaffold_replay": null,
+      "peak_rss_mib": 194.87109375,
+      "local_process_record": ".development-artifacts/join-honeycomb-panel/grid-a120-bp16-d0.5/process.json.gz",
+      "process_sha256": "2b2f95b951eae4b8a34e276f031e84512afb806746401ae33c6e01b92ecc7471"
+    },
+    {
+      "id": "grid-a120-bp16-d2",
+      "domain": "angle-position",
+      "shape": "rect",
+      "angle": 120,
+      "bp": 16,
+      "depth": 2,
+      "face": 0,
+      "roll": 180,
+      "world_rotation": 0,
+      "initial_stem_rotation": 0,
+      "scaffold": false,
+      "status": "construction-rejected",
+      "classification": "intersection-outside-material",
+      "timings": {
+        "source_and_proof_seconds": 0.021554623963311315,
+        "selection_seconds": 0.09766557096736506,
+        "solve_seconds": 0.5105829479871318,
+        "decision_seconds": 0.6088448829832487,
+        "worker_total_seconds": 0.631038821011316
+      },
+      "geometry": null,
+      "errors": [
+        "The local corner intersection needs material on both sides."
+      ],
+      "failure": null,
+      "attempts": 1,
+      "search_stop": "construction-rejected",
+      "short_offset_trials": [
+        0
+      ],
+      "corner_choice_trials": [
+        {}
+      ],
+      "seam_count_trials": [
+        {}
+      ],
+      "attempt_checks": [
+        null
+      ],
+      "replay": null,
+      "autoscaffold": {},
+      "autoscaffold_replay": null,
+      "peak_rss_mib": 195.16796875,
+      "local_process_record": ".development-artifacts/join-honeycomb-panel/grid-a120-bp16-d2/process.json.gz",
+      "process_sha256": "ab2db88e2d4264d5d0682a57501512e8dd4509cc27390e69f19778153c4c284c"
+    },
+    {
+      "id": "grid-a120-bp80-d0.5",
+      "domain": "angle-position",
+      "shape": "rect",
+      "angle": 120,
+      "bp": 80,
+      "depth": 0.5,
+      "face": 0,
+      "roll": 180,
+      "world_rotation": 0,
+      "initial_stem_rotation": 0,
+      "scaffold": false,
+      "status": "construction-rejected",
+      "classification": "intersection-outside-material",
+      "timings": {
+        "source_and_proof_seconds": 0.02168891398468986,
+        "selection_seconds": 0.09815710003022105,
+        "solve_seconds": 0.7567523530451581,
+        "decision_seconds": 0.8555433470173739,
+        "worker_total_seconds": 0.8778797910199501
+      },
+      "geometry": null,
+      "errors": [
+        "The local corner intersection needs material on both sides."
+      ],
+      "failure": null,
+      "attempts": 1,
+      "search_stop": "construction-rejected",
+      "short_offset_trials": [
+        0
+      ],
+      "corner_choice_trials": [
+        {}
+      ],
+      "seam_count_trials": [
+        {}
+      ],
+      "attempt_checks": [
+        null
+      ],
+      "replay": null,
+      "autoscaffold": {},
+      "autoscaffold_replay": null,
+      "peak_rss_mib": 219.53125,
+      "local_process_record": ".development-artifacts/join-honeycomb-panel/grid-a120-bp80-d0.5/process.json.gz",
+      "process_sha256": "e0af5836246503fa5ff06553e55d44582f58dc38f7b01210a6b62bcff7193c91"
+    },
+    {
+      "id": "grid-a120-bp80-d2",
+      "domain": "angle-position",
+      "shape": "rect",
+      "angle": 120,
+      "bp": 80,
+      "depth": 2,
+      "face": 0,
+      "roll": 180,
+      "world_rotation": 0,
+      "initial_stem_rotation": 0,
+      "scaffold": false,
+      "status": "construction-rejected",
+      "classification": "intersection-outside-material",
+      "timings": {
+        "source_and_proof_seconds": 0.021184282028116286,
+        "selection_seconds": 0.10242481401655823,
+        "solve_seconds": 0.9813541229814291,
+        "decision_seconds": 1.0844087640289217,
+        "worker_total_seconds": 1.106277995975688
+      },
+      "geometry": null,
+      "errors": [
+        "The local corner intersection needs material on both sides."
+      ],
+      "failure": null,
+      "attempts": 1,
+      "search_stop": "construction-rejected",
+      "short_offset_trials": [
+        0
+      ],
+      "corner_choice_trials": [
+        {}
+      ],
+      "seam_count_trials": [
+        {}
+      ],
+      "attempt_checks": [
+        null
+      ],
+      "replay": null,
+      "autoscaffold": {},
+      "autoscaffold_replay": null,
+      "peak_rss_mib": 219.28515625,
+      "local_process_record": ".development-artifacts/join-honeycomb-panel/grid-a120-bp80-d2/process.json.gz",
+      "process_sha256": "30cfa2ec40f4f0b710e3f0e7f7f2e93672a04f40c0ff38d30967bdcde3507ce8"
+    },
+    {
+      "id": "intermediate-a75-d1",
+      "domain": "intermediate",
+      "shape": "rect",
+      "angle": 75,
+      "bp": 48,
+      "depth": 1,
+      "face": 0,
+      "roll": 180,
+      "world_rotation": 0,
+      "initial_stem_rotation": 0,
+      "scaffold": false,
+      "status": "applied",
+      "classification": "applied",
+      "timings": {
+        "source_and_proof_seconds": 0.021768013015389442,
+        "selection_seconds": 0.10087079199729487,
+        "solve_seconds": 8.562289892986882,
+        "decision_seconds": 8.673065901966766,
+        "apply_seconds": 0.14141365804243833,
+        "solve_apply_seconds": 8.814589335001074,
+        "replay_seconds": 0.9351431470131502,
+        "worker_total_seconds": 9.772661654977128
+      },
+      "geometry": {
+        "join_clashes": 0,
+        "other_contacts": 0,
+        "ring_piercings": 0,
+        "max_seam_bond_nm": 0.17093700134998419,
+        "clash_threshold_nm": 0.08,
+        "conflict_link_ids": [],
+        "conflict_helix_ids": []
+      },
+      "errors": [],
+      "failure": null,
+      "attempts": 2,
+      "search_stop": "validated",
+      "short_offset_trials": [
+        0,
+        0
+      ],
+      "corner_choice_trials": [
+        {},
+        {
+          "h_XY_0_0|h_XY_11_0|-1": 1
+        }
+      ],
+      "seam_count_trials": [
+        {},
+        {}
+      ],
+      "attempt_checks": [
+        {
+          "join_clashes": 0,
+          "other_contacts": 0,
+          "ring_piercings": 1,
+          "max_seam_bond_nm": 0.17093700134998419,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [
+            "1f1ea00ba4a8d0:seam:c8b7a475f34aa7c838ac8de9"
+          ],
+          "conflict_helix_ids": []
+        },
+        {
+          "join_clashes": 0,
+          "other_contacts": 0,
+          "ring_piercings": 0,
+          "max_seam_bond_nm": 0.17093700134998419,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [],
+          "conflict_helix_ids": []
+        }
+      ],
+      "replay": "verified",
+      "autoscaffold": {},
+      "autoscaffold_replay": null,
+      "peak_rss_mib": 518.15234375,
+      "local_process_record": ".development-artifacts/join-honeycomb-panel/intermediate-a75-d1/process.json.gz",
+      "process_sha256": "d0bcfba172d98ee3910fe6d9b7c939890510238f1d12d4c49ec699b2119409bf"
+    },
+    {
+      "id": "intermediate-a75-d1.5",
+      "domain": "intermediate",
+      "shape": "rect",
+      "angle": 75,
+      "bp": 48,
+      "depth": 1.5,
+      "face": 0,
+      "roll": 180,
+      "world_rotation": 0,
+      "initial_stem_rotation": 0,
+      "scaffold": false,
+      "status": "applied",
+      "classification": "applied",
+      "timings": {
+        "source_and_proof_seconds": 0.022545034997165203,
+        "selection_seconds": 0.10119470104109496,
+        "solve_seconds": 11.14821249304805,
+        "decision_seconds": 11.259483932051808,
+        "apply_seconds": 0.026289401983376592,
+        "solve_apply_seconds": 11.285881647025235,
+        "replay_seconds": 1.1594131870078854,
+        "worker_total_seconds": 12.469059990020469
+      },
+      "geometry": {
+        "join_clashes": 0,
+        "other_contacts": 0,
+        "ring_piercings": 0,
+        "max_seam_bond_nm": 0.19368557042435264,
+        "clash_threshold_nm": 0.08,
+        "conflict_link_ids": [],
+        "conflict_helix_ids": []
+      },
+      "errors": [],
+      "failure": null,
+      "attempts": 3,
+      "search_stop": "validated",
+      "short_offset_trials": [
+        0,
+        0,
+        -1
+      ],
+      "corner_choice_trials": [
+        {},
+        {
+          "h_XY_0_3|h_XY_8_3|1": 1,
+          "h_XY_0_1|h_XY_8_1|1": 1
+        },
+        {
+          "h_XY_0_3|h_XY_8_3|1": 1,
+          "h_XY_0_1|h_XY_8_1|1": 1
+        }
+      ],
+      "seam_count_trials": [
+        {},
+        {},
+        {}
+      ],
+      "attempt_checks": [
+        {
+          "join_clashes": 2,
+          "other_contacts": 0,
+          "ring_piercings": 6,
+          "max_seam_bond_nm": 0.19449537852859505,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [
+            "196b41e429db62:seam:4b173fda6af9ef78a7f684d9",
+            "196b41e429db62:seam:765da4e4dbc4154bc72cda31",
+            "196b41e429db62:seam:9126c1fea478ff988f8ae087",
+            "196b41e429db62:seam:a01b6430df3f379f9c815d83"
+          ],
+          "conflict_helix_ids": []
+        },
+        {
+          "join_clashes": 0,
+          "other_contacts": 0,
+          "ring_piercings": 4,
+          "max_seam_bond_nm": 0.19368557042435264,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [
+            "196b41e429db62:seam:4b173fda6af9ef78a7f684d9",
+            "196b41e429db62:seam:9126c1fea478ff988f8ae087"
+          ],
+          "conflict_helix_ids": []
+        },
+        {
+          "join_clashes": 0,
+          "other_contacts": 0,
+          "ring_piercings": 0,
+          "max_seam_bond_nm": 0.19368557042435264,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [],
+          "conflict_helix_ids": []
+        }
+      ],
+      "replay": "verified",
+      "autoscaffold": {},
+      "autoscaffold_replay": null,
+      "peak_rss_mib": 506.1640625,
+      "local_process_record": ".development-artifacts/join-honeycomb-panel/intermediate-a75-d1.5/process.json.gz",
+      "process_sha256": "edb11a2161d3bff29b0fc7f61f8457dc9fb517c3663e1689ae1c6ab387d65442"
+    },
+    {
+      "id": "intermediate-a105-d1",
+      "domain": "intermediate",
+      "shape": "rect",
+      "angle": 105,
+      "bp": 48,
+      "depth": 1,
+      "face": 0,
+      "roll": 180,
+      "world_rotation": 0,
+      "initial_stem_rotation": 0,
+      "scaffold": false,
+      "status": "applied",
+      "classification": "applied",
+      "timings": {
+        "source_and_proof_seconds": 0.02176609099842608,
+        "selection_seconds": 0.10223585099447519,
+        "solve_seconds": 13.434489954030141,
+        "decision_seconds": 13.546828401973471,
+        "apply_seconds": 0.024163651978597045,
+        "solve_apply_seconds": 13.571105565992184,
+        "replay_seconds": 0.9141903219860978,
+        "worker_total_seconds": 14.508181832032278
+      },
+      "geometry": {
+        "join_clashes": 0,
+        "other_contacts": 0,
+        "ring_piercings": 0,
+        "max_seam_bond_nm": 0.1715112673464852,
+        "clash_threshold_nm": 0.08,
+        "conflict_link_ids": [],
+        "conflict_helix_ids": []
+      },
+      "errors": [],
+      "failure": null,
+      "attempts": 3,
+      "search_stop": "validated",
+      "short_offset_trials": [
+        0,
+        -1,
+        1
+      ],
+      "corner_choice_trials": [
+        {},
+        {},
+        {}
+      ],
+      "seam_count_trials": [
+        {},
+        {},
+        {}
+      ],
+      "attempt_checks": [
+        {
+          "join_clashes": 0,
+          "other_contacts": 0,
+          "ring_piercings": 4,
+          "max_seam_bond_nm": 0.17159292567715154,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [
+            "db9694d1838fcb:seam:4ec824defa15aaeb79e870cb",
+            "db9694d1838fcb:seam:adc283007d233817377fb5cd"
+          ],
+          "conflict_helix_ids": []
+        },
+        {
+          "join_clashes": 0,
+          "other_contacts": 0,
+          "ring_piercings": 1,
+          "max_seam_bond_nm": 0.17369566167120468,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [
+            "db9694d1838fcb:seam:611a1676e07c09cac2d8ba77"
+          ],
+          "conflict_helix_ids": []
+        },
+        {
+          "join_clashes": 0,
+          "other_contacts": 0,
+          "ring_piercings": 0,
+          "max_seam_bond_nm": 0.1715112673464852,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [],
+          "conflict_helix_ids": []
+        }
+      ],
+      "replay": "verified",
+      "autoscaffold": {},
+      "autoscaffold_replay": null,
+      "peak_rss_mib": 520.31640625,
+      "local_process_record": ".development-artifacts/join-honeycomb-panel/intermediate-a105-d1/process.json.gz",
+      "process_sha256": "995c7b90c7ab0e772c33f01dbb1857817270e8e092748b59a688cfe6a1a19b74"
+    },
+    {
+      "id": "intermediate-a105-d1.5",
+      "domain": "intermediate",
+      "shape": "rect",
+      "angle": 105,
+      "bp": 48,
+      "depth": 1.5,
+      "face": 0,
+      "roll": 180,
+      "world_rotation": 0,
+      "initial_stem_rotation": 0,
+      "scaffold": false,
+      "status": "applied",
+      "classification": "applied",
+      "timings": {
+        "source_and_proof_seconds": 0.024265112006105483,
+        "selection_seconds": 0.1013292430434376,
+        "solve_seconds": 13.977603582956363,
+        "decision_seconds": 14.089497887995094,
+        "apply_seconds": 0.02722706797067076,
+        "solve_apply_seconds": 14.116839349037036,
+        "replay_seconds": 1.1647499779937789,
+        "worker_total_seconds": 15.306988116994034
+      },
+      "geometry": {
+        "join_clashes": 0,
+        "other_contacts": 0,
+        "ring_piercings": 0,
+        "max_seam_bond_nm": 0.17391016416692537,
+        "clash_threshold_nm": 0.08,
+        "conflict_link_ids": [],
+        "conflict_helix_ids": []
+      },
+      "errors": [],
+      "failure": null,
+      "attempts": 4,
+      "search_stop": "validated",
+      "short_offset_trials": [
+        0,
+        -1,
+        1,
+        -2
+      ],
+      "corner_choice_trials": [
+        {},
+        {},
+        {},
+        {}
+      ],
+      "seam_count_trials": [
+        {},
+        {},
+        {},
+        {}
+      ],
+      "attempt_checks": [
+        {
+          "join_clashes": 0,
+          "other_contacts": 0,
+          "ring_piercings": 2,
+          "max_seam_bond_nm": 0.16877856755762977,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [
+            "1e6e65c91b5d13:seam:4ab421aaa65f6697351253ee",
+            "1e6e65c91b5d13:seam:a298c1fe7bcd734f0620a5b6"
+          ],
+          "conflict_helix_ids": []
+        },
+        {
+          "join_clashes": 0,
+          "other_contacts": 0,
+          "ring_piercings": 2,
+          "max_seam_bond_nm": 0.16974185810296938,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [
+            "1e6e65c91b5d13:seam:fde2ba7ecb7c3384234e014f"
+          ],
+          "conflict_helix_ids": []
+        },
+        {
+          "join_clashes": 0,
+          "other_contacts": 0,
+          "ring_piercings": 1,
+          "max_seam_bond_nm": 0.16911015240140667,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [
+            "1e6e65c91b5d13:seam:8551211c568789be8271759a"
+          ],
+          "conflict_helix_ids": []
+        },
+        {
+          "join_clashes": 0,
+          "other_contacts": 0,
+          "ring_piercings": 0,
+          "max_seam_bond_nm": 0.17391016416692537,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [],
+          "conflict_helix_ids": []
+        }
+      ],
+      "replay": "verified",
+      "autoscaffold": {},
+      "autoscaffold_replay": null,
+      "peak_rss_mib": 504.9609375,
+      "local_process_record": ".development-artifacts/join-honeycomb-panel/intermediate-a105-d1.5/process.json.gz",
+      "process_sha256": "a7b53e8123e7979d519562693bc28e53c032e93098e8997fabc798751ac89fbd"
+    },
+    {
+      "id": "orientation-roll150",
+      "domain": "orientation",
+      "shape": "rect",
+      "angle": 90,
+      "bp": 48,
+      "depth": 0.5,
+      "face": 0,
+      "roll": 150,
+      "world_rotation": 0,
+      "initial_stem_rotation": 0,
+      "scaffold": false,
+      "status": "precheck-rejected",
+      "classification": "width-mismatch",
+      "timings": {
+        "source_and_proof_seconds": 0.02174795896280557,
+        "selection_seconds": 0.04013915598625317,
+        "decision_seconds": 0.04013953695539385,
+        "worker_total_seconds": 0.06338733795564622
+      },
+      "geometry": null,
+      "errors": [
+        "The selected honeycomb half-layers do not align across the beam width. Choose a matching side face and end rotation."
+      ],
+      "failure": null,
+      "attempts": 0,
+      "search_stop": null,
+      "short_offset_trials": [],
+      "corner_choice_trials": [],
+      "seam_count_trials": [],
+      "attempt_checks": [],
+      "replay": null,
+      "autoscaffold": {},
+      "autoscaffold_replay": null,
+      "peak_rss_mib": 135.6875,
+      "local_process_record": ".development-artifacts/join-honeycomb-panel/orientation-roll150/process.json.gz",
+      "process_sha256": "65e79cef98f9031c8bac32bb5991785173d9d7d3da66394eaa76d31ec1428961"
+    },
+    {
+      "id": "orientation-roll210",
+      "domain": "orientation",
+      "shape": "rect",
+      "angle": 90,
+      "bp": 48,
+      "depth": 0.5,
+      "face": 0,
+      "roll": 210,
+      "world_rotation": 0,
+      "initial_stem_rotation": 0,
+      "scaffold": false,
+      "status": "precheck-rejected",
+      "classification": "width-mismatch",
+      "timings": {
+        "source_and_proof_seconds": 0.021605021960567683,
+        "selection_seconds": 0.03915938502177596,
+        "decision_seconds": 0.03915975603740662,
+        "worker_total_seconds": 0.062152702012099326
+      },
+      "geometry": null,
+      "errors": [
+        "The selected honeycomb half-layers do not align across the beam width. Choose a matching side face and end rotation."
+      ],
+      "failure": null,
+      "attempts": 0,
+      "search_stop": null,
+      "short_offset_trials": [],
+      "corner_choice_trials": [],
+      "seam_count_trials": [],
+      "attempt_checks": [],
+      "replay": null,
+      "autoscaffold": {},
+      "autoscaffold_replay": null,
+      "peak_rss_mib": 136.60546875,
+      "local_process_record": ".development-artifacts/join-honeycomb-panel/orientation-roll210/process.json.gz",
+      "process_sha256": "60b570bdf416233beaaabbae6052368c14707dd26cedeafb122803283689f347"
+    },
+    {
+      "id": "orientation-roll270",
+      "domain": "orientation",
+      "shape": "rect",
+      "angle": 90,
+      "bp": 48,
+      "depth": 0.5,
+      "face": 0,
+      "roll": 270,
+      "world_rotation": 0,
+      "initial_stem_rotation": 0,
+      "scaffold": false,
+      "status": "precheck-rejected",
+      "classification": "width-mismatch",
+      "timings": {
+        "source_and_proof_seconds": 0.021796040004119277,
+        "selection_seconds": 0.04003569297492504,
+        "decision_seconds": 0.040036673948634416,
+        "worker_total_seconds": 0.06355698604602367
+      },
+      "geometry": null,
+      "errors": [
+        "The selected honeycomb half-layers do not align across the beam width. Choose a matching side face and end rotation."
+      ],
+      "failure": null,
+      "attempts": 0,
+      "search_stop": null,
+      "short_offset_trials": [],
+      "corner_choice_trials": [],
+      "seam_count_trials": [],
+      "attempt_checks": [],
+      "replay": null,
+      "autoscaffold": {},
+      "autoscaffold_replay": null,
+      "peak_rss_mib": 136.1953125,
+      "local_process_record": ".development-artifacts/join-honeycomb-panel/orientation-roll270/process.json.gz",
+      "process_sha256": "da2b53a4fe051a4a54ce3b4ab75a489992765f281fe047e96f8ad733f23cc346"
+    },
+    {
+      "id": "orientation-roll0",
+      "domain": "orientation",
+      "shape": "rect",
+      "angle": 90,
+      "bp": 48,
+      "depth": 0.5,
+      "face": 0,
+      "roll": 0,
+      "world_rotation": 0,
+      "initial_stem_rotation": 0,
+      "scaffold": false,
+      "status": "precheck-rejected",
+      "classification": "width-mismatch",
+      "timings": {
+        "source_and_proof_seconds": 0.022141313995234668,
+        "selection_seconds": 0.03944151202449575,
+        "decision_seconds": 0.039441903005354106,
+        "worker_total_seconds": 0.06326306599657983
+      },
+      "geometry": null,
+      "errors": [
+        "The selected honeycomb half-layers do not align across the beam width. Choose a matching side face and end rotation."
+      ],
+      "failure": null,
+      "attempts": 0,
+      "search_stop": null,
+      "short_offset_trials": [],
+      "corner_choice_trials": [],
+      "seam_count_trials": [],
+      "attempt_checks": [],
+      "replay": null,
+      "autoscaffold": {},
+      "autoscaffold_replay": null,
+      "peak_rss_mib": 136.5234375,
+      "local_process_record": ".development-artifacts/join-honeycomb-panel/orientation-roll0/process.json.gz",
+      "process_sha256": "8598eaf5bf7daa2dfba1db9eaa126aa4d5e0c72b659289bff8fee533ad659b98"
+    },
+    {
+      "id": "orientation-face30-roll30",
+      "domain": "orientation",
+      "shape": "rect",
+      "angle": 90,
+      "bp": 48,
+      "depth": 0.5,
+      "face": 1,
+      "roll": 30,
+      "world_rotation": 0,
+      "initial_stem_rotation": 0,
+      "scaffold": false,
+      "status": "precheck-rejected",
+      "classification": "width-mismatch",
+      "timings": {
+        "source_and_proof_seconds": 0.02216296101687476,
+        "selection_seconds": 0.03955259098438546,
+        "decision_seconds": 0.03955300198867917,
+        "worker_total_seconds": 0.06320268503623083
+      },
+      "geometry": null,
+      "errors": [
+        "The selected honeycomb half-layers do not align across the beam width. Choose a matching side face and end rotation."
+      ],
+      "failure": null,
+      "attempts": 0,
+      "search_stop": null,
+      "short_offset_trials": [],
+      "corner_choice_trials": [],
+      "seam_count_trials": [],
+      "attempt_checks": [],
+      "replay": null,
+      "autoscaffold": {},
+      "autoscaffold_replay": null,
+      "peak_rss_mib": 136.421875,
+      "local_process_record": ".development-artifacts/join-honeycomb-panel/orientation-face30-roll30/process.json.gz",
+      "process_sha256": "0e8b53f6d35c1704f1b6373bab1baa61726df4374a7720a3bfa3d5b6812c17d5"
+    },
+    {
+      "id": "orientation-opposite-face",
+      "domain": "orientation",
+      "shape": "rect",
+      "angle": 90,
+      "bp": 48,
+      "depth": 0.5,
+      "face": 6,
+      "roll": 0,
+      "world_rotation": 0,
+      "initial_stem_rotation": 0,
+      "scaffold": true,
+      "status": "applied",
+      "classification": "applied",
+      "timings": {
+        "source_and_proof_seconds": 0.022461673012003303,
+        "selection_seconds": 0.10196158097824082,
+        "solve_seconds": 10.096728141012136,
+        "decision_seconds": 10.207989510963671,
+        "apply_seconds": 0.027819906012155116,
+        "solve_apply_seconds": 10.235913673008326,
+        "replay_seconds": 0.9827604949823581,
+        "autoscaffold_seconds": 4.517519965011161,
+        "autoscaffold_replay_seconds": 5.253504720050842,
+        "worker_total_seconds": 21.013837167993188
+      },
+      "geometry": {
+        "join_clashes": 0,
+        "other_contacts": 0,
+        "ring_piercings": 0,
+        "max_seam_bond_nm": 0.17091760445530652,
+        "clash_threshold_nm": 0.08,
+        "conflict_link_ids": [],
+        "conflict_helix_ids": []
+      },
+      "errors": [],
+      "failure": null,
+      "attempts": 2,
+      "search_stop": "validated",
+      "short_offset_trials": [
+        0,
+        -1
+      ],
+      "corner_choice_trials": [
+        {},
+        {}
+      ],
+      "seam_count_trials": [
+        {},
+        {}
+      ],
+      "attempt_checks": [
+        {
+          "join_clashes": 0,
+          "other_contacts": 0,
+          "ring_piercings": 2,
+          "max_seam_bond_nm": 0.175985014391081,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [
+            "5ab0b5abd2358a:seam:ae7bfaafa5d879c766eba6d4",
+            "5ab0b5abd2358a:seam:e25206be9cc1401d9ab42dc8"
+          ],
+          "conflict_helix_ids": []
+        },
+        {
+          "join_clashes": 0,
+          "other_contacts": 0,
+          "ring_piercings": 0,
+          "max_seam_bond_nm": 0.17091760445530652,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [],
+          "conflict_helix_ids": []
+        }
+      ],
+      "replay": "verified",
+      "autoscaffold": {
+        "status": "passed",
+        "scaffold_count": 1,
+        "covered_helices": 32,
+        "total_helices": 32,
+        "corner_bonds_preserved": true
+      },
+      "autoscaffold_replay": "verified",
+      "peak_rss_mib": 525.03515625,
+      "local_process_record": ".development-artifacts/join-honeycomb-panel/orientation-opposite-face/process.json.gz",
+      "process_sha256": "9ff0353ace907f01f40bb34ee4a47b439bbdfb1241c001de7eb5fdba2d784410"
+    },
+    {
+      "id": "hex-face30-roll30",
+      "domain": "hex-control",
+      "shape": "hex",
+      "angle": 90,
+      "bp": 48,
+      "depth": 0.5,
+      "face": 1,
+      "roll": 30,
+      "world_rotation": 0,
+      "initial_stem_rotation": 0,
+      "scaffold": false,
+      "status": "precheck-rejected",
+      "classification": "strand-direction-mismatch",
+      "timings": {
+        "source_and_proof_seconds": 0.014599471993278712,
+        "selection_seconds": 0.018675976956728846,
+        "decision_seconds": 0.01867640798445791,
+        "worker_total_seconds": 0.034688271989580244
+      },
+      "geometry": null,
+      "errors": [
+        "Honeycomb directed-strand mismatch on the left arm (side plane 1, end plane 1). The opposed corners would connect scaffold to staple. Choose another face, end or rotation; this coplanar arrangement cannot preserve both strand roles."
+      ],
+      "failure": null,
+      "attempts": 0,
+      "search_stop": null,
+      "short_offset_trials": [],
+      "corner_choice_trials": [],
+      "seam_count_trials": [],
+      "attempt_checks": [],
+      "replay": null,
+      "autoscaffold": {},
+      "autoscaffold_replay": null,
+      "peak_rss_mib": 133.92578125,
+      "local_process_record": ".development-artifacts/join-honeycomb-panel/hex-face30-roll30/process.json.gz",
+      "process_sha256": "22acd451fcab80bc0780441b30d0eb7fb91ad1c75fb4053f57a1a49d880fa4f2"
+    },
+    {
+      "id": "hex-face60-roll0",
+      "domain": "hex-control",
+      "shape": "hex",
+      "angle": 90,
+      "bp": 48,
+      "depth": 0.5,
+      "face": 2,
+      "roll": 0,
+      "world_rotation": 0,
+      "initial_stem_rotation": 0,
+      "scaffold": false,
+      "status": "applied",
+      "classification": "applied",
+      "timings": {
+        "source_and_proof_seconds": 0.014304520969744772,
+        "selection_seconds": 0.029501519980840385,
+        "solve_seconds": 2.661467155034188,
+        "decision_seconds": 2.6939037700067274,
+        "apply_seconds": 0.008124382991809398,
+        "solve_apply_seconds": 2.7021331089781597,
+        "replay_seconds": 0.23941938194911927,
+        "worker_total_seconds": 2.9567582859890535
+      },
+      "geometry": {
+        "join_clashes": 0,
+        "other_contacts": 0,
+        "ring_piercings": 0,
+        "max_seam_bond_nm": 0.1688856037747489,
+        "clash_threshold_nm": 0.08,
+        "conflict_link_ids": [],
+        "conflict_helix_ids": []
+      },
+      "errors": [],
+      "failure": null,
+      "attempts": 1,
+      "search_stop": "validated",
+      "short_offset_trials": [
+        0
+      ],
+      "corner_choice_trials": [
+        {}
+      ],
+      "seam_count_trials": [
+        {}
+      ],
+      "attempt_checks": [
+        {
+          "join_clashes": 0,
+          "other_contacts": 0,
+          "ring_piercings": 0,
+          "max_seam_bond_nm": 0.1688856037747489,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [],
+          "conflict_helix_ids": []
+        }
+      ],
+      "replay": "verified",
+      "autoscaffold": {},
+      "autoscaffold_replay": null,
+      "peak_rss_mib": 370.140625,
+      "local_process_record": ".development-artifacts/join-honeycomb-panel/hex-face60-roll0/process.json.gz",
+      "process_sha256": "98bf410fb7354213a9bd59653f4c97665c300b383d52ad8c3accdb6ad0c7e5ce"
+    },
+    {
+      "id": "world-rotation30",
+      "domain": "pose-control",
+      "shape": "rect",
+      "angle": 90,
+      "bp": 48,
+      "depth": 0.5,
+      "face": 0,
+      "roll": 180,
+      "world_rotation": 30,
+      "initial_stem_rotation": 0,
+      "scaffold": false,
+      "status": "applied",
+      "classification": "applied",
+      "timings": {
+        "source_and_proof_seconds": 0.03379631700227037,
+        "selection_seconds": 0.099565752025228,
+        "solve_seconds": 26.794816499052104,
+        "decision_seconds": 26.904745768988505,
+        "apply_seconds": 0.02672990399878472,
+        "solve_apply_seconds": 26.93158711103024,
+        "replay_seconds": 0.9438394890166819,
+        "worker_total_seconds": 27.910377604013775
+      },
+      "geometry": {
+        "join_clashes": 0,
+        "other_contacts": 0,
+        "ring_piercings": 0,
+        "max_seam_bond_nm": 0.16272964766757986,
+        "clash_threshold_nm": 0.08,
+        "conflict_link_ids": [],
+        "conflict_helix_ids": []
+      },
+      "errors": [],
+      "failure": null,
+      "attempts": 6,
+      "search_stop": "validated",
+      "short_offset_trials": [
+        0,
+        -1,
+        1,
+        -2,
+        2,
+        -3
+      ],
+      "corner_choice_trials": [
+        {},
+        {},
+        {},
+        {},
+        {},
+        {}
+      ],
+      "seam_count_trials": [
+        {},
+        {},
+        {},
+        {},
+        {},
+        {}
+      ],
+      "attempt_checks": [
+        {
+          "join_clashes": 0,
+          "other_contacts": 0,
+          "ring_piercings": 1,
+          "max_seam_bond_nm": 0.17658272627872018,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [
+            "40ad1fc8eaf6d0:seam:745d120088e110e1718835d4"
+          ],
+          "conflict_helix_ids": []
+        },
+        {
+          "join_clashes": 0,
+          "other_contacts": 0,
+          "ring_piercings": 2,
+          "max_seam_bond_nm": 0.17792167165487782,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [
+            "40ad1fc8eaf6d0:seam:21d125941006eac266d7f9b3",
+            "40ad1fc8eaf6d0:seam:7ab426ee2c09785152ec366f"
+          ],
+          "conflict_helix_ids": []
+        },
+        {
+          "join_clashes": 1,
+          "other_contacts": 0,
+          "ring_piercings": 2,
+          "max_seam_bond_nm": 0.18021945419203672,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [
+            "40ad1fc8eaf6d0:seam:0dc5e0b48ef466b25915f2a4"
+          ],
+          "conflict_helix_ids": []
+        },
+        {
+          "join_clashes": 0,
+          "other_contacts": 0,
+          "ring_piercings": 2,
+          "max_seam_bond_nm": 0.1739306604071045,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [
+            "40ad1fc8eaf6d0:seam:7e69776d5a178cc5217422a9",
+            "40ad1fc8eaf6d0:seam:cc5280459f9ac270aa951267"
+          ],
+          "conflict_helix_ids": []
+        },
+        {
+          "join_clashes": 0,
+          "other_contacts": 0,
+          "ring_piercings": 2,
+          "max_seam_bond_nm": 0.1786684720337763,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [
+            "40ad1fc8eaf6d0:seam:111155e4e0bf546af4840697"
+          ],
+          "conflict_helix_ids": []
+        },
+        {
+          "join_clashes": 0,
+          "other_contacts": 0,
+          "ring_piercings": 0,
+          "max_seam_bond_nm": 0.16272964766757986,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [],
+          "conflict_helix_ids": []
+        }
+      ],
+      "replay": "verified",
+      "autoscaffold": {},
+      "autoscaffold_replay": null,
+      "peak_rss_mib": 499.25,
+      "local_process_record": ".development-artifacts/join-honeycomb-panel/world-rotation30/process.json.gz",
+      "process_sha256": "dee74176c1fed44da12182c3f64632af2b170d56129f53c155425b3d7c149fd9"
+    },
+    {
+      "id": "initial-stem-rotation30",
+      "domain": "pose-control",
+      "shape": "rect",
+      "angle": 90,
+      "bp": 48,
+      "depth": 0.5,
+      "face": 0,
+      "roll": 180,
+      "world_rotation": 0,
+      "initial_stem_rotation": 30,
+      "scaffold": false,
+      "status": "applied",
+      "classification": "applied",
+      "timings": {
+        "source_and_proof_seconds": 0.029112876974977553,
+        "selection_seconds": 0.09833511098986492,
+        "solve_seconds": 22.569781258003786,
+        "decision_seconds": 22.678753638989292,
+        "apply_seconds": 0.027269895013887435,
+        "solve_apply_seconds": 22.70612233900465,
+        "replay_seconds": 0.8599762539961375,
+        "worker_total_seconds": 23.77836107800249
+      },
+      "geometry": {
+        "join_clashes": 0,
+        "other_contacts": 0,
+        "ring_piercings": 0,
+        "max_seam_bond_nm": 0.17866842497425073,
+        "clash_threshold_nm": 0.08,
+        "conflict_link_ids": [],
+        "conflict_helix_ids": []
+      },
+      "errors": [],
+      "failure": null,
+      "attempts": 5,
+      "search_stop": "validated",
+      "short_offset_trials": [
+        0,
+        -1,
+        1,
+        -2,
+        2
+      ],
+      "corner_choice_trials": [
+        {},
+        {},
+        {},
+        {},
+        {}
+      ],
+      "seam_count_trials": [
+        {},
+        {},
+        {},
+        {},
+        {}
+      ],
+      "attempt_checks": [
+        {
+          "join_clashes": 1,
+          "other_contacts": 0,
+          "ring_piercings": 4,
+          "max_seam_bond_nm": 0.18537874279331754,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [
+            "7a82733f3abeac:seam:303213ae0376d1a12ca25fdd",
+            "7a82733f3abeac:seam:745d120088e110e1718835d4",
+            "7a82733f3abeac:seam:7cb892beb195a0593893af05"
+          ],
+          "conflict_helix_ids": []
+        },
+        {
+          "join_clashes": 0,
+          "other_contacts": 0,
+          "ring_piercings": 2,
+          "max_seam_bond_nm": 0.1789138343796726,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [
+            "7a82733f3abeac:seam:21d125941006eac266d7f9b3",
+            "7a82733f3abeac:seam:7ab426ee2c09785152ec366f"
+          ],
+          "conflict_helix_ids": []
+        },
+        {
+          "join_clashes": 2,
+          "other_contacts": 0,
+          "ring_piercings": 4,
+          "max_seam_bond_nm": 0.17711599467752262,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [
+            "7a82733f3abeac:seam:0dc5e0b48ef466b25915f2a4",
+            "7a82733f3abeac:seam:501eebb0951b19c1c72351e0"
+          ],
+          "conflict_helix_ids": []
+        },
+        {
+          "join_clashes": 0,
+          "other_contacts": 0,
+          "ring_piercings": 5,
+          "max_seam_bond_nm": 0.1736592839718514,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [
+            "7a82733f3abeac:seam:60d05ceee014372408f5d4d1",
+            "7a82733f3abeac:seam:9a7385749233df32daa1987a",
+            "7a82733f3abeac:seam:cc5280459f9ac270aa951267"
+          ],
+          "conflict_helix_ids": []
+        },
+        {
+          "join_clashes": 0,
+          "other_contacts": 0,
+          "ring_piercings": 0,
+          "max_seam_bond_nm": 0.17866842497425073,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [],
+          "conflict_helix_ids": []
+        }
+      ],
+      "replay": "verified",
+      "autoscaffold": {},
+      "autoscaffold_replay": null,
+      "peak_rss_mib": 527.1484375,
+      "local_process_record": ".development-artifacts/join-honeycomb-panel/initial-stem-rotation30/process.json.gz",
+      "process_sha256": "42e5e80d6481006de8f0186611c9127229eaf12a5c427d251aec4ea36e201fe9"
+    },
+    {
+      "id": "terminal-bp0",
+      "domain": "terminal-control",
+      "shape": "rect",
+      "angle": 90,
+      "bp": 0,
+      "depth": 0.5,
+      "face": 0,
+      "roll": 180,
+      "world_rotation": 0,
+      "initial_stem_rotation": 0,
+      "scaffold": false,
+      "status": "construction-rejected",
+      "classification": "intersection-outside-material",
+      "timings": {
+        "source_and_proof_seconds": 0.021996798983309418,
+        "selection_seconds": 0.09892251598648727,
+        "solve_seconds": 0.5080778260016814,
+        "decision_seconds": 0.6075819400139153,
+        "worker_total_seconds": 0.630221489991527
+      },
+      "geometry": null,
+      "errors": [
+        "The local corner intersection needs material on both sides."
+      ],
+      "failure": null,
+      "attempts": 1,
+      "search_stop": "construction-rejected",
+      "short_offset_trials": [
+        0
+      ],
+      "corner_choice_trials": [
+        {}
+      ],
+      "seam_count_trials": [
+        {}
+      ],
+      "attempt_checks": [
+        null
+      ],
+      "replay": null,
+      "autoscaffold": {},
+      "autoscaffold_replay": null,
+      "peak_rss_mib": 195.0390625,
+      "local_process_record": ".development-artifacts/join-honeycomb-panel/terminal-bp0/process.json.gz",
+      "process_sha256": "5b4ffa7b47acb07264a8fd9ea9b2f7c60ffe5f89889d663d3cfeff6c51e58092"
+    },
+    {
+      "id": "terminal-bp95",
+      "domain": "terminal-control",
+      "shape": "rect",
+      "angle": 90,
+      "bp": 95,
+      "depth": 0.5,
+      "face": 0,
+      "roll": 180,
+      "world_rotation": 0,
+      "initial_stem_rotation": 0,
+      "scaffold": false,
+      "status": "construction-rejected",
+      "classification": "intersection-outside-material",
+      "timings": {
+        "source_and_proof_seconds": 0.02148986200336367,
+        "selection_seconds": 0.09883382101543248,
+        "solve_seconds": 0.7100643530138768,
+        "decision_seconds": 0.809491592051927,
+        "worker_total_seconds": 0.831628043029923
+      },
+      "geometry": null,
+      "errors": [
+        "The local corner intersection needs material on both sides."
+      ],
+      "failure": null,
+      "attempts": 1,
+      "search_stop": "construction-rejected",
+      "short_offset_trials": [
+        0
+      ],
+      "corner_choice_trials": [
+        {}
+      ],
+      "seam_count_trials": [
+        {}
+      ],
+      "attempt_checks": [
+        null
+      ],
+      "replay": null,
+      "autoscaffold": {},
+      "autoscaffold_replay": null,
+      "peak_rss_mib": 219.0546875,
+      "local_process_record": ".development-artifacts/join-honeycomb-panel/terminal-bp95/process.json.gz",
+      "process_sha256": "08f4fc70652be99c49731e84fbcfe011ab05afecdefa8e4d951b054a203f7db9"
+    }
+  ],
+  "failure_inspection": [
+    {
+      "short_offset": 0,
+      "geometry": {
+        "join_clashes": 2,
+        "other_contacts": 0,
+        "ring_piercings": 3,
+        "max_seam_bond_nm": 0.17669746296951594,
+        "clash_threshold_nm": 0.08,
+        "conflict_link_ids": [
+          "338a9f02f3d85e:seam:20358c1f453aed242aab0832",
+          "338a9f02f3d85e:seam:eb0bdca2997d8664a79f2be9",
+          "338a9f02f3d85e:seam:ec56b36d8e906fcf96bdc485"
+        ],
+        "conflict_helix_ids": [
+          "h_XY_0_1",
+          "h_XY_0_3",
+          "h_XY_10_0",
+          "h_XY_10_2"
+        ]
+      },
+      "pairs": [
+        {
+          "distance_nm": 0.0719,
+          "atoms": [
+            {
+              "helix_id": "h_XY_10_0",
+              "grid_pos": [
+                10,
+                0
+              ],
+              "bp": 47,
+              "direction": "REVERSE",
+              "atom": "OP2",
+              "crossover_id": null,
+              "position_nm": [
+                0.9314802378524389,
+                1.3335547356430197,
+                10.82958502441383
+              ]
+            },
+            {
+              "helix_id": "h_XY_0_1",
+              "grid_pos": [
+                0,
+                1
+              ],
+              "bp": 32,
+              "direction": "REVERSE",
+              "atom": "OP1",
+              "crossover_id": null,
+              "position_nm": [
+                0.9349350463535867,
+                1.4050281020495297,
+                10.82234
+              ]
+            }
+          ]
+        },
+        {
+          "distance_nm": 0.0719,
+          "atoms": [
+            {
+              "helix_id": "h_XY_10_2",
+              "grid_pos": [
+                10,
+                2
+              ],
+              "bp": 47,
+              "direction": "REVERSE",
+              "atom": "OP2",
+              "crossover_id": null,
+              "position_nm": [
+                4.828594554882413,
+                1.3335547356430197,
+                10.82958502441383
+              ]
+            },
+            {
+              "helix_id": "h_XY_0_3",
+              "grid_pos": [
+                0,
+                3
+              ],
+              "bp": 32,
+              "direction": "REVERSE",
+              "atom": "OP1",
+              "crossover_id": null,
+              "position_nm": [
+                4.83204936338356,
+                1.4050281020495297,
+                10.82234
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "short_offset": -1,
+      "geometry": {
+        "join_clashes": 2,
+        "other_contacts": 0,
+        "ring_piercings": 0,
+        "max_seam_bond_nm": 0.18341308641536913,
+        "clash_threshold_nm": 0.08,
+        "conflict_link_ids": [],
+        "conflict_helix_ids": [
+          "h_XY_0_1",
+          "h_XY_0_3",
+          "h_XY_10_0",
+          "h_XY_10_2"
+        ]
+      },
+      "pairs": [
+        {
+          "distance_nm": 0.0719,
+          "atoms": [
+            {
+              "helix_id": "h_XY_10_0",
+              "grid_pos": [
+                10,
+                0
+              ],
+              "bp": 47,
+              "direction": "REVERSE",
+              "atom": "OP2",
+              "crossover_id": null,
+              "position_nm": [
+                0.9314802378524389,
+                1.3335547356430197,
+                10.82958502441383
+              ]
+            },
+            {
+              "helix_id": "h_XY_0_1",
+              "grid_pos": [
+                0,
+                1
+              ],
+              "bp": 32,
+              "direction": "REVERSE",
+              "atom": "OP1",
+              "crossover_id": null,
+              "position_nm": [
+                0.9349350463535867,
+                1.4050281020495297,
+                10.82234
+              ]
+            }
+          ]
+        },
+        {
+          "distance_nm": 0.0719,
+          "atoms": [
+            {
+              "helix_id": "h_XY_10_2",
+              "grid_pos": [
+                10,
+                2
+              ],
+              "bp": 47,
+              "direction": "REVERSE",
+              "atom": "OP2",
+              "crossover_id": null,
+              "position_nm": [
+                4.828594554882413,
+                1.3335547356430197,
+                10.82958502441383
+              ]
+            },
+            {
+              "helix_id": "h_XY_0_3",
+              "grid_pos": [
+                0,
+                3
+              ],
+              "bp": 32,
+              "direction": "REVERSE",
+              "atom": "OP1",
+              "crossover_id": null,
+              "position_nm": [
+                4.83204936338356,
+                1.4050281020495297,
+                10.82234
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "short_offset": 1,
+      "geometry": {
+        "join_clashes": 2,
+        "other_contacts": 0,
+        "ring_piercings": 8,
+        "max_seam_bond_nm": 0.17188596824593028,
+        "clash_threshold_nm": 0.08,
+        "conflict_link_ids": [
+          "338a9f02f3d85e:seam:28e056f51a7e688ae17550a9",
+          "338a9f02f3d85e:seam:76349e824922a5d42c2ef761",
+          "338a9f02f3d85e:seam:e721709f9433f4ca46ece524",
+          "338a9f02f3d85e:seam:fd1d9899c4f62827d34effbb"
+        ],
+        "conflict_helix_ids": [
+          "h_XY_0_1",
+          "h_XY_0_3",
+          "h_XY_10_0",
+          "h_XY_10_2"
+        ]
+      },
+      "pairs": [
+        {
+          "distance_nm": 0.0719,
+          "atoms": [
+            {
+              "helix_id": "h_XY_10_0",
+              "grid_pos": [
+                10,
+                0
+              ],
+              "bp": 47,
+              "direction": "REVERSE",
+              "atom": "OP2",
+              "crossover_id": null,
+              "position_nm": [
+                0.9314802378524389,
+                1.3335547356430197,
+                10.82958502441383
+              ]
+            },
+            {
+              "helix_id": "h_XY_0_1",
+              "grid_pos": [
+                0,
+                1
+              ],
+              "bp": 32,
+              "direction": "REVERSE",
+              "atom": "OP1",
+              "crossover_id": null,
+              "position_nm": [
+                0.9349350463535867,
+                1.4050281020495297,
+                10.82234
+              ]
+            }
+          ]
+        },
+        {
+          "distance_nm": 0.0719,
+          "atoms": [
+            {
+              "helix_id": "h_XY_10_2",
+              "grid_pos": [
+                10,
+                2
+              ],
+              "bp": 47,
+              "direction": "REVERSE",
+              "atom": "OP2",
+              "crossover_id": null,
+              "position_nm": [
+                4.828594554882413,
+                1.3335547356430197,
+                10.82958502441383
+              ]
+            },
+            {
+              "helix_id": "h_XY_0_3",
+              "grid_pos": [
+                0,
+                3
+              ],
+              "bp": 32,
+              "direction": "REVERSE",
+              "atom": "OP1",
+              "crossover_id": null,
+              "position_nm": [
+                4.83204936338356,
+                1.4050281020495297,
+                10.82234
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "short_offset": -2,
+      "geometry": {
+        "join_clashes": 2,
+        "other_contacts": 0,
+        "ring_piercings": 2,
+        "max_seam_bond_nm": 0.17702972187893903,
+        "clash_threshold_nm": 0.08,
+        "conflict_link_ids": [
+          "338a9f02f3d85e:seam:9496cb8b16c13881bf6c12bc",
+          "338a9f02f3d85e:seam:a05f9220da18202559667820"
+        ],
+        "conflict_helix_ids": [
+          "h_XY_0_1",
+          "h_XY_0_3",
+          "h_XY_10_0",
+          "h_XY_10_2"
+        ]
+      },
+      "pairs": [
+        {
+          "distance_nm": 0.0719,
+          "atoms": [
+            {
+              "helix_id": "h_XY_10_0",
+              "grid_pos": [
+                10,
+                0
+              ],
+              "bp": 47,
+              "direction": "REVERSE",
+              "atom": "OP2",
+              "crossover_id": null,
+              "position_nm": [
+                0.9314802378524389,
+                1.3335547356430197,
+                10.82958502441383
+              ]
+            },
+            {
+              "helix_id": "h_XY_0_1",
+              "grid_pos": [
+                0,
+                1
+              ],
+              "bp": 32,
+              "direction": "REVERSE",
+              "atom": "OP1",
+              "crossover_id": null,
+              "position_nm": [
+                0.9349350463535867,
+                1.4050281020495297,
+                10.82234
+              ]
+            }
+          ]
+        },
+        {
+          "distance_nm": 0.0719,
+          "atoms": [
+            {
+              "helix_id": "h_XY_10_2",
+              "grid_pos": [
+                10,
+                2
+              ],
+              "bp": 47,
+              "direction": "REVERSE",
+              "atom": "OP2",
+              "crossover_id": null,
+              "position_nm": [
+                4.828594554882413,
+                1.3335547356430197,
+                10.82958502441383
+              ]
+            },
+            {
+              "helix_id": "h_XY_0_3",
+              "grid_pos": [
+                0,
+                3
+              ],
+              "bp": 32,
+              "direction": "REVERSE",
+              "atom": "OP1",
+              "crossover_id": null,
+              "position_nm": [
+                4.83204936338356,
+                1.4050281020495297,
+                10.82234
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "short_offset": 2,
+      "geometry": {
+        "join_clashes": 2,
+        "other_contacts": 0,
+        "ring_piercings": 2,
+        "max_seam_bond_nm": 0.1795883451363462,
+        "clash_threshold_nm": 0.08,
+        "conflict_link_ids": [
+          "338a9f02f3d85e:seam:0aa7c843779341f1ffb82fa6",
+          "338a9f02f3d85e:seam:30c496eb7e3017034c3026c3"
+        ],
+        "conflict_helix_ids": [
+          "h_XY_0_1",
+          "h_XY_0_3",
+          "h_XY_10_0",
+          "h_XY_10_2"
+        ]
+      },
+      "pairs": [
+        {
+          "distance_nm": 0.0719,
+          "atoms": [
+            {
+              "helix_id": "h_XY_10_0",
+              "grid_pos": [
+                10,
+                0
+              ],
+              "bp": 47,
+              "direction": "REVERSE",
+              "atom": "OP2",
+              "crossover_id": null,
+              "position_nm": [
+                0.9314802378524389,
+                1.3335547356430197,
+                10.82958502441383
+              ]
+            },
+            {
+              "helix_id": "h_XY_0_1",
+              "grid_pos": [
+                0,
+                1
+              ],
+              "bp": 32,
+              "direction": "REVERSE",
+              "atom": "OP1",
+              "crossover_id": null,
+              "position_nm": [
+                0.9349350463535867,
+                1.4050281020495297,
+                10.82234
+              ]
+            }
+          ]
+        },
+        {
+          "distance_nm": 0.0719,
+          "atoms": [
+            {
+              "helix_id": "h_XY_10_2",
+              "grid_pos": [
+                10,
+                2
+              ],
+              "bp": 47,
+              "direction": "REVERSE",
+              "atom": "OP2",
+              "crossover_id": null,
+              "position_nm": [
+                4.828594554882413,
+                1.3335547356430197,
+                10.82958502441383
+              ]
+            },
+            {
+              "helix_id": "h_XY_0_3",
+              "grid_pos": [
+                0,
+                3
+              ],
+              "bp": 32,
+              "direction": "REVERSE",
+              "atom": "OP1",
+              "crossover_id": null,
+              "position_nm": [
+                4.83204936338356,
+                1.4050281020495297,
+                10.82234
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "short_offset": -3,
+      "geometry": {
+        "join_clashes": 2,
+        "other_contacts": 0,
+        "ring_piercings": 8,
+        "max_seam_bond_nm": 0.1703451283038309,
+        "clash_threshold_nm": 0.08,
+        "conflict_link_ids": [
+          "338a9f02f3d85e:seam:0b1c0281b1eee94c03ea3f72",
+          "338a9f02f3d85e:seam:26dc53165d72ab4684540da8",
+          "338a9f02f3d85e:seam:3f8e5665e883371d6b4ed506",
+          "338a9f02f3d85e:seam:6e45479f5468fedbd66a5cc2",
+          "338a9f02f3d85e:seam:b48889f3f68b891ef6978dd1",
+          "338a9f02f3d85e:seam:c253d6899ba760a9e75af6a4"
+        ],
+        "conflict_helix_ids": [
+          "h_XY_0_1",
+          "h_XY_0_3",
+          "h_XY_10_0",
+          "h_XY_10_2"
+        ]
+      },
+      "pairs": [
+        {
+          "distance_nm": 0.0719,
+          "atoms": [
+            {
+              "helix_id": "h_XY_10_0",
+              "grid_pos": [
+                10,
+                0
+              ],
+              "bp": 47,
+              "direction": "REVERSE",
+              "atom": "OP2",
+              "crossover_id": null,
+              "position_nm": [
+                0.9314802378524389,
+                1.3335547356430197,
+                10.82958502441383
+              ]
+            },
+            {
+              "helix_id": "h_XY_0_1",
+              "grid_pos": [
+                0,
+                1
+              ],
+              "bp": 32,
+              "direction": "REVERSE",
+              "atom": "OP1",
+              "crossover_id": null,
+              "position_nm": [
+                0.9349350463535867,
+                1.4050281020495297,
+                10.82234
+              ]
+            }
+          ]
+        },
+        {
+          "distance_nm": 0.0719,
+          "atoms": [
+            {
+              "helix_id": "h_XY_10_2",
+              "grid_pos": [
+                10,
+                2
+              ],
+              "bp": 47,
+              "direction": "REVERSE",
+              "atom": "OP2",
+              "crossover_id": null,
+              "position_nm": [
+                4.828594554882413,
+                1.3335547356430197,
+                10.82958502441383
+              ]
+            },
+            {
+              "helix_id": "h_XY_0_3",
+              "grid_pos": [
+                0,
+                3
+              ],
+              "bp": 32,
+              "direction": "REVERSE",
+              "atom": "OP1",
+              "crossover_id": null,
+              "position_nm": [
+                4.83204936338356,
+                1.4050281020495297,
+                10.82234
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "short_offset": 3,
+      "geometry": {
+        "join_clashes": 2,
+        "other_contacts": 0,
+        "ring_piercings": 3,
+        "max_seam_bond_nm": 0.17634373912404147,
+        "clash_threshold_nm": 0.08,
+        "conflict_link_ids": [
+          "338a9f02f3d85e:seam:0c6fd0f75fab2270814493dd",
+          "338a9f02f3d85e:seam:711546f97556a3eadc0c2516",
+          "338a9f02f3d85e:seam:a64db778a5030ce0f9bced16"
+        ],
+        "conflict_helix_ids": [
+          "h_XY_0_1",
+          "h_XY_0_3",
+          "h_XY_10_0",
+          "h_XY_10_2"
+        ]
+      },
+      "pairs": [
+        {
+          "distance_nm": 0.0719,
+          "atoms": [
+            {
+              "helix_id": "h_XY_10_0",
+              "grid_pos": [
+                10,
+                0
+              ],
+              "bp": 47,
+              "direction": "REVERSE",
+              "atom": "OP2",
+              "crossover_id": null,
+              "position_nm": [
+                0.9314802378524389,
+                1.3335547356430197,
+                10.82958502441383
+              ]
+            },
+            {
+              "helix_id": "h_XY_0_1",
+              "grid_pos": [
+                0,
+                1
+              ],
+              "bp": 32,
+              "direction": "REVERSE",
+              "atom": "OP1",
+              "crossover_id": null,
+              "position_nm": [
+                0.9349350463535867,
+                1.4050281020495297,
+                10.82234
+              ]
+            }
+          ]
+        },
+        {
+          "distance_nm": 0.0719,
+          "atoms": [
+            {
+              "helix_id": "h_XY_10_2",
+              "grid_pos": [
+                10,
+                2
+              ],
+              "bp": 47,
+              "direction": "REVERSE",
+              "atom": "OP2",
+              "crossover_id": null,
+              "position_nm": [
+                4.828594554882413,
+                1.3335547356430197,
+                10.82958502441383
+              ]
+            },
+            {
+              "helix_id": "h_XY_0_3",
+              "grid_pos": [
+                0,
+                3
+              ],
+              "bp": 32,
+              "direction": "REVERSE",
+              "atom": "OP1",
+              "crossover_id": null,
+              "position_nm": [
+                4.83204936338356,
+                1.4050281020495297,
+                10.82234
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "short_offset": -4,
+      "geometry": {
+        "join_clashes": 2,
+        "other_contacts": 0,
+        "ring_piercings": 1,
+        "max_seam_bond_nm": 0.18273945999222344,
+        "clash_threshold_nm": 0.08,
+        "conflict_link_ids": [
+          "338a9f02f3d85e:seam:1ff359b8a3af6f25dfb63d24"
+        ],
+        "conflict_helix_ids": [
+          "h_XY_0_1",
+          "h_XY_0_3",
+          "h_XY_10_0",
+          "h_XY_10_2"
+        ]
+      },
+      "pairs": [
+        {
+          "distance_nm": 0.0719,
+          "atoms": [
+            {
+              "helix_id": "h_XY_10_0",
+              "grid_pos": [
+                10,
+                0
+              ],
+              "bp": 47,
+              "direction": "REVERSE",
+              "atom": "OP2",
+              "crossover_id": null,
+              "position_nm": [
+                0.9314802378524389,
+                1.3335547356430197,
+                10.82958502441383
+              ]
+            },
+            {
+              "helix_id": "h_XY_0_1",
+              "grid_pos": [
+                0,
+                1
+              ],
+              "bp": 32,
+              "direction": "REVERSE",
+              "atom": "OP1",
+              "crossover_id": null,
+              "position_nm": [
+                0.9349350463535867,
+                1.4050281020495297,
+                10.82234
+              ]
+            }
+          ]
+        },
+        {
+          "distance_nm": 0.0719,
+          "atoms": [
+            {
+              "helix_id": "h_XY_10_2",
+              "grid_pos": [
+                10,
+                2
+              ],
+              "bp": 47,
+              "direction": "REVERSE",
+              "atom": "OP2",
+              "crossover_id": null,
+              "position_nm": [
+                4.828594554882413,
+                1.3335547356430197,
+                10.82958502441383
+              ]
+            },
+            {
+              "helix_id": "h_XY_0_3",
+              "grid_pos": [
+                0,
+                3
+              ],
+              "bp": 32,
+              "direction": "REVERSE",
+              "atom": "OP1",
+              "crossover_id": null,
+              "position_nm": [
+                4.83204936338356,
+                1.4050281020495297,
+                10.82234
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "short_offset": 4,
+      "geometry": {
+        "join_clashes": 2,
+        "other_contacts": 0,
+        "ring_piercings": 4,
+        "max_seam_bond_nm": 0.17384035235095166,
+        "clash_threshold_nm": 0.08,
+        "conflict_link_ids": [
+          "338a9f02f3d85e:seam:5a747fbe1f201f895b6c2b18",
+          "338a9f02f3d85e:seam:a6dee4ba0cb710a3caad61d5",
+          "338a9f02f3d85e:seam:abff4e1ffaf9766b808199f4",
+          "338a9f02f3d85e:seam:e4058b562a550605bc92bde9"
+        ],
+        "conflict_helix_ids": [
+          "h_XY_0_1",
+          "h_XY_0_3",
+          "h_XY_10_0",
+          "h_XY_10_2"
+        ]
+      },
+      "pairs": [
+        {
+          "distance_nm": 0.0719,
+          "atoms": [
+            {
+              "helix_id": "h_XY_10_0",
+              "grid_pos": [
+                10,
+                0
+              ],
+              "bp": 47,
+              "direction": "REVERSE",
+              "atom": "OP2",
+              "crossover_id": null,
+              "position_nm": [
+                0.9314802378524389,
+                1.3335547356430197,
+                10.82958502441383
+              ]
+            },
+            {
+              "helix_id": "h_XY_0_1",
+              "grid_pos": [
+                0,
+                1
+              ],
+              "bp": 32,
+              "direction": "REVERSE",
+              "atom": "OP1",
+              "crossover_id": null,
+              "position_nm": [
+                0.9349350463535867,
+                1.4050281020495297,
+                10.82234
+              ]
+            }
+          ]
+        },
+        {
+          "distance_nm": 0.0719,
+          "atoms": [
+            {
+              "helix_id": "h_XY_10_2",
+              "grid_pos": [
+                10,
+                2
+              ],
+              "bp": 47,
+              "direction": "REVERSE",
+              "atom": "OP2",
+              "crossover_id": null,
+              "position_nm": [
+                4.828594554882413,
+                1.3335547356430197,
+                10.82958502441383
+              ]
+            },
+            {
+              "helix_id": "h_XY_0_3",
+              "grid_pos": [
+                0,
+                3
+              ],
+              "bp": 32,
+              "direction": "REVERSE",
+              "atom": "OP1",
+              "crossover_id": null,
+              "position_nm": [
+                4.83204936338356,
+                1.4050281020495297,
+                10.82234
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

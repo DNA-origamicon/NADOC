@@ -1,0 +1,682 @@
+{
+  "scope": "Native geometry illustration of the seven longer-beam rejections; no solver changes or failed Apply",
+  "process_sha256": "89f32375f551b6c7a450d548c48b3f0a4d15b1d7e949526847fcaa6c836ebd5f",
+  "native_history_replays_verified": 14,
+  "backend_unchanged_since_benchmark": true,
+  "cleanup_verified": true,
+  "records": [
+    {
+      "case": {
+        "id": "long-grid-a120-bp80-d0.5",
+        "domain": "angle-position",
+        "shape": "rect",
+        "angle": 120,
+        "bp": 143,
+        "depth": 0.5,
+        "face": 0,
+        "roll": 180,
+        "world_rotation": 0,
+        "initial_stem_rotation": 0,
+        "scaffold": false,
+        "original_id": "grid-a120-bp80-d0.5",
+        "original_attachment_bp": 80,
+        "source_dimensions": {
+          "host_length_bp": 222,
+          "stem_length_bp": 127
+        },
+        "length_control": "padded"
+      },
+      "status": "geometry-failed",
+      "geometry": {
+        "join_clashes": 2,
+        "other_contacts": 0,
+        "ring_piercings": 0,
+        "max_seam_bond_nm": 0.16998008572991197,
+        "clash_threshold_nm": 0.08,
+        "conflict_link_ids": [],
+        "conflict_helix_ids": [
+          "h_XY_0_1",
+          "h_XY_10_2"
+        ]
+      },
+      "benchmark_seconds": 72.22766468202462,
+      "observed": [
+        {
+          "join_clashes": 2,
+          "other_contacts": 0,
+          "ring_piercings": 0,
+          "max_seam_bond_nm": 0.16998008572991197,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [],
+          "conflict_helix_ids": [
+            "h_XY_0_1",
+            "h_XY_10_2"
+          ]
+        },
+        {
+          "join_clashes": 2,
+          "other_contacts": 0,
+          "ring_piercings": 0,
+          "max_seam_bond_nm": 0.19176866302665044,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [],
+          "conflict_helix_ids": [
+            "h_XY_0_1",
+            "h_XY_10_2"
+          ]
+        },
+        {
+          "join_clashes": 4,
+          "other_contacts": 0,
+          "ring_piercings": 0,
+          "max_seam_bond_nm": 0.16759884864683436,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [
+            "c40437437fe629:seam:327ca2e71c058131b4035907",
+            "c40437437fe629:seam:b014036319700aaec524058b"
+          ],
+          "conflict_helix_ids": [
+            "h_XY_0_1",
+            "h_XY_10_2"
+          ]
+        },
+        {
+          "join_clashes": 2,
+          "other_contacts": 0,
+          "ring_piercings": 0,
+          "max_seam_bond_nm": 0.18194186642572735,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [],
+          "conflict_helix_ids": [
+            "h_XY_0_1",
+            "h_XY_10_2"
+          ]
+        },
+        {
+          "join_clashes": 2,
+          "other_contacts": 0,
+          "ring_piercings": 2,
+          "max_seam_bond_nm": 0.18012295724113522,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [
+            "c40437437fe629:seam:61b2e943fcd5b0d676b74bab",
+            "c40437437fe629:seam:8fa242d522402e0fed945218"
+          ],
+          "conflict_helix_ids": [
+            "h_XY_0_1",
+            "h_XY_10_2"
+          ]
+        },
+        {
+          "join_clashes": 2,
+          "other_contacts": 0,
+          "ring_piercings": 1,
+          "max_seam_bond_nm": 0.17559884903102901,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [
+            "c40437437fe629:seam:d9685984888ecc58e3fa1feb"
+          ],
+          "conflict_helix_ids": [
+            "h_XY_0_1",
+            "h_XY_10_2"
+          ]
+        },
+        {
+          "join_clashes": 2,
+          "other_contacts": 0,
+          "ring_piercings": 0,
+          "max_seam_bond_nm": 0.17442401138205268,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [],
+          "conflict_helix_ids": [
+            "h_XY_0_1",
+            "h_XY_10_2"
+          ]
+        },
+        {
+          "join_clashes": 2,
+          "other_contacts": 0,
+          "ring_piercings": 2,
+          "max_seam_bond_nm": 0.1959822679402872,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [
+            "c40437437fe629:seam:cd53decab108f74c15f8fb36"
+          ],
+          "conflict_helix_ids": [
+            "h_XY_0_1",
+            "h_XY_10_2"
+          ]
+        },
+        {
+          "join_clashes": 2,
+          "other_contacts": 0,
+          "ring_piercings": 2,
+          "max_seam_bond_nm": 0.16903360618590835,
+          "clash_threshold_nm": 0.08,
+          "conflict_link_ids": [
+            "c40437437fe629:seam:25c3f69bbe35834d5a5df1c8",
+            "c40437437fe629:seam:e1c32dc624f0f258ae52ad80"
+          ],
+          "conflict_helix_ids": [
+            "h_XY_0_1",
+            "h_XY_10_2"
+          ]
+        }
+      ],
+      "pairs": [
+        {
+          "distance_nm": 0.0702,
+          "serials": [
+            45421,
+            197603
+          ],
+          "atoms": [
+            {
+              "helix_label": "26",
+              "bp": 110,
+              "direction": "FORWARD",
+              "atom": "OP1",
+              "cluster": "Stem",
+              "position_nm": [
+                2.844789701995856,
+                1.2438966041127273,
+                47.79633746353598
+              ]
+            },
+            {
+              "helix_label": "1",
+              "bp": 143,
+              "direction": "REVERSE",
+              "atom": "O5'",
+              "cluster": "Crossbar",
+              "position_nm": [
+                2.786782115169513,
+                1.2048544234311211,
+                47.79003
+              ]
+            }
+          ]
+        },
+        {
+          "distance_nm": 0.0762,
+          "serials": [
+            45423,
+            197601
+          ],
+          "atoms": [
+            {
+              "helix_label": "26",
+              "bp": 110,
+              "direction": "FORWARD",
+              "atom": "O5'",
+              "cluster": "Stem",
+              "position_nm": [
+                3.0552404847515975,
+                1.2971950629980356,
+                47.9163418247815
+              ]
+            },
+            {
+              "helix_label": "1",
+              "bp": 143,
+              "direction": "REVERSE",
+              "atom": "OP1",
+              "cluster": "Crossbar",
+              "position_nm": [
+                2.983298765365144,
+                1.312497549992402,
+                47.89634
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case": {
+        "id": "long-orientation-roll150",
+        "domain": "orientation",
+        "shape": "rect",
+        "angle": 90,
+        "bp": 111,
+        "depth": 0.5,
+        "face": 0,
+        "roll": 150,
+        "world_rotation": 0,
+        "initial_stem_rotation": 0,
+        "scaffold": false,
+        "original_id": "orientation-roll150",
+        "original_attachment_bp": 48,
+        "source_dimensions": {
+          "host_length_bp": 222,
+          "stem_length_bp": 127
+        },
+        "length_control": "padded"
+      },
+      "status": "precheck-rejected",
+      "errors": [
+        "The selected honeycomb half-layers do not align across the beam width. Choose a matching side face and end rotation."
+      ],
+      "host": [
+        {
+          "label": "2",
+          "width_nm": -0.9742785792574931,
+          "scaffold_direction": "FORWARD"
+        },
+        {
+          "label": "0",
+          "width_nm": 2.9228357377724805,
+          "scaffold_direction": "FORWARD"
+        }
+      ],
+      "left": [
+        {
+          "label": "28",
+          "width_nm": -0.28124999999999645,
+          "scaffold_direction": "REVERSE"
+        }
+      ],
+      "right": [
+        {
+          "label": "19",
+          "width_nm": -0.28125,
+          "scaffold_direction": "REVERSE"
+        },
+        {
+          "label": "18",
+          "width_nm": 1.96875,
+          "scaffold_direction": "FORWARD"
+        }
+      ]
+    },
+    {
+      "case": {
+        "id": "long-orientation-roll210",
+        "domain": "orientation",
+        "shape": "rect",
+        "angle": 90,
+        "bp": 111,
+        "depth": 0.5,
+        "face": 0,
+        "roll": 210,
+        "world_rotation": 0,
+        "initial_stem_rotation": 0,
+        "scaffold": false,
+        "original_id": "orientation-roll210",
+        "original_attachment_bp": 48,
+        "source_dimensions": {
+          "host_length_bp": 222,
+          "stem_length_bp": 127
+        },
+        "length_control": "padded"
+      },
+      "status": "precheck-rejected",
+      "errors": [
+        "The selected honeycomb half-layers do not align across the beam width. Choose a matching side face and end rotation."
+      ],
+      "host": [
+        {
+          "label": "2",
+          "width_nm": -0.9742785792574931,
+          "scaffold_direction": "FORWARD"
+        },
+        {
+          "label": "0",
+          "width_nm": 2.9228357377724805,
+          "scaffold_direction": "FORWARD"
+        }
+      ],
+      "left": [
+        {
+          "label": "31",
+          "width_nm": -0.28125000000000266,
+          "scaffold_direction": "FORWARD"
+        },
+        {
+          "label": "30",
+          "width_nm": 1.9687499999999956,
+          "scaffold_direction": "REVERSE"
+        }
+      ],
+      "right": [
+        {
+          "label": "16",
+          "width_nm": -0.281250000000008,
+          "scaffold_direction": "FORWARD"
+        }
+      ]
+    },
+    {
+      "case": {
+        "id": "long-orientation-roll270",
+        "domain": "orientation",
+        "shape": "rect",
+        "angle": 90,
+        "bp": 111,
+        "depth": 0.5,
+        "face": 0,
+        "roll": 270,
+        "world_rotation": 0,
+        "initial_stem_rotation": 0,
+        "scaffold": false,
+        "original_id": "orientation-roll270",
+        "original_attachment_bp": 48,
+        "source_dimensions": {
+          "host_length_bp": 222,
+          "stem_length_bp": 127
+        },
+        "length_control": "padded"
+      },
+      "status": "precheck-rejected",
+      "errors": [
+        "The selected honeycomb half-layers do not align across the beam width. Choose a matching side face and end rotation."
+      ],
+      "host": [
+        {
+          "label": "2",
+          "width_nm": -0.9742785792574926,
+          "scaffold_direction": "FORWARD"
+        },
+        {
+          "label": "0",
+          "width_nm": 2.922835737772481,
+          "scaffold_direction": "FORWARD"
+        }
+      ],
+      "left": [
+        {
+          "label": "19",
+          "width_nm": -4.499999999999991,
+          "scaffold_direction": "REVERSE"
+        },
+        {
+          "label": "23",
+          "width_nm": -2.2499999999999907,
+          "scaffold_direction": "FORWARD"
+        },
+        {
+          "label": "27",
+          "width_nm": 2.250000000000008,
+          "scaffold_direction": "REVERSE"
+        },
+        {
+          "label": "31",
+          "width_nm": 4.500000000000008,
+          "scaffold_direction": "FORWARD"
+        }
+      ],
+      "right": [
+        {
+          "label": "16",
+          "width_nm": -5.624999999999991,
+          "scaffold_direction": "FORWARD"
+        },
+        {
+          "label": "20",
+          "width_nm": -1.1249999999999907,
+          "scaffold_direction": "REVERSE"
+        },
+        {
+          "label": "24",
+          "width_nm": 1.1250000000000078,
+          "scaffold_direction": "FORWARD"
+        },
+        {
+          "label": "28",
+          "width_nm": 5.625000000000007,
+          "scaffold_direction": "REVERSE"
+        }
+      ]
+    },
+    {
+      "case": {
+        "id": "long-orientation-roll0",
+        "domain": "orientation",
+        "shape": "rect",
+        "angle": 90,
+        "bp": 111,
+        "depth": 0.5,
+        "face": 0,
+        "roll": 0,
+        "world_rotation": 0,
+        "initial_stem_rotation": 0,
+        "scaffold": false,
+        "original_id": "orientation-roll0",
+        "original_attachment_bp": 48,
+        "source_dimensions": {
+          "host_length_bp": 222,
+          "stem_length_bp": 127
+        },
+        "length_control": "padded"
+      },
+      "status": "precheck-rejected",
+      "errors": [
+        "The selected honeycomb half-layers do not align across the beam width. Choose a matching side face and end rotation."
+      ],
+      "host": [
+        {
+          "label": "2",
+          "width_nm": -0.9742785792574931,
+          "scaffold_direction": "FORWARD"
+        },
+        {
+          "label": "0",
+          "width_nm": 2.9228357377724805,
+          "scaffold_direction": "FORWARD"
+        }
+      ],
+      "left": [
+        {
+          "label": "16",
+          "width_nm": -2.9228357377724805,
+          "scaffold_direction": "FORWARD"
+        },
+        {
+          "label": "18",
+          "width_nm": 0.9742785792574913,
+          "scaffold_direction": "FORWARD"
+        }
+      ],
+      "right": [
+        {
+          "label": "28",
+          "width_nm": -2.9228357377724814,
+          "scaffold_direction": "REVERSE"
+        },
+        {
+          "label": "30",
+          "width_nm": 0.97427857925749,
+          "scaffold_direction": "REVERSE"
+        }
+      ]
+    },
+    {
+      "case": {
+        "id": "long-orientation-face30-roll30",
+        "domain": "orientation",
+        "shape": "rect",
+        "angle": 90,
+        "bp": 111,
+        "depth": 0.5,
+        "face": 1,
+        "roll": 30,
+        "world_rotation": 0,
+        "initial_stem_rotation": 0,
+        "scaffold": false,
+        "original_id": "orientation-face30-roll30",
+        "original_attachment_bp": 48,
+        "source_dimensions": {
+          "host_length_bp": 222,
+          "stem_length_bp": 127
+        },
+        "length_control": "padded"
+      },
+      "status": "precheck-rejected",
+      "errors": [
+        "The selected honeycomb half-layers do not align across the beam width. Choose a matching side face and end rotation."
+      ],
+      "host": [
+        {
+          "label": "3",
+          "width_nm": -0.28125,
+          "scaffold_direction": "REVERSE"
+        },
+        {
+          "label": "2",
+          "width_nm": 1.96875,
+          "scaffold_direction": "FORWARD"
+        }
+      ],
+      "left": [
+        {
+          "label": "16",
+          "width_nm": 0.2812500000000089,
+          "scaffold_direction": "FORWARD"
+        }
+      ],
+      "right": [
+        {
+          "label": "30",
+          "width_nm": -1.968749999999993,
+          "scaffold_direction": "REVERSE"
+        },
+        {
+          "label": "31",
+          "width_nm": 0.2812500000000071,
+          "scaffold_direction": "FORWARD"
+        }
+      ]
+    },
+    {
+      "case": {
+        "id": "long-hex-face30-roll30",
+        "domain": "hex-control",
+        "shape": "hex",
+        "angle": 90,
+        "bp": 111,
+        "depth": 0.5,
+        "face": 1,
+        "roll": 30,
+        "world_rotation": 0,
+        "initial_stem_rotation": 0,
+        "scaffold": false,
+        "original_id": "hex-face30-roll30",
+        "original_attachment_bp": 48,
+        "source_dimensions": {
+          "host_length_bp": 222,
+          "stem_length_bp": 127
+        },
+        "length_control": "padded"
+      },
+      "status": "precheck-rejected",
+      "errors": [
+        "Honeycomb directed-strand mismatch on the left arm (side plane 1, end plane 1). The opposed corners would connect scaffold to staple. Choose another face, end or rotation; this coplanar arrangement cannot preserve both strand roles."
+      ],
+      "host": [
+        {
+          "label": "1",
+          "width_nm": -1.125,
+          "scaffold_direction": "REVERSE"
+        },
+        {
+          "label": "0",
+          "width_nm": 1.125,
+          "scaffold_direction": "FORWARD"
+        }
+      ],
+      "left": [
+        {
+          "label": "11",
+          "width_nm": -1.1249999999999964,
+          "scaffold_direction": "REVERSE"
+        },
+        {
+          "label": "6",
+          "width_nm": 1.1250000000000018,
+          "scaffold_direction": "FORWARD"
+        }
+      ],
+      "right": [
+        {
+          "label": "9",
+          "width_nm": -1.1249999999999893,
+          "scaffold_direction": "REVERSE"
+        },
+        {
+          "label": "8",
+          "width_nm": 1.1250000000000124,
+          "scaffold_direction": "FORWARD"
+        }
+      ],
+      "directed_links": [
+        {
+          "arm": "left",
+          "host_label": "1",
+          "stem_label": "11",
+          "host_role": "staple",
+          "stem_role": "scaffold",
+          "host_from": true
+        },
+        {
+          "arm": "left",
+          "host_label": "1",
+          "stem_label": "11",
+          "host_role": "scaffold",
+          "stem_role": "staple",
+          "host_from": false
+        },
+        {
+          "arm": "left",
+          "host_label": "0",
+          "stem_label": "6",
+          "host_role": "scaffold",
+          "stem_role": "staple",
+          "host_from": true
+        },
+        {
+          "arm": "left",
+          "host_label": "0",
+          "stem_label": "6",
+          "host_role": "staple",
+          "stem_role": "scaffold",
+          "host_from": false
+        },
+        {
+          "arm": "right",
+          "host_label": "1",
+          "stem_label": "9",
+          "host_role": "staple",
+          "stem_role": "staple",
+          "host_from": false
+        },
+        {
+          "arm": "right",
+          "host_label": "1",
+          "stem_label": "9",
+          "host_role": "scaffold",
+          "stem_role": "scaffold",
+          "host_from": true
+        },
+        {
+          "arm": "right",
+          "host_label": "0",
+          "stem_label": "8",
+          "host_role": "scaffold",
+          "stem_role": "scaffold",
+          "host_from": false
+        },
+        {
+          "arm": "right",
+          "host_label": "0",
+          "stem_label": "8",
+          "host_role": "staple",
+          "stem_role": "staple",
+          "host_from": true
+        }
+      ]
+    }
+  ],
+  "viewing": "A/B: measured helix-center widths; C: orthographic projection of native O5-prime backbone samples; D: native heavy atoms and covalent bonds within 1.3 nm of the clashes.",
+  "limits": "Atomic inset shows the native offset-zero candidate, which is the benchmark best rejected candidate. Failed Join remains unapplied. The projected precheck rows have no invented connectors.",
+  "reproduce": "OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 bash scripts/validation_guard.sh .venv/bin/python scripts/render_join_honeycomb_rejections.py --capture"
+}

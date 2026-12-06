@@ -303,7 +303,8 @@ export function initClusterJoinTool({
     if (value === 'end_to_side') previousSelectionLevel = priorLevel
     freeMovement = false; movement.detach()
     if (['corner_t', 'end_to_side'].includes(value)) params.max_bridge_nt = 8
-    faceStage = 'side-cluster'; params.attachment_bp = null; params.quarter_turns = 0; params.intersection_angle_deg = 90; syncFacePicker()
+    faceStage = 'side-cluster'; params.attachment_bp = null; params.quarter_turns = 0; params.rotation_deg = null; params.intersection_angle_deg = 90; syncFacePicker()
+    if (value !== 'end_to_side') params.corner_depth = Math.max(1, Math.ceil(params.corner_depth))
     status = value === 'end_to_side' ? 'Select the side cluster, its lateral face, then the moving cluster and end.' : value === 'corner_t' ? 'Choose a face-aligned crossbar and perpendicular stem, then set corner depth.' : value === 'corner' ? 'Choose the existing routed crossbar and shaft.' : 'Choose a fixed attachment point.'
     renderPanel(); refreshMarkers(); return true
   }
@@ -363,7 +364,7 @@ export function initClusterJoinTool({
   }
   function requestBody() {
     if (method === 'end_to_side') return { method, fixed_cluster_id: first.cluster_id, moving_cluster_id: second.cluster_id,
-      algorithm_version: 5, intersection_angle_deg: params.intersection_angle_deg ?? 90, arrangement_id: params.arrangement_id ?? null, side_face: first.face_id, end_face: second.face_id, attachment_bp: params.attachment_bp, quarter_turns: params.quarter_turns,
+      algorithm_version: bound.design.lattice_type === 'HONEYCOMB' ? 6 : 5, ...(params.rotation_deg != null ? {rotation_deg:params.rotation_deg} : {}), intersection_angle_deg: params.intersection_angle_deg ?? 90, arrangement_id: params.arrangement_id ?? null, side_face: first.face_id, end_face: second.face_id, attachment_bp: params.attachment_bp, quarter_turns: params.quarter_turns,
       corner_depth: params.corner_depth, max_bridge_nt: params.max_bridge_nt, expected_design_id: bound.design.id, expected_revision: bound.revision }
 
     if (method === 'corner_t') return { method, fixed_cluster_id: first.cluster_id, moving_cluster_id: second.cluster_id, corner_depth: params.corner_depth, max_bridge_nt: params.max_bridge_nt, expected_design_id: bound.design.id, expected_revision: bound.revision }
@@ -374,9 +375,12 @@ export function initClusterJoinTool({
       ...bounds, expected_design_id: bound.design.id, expected_revision: bound.revision }
   }
   function validParameters() {
+    const honeycomb = method === 'end_to_side' && bound?.design.lattice_type === 'HONEYCOMB'
+    const rotation = params.rotation_deg ?? params.quarter_turns*90
+    if (method === 'end_to_side' && (!Number.isInteger(rotation) || rotation < 0 || rotation >= 360 || rotation % (honeycomb ? 30 : 90))) return false
     if (method === 'end_to_side' && ![60,75,90,105,120].includes(params.intersection_angle_deg ?? 90)) return false
     if (method === 'end_to_side' && (!Number.isInteger(params.attachment_bp) || !Number.isInteger(params.quarter_turns) || params.quarter_turns < 0 || params.quarter_turns > 3)) return false
-    if (['corner_t', 'end_to_side'].includes(method)) return Number.isInteger(params.corner_depth) && params.corner_depth >= 1 && params.corner_depth <= 32 && Number.isInteger(params.max_bridge_nt) && params.max_bridge_nt >= 1 && params.max_bridge_nt <= 16
+    if (['corner_t', 'end_to_side'].includes(method)) return Number.isInteger(params.corner_depth*(honeycomb ? 2 : 1)) && params.corner_depth >= (honeycomb ? .5 : 1) && params.corner_depth <= 32 && Number.isInteger(params.max_bridge_nt) && params.max_bridge_nt >= 1 && params.max_bridge_nt <= 16
     if (method === 'corner') return Number.isFinite(params.outward_nm) && params.outward_nm >= 0 && params.outward_nm <= 1
     if (!['flexible', 'end_to_end', 'corner'].includes(params.method) || ![params.max_trim_bp, params.max_extend_bp].every(v => Number.isInteger(v) && v >= 0 && v <= 32)) return false
     if (!Number.isInteger(params.min_bridge_nt) || !Number.isInteger(params.max_bridge_nt) || params.min_bridge_nt < 0 || params.max_bridge_nt > 64 || params.min_bridge_nt > params.max_bridge_nt) return false
@@ -403,9 +407,9 @@ export function initClusterJoinTool({
     if (!active || (!first && !freeMovement) || !second || applying) { renderPanel(); return }
     if (needsResync) { status = 'The previous join result is unknown. Refresh the design before continuing.'; renderPanel(); return }
     if (freeMovement) hintCount = movement.showHints(params.reach_nm, first?.cluster_id)
-    const depthLimit = method === 'end_to_side' ? joinDepthLimit(faceCatalog, first, second, params.quarter_turns) : null
-    if (depthLimit != null && params.corner_depth > depthLimit) { status = `Maximum corner depth for these faces is ${depthLimit}.`; renderPanel(); return }
-    if (!validParameters()) { movement.clearHints(); status = method === 'end_to_side' ? 'Enter a whole-number attachment bp, corner depth from 1–32, and seam limit from 1–16 nt.' : 'Enter whole-number bridge lengths from 3–64 nt, with minimum ≤ maximum. ' + (freeMovement ? 'Connection reach must be 0.3–10 nm.' : 'Gap must be 0.3–10 nm, roll −180–180°, and tilt −60–60°.'); renderPanel(); return }
+    const depthLimit = method === 'end_to_side' ? joinDepthLimit(faceCatalog, first, second, params.quarter_turns, params.rotation_deg) : null
+    if (depthLimit != null && params.corner_depth > depthLimit) { nativePreview.clear(); status = `Maximum corner depth for these faces is ${depthLimit}.`; renderPanel(); return }
+    if (!validParameters()) { nativePreview.clear(); movement.clearHints(); status = method === 'end_to_side' ? `Enter a whole-number attachment bp, ${bound?.design.lattice_type === 'HONEYCOMB' ? 'depth from 0.5–32 in 0.5 steps and rotation in 30° steps' : 'whole-layer depth from 1–32 and rotation in 90° steps'}, and seam limit from 1–16 nt.` : 'Enter whole-number bridge lengths from 3–64 nt, with minimum ≤ maximum. ' + (freeMovement ? 'Connection reach must be 0.3–10 nm.' : 'Gap must be 0.3–10 nm, roll −180–180°, and tilt −60–60°.'); renderPanel(); return }
     if (!documentMatches(bound)) { status = 'The design changed. Refresh attachment sites before joining.'; renderPanel(); return }
     if (!revisionCurrent(bound)) { void refreshSites({ preserveSelection: true }); return }
     if (method === 'end_to_side') {
@@ -413,7 +417,7 @@ export function initClusterJoinTool({
         const catalog = arrangementSession.peek(requestBody())
         if (catalog) useArrangementCatalog(catalog)
         showEndSideLayout()
-      } catch (error) { status = describe(error); renderPanel(); return }
+      } catch (error) { nativePreview.clear(); status = describe(error); renderPanel(); return }
     }
     previewLoading = true; status = method === 'end_to_side' ? (arrangementSession.peek(requestBody()) ? 'Polarity-compatible layout. Checking native cuts and routing…' : 'Provisional layout. Finding polarity-compatible arrangements…') : 'Checking all nearby attachments and clearance…'; renderPanel()
     const version = previewEpoch
@@ -502,7 +506,7 @@ export function initClusterJoinTool({
   }
   function updateParameters(next) {
     if (!active || applying) return
-    if ('corner_depth' in next || 'quarter_turns' in next || 'intersection_angle_deg' in next) params.arrangement_id = null
+    if ('corner_depth' in next || 'quarter_turns' in next || 'rotation_deg' in next || 'intersection_angle_deg' in next) params.arrangement_id = null
     params = { ...params, ...next }; schedulePreview()
   }
   function clearSelection(which) {

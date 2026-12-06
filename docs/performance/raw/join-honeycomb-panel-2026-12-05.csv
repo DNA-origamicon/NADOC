@@ -1,0 +1,47 @@
+id,shape,domain,angle,bp,depth,face,roll,world_rotation,initial_stem_rotation,status,classification,solve_apply_seconds,decision_seconds,attempts,clashes,piercings,max_seam_bond_nm,replay,autoscaffold,reason
+grid-a90-bp48-d0.5,rect,angle-position,90,48,0.5,0,180,0,0,applied,applied,22.91668283502804,22.890142095042393,5,0,0,0.17866854989097805,verified,passed,
+grid-a90-bp48-d2,rect,angle-position,90,48,2,0,180,0,0,applied,applied,5.606331749004312,5.586160423990805,1,0,0,0.16888526071287285,verified,passed,
+grid-a90-bp32-d0.5,rect,angle-position,90,32,0.5,0,180,0,0,applied,applied,27.137576554028783,27.111211261013523,6,0,0,0.1908535314551716,verified,,
+grid-a90-bp32-d2,rect,angle-position,90,32,2,0,180,0,0,applied,applied,8.073889605992008,8.048625293013174,2,0,0,0.19515944702148427,verified,,
+grid-a90-bp64-d0.5,rect,angle-position,90,64,0.5,0,180,0,0,applied,applied,22.912066361983307,22.88533111801371,5,0,0,0.16376586025065265,verified,,
+grid-a90-bp64-d2,rect,angle-position,90,64,2,0,180,0,0,applied,applied,5.894562553032301,5.866276337008458,1,0,0,0.19299253198664504,verified,,
+grid-a90-bp16-d0.5,rect,angle-position,90,16,0.5,0,180,0,0,construction-rejected,intersection-outside-material,,0.6067604849813506,1,,,,,,The local corner intersection needs material on both sides.
+grid-a90-bp16-d2,rect,angle-position,90,16,2,0,180,0,0,construction-rejected,intersection-outside-material,,0.6162977259955369,1,,,,,,The local corner intersection needs material on both sides.
+grid-a90-bp80-d0.5,rect,angle-position,90,80,0.5,0,180,0,0,construction-rejected,intersection-outside-material,,0.8232536319992505,1,,,,,,The local corner intersection needs material on both sides.
+grid-a90-bp80-d2,rect,angle-position,90,80,2,0,180,0,0,construction-rejected,intersection-outside-material,,0.942361809022259,1,,,,,,The local corner intersection needs material on both sides.
+grid-a60-bp48-d0.5,rect,angle-position,60,48,0.5,0,180,0,0,applied,applied,22.917199616960716,22.888369804946706,5,0,0,0.16815956539938492,verified,,
+grid-a60-bp48-d2,rect,angle-position,60,48,2,0,180,0,0,applied,applied,8.367131165985484,8.226964583969675,2,0,0,0.19211178520306116,verified,,
+grid-a60-bp32-d0.5,rect,angle-position,60,32,0.5,0,180,0,0,applied,applied,8.772436215018388,8.74904272297863,2,0,0,0.1709306884375393,verified,passed,
+grid-a60-bp32-d2,rect,angle-position,60,32,2,0,180,0,0,applied,applied,5.595908022020012,5.576518908026628,1,0,0,0.1633562424088101,verified,,
+grid-a60-bp64-d0.5,rect,angle-position,60,64,0.5,0,180,0,0,applied,applied,14.244266186025925,14.221155520004686,3,0,0,0.18478698608465216,verified,,
+grid-a60-bp64-d2,rect,angle-position,60,64,2,0,180,0,0,applied,applied,5.47732152196113,5.457447439956013,1,0,0,0.16403780047671465,verified,,
+grid-a60-bp16-d0.5,rect,angle-position,60,16,0.5,0,180,0,0,construction-rejected,intersection-outside-material,,0.6206676819710992,1,,,,,,The local corner intersection needs material on both sides.
+grid-a60-bp16-d2,rect,angle-position,60,16,2,0,180,0,0,construction-rejected,intersection-outside-material,,0.6134468079544604,1,,,,,,The local corner intersection needs material on both sides.
+grid-a60-bp80-d0.5,rect,angle-position,60,80,0.5,0,180,0,0,construction-rejected,intersection-outside-material,,0.7065111249685287,1,,,,,,The local corner intersection needs material on both sides.
+grid-a60-bp80-d2,rect,angle-position,60,80,2,0,180,0,0,construction-rejected,intersection-outside-material,,0.7686424750136212,1,,,,,,The local corner intersection needs material on both sides.
+grid-a120-bp48-d0.5,rect,angle-position,120,48,0.5,0,180,0,0,applied,applied,14.169134525989648,14.019491309009027,3,0,0,0.17237788073982616,verified,,
+grid-a120-bp48-d2,rect,angle-position,120,48,2,0,180,0,0,applied,applied,5.753686448035296,5.730313608015422,1,0,0,0.17969994484693896,verified,,
+grid-a120-bp32-d0.5,rect,angle-position,120,32,0.5,0,180,0,0,geometry-failed,geometry-failed,,40.42334616195876,9,2,0,0.18341308641536913,,,"Final Corner geometry fails the clash, piercing or covalent-bond screen."
+grid-a120-bp32-d2,rect,angle-position,120,32,2,0,180,0,0,applied,applied,5.793961280956864,5.774114682979416,1,0,0,0.16313441514647045,verified,,
+grid-a120-bp64-d0.5,rect,angle-position,120,64,0.5,0,180,0,0,applied,applied,36.16196803399362,36.13546957500512,8,0,0,0.1743442649096021,verified,,
+grid-a120-bp64-d2,rect,angle-position,120,64,2,0,180,0,0,applied,applied,8.030127628997434,8.010393236996606,2,0,0,0.16482191778549962,verified,passed,
+grid-a120-bp16-d0.5,rect,angle-position,120,16,0.5,0,180,0,0,construction-rejected,intersection-outside-material,,0.6076287269825116,1,,,,,,The local corner intersection needs material on both sides.
+grid-a120-bp16-d2,rect,angle-position,120,16,2,0,180,0,0,construction-rejected,intersection-outside-material,,0.6088448829832487,1,,,,,,The local corner intersection needs material on both sides.
+grid-a120-bp80-d0.5,rect,angle-position,120,80,0.5,0,180,0,0,construction-rejected,intersection-outside-material,,0.8555433470173739,1,,,,,,The local corner intersection needs material on both sides.
+grid-a120-bp80-d2,rect,angle-position,120,80,2,0,180,0,0,construction-rejected,intersection-outside-material,,1.0844087640289217,1,,,,,,The local corner intersection needs material on both sides.
+intermediate-a75-d1,rect,intermediate,75,48,1,0,180,0,0,applied,applied,8.814589335001074,8.673065901966766,2,0,0,0.17093700134998419,verified,,
+intermediate-a75-d1.5,rect,intermediate,75,48,1.5,0,180,0,0,applied,applied,11.285881647025235,11.259483932051808,3,0,0,0.19368557042435264,verified,,
+intermediate-a105-d1,rect,intermediate,105,48,1,0,180,0,0,applied,applied,13.571105565992184,13.546828401973471,3,0,0,0.1715112673464852,verified,,
+intermediate-a105-d1.5,rect,intermediate,105,48,1.5,0,180,0,0,applied,applied,14.116839349037036,14.089497887995094,4,0,0,0.17391016416692537,verified,,
+orientation-roll150,rect,orientation,90,48,0.5,0,150,0,0,precheck-rejected,width-mismatch,,0.04013953695539385,0,,,,,,The selected honeycomb half-layers do not align across the beam width. Choose a matching side face and end rotation.
+orientation-roll210,rect,orientation,90,48,0.5,0,210,0,0,precheck-rejected,width-mismatch,,0.03915975603740662,0,,,,,,The selected honeycomb half-layers do not align across the beam width. Choose a matching side face and end rotation.
+orientation-roll270,rect,orientation,90,48,0.5,0,270,0,0,precheck-rejected,width-mismatch,,0.040036673948634416,0,,,,,,The selected honeycomb half-layers do not align across the beam width. Choose a matching side face and end rotation.
+orientation-roll0,rect,orientation,90,48,0.5,0,0,0,0,precheck-rejected,width-mismatch,,0.039441903005354106,0,,,,,,The selected honeycomb half-layers do not align across the beam width. Choose a matching side face and end rotation.
+orientation-face30-roll30,rect,orientation,90,48,0.5,1,30,0,0,precheck-rejected,width-mismatch,,0.03955300198867917,0,,,,,,The selected honeycomb half-layers do not align across the beam width. Choose a matching side face and end rotation.
+orientation-opposite-face,rect,orientation,90,48,0.5,6,0,0,0,applied,applied,10.235913673008326,10.207989510963671,2,0,0,0.17091760445530652,verified,passed,
+hex-face30-roll30,hex,hex-control,90,48,0.5,1,30,0,0,precheck-rejected,strand-direction-mismatch,,0.01867640798445791,0,,,,,,"Honeycomb directed-strand mismatch on the left arm (side plane 1, end plane 1). The opposed corners would connect scaffold to staple. Choose another face, end or rotation; this coplanar arrangement cannot preserve both strand roles."
+hex-face60-roll0,hex,hex-control,90,48,0.5,2,0,0,0,applied,applied,2.7021331089781597,2.6939037700067274,1,0,0,0.1688856037747489,verified,,
+world-rotation30,rect,pose-control,90,48,0.5,0,180,30,0,applied,applied,26.93158711103024,26.904745768988505,6,0,0,0.16272964766757986,verified,,
+initial-stem-rotation30,rect,pose-control,90,48,0.5,0,180,0,30,applied,applied,22.70612233900465,22.678753638989292,5,0,0,0.17866842497425073,verified,,
+terminal-bp0,rect,terminal-control,90,0,0.5,0,180,0,0,construction-rejected,intersection-outside-material,,0.6075819400139153,1,,,,,,The local corner intersection needs material on both sides.
+terminal-bp95,rect,terminal-control,90,95,0.5,0,180,0,0,construction-rejected,intersection-outside-material,,0.809491592051927,1,,,,,,The local corner intersection needs material on both sides.

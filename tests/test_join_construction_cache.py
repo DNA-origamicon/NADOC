@@ -40,6 +40,7 @@ def test_corner_ranks_keep_alternatives_and_detach_receipts(monkeypatch):
     from backend.core.join_angle_offsets import AngleCornerOffsets
     selector = object.__new__(AngleCornerOffsets)
     selector.choices, selector.rank_cache = {}, {}
+    selector.digest = 'square-library'
     calls = []
     def rank(*args):
         calls.append(1)
@@ -62,3 +63,6 @@ def test_corner_ranks_keep_alternatives_and_detach_receipts(monkeypatch):
     selector.select(changed, plan, {}, None, 8)
     selector.select(pair, plan, {}, None, 7)
     assert len(calls) == 3  # neither subatomic changes nor count limits match
+    selector.digest = 'honeycomb-library'
+    selector.select(pair, plan, {}, None, 8)
+    assert len(calls) == 4  # canonical families must not share cached candidates

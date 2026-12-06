@@ -53,11 +53,14 @@ def reinforce_t(design, plan, bridges, seed):
     from backend.core.crossover_positions import (
         all_valid_crossover_sites,
         _SQ_BOW_RIGHT,
+        _HC_BOW_RIGHT,
     )
     from backend.core.models import Direction
     from backend.core.seamed_router import _nick_bp
     from backend.core.cluster_join import _geometry
 
+    period = 21 if plan.get('honeycomb') else 32
+    bow = _HC_BOW_RIGHT if plan.get('honeycomb') else _SQ_BOW_RIGHT
     ids = set(plan["host"].helix_ids) | set(plan["stem"].helix_ids)
     owner = {h: c.id for c in (plan["host"], plan["stem"]) for h in c.helix_ids}
     geo = _geometry(design, ids)
@@ -100,7 +103,7 @@ def reinforce_t(design, plan, bridges, seed):
         # Oblique cuts can separate legal sites by more than one square repeat.
         # Exhaust nearby sites first, then allow one additional repeat. The
         # distance ordering preserves every already-connected construction.
-        if distance > (64 if plan.get('oblique') else 32):
+        if distance > (2 * period if plan.get('oblique') else period):
             continue
         da = "REVERSE" if sum(helices[a].grid_pos) % 2 == 0 else "FORWARD"
         db = "REVERSE" if sum(helices[b].grid_pos) % 2 == 0 else "FORWARD"
@@ -121,8 +124,8 @@ def reinforce_t(design, plan, bridges, seed):
             crossover_id=str(uuid.uuid5(uuid.NAMESPACE_URL, repr((seed, a, b, bp)))),
             half_a=dict(helix_id=a, index=bp, strand=da),
             half_b=dict(helix_id=b, index=bp, strand=db),
-            nick_bp_a=_nick_bp(bp, Direction(da), 32, _SQ_BOW_RIGHT),
-            nick_bp_b=_nick_bp(bp, Direction(db), 32, _SQ_BOW_RIGHT),
+            nick_bp_a=_nick_bp(bp, Direction(da), period, bow),
+            nick_bp_b=_nick_bp(bp, Direction(db), period, bow),
             process_id="corner_t_local",
             _proof_version=1,
         )

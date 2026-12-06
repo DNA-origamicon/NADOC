@@ -10,16 +10,20 @@ from backend.core.corner_routing import occupied_duplex_spans
 
 
 class EndSideJoinRequest(TCornerJoinRequest):
-    algorithm_version: Literal[1, 2, 3, 4, 5] = 4
+    algorithm_version: Literal[1, 2, 3, 4, 5, 6] = 4
     method: Literal["end_to_side"]
-    side_face: Literal["row-", "row+", "column-", "column+"]
+    side_face: str = Field(pattern=r"^(row[-+]|column[-+]|hc-(?:[0-9]|1[01]))$")
     end_face: Literal["start", "end"]
     attachment_bp: int | None = Field(default=None, strict=True)
     quarter_turns: int = Field(default=0, strict=True, ge=0, le=3)
+    rotation_deg: int | None = Field(default=None, strict=True, ge=0, lt=360)
     intersection_angle_deg: float = Field(default=90., ge=60., le=120.)
 
 
 def frame(design, cluster):
+    if design.lattice_type.value == 'HONEYCOMB':
+        from backend.core.join_honeycomb import frame as honeycomb_frame
+        return honeycomb_frame(design, cluster)
     if design.lattice_type.value != "SQUARE":
         raise ValueError("End to side currently supports square lattices only.")
     reason = _scope_reason(design, cluster)
@@ -117,6 +121,10 @@ def face_catalog(design):
                     cluster_id=cluster.id,
                     name=cluster.name,
                     eligible=True,
+                    lattice_type=design.lattice_type.value,
+                    depth_step=.5 if design.lattice_type.value == 'HONEYCOMB' else 1,
+                    rotation_step_deg=30 if design.lattice_type.value == 'HONEYCOMB' else 90,
+                    selection_hull=f.get('selection_hull'),
                     faces=f["faces"],
                     display_frame=dict(
                         axis=f["axis"].tolist(),
@@ -139,7 +147,7 @@ def face_catalog(design):
                     reason=str(exc),
                 )
             )
-    return dict(design_id=design.id, clusters=entries)
+    return dict(design_id=design.id, lattice_type=design.lattice_type.value, clusters=entries)
 
 
 def place_end_side(design, body):
@@ -157,7 +165,13 @@ def place_end_side(design, body):
         frame(design, clusters[i])
         for i in (body.fixed_cluster_id, body.moving_cluster_id)
     ]
-    side = next(f for f in host["faces"] if f["id"] == body.side_face)
+    side = next((f for f in host['faces'] if f['id'] == body.side_face), None)
+    if side is None:
+        raise ValueError('Choose a side face from the selected cluster.')
+    if (design.lattice_type.value == 'HONEYCOMB') != (body.algorithm_version == 6):
+        raise ValueError('Honeycomb End to side requires algorithm 6; square lattices use algorithms 1–5.')
+    from backend.core.join_honeycomb import roll_degrees
+    roll = roll_degrees(body, design.lattice_type.value)
     end = next(f for f in stem["faces"] if f["id"] == body.end_face)
     bp = (
         body.attachment_bp
@@ -171,7 +185,7 @@ def place_end_side(design, body):
     normal = np.array(side["normal"])
     target_axis = normal * (1 if body.end_face == "start" else -1)
     transverse = host['axis']
-    if body.algorithm_version == 5:
+    if body.algorithm_version >= 5:
         from backend.library.join_angle_tables import angle_key
         angle_key(body.intersection_angle_deg)
         angle = np.deg2rad(body.intersection_angle_deg)
@@ -189,7 +203,7 @@ def place_end_side(design, body):
         [transverse, np.cross(target_axis, transverse), target_axis]
     )
     rotation = (
-        Rotation.from_rotvec(target_axis * body.quarter_turns * np.pi / 2).as_matrix()
+        Rotation.from_rotvec(target_axis * np.deg2rad(roll)).as_matrix()
         @ target
         @ source.T
     )
@@ -226,6 +240,7 @@ def place_end_side(design, body):
         side_face=body.side_face,
         end_face=body.end_face,
         quarter_turns=body.quarter_turns,
+        **({'rotation_deg': roll} if body.rotation_deg is not None or body.algorithm_version == 6 else {}),
         construction_steps=[dict(kind="cluster_op", params=pose)],
         intersection_angle_deg=body.intersection_angle_deg,
     )
@@ -252,6 +267,7 @@ def propose_end_side(design, body, *, identity_seed):
         side_face=body.side_face,
         end_face=body.end_face,
         quarter_turns=body.quarter_turns,
+        **({'rotation_deg': placement['rotation_deg']} if 'rotation_deg' in placement else {}),
         token=join_preview_token(design, body),
         intersection_angle_deg=body.intersection_angle_deg,
         preview_token=join_preview_token(design, body),
@@ -272,6 +288,6 @@ def end_side_arrangements(design, body):
         design_id=design.id,
         revision=body.expected_revision,
         **arrangement_catalog(
-            posed, plan, body.corner_depth, version=body.algorithm_version
+            posed, plan, plan.get("depth_slices", body.corner_depth), version=body.algorithm_version
         ),
     )

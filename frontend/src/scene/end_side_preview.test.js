@@ -144,3 +144,48 @@ it.each([60,75,90,105,120])('uses solid cluster colors meeting at the %s° miter
     expect(a.cone.material.color.getHex()).toBe(C.axis)
   }
 })
+
+function honeycombFixture() {
+  const centers=Array.from({length:16},(_,i)=>{const r=Math.floor(i/4),c=i%4;return [c*Math.sqrt(3)*1.125,-(3*r+(r+c)%2)*1.125]})
+  const mean=centers.reduce((s,p)=>[s[0]+p[0]/16,s[1]+p[1]/16],[0,0])
+  const catalog=[0,30].map((offset,i)=>({cluster_id:String(i),lattice_type:'HONEYCOMB',depth_step:.5,min_bp:0,max_bp:95,
+    display_frame:{axis:[0,0,1],row:[0,-1,0],rise:.34,
+      axes:centers.map(([x,y],j)=>({helix_id:`${i}-${j}`,start:[x,y-offset,0],end:[x,y-offset,32.3]}))},
+    faces:[{id:'hc-0',normal:[0,1,0],center:[mean[0],1.125-offset,16.15]},
+      {id:'end',normal:[0,0,1],center:[mean[0],mean[1]-offset,32.3]}]}))
+  return {catalog,first:{cluster_id:'0',face_id:'hc-0'},second:{cluster_id:'1',face_id:'end'},
+    params:{attachment_bp:48,quarter_turns:0,rotation_deg:180,corner_depth:.5,intersection_angle_deg:90},design:{helices:[],strands:[]}}
+}
+
+it('renders the four honeycomb half-depths without losing any outer cross-section',()=>{
+ for(const depth of [.5,1,1.5,2]) {
+  const input=honeycombFixture();input.params.corner_depth=depth
+  const root=endSidePreview(input),paths=root.children.filter(m=>m.userData.path)
+  expect(paths.filter(m=>m.name==='join-miter-path')).toHaveLength(8*depth)
+  const ends=paths.flatMap(m=>[m.userData.path[0],m.userData.path.at(-1)])
+  const outer=root.userData.outerSections
+  for(const p of [...outer.host.flatMap(h=>[h.start,h.end]),...outer.stem.map(h=>h.point)])
+    expect(ends.some(q=>q.every((x,i)=>Math.abs(x-p[i])<1e-7))).toBe(true)
+  for(const m of paths.filter(m=>m.name==='join-miter-path')) {
+    const [a,b,c]=m.userData.path
+    expect(a[0]).toBeCloseTo(b[0]);expect(b[0]).toBeCloseTo(c[0])
+    expect(m.geometry.attributes.position.array.every(Number.isFinite)).toBe(true)
+  }
+ }
+})
+
+it('keeps honeycomb layout invariant when the entire example rotates 30°, and rejects mismatched relative rolls',async()=>{
+ const {Quaternion}=await import('three'),q=new Quaternion().setFromAxisAngle(new Vector3(0,0,1),Math.PI/6)
+ const input=honeycombFixture(),before=endSidePreview(input).children.filter(m=>m.userData.path).map(m=>m.userData.path)
+ const rotate=p=>new Vector3(...p).applyQuaternion(q).toArray()
+ for(const c of input.catalog) {
+   for(const key of ['row','axis']) c.display_frame[key]=rotate(c.display_frame[key])
+   for(const a of c.display_frame.axes) {a.start=rotate(a.start);a.end=rotate(a.end)}
+   for(const f of c.faces) {f.center=rotate(f.center);f.normal=rotate(f.normal)}
+ }
+ const after=endSidePreview(input).children.filter(m=>m.userData.path).map(m=>m.userData.path)
+ expect(after).toHaveLength(before.length)
+ after.forEach((path,i)=>path.forEach((p,j)=>p.forEach((v,k)=>expect(v).toBeCloseTo(rotate(before[i][j])[k]))))
+ input.params.rotation_deg=30
+ expect(()=>endSidePreview(input)).toThrow('width')
+})
