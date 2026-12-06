@@ -432,6 +432,9 @@ def _slot_counter(design):
 
 def join_preview_token(design, body):
     payload = body.model_dump(mode="json", exclude={"preview_token"})
+    # Empty automatic length choices preserve existing request identities.
+    if not payload.get('seam_insert_counts'):
+        payload.pop('seam_insert_counts', None)
     # Hash all authored content: revision alone is insufficient across documents.
     return hashlib.sha256(
         (design.model_dump_json() + json.dumps(payload, sort_keys=True)).encode()

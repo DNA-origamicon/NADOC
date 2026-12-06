@@ -2,6 +2,16 @@
 
 For the native headset workflow, see [VR Join clusters](vr_join.md).
 
+**Current End to side placement (December 5, 2026):** new UI and headless actions
+use algorithm 5, with 60°, 75°, 90°, 105° and 120° beam angles. It uses canonical
+construction offsets, bounded construction alternatives and native atomic fitting.
+See [the completed oblique panel](#oblique-solve-and-apply-panel--december-5-2026).
+Saved algorithms 1–4 retain their original replay behavior. New construction
+does not launch the unsuccessful exact atomic-template lookup worker.
+Identical checked previews are reused within the same source revision and
+document; all source/settings/provider changes invalidate reuse. Earlier lookup
+benchmarks below describe the prior implementation.
+
 Open **Tools → Join…** or the **join** button in the desktop tool row while
 editing a part. Join uses the shared draggable tool popup and the native 3D view.
 
@@ -673,3 +683,593 @@ renaming through Clustering creates the correct history row with no console
 errors. All 29 UI smoke checks pass; isolated scratch and owned processes
 were removed. The active welcome library lists the rebuilt file. Six pre-existing
 unrelated lint findings remain. `main.js` LOC delta: 0.
+
+### Solved Full preview and Corner lookup (December 5, 2026)
+
+End to side keeps the immediate mitered-cylinder layout while checking a new
+setting. Once native routing and geometry checks pass, it replaces that layout
+with Full DNA: backbone beads, bases, directed connections, and inserted seam
+bases. The original clusters remain hidden; cancelling restores their saved
+appearance. A failed or stale display cannot enable Apply.
+
+Preview uses the same exact-match compact canonical provider as Corner, loading
+the 90° shard for recorded face-aligned Join commands. Endpoint atom identities
+and the complete assembled-model audit still gate qualified table results.
+Missing entries, unavailable providers, or failed assembled checks fall back to
+the existing native Join solver and its unchanged acceptance checks. The result
+reports `corner_library` coverage and `native_preview.placement_source`;
+`validation_scope` distinguishes Corner's whole-model certificate from the
+existing native Join checks. Diagnostic 1HB campaigns are not promoted by this
+change, and Join does not run their topology-repair operations.
+
+Preview executes and independently replays the native command. Apply verifies
+the unchanged source, inputs, and native-result/provider fingerprint, then records
+that exact prepared result through ordinary feature recording and returns its
+checked display coordinates. This avoids duplicate construction and fitting;
+display coordinates are not stored in the authored feature. The
+document/token/revision-bound prepared cache holds at most four entries and
+96 MiB for five minutes; eviction uses the ordinary geometry path. Only one
+Join lookup worker is admitted at a time. Headless preview/apply exposes the
+same data, including `prepared_geometry` and `join.reused_preview_geometry`.
+
+The 4×4 bp48/depth1 fixture currently matches 0/16 seam pairs in the runtime
+table, so its solved preview uses the native fallback. A focused headless
+measurement of that recorded/replayed workflow took 15.76 s to check the preview
+and 24 ms to Apply. The earlier display-only handoff still spent 9.55 s repeating
+native construction on Apply. These are local software timings, not a claim of
+canonical coverage or physical validation. Miter updates remain about 5–11 ms.
+The final real-browser check passes Full inventory, hidden-source visibility,
+exact Apply geometry equality, native replay and teardown. Its click-to-decoded
+response measurement is 5.73 s, including browser/transport overhead; the 24 ms
+figure above is specifically the headless backend command.
+
+### Compact guidance, solve progress and depth bounds (December 5, 2026)
+
+Explanations now appear as hover tooltips on the relevant controls; the information
+button also exposes current status and solution details. The progress area shows
+face loading, arrangement discovery, routing/geometry checking, readiness and
+Apply. Work of unknown duration uses an indeterminate bar rather than an estimated
+percentage. The solved Full view still replaces the provisional view only after
+validation.
+
+Provisional cylinders use Extrude's uniform translucent material (`#58a6ff`,
+opacity 0.28, double-sided, no depth writes), ignoring strand/helix palettes.
+The depth input and request scheduling use the selected faces and quarter-turn:
+maximum depth is bounded by half the end's participating layers and the available
+side layers. A continuous side layer is reserved when remaining end layers need
+short connections. Four participating end layers allow at most two corners deep;
+six allow at most three when enough side layers exist. Impossible depths are
+blocked before arrangement/solve requests; native routing retains its own guards.
+
+Benchmark evidence is under `.development-artifacts/join-tooltip-depth/`. The
+actual saved T-shape3 currently has the four pre-Join authoring steps. The benchmark
+replays that prefix, selects the first compatible arrangement at bp48, previews,
+applies, and independently verifies the resulting history in isolated memory.
+The source file is never changed. One sequential headless run measured:
+
+| Depth | Selection → solved preview | Apply | Total |
+|---|---:|---:|---:|
+| 1 | 16.358 s | 0.024 s | 16.382 s |
+| 2 | 14.687 s | 0.033 s | 14.720 s |
+
+These measurements exclude post-Join Autoscaffold. Browser measurements use the
+same two-extrusion 4×4 workflow and include render/transport overhead; deliberate
+review/screenshot pauses between preview and Apply are excluded. The maintained
+browser runner accepts `NADOC_T_JOIN_DEPTH=1` or `2` with `--layout-only` and logs
+`JOIN_BENCHMARK` alongside Full geometry, native replay and cleanup assertions.
+
+Local Chromium results for the equivalent 4×4 fixture:
+
+| Depth | Arrangement accepted → Full ready | Apply → tool/render complete | Active total |
+|---|---:|---:|---:|
+| 1 | 21.532 s | 5.765 s | 27.297 s |
+| 2 | 20.628 s | 5.945 s | 26.573 s |
+
+These are single observations, not a claim that deeper joins are inherently
+faster. Both paths passed exact preview/Apply geometry equality and independent
+history replay. The runtime canonical table matched 0/16 seam pairs in both cases,
+so these timings include native fitting. `main.js` LOC delta for this revision: 0.
+
+### Connectivity traversal and lookup coverage — December 5, 2026
+
+The T reinforcement graph used `adjacency[key] - membership.keys()` at every
+visited nucleotide. The dictionary-view subtraction repeatedly materialized the
+visited set. Testing only adjacent nodes preserves the same component partition
+and deterministic root numbering, without changing crossover selection or native
+history replay. On actual T-shape3, bp48, first accepted arrangement, the combined
+reinforcement time across proposal and replay fell from 8.329s to 0.503s at depth1
+and from 7.022s to 0.252s at depth2. Total headless selection-through-Apply fell
+from 16.441s/14.744s to 8.504s/7.681s. These are single local runs; Autoscaffold
+and browser rendering are excluded. Independent replay remains enabled.
+
+Lookup investigation checked the runtime square90 shard (526 variants) and,
+read-only, the larger diagnostic 1HB square90 archive (2,047 variants). Neither
+supplies an exact solution for the 16 endpoint pairs at either depth. Direct
+matching first fails endpoint role/direction identities. Enumerating side-order
+and direction-label permutations for diagnosis still gives zero exact matches.
+The smallest maximum-anchor residual, even before requiring matching flexible
+atom layouts, is 0.021412nm/0.161036nm for the runtime table and
+0.020001nm/0.042472nm for the larger archive, versus 0.000001nm admission.
+Some pairs also lack the corresponding insert-atom layout.
+
+The Join placement centers independent beams and applies its material setback;
+the canonical sweep aligns specified duplex bp stations before trimming. Join
+also uses a 0.1nm miter clearance margin, whereas the basic 1HB intersection
+sweep uses zero-plane support. A 90° angle alone therefore does not establish
+identical endpoint phase, separation, or connector length. The archive inspection
+transformed labels only for numeric comparisons; it did not move atoms, alter
+routes, publish candidates, or enable the diagnostic archive in production.
+
+Existing tables cannot resolve these exact joins by a lookup-key fix alone.
+Additional qualified Join endpoint classes, or a separately reviewed change to
+the placement rules, are needed for lookup-only coverage. Native fitting remains
+the fallback; tolerance and whole-model validation are unchanged. Reproduction
+scripts, per-pair diagnostics and timings are under
+`.development-artifacts/join-traversal-optimization/`.
+
+### Canonical solved-offset construction — December 5, 2026
+
+New End to side commands use algorithm 4. Each paired corner is queried at its
+continuous local helix/plane intersections **before** choosing retained duplex
+tips. The packaged `join-offsets-v1` table contains all 2,048 square 90° solved
+constructions from the completed 1HB library: retained-tip offsets, reciprocal
+insert lengths, fixed endpoint anchors and original qualification receipts.
+`scripts/package_join_corner_offsets.py SOURCE DESTINATION` reproduces the
+package and verifies both source shard digests. No fitted molecular coordinates
+are installed by this package.
+
+At fractional intersections, the incoming reference station is taken outward
+with floor and the outgoing reference with ceil in the oriented arm coordinates.
+The continuous positions remain in the report; these are discrete construction
+candidates, not interpolated or exact-phase solutions. Candidates use the
+library's offsets and insert counts unchanged. Fixed endpoint clouds are ranked
+by proper rigid alignment; retained material, native rigid-atom plane clearance
+and the existing connector contour bound reject inadmissible candidates. Join
+never moves a rejected candidate's tip independently. No matching candidate
+fails explicitly. All assembled clash, piercing, bond, routing and outer-section
+checks still run before Apply. Non-corner short connections retain their existing
+construction method.
+
+Each reported cut includes `canonical_offsets` with template ID, table digest,
+continuous intersections, reference stations, offsets, insert counts and endpoint
+residual. `exact_endpoint_match` describes anchor agreement only; it does not
+certify whole-model geometry. The command records `corner_library_sha256`, and
+replay rejects a different table. Versions 1–3 retain their prior construction;
+missing legacy versions still replay as 1. UI and headless End to side default to 4.
+
+T-shape3 native runs passed both depths and independent replay: 8.488 s at depth 1
+and 7.095 s at depth 2 from selected arrangement through Apply (single local runs,
+no browser or Autoscaffold). Solved offsets do not yet make these fractional,
+bundle-context joins lookup-only atomic models: native Full fitting and final
+validation remain active. Evidence: `.development-artifacts/join-library-offsets/`.
+
+Final verification for algorithm 4: 19 focused backend tests, 31 Join controller
+tests, both depth browser workflows and 29 smoke checks pass. Both screenshots
+were visually inspected. Browser totals were 18.770s/17.032s including rendered
+completion and Apply, excluding review pauses. Temporary workspaces/processes
+were removed; the saved T-shape3 part was not modified.
+
+### Rebenchmark after solved offsets — December 5, 2026
+
+T-shape3, algorithm 4, attachment bp 48, first acceptable arrangement, without
+Autoscaffold: three sequential native solves per depth, each followed by an
+independent feature replay outside the timed interval. First solves were
+8.473 s / 7.442 s (depths 1 / 2); the two repeated-solve medians in the same
+process were 5.169 s / 5.209 s. Cache state matters: replay also warms caches.
+All six native results passed validation and independent replay.
+
+Fresh browser workflows took 17.774 s / 16.740 s from arrangement selection
+through visible Apply completion, excluding review pauses. Solution times were
+11.698 s / 11.425 s; Apply took 6.076 s / 5.315 s. Both workflows passed,
+including preview/applied coordinate equality and independent replay. Browser
+and native timings are separate runs, not interchangeable stage measurements.
+
+The next three targets by observed cost are:
+
+1. Browser Apply completion: 5.3–6.1 s, despite response transfer ending within
+   0.87–0.92 s of request start. Renderer task time was 5.6–6.1 s. Depth-2 CPU
+   sampling predominantly reports native `(program)` work, with only 0.16 s
+   reported script time; this does **not** identify a specific JavaScript
+   function or prove that scene rebuilding alone explains the delay.
+2. Native atomic geometry and validation: 4.001 s / 2.885 s on first solves;
+   Full preview construction adds 0.967 s / 0.964 s. Four atomic-model builds
+   occur across proposal, independent replay, validation and Full projection.
+   Investigate reusable immutable geometry while preserving independent replay
+   and final assembled-model checks.
+3. Native construction plus recorded-candidate replay: 1.906 s / 1.964 s.
+   The two proposal passes each build posed atomic geometry. Their nested costs
+   must not be added again to the geometry-stage totals above.
+
+The next separate cost is exact fitted-geometry lookup: 1.382 s / 1.367 s,
+still 0/16 matches. Worker-reported library loading and sparse endpoint building
+account for about 0.4 s; the remaining worker/transport/import overhead needs
+attention. Solved-offset selection itself totals only 0.218 s / 0.414 s, nested
+inside construction. Reinforcement, including replay, is 0.404 s / 0.257 s.
+
+Depth 1 has 16 directed short bridges (eight reciprocal pairs). Their first-run
+closure costs 0.889 s, including 0.756 s of numerical minimization. A matching
+pre-solved non-corner library could avoid some of that fitting (~9% of the native
+first-run total), but must retain endpoint/context compatibility and final
+validation. Repeated runs already spend only about 0.038 s there, with no actual
+minimizer calls. Depth 2 has no short bridges and would not benefit. Prioritize
+the larger costs before a broad non-corner sweep.
+
+Reproducible wall/CPU instrumentation, raw logs and summaries are retained under
+`.development-artifacts/join-current-profile/`. Opt-in browser Apply profiling
+uses `NADOC_T_JOIN_PROFILE=1`; production behavior is unchanged.
+
+### Native placement, checked reuse and Apply — December 5, 2026
+
+Following the authorized canonical-seeding comparison, native fitting remains the
+production placement. No candidate molecular coordinates or relaxed thresholds
+were promoted. The canonical offset library remains part of construction.
+
+The strict library audit's 76.4° bridge-angle deviation comes from 23 ordinary
+interhelix crossover bridges in each depth, not from Corner seams. The native
+`_interpolate_backbone_bridge` places O3′, P and O5′ at quarter points between
+C3′ and C5′, yielding 180° angles for straight bridges. For example, depth 1's
+`h_XY_6_0:32 → h_XY_6_1:32` has four equal 0.185074 nm segments and three 180°
+angles. The seam-only maxima are 0.797765° (depth 1, 132 chains) and 0.000390°
+(depth 2, 130 chains), with no seam failing the existing 20° angle envelope.
+The whole-model audit remains failed; this diagnosis does not silently waive
+ordinary bridge angles or alter their established placement. Detailed atom
+identities and coordinates are in `join-three-priorities/angles-depth*.json`.
+
+Join validation now retains the exact native model's compact Corner landmarks,
+so Full preview does not build that model again. Posed nucleotide models and
+physical references cannot populate the unposed projection cache. Only derived
+landmarks are retained, not the large mutable atom model. Existing whole-model
+clash, piercing and seam-bond checks still run before retention.
+
+The bounded prepared-result cache also serves repeated identical preview
+requests. Its token hashes the complete source and request; document, revision,
+expiry, provider identity and the independent commit certificate must match.
+Native construction/replay and validation are still required on a cache miss.
+Cached JSON is decoded independently for each caller. Apply continues to record
+the real native command and use exactly the checked geometry.
+
+Browser tracing found repeated GPU pixel-readback waits. During Apply, desktop
+scene drawing now holds the last completed frame until the mutation and editor
+refresh finish; callbacks and controls continue, errors release the hold, and XR
+frames are never deferred. This is a scoped rendering batch, not a lower-detail
+representation or a changed molecular preview. Main.js receives only wiring,
+with zero line-count growth for this change.
+
+Fresh browser measurements (same timing harness, excluding review pauses):
+depth 1 fell from 17.256 s to 13.833 s overall and from 5.584 s to 4.440 s for
+the automated Apply interval; depth 2 completed in 12.565 s overall with a
+3.988 s automated Apply interval. The new input timestamp shows that the latter
+includes 2.432 s before Playwright delivers the click: actual click-to-completion
+was 1.556 s. Do not describe the old automated interval as pure application CPU
+time. Both depths passed preview/applied coordinate equality and independent
+feature replay; their rendered preview and final T were inspected.
+
+Evidence and reproducible scripts: `.development-artifacts/join-three-priorities/`.
+
+Native selection-through-Apply (no browser or Autoscaffold): first solves are
+5.856 s / 5.046 s for depths 1 / 2, versus 8.473 s / 7.442 s before these changes.
+Later fresh solves in the same process are 3.692 s / 3.727 s; repeated identical
+checked preview requests are 0.029–0.156 s and return identical JSON geometry.
+Atom builds per fresh solve dropped from four to three; the first Full projection
+stage dropped from about 0.96 s to 0.07–0.08 s. All four benchmark results passed
+independent feature replay outside the timed interval. An initial benchmark
+assertion compared Python tuples against decoded JSON lists; the retained retry
+compares their exact JSON contract rather than requiring identical containers.
+
+Validation: 17 focused backend tests, 42 frontend tests and both post-change
+browser depth workflows pass. No production molecular placement changed, no
+source T-shape3 file was written, and temporary browser/native workspaces and
+owned browser processes were removed. Focused Python lint and changed-file
+whitespace checks pass. Broader regression suites were not run for this scope.
+
+### Oblique-angle capability panel — December 5, 2026
+
+User requested oblique beam intersections, not axial quarter-turns. Tested 60
+native cases from the unchanged T-shape3 pre-Join feature prefix: angles
+60°, 75°, 90°, 105°, 120°; attachment offsets −16, −8, 0, +1, +8, +16 bp from
+the UI center at bp 47; depths 1 and 2. This UI center is the integer station
+chosen by the tool, not the geometric midpoint at 47.5 bp.
+
+End to side always realigns the beam axes to 90°. Therefore its ordinary flow
+was used for the 12 right-angle controls; the 48 oblique capability probes used
+recorded native Move operations followed by the pose-preserving Corner-style T
+Join route, algorithm 4. Stem rotations were about the selected end-face center;
+measured angles agreed within 1e-6°. The angle is measured from the positive
+crossbar axis to the stem axis pointing inward from its joining end. No molecular
+placement or Join constraints were changed to obtain results.
+
+All 48 oblique probes were rejected by the perpendicular/face-aligned guard,
+before geometry construction/validation. Rejection wall times were 0.109–0.209 s
+at 60°, 0.110–0.111 s at 75°, 0.109–0.111 s at 105°, and 0.109–0.110 s at 120°.
+Clash and piercing counts for these cases are **not evaluated**, not zero.
+
+| Offset from UI center (bp) | Attachment bp | Depth 1 time (s) | Depth 2 time (s) |
+|---:|---:|---:|---:|
+| −16 | 31 | 6.332 | 5.154 |
+| −8 | 39 | 5.466 | 5.610 |
+| 0 | 47 | 5.891 | 5.848 — rejected |
+| +1 | 48 | 5.390 | 5.066 |
+| +8 | 55 | 5.798 | 5.569 |
+| +16 | 63 | 5.636 | 5.399 |
+
+The eleven accepted controls all had zero Join clashes, zero other contacts and
+zero ring piercings under the existing native checks (0.08 nm contact threshold).
+Maximum seam covalent bond lengths ranged from 0.160005 to 0.181377 nm, below
+the existing 0.2 nm limit. All accepted controls succeeded at short-offset zero.
+Depth 2 at bp 47 failed all nine short-offset attempts with
+`No canonical corner offsets fit the local Join intersection and retained material.`
+Its clash/piercing checks were not reached. No unexpected exceptions occurred.
+
+Timings are single sequential headless runs, including arrangement search,
+preview and Apply when accepted; unsupported cases measure rejection only.
+Model/fit/projection/prepared caches were cleared per case; imported code and
+compiled numerical kernels could remain warm. Source posing and independent
+replay are outside timing. No Autoscaffold, browser or simulation was included;
+the separate whole-model chemical-angle audit was not rerun. All 60 native
+histories independently replayed. No authored test designs were published, the
+original T-shape3 file is unchanged, and the temporary workspace was removed.
+
+Full per-case times, all attempted short offsets, native feature logs and errors:
+`.development-artifacts/join-oblique-panel/results.json` and `results.csv`.
+The manifest, pinned source copy, runner and cleanup receipt are in that folder.
+
+### Failure diagnosis and complete position sweep — December 5, 2026
+
+Construction rejection now carries a machine-readable stage and reason. An
+unsupported intersection angle is explicitly an implementation limit, not proof
+of geometric impossibility. Exhausted canonical offsets identify the helix pair,
+continuous intersections, retained spans, table digest and first failing gate
+for every candidate group, with representative offsets/counts. Atomistic checks
+that were not reached are reported as unevaluated.
+
+Preview no longer retries short-link offsets when the angle or canonical corner
+selection failed independently of those offsets. Full-depth proposals with no
+short bridges also stop after their first geometry verdict. On six reproduced
+T-shape3 depth-2 geometry failures this removes eight identical rebuilds, reducing
+35–37 s rejections to 5.0–6.0 s. When a later attempt fails during construction,
+the report retains the short offset and candidate associated with the actual
+geometry check, instead of attaching an earlier verdict to the last attempted
+offset. These changes do not alter successful placement or detector thresholds.
+
+At bp 47, depth 2, the first failed pair is `h_XY_0_2` / `h_XY_9_1`.
+Of 78 offset/count/layout groups, 52 fail stem-plane support and 26 fail native
+connector contour. The signed rigid-atom/VDW plane excess is only 0.002664 nm
+for one candidate, whose nearest retained atoms on the two helices are actually
+0.614447 nm apart. A second equivalent pair is `h_XY_0_0` / `h_XY_9_3`.
+This establishes that plane excess alone is not an actual pair-contact verdict;
+it does not establish full assembled clearance or seam validity.
+
+The session-authorized A/B probes compare the existing plane admission with
+the unchanged 0.08 nm rigid-contact threshold. They preserve every posed atom,
+strand and bond and emit numerical retained-interval/insert-count proposals.
+No proposed cuts or connections are applied and no candidate molecular geometry
+is promoted. A passing construction probe is not a solved Join: fitted connector
+atoms, short-link closure, routing and whole-join piercing remain separate gates.
+
+Oblique probing corrects three 90° assumptions in isolation: layer coordinates
+use each beam's transverse frame, pair centers use actual line intersections,
+and bisector normals are normalized for the actual angle. At 60° the old layer
+projection reads a 2.25 nm spacing as 1.948557 nm; at 75° it reads 2.173333 nm,
+both outside its 0.05 nm tolerance. Simply removing the perpendicular guard
+would therefore remain incorrect. The canonical archive contains the needed
+60°/120° and 75°/105° shards, but the installed Join construction package contains
+only the square 90° shard. Native End to side placement also forces 90°.
+
+Evidence, scoped authorization and reproducible runners are retained under
+`.development-artifacts/join-all-positions/`. The current-method sweep covers
+all integer attachment positions 0–95, angles 60°, 75°, 90°, 105°, 120°, and
+depths 1–2 (960 cases), using the same faces and no axial roll. This finite map
+does not claim coverage of every continuous angle or sub-bp position.
+
+All 960 cases completed and their resulting native histories independently
+replayed. There are 104 accepted Joins, 68 protected-end rejections, five
+canonical-offset gaps, 15 final geometry failures and 768 unsupported oblique
+cases. No unexpected exceptions remain in the completed matrix. All 104
+accepted Joins have zero reported Join clashes, other contacts and ring piercings;
+their maximum seam bond is at most 0.190439 nm.
+
+| Current method outcome | Positions / count | Wall time (s) |
+|---|---|---:|
+| 90°, depth 1, accepted | bp 17–43 and 45–78; 61 cases | 5.460–30.256; median 10.731 |
+| 90°, depth 2, accepted | 43 positions; see CSV | 5.176–5.897; median 5.567 |
+| Protected crossbar ends, either depth | bp 0–16 and 79–95; 68 cases | 0.256–0.516 |
+| Canonical candidates exhausted, depth 2 | bp 25, 36, 47, 57, 68 | 0.622–0.758 |
+| Final geometry failure, depth 1 | bp 44; all nine short offsets rejected | 44.218 |
+| Final geometry failure, depth 2 | bp 19, 20, 24, 29, 30, 33, 40, 51, 52, 56, 61, 62, 65, 72 | 5.039–6.045 |
+| Unsupported 60°/75°/105°/120° | every bp 0–95 at both depths; 768 cases | 0.014–0.134 |
+
+Forty-one successful depth-1 cases require short-offset retries. The CSV contains
+the actual measured offset, clash/piercing counts or blank unevaluated fields,
+exact reason, preview/Apply timing and implementation revision for every case.
+Detailed failed attempts remain in `results.json`. The full map is rendered in
+`coverage.png` / `coverage.pdf`; the machine-readable report is `coverage.csv`.
+
+Timing retains the prior headless scope: arrangement selection through checked
+preview and Apply when accepted, with model/fit/projection/prepared caches cleared
+per case. Native posing and independent replay are outside the interval; compiled
+runtime may be warm. The sweep was checkpointed to remove full-depth duplicate
+retries: 65 unaffected measured cases were retained, and affected geometry
+failures were rerun. The interruption surfaced through Numba as one caught
+SystemError; that trial was retained as interrupted evidence and rerun, not
+classified as a molecular failure. Both owned scratch roots were removed and
+the source file remains byte-identical. No Autoscaffold, simulation, browser
+timing or repeated whole-model chemical-angle audit is included.
+
+The corrected A/B construction pilot independently regenerates exactly at all
+56 cases: bp 46–49 at 90° and bp 31, 39, 47, 48, 55, 63 at each oblique angle,
+both depths. All 48 oblique cases have canonical corner-count/offset candidates
+and pass whole retained-rigid cross-beam contact and protected-end checks in the
+isolated angle-aware planner. Seven of eight 90° controls pass the existing
+plane admission; bp 47/depth 2 passes the contact fallback, with a minimum whole
+retained-rigid cross-beam distance of 0.819492 nm. Every posed atom and all source
+topology remain unchanged during these selection probes. No full-Join routing,
+fitted connector or piercing success is inferred from them.
+
+An initial oblique diagnostic selected supplementary angle shards backwards.
+The library key is the turn from the incoming arm to the outgoing arm, rather
+than the angle to the inward stem direction. That trial is retained and marked
+superseded in `probe-v1-supplement-error/`; the corrected selector derives the
+turn from the same oriented vectors whose sum defines the bisector. All 56
+corrected numerical proposals reproduced exactly, and their native Move/Rotate
+histories separately replayed. The actual native atoms and limiting plane atom
+for bp 47 are shown in `bp47-clearance.png`; it compares admission criteria on
+unchanged coordinates, not two completed Join structures.
+
+The next geometry experiment must carry these admitted recipes through a
+truthful native authoring path, connector fitting, routing and whole-Join
+validation. Test the bp-47 fallback first, then the 48 oblique pilot cases and
+the complete phase/position matrix. A production oblique method also needs
+angle-preserving placement, matching preview and recorded/replayable angle and
+library selection. The current 768 native oblique rejections remain explicitly
+unsupported implementation results, not physical impossibility verdicts.
+
+All 15 final native geometry failures were separately rebuilt through their
+actual recorded Join command. Their clash and piercing counts reproduced, and
+the failed candidates' complete native feature logs independently replayed.
+The 45 piercings comprise 33 interactions with the corner's own endpoint,
+eight with another retained base on the same arm, and four with a neighboring
+helix. All involve corner inserts; none involve reinforcement crossovers.
+The ten measured clashes comprise nine own-endpoint interactions and one
+same-arm-neighbor interaction. Exact atom/bond/ring identities and native
+connection mappings are in `defect-audit.json` and `defect-summary.json`.
+
+This distinguishes the remaining placement failures from routing and from the
+five pre-construction offset gaps. A targeted, fixed-topology A/B fallback for
+these 15 failures should compare native closure against canonical seeding or
+piercing-aware repair, keeping endpoints and all outside atoms fixed and requiring
+full-design checks. It is proposed in `next-tests.json`, not implemented or
+promoted by this diagnostic sweep. Sixteen focused backend tests pass; final
+source, implementation-hash and scratch-cleanup checks are in `validation.json`.
+
+
+## Oblique solve and Apply panel — December 5, 2026
+
+New End to side requests use algorithm 5. **Beam angle** offers 60°, 75°, 90°,
+105° and 120° in the desktop panel, with the same setting available through
+`EndToSide.set_intersection_angle(degrees)`. The angle is between the crossbar's
+positive helix axis and the stem axis pointing away from its selected joining
+end. The 90° value retains the familiar T orientation. Both selected end caps
+and all existing quarter-turn controls use the same rigid-frame calculation.
+Intermediate, noncoplanar and honeycomb cases remain outside this implementation.
+
+The constructor uses each beam's transverse frame, actual line intersections,
+and normalized angle bisectors. The opposite arms use supplementary canonical
+turn angles. The portable `join-offsets-v2` package contains 10,240 source cases
+across five angle shards, with digest-bound offsets, insert counts and endpoint
+anchors. These are construction recipes; final connector atoms still come from
+the existing native fitter. Molecular phase constants and validation thresholds
+are unchanged.
+
+Search first tries ranked canonical constructions, changing only corners that
+participate in detected conflicts, followed by the existing short-link stations.
+If these fail, it returns to the best evaluated construction and increases only
+failed directed connections' insert counts within `max_bridge_nt`. If every
+library count fails the contour screen, it can use native minimum counts at the
+same admissible canonical cuts. These changes are ordinary recorded Join
+parameters (`corner_candidate_indices`, `seam_insert_counts` and the short-link
+station), not unrecorded geometry overrides. There is a 64-attempt bound.
+
+Ordinary reinforcement crossovers are considered in distance order. Version 5
+allows a second square-lattice repeat (64 bp maximum distance) if the first
+32 bp cannot connect the structure. This resolves 120°/depth 2 at bp 16 and 17:
+the nearest otherwise admissible crossover is 33 bp away. Already connected
+constructions stop before examining farther sites. Existing crossover placement,
+three-bp corner clearance and the whole-model validation gates remain mandatory.
+
+The immediate preview uses the angle-correct translucent extrusion cylinders.
+After routing and atom checks, it displays the actual solved native model.
+Apply reuses that checked model and records the same construction choices.
+A source, revision or setting change invalidates the checked result.
+
+```python
+from backend.api.headless_join import EndToSide
+
+join = (EndToSide()
+        .select_side_cluster(crossbar_id).select_side('row-')
+        .select_end_cluster(stem_id).select_end('end')
+        .set_corner_depth(2).set_attachment_bp(48)
+        .set_intersection_angle(75))
+report = join.preview()
+if report['valid']:
+    result = join.apply()
+```
+
+The completed T-shape3 grid covers every integer attachment bp 0–95 at all five
+angles and depths 1 and 2, using Crossbar `row-`, Stem `end`, and zero axial roll.
+**628 cases solve and Apply; 332 are rejected before atom fitting.** Every accepted
+case has zero Join clashes, other contacts and ring piercings. The largest seam
+bond is 0.197882 nm, below the existing 0.2 nm limit. Each retained crossbar arm
+and the stem's nonjoining end keep four complete bp on every helix. The 20 prior
+90° geometry/construction failures are resolved.
+
+| Beam angle | Solved bp, either depth | Depth 1 median / range (s) | Depth 2 median / range (s) |
+|---|---|---:|---:|
+| 60° | 19–79 | 16.159 / 5.794–61.789 | 10.742 / 5.557–35.238 |
+| 75° | 17–80 | 11.629 / 5.649–39.567 | 11.010 / 5.934–27.001 |
+| 90° | 16–79 | 12.141 / 5.948–40.389 | 7.019 / 5.860–16.213 |
+| 105° | 15–78 | 12.371 / 5.964–62.570 | 6.776 / 5.866–12.455 |
+| 120° | 16–76 | 7.792 / 5.837–54.674 | 7.267 / 5.690–36.825 |
+
+The 332 rejected cases comprise 228 whose corner plane lies outside occupied
+material and 104 with no canonical cut that fits the material while preserving
+four outer bp. These are specific limits of this finite native construction,
+not proofs against other beam lengths or construction methods. The per-position
+CSV includes the measured intersection, helix display label and occupied interval,
+or the exact canonical rejection gate. There are no remaining routing or geometry
+rejections in this panel.
+
+Times cover checked native preview search plus Apply, with model/fit/projection/
+prepared caches cleared per case. Independent history replay is separate. Most
+measurements used four, then six concurrent processes, each with one numerical
+thread; the final two routing cases used one process. Worker count is recorded
+per case. These mixed-concurrency measurements are not single-user latency claims.
+Across accepted cases the median is 10.814 s; cached headless Apply alone is
+0.023–0.523 s (median 0.059 s).
+
+Real browser flows at 60°/depth 2 and 120°/depth 1 exercised mouse cluster/face
+selection, the angle control, immediate miter display, solved Full preview, Apply
+and reopened history replay. The immediate ghost updates took 4.7/5.2 ms; solved
+preview took 15.528/10.422 s; the actual Apply click through visible completion
+took 1.688/1.549 s. Temporary parts, hidden revisions, bridge files, caches and
+owned server roots were removed. This is representative UI coverage, not a
+browser timing run for all 960 cases.
+
+Evidence is local under `.development-artifacts/join-oblique-solve/`: immutable
+source and implementation archives, complete native feature logs, each attempted
+request, final measured results, rejection diagnostics, saved-state replay proofs,
+browser screenshots and cleanup records. The source T-shape3 file is unchanged.
+No new part or assembly candidate is delivered by this benchmark.
+
+This acceptance screen does not certify simulation readiness or resolve the
+previously identified ordinary-crossover chemical-angle audit. It also does not
+claim every continuous beam angle, sub-bp attachment, roll or face combination.
+
+
+Post-Join Autoscaffold is separately qualified in representative integration
+cases, not across the full960-row Join panel. An additional105°/bp15/depth1 test
+exposed a seamed-router defect: a candidate end turn at bp98 or101 became an
+unpaired interior crossover when the same helix extended to bp103. New native
+Autoscaffold commands record routing version7 and constrain an end turn and any
+farther occupied site to be mutually exclusive. Versions0–6 retain their replay
+behavior. Both seamed and seamless modes now produce one scaffold through all32
+helices in that case, preserve every Join connection and independently replay.
+The reciprocal-pair and per-track seam checks remain unchanged (ISSUE-331).
+
+
+Final validation:62 focused backend cases and46 frontend tests pass, plus29
+app smoke checks. All628 accepted saved native post-states independently replay
+with the final Join implementation. All332 rejection measurements regenerate
+exactly. A third actual UI flow at105°/bp15/depth1 passes selection, Full preview,
+Apply, default seamed Autoscaffold and replay: one scaffold covers all32 helices.
+That edge-case preview takes78.389s, the ghost updates in5.8ms, and the actual
+Apply click through visible completion takes1.341s. The initial UI test's60s
+assertion wait was replaced with waiting for the actual solver response within
+the existing180s whole-test limit; no test timing limit was raised. A test-only
+strand-type assertion was also corrected. Final screenshots were inspected and
+all owned test roots/parts/project histories/bridge files were removed.
+
+Changed files pass lint and whitespace checks. Whole-repository lint reports six
+errors outside this task's changed files. Smoke logs reproduce the already-open
+ISSUE-311 SQLite display-cache contention, with successful native fallback and
+all smoke gates passing. Composition-root main.js line delta for this task:0.
+The concise audit is `.development-artifacts/join-oblique-solve/validation.json`.

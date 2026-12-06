@@ -123,3 +123,24 @@ it('pauses frames during session teardown and resumes the existing render overri
   expect(update).toHaveBeenCalledOnce()
   runtime.dispose()
 })
+
+it('batches desktop scene draws while keeping callbacks alive, resumes and never holds XR frames', () => {
+  vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} })
+  document.body.innerHTML = '<div><canvas></canvas></div>'
+  const runtime = initScene(document.querySelector('canvas'))
+  const frame = runtime.renderer.setAnimationLoop.mock.calls[0][0]
+  const draw = vi.fn(), update = vi.fn()
+  runtime.setRenderFn(draw); runtime.addFrameCallback(update)
+  const release = runtime.deferSceneDraws()
+  frame()
+  expect(update).toHaveBeenCalledOnce()
+  expect(draw).not.toHaveBeenCalled()
+  runtime.renderer.xr.isPresenting = true
+  frame()
+  expect(draw).toHaveBeenCalledOnce()
+  runtime.renderer.xr.isPresenting = false
+  release(); release(); frame()
+  expect(draw).toHaveBeenCalledTimes(2)
+  expect(update).toHaveBeenCalledTimes(3)
+  runtime.dispose()
+})

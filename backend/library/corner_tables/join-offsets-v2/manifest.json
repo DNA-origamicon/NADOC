@@ -1,0 +1,52 @@
+{
+  "version": 2,
+  "purpose": "Canonical Join construction offsets/counts and fixed anchors only; native fitting and whole-join validation required.",
+  "source_manifest_sha256": "e2ed1fb6756d5f961369b6d69904c733459948a0cbc834095bf5de9db1df3825",
+  "shards": {
+    "60": {
+      "file": "square-a60.json.gz",
+      "sha256": "67fa97d73425a0ac17120ed2bd0e7bdacbd16c1b109c8cb8dd377e80a61a28d8",
+      "count": 2048,
+      "source_shards": {
+        "square-a60.json.gz": "02e24d7582e358f60bee07d6b3bf246c862b83eeb353e061469cacc1288ff938",
+        "square-a60.npz": "b6694115b8c499c77a3f6df6c4b911344ce775d0cf8b25fefbe8cc63b6008c9e"
+      }
+    },
+    "75": {
+      "file": "square-a75.json.gz",
+      "sha256": "9e64fd710790fe418ce777ddf7019c530901f472af67085c4f68baacf1cdbce8",
+      "count": 2048,
+      "source_shards": {
+        "square-a75.json.gz": "cfcca3c6bf5c4a0f481d0e59b0e6fa936097c341468f7fb899172ef1737deec4",
+        "square-a75.npz": "6ead3147f0d6ce566b6d7222dda90265e4f3e7f44ae509b0d8d512bb8f1172eb"
+      }
+    },
+    "90": {
+      "file": "square-a90.json.gz",
+      "sha256": "f23dd4f4f9a78db8cfd123ebaf51f9ca63b98bcf2d7f9ced633e2bcc572c693a",
+      "count": 2048,
+      "source_shards": {
+        "square-a90.json.gz": "813c3a0b0fccf7b2332395bdd585d2c73a299f545302dfbd60e2d2473b05a59c",
+        "square-a90.npz": "84165689e529027492f8164fd95ba6ef20fa318fb892776470e48ab93698f95e"
+      }
+    },
+    "105": {
+      "file": "square-a105.json.gz",
+      "sha256": "c5eb6b7db2fecd9e8b3fe3acc7a2ac86749de6a402959aa4e5f92507b6f7fc34",
+      "count": 2048,
+      "source_shards": {
+        "square-a105.json.gz": "4cf40c912727fce4bfbfc1906754930fea0b2cfa2f6aec55f05540a0e4b0d829",
+        "square-a105.npz": "1556c036f106a4258a5eeab483df25e050c5ef4ea810efa22bbf4c2e9d55dd24"
+      }
+    },
+    "120": {
+      "file": "square-a120.json.gz",
+      "sha256": "ec273c8d318769037225838a474ba0086d8478cef3377fe6c4aa4ebb5e154a9e",
+      "count": 2048,
+      "source_shards": {
+        "square-a120.json.gz": "68d35142ecf0487adf43a86e292d051fdf6523f7f3a73792fc8f7b5573b98461",
+        "square-a120.npz": "9c3099c19caec27fee53dc746fcc12b1634f763c586bcac7461660c761df35d3"
+      }
+    }
+  }
+}

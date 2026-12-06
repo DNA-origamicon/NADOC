@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "purpose": "Join construction offsets and fixed endpoint anchors; no fitted atom coordinates. Native assembled validation required.",
+  "source_manifest_sha256": "e2ed1fb6756d5f961369b6d69904c733459948a0cbc834095bf5de9db1df3825",
+  "source_shards": {
+    "square-a90.json.gz": "813c3a0b0fccf7b2332395bdd585d2c73a299f545302dfbd60e2d2473b05a59c",
+    "square-a90.npz": "84165689e529027492f8164fd95ba6ef20fa318fb892776470e48ab93698f95e"
+  },
+  "count": 2048,
+  "entries_sha256": "f23dd4f4f9a78db8cfd123ebaf51f9ca63b98bcf2d7f9ced633e2bcc572c693a"
+}

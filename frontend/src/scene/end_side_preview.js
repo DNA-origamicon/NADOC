@@ -2,7 +2,6 @@ import { addJoinEndArrows } from './join_end_arrows.js'
 import * as THREE from 'three'
 import { miterCylinderGeometry } from './corner_cylinder_geometry.js'
 import { scaffoldPolarityLookup } from './helix_polarity.js'
-import { C } from './helix_renderer/palette.js'
 import { joinAxisPaths } from './join_axis_paths.js'
 const vec = a => new THREE.Vector3(...a)
 function layers(axes, direction) {
@@ -16,23 +15,32 @@ function layers(axes, direction) {
 }
 
 /** Display-only layout from native face frames. Atom/routing validation remains server-owned. */
-export function endSidePreview({catalog, first, second, params, arrangement, design, axes = {}, colorFor = () => C.unassigned}) {
+export function endSidePreview({catalog, first, second, params, arrangement, design, axes = {}}) {
   const host = catalog.find(c => c.cluster_id === first?.cluster_id)
   const stem = catalog.find(c => c.cluster_id === second?.cluster_id)
   if (!host?.display_frame || !stem?.display_frame) return null
   const side = host.faces.find(f => f.id === first.face_id), end = stem.faces.find(f => f.id === second.face_id)
   if (!side || !end) return null
-  const u = vec(host.display_frame.axis), v = vec(side.normal).negate(), w = new THREE.Vector3().crossVectors(u,v)
+  const angle=(params.intersection_angle_deg ?? 90)*Math.PI/180
+  const u = vec(host.display_frame.axis), away=u.clone().multiplyScalar(Math.cos(angle)).addScaledVector(vec(side.normal),Math.sin(angle))
+  const v=away.clone().negate(), cosine=u.dot(v), sine=new THREE.Vector3().crossVectors(u,v).length()
+  const hn=v.clone().addScaledVector(u,-cosine).divideScalar(sine), sn=u.clone().addScaledVector(v,-cosine).divideScalar(sine)
+  const w = new THREE.Vector3().crossVectors(u,v).normalize()
   const sourceAxis = vec(stem.display_frame.axis), sourceRow = vec(stem.display_frame.row)
-  const targetAxis = vec(side.normal).multiplyScalar(second.face_id === 'start' ? 1 : -1)
+  const targetAxis = away.clone().multiplyScalar(second.face_id === 'start' ? 1 : -1)
+  const transverse=u.clone().addScaledVector(targetAxis,-targetAxis.dot(u)).normalize()
   const source = new THREE.Matrix4().makeBasis(sourceRow,new THREE.Vector3().crossVectors(sourceAxis,sourceRow),sourceAxis)
   const rotation = new THREE.Matrix4().makeRotationAxis(targetAxis,params.quarter_turns*Math.PI/2)
-    .multiply(new THREE.Matrix4().makeBasis(u,new THREE.Vector3().crossVectors(targetAxis,u),targetAxis)).multiply(source.transpose())
+    .multiply(new THREE.Matrix4().makeBasis(transverse,new THREE.Vector3().crossVectors(targetAxis,transverse),targetAxis)).multiply(source.transpose())
   const target = vec(side.center).addScaledVector(u,host.display_frame.rise*(params.attachment_bp-(host.min_bp+host.max_bp)/2))
   const translation = target.sub(vec(end.center).applyMatrix4(rotation))
   const convert = (a, moving) => ({id:a.helix_id, start: moving ? vec(a.start).applyMatrix4(rotation).add(translation) : vec(a.start), end:moving ? vec(a.end).applyMatrix4(rotation).add(translation) : vec(a.end)})
   const hs=host.display_frame.axes.map(a=>convert(a,false)), ss=stem.display_frame.axes.map(a=>convert(a,true))
-  const hg=layers(hs,v), sg=layers(ss,u), depth=params.corner_depth
+  const hg=layers(hs,hn), sg=layers(ss,sn), depth=params.corner_depth
+  const intersection=(h,s)=>{
+    const delta=s.start.clone().sub(h.start)
+    return h.start.clone().addScaledVector(u,(delta.dot(u)-cosine*delta.dot(v))/(1-cosine*cosine))
+  }
   if (depth > Math.min(hg.length,Math.floor(sg.length/2))) throw new Error('Corner depth exceeds the available beam layers.')
   if (params.attachment_bp < host.min_bp || params.attachment_bp > host.max_bp) throw new Error('Attachment bp is outside the selected face.')
   if (sg.length > 2*depth && depth >= hg.length) throw new Error('Inner helices need a remaining side layer for short connections.')
@@ -45,7 +53,7 @@ export function endSidePreview({catalog, first, second, params, arrangement, des
   if (pairRows.length !== 2*depth || new Set(pairRows.map(p=>`${p.host_layer}/${p.stem_layer}/${p.side}`)).size !== expected.size ||
       pairRows.some(p=>!expected.has(`${p.host_layer}/${p.stem_layer}/${p.side}`)))
     throw new Error('This arrangement would remove an outer arm or cross retained cylinders.')
-  for (const row of pairRows) {
+  for (const row of params.intersection_angle_deg == null ? pairRows : []) {
     const hsRow=[...hg[row.host_layer].axes].sort((a,b)=>a.start.dot(w)-b.start.dot(w))
     const ssRow=[...sg[row.stem_layer].axes].sort((a,b)=>a.start.dot(w)-b.start.dot(w))
     if (hsRow.some((h,i)=>Math.min(ssRow[i].start.dot(u)-h.start.dot(u),h.end.dot(u)-ssRow[i].start.dot(u)) < 2.25))
@@ -53,15 +61,20 @@ export function endSidePreview({catalog, first, second, params, arrangement, des
   }
   const deepest=Math.max(...pairRows.map(p=>p.host_layer)), shortLayer=arrangement ? arrangement.short_host_layer : depth
   if (sg.length>2*depth && shortLayer!==depth) throw new Error('Short connections must stay below the first continuous side layer.')
-  const shift=hg[deepest].height+3-Math.min(...ss.map(a=>Math.max(a.start.dot(v),a.end.dot(v))))
+  const targetHeight=params.intersection_angle_deg == null ? hg[deepest].height : Math.max(...pairRows.flatMap(p=>{
+    const a=[...hg[p.host_layer].axes].sort((x,y)=>x.start.dot(w)-y.start.dot(w))
+    const b=[...sg[p.stem_layer].axes].sort((x,y)=>x.start.dot(w)-y.start.dot(w))
+    return a.map((h,i)=>intersection(h,b[i]).dot(v))
+  }))
+  const shift=targetHeight+3-Math.min(...ss.map(a=>Math.max(a.start.dot(v),a.end.dot(v))))
   ss.forEach(a=>{a.start.addScaledVector(v,shift);a.end.addScaledVector(v,shift)})
   const root=new THREE.Group();root.name='end-side-cylinder-preview'
   const used=new Set(), selected=new Set([...hs,...ss].map(a=>a.id))
   function tube(points, ids, corner=false, radius=1.125) {
-    const colors=ids.map(id=>colorFor(id) ?? C.unassigned)
+    const colors=ids.map(()=>0x58a6ff)
     const geometry=miterCylinderGeometry(points,radius,colors,true)
     if (!geometry) return
-    const mesh=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({vertexColors:true}))
+    const mesh=new THREE.Mesh(geometry,new THREE.MeshBasicMaterial({color:0x58a6ff,transparent:true,opacity:.28,depthWrite:false,side:THREE.DoubleSide}))
     mesh.name=corner?'join-miter-path':'join-preview-cylinder'
     mesh.userData={helixIds:ids, path:points.map(p=>p.toArray()), provisional:true}
     root.add(mesh)
@@ -72,7 +85,7 @@ export function endSidePreview({catalog, first, second, params, arrangement, des
     const stems=[...sg[row.stem_layer].axes].sort((a,b)=>a.start.dot(w)-b.start.dot(w))
     if(hosts.length!==stems.length) throw new Error('Matching beam widths are required.')
     hosts.forEach((h,j)=>{
-      const s=stems[j], center=h.start.clone().addScaledVector(u,s.start.clone().sub(h.start).dot(u))
+      const s=stems[j], center=intersection(h,s)
       const outer=(h.start.dot(u)<h.end.dot(u))===(sign<0)?h.start:h.end
       const bottom=s.start.dot(v)<s.end.dot(v)?s.start:s.end
       tube([outer,center,bottom],[h.id,h.id,s.id],true)
@@ -82,7 +95,7 @@ export function endSidePreview({catalog, first, second, params, arrangement, des
   for(const h of hs) if(!used.has(h.id)) tube([h.start,h.end],[h.id,h.id])
   for(const s of ss) if(!used.has(s.id)) {
     const bottom=s.start.dot(v)<s.end.dot(v)?s.start:s.end
-    const tip=bottom.clone().addScaledVector(v,hg[shortLayer].height-1.2-bottom.dot(v))
+    const tip=bottom.clone().addScaledVector(v,(hg[shortLayer].height-1.2-bottom.dot(hn))/v.dot(hn))
     tube([bottom,tip],[s.id,s.id])
   }
   // Preserve other clusters as context while the original display is hidden.

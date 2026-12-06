@@ -1,3 +1,99 @@
+## Current End to side oblique construction — 2026-12-05
+
+New UI/headless actions use algorithm 5 and expose Beam angle 60/75/90/105/120°.
+Angle is between the host positive axis and the stem pointing away from its
+joining end. Saved request-model default 4 remains for legacy replay. Independent
+transverse frames, true intersections and normalized bisectors replace the old
+perpendicular assumptions. Immutable join-offsets-v2 packages all five canonical
+angle shards; native fitting and detector thresholds are unchanged.
+
+Bounded search retries only conflicting corners, then short stations, then
+increases failed directed seam counts within max_bridge_nt. If the ordinary
+canonical count pool is empty, native contour counts may use the same canonical
+cuts. Actual choices/counts are native recorded Join parameters, reused by Apply.
+No donor atom override or unsupported diagnostic authoring operation is used.
+Reinforcement tries native lattice sites within 32 bp first, then up to 64 bp;
+this resolves two end-adjacent 120° routes whose nearest legal site is 33 bp away.
+
+Completed T-shape3 panel: all960 cases (angles above × bp0–95 × depths1/2),
+628 solve+Apply, zero accepted clashes/other contacts/piercings. Solved intervals
+at either depth:60°19–79,75°17–80,90°16–79,105°15–78,120°16–76.
+332 rejections:228 plane intersections outside material;104 canonical cuts
+cannot retain four outer bp. These are construction limits, not universal
+physical impossibility. All20 earlier90° geometry/construction failures resolved.
+Mixed-concurrency solve+Apply median10.814s, range5.557–62.570s; per-case worker
+count/timing and saved native histories retained. Real browser flows60°d2 and
+120°d1 pass with solved Full preview and native Apply; owned artifacts cleaned.
+
+Post-Join105°/bp15/depth1 exposed a separate Autoscaffold end-turn defect.
+New native routing version7 prevents a selected end turn becoming interior when
+its helix extends farther. Seamed and seamless routes now produce one scaffold
+on all32 helices and replay; old routing versions are unchanged. Join matrix
+success does not imply all960 cases were Autoscaffold-tested. The previous
+ordinary-crossover chemical-angle audit remains open.
+
+Evidence: `.development-artifacts/join-oblique-solve/`; current finite panel,
+method details and validation scope: `docs/cluster_join.md`. No source T-shape3
+edit or new authored part is delivered. Historical checkpoints follow.
+
+## Historical v4 rejection diagnostics and scoped oblique probes — 2026-12-05
+
+Angle/canonical-offset construction failures now have typed failure reports and
+do not retry unrelated short-link offsets. A geometry-failed full-depth Join with
+no short bridges also stops after one evaluation; depth-2 failures fall from
+35–37s to 5–6s. Keep the last actually evaluated candidate/offset together when
+later construction attempts fail. Placement, canonical ranking and detector
+thresholds are unchanged. Regression: `tests/test_join_failures.py`.
+
+At this v4 checkpoint, oblique axes were unsupported and End to side
+always aligned to 90°. Do not interpret this as geometric impossibility. The
+current planner's transverse projections, intersection centers and sqrt(2)
+bisector normalization all assume 90°; the installed offset package is a90 only.
+An explicitly authorized diagnostic proposal study uses true intersections,
+local transverse frames and the canonical angle shards, without changing any
+posed atom or source topology. Selection probes are not fully routed Joins.
+Scope/grant, complete integer-position sweep and evidence:
+`.development-artifacts/join-all-positions/`; see `docs/cluster_join.md`.
+
+Completed finite grid: all bp 0–95 × angles60/75/90/105/120 × depths1/2.
+104 accepted native Joins; 68 protected-end rejections; five depth-2 offset gaps
+(25,36,47,57,68); 15 actual geometry failures; 768 unsupported oblique cases.
+Depth1 passes bp17–78 except44 (5.460–30.256s, median10.731s); depth2 has43
+passes (5.176–5.897s). All accepted cases have zero native clashes/piercings.
+41 depth1 successes need short-offset retries. All960 histories replayed; all15
+geometry failures independently rebuilt with matching defect counts. Their45
+piercings are corner-insert interactions:33 own-endpoint,8 same-arm neighbor,
+4 neighboring helix;10 clashes are9 own-endpoint and1 same-arm neighbor.
+Ordinary reinforcement crossovers are not the source of these piercings.
+
+56 corrected numeric A/B probes independently reproduce exactly. All48 oblique
+pilot recipes pass retained-rigid contact/end checks; bp47/depth2 also passes
+contact fallback (minimum whole retained cross-beam distance0.819492nm). These
+are candidate interval/count masks, not full fitted/routed joins. Initial probe
+swapped supplementary angle shards; retained as superseded evidence. The donor
+key uses incoming→outgoing turn, matching the normalized bisector vectors.
+Next proposed tests: full native recipe construction/validation, plus targeted
+fixed-topology corner-closure fallback for the15 actual failures. Existing
+production geometry is unchanged; no simulation or Autoscaffold was run.
+
+## End to side native placement and reuse — 2026-12-05
+
+This earlier v4 checkpoint is superseded by algorithm 5 above. Keep canonical
+solved offsets/insertion lengths, but use native atomic fitting. Authorized A/B
+nearest-template seeding was slower; no candidate geometry was promoted.
+The former 0/16 exact atomic lookup worker is no longer launched for End to side.
+Validation retains its native Corner projection for Full display, and identical
+checked requests reuse the bounded document/revision/source/settings/provider
+bound result. Commit certificates, whole-model checks and native history remain.
+Desktop Apply batches scene draws until refresh completes; callbacks continue,
+failure releases the hold, and XR drawing is unaffected.
+
+The reported 76.4° library angle failure is 23 ordinary interpolated crossover
+bridges per T-shape3 depth, not Corner seams. Seam max deviations are <0.80° at
+depth 1 and <0.001° at depth 2. Do not waive the whole-model failure or change
+ordinary bridge placement based on this diagnosis. Full evidence and timing
+scope are in `docs/cluster_join.md` and `.development-artifacts/join-three-priorities/`.
+
 ## Join construction order — 2026-12-05 user correction
 
 Separate fresh extrusions automatically make separate, renamable clusters.

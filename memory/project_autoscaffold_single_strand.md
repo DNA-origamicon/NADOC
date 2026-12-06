@@ -9,6 +9,19 @@ metadata:
 
 # Single-scaffold routing
 
+## End-turn boundaries after oblique Join — 2026-12-05
+
+New native Autoscaffold commands record corner_routing7. An end turn classified
+against original material must remain at the final occupied boundary: choosing
+it forbids farther occupied sites on either directed arm. This fixes105°/bp15/
+depth1 T-shape3, where original end turns at98/101 became unpaired interior
+crossovers after extension to103. Do not waive final reciprocal-pair/seam-cap
+checks. Keep the constraint in preference-relaxation fallback too. Versions0–6
+retain their original replay path. Seamed and seamless native commands on the
+reproduced case give one scaffold on all32 helices, preserve every Join seam and
+replay. Regression: tests/test_scaffold_end_turn_bounds.py and test_join_oblique.py;
+ISSUE-331. No changes to molecular placement or phase constants.
+
 ## End to side after extrusion — 2026-12-05
 
 Autoscaffold runs after Join. Native Corner-style Join seams are now discovered

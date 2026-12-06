@@ -79,9 +79,16 @@ def plan_t_layers(design, body, *, match=True):
         origins[hid] = (geo[hid, lo, "FORWARD"][1] + geo[hid, hi, "FORWARD"][1]) / 2
     u = axes[host.helix_ids[0]]
     v = axes[stem.helix_ids[0]]
-    if abs(np.dot(u, v)) > 1e-5:
-        raise ValueError(
-            "T Join requires perpendicular, face-aligned beams; rotate the stem to 90° first."
+    oblique = body.algorithm_version == 5
+    if not oblique and abs(np.dot(u, v)) > 1e-5:
+        from backend.core.join_failures import JoinConstructionFailure
+        raise JoinConstructionFailure(
+            "T Join requires perpendicular, face-aligned beams; rotate the stem to 90° first.",
+            code='unsupported-intersection-angle',
+            details=dict(supported_angles_deg=[90],
+                         axis_angle_deg=float(np.degrees(np.arccos(np.clip(u @ v, -1, 1)))),
+                         reason='The layer planner and corner planes currently assume perpendicular beam axes.',
+                         proves_geometric_impossibility=False),
         )
     if any(np.dot(axes[h], u) < 0.999999 for h in host.helix_ids) or any(
         np.dot(axes[h], v) < 0.999999 for h in stem.helix_ids
@@ -93,9 +100,10 @@ def plan_t_layers(design, body, *, match=True):
     sc = np.mean([origins[h] for h in stem.helix_ids], axis=0)
     if np.dot(hc - sc, v) < 0:
         v = -v
-    w = np.cross(u, v)
-    hg = grouped({h: float(origins[h] @ v) for h in host.helix_ids})
-    sg = grouped({h: float(origins[h] @ u) for h in stem.helix_ids})
+    from backend.core.join_oblique import transverse_frame, pair_center
+    hn, sn, w = transverse_frame(u, v) if oblique else (v, u, np.cross(u, v))
+    hg = grouped({h: float(origins[h] @ hn) for h in host.helix_ids})
+    sg = grouped({h: float(origins[h] @ sn) for h in stem.helix_ids})
 
     def rectangular(groups, members, layer_axis):
         width = grouped({h: float(origins[h] @ w) for h in members})
@@ -117,8 +125,8 @@ def plan_t_layers(design, body, *, match=True):
                 )
         return width
 
-    hw = rectangular(hg, host.helix_ids, v)
-    sw = rectangular(sg, stem.helix_ids, u)
+    hw = rectangular(hg, host.helix_ids, hn)
+    sw = rectangular(sg, stem.helix_ids, sn)
     if len(hw) != len(sw) or not np.allclose(
         [x for x, _ in hw], [x for x, _ in sw], atol=0.05
     ):
@@ -146,7 +154,13 @@ def plan_t_layers(design, body, *, match=True):
         host_layers=hg,
         stem_layers=sg,
         pairs=pairs,
+        oblique=oblique,
+        host_normal=hn,
+        stem_normal=sn,
     )
+    if oblique:
+        for pair in pairs:
+            pair['center'] = pair_center(plan, pair['host'], pair['stem'])
 
     plan.update(
         deepest_host_layer=body.corner_depth - 1, short_host_layer=body.corner_depth

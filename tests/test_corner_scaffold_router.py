@@ -179,7 +179,7 @@ def test_over_limit_current_version_route_is_not_treated_as_finished():
 
 
 @pytest.mark.parametrize('status', [1, 2, 3])
-@pytest.mark.parametrize('version', [4, 6])
+@pytest.mark.parametrize('version', [4, 6, 7])
 def test_helix_seam_preference_reports_fallback_reason(status, version):
     from types import SimpleNamespace
     from scipy.optimize import milp as real_milp

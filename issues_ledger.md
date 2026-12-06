@@ -6760,3 +6760,118 @@ checks repeated after Autoscaffold. No geometry kernels or thresholds changed.
 The rebuilt active-workspace T-shape3 has six native features and one scaffold;
 guarded replacement and saved/reopened independent replay passed. Evidence:
 `.development-artifacts/join-t-shape3-20261205/`.
+
+## ISSUE-324 — [x] Checked Join preview stays in cylinders and Apply refits geometry (2026-12-05)
+
+End to side deliberately retained its provisional miter display after receiving
+native Full data; the shared renderer also forced selected helices to cylinders.
+Use Full after successful routing/geometry checks, while keeping synchronous
+miter updates during edits. Render failure invalidates Apply; stale requests
+cannot install a preview after cancellation.
+
+Route Join through Corner's exact canonical provider and record explicit native
+fallbacks. Preserve both providers' existing validation boundaries. Retain a
+bounded, document/source/provider-bound display result for Apply, checking its
+fingerprint against its server-evaluated native proposal before publication.
+Preview independently replays that proposal; Apply uses ordinary feature
+recording without recalculating it. No display coordinates enter authoring
+history, and native process replay remains required.
+
+## ISSUE-325 — [x] Join guidance crowds controls and depth input offers impossible choices (2026-12-05)
+
+Move guidance/results into control and information tooltips, retain explicit solve
+stage labels, and use the Extrude ghost material before checked Full geometry.
+Bound depth from the selected cross-section and rotation before scheduling work;
+reserve a continuous side layer for short connections where needed. Native depth
+checks remain authoritative. Actual T-shape3 depth1/depth2 timings and independent
+replay are recorded in `docs/cluster_join.md`; isolated browser checks exercise
+selection, transient preview, Full display, Apply and cleanup.
+
+## ISSUE-326 — [x] T Join connectivity traversal copies the visited graph per nucleotide (2026-12-05)
+
+`components()` subtracted `membership.keys()` from a tiny adjacency set on every
+visit. Repeated visited-set materialization dominated the 48 component walks in
+proposal plus independent replay. Check only adjacent-node membership instead;
+retain root order, native crossover selection and replay. T-shape3 depth1/2
+reinforcement measured0.503s/0.252s, below the one-second target. Exact canonical
+lookup coverage remains a separate limitation, documented in docs/cluster_join.md.
+
+## ISSUE-327 — [x] End to side trims before querying canonical corner construction (2026-12-05)
+
+Join previously chose miter tips and shortest inserts independently, preventing
+the canonical library from supplying its solved offsets/counts. Algorithm 4 now
+queries continuous local intersections first, selects unchanged solved offset
+candidates from the versioned portable square 90° table, and validates native
+material/contour/whole-model routing and geometry. Table SHA256 is recorded;
+legacy 1–3 replay is preserved. Native atom fitting remains necessary when endpoint
+coordinates do not match exactly. See docs/cluster_join.md for fractional handling.
+
+## ISSUE-328 — [ ] End to side cluster hover has no highlight in cylinder representation (2026-12-05)
+
+Real Playwright mouse movement after selecting End to side: Full representation
+shows a yellow cluster glow; Cylinders shows zero glow entries at the same canvas
+positions. `selection_manager` supplies `createToolClusterPicker` with visible
+backbone-bead picking and `_nearestBead`, which excludes hidden bead meshes.
+Cylinder geometry has no equivalent adapter in this tool-owned hover path.
+Opening Join currently forces Full, so verify the actual representation after
+activation rather than trusting the representation selected before opening it.
+
+Reproduction: `NADOC_T_JOIN_HOVER_ONLY=1 just validate-safe uv run python -m
+scripts.run_join_t_e2e --layout-only`. The opt-in hover spec asserts canvas hit
+ownership before moving the real mouse, records rendered glow visibility/count,
+and captures screenshots. Current cylinder assertion deliberately exposes the
+unfixed failure. Ordinary Join e2e selection is unchanged. Evidence:
+`.development-artifacts/join-hover-check/`. No product behavior changed in this
+verification task; all authored fixtures use disposable native histories.
+
+## ISSUE-329 — [x] Join retries offset-independent failures and can mislabel the measured attempt (2026-12-05)
+
+An unsupported beam angle or exhausted canonical corner offset set was retried
+nine times even though the varying setting affects only short connections.
+Full-depth joins also repeated identical failed geometry despite having no short
+connections. Typed construction failures now stop immediately, and a completed
+geometry check stops offset search when no short bridges exist. If a later
+attempt cannot construct, retain the earlier geometry report with its actual
+candidate and short offset. Canonical rejections expose per-gate counts and the
+failed helix pair; unsupported geometry is not labeled physically impossible.
+
+Regression: `tests/test_join_failures.py`. Six reproduced full-depth failures
+drop from 35–37s to 5.0–6.0s without changing their geometry verdicts. Placement
+and validation thresholds are unchanged. Complete matrix and scoped A/B probe
+evidence: `.development-artifacts/join-all-positions/`; `docs/cluster_join.md`.
+
+
+## ISSUE-330 — [x] End to side assumes perpendicular axes and leaves solvable Join cases rejected (2026-12-05)
+
+Algorithm5 records the actual intersection angle, uses independent transverse
+frames and true helix/plane intersections, and selects canonical recipes from
+five portable angle shards. Bounded native construction retries change only
+conflicting corner choices or directed seam lengths, within existing limits.
+Native reinforcement can inspect a second lattice repeat after nearby sites
+fail. No atom override, phase change, forced ordinary crossover or detector
+relaxation is used. Immediate and solved previews share the actual angle.
+
+The complete960-case T-shape3 panel now has628 clean solve+Apply outcomes and332
+material/end-protection rejections. All15 previous90° geometry failures and five
+canonical gaps resolve. Detailed timings, construction histories, saved-state
+replay proofs and actual browser flow evidence are retained under
+`.development-artifacts/join-oblique-solve/`; see `docs/cluster_join.md`.
+
+## ISSUE-331 — [x] Seamed Autoscaffold turns end crossovers into invalid interior junctions (2026-12-05)
+
+At105°/attachment bp15/depth1 in the T-shape3 panel, Join solve+Apply succeeds,
+but routing version6 chose end turns atbp98/101 before extending their helices
+tobp103. The final invariant correctly rejected three unpaired interior
+crossovers and excess per-track seams; the source remained unchanged.
+
+New native Autoscaffold records routing version7. A selected end turn and any
+farther occupied site on either directed arm are now mutually exclusive in the
+routing graph, including preference-relaxation fallback. Versions0–6 retain
+their replay behavior. Both seamed and seamless native routes now produce one
+scaffold covering all32 helices, preserve every authored Join connection and
+independently replay. Existing final checks remain mandatory.
+
+Evidence: `.development-artifacts/join-oblique-solve/scaffold-seamed-diagnosis.json`
+and `scaffold-v7-audit.json`. Regressions: tests/test_scaffold_end_turn_bounds.py,
+end-to-side native integration, and shared Corner routing/fallback contracts.
+The960-row Join panel does not claim exhaustive downstream Autoscaffold coverage.

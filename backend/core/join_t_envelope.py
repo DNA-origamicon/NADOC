@@ -23,9 +23,8 @@ def check_terminal_clearance(plan, arrangement):
             ids, key=lambda h: float(plan["origins"][h] @ plan["w"])
         )
         for h, s in zip(order(hosts), order(stems)):
-            center = plan["origins"][h] + plan["u"] * (
-                (plan["origins"][s] - plan["origins"][h]) @ plan["u"]
-            )
+            from backend.core.join_oblique import pair_center
+            center = pair_center(plan, h, s)
             ends = [plan["geo"][h, bp, "FORWARD"][1] for bp in plan["spans"][h]]
             lo, hi = sorted(float(p @ plan["u"]) for p in ends)
             at = float(center @ plan["u"])

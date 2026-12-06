@@ -2,7 +2,7 @@
 
 from typing import Literal
 import numpy as np
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, model_validator
 from backend.core.join_t_plan import plan_t_layers, grouped
 from backend.core.join_t_routing import route_t_join
 
@@ -10,16 +10,41 @@ from backend.core.join_t_routing import route_t_join
 class TCornerJoinRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     method: Literal["corner_t"]
-    algorithm_version: Literal[1, 2, 3] = 1
+    algorithm_version: Literal[1, 2, 3, 4, 5] = 1
+    corner_library_sha256: str | None = Field(default=None, pattern=r'^[0-9a-f]{64}$')
     arrangement_id: str | None = Field(default=None, max_length=2048)
     fixed_cluster_id: str
     moving_cluster_id: str
     corner_depth: int = Field(default=1, strict=True, ge=1, le=32)
     short_connection_offset_bp: int = Field(default=0, strict=True, ge=-4, le=4)
     max_bridge_nt: int = Field(default=8, strict=True, ge=1, le=16)
+    corner_candidate_indices: dict[str, StrictInt] = Field(default_factory=dict, max_length=256)
+    seam_insert_counts: dict[str, StrictInt] = Field(default_factory=dict, max_length=4096)
     expected_design_id: str
     expected_revision: int
     preview_token: str | None = None
+
+    @model_validator(mode='after')
+    def bind_corner_library(self):
+        if any(not 1 <= n <= self.max_bridge_nt for n in self.seam_insert_counts.values()):
+            raise ValueError('Selected seam counts must fit the unpaired-base limit.')
+        if self.seam_insert_counts and self.algorithm_version < 5:
+            raise ValueError('Explicit seam counts require Join algorithm 5.')
+        if any(type(i) is not int or not 0 <= i <= 255 for i in self.corner_candidate_indices.values()):
+            raise ValueError('Corner candidate indices must be integers from 0 through 255.')
+        if self.corner_candidate_indices and self.algorithm_version < 5:
+            raise ValueError('Explicit canonical corner candidates require Join algorithm 5.')
+        if self.algorithm_version >= 4:
+            if self.algorithm_version == 5:
+                from backend.library.join_angle_tables import manifest
+                digest = manifest()[1]
+            else:
+                from backend.core.join_corner_offsets import table
+                digest = table()[1]
+            if self.corner_library_sha256 not in (None, digest):
+                raise ValueError('Recorded Join canonical offset library is unavailable or changed.')
+            self.corner_library_sha256 = digest
+        return self
 
 
 def propose_t_join(design, body, *, identity_seed):
@@ -38,6 +63,10 @@ def propose_t_join(design, body, *, identity_seed):
     if not isinstance(body, TCornerJoinRequest):
         body = TCornerJoinRequest.model_validate(body)
     plan = plan_t_layers(design, body)
+    if body.algorithm_version == 5:
+        from backend.core.join_oblique import candidate_key
+        if set(body.corner_candidate_indices) - {candidate_key(p) for p in plan['pairs']}:
+            raise ValueError('A selected corner candidate no longer belongs to this arrangement.')
     host, stem = plan["host"], plan["stem"]
     from backend.core.cluster_join_constraints import validate_moving
 
@@ -59,7 +88,8 @@ def propose_t_join(design, body, *, identity_seed):
     u, v = plan["u"], plan["v"]
     # Preserve orientation and lateral position. Slide only along the stem axis
     # to supply material for miter trimming at the deepest participating layer.
-    target_height = plan["host_layers"][plan["deepest_host_layer"]][0] + 3.0
+    target_height = (max(p['center'] @ v for p in plan['pairs']) if plan.get('oblique')
+                     else plan["host_layers"][plan["deepest_host_layer"]][0]) + 3.0
     tips = [
         max(plan["geo"][h, bp, "FORWARD"][1] @ v for bp in plan["spans"][h])
         for h in stem.helix_ids
@@ -75,6 +105,14 @@ def propose_t_join(design, body, *, identity_seed):
     posed = execute("cluster_op", design, pose)
     geo = _geometry(posed, ids)
     model = build_atomistic_model(posed)
+    offset_library = None
+    if body.algorithm_version >= 4:
+        from backend.core.join_corner_offsets import SolvedCornerOffsets
+        if body.algorithm_version == 5:
+            from backend.core.join_angle_offsets import AngleCornerOffsets
+            offset_library = AngleCornerOffsets(model, body.corner_candidate_indices)
+        else:
+            offset_library = SolvedCornerOffsets(model)
     atoms = {}
     for atom in model.atoms:
         if (
@@ -125,7 +163,7 @@ def propose_t_join(design, body, *, identity_seed):
         tip = max(run, key=lambda bp: geo[hid, bp, "FORWARD"][1] @ toward)
         return (min(run), max(run)), tip
 
-    def connect(h, hb, host_outward, s, sb, role):
+    def connect(h, hb, host_outward, s, sb, role, insert_counts=None):
         # The host arm ends at its inward boundary; strand traversal determines
         # which reciprocal connection runs host→stem and which stem→host.
         from backend.core.join_t_matcher import corner_rails
@@ -146,7 +184,13 @@ def propose_t_join(design, body, *, identity_seed):
                 raise ValueError(
                     "The face register is not scaffold/staple polarity compatible. Reverse the stem orientation or shift its lattice register."
                 )
-            bridge = shortest_seam(a, b, geo, 1, body.max_bridge_nt)
+            count = None if insert_counts is None else insert_counts[0 if host_from else 1]
+            count_key = None
+            if body.algorithm_version == 5:
+                from backend.core.join_seam_counts import insert_count_key
+                count_key = insert_count_key(role, h, s, -1 if host_outward @ u < 0 else 1, dr)
+                count = body.seam_insert_counts.get(count_key, count)
+            bridge = shortest_seam(a, b, geo, count or 1, count or body.max_bridge_nt)
             bridge.update(
                 id=corner_output_id(identity_seed, "seam", repr((a, b))),
                 role=role,
@@ -154,6 +198,8 @@ def propose_t_join(design, body, *, identity_seed):
                 strand_kind="scaffold" if roles[a] else "staple",
             )
             bridges.append(bridge)
+            if count_key is not None:
+                bridge['insert_count_key'] = count_key
             for key in (a, b):
                 local.update(
                     (key[0], bp, direction)
@@ -165,17 +211,26 @@ def propose_t_join(design, body, *, identity_seed):
     paired_stems = set()
     for pair in plan["pairs"]:
         h, s, side, center = (pair[k] for k in ("host", "stem", "side", "center"))
-        normal = (-side * u - v) / np.sqrt(2)
-        hs, ss = support(h, center, normal, 1), support(s, center, normal, -1)
-        hr, hb = boundary(h, {bp: val <= -0.1 for bp, val in hs.items()}, -side * u)
-        sr, sb = boundary(s, {bp: val >= 0.1 for bp, val in ss.items()}, v)
+        from backend.core.join_oblique import corner_plane
+        normal = corner_plane(plan, side)
+        counts, receipt = None, None
+        if offset_library is not None:
+            hr, hb, sr, sb, counts, receipt = offset_library.select(pair, plan, geo, support, body.max_bridge_nt)
+        else:
+            hs, ss = support(h, center, normal, 1), support(s, center, normal, -1)
+            hr, hb = boundary(h, {bp: val <= -0.1 for bp, val in hs.items()}, -side * u)
+            sr, sb = boundary(s, {bp: val >= 0.1 for bp, val in ss.items()}, v)
         host_intervals.setdefault(h, []).append(hr)
         keep[s] = [sr]
         paired_stems.add(s)
-        connect(h, hb, side * u, s, sb, "corner")
+        connect(h, hb, side * u, s, sb, "corner", counts)
         corners.append(
             dict(host_helix_id=h, shaft_helix_id=s, host_bp=hb, shaft_bp=sb, side=side)
         )
+        if receipt is not None:
+            corners[-1]['canonical_offsets'] = receipt
+            if body.algorithm_version == 5 and any(b.get('insert_count_key') in body.seam_insert_counts for b in bridges[-2:]):
+                receipt['native_seam_count_overrides'] = {b['insert_count_key']: b['extra_bases'] for b in bridges[-2:]}
     keep.update(host_intervals)
     # Unconsumed stem layers attach to the first continuous crossbar layer.
     remaining = set(stem.helix_ids) - paired_stems
@@ -208,9 +263,10 @@ def propose_t_join(design, body, *, identity_seed):
             hosts,
             key=lambda h: abs((plan["origins"][h] - plan["origins"][s]) @ plan["w"]),
         )
-        center = plan["origins"][h] + u * ((short_centers[s] - plan["origins"][h]) @ u)
+        from backend.core.join_oblique import center as intersection_center
+        center = intersection_center(plan, h, short_centers[s])
         # Flat cap below the untouched crossbar; screen complete native atoms.
-        cap = support(s, center, v, 1)
+        cap = support(s, center, plan.get('host_normal', v), 1)
         sr, sb = boundary(s, {bp: val <= -1.2 for bp, val in cap.items()}, v)
         keep[s] = [sr]
         candidates = sorted(
@@ -233,6 +289,8 @@ def propose_t_join(design, body, *, identity_seed):
             raise ValueError(
                 "No short polarity-compatible inner-layer connection fits the insert bound."
             )
+    if set(body.seam_insert_counts) - {b.get('insert_count_key') for b in bridges}:
+        raise ValueError('A selected seam length no longer belongs to this arrangement.')
     for hid, ranges in keep.items():
         lo, hi = spans[hid]
         for bp in range(lo, hi + 1):
@@ -300,7 +358,7 @@ def propose_t_join(design, body, *, identity_seed):
         reinforcement_crossover_ids=[
             step["params"]["crossover_id"] for step in reinforcement_steps
         ],
-        local_routing_window_bp=32,
+        local_routing_window_bp=64 if plan.get('oblique') else 32,
         bridges=bridges,
         added_connector_nt=sum(b["extra_bases"] for b in bridges),
         scaffold_count_before=len(design.scaffolds()),

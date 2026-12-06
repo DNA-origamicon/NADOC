@@ -5215,3 +5215,174 @@ local evidence directory.
 Final app reopen and native cluster rename passed with no console errors. All
 29 smoke checks passed; owned scratch was removed and absence rechecked. The
 existing display-cache fallback warning and six unrelated lint findings remain.
+
+## ISSUE-324 — Solved Full Join preview and checked geometry reuse (2026-12-05)
+
+After native checks, replace the immediate miter layout with actual Full DNA,
+including seam inserts and routed connectors. Keep the live source hidden and
+restore it on cancellation. Display errors now disable Apply as well as stale
+requests. Join uses Corner's exact canonical provider without diagnostic repairs;
+missing or unqualified entries retain the existing native Join solver/gates.
+Preview executes/replays the native command. Apply checks source/inputs and the
+prepared native candidate/provider fingerprint, records that proposal through
+ordinary feature recording and reuses its exact display packet. The prepared
+cache is bounded and document/revision/provider-owned.
+
+Ten focused backend cases, 39 frontend cases, the real End to side workflow,
+independent authoring replay, and all 29 smoke checks pass. The browser fixture
+uses two fresh automatic clusters, with no preliminary transform or scaffold.
+Its checked Full view shows 4,513 backbone spheres and 4,584 bases, with no
+provisional cylinders or visible source; miter updates take about 5–11 ms.
+The runtime table loads but matches 0/16 seam pairs for this T. Native fallback
+and preview reuse are verified; this does not establish new canonical coverage.
+An inspected screenshot and test logs are in
+`.development-artifacts/join-full-preview-20261205/`. Test scratch and owned
+processes are removed. Six pre-existing lint findings and the existing transient
+SQLite cache fallback remain. `main.js` LOC delta: 0.
+
+Prepared-result follow-up: timing exposed duplicate native construction/replay
+inside the display-only Apply handoff (9.55 s). Preview already executes and
+independently replays the command, so retain that exact native proposal too and
+publish it through the ordinary feature recorder. The unchanged source/input
+token and current provider/native-result fingerprint guard this path. Focused
+integration forbids proposal/recording re-evaluation during Apply, compares all
+four display fields exactly, then independently replays the resulting one-scaffold
+structure. Local Apply time is 24 ms; preview checking remains 15.76 s for this
+runtime-table miss. Evidence: `timing.log` and `timing-prepared.log`.
+The final prepared-result browser run also passes (5.73 s click-to-decoded
+response, including browser/transport); `cleanup.json` confirms all five browser/
+smoke roots absent and no owned process remaining.
+
+## ISSUE-325 — Compact Join guidance, honest progress and depth admission (2026-12-05)
+
+All panel explanations move to hover targets and the information button; unknown
+solve duration stays indeterminate with actual coarse stage names. Ghost cylinders
+use Extrude's uniform translucent blue material. Face-frame layer counts determine
+the depth maximum, including quarter-turn changes and the need for a continuous
+short-connection layer; invalid depth cannot schedule a preview.
+
+Actual T-shape3 native-prefix benchmarks pass both depths with independent replay:
+16.382 s / 14.720 s selection-through-Apply. Equivalent browser workflows pass at
+27.297 s / 26.573 s including transport/render completion, excluding review pauses.
+The source document is untouched. Evidence: `.development-artifacts/join-tooltip-depth/`.
+An initial browser timing observer used an unavailable test hook; correcting it to
+`getState().active` preserved the application behavior and completion criterion.
+An earlier development hot-reload interruption is retained separately.
+
+Final validation: 44 focused frontend checks, both depth browser workflows and
+all 29 smoke checks pass. The native API's 32-layer hard ceiling also bounds the
+computed UI limit. Six pre-existing lint findings remain; `main.js` LOC delta: 0.
+`cleanup.json` verifies all six browser/smoke scratch roots absent and no owned
+process remaining. All timings are single-run local observations.
+
+### ISSUE-326 — T Join graph traversal below one second (2026-12-05)
+
+Changed only the visited-neighbor expansion in `join_t_connectivity.components`;
+no routing rules, native commands, molecular constants or validation gates changed.
+Headless T-shape3 reinforcement including replay:8.329→0.503s at depth1,
+7.022→0.252s at depth2. Total selection-through-Apply:16.441→8.504s and
+14.744→7.681s. Single sequential local observations; no Autoscaffold/browser.
+
+Validated144 exact legacy/current component partitions across both depths and
+independent history replay. All6 End-to-side integration tests pass; both new
+partition regressions pass. Initial new fixtures incorrectly ordered reverse
+domain endpoints; corrected the fixtures to the documented5′→3′ convention and
+reran those tests. Source was unmapped in test-smart, so explicit consumer tests
+and coverage rationale were supplied. Existing6 unrelated lint findings remain;
+diff whitespace clean. main.js LOC delta0. Scratch directories removed by owned
+temporary-directory contexts and absence verified.
+
+Lookup diagnosis compared runtime526 and diagnostic1HB2,047 square90 variants
+against all16 pairs at each depth, including eight side/direction label mappings.
+Zero exact matches; closest anchor residuals and incompatible insert layouts are
+recorded in docs/cluster_join.md and the per-pair JSON. No atom placement or
+runtime-provider change was made; larger diagnostic corpus remains unpromoted.
+Reproduction/evidence: `.development-artifacts/join-traversal-optimization/`.
+
+### ISSUE-327 — canonical construction offsets for End to side (2026-12-05)
+
+User clarified replacing Join's independent trimming with library-solved offsets.
+New algorithm 4 uses continuous local intersections and a reproducibly packaged
+square 90° construction table (2,048 entries). Selects unchanged solved offsets
+and reciprocal insert counts after material, rigid-plane and native contour
+admission; rejected proposals are not independently trimmed. Fractional queries
+are explicitly construction candidates and preserve their continuous station
+values. Native assembled validation/fitting remains, as do short connections.
+The package contains fixed anchors and construction receipts, no fitted poses.
+
+Feature params bind the table digest; old algorithm 1–3 replay remains intact.
+The initial prototype selected a near endpoint shape whose insert length failed
+the native contour bound; moved that bound into candidate admission and retained
+it at construction. T-shape3 then passed both depths with independent replay.
+Native totals 8.488s/7.095s; browser totals 18.770s/17.032s including render/Apply,
+excluding manual review waits. These are single local runs, without Autoscaffold.
+Both real browser flows assert canonical receipts on every corner, zero join
+clashes/piercings, Full inventory, exact preview/Apply coordinates and replay.
+Inspected depth-specific screenshots show complete T-shaped Full geometry.
+
+19 focused backend tests and 31 Join controller tests pass (one stale API test
+expected algorithm 3; updated its current-version assertion while keeping explicit
+version-3 replay tests). Added per-corner offset/count/table-identity and fractional
+query regressions. Six pre-existing lint findings remain; no new findings.
+main.js LOC delta: 0. Evidence: `.development-artifacts/join-library-offsets/`.
+
+Final verification: all 29 smoke checks pass. The smoke log repeats the known
+nonfatal fresh display-cache SQLite lock warning (ISSUE-311); geometry stayed
+available and the console/teardown gates passed. The strengthened reciprocal
+insert-direction assertions also pass (5 offset tests). `cleanup.json` verifies
+both browser roots and the smoke root absent, with no owned process remaining.
+All user design files, including saved T-shape3, remain unchanged.
+
+### ISSUE-328 — hover verification, not fixed (2026-12-05)
+
+Added an opt-in real-mouse hover check for Full/Cylinders. Confirmed Full displays
+3072 yellow cluster-glow entries after selecting End to side; actual Cylinders
+has zero at the corresponding unobstructed canvas positions. Visually inspected
+both screenshots. The initial attempt was invalid for comparison: the right
+sidebar caused the Join panel to cover two sample points, and opening Join forced
+Full even when Cylinders had been selected beforehand. Corrected the observation
+conditions: close the extra sidebar, assert canvas ownership, verify the actual
+representation and explicitly choose Cylinders after activation. A separate Full
+run verifies the immediate method switch without a subsequent representation
+change; moving to distant blank canvas clears the glow. The failing cylinder
+regression is retained. No runtime source changes or broad suites were needed.
+
+### ISSUE-329 — Join rejection ownership and duplicate retries (2026-12-05)
+
+Added typed, inspectable angle and canonical-offset failures, including whether
+atom checks were reached. Both are independent of short offsets and now stop
+after one attempt. Geometry-failed full-depth proposals with no short bridges
+also stop after one check. Preserve the last fully checked candidate and offset
+when later construction attempts fail; do not attach its verdict to the last
+requested offset. Five focused regression cases cover these behaviors and JSON
+safety for missing rigid-atom support. Native reproduction of six depth-2
+failures preserves the verdicts and reduces 35–37s to 5.0–6.0s. No detector,
+template ranking, native molecular placement or successful construction changed.
+
+The expanded native matrix and explicitly authorized read-only construction
+probes are retained in `.development-artifacts/join-all-positions/`. Probes
+produce numerical candidate intervals and counts on recorded native beam poses;
+they do not apply cuts or author new connectivity. Oblique production joins
+remain unsupported; a selection-probe pass is not a solved molecular structure.
+
+
+## ISSUE-330 — [x] Native oblique End to side construction and bounded fallback
+
+Added five supported beam angles to the UI/headless API, portable canonical
+construction tables, actual angle-aware frames, conflict-targeted native
+construction alternatives and a second-repeat reinforcement fallback. The
+finite960-case T-shape3 panel has628 clean solves+Applies; all remaining332
+rejections have measured material/protected-end reasons. Existing molecular
+fitting, whole-model gates and algorithms1–4 remain intact. Native saved history
+replay and real browser selection/preview/Apply were exercised; full evidence
+and timing conditions are in `docs/cluster_join.md`. Composition-root main.js
+LOC delta for this task:0. The downstream end-turn routing defect is fixed in ISSUE-331.
+
+
+## ISSUE-331 — [x] Preserve end-turn classification after optional scaffold extensions
+
+Native routing version7 adds a topology constraint: an end turn and occupied
+material farther along either attached arm cannot coexist. This prevents the
+three invalid interior crossovers found after105°/bp15/depth1 Join, while keeping
+all final route invariants and historical versions0–6. Both scaffold modes on
+the reproduced case preserve Join seams, cover all32 helices and replay.
