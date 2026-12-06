@@ -5386,3 +5386,12 @@ material farther along either attached arm cannot coexist. This prevents the
 three invalid interior crossovers found after105°/bp15/depth1 Join, while keeping
 all final route invariants and historical versions0–6. Both scaffold modes on
 the reproduced case preserve Join seams, cover all32 helices and replay.
+
+## ISSUE-332 — Sharp Join miter colors and exact construction-input reuse (2026-12-05)
+
+Blue fixed arms and red moving arms now meet on the same welded miter ring, using
+solid materials rather than a gradient. Added degeneracy coverage for a collapsed
+arm. Exact per-request uncut-model and canonical-rank reuse avoids repeated work
+without caching routing results or validation verdicts. All34 attempted models in
+the12-case native comparison match bit for bit; all12 saved results independently
+replay. Target2s remains open; complete timing evidence is in docs/cluster_join.md.

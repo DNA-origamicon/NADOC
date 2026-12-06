@@ -2119,3 +2119,13 @@ headless960-case T-shape3 panel is measured separately. Manual aesthetic review,
 VR gestures and other face/roll combinations remain unqualified. Evidence:
 `.development-artifacts/join-oblique-solve/`. The end-adjacent Autoscaffold defect is fixed by version7 (ISSUE-331);
 additional real UI qualification is recorded with the panel evidence.
+
+## MV-JOIN-SHARP-MITER-20261205 — cluster role colors
+
+Actual-app60°/depth2 and120°/depth1 pass real cluster/hull clicks, sharp blue/red
+provisional materials, immediate setting updates, complete solved Full preview,
+Apply and saved native replay. Screenshots inspected at1600×1100: red moving stem,
+blue fixed arms, hard miter boundary and standard arrows; source geometry hidden.
+Unit checks cover all five angles and a zero-length arm. Other face/roll choices,
+VR and subjective aesthetic approval remain unqualified. Both owned workspace
+roots and bridge files were removed. Evidence: `.development-artifacts/join-optimization/`.

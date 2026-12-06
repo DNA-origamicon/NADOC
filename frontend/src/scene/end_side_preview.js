@@ -70,11 +70,15 @@ export function endSidePreview({catalog, first, second, params, arrangement, des
   ss.forEach(a=>{a.start.addScaledVector(v,shift);a.end.addScaledVector(v,shift)})
   const root=new THREE.Group();root.name='end-side-cylinder-preview'
   const used=new Set(), selected=new Set([...hs,...ss].map(a=>a.id))
+  const stemIds=new Set(ss.map(a=>a.id))
   function tube(points, ids, corner=false, radius=1.125) {
-    const colors=ids.map(()=>0x58a6ff)
-    const geometry=miterCylinderGeometry(points,radius,colors,true)
+    // Each segment owns a solid material, including its end cap. Shared miter
+    // vertices keep the tube connected without interpolating blue into red.
+    const geometry=miterCylinderGeometry(points,radius,[],true)
     if (!geometry) return
-    const mesh=new THREE.Mesh(geometry,new THREE.MeshBasicMaterial({color:0x58a6ff,transparent:true,opacity:.28,depthWrite:false,side:THREE.DoubleSide}))
+    const materials=ids.slice(1).map(id=>new THREE.MeshBasicMaterial({
+      color:stemIds.has(id)?0xef5350:0x58a6ff,transparent:true,opacity:.28,depthWrite:false,side:THREE.DoubleSide}))
+    const mesh=new THREE.Mesh(geometry,materials)
     mesh.name=corner?'join-miter-path':'join-preview-cylinder'
     mesh.userData={helixIds:ids, path:points.map(p=>p.toArray()), provisional:true}
     root.add(mesh)

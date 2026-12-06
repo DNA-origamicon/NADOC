@@ -22,6 +22,13 @@ it('rejects skew, parallel and backward terminal intersections',()=>{
   expect(cornerIntersection(V(-1,0,0),V(1,0,0),V(0,1,2),V(0,-1,0))).toBeNull()
   expect(cornerIntersection(V(-1,0,0),V(-1,0,0),V(0,1,0),V(0,-1,0))).toBeNull()
 })
+it('keeps the surviving arm material when the first arm has zero length',()=>{
+  const geometry=miterCylinderGeometry([[0,0,0],[0,0,0],[0,5,0]],1,[],true)
+  expect(geometry.groups.map(g=>g.materialIndex)).toEqual([1,1,1])
+  expect(geometry.groups.reduce((n,g)=>n+g.count,0)).toBe(geometry.index.count)
+  expect([...geometry.attributes.position.array].every(Number.isFinite)).toBe(true)
+  geometry.dispose()
+})
 const links=['FORWARD','REVERSE'].map((direction,i)=>({id:`operation:seam:${i}`,three_prime_helix_id:'a',three_prime_bp:9,
   three_prime_direction:direction,five_prime_helix_id:'b',five_prime_bp:0,five_prime_direction:direction}))
 it('requires both explicit duplex rails and never treats an ordinary ligation as a corner',()=>{

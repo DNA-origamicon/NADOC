@@ -1,4 +1,4 @@
-import { Color, Vector3 } from 'three'
+import { Vector3 } from 'three'
 import { C } from './helix_renderer/palette.js'
 import { expect, it } from 'vitest'
 import { endSidePreview } from './end_side_preview.js'
@@ -111,20 +111,30 @@ it('does not infer scaffold arrows from a bare helix direction',()=>{
   expect(endSidePreview(input).children.filter(m=>m.name==='join-scaffold-end-arrow')).toHaveLength(0)
 })
 
-it('uses uniform Extrude ghost styling and standard axis arrows',()=>{
+it.each([60,75,90,105,120])('uses solid cluster colors meeting at the %s° miter, with standard arrows',angle=>{
   const input=fixture();input.colorFor=()=>0x6bcb77
+  input.params.intersection_angle_deg=angle
   const root=endSidePreview(input)
-  const color=new Color(0x58a6ff)
   for(const mesh of root.children.filter(m=>m.userData.path)) {
-    expect(mesh.material.opacity).toBe(.28)
-    expect(mesh.material.depthWrite).toBe(false)
-    expect(mesh.material.color.getHex()).toBe(0x58a6ff)
-    const attr=mesh.geometry.getAttribute('color')
-    expect(attr.count).toBeGreaterThan(0)
-    for(let i=0;i<attr.count;i++) {
-      expect(attr.getX(i)).toBeCloseTo(color.r)
-      expect(attr.getY(i)).toBeCloseTo(color.g)
-      expect(attr.getZ(i)).toBeCloseTo(color.b)
+    for(const [i, material] of mesh.material.entries()) {
+      expect(material.opacity).toBe(.28)
+      expect(material.depthWrite).toBe(false)
+      expect(material.vertexColors).toBe(false)
+      expect(material.color.getHex()).toBe(mesh.userData.helixIds[i+1].startsWith('30-')?0xef5350:0x58a6ff)
+    }
+    if(mesh.name==='join-miter-path') {
+      const geometry=mesh.geometry, [blue,red]=geometry.groups
+      expect(mesh.material.map(m=>m.color.getHex())).toEqual([0x58a6ff,0xef5350])
+      const indices=group=>Array.from(geometry.index.array.slice(group.start,group.start+group.count))
+      const shared=new Set(indices(blue).filter(i=>indices(red).includes(i)))
+      expect(shared.size).toBeGreaterThan(2)
+      const [a,b,c]=mesh.userData.path.map(p=>new Vector3(...p))
+      const normal=b.clone().sub(a).normalize().add(c.clone().sub(b).normalize()).normalize()
+      for(const i of shared) {
+        const p=new Vector3().fromBufferAttribute(geometry.attributes.position,i)
+        expect(p.sub(b).dot(normal)).toBeCloseTo(0,5)
+      }
+      expect(geometry.groups.slice(2).map(g=>g.materialIndex)).toEqual([0,1])
     }
   }
   const arrows=root.children.filter(m=>m.name==='join-scaffold-end-arrow')

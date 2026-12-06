@@ -50,7 +50,6 @@ class TCornerJoinRequest(BaseModel):
 def propose_t_join(design, body, *, identity_seed):
     from backend.api.part_proof_commands import execute
     from backend.core.atomistic import (
-        build_atomistic_model,
         VDW_RADIUS,
         DEFAULT_VDW_RADIUS,
     )
@@ -104,13 +103,14 @@ def propose_t_join(design, body, *, identity_seed):
     )
     posed = execute("cluster_op", design, pose)
     geo = _geometry(posed, ids)
-    model = build_atomistic_model(posed)
+    from backend.core.join_construction_cache import cutting_model
+    model, corner_ranks = cutting_model(posed)
     offset_library = None
     if body.algorithm_version >= 4:
         from backend.core.join_corner_offsets import SolvedCornerOffsets
         if body.algorithm_version == 5:
             from backend.core.join_angle_offsets import AngleCornerOffsets
-            offset_library = AngleCornerOffsets(model, body.corner_candidate_indices)
+            offset_library = AngleCornerOffsets(model, body.corner_candidate_indices, rank_cache=corner_ranks)
         else:
             offset_library = SolvedCornerOffsets(model)
     atoms = {}

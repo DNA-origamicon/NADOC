@@ -6875,3 +6875,15 @@ Evidence: `.development-artifacts/join-oblique-solve/scaffold-seamed-diagnosis.j
 and `scaffold-v7-audit.json`. Regressions: tests/test_scaffold_end_turn_bounds.py,
 end-to-side native integration, and shared Corner routing/fallback contracts.
 The960-row Join panel does not claim exhaustive downstream Autoscaffold coverage.
+
+## ISSUE-332 — [x] Join ghosts obscure cluster ownership and rebuild identical cutting inputs
+
+Provisional end-cluster cylinders now use red, with blue side-cluster arms and a
+sharp material boundary at every shared miter ring. Colors indicate cluster roles,
+not scaffold direction. Full solved geometry and saved appearance are unchanged.
+Request-scoped reuse binds an uncut atom model to the complete source JSON and
+canonical rankings to exact planner coordinates. Native command replay, fitting,
+clash/piercing checks and routing still run for every candidate. Twelve paired
+native solves preserve every attempted atom/bond array and final recorded input;
+all saved results replay. Timings improve9–37%; the two-second target remains open.
+See docs/cluster_join.md and local `.development-artifacts/join-optimization/`.
