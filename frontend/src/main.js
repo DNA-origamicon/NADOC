@@ -396,7 +396,7 @@ async function main() {
     getActiveControls,
     setResizeCallback, clearResizeCallback,
     addFrameCallback, removeFrameCallback,
-    setRenderFn, resetRenderFn, isStandardRender, setRenderingPaused,
+    setRenderFn, resetRenderFn, isStandardRender, setRenderingPaused, deferSceneDraws,
     setNativeVRActive, setNativeVRDesktopEnabled,
   } = initScene(canvas, { placementStore: store })
   const referenceModels = initReferenceModels({ scene, camera, canvas, controls, onImported: () => _hideWelcome(), onSelected: () => selectionManager?.clearSelection() })
@@ -3990,7 +3990,7 @@ async function main() {
   })
 
   clusterJoinTool = initClusterJoinTool({
-    selectionManager, getLiveRoot: () => designRenderer.getDisplayGeometry()?.root,
+    selectionManager, deferSceneDraws, getLiveRoot: () => designRenderer.getDisplayGeometry()?.root,
     getHelixCtrl: () => designRenderer.getHelixCtrl(),
     store, scene, canvas, camera, controls, api, showToast,
     getCamera: () => sceneCtx.getRenderCamera(),

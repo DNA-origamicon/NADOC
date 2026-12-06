@@ -94,7 +94,11 @@ def arrangement_catalog(
             if not preserves_outer_sections(pairs, depth, len(sg)):
                 return
             try:
-                check_terminal_clearance(plan, {"pairs": pairs})
+                # Version 5 decides end clearance from the actual canonical
+                # retained intervals, then screens the resulting atoms. The
+                # older fixed-radius estimate rejects some usable end stations.
+                if version < 5:
+                    check_terminal_clearance(plan, {"pairs": pairs})
             except ValueError as exc:
                 rejected.append(str(exc))
                 return
@@ -161,9 +165,8 @@ def apply_arrangement(plan, arrangement):
             ids, key=lambda h: float(plan["origins"][h] @ plan["w"])
         )
         for h, s in zip(order(hosts), order(stems)):
-            center = plan["origins"][h] + plan["u"] * (
-                (plan["origins"][s] - plan["origins"][h]) @ plan["u"]
-            )
+            from backend.core.join_oblique import pair_center
+            center = pair_center(plan, h, s)
             pairs.append(dict(host=h, stem=s, side=row["side"], center=center))
     plan.update(
         pairs=pairs,

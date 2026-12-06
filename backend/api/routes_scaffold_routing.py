@@ -55,7 +55,7 @@ def _routing_params(kind, design, seed=None):
         params.update(inherit_scaffold_end_deformations=1, revolute_periodic=1)
     if kind in {"auto-scaffold-seamed", "auto-scaffold-seamless"}:
         from backend.core.corner_scaffold_policy import native_corner_links
-        params.update(corner_routing=6, corner_connection_ids=[link.id for link in native_corner_links(design)])
+        params.update(corner_routing=7, corner_connection_ids=[link.id for link in native_corner_links(design)])
     return params
 
 

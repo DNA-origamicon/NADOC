@@ -1,4 +1,5 @@
 import { capturePoseThumbnail } from './pose_thumbnail_capture.js'
+import { createDeferredDraws } from './deferred_draws.js'
 /**
  * Three.js scene bootstrap.
  *
@@ -206,6 +207,7 @@ export function initScene(canvas, { pixelRatioCap = 2, pauseWhenHidden = false, 
   // Render loop — setAnimationLoop works in both normal and WebXR modes.
   // _viewerFrame is a global frame counter used by diagnostics and render tests.
   let renderingPaused = false
+  const deferredDraws = createDeferredDraws()
   function setRenderingPaused(paused) { renderingPaused = Boolean(paused) }
   let lastDraw = 0
   let _viewerFrame = 0
@@ -223,6 +225,7 @@ export function initScene(canvas, { pixelRatioCap = 2, pauseWhenHidden = false, 
       fn()
     }
     if (placementGuard.blocked()) return
+    if (deferredDraws.active() && !renderer.xr.isPresenting && !nativeVRActive) return
     if (nativeVRActive && !renderer.xr.isPresenting &&
         (!nativeVRDesktopEnabled || (canvas.ownerDocument.hidden || !canvas.ownerDocument.hasFocus()))) return
     if (!renderer.xr.isPresenting && displayPreferences) {
@@ -280,7 +283,7 @@ export function initScene(canvas, { pixelRatioCap = 2, pauseWhenHidden = false, 
     setResizeCallback, clearResizeCallback,
     addFrameCallback, removeFrameCallback,
     setNativeVRActive, setNativeVRDesktopEnabled,
-    setRenderingPaused,
+    setRenderingPaused, deferSceneDraws: deferredDraws.defer,
     setRenderFn, resetRenderFn, renderNow: () => { assertPlacementExportSafe(scene); return _renderFn() },
     isStandardRender: () => _renderFn === _defaultRenderFn && _renderCamera === camera,
   }

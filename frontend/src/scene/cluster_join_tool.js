@@ -1,3 +1,4 @@
+import { joinDepthLimit } from '../ui/join_solve_display.js'
 import { createJoinArrangements } from './join_arrangements.js'
 import { helixDisplayLabel } from '../ui/design_display_labels.js'
 /** Native cluster Join: backend-owned ports, pose preview and atomic scaffold splice. */
@@ -50,7 +51,7 @@ export function nearbyJoinSites(sites, { camera, rect, clientX, clientY, isVisib
 
 export function initClusterJoinTool({
   store, scene, canvas, camera, getCamera, controls, getControls, api, selectionManager,
-  getLiveRoot = () => null, getHelixCtrl = () => null, onActivate, onApplied, onDeactivate, showToast = () => {},
+  getLiveRoot = () => null, getHelixCtrl = () => null, onActivate, onApplied, onDeactivate, deferSceneDraws, showToast = () => {},
   getDocumentToken = () => store.getState().currentDesign?.id,
   isSiteVisible = () => true,
   panelFactory = createClusterJoinPanel,
@@ -112,9 +113,7 @@ export function initClusterJoinTool({
     styledCtrl = ctrl
     ctrl?.setTemporaryCylinderHelices?.(active && method === 'end_to_side' ? selectedHelices() : [])
   }
-  const nativePreview = createCornerPreview({ scene, getLiveRoot, helixDisplay: true,
-    onFullBuilt: ({ native }) => native.setTemporaryCylinderHelices(selectedHelices()),
-  })
+  const nativePreview = createCornerPreview({ scene, getLiveRoot })
   const facePicker = createJoinFacePicker({ scene, canvas, getCamera: () => getCamera?.() ?? camera, getState: () => store.getState(), onPick: pickFace })
   let method = 'standard'
   let freeMovement = false, selectionTarget = 'second', hintCount = 0
@@ -186,7 +185,6 @@ export function initClusterJoinTool({
   function drawPreview(result) {
     disposeLayer(ghost); disposeLayer(bridges)
     if (!result.valid || result.donor_world_delta?.length !== 16 || !result.donor_world_delta.every(Number.isFinite)) return
-    if (method === 'end_to_side' && result.native_preview) { showEndSideLayout(); return }
     if (result.native_preview) { facePicker.clear(); nativePreview.full(result.native_preview); return }
     const donor = clusters.find(cluster => cluster.cluster_id === second?.cluster_id)
     const native = store.getState().currentDesign?.cluster_transforms?.find(cluster => cluster.id === second?.cluster_id)
@@ -305,7 +303,7 @@ export function initClusterJoinTool({
     if (value === 'end_to_side') previousSelectionLevel = priorLevel
     freeMovement = false; movement.detach()
     if (['corner_t', 'end_to_side'].includes(value)) params.max_bridge_nt = 8
-    faceStage = 'side-cluster'; params.attachment_bp = null; params.quarter_turns = 0; syncFacePicker()
+    faceStage = 'side-cluster'; params.attachment_bp = null; params.quarter_turns = 0; params.intersection_angle_deg = 90; syncFacePicker()
     status = value === 'end_to_side' ? 'Select the side cluster, its lateral face, then the moving cluster and end.' : value === 'corner_t' ? 'Choose a face-aligned crossbar and perpendicular stem, then set corner depth.' : value === 'corner' ? 'Choose the existing routed crossbar and shaft.' : 'Choose a fixed attachment point.'
     renderPanel(); refreshMarkers(); return true
   }
@@ -365,7 +363,7 @@ export function initClusterJoinTool({
   }
   function requestBody() {
     if (method === 'end_to_side') return { method, fixed_cluster_id: first.cluster_id, moving_cluster_id: second.cluster_id,
-      algorithm_version: 3, arrangement_id: params.arrangement_id ?? null, side_face: first.face_id, end_face: second.face_id, attachment_bp: params.attachment_bp, quarter_turns: params.quarter_turns,
+      algorithm_version: 5, intersection_angle_deg: params.intersection_angle_deg ?? 90, arrangement_id: params.arrangement_id ?? null, side_face: first.face_id, end_face: second.face_id, attachment_bp: params.attachment_bp, quarter_turns: params.quarter_turns,
       corner_depth: params.corner_depth, max_bridge_nt: params.max_bridge_nt, expected_design_id: bound.design.id, expected_revision: bound.revision }
 
     if (method === 'corner_t') return { method, fixed_cluster_id: first.cluster_id, moving_cluster_id: second.cluster_id, corner_depth: params.corner_depth, max_bridge_nt: params.max_bridge_nt, expected_design_id: bound.design.id, expected_revision: bound.revision }
@@ -376,6 +374,7 @@ export function initClusterJoinTool({
       ...bounds, expected_design_id: bound.design.id, expected_revision: bound.revision }
   }
   function validParameters() {
+    if (method === 'end_to_side' && ![60,75,90,105,120].includes(params.intersection_angle_deg ?? 90)) return false
     if (method === 'end_to_side' && (!Number.isInteger(params.attachment_bp) || !Number.isInteger(params.quarter_turns) || params.quarter_turns < 0 || params.quarter_turns > 3)) return false
     if (['corner_t', 'end_to_side'].includes(method)) return Number.isInteger(params.corner_depth) && params.corner_depth >= 1 && params.corner_depth <= 32 && Number.isInteger(params.max_bridge_nt) && params.max_bridge_nt >= 1 && params.max_bridge_nt <= 16
     if (method === 'corner') return Number.isFinite(params.outward_nm) && params.outward_nm >= 0 && params.outward_nm <= 1
@@ -404,6 +403,8 @@ export function initClusterJoinTool({
     if (!active || (!first && !freeMovement) || !second || applying) { renderPanel(); return }
     if (needsResync) { status = 'The previous join result is unknown. Refresh the design before continuing.'; renderPanel(); return }
     if (freeMovement) hintCount = movement.showHints(params.reach_nm, first?.cluster_id)
+    const depthLimit = method === 'end_to_side' ? joinDepthLimit(faceCatalog, first, second, params.quarter_turns) : null
+    if (depthLimit != null && params.corner_depth > depthLimit) { status = `Maximum corner depth for these faces is ${depthLimit}.`; renderPanel(); return }
     if (!validParameters()) { movement.clearHints(); status = method === 'end_to_side' ? 'Enter a whole-number attachment bp, corner depth from 1–32, and seam limit from 1–16 nt.' : 'Enter whole-number bridge lengths from 3–64 nt, with minimum ≤ maximum. ' + (freeMovement ? 'Connection reach must be 0.3–10 nm.' : 'Gap must be 0.3–10 nm, roll −180–180°, and tilt −60–60°.'); renderPanel(); return }
     if (!documentMatches(bound)) { status = 'The design changed. Refresh attachment sites before joining.'; renderPanel(); return }
     if (!revisionCurrent(bound)) { void refreshSites({ preserveSelection: true }); return }
@@ -447,7 +448,11 @@ export function initClusterJoinTool({
       } else status = (result.errors ?? []).map(describe).join(' · ') || 'These attachment points cannot be joined. Choose another point or adjust placement.'
       refreshMarkers()
     } catch (error) {
-      if (active && version === previewEpoch && session === lifecycle) { if (method !== 'end_to_side') clearPreview(); status = describe(error); refreshMarkers() }
+      if (active && version === previewEpoch && session === lifecycle) {
+        preview = null; previewBody = null
+        if (method !== 'end_to_side') clearPreview()
+        status = describe(error); refreshMarkers()
+      }
     } finally {
       if (active && version === previewEpoch && session === lifecycle) { previewLoading = false; renderPanel() }
     }
@@ -497,7 +502,7 @@ export function initClusterJoinTool({
   }
   function updateParameters(next) {
     if (!active || applying) return
-    if ('corner_depth' in next || 'quarter_turns' in next) params.arrangement_id = null
+    if ('corner_depth' in next || 'quarter_turns' in next || 'intersection_angle_deg' in next) params.arrangement_id = null
     params = { ...params, ...next }; schedulePreview()
   }
   function clearSelection(which) {
@@ -527,7 +532,9 @@ export function initClusterJoinTool({
     applying = true; const pin = bound, request = { ...previewBody, preview_token: preview.preview_token }
     status = 'Applying all previewed joins…'; renderPanel()
     let committed = false, unknownOutcome = false
+    let releaseDraws
     try {
+      releaseDraws = deferSceneDraws?.()
       let response
       try { response = await api.applyClusterJoin(request) }
       catch (error) { unknownOutcome = true; throw error }
@@ -553,6 +560,7 @@ export function initClusterJoinTool({
       }
       return false
     } finally {
+      releaseDraws?.()
       applying = false; syncing = false
       if (active) renderPanel()
     }

@@ -52,3 +52,7 @@
 #cluster-join-panel .join-arrangement-row { flex-direction: column; align-items: stretch; gap: var(--space-1); }
 #cluster-join-panel .join-arrangement-row select { width: 100%; flex: none; }
 #cluster-join-panel [data-arrangement-state] { overflow-wrap: anywhere; color: var(--color-text-primary); }
+
+[data-join-progress] { display: grid; gap: 8px; padding: 12px 0; font-size: 12px; }
+[data-join-progress][hidden] { display: none; }
+[data-join-progress] progress { width: 100%; height: 8px; accent-color: var(--accent, #318acb); }

@@ -14,6 +14,7 @@ export function createEndSideOptions({ onPick, onStage, onParameters }) {
     <div class="def-row" data-choice-row><label for="join-face-choice">Select</label><select id="join-face-choice" aria-label="Join cluster or face"></select></div>
     <div class="join-interface-options">
       <div class="def-row"><label for="join-attachment-bp">Attachment</label><input id="join-attachment-bp" type="number" step="1" aria-label="Attachment bp"><span class="unit">bp</span><button type="button" class="def-btn" data-center>Center</button></div>
+      <div class="def-row" title="Angle from the side beam’s forward axis to the end beam pointing away from the join. Both corner turns are checked before Apply."><label for="join-intersection-angle">Beam angle</label><select id="join-intersection-angle" aria-label="Beam intersection angle">${[60,75,90,105,120].map(a => `<option value="${a}"${a===90?' selected':''}>${a}°</option>`).join('')}</select></div>
       <div class="def-row"><label>Rotation</label><div class="join-quarter-turns" role="group" aria-label="End rotation">${[0,1,2,3].map(i => `<button type="button" class="def-btn" data-turn="${i}" aria-pressed="false">${i*90}°</button>`).join('')}</div></div>
       <p class="tool-help">Rotate about the selected end. Square lattices use 90° steps. Corner depth counts paired corner layers; remaining layers receive short routed connections.</p>
       <div class="def-row join-arrangement-row" data-arrangement-row hidden><label for="join-arrangement">Arrangement</label><select id="join-arrangement" aria-label="Corner arrangement"></select></div>
@@ -31,6 +32,7 @@ export function createEndSideOptions({ onPick, onStage, onParameters }) {
   }
   q('#join-arrangement').onchange = event => onParameters({arrangement_id:event.target.value})
   q('#join-attachment-bp').oninput = event => onParameters({ attachment_bp: event.target.value === '' ? NaN : Number(event.target.value) })
+  q('#join-intersection-angle').onchange = event => onParameters({ intersection_angle_deg: Number(event.target.value) })
   q('[data-center]').onclick = () => onParameters({ attachment_bp: state.faceCatalog.find(c => c.cluster_id === state.first?.cluster_id)?.midpoint_bp })
   for (const b of root.querySelectorAll('[data-turn]')) b.onclick = () => onParameters({ quarter_turns: Number(b.dataset.turn) })
   return { root, render(value) {
@@ -68,6 +70,8 @@ export function createEndSideOptions({ onPick, onStage, onParameters }) {
     if (document.activeElement !== input) input.value = Number.isFinite(params.attachment_bp) ? params.attachment_bp : ''
     input.disabled = blocked || !host
     q('[data-center]').disabled = blocked || !host
+    q('#join-intersection-angle').value = String(params.intersection_angle_deg ?? 90)
+    q('#join-intersection-angle').disabled = blocked || !second?.face_id
     for (const b of root.querySelectorAll('[data-turn]')) { b.disabled = blocked || !second?.face_id; b.setAttribute('aria-pressed', String(Number(b.dataset.turn) === params.quarter_turns)) }
   } }
 }

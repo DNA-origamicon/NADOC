@@ -6,7 +6,7 @@ const workspace = path.join(root, 'workspace')
 process.env.NADOC_WORKSPACE = workspace
 process.env.NADOC_E2E_FRONTEND_PORT = '5297'
 export default defineConfig({
-  testDir: './e2e', testMatch: 'cluster_join_t.spec.js', workers: 1, retries: 0, timeout: 180000,
+  testDir: './e2e', testMatch: process.env.NADOC_T_JOIN_HOVER_ONLY === '1' ? 'join_hover.spec.js' : 'cluster_join_t.spec.js', workers: 1, retries: 0, timeout: 180000,
   expect: { timeout: 60000 }, outputDir: path.join(root, 'artifacts'), reporter: 'list',
   globalTeardown: './e2e/global-teardown.js',
   use: { baseURL: 'http://127.0.0.1:5297', headless: true, viewport: { width: 1600, height: 1100 }, trace: 'off' },

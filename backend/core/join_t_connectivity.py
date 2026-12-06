@@ -38,7 +38,11 @@ def components(design, ids):
             key = pending.pop()
             if key not in membership:
                 membership[key] = count
-                pending.extend(adjacency[key] - membership.keys())
+                # Each nucleotide has only a few neighbours. Subtracting a
+                # dict_keys view builds a set of the entire visited graph at
+                # every step; test the neighbours directly instead.
+                pending.extend(neighbor for neighbor in adjacency[key]
+                               if neighbor not in membership)
         count += 1
     return count, membership
 
@@ -74,8 +78,15 @@ def reinforce_t(design, plan, bridges, seed):
     for h in plan["host"].helix_ids:
         if not anchors[h]:
             keys = [k for k in geo if k[0] == h and k[2] == "FORWARD"]
+            station = stem_mid
+            if plan.get('oblique'):
+                import numpy as np
+                from backend.core.join_oblique import center
+                stem_origin = np.mean([plan['origins'][s] for s in plan['stem'].helix_ids], axis=0)
+                stem_origin += plan['w'] * ((plan['origins'][h] - stem_origin) @ plan['w'])
+                station = float(center(plan, h, stem_origin) @ plan['u'])
             anchors[h] = [
-                min(keys, key=lambda k: abs(geo[k][1] @ plan["u"] - stem_mid))[1]
+                min(keys, key=lambda k: abs(geo[k][1] @ plan["u"] - station))[1]
             ]
     candidates = []
     helices = {h.id: h for h in design.helices}
@@ -86,7 +97,10 @@ def reinforce_t(design, plan, bridges, seed):
         if (a, bp) in protected or (b, bp) in protected:
             continue
         distance = max(min(abs(bp - x) for x in anchors[h]) for h in (a, b))
-        if distance > 32:
+        # Oblique cuts can separate legal sites by more than one square repeat.
+        # Exhaust nearby sites first, then allow one additional repeat. The
+        # distance ordering preserves every already-connected construction.
+        if distance > (64 if plan.get('oblique') else 32):
             continue
         da = "REVERSE" if sum(helices[a].grid_pos) % 2 == 0 else "FORWARD"
         db = "REVERSE" if sum(helices[b].grid_pos) % 2 == 0 else "FORWARD"

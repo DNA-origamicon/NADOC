@@ -15,7 +15,7 @@ from scripts.audit_corner_routing import metrics
 
 @pytest.mark.slow
 @pytest.mark.parametrize('seamless', [False, True])
-def test_join_positions_automatic_clusters_then_scaffold_covers_both(seamless):
+def test_join_positions_automatic_clusters_then_scaffold_covers_both(seamless, monkeypatch):
     token = _skip_geometry.set(True)
     try:
         with hb.scratch_session(LatticeType.SQUARE):
@@ -39,7 +39,32 @@ def test_join_positions_automatic_clusters_then_scaffold_covers_both(seamless):
             assert checked['valid'], checked.get('errors')
             assert checked['geometry']['ring_piercings'] == 0
             assert checked['geometry']['join_clashes'] == 0
-            join.apply()
+            assert checked['prepared_geometry'] is True
+            packet = checked['native_preview']
+            assert packet['geometry_validated'] and not packet['provisional']
+            # End to side uses canonical construction offsets with native
+            # fitting; it no longer launches the exact atom-lookup worker.
+            assert checked['corner_library']['status'] == 'native'
+            assert checked['corner_library']['lookup_attempted'] is False
+            assert all(cut['canonical_offsets']['table_sha256'] for cut in checked['cuts'])
+            # Apply must return exactly the displayed solution, without starting
+            # another solver. Preview already executed/replayed the native command;
+            # Apply records that exact proposal through normal feature recording.
+            def unexpected(*args, **kwargs):
+                pytest.fail('Apply rebuilt geometry instead of using its checked preview')
+            with monkeypatch.context() as patch:
+                patch.setattr('backend.api.crud._design_response_with_geometry', unexpected)
+                patch.setattr('backend.api.part_corner_join_commands.propose', unexpected)
+                patch.setattr('backend.api.part_corner_join_commands.recorded_candidate', unexpected)
+                include = _skip_geometry.set(False)
+                try:
+                    applied = join.apply()
+                finally:
+                    _skip_geometry.reset(include)
+            assert applied['join']['reused_preview_geometry'] is True
+            import orjson
+            for key in ('nucleotides', 'helix_axes', 'straight_positions_by_helix', 'straight_helix_axes'):
+                assert orjson.dumps(applied[key]) == orjson.dumps(packet[key], option=orjson.OPT_SERIALIZE_NUMPY)
             before = state.get_or_404().model_copy(deep=True)
             assert next(c for c in before.cluster_transforms if c.id == end).rotation != [0, 0, 0, 1]
             after = hb.auto_scaffold(seamless=seamless)

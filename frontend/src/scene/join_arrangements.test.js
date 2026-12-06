@@ -8,6 +8,7 @@ it('reuses catalogs for seam edits but rechecks terminal clearance on bp edits b
   expect(await state.load({...body,max_bridge_nt:6})).toBe(catalog)
   expect(api.getClusterJoinArrangements).toHaveBeenCalledTimes(1)
   expect(state.peek({...body,quarter_turns:1})).toBeUndefined()
+  expect(state.peek({...body,intersection_angle_deg:60})).toBeUndefined()
   expect(state.peek({...body,expected_revision:5})).toBeUndefined()
   state.record({...body,arrangement_id:'one'},{valid:true})
   state.record({...body,arrangement_id:'two'},{valid:false})

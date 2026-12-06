@@ -21,7 +21,7 @@ def scaffold(kind, design, *, history_seed=None, inherit_scaffold_end_deformatio
 
     from backend.core.corner_scaffold_policy import corner_routing_version
 
-    if corner_routing in (1, 2, 3, 4, 5, 6) and corner_connection_ids is not None:
+    if corner_routing in (1, 2, 3, 4, 5, 6, 7) and corner_connection_ids is not None:
         if not set(corner_connection_ids) <= {link.id for link in design.forced_ligations}:
             raise ValueError("Recorded corner connections are missing from the routing input")
     with identity_scope(history_seed), corner_routing_version(corner_routing, corner_connection_ids):
