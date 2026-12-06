@@ -747,7 +747,7 @@ export function jobSettingsState(job, { forEdit = false } = {}) {
     parentJobId,
     // Where it RAN, from the job record itself rather than the request — a job submitted
     // to Alpine from the panel after being created locally has moved since.
-    target: job?.execution_target || 'local',
+    target: job?.execution_target === 'alpine' ? job.cluster_name || 'alpine' : job?.execution_target || 'local',
     partition: job?.partition || null,
     gresType: job?.resources?.gres_type || job?.requested_resources?.gres_type || null,
     // An explicit-key list means nothing without the request it indexes: a child rebuilt

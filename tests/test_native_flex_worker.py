@@ -104,3 +104,24 @@ def test_protocol_rejects_truncated_and_oversized_requests(executable, payload):
     assert result.returncode == 1
     assert result.stderr
     assert not result.stdout
+
+
+def test_p1_local_unpaired_images_match_and_preserve_bonds(executable):
+    import json
+    from backend.core.atomistic_to_nadoc import _unwrap_min_image
+
+    f = json.loads((Path(__file__).parent / 'fixtures/md_p1_local_unpaired_images.json').read_text())
+    eq, ids = np.asarray(f['reference']), np.asarray(f['strand_ids'])
+    rigid, snap = np.asarray(f['rigid']), np.asarray(f['snap'])
+    with NativeFlexWorker(executable) as worker:
+        for raw, box in zip(f['raw'], f['boxes']):
+            box = np.asarray(box)
+            whole = _unwrap_min_image(np.asarray(raw), box, ids)
+            args = (whole, box, eq, eq[rigid].mean(axis=0), rigid, snap, ids)
+            expected, center = reassemble_to_posed_reference(*args)
+            actual, native_center = worker.reassemble(*args)
+            np.testing.assert_allclose(actual, expected, atol=1e-10)
+            np.testing.assert_allclose(native_center, center, atol=1e-10)
+            for strand in np.unique(ids):
+                np.testing.assert_allclose(np.diff(actual[ids == strand], axis=0),
+                                           np.diff(whole[ids == strand], axis=0), atol=1e-10)

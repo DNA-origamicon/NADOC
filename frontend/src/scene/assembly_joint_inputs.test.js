@@ -69,3 +69,12 @@ describe('joint input snapshots', () => {
     expect(remove).toHaveBeenCalledWith('nadoc:document-reset', expect.any(Function))
   })
 })
+
+it('ignores history payloads and serializes shared pinned designs once', () => {
+  const toJSON = vi.fn(() => ({ helices: [] }))
+  const revision = { toJSON }
+  const a = { id: 'a', feature_log: [{ toJSON() { throw new Error('history traversed') } }],
+    instances: ['a', 'b'].map(id => ({ id, source: { type: 'file', path: 'a.nadoc', revision }, geometrySourceKey: 'revision1' })) }
+  captureAssemblyJointInputs(a)
+  expect(toJSON).toHaveBeenCalledOnce()
+})

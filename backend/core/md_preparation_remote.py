@@ -40,8 +40,10 @@ async def _put_text(conn, local_dir, remote, text):
 
 def alpine_script(remote, plan):
     return ('#!/bin/bash\n'
-            f'#SBATCH --job-name=nadoc-prepare\n#SBATCH --partition={plan["partition"]}\n'
-            f'#SBATCH --qos={plan["qos"]}\n#SBATCH --nodes=1\n#SBATCH --ntasks=1\n'
+            f'#SBATCH --job-name=nadoc-prepare\n#SBATCH --partition={plan["partition"]}\n' +
+            (f'#SBATCH --qos={plan["qos"]}\n' if plan.get('qos') else '') +
+            (f'#SBATCH --account={plan["account"]}\n#SBATCH --gres=gpu:{plan["gpus"]}\n' if plan.get('account') else '') +
+            '#SBATCH --nodes=1\n#SBATCH --ntasks=1\n'
             f'#SBATCH --cpus-per-task={plan["cores"]}\n#SBATCH --mem={plan["mem_gb"]}G\n'
             f'#SBATCH --time={plan["walltime"]}\n#SBATCH --output=prepare-%j.log\n'
             f'cd {shlex.quote(remote)}\n' + bootstrap_command(max(30, plan['mem_gb'] * 2)))
@@ -114,18 +116,22 @@ async def prepare_alpine(job, workspace, plan, archive, archive_digest, report):
     try:
         return await _prepare_alpine(job, workspace, plan, archive, archive_digest, report)
     except (ClusterSSHError, TimeoutError, ConnectionError) as exc:
-        raise RemotePreparationDetached('Alpine preparation is waiting for reconnection') from exc
+        raise RemotePreparationDetached(f'{(job.cluster_name or "alpine").title()} preparation is waiting for reconnection') from exc
 
 
 async def _prepare_alpine(job, workspace, plan, archive, archive_digest, report):
     from backend.core import cluster_config, cluster_ssh
     from backend.core.md_executor import parse_sbatch_job_id
-    conn = cluster_ssh.get_manager()
+    from backend.core.cluster_sessions import manager_for_job
+    conn = manager_for_job(job)
     if not conn.is_connected():
         if read_state(job.job_dir(workspace)).get('slurm_job_id'):
-            raise RemotePreparationDetached('Alpine preparation is waiting for reconnection')
-        raise RuntimeError('Connect to Alpine to prepare this job remotely')
+            raise RemotePreparationDetached(f'{(job.cluster_name or "alpine").title()} preparation is waiting for reconnection')
+        raise RuntimeError(f'Connect to {job.cluster_name or "Alpine"} to prepare this job remotely')
     profile = cluster_config.load_profiles(workspace)[job.cluster_name or 'alpine']
+    if profile.name == 'delta':
+        from backend.core.delta_execution import validate_launch
+        profile = await validate_launch(conn, profile, plan)
     remote = cluster_config.resolve_paths(profile, conn.user, job.job_id + '-prepare')['scratch_dir']
     remote += '/' + archive_digest[:16]
     local_dir = archive.parent
@@ -135,7 +141,7 @@ async def _prepare_alpine(job, workspace, plan, archive, archive_digest, report)
         remote += '-' + uuid.uuid4().hex[:8]
         state = dict(target='alpine', remote=remote, archive_sha256=archive_digest, phase='staging', plan=plan, archive=str(archive))
         atomic_json(state_path(job.job_dir(workspace)), state)
-        report('topology', 0, 'Sending preparation inputs to Alpine…')
+        report('topology', 0, f'Sending preparation inputs to {profile.name}…')
         await _stage(conn, remote, archive, archive_digest, local_dir)
         await _put_text(conn, local_dir, f'{remote}/prepare.sbatch', alpine_script(remote, plan))
         # A receipt on scratch closes the lost-submit-response window on reconnect.
@@ -144,7 +150,7 @@ async def _prepare_alpine(job, workspace, plan, archive, archive_digest, report)
         if result.rc or not slurm_id.isdigit():
             slurm_id = parse_sbatch_job_id(result.stdout)
         if not slurm_id:
-            raise RuntimeError(f'Alpine preparation submission failed: {result.stderr or result.stdout}')
+            raise RuntimeError(f'{profile.name.title()} preparation submission failed: {result.stderr or result.stdout}')
         state.update(slurm_job_id=slurm_id, phase='running')
         atomic_json(state_path(job.job_dir(workspace)), state)
     else:
@@ -163,7 +169,7 @@ async def _prepare_alpine(job, workspace, plan, archive, archive_digest, report)
         states = result.stdout.splitlines()
         return not states or any(x in ('PENDING', 'RUNNING', 'CONFIGURING', 'COMPLETING') for x in states)
     try:
-        report('topology', 0, f'Preparing on Alpine ({plan["mem_gb"]} GiB RAM); waiting for compute allocation…')
+        report('topology', 0, f'Preparing on {profile.name} ({plan["mem_gb"]} GiB RAM); waiting for compute allocation…')
         status = await _poll(conn, remote, job, workspace, report, alive=alive)
         state['phase'] = 'fetching'
         atomic_json(state_path(job.job_dir(workspace)), state)

@@ -6,7 +6,8 @@ import { createHash } from 'node:crypto'
 // create no molecular documents, jobs or downloads. The app checks read existing
 // documents with backend saves blocked. Session caching is disabled by config;
 // global teardown owns isolated bridge credentials, reporter owns browser output.
-for (const assembly of [false,true]) {
+// Assembly visibility and calculation are covered by em_assembly.spec.js.
+for (const assembly of [false]) {
  test(`EM nanoparticle tab and first-add callout in ${assembly?'assembly':'part'} mode`,async({page})=>{
   const errors=[];page.on('pageerror',e=>errors.push(e.message))
   await page.setViewportSize({width:1500,height:900})
@@ -63,7 +64,7 @@ for (const assembly of [false,true]) {
  })
 }
 
-for (const [kind,file,hasParticles] of [['part','Plasmonic_test.nadoc',true],['assembly','Ass1.nass',false]]) {
+for (const [kind,file,hasParticles] of [['part','Plasmonic_test.nadoc',true],['assembly','Ass1.nass',true]]) {
  test(`EM availability in the running ${kind} editor`,async({page})=>{
   const source=new URL(`../../workspace/${file}`,import.meta.url)
   test.skip(!existsSync(source),'Read-only local review document unavailable')

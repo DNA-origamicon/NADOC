@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { closeSession, getDesign, getGeometry, getStraightGeometry, importDesign } from './client.js'
+import { _request, closeSession, getDesign, getGeometry, getStraightGeometry, importDesign } from './client.js'
 import { store } from '../state/store.js'
 import { docHeaders } from '../shared/doc_id.js'
-import { buildOpProgressReport } from '../ui/op_progress.js'
+import { buildOpProgressReport, showOpProgress, hideOpProgress } from '../ui/op_progress.js'
 import { activeOperationTiming, finishOperationTiming } from '../perf/operation_timing.js'
 import { clearProcessLog, processLogSnapshot } from '../perf/process_log.js'
 
@@ -72,4 +72,46 @@ it('does not fetch chained geometry while the empty welcome screen is showing; n
   await getGeometry()
   expect(fetch).toHaveBeenCalledTimes(1)
   expect(store.getState().currentGeometry).toEqual([])
+})
+
+it('retires a completed request popup during its minimum-visible delay without hiding another owner', async () => {
+  let resolve
+  vi.stubGlobal('fetch', vi.fn(() => new Promise(r => { resolve = r })))
+  const pending = getDesign()
+  await vi.advanceTimersByTimeAsync(5001)
+  resolve(response({ design: { id: 'old' } }))
+  await pending
+  const other = showOpProgress('Other operation', '')
+  reset()
+  expect(buildOpProgressReport()).toContain('Active operations: 1')
+  expect(buildOpProgressReport()).toContain('Other operation')
+  await vi.advanceTimersByTimeAsync(1000)
+  expect(buildOpProgressReport()).toContain('Active operations: 1')
+  hideOpProgress(other)
+})
+
+it('retires mutation progress immediately on reset without aborting the mutation', async () => {
+  let resolve, signal
+  vi.stubGlobal('fetch', vi.fn((url, opts) => { signal = opts.signal; return new Promise(r => { resolve = r }) }))
+  const pending = importDesign('old')
+  await vi.advanceTimersByTimeAsync(5001)
+  reset()
+  expect(signal.aborted).toBe(false)
+  expect(buildOpProgressReport()).toContain('Active operations: 0')
+  resolve(response({ design: { id: 'old' } }))
+  expect(await pending).toBeNull()
+})
+
+it.each([['GET', '/assembly/readiness'], ['POST', '/assembly/geometry?format=ndgb1']])('aborts assembly display reads (%s %s) when the assembly is closed', async (method, path) => {
+  let signal
+  vi.stubGlobal('fetch', vi.fn((url, opts) => {
+    signal = opts.signal
+    return new Promise((resolve, reject) => signal.addEventListener('abort', () => reject(signal.reason)))
+  }))
+  const pending = _request(method, path, method === 'POST' ? { instance_ids: ['part'] } : undefined)
+  await vi.advanceTimersByTimeAsync(5001)
+  reset()
+  expect(signal.aborted).toBe(true)
+  expect(await pending).toBeNull()
+  expect(buildOpProgressReport()).toContain('Active operations: 0')
 })

@@ -19,14 +19,22 @@ def compact_sources(instances):
     The local cache never outlives the serialization operation, so subsequent
     mutable source edits cannot reuse a stale identity.
     """
-    sources, compact, seen = {}, [], {}
+    sources, compact, seen, candidates = {}, [], {}, {}
     for instance in instances:
         source = instance.source
         identity = id(source)
         if identity not in seen:
-            payload = source.model_dump(mode="json")
-            key = source_key(source, payload)
+            # Independently decoded instances can hold equal source objects.
+            # Compare complete contents before sharing a payload; a stale digest
+            # or matching path alone never proves equality. Cache is call-local.
+            group = (source.type, getattr(source, "path", None), getattr(source, "revision_sha256", None))
+            matches = candidates.setdefault(group, [])
+            key = next((key for prior, key in matches if source == prior), None)
+            if key is None:
+                payload = source.model_dump(mode="json")
+                key = source_key(source, payload)
+                sources.setdefault(key, payload)
+                matches.append((source, key))
             seen[identity] = key
-            sources.setdefault(key, payload)
         compact.append(instance.to_compact_dict(src_key=seen[identity]))
     return sources, compact

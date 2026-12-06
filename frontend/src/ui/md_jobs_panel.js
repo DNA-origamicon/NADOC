@@ -1,3 +1,6 @@
+import { initClusterJobConnection, jobClusterName, jobClusterLabel, jobWizardTarget } from './cluster_job_connection.js'
+import { beginMdPreparationProgress } from './md_preparation_progress.js'
+import { syncWizardClusterSelection, paintClusterSelection } from './wizard_cluster_selection.js'
 import { initUvCrosslinking } from './uv_crosslinking.js'
 import { initMdFlexSettings, showMappedFlexScale } from './md_flex_settings.js'
 import { mergeCreatingJobs } from '../api/sim_job_creation.js'
@@ -23,7 +26,7 @@ import { initMdIonPathsControls } from './md_ion_paths_controls.js'
 
 import { flexProgressView } from './md_flex_progress.js'
 import { initJobsPanelBase } from './jobs_panel_base.js'
-import { showOpProgress, hideOpProgress, setOpProgressLabel } from './op_progress.js'
+import { showOpProgress, hideOpProgress } from './op_progress.js'
 import { showToast } from './toast.js'
 import {
   applyMdVisualizationJobSwitch,
@@ -457,15 +460,15 @@ export function mdRunControl(selectedJob, {
       (submitting || selectedJob.remote_submit_progress || selectedJob.creating ||
        selectedJob.status === 'preparing')) {
     return {
-      action: RUN_ACTION.SUBMIT, label: '☁ Submit to Alpine', disabled: true, spinner: true,
-      title: 'Preparing and uploading the package to Alpine. Submission is in progress.',
+      action: RUN_ACTION.SUBMIT, label: `☁ Submit to ${jobClusterLabel(selectedJob)}`, disabled: true, spinner: true,
+      title: `Preparing and uploading the package to ${jobClusterLabel(selectedJob)}. Submission is in progress.`,
     }
   }
   if (selectedJob.creating || selectedJob.status === 'preparing') return {
     action: RUN_ACTION.PREPARING, label: 'Preparing…', disabled: true, spinner: true,
   }
   if (selectedJob.restart_snapshot) return { action: RUN_ACTION.RUN, label: 'Preserved attempt', disabled: true,
-    title: 'This entry holds the interrupted trajectory. The linked active job owns the Alpine allocation.' }
+    title: `This entry holds the interrupted trajectory. The linked active job owns the ${jobClusterLabel(selectedJob)} allocation.` }
   if (selectedJob.status === 'failed' && selectedJob.failure_kind === 'electrode_equilibration') {
     return {action: RUN_ACTION.RESUME, label: 'Continue equilibration…', disabled: busy,
       title: 'Review the electrode checks and continue from the saved checkpoint.'}
@@ -486,7 +489,7 @@ export function mdRunControl(selectedJob, {
       // Drafts still need preparation before a package can be submitted.
       action: RUN_ACTION.RUN, label: mdDraftRunLabel(selectedJob), disabled: busy || !!blocked,
       title: blocked || (target === 'alpine'
-        ? 'Prepare this job and submit it to Alpine using its saved SLURM resources.'
+        ? `Prepare this job and submit it to ${jobClusterLabel(selectedJob)} using its saved SLURM resources.`
         : target === 'runpod' ? 'Prepare this job and submit it to RunPod using its saved GPU choice.'
           : 'Prepare this job and start it locally.'),
     }
@@ -515,10 +518,10 @@ export function mdRunControl(selectedJob, {
         disabled: true,
         spinner: downloadState !== 'queued',
         title: downloadState === 'queued'
-          ? 'Finished on Alpine — waiting to download results.'
+          ? `Finished on ${jobClusterLabel(selectedJob)} — waiting to download results.`
           : processing
-          ? 'The Alpine results are being indexed locally.'
-          : 'The Alpine run has ended on the cluster — its results are being downloaded and verified locally.',
+          ? `The ${jobClusterLabel(selectedJob)} results are being indexed locally.`
+          : `The ${jobClusterLabel(selectedJob)} run has ended on the cluster — its results are being downloaded and verified locally.`,
       }
     }
     if (selectedJob.resumable) {
@@ -531,7 +534,7 @@ export function mdRunControl(selectedJob, {
     if (mdRemoteAwaitingSubmit(selectedJob)) {
       const blocked = alpineTargetDisabledReason(clusterState)
       return {
-        action: RUN_ACTION.SUBMIT, label: '☁ Submit to Alpine', disabled: busy || !!blocked,
+        action: RUN_ACTION.SUBMIT, label: `☁ Submit to ${jobClusterLabel(selectedJob)}`, disabled: busy || !!blocked,
         title: blocked
           || 'Upload this package and queue it on the cluster with the resources you chose '
            + 'in the wizard.',
@@ -573,7 +576,7 @@ export function mdRunControl(selectedJob, {
     return {
       ...base, label: '■ Pause run', disabled: base.disabled || remoteDisconnected,
       title: remoteDisconnected
-        ? `Connect to ${selectedJob.execution_target === 'alpine' ? 'Alpine' : 'RunPod'} to pause this run.`
+        ? `Connect to ${selectedJob.execution_target === 'alpine' ? jobClusterLabel(selectedJob) : 'RunPod'} to pause this run.`
         : 'Pause this run. It can be resumed from its last checkpoint.',
     }
   }
@@ -667,13 +670,15 @@ export function mdWatchdogDecision({ job = null, wsOpen = false, msSinceMsg = 0,
  *  RunPod state must come from /runpod/status, independently of the selected target
  *  and the launch preflight. Unknown status is not evidence of a lost session.
  *  The backend can auto-connect and supervise pods even before the RunPod pane opens. */
-export function mdRemoteReconnectPrompt(jobs, clusterState, runpodState = 'connected') {
+export function mdRemoteReconnectPrompt(jobs, clusterState, runpodState = 'connected', deltaState = 'disconnected') {
   const down = (s) => s !== 'connected' && s !== 'connecting'
   const inFlight = (target, idKey, state) => down(state)
     ? (jobs ?? []).filter(j => j?.execution_target === target && j?.[idKey] &&
         ['queued', 'running', 'preparing'].includes(j?.status)).length
     : 0
-  const nAlpine = inFlight('alpine', 'slurm_job_id', clusterState)
+  const clusterRuns = (name, state) => down(state) ? (jobs ?? []).filter(j => j.execution_target === 'alpine' && jobClusterName(j) === name && j.slurm_job_id && ['queued', 'running', 'preparing'].includes(j.status)).length : 0
+  const nAlpine = clusterRuns('alpine', clusterState)
+  const nDelta = clusterRuns('delta', deltaState)
   const nPod = inFlight('runpod', 'runpod_pod_id', runpodState)
   const parts = []
   if (nPod) {
@@ -682,6 +687,7 @@ export function mdRemoteReconnectPrompt(jobs, clusterState, runpodState = 'conne
       ? `${pods} may still be billing — reconnect to monitor, fetch results and be able to terminate.`
       : `RunPod connection status unavailable — ${pods} may still be billing. Check the RunPod connection.`)
   }
+  if (nDelta) parts.push(`${nDelta} Delta run${nDelta === 1 ? '' : 's'} in flight — reconnect to monitor and fetch results.`)
   if (nAlpine) {
     parts.push(`${nAlpine} Alpine run${nAlpine === 1 ? '' : 's'} in flight — reconnect to `
       + 'monitor and fetch results.')
@@ -731,7 +737,7 @@ export function mdRunTargetForJob(job) {
 
 /** Pure: draft launch label follows its saved target; local seeds name their engine. */
 export function mdDraftRunLabel(job) {
-  if (mdRunTargetForJob(job) === 'alpine') return '☁ Submit to Alpine'
+  if (mdRunTargetForJob(job) === 'alpine') return `☁ Submit to ${jobClusterLabel(job)}`
   if (mdRunTargetForJob(job) === 'runpod') return '☁ Submit to RunPod'
   if (job?.seed_blade_job_id) return '▶ Relax from BLADE'
   if (job?.seed_mrdna_job_id) return '▶ Relax from mrDNA'
@@ -995,10 +1001,10 @@ export function mdRemoteReadoutNote(job) {
   if (mdHasLocalReadouts(job) || mdRemoteAwaitingSubmit(job)) return null
   const slurm = job?.slurm_job_id ? ` (SLURM ${job.slurm_job_id})` : ''
   if (job?.status === 'running' || (job?.execution_target === 'alpine' && job?.status === 'queued')) {
-    return `Running on Alpine${slurm}. Speed and temperature arrive from the node each ` +
+    return `Running on ${jobClusterLabel(job)}${slurm}. Speed and temperature arrive from the node each ` +
            `poll; health needs the trajectory, so use Fetch results to pull it mid-run.`
   }
-  return `On Alpine${slurm} — no local readouts yet. Use Fetch results to pull them.`
+  return `On ${jobClusterLabel(job)}${slurm} — no local readouts yet. Use Fetch results to pull them.`
 }
 
 /** Pure: classify a segment's timeline glyph.  Separated from colour/symbol mapping
@@ -1069,7 +1075,7 @@ export function mdJobNeedsLiveDisplay(job) {
 export function mdRemoteRefreshGate({ connected, fetching = false, warming = false, ready = false } = {}) {
   if (!connected) return {
     state: 'red', reason: 'disconnected', enabled: false,
-    label: 'Reconnect to Alpine to refresh the frame',
+    label: 'Reconnect to the job’s cluster to refresh the frame',
     title: 'Remote service is not connected',
   }
   if (fetching) return {
@@ -1220,7 +1226,7 @@ export function mdListSignature(jobs, selectedId) {
 export function mdCompactJobLabel(job, number) {
   const kind = mdIsProductionChild(job) || mdIsEnsembleReplica(job) ? 'P' : 'R'
   const runNumber = Number.isInteger(job?.ensemble_index) ? job.ensemble_index + 1 : number
-  const target = job?.execution_target === 'alpine' ? 'Alpine'
+  const target = job?.execution_target === 'alpine' ? jobClusterLabel(job)
     : job?.execution_target === 'runpod' ? 'runpod' : 'local'
   return `${kind}${runNumber} ${target}`
 }
@@ -1311,7 +1317,7 @@ export function mdEarlyStopControl(job, busy = false) {
   const remote = mdIsRemoteJob(job)
   const live = job?.status === 'running' && !mdIsProductionChild(job)
   const state = mdEarlyStopToggleState(job, busy)
-  const target = job?.execution_target === 'alpine' ? 'Alpine' : 'RunPod'
+  const target = job?.execution_target === 'alpine' ? jobClusterLabel(job) : 'RunPod'
   return {
     visible: !!job && !mdIsProductionChild(job) && (live || remote),
     checked: remote ? !!job?.early_stop_relax : state.checked,
@@ -1341,6 +1347,7 @@ export function initMdJobsPanel({ submodel = null, mdDisplayController = null, g
   const queueList     = document.getElementById('md-queue-list')
   const runTargetLocal  = document.getElementById('md-run-target-local')
   const runTargetAlpine = document.getElementById('md-run-target-alpine')
+  const runTargetDelta = document.getElementById('md-run-target-delta')
   const runTargetRunpod = document.getElementById('md-run-target-runpod')
   const runpodStatusEl  = document.getElementById('md-jobs-runpod-status')
   const runpodSetupEl   = document.getElementById('md-runpod-setup-mount')
@@ -1351,6 +1358,7 @@ export function initMdJobsPanel({ submodel = null, mdDisplayController = null, g
   const targetPanes = {
     local: document.getElementById('md-jobs-local-pane'),
     alpine: document.getElementById('md-jobs-alpine-pane'),
+    delta: document.getElementById('md-jobs-delta-pane'),
     runpod: document.getElementById('md-jobs-runpod-pane'),
   }
   const resumeBtn     = document.getElementById('md-jobs-resume-btn')
@@ -1462,6 +1470,8 @@ export function initMdJobsPanel({ submodel = null, mdDisplayController = null, g
 
   // ── State ──────────────────────────────────────────────────────────────────
   let _draftSettingsVersion = 0
+  const _clusterSessions = initClusterJobConnection({ getAlpineState: getClusterState,
+    getDeltaStatus: api.getDeltaStatus, onChange: () => { _paintRunControl(); _updateLiveFrameControls(_selectedJob()) } })
   let _jobs         = []     // cached list from API
   let _selectedId   = null   // currently displayed job_id
   let _detailRequestVersion = 0
@@ -1529,14 +1539,14 @@ export function initMdJobsPanel({ submodel = null, mdDisplayController = null, g
     api,
     toast: showToast,
     onSubmitted: async (jobId) => { await _fetchJobs(); _selectJob(jobId) },
-    onSubmitStart: ({ jobId, parentId, label }) => {
+    onSubmitStart: ({ jobId, parentId, label, clusterName }) => {
       _remoteSubmitting = { jobId: jobId || parentId, label }
       window.dispatchEvent(new CustomEvent('nadoc:md-submit-progress', {
-        detail: { jobId: jobId || parentId, active: true, label },
+        detail: { jobId: jobId || parentId, active: true, label, clusterName },
       }))
       // Indeterminate: SFTP gives no byte-level progress through this path, and a fake
       // percentage that stalls is worse than an honest spinner.
-      showOpProgress(label, 'Uploading the prepared package to Alpine…', { indeterminate: true })
+      showOpProgress(label, `Uploading the prepared package to ${clusterName === 'delta' ? 'Delta' : 'Alpine'}…`, { indeterminate: true })
       _paintRemoteSubmitting()
       _paintRunControl()   // ☁ Submit → ⟳ Submitting… for the duration of the upload
     },
@@ -1572,11 +1582,12 @@ export function initMdJobsPanel({ submodel = null, mdDisplayController = null, g
     clusterStatusEl.style.display = ''
     clusterStatusEl.style.color = _C.accent
     clusterStatusEl.textContent =
-      `${_remoteSubmitting.label} — uploading package to Alpine, then sbatch…`
+      `${_remoteSubmitting.label} — uploading package to ${jobClusterLabel(_selectedJob())}, then sbatch…`
   }
 
   // ── Run target (Local subprocess vs. Alpine cluster) ────────────────────────
   function _currentRunTarget() {
+    if (runTargetDelta?.checked) return 'delta'
     if (runTargetAlpine?.checked) return 'alpine'
     if (runTargetRunpod?.checked) return 'runpod'
     return 'local'
@@ -1591,6 +1602,7 @@ export function initMdJobsPanel({ submodel = null, mdDisplayController = null, g
       _jobs,
       getClusterState?.() ?? 'disconnected',
       _runpod.sessionState,
+      _clusterSessions.state({ cluster_name: 'delta' }),
     )
     clusterReconnectEl.textContent = msg
     clusterReconnectEl.style.display = msg ? '' : 'none'
@@ -1678,7 +1690,12 @@ export function initMdJobsPanel({ submodel = null, mdDisplayController = null, g
       _selectedRunpodGpu = null
       _runpodPicker.clear()
     }
-    if (target !== 'alpine') {
+    if (target === 'alpine' || target === 'delta') {
+      for (const node of [clusterReconnectEl, clusterStatusEl, resumeHistWrap]) {
+        if (node) targetPanes[target]?.appendChild(node)
+      }
+    }
+    if (target !== 'alpine' && target !== 'delta') {
       if (clusterStatusEl) { clusterStatusEl.style.display = 'none'; clusterStatusEl.textContent = '' }
       if (clusterReconnectEl) { clusterReconnectEl.style.display = 'none'; clusterReconnectEl.textContent = '' }
       if (resumeBtn) resumeBtn.style.display = 'none'
@@ -1695,18 +1712,21 @@ export function initMdJobsPanel({ submodel = null, mdDisplayController = null, g
    * destination while creating a job, but once a concrete record is selected it must
    * describe that record's actual execution environment. */
   function _syncRunTargetToJob(job) {
-    const target = mdRunTargetForJob(job)
-    const radio = target === 'alpine' ? runTargetAlpine
+    const target = jobWizardTarget(job)
+    const radio = target === 'delta' ? runTargetDelta : target === 'alpine' ? runTargetAlpine
       : target === 'runpod' ? runTargetRunpod : runTargetLocal
     if (radio) radio.checked = true
     const previousTarget = _visibleTarget
     _syncTargetPane(previousTarget)
     _visibleTarget = target
+    const r = job?.resources || job?.requested_resources || {}
+    paintClusterSelection({ target, partition: job?.partition || r.partition,
+      gpu: { gpuModel: r.gpu_profile_label }, walltime: r.walltime, slurmJobId: job?.slurm_job_id })
     if (target === 'runpod' && !job?.creating) void _runpod.refresh()
   }
 
   let _visibleTarget = _currentRunTarget()
-  for (const _el of [runTargetLocal, runTargetAlpine, runTargetRunpod]) {
+  for (const _el of [runTargetLocal, runTargetAlpine, runTargetDelta, runTargetRunpod]) {
     _el?.addEventListener('change', () => {
       const next = _currentRunTarget()
       _syncTargetPane(_visibleTarget)
@@ -2304,13 +2324,13 @@ export function initMdJobsPanel({ submodel = null, mdDisplayController = null, g
     if (job?.execution_target !== 'alpine' || !mdDisplayController?.prewarmLatest) return
     const generation = ++_alpineWarmGeneration
     _alpineDisplayWarming = true
-    _setDisplayIndicator('warming', 'Preparing the latest Alpine display frame', job.job_id)
+    _setDisplayIndicator('warming', `Preparing the latest ${jobClusterLabel(job)} display frame`, job.job_id)
     _updateLiveFrameControls(job)
     let parserStarted = false
     try {
       // A disconnected session cannot check Alpine for a newer frame. Still continue
       // to prewarm below: an earlier retained snapshot may already be available locally.
-      if (getClusterState?.() === 'connected' && mdIsRemoteRunning(job)) {
+      if (_clusterSessions.state(job) === 'connected' && mdIsRemoteRunning(job)) {
         await _fetchLiveFrame(job.job_id, { background: true })
       }
       if (generation !== _alpineWarmGeneration || !_stillSelected(job.job_id)) return
@@ -2326,7 +2346,7 @@ export function initMdJobsPanel({ submodel = null, mdDisplayController = null, g
     } catch (err) {
       console.warn(`[${_ts()}] md-jobs: Alpine display warm-up failed`, err)
       if (generation === _alpineWarmGeneration && _stillSelected(job.job_id)) {
-        _setDisplayIndicator('error', err.message || 'Could not prepare the Alpine display frame', job.job_id)
+        _setDisplayIndicator('error', err.message || `Could not prepare the ${jobClusterLabel(job)} display frame`, job.job_id)
       }
     } finally {
       // Once the parser starts, its md-display-state frame/error event owns completion.
@@ -2348,11 +2368,13 @@ export function initMdJobsPanel({ submodel = null, mdDisplayController = null, g
   function _updateLiveFrameControls(job, clusterStateOverride = null) {
     if (!liveFrameRefreshBtn) return
     const remote = job?.execution_target === 'runpod' || job?.execution_target === 'alpine'
-    const show = remote && !!displayToggle?.checked
-    const connected = job?.execution_target === 'runpod'
+    const local = !!job && (!job.execution_target || job.execution_target === 'local')
+    const show = (remote || local) && !!displayToggle?.checked
+    const connected = local || (job?.execution_target === 'runpod'
       ? runpodConnected(_runpod.preflight)
-      : (clusterStateOverride ?? getClusterState?.()) === 'connected'
-    const ready = job?.execution_target === 'runpod' ? mdIsPodRunning(job) : mdIsRemoteRunning(job)
+      : (jobClusterName(job) === 'delta' ? _clusterSessions.state(job) : clusterStateOverride ?? _clusterSessions.state(job)) === 'connected')
+    const ready = local ? ['running', 'completed', 'stopped'].includes(job.status)
+      : job?.execution_target === 'runpod' ? mdIsPodRunning(job) : mdIsRemoteRunning(job)
     const gate = mdRemoteRefreshGate({
       connected,
       fetching: _liveFrameFetching,
@@ -2386,14 +2408,22 @@ export function initMdJobsPanel({ submodel = null, mdDisplayController = null, g
     const job = _jobs.find(j => j.job_id === _selectedId)
     if (!job || _liveFrameFetching) return
     if (job.execution_target === 'alpine') {
-      const status = await api.getClusterStatus().catch(() => null)
+      const status = await (jobClusterName(job) === 'delta' ? api.getDeltaStatus() : api.getClusterStatus()).catch(() => null)
       if (status?.state !== 'connected') {
         _updateLiveFrameControls(job, status?.state ?? 'disconnected')
-        _setDisplayStatus('Reconnect to Alpine to refresh the frame', _C.err)
+        _setDisplayStatus(`Reconnect to ${jobClusterLabel(job)} to refresh the frame`, _C.err)
         return
       }
     }
-    const got = await _fetchLiveFrame(job.job_id, { force: true })
+    const local = !job.execution_target || job.execution_target === 'local'
+    if (local) {
+      const meta = await _fetchDisplayMeta(job.job_id)
+      if (!meta?.ready) {
+        _setDisplayStatus(meta?.not_ready_reason || 'No simulation frame is available yet', _C.warn)
+        return
+      }
+    }
+    const got = local || await _fetchLiveFrame(job.job_id, { force: true })
     _updateLiveFrameControls(job)
     if (!got) { _paintRemoteSnapshotStatus(job); return }
     _liveFrameFetching = true
@@ -3463,9 +3493,9 @@ export function initMdJobsPanel({ submodel = null, mdDisplayController = null, g
     const deletingId = _selectedId
     const job = _jobs.find(j => j.job_id === deletingId)
     if (job?.execution_target === 'alpine' && job.status === 'queued') {
-      const status = await api.getClusterStatus().catch(() => null)
+      const status = await (jobClusterName(job) === 'delta' ? api.getDeltaStatus() : api.getClusterStatus()).catch(() => null)
       if (status?.state !== 'connected') {
-        window.alert('Connect to Alpine before deleting this queued job so it can be cancelled. Then try Delete again.')
+        window.alert(`Connect to ${jobClusterLabel(job)} before deleting this queued job so it can be cancelled. Then try Delete again.`)
         return false
       }
     }
@@ -3584,9 +3614,9 @@ export function initMdJobsPanel({ submodel = null, mdDisplayController = null, g
         _setDisplayIndicator('error', evt.detail?.message || '', eventJob?.job_id)
       } else if (state === 'frame' || state === 'prewarmed') {
         _alpineDisplayWarming = false
-        _setDisplayIndicator('ready', 'Latest Alpine frame is prepared', eventJob?.job_id)
+        _setDisplayIndicator('ready', `Latest ${jobClusterLabel(eventJob)} frame is prepared`, eventJob?.job_id)
       } else {
-        _setDisplayIndicator('warming', 'Preparing the latest Alpine display frame', eventJob?.job_id)
+        _setDisplayIndicator('warming', `Preparing the latest ${jobClusterLabel(eventJob)} display frame`, eventJob?.job_id)
       }
       _updateLiveFrameControls(eventJob)
     } else {
@@ -3634,7 +3664,7 @@ export function initMdJobsPanel({ submodel = null, mdDisplayController = null, g
     // no selected record from which mdRunControl can derive this transient state.
     if (_launching) {
       if (_selectedJob()?.execution_target === 'alpine') return {
-        action: RUN_ACTION.SUBMIT, label: '☁ Submit to Alpine', disabled: true, spinner: true,
+        action: RUN_ACTION.SUBMIT, label: `☁ Submit to ${jobClusterLabel(_selectedJob())}`, disabled: true, spinner: true,
       }
       return { action: RUN_ACTION.PREPARING, label: 'Preparing…', disabled: true, spinner: true }
     }
@@ -3652,7 +3682,7 @@ export function initMdJobsPanel({ submodel = null, mdDisplayController = null, g
       machineBusy: _queueBusy || _jobs.some(mdJobOccupiesLocalMachine),
       queuedIds: _queue.map((e) => e.job_id),
       // Gates ☁ Submit to Alpine — an upload with no Duo session behind it only 409s.
-      clusterState: getClusterState?.() ?? 'disconnected',
+      clusterState: _clusterSessions.state(sel),
       submitting: !!_remoteSubmitting && _remoteSubmitting.jobId === sel?.job_id,
       // This is the RunPod gate: it deliberately lives AFTER Create job, beside ▶ Rent &
       // Run. At this point preparation has resolved the real package; the backend repeats the
@@ -3898,7 +3928,7 @@ export function initMdJobsPanel({ submodel = null, mdDisplayController = null, g
     if (act === RUN_ACTION.RESUME) {
       if (sel.execution_target === 'alpine' && sel.resumable) {
         if (_remoteSubmitting) return
-        return _submitReview.open(sel.job_id, { mode: 'resume' })
+        return _submitReview.open(sel.job_id, { mode: 'resume', clusterName: jobClusterName(sel) })
       }
       return _resumeSelected(runBtn)
     }
@@ -3909,7 +3939,7 @@ export function initMdJobsPanel({ submodel = null, mdDisplayController = null, g
     if (act === RUN_ACTION.SUBMIT) {
       if (sel.execution_target === 'runpod') return _startSelected(runBtn)
       if (_remoteSubmitting) return       // a package is already uploading
-      return _submitReview.open(sel.job_id)
+      return _submitReview.open(sel.job_id, { clusterName: jobClusterName(sel) })
     }
     // The wizard already ran when this draft was created. "Relax from oxDNA" is the
     // commitment step: prepare in place from its saved protocol plus the physical
@@ -3982,7 +4012,7 @@ export function initMdJobsPanel({ submodel = null, mdDisplayController = null, g
       ...body,
       autostart: isLocalRun && body.autostart,
       execution_target: runTarget,
-      cluster_name: runTarget === 'alpine' ? 'alpine' : null,
+      cluster_name: runTarget === 'alpine' ? (body.cluster_name || 'alpine') : null,
       // RunPod hardware is part of the wizard request. The Clusters-card picker is an
       // information probe and must not alter the workflow being created.
       runpod_gpu_key: mdRunpodGpuKeyFor({
@@ -4035,7 +4065,7 @@ export function initMdJobsPanel({ submodel = null, mdDisplayController = null, g
         // Same rule as a relaxation: the wizard's first step already sized the request,
         // so the child waits for a deliberate Submit rather than opening a card over the
         // panel the moment it is staged.
-        showToast('Alpine production staged — Submit to Alpine when ready', 'ok')
+        showToast(`${jobClusterLabel(d.job)} production staged — Submit when ready`, 'ok')
       }
       return d.job ?? { job_id: childId }
     } catch (err) {
@@ -4045,6 +4075,7 @@ export function initMdJobsPanel({ submodel = null, mdDisplayController = null, g
   }
 
   const _wizard = initJobWizard({
+    onTargetChange: selection => syncWizardClusterSelection(selection),
     getPreparationContext: () => ({
       ..._physicalRelaxPayload(),
       design_source_path: _currentPartPath() || null,
@@ -4202,7 +4233,7 @@ export function initMdJobsPanel({ submodel = null, mdDisplayController = null, g
       ...proto,
       design_source_path: _currentPartPath() || null,
       execution_target: runTarget,
-      cluster_name:   runTarget === 'alpine' ? 'alpine' : null,
+      cluster_name:   runTarget === 'alpine' ? (proto.cluster_name || 'alpine') : null,
       // RunPod hardware belongs to this wizard request. The Clusters card only browses
       // availability/connectivity and cannot substitute a different GPU into the run.
       runpod_gpu_key: mdRunpodGpuKeyFor({
@@ -4225,15 +4256,13 @@ export function initMdJobsPanel({ submodel = null, mdDisplayController = null, g
     // ~26 s on a 6-helix bundle.  Awaiting that first left the button looking dead for
     // half a minute ("I click Relax and nothing happens"), because the only feedback
     // came afterwards.  Feedback first, work second.
-    showOpProgress(draftId ? 'Relax' : 'Create job',
-      draftId ? 'Sizing the solvated system…' : 'Saving job settings…',
-      { indeterminate: true })
+    const launchProgress = beginMdPreparationProgress(!!draftId)
 
     if (draftId && !await admitMdPreparation(payload, {
       plan: request => planMdPreparation(request, draftId),
-      progress: message => showOpProgress('Relax', message, { indeterminate: true }),
+      progress: launchProgress.update,
       notify: showToast,
-    })) { hideOpProgress(); _launching = false; runBtn.disabled = false; return }
+    })) { launchProgress.close(); _launching = false; runBtn.disabled = false; return }
 
     let memoryAdvice = null
     // Gate A — verify that the fully solvated system fits before starting the build.
@@ -4246,11 +4275,11 @@ export function initMdJobsPanel({ submodel = null, mdDisplayController = null, g
         const gate = gateAMessage(adv)
         if (gate) {
           const proceed = await openGateAModal(adv)
-          if (!proceed) { hideOpProgress(); _launching = false; runBtn.disabled = false; return }
+          if (!proceed) { launchProgress.close(); _launching = false; runBtn.disabled = false; return }
         }
       } catch {
         await openGateAModal({tier:'unknown',reason:'The memory check could not complete. Retry before launching.'})
-        hideOpProgress(); _launching = false; runBtn.disabled = false; return
+        launchProgress.close(); _launching = false; runBtn.disabled = false; return
       }
     }
 
@@ -4263,20 +4292,20 @@ export function initMdJobsPanel({ submodel = null, mdDisplayController = null, g
         const fc = await estimateMdDisk(payload)
         // If the run won't fit, offer to archive it to a roomier drive and run THERE.
         const rec = await recommendArchive(fc, 'namd')
-        if (!rec.proceed) { hideOpProgress(); _launching = false; runBtn.disabled = false; return }
+        if (!rec.proceed) { launchProgress.close(); _launching = false; runBtn.disabled = false; return }
         payload.run_dir = rec.runDir || null   // suggested archive OR the user's chosen dir
         // No archive suggestion but still tight → the plain low-disk Continue/Cancel warning.
         if (!archiveRecommendation(fc).show && !(await confirmDiskSpaceOk(fc))) {
-          hideOpProgress(); _launching = false; runBtn.disabled = false; return
+          launchProgress.close(); _launching = false; runBtn.disabled = false; return
         }
         // Confirm substantial output even when there is ample free disk space.
         if (!(await confirmBigRunOk(fc ? { ...fc, memory: memoryAdvice } : fc))) {
-          hideOpProgress(); _launching = false; runBtn.disabled = false; return
+          launchProgress.close(); _launching = false; runBtn.disabled = false; return
         }
       } catch { /* forecast is best-effort — never block a launch on it */ }
     }
 
-    setOpProgressLabel('Creating job…')
+    launchProgress.update('Creating job…')
 
     try {
       _mdDebug(`[${_ts()}] md-jobs: POST /api/md/jobs`)
@@ -4291,7 +4320,7 @@ export function initMdJobsPanel({ submodel = null, mdDisplayController = null, g
 
       if (!job) {
         // HTTP error (404 = no active design, 400 = engine missing, etc.)
-        hideOpProgress()
+        launchProgress.close()
         const msg = api.lastErrorMessage() ?? 'Server error'
         console.warn(`[${_ts()}] md-jobs: HTTP error: ${msg}`)
         showToast(msg, 'error')
@@ -4299,7 +4328,7 @@ export function initMdJobsPanel({ submodel = null, mdDisplayController = null, g
       }
 
       if (!draftId) await submodel?.created('md', job.job_id, submodelBox, { persisted: true })
-      hideOpProgress()
+      launchProgress.close()
 
       if (job.status === 'failed') {
         // Preparation itself failed (GROMACS crashed, etc.) — came back as 200
@@ -4332,7 +4361,7 @@ export function initMdJobsPanel({ submodel = null, mdDisplayController = null, g
       // here used to close that window the moment prep finished.
       if (payload.execution_target === 'alpine') {
         _pendingAlpineReview = job.job_id
-        showToast('Preparing for Alpine — add anchors or a field while it builds, then Submit', 'ok')
+        showToast(`Preparing for ${jobClusterLabel(job)} — add anchors or a field while it builds, then Submit`, 'ok')
       } else {
         showToast(`Preparing: ${job.job_id}`, 'ok')
       }
@@ -4342,10 +4371,11 @@ export function initMdJobsPanel({ submodel = null, mdDisplayController = null, g
       _reselectJob(job.job_id)
       return job          // the wizard closes on a truthy result
     } catch (err) {
-      hideOpProgress()
+      launchProgress.close()
       console.error(`[${_ts()}] md-jobs: Run fetch threw`, err)
       showToast(`Error: ${err.message}`, 'error')
     } finally {
+      launchProgress.close()
       _launching = false
       _paintRunControl()   // reflect the new/selected job's state on the primary control
     }
@@ -4363,7 +4393,7 @@ export function initMdJobsPanel({ submodel = null, mdDisplayController = null, g
     if (!job || job.job_id !== _pendingAlpineReview) return
     if (job.status === 'queued') {
       _pendingAlpineReview = null
-      showToast('Package ready for Alpine — attach anchors or a field, then Submit to Alpine',
+      showToast(`Package ready for ${jobClusterLabel(job)} — attach anchors or a field, then Submit`,
         { severity: 'info', duration: 8000 })
     } else if (['failed', 'stopped'].includes(job.status)) {
       _pendingAlpineReview = null
@@ -4382,7 +4412,7 @@ export function initMdJobsPanel({ submodel = null, mdDisplayController = null, g
   // before officially resuming from the checkpoint.
   resumeBtn?.addEventListener('click', () => {
     if (_remoteSubmitting) return
-    if (_selectedId) _submitReview.open(_selectedId, { mode: 'resume' })
+    if (_selectedId) _submitReview.open(_selectedId, { mode: 'resume', clusterName: jobClusterName(_selectedJob()) })
   })
 
   // Only a running local relaxation consumes live changes. Remote cards display
@@ -5049,8 +5079,8 @@ export function initMdJobsPanel({ submodel = null, mdDisplayController = null, g
         _paintRemoteSubmitting()
       } else if (awaitingSubmit) {
         clusterStatusEl.textContent = job.error
-          ? 'Submit to Alpine failed — retry below'
-          : 'Prepared — submit to Alpine below'
+          ? `Submit to ${jobClusterLabel(job)} failed — retry below`
+          : `Prepared — submit to ${jobClusterLabel(job)} below`
         clusterStatusEl.style.color = job.error ? _C.err : _C.accent
         clusterStatusEl.style.display = ''
       } else if (mdIsRemoteQueued(job)) {

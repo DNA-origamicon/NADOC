@@ -91,13 +91,16 @@ describe('assembly base-design reads', () => {
 
 it('keeps pinned revisions of the same file separate in design and render caches', async () => {
   const a = instance('a'), b = instance('b')
-  a.source = { ...a.source, revision: { id: 'same' }, revision_sha256: 'a'.repeat(64) }
-  b.source = { ...b.source, revision: { id: 'same' }, revision_sha256: 'b'.repeat(64) }
+  a.source = { ...a.source, revision: { id: 'same', metadata: { name: 'first' } }, revision_sha256: 'a'.repeat(64) }
+  b.source = { ...b.source, revision: { id: 'same', metadata: { name: 'second' } }, revision_sha256: 'b'.repeat(64) }
   expect(versionedAssemblySourceKey(a)).not.toBe(versionedAssemblySourceKey(b))
   expect(assemblyRenderSourceKey(a)).not.toBe(assemblyRenderSourceKey(b))
   const f = fixture([a, b])
-  await Promise.all([f.cache.get('a'), f.cache.get('b')])
-  expect(f.fetchDesign).toHaveBeenCalledTimes(2)
+  const [first, second] = await Promise.all([f.cache.get('a'), f.cache.get('b')])
+  expect(first.design).toBe(a.source.revision)
+  expect(second.design).toBe(b.source.revision)
+  expect(first.design.metadata.name).not.toBe(second.design.metadata.name)
+  expect(f.fetchDesign).not.toHaveBeenCalled()
 })
 
 it('distinguishes inline revisions that retain the same document ID', () => {

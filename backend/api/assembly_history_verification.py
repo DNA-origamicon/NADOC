@@ -33,7 +33,7 @@ def verify(assembly, *, checkpoint=lambda: None, max_entries=2000, allow_prefix=
             if design is None:
                 raise ValueError('AGENT_PROCESS_REQUIRED: file source lacks a pinned revision')
             designs.append(design)
-        elif kind == 'assembly-replace-instance-source':
+        elif kind in {'assembly-replace-instance-source', 'assembly-replace-sources'}:
             designs.append(Design.from_json(params['inputs']['content']))
         imported = False
         for design in designs:

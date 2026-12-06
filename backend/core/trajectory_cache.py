@@ -17,7 +17,9 @@ import tempfile
 
 # v3 invalidates derived positions/RMSF made with WC-assisted unwrap trees that
 # could cut covalent strands. Raw trajectories and job inputs are unchanged.
-VERSION = 4 # Includes recorded actuator-force vectors in trajectory payloads.
+# v5 invalidates displayed positions/analyses that left unpaired bases in a
+# different periodic image from their connected strand. Raw inputs are unchanged.
+VERSION = 5
 _LOG = logging.getLogger(__name__)
 
 

@@ -132,7 +132,9 @@ _sessions: dict[str, _DesignSession] = {}
 def _require_compatibility_write(operation, *, doc_id=None):
     """Lock-owned guard shared by facades and direct recording primitives."""
     from backend.api.part_publication_policy import require_compatibility
+    from backend.api.assembly_edit_context import require_editable
     selected = get_current_doc() if doc_id is None else doc_id
+    require_editable(operation, selected)
     configuration = require_compatibility(selected, operation)
     session = _sessions.get(selected)
     _require_live_design(None if session is None else session.design, lifecycle=operation)
@@ -235,6 +237,8 @@ def drop_doc(doc_id: str) -> bool:
     from backend.api.corner_background import cancel_document
     cancel_document(doc_id)
     with _lock:
+        from backend.api.assembly_edit_context import retire_document
+        retire_document(doc_id)
         return _sessions.pop(doc_id, None) is not None
 
 
@@ -619,6 +623,8 @@ def load_design(d: Design | None) -> None:
     with _lock:
         _require_compatibility_write("load_design")
         _require_live_design(d, lifecycle="load_design")
+        from backend.api.assembly_edit_context import retire_document
+        retire_document(get_current_doc())
         s = _session()
         s.history.clear()
         s.redo.clear()

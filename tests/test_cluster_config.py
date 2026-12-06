@@ -83,7 +83,7 @@ def test_resolve_paths_requires_user_and_job():
 
 def test_load_profiles_defaults_to_alpine(tmp_path):
     profiles = cc.load_profiles(tmp_path)  # no clusters.json present
-    assert set(profiles) == {"alpine"}
+    assert set(profiles) == {"alpine", "delta"}
 
 
 def test_load_profiles_reads_custom_file_and_keeps_alpine(tmp_path):
@@ -102,13 +102,13 @@ def test_load_profiles_reads_custom_file_and_keeps_alpine(tmp_path):
         )
     )
     profiles = cc.load_profiles(tmp_path)
-    assert set(profiles) == {"alpine", "summit"}
+    assert set(profiles) == {"alpine", "delta", "summit"}
     assert profiles["summit"].host == "summit.example.edu"
 
 
 def test_load_profiles_ignores_malformed_json(tmp_path):
     (tmp_path / "clusters.json").write_text("{ not valid json")
-    assert set(cc.load_profiles(tmp_path)) == {"alpine"}
+    assert set(cc.load_profiles(tmp_path)) == {"alpine", "delta"}
 
 
 def test_load_profiles_skips_bad_entries(tmp_path):
@@ -116,7 +116,7 @@ def test_load_profiles_skips_bad_entries(tmp_path):
         json.dumps([{"name": "broken"}])
     )  # missing keys
     profiles = cc.load_profiles(tmp_path)
-    assert set(profiles) == {"alpine"}
+    assert set(profiles) == {"alpine", "delta"}
 
 
 def test_get_profile_unknown_raises(tmp_path):

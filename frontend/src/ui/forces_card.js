@@ -25,6 +25,8 @@
  *   getFieldSpec() → { field_pN, dir, enabled }.
  */
 
+import { createEfieldPresentationControls } from './efield_presentation_controls.js'
+
 import {
   DEFAULT_Q_EFF, fieldVpmToPn, pnToFieldVpm,
   arrowLenForPn, nmPerPnForN, scaleVec, normalize, vecLen,
@@ -179,6 +181,13 @@ export function initForcesCard({
     }
   }
 
+  // Presentation visibility is independent of field enablement and control handles.
+  const presentation = createEfieldPresentationControls(id.mag, () => _publishPresentation())
+  const presentationRow = presentation.row
+  const directionRow = dirX?.parentElement
+  if (directionRow && directionRow !== document.body) directionRow.insertAdjacentElement('afterend', presentationRow)
+  else bodyEl.appendChild(presentationRow)
+
   // ── State (canonical values; the gizmo mirrors them) ───────────────────────
   let _open    = false
   let _pN      = 0
@@ -252,8 +261,15 @@ export function initForcesCard({
   function _setReady(text, color = _C.dim) {
     if (readyEl) { readyEl.textContent = text; readyEl.style.color = color }
   }
+  function _publishPresentation() {
+    window.dispatchEvent(new CustomEvent('nadoc:efield-presentation', { detail: {
+      engine, ...presentation.getSettings(), dir: _currentDir(),
+    } }))
+  }
+
   function _renderReady() {
     if (gizmo) _syncGizmo()
+    _publishPresentation()
     onChange?.()
     if (V.readyStyle === 'lammps') { _renderReadyLammps(); return }
     // 'apply' style (oxDNA / CanDo / NAMD).  An anchor is recommended but no longer

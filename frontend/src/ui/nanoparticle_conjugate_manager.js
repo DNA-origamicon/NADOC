@@ -6,6 +6,8 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { reverseComplement, overhangLabel, ssdnaHelixFrames } from './conjugate_manager_logic.js'
 import { THIOL_SCHEMES, sliderCount, countSliderStep, manualStrandCount, conjugationSummary } from './nanoparticle_conjugate_logic.js'
 
+import { conjugateTargetLength, applyConjugateHandle } from './nanoparticle_conjugate_binding.js'
+
 const BORDER = '#30363d', BG = '#161b22', DIM = '#8b949e', TEXT = '#c9d1d9', CYAN = '#39c0ff'
 const BEAD_RADIUS = 0.10, CONE_RADIUS = 0.075
 const SLAB = { length: 0.30, width: 0.06, thickness: 0.70, offset: 0.45 }
@@ -71,7 +73,7 @@ export function initNanoparticleConjugateManager({ api, store } = {}) {
     const range = right.querySelector('#np-conj-density'), count = right.querySelector('#np-conj-count')
     if (!overhangs.length) list.innerHTML = '<div style="padding:14px;font-size:11px;color:#6e7681;text-align:center">No overhangs yet. Enter or generate a standalone DNA handle below.</div>'
     THIOL_SCHEMES.forEach(([value, label]) => scheme.add(new Option(label, value))); scheme.add(new Option('Streptavidin', 'streptavidin')); scheme.value = existing?.scheme ?? 'direct_thiol'
-    let selectedOverhang = null, handleReady = false, estimate = null
+    let selectedOverhang = null, handleReady = false, estimate = null, draftVersion = 0
 
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
     const scene = new THREE.Scene(); scene.background = new THREE.Color(0x0d1117)
@@ -198,7 +200,10 @@ export function initNanoparticleConjugateManager({ api, store } = {}) {
       const row = document.createElement('div'); row.className = 'ohc-list-row'; row.style.cssText = 'padding:6px 9px;cursor:pointer;font-size:12px;border-bottom:1px solid #21262d;'; row.textContent = overhangLabel(ov)
       row.onclick = () => {
         if (selectedOverhang?.id === ov.id) { editedSequence(); return }
-        selectedOverhang = ov
+        selectedOverhang = ov; draftVersion++
+        const lengthInput = left.querySelector('#np-conj-length')
+        lengthInput.value = conjugateTargetLength(design, ov)
+        lengthInput.disabled = true
         list.querySelectorAll('.ohc-list-row').forEach(r => r.classList.remove('is-selected'))
         row.classList.add('is-selected')
         sequence.value = reverseComplement(ov.sequence)
@@ -211,13 +216,15 @@ export function initNanoparticleConjugateManager({ api, store } = {}) {
     })
     createHandle.onclick = () => { if (!/^[ACGT]{1,500}$/.test(sequence.value)) return; handleReady = true; apply.disabled = false; summary(); status.textContent = selectedOverhang ? `${sequence.value.length} nt complementary handle ready for ${selectedOverhang.label || selectedOverhang.id}.` : `${sequence.value.length} nt standalone handle ready.` }
     left.querySelectorAll('input[name="np-thiol-end"]').forEach(radio => { radio.onchange = () => { if (handleReady) summary() } })
-    function editedSequence() {
+    function editedSequence({ preserveTarget = false } = {}) {
+      draftVersion++
       sequence.value = sequence.value.toUpperCase().replace(/\s/g, '')
-      selectedOverhang = null
-      list.querySelectorAll('.ohc-list-row').forEach(r => r.classList.remove('is-selected'))
+      if (!preserveTarget) selectedOverhang = null
+      left.querySelector('#np-conj-length').disabled = !!selectedOverhang
+      if (!selectedOverhang) list.querySelectorAll('.ohc-list-row').forEach(r => r.classList.remove('is-selected'))
       handleReady = false; apply.disabled = true
       createHandle.disabled = !/^[ACGT]{1,500}$/.test(sequence.value)
-      status.textContent = createHandle.disabled && sequence.value ? 'Enter 1–500 DNA bases (A, C, G, T).' : 'Standalone handle: no overhang binding will be created.'
+      status.textContent = createHandle.disabled && sequence.value ? 'Enter 1–500 DNA bases (A, C, G, T).' : selectedOverhang ? 'Apply will assign the complementary sequence to the selected overhang and attach the handle.' : 'Standalone handle: no overhang binding will be created.'
       summary()
     }
     sequence.oninput = editedSequence
@@ -225,10 +232,12 @@ export function initNanoparticleConjugateManager({ api, store } = {}) {
       const button = left.querySelector('#np-conj-generate'), length = Number(left.querySelector('#np-conj-length').value)
       if (!Number.isInteger(length) || length < 1 || length > 500) { status.textContent = 'Use an integer length of 1–500.'; return }
       button.disabled = true
+      const version = draftVersion, target = selectedOverhang
       try {
         const generated = await generateRandomSequence(length)
+        if (!overlay.isConnected || version !== draftVersion) return
         if (!generated) throw new Error('Sequence generation failed. Please try again.')
-        sequence.value = generated; editedSequence()
+        sequence.value = generated; editedSequence({ preserveTarget: !!target && !target.sequence })
       }
       catch (error) { status.textContent = error.message }
       finally { button.disabled = false }
@@ -240,8 +249,8 @@ export function initNanoparticleConjugateManager({ api, store } = {}) {
     apply.onclick = async () => {
       const error = right.querySelector('#np-conj-error'); error.textContent = ''; apply.disabled = true
       try {
-        const result = await api.putNanoparticleConjugation(nanoparticleId, { scheme: scheme.value, sequence: sequence.value, count: Number(count.value), attach_end: left.querySelector('input[name="np-thiol-end"]:checked')?.value ?? '5p', seed: 1 })
-        if (selectedOverhang && result?.strand_ids?.[0]) await api.attachNanoparticleToOverhang(nanoparticleId, selectedOverhang.id, { strand_id: result.strand_ids[0] })
+        await applyConjugateHandle({ api, store, designId: design.id, nanoparticleId, target: selectedOverhang,
+          spec: { scheme: scheme.value, sequence: sequence.value, count: Number(count.value), attach_end: left.querySelector('input[name="np-thiol-end"]:checked')?.value ?? '5p', seed: 1 } })
         close()
       } catch (e) { error.textContent = e?.message ?? String(e); apply.disabled = !handleReady }
     }

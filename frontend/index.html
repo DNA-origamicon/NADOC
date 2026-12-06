@@ -4730,8 +4730,15 @@
                       <input id="oxdna-run-target-alpine" type="radio" name="oxdna-run-target" value="alpine" style="accent-color:#58a6ff">Alpine
                     </label>
                     <label style="display:flex;align-items:center;gap:3px;cursor:pointer">
+                      <input id="oxdna-run-target-delta" type="radio" name="oxdna-run-target" value="delta" style="accent-color:#58a6ff">Delta
+                    </label>
+                    <label style="display:flex;align-items:center;gap:3px;cursor:pointer">
                       <input id="oxdna-run-target-runpod" type="radio" name="oxdna-run-target" value="runpod" style="accent-color:#d29922">RunPod
                     </label>
+                  </div>
+                  <div id="oxdna-jobs-delta-pane" hidden>
+                    <div id="oxdna-delta-connection-mount" style="margin-bottom:6px"></div>
+                    <div style="font-size:var(--text-xs);color:#8b949e;margin-bottom:6px"></div>
                   </div>
                   <div id="oxdna-jobs-local-pane" hidden></div>
                   <div id="oxdna-jobs-alpine-pane" hidden>
@@ -6339,7 +6346,7 @@
 <label class="namd-surface-field">DNA clearance (nm)<input id="md-surface-dna-clearance" type="number" value="0.32" min="0" max="2" step="0.01"></label>
 <label class="namd-surface-field">Water clearance (nm)<input id="md-surface-water-clearance" type="number" value="0.30" min="0" max="1" step="0.01"></label>
 <label class="namd-surface-field">Sheet margin (nm)<input id="md-surface-sheet-margin" type="number" value="1.5" min="0.5" max="10" step="0.1"></label>
-<label class="namd-surface-field">Representation<select id="md-graphene-representation"><option value="plane">Simple plane</option><option value="ball">Ball</option><option value="stick">Stick</option></select></label>
+<label class="namd-surface-field">Representation<select id="md-graphene-representation"><option value="plane">Simple plane</option><option value="ball">Ball</option><option value="stick">Stick (bonds)</option><option value="ball-stick">Ball and stick</option></select></label>
 <label title="Show the setup preview or the selected job’s surface."><input type="checkbox" id="md-graphene-show" checked> View surface</label>
 
 </div></details></section>
@@ -6451,7 +6458,7 @@
                     <!-- Remote jobs retain one local snapshot. Refresh checks the remote
                          checkpoint and downloads only when a newer frame exists. -->
                     <button id="md-jobs-live-frame-refresh" type="button"
-                            title="Check for and load a newer remote MD frame"
+                            title="Check for and load the latest MD frame"
                             style="display:none;align-items:center;gap:5px;flex-shrink:0;background:none;border:1px solid #30363d;color:#c9d1d9;
                                    border-radius:3px;font-size:11px;line-height:1;padding:4px 7px;cursor:pointer">
                       <span id="md-jobs-live-frame-refresh-dot"
@@ -6725,10 +6732,17 @@
                     <label id="md-run-target-alpine-label" style="display:flex;align-items:center;gap:3px;cursor:pointer">
                       <input id="md-run-target-alpine" type="radio" name="md-run-target" value="alpine" style="accent-color:#58a6ff">Alpine
                     </label>
+                    <label style="display:flex;align-items:center;gap:3px;cursor:pointer">
+                      <input id="md-run-target-delta" type="radio" name="md-run-target" value="delta" style="accent-color:#58a6ff">Delta
+                    </label>
                     <label id="md-run-target-runpod-label" style="display:flex;align-items:center;gap:3px;cursor:pointer">
                       <input id="md-run-target-runpod" type="radio" name="md-run-target" value="runpod" style="accent-color:#d29922">RunPod
                     </label>
                     <span id="md-run-target-hint" style="font-size:10px;color:#484f58"></span>
+                  </div>
+
+                  <div id="md-jobs-delta-pane" hidden>
+                    <div id="md-delta-connection-mount" style="margin-bottom:6px"></div>
                   </div>
 
                   <div id="md-jobs-local-pane" hidden></div>
@@ -7074,7 +7088,7 @@
             <label style="display:flex;align-items:center;gap:8px"><input id="photo-lighting-enabled" type="checkbox">Enable lighting &amp; appearance</label>
           </div>
 
-          <fieldset id="photo-settings" disabled>
+          <fieldset id="photo-settings">
           <div id="photo-status" class="pxr-note" style="padding:6px 14px;border-bottom:1px solid #21262d">
             inactive
           </div>
@@ -8632,6 +8646,6 @@
     </div>
   </div>
 
-  <script type="module" src="/src/main.js"></script>
+  <script type="module" src="/src/startup.js"></script>
 </body>
 </html>

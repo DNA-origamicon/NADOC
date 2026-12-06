@@ -13,7 +13,7 @@ test.afterEach(async () => { expect(await hashFixture()).toBe(originalHash) })
 // real display adapter. No designs/jobs are authored or saved; session cache is
 // disabled by the smoke config. Screenshots stay in Playwright output directories.
 test('live popup blends arriving frames and stops cleanly', async ({ page }, testInfo) => {
-  let burst = 0, baseline = []
+  let burst = 0, baseline = [], captureError = false
   // Isolate this software jitter measurement from unrelated stored-job backfill.
   await page.route(/\/api\/(oxdna|namd|lammps|mrdna|snupi)\/jobs(?:\?.*)?$/, route => route.fulfill({ json: [] }))
   await page.route('**/api/oxdna/live/**', async route => {
@@ -23,6 +23,7 @@ test('live popup blends arriving frames and stops cleanly', async ({ page }, tes
         : url.endsWith('/frame') ? { ready: true, status: 'running', n_bursts: ++burst, n_positions: baseline.length,
           positions: baseline.map(p => ({ ...p, backbone_position: p.backbone_position.map((x, i) => x + (i === 0 ? burst * .3 : 0)) })) }
           : { ok: true }
+    if (url.endsWith('/frame') && captureError) body.error = 'frame: capture unavailable'
     if (url.endsWith('/frame') && burst === 8) await new Promise(resolve => setTimeout(resolve, 900))
     return route.fulfill({ json: body })
   })
@@ -70,6 +71,10 @@ test('live popup blends arriving frames and stops cleanly', async ({ page }, tes
   await popup.locator('summary').click()
   await expect(popup.locator('.live-timing')).toContainText('Buffer stalls: 0')
   await page.screenshot({ path: testInfo.outputPath('live-buffer.png') })
+  captureError = true
+  await expect(page.locator('#oxdna-jobs-live-status')).toContainText('snapshot unavailable')
+  captureError = false
+  await expect(page.locator('#oxdna-jobs-live-status')).not.toContainText('snapshot unavailable')
   await popup.getByLabel('Smooth', { exact: true }).uncheck()
   await page.evaluate(() => window.liveTest.stop())
   await expect(popup).toBeHidden()

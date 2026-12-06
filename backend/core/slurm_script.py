@@ -321,8 +321,13 @@ def _sbatch_directives(job_name: str, resources: dict, gpu: bool) -> list[str]:
         f"#SBATCH --ntasks={resources['cores']}",
         f"#SBATCH --time={resources['walltime']}",
         f"#SBATCH --mem={resources['mem_gb']}GB",
-        f"#SBATCH --qos={resources['qos']}",
     ]
+    if resources.get('qos'):
+        lines.append(f"#SBATCH --qos={resources['qos']}")
+    if resources.get('account'):
+        if not re.fullmatch(r'[A-Za-z0-9_-]+', resources['account']):
+            raise ValueError('Invalid Slurm account')
+        lines.append(f"#SBATCH --account={resources['account']}")
     if gpu:
         n_gpus = resources.get("gpus", 1)
         # aa100 requires a TYPED GRES (gpu:a100-40gb:N); a bare gpu:N is rejected.

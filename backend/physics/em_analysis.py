@@ -12,6 +12,8 @@ import time
 
 import numpy as np
 
+from backend.physics.em_limits import MAX_PARTICLES, admit_multipole_order, exterior_mask
+
 GOLD_TABLE = Path(__file__).resolve().parents[1] / 'data/photophysics/gold_johnson_christy.yml'
 
 
@@ -36,8 +38,8 @@ def gold_permittivity(wavelength_nm=520.0):
 def analysis_geometry(particles):
     centers = np.array([p['center_nm'] for p in particles], dtype=float)
     radii = np.array([p['diameter_nm'] / 2 for p in particles], dtype=float)
-    if not (1 <= len(particles) <= 4) or centers.shape != (len(particles), 3):
-        raise ValueError('Select a scene containing one to four gold spheres.')
+    if not (1 <= len(particles) <= MAX_PARTICLES) or centers.shape != (len(particles), 3):
+        raise ValueError(f'Select a scene containing 1–{MAX_PARTICLES} gold spheres.')
     if not np.all(np.isfinite(centers)) or not np.all(np.isfinite(radii)) or np.any((radii < 2.5) | (radii > 50)):
         raise ValueError('Finite coordinates and gold diameters from 5 to 100 nm are required.')
     gaps = [float(np.linalg.norm(centers[j] - centers[i]) - radii[i] - radii[j])
@@ -135,16 +137,18 @@ def solve(payload, *, reference=False, arrays=False):
         points = np.stack(np.meshgrid(*axes, indexing='ij'), axis=-1).reshape(-1, 3)
         shape = [resolution] * 3
         sampling_info = {'layout': 'uniform', 'sample_count': len(points)}
-    outside = np.all(np.linalg.norm(points[:, None, :] - centers[None, :, :], axis=-1) > radii[None, :] + 0.05, axis=1)
+    outside = exterior_mask(points, centers, radii)
     probes = points[outside][::max(1, int(outside.sum()) // 160)]
     # Add gap-axis probes so a sparse volume sample cannot miss the interparticle gap.
+    probe_batches = [probes]
     for i in range(len(centers)):
         for j in range(i + 1, len(centers)):
             direction = centers[j] - centers[i]
             direction /= np.linalg.norm(direction)
             a, b = centers[i] + direction * (radii[i] + .1), centers[j] - direction * (radii[j] + .1)
-            probes = np.vstack([probes, np.linspace(a, b, 25)])
-    probes = probes[np.all(np.linalg.norm(probes[:, None, :] - centers[None, :, :], axis=-1) > radii[None, :] + .05, axis=1)]
+            probe_batches.append(np.linspace(a, b, 25))
+    probes = np.concatenate(probe_batches)
+    probes = probes[exterior_mask(probes, centers, radii)]
     # Probe convergence stays on the qualified CPU path; tiny GPU launches would
     # add overhead and should not change the selected truncation order.
     probe_field = evaluate_field
@@ -158,6 +162,7 @@ def solve(payload, *, reference=False, arrays=False):
     preparation_seconds = time.monotonic() - started
     convergence_started = time.monotonic()
     for order in (4, 6, 8, 10, 12):
+        admit_multipole_order(len(particles), order)
         cluster = miepy.sphere_cluster(position=centers, radius=radii,
             material=miepy.constant_material(eps=eps), source=source, wavelength=wavelength,
             lmax=order, medium=miepy.constant_material(index=1.333))
@@ -174,8 +179,7 @@ def solve(payload, *, reference=False, arrays=False):
     convergence_seconds = time.monotonic() - convergence_started
     field_started = time.monotonic()
     def sample(sample_points):
-        mask = np.all(np.linalg.norm(sample_points[:, None, :] - centers[None, :, :], axis=-1)
-                      > radii[None, :] + .05, axis=1)
+        mask = exterior_mask(sample_points, centers, radii)
         intensity = np.zeros(len(sample_points))
         indices = np.flatnonzero(mask)
         batch = 65536 if compute == 'gpu' else 2048

@@ -152,13 +152,13 @@ describe('initAssemblyPointer · onAssemblyClick', () => {
     expect(t.deps.assemblyRenderer.pickInstance).not.toHaveBeenCalled()
   })
 
-  it('selecting a new instance sets activeInstanceId and arms the gizmo', async () => {
+  it('selecting a new instance sets activeInstanceId without activating Move/Rotate', async () => {
     const t = setup({ activeInstanceId: null })
     t.deps.assemblyRenderer.pickInstance.mockReturnValue({ id: 'inst-A' })
     await t.onAssemblyClick(ev())
     expect(t.store.getState().activeInstanceId).toBe('inst-A')
     expect(t.getSelectedPartJoint()).toBeNull()           // newId !== prevId → cleared
-    expect(t.deps.activateTranslateRotateTool).toHaveBeenCalledTimes(1)
+    expect(t.deps.activateTranslateRotateTool).not.toHaveBeenCalled()
   })
 
   it('clicking empty space clears the active instance and does not arm a gizmo', async () => {

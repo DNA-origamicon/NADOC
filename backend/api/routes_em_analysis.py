@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import sys
 
+from backend.physics.em_limits import MAX_PARTICLES
 from backend.rendering.em_interpolation import encode_display_result
 from starlette.responses import Response
 
@@ -36,7 +37,7 @@ class DNAShell(BaseModel):
 
 class EMRequest(BaseModel):
     model_config = ConfigDict(extra='forbid')
-    particles: list[Particle] = Field(min_length=1, max_length=4)
+    particles: list[Particle] = Field(min_length=1, max_length=MAX_PARTICLES)
     wavelength_nm: float = Field(default=520, ge=187.9, le=1937, allow_inf_nan=False)
     polarization: Literal['parallel', 'perpendicular'] = 'parallel'
     resolution: Literal[25, 33, 49] = 33

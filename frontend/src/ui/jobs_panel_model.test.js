@@ -499,5 +499,5 @@ it('shows a static download-queue badge instead of running simulation progress',
   expect(row.statusKey).toBe('download-queued')
   expect(row.isActive).toBe(false)
   expect(row.progressFraction).toBe(null)
-  expect(statusBadge(row.statusKey).label).toBe('Finished on Alpine — waiting to download')
+  expect(statusBadge(row.statusKey).label).toBe('Finished remotely — waiting to download')
 })

@@ -292,3 +292,13 @@ def test_verification_greps_are_sigpipe_safe():
     assert "grep -q" not in s
     assert 'grep "Linux-x86_64-multicore-CUDA" >/dev/null' in s
     assert 'grep "Tcl_CreateInterp" >/dev/null' in s
+
+
+def test_delta_build_uses_allocation_and_gpu_partition_without_alpine_qos():
+    script = _script(partition="gpuA100x4", qos="", account="test-delta-gpu",
+                     gpus=1, mem_gb=32, modules=["gcc-native/14", "cuda/12.9", "cmake/3.31.8"])
+    assert "#SBATCH --account=test-delta-gpu" in script
+    assert "#SBATCH --gpus=1" in script
+    assert "#SBATCH --mem=32G" in script
+    assert "#SBATCH --qos" not in script
+    assert "module load gcc-native/14 cuda/12.9 cmake/3.31.8" in script

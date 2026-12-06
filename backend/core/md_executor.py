@@ -334,7 +334,7 @@ async def _upload_package(conn, plan, scratch_dir, workspace_dir, job, *, gpu,
                 unit for unit in units if unit[1] not in small_names]
         total_bytes = sum(p.stat().st_size for p, _, _, _ in units)
         uploaded_bytes = files_done = 0
-        submit_progress("upload", "Uploading prepared package to Alpine…", 0.08,
+        submit_progress("upload", f"Uploading prepared package to {(job.cluster_name or 'alpine').title()}…", 0.08,
                         files_done=0, files_total=len(plan), bytes_done=0,
                         bytes_total=total_bytes)
         await conn.mkdir_p(scratch_dir)
@@ -363,10 +363,13 @@ async def _upload_package(conn, plan, scratch_dir, workspace_dir, job, *, gpu,
 # ── Async orchestration (drive from the main-loop async endpoints/supervisor) ──
 
 
-def _default_conn():
-    from backend.core import cluster_ssh
+def _default_conn(cluster_name=None):
+    from backend.core.cluster_sessions import manager_for_cluster
+    return manager_for_cluster(cluster_name)
 
-    return cluster_ssh.get_manager()
+
+def _job_conn(job):
+    return _default_conn(job.cluster_name) if job.cluster_name and job.cluster_name != 'alpine' else _default_conn()
 
 
 def _early_stop_on(job: MdJob, manifest: dict) -> bool:
@@ -422,7 +425,7 @@ async def _prepare_alpine_wc_plan(package_dir: Path, name_stem: str) -> Path:
         )
     except Exception as exc:  # noqa: BLE001 — turn a hidden no-skip into a hard preflight
         raise RuntimeError(
-            "Could not prepare Alpine relaxation skip acceleration: the local "
+            "Could not prepare cluster relaxation skip acceleration: the local "
             f"Watson-Crick pair plan failed ({exc})."
         ) from exc
 
@@ -469,7 +472,7 @@ async def submit_job(
         raise ValueError("Gold remote execution requires separate runtime and restart qualification")
     if job.restart_snapshot:
         raise ValueError("Preserved attempts are read-only")
-    conn = conn or _default_conn()
+    conn = conn or (_default_conn(profile.name) if profile.name != 'alpine' else _default_conn())
     if job.slurm_job_id:
         logger.info(
             "[%s] already submitted as SLURM %s; skipping re-submit",
@@ -486,6 +489,7 @@ async def submit_job(
         """Persist the cluster hand-off while this long request is still running."""
         job.remote_submit_progress = {
             "phase": phase,
+            "cluster_name": profile.name,
             "label": label,
             "fraction": max(0.0, min(1.0, float(fraction))),
             "updated_at": time.time(),
@@ -493,8 +497,13 @@ async def submit_job(
         }
         job.save(workspace_dir)
 
-    submit_progress("preflight", "Checking cluster launch requirements…", 0.03)
+    job.cluster_name = profile.name
+    job.execution_target = "alpine"
+    submit_progress("preflight", f"Checking {profile.name.title()} launch requirements…", 0.03)
 
+    if profile.name == 'delta':
+        from backend.core.delta_execution import validate_launch
+        profile = await validate_launch(conn, profile, resources)
     paths = resolve_paths(profile, user, job.job_id)
     scratch_dir = paths["scratch_dir"]
 
@@ -633,6 +642,10 @@ async def submit_job(
     submit_progress("sbatch", "Sending the job to the Slurm scheduler…", 0.95)
     remote_sbatch = f"{scratch_dir}/{_SBATCH_NAME}"
     await _put_text(conn, sbatch, remote_sbatch, workspace_dir, job)
+    if profile.name == 'delta':
+        check = await conn.run(f"cd {_shq(scratch_dir)} && sbatch --test-only {_SBATCH_NAME}")
+        if check.rc:
+            raise RuntimeError(f"Delta rejected this allocation request: {check.stderr or check.stdout}")
     res = await conn.run(f"cd {_shq(scratch_dir)} && sbatch {_SBATCH_NAME}")
     if res.rc != 0:
         raise RuntimeError(f"sbatch failed (rc={res.rc}): {res.stderr or res.stdout}")
@@ -700,7 +713,7 @@ async def poll_status(job: MdJob, *, conn=None) -> tuple[str, str]:
     fall back to ``sacct``.  A job absent from both (e.g. purged accounting) is
     treated as ``completed`` — the outputs, if any, are fetched and health recomputed.
     """
-    conn = conn or _default_conn()
+    conn = conn or _job_conn(job)
     jid = job.slurm_job_id
     if not jid:
         return ("", "running")
@@ -741,14 +754,14 @@ async def poll_status(job: MdJob, *, conn=None) -> tuple[str, str]:
             "--parsable2 --noheader",
         )
         if sa.rc:
-            raise RuntimeError(f"Alpine accounting query failed: {sa.stderr[-1000:]}")
+            raise RuntimeError(f"Cluster accounting query failed: {sa.stderr[-1000:]}")
         diagnostics = parse_sacct_diagnostics(sa.stdout, jid)
         if diagnostics:
             job.slurm_diagnostics = diagnostics
         raw = parse_state_lines(sa.stdout).get(jid)
     if raw is None:
         if queue_failed:
-            raise RuntimeError("Alpine queue unavailable and accounting has no job state; retrying later")
+            raise RuntimeError("Cluster queue unavailable and accounting has no job state; retrying later")
         return ("", "completed")
     return (raw, map_slurm_state(raw))
 
@@ -759,7 +772,7 @@ async def poll_remote_progress(job: MdJob, *, conn=None) -> bool:
     top-level ``*.log`` (started) in one ``ls`` — no file transfer.  Updates segment
     statuses + ``current_segment_idx`` in place; returns True if progress advanced.
     """
-    conn = conn or _default_conn()
+    conn = conn or _job_conn(job)
     scratch = job.remote_scratch_dir
     if not scratch or not job.segments:
         return False
@@ -957,13 +970,16 @@ async def resume_job(
     """
     if job.restart_snapshot:
         raise ValueError("A preserved attempt is read-only; resume the active job instead")
-    conn = conn or _default_conn()
+    conn = conn or _job_conn(job)
     scratch = job.remote_scratch_dir
     if not scratch:
         raise RuntimeError("no remote scratch dir to resume into")
     if resources:
         # Reviewed/edited resources for the resumed run (e.g. a longer walltime).
         job.resources = resources
+    if profile.name == 'delta':
+        from backend.core.delta_execution import validate_launch
+        profile = await validate_launch(conn, profile, job.resources)
     package_dir = job.package_dir(workspace_dir)
     manifest = _read_manifest(package_dir)
 
@@ -1158,9 +1174,9 @@ async def fetch_outputs(job: MdJob, workspace_dir: Path, *, conn=None) -> bool:
 
 
 async def _fetch_outputs_admitted(job, workspace_dir, *, conn=None):
-    conn = conn or _default_conn()
+    conn = conn or _job_conn(job)
     from backend.core.alpine_worker import WorkerClient
-    if isinstance(conn, WorkerClient):
+    if isinstance(conn, WorkerClient) and getattr(conn, 'detached_transfers', True):
         return await conn.fetch_outputs(job, workspace_dir)
     key = str(job.job_dir(workspace_dir).resolve())
     lock = _FETCH_LOCKS.setdefault(key, asyncio.Lock())
@@ -1190,7 +1206,7 @@ async def _fetch_outputs_locked(job: MdJob, workspace_dir: Path, *, conn=None) -
     compute output, routinely tens of GB each, while CURC's projects quota is only
     250 GB and is not intended for job I/O.
     """
-    conn = conn or _default_conn()
+    conn = conn or _job_conn(job)
     scratch = job.remote_scratch_dir
     if not scratch:
         return True
@@ -1449,7 +1465,7 @@ def verify_local_download(job: MdJob, workspace_dir: Path) -> bool:
 
 async def remote_output_inventory(job: MdJob, *, conn=None) -> dict[str, int]:
     """Remote result files and exact byte sizes; empty is never a verified download."""
-    conn = conn or _default_conn()
+    conn = conn or _job_conn(job)
     scratch = job.remote_scratch_dir
     if not scratch:
         return {}
@@ -1475,7 +1491,7 @@ async def cancel_job(job: MdJob, *, conn=None) -> bool:
     """Cancel the allocation, or verify a scoped compute-node stop on scheduler failure."""
     from backend.core.alpine_cancel import cancel_job as cancel
 
-    return await cancel(job, conn=conn or _default_conn())
+    return await cancel(job, conn=conn or _job_conn(job))
 
 
 class _SkipHealth(Exception):
@@ -1537,7 +1553,7 @@ async def reconcile_remote_job(job: MdJob, workspace_dir: Path, *, conn=None, de
     - cancelled        → mark stopped.
     - failed           → fetch what exists (for logs), mark failed.
     """
-    conn = conn or _default_conn()
+    conn = conn or _job_conn(job)
     from backend.core.alpine_restart import observe
 
     try:
@@ -1778,24 +1794,32 @@ def _needs_remote_reconcile(job: MdJob, *, recover_incomplete: bool = False) -> 
 
 
 async def poll_remote_jobs(
-    workspace_dir: Path, *, conn=None, recover_incomplete: bool = False
+    workspace_dir: Path, *, conn=None, recover_incomplete: bool = False, cluster_name=None
 ) -> list[str]:
     """Supervisor pass: reconcile every active (queued/running) Alpine job.
 
     Only runs when the session is connected — a disconnected/expired session leaves
     remote jobs as-is (viewable offline from job.json).  Returns reconciled ids.
     """
-    conn = conn or _default_conn()
+    if conn is None:
+        touched = []
+        for name in ('alpine', 'delta'):
+            session = _default_conn() if name == 'alpine' else _default_conn(name)
+            if session.is_connected():
+                touched.extend(await poll_remote_jobs(workspace_dir, conn=session,
+                    recover_incomplete=recover_incomplete, cluster_name=name))
+        return touched
+    cluster_name = cluster_name or ('delta' if 'delta.ncsa' in str(getattr(conn, 'host', '') or '') else 'alpine')
     if not getattr(conn, "is_connected", lambda: False)():
         return []
     from backend.core import alpine_deletion
     from backend.core.cluster_ssh import ClusterSSHError
-    await alpine_deletion.drain(workspace_dir, conn)
+    await alpine_deletion.drain(workspace_dir, conn, cluster_name=cluster_name)
     from backend.core.alpine_download_queue import pending, recovery_order
     from backend.core.alpine_transfer_state import recover_downloads
     touched: list[str] = []
     for job in sorted(MdJob.list_jobs(workspace_dir), key=recovery_order):
-        if job.execution_target != "alpine":
+        if job.execution_target != "alpine" or (job.cluster_name or "alpine") != cluster_name:
             continue
         # Drain a DEFERRED cancel first: a Stop issued while the session was down set
         # pending_scancel (the job is already stopped locally).  Now that we're connected,
@@ -1852,7 +1876,7 @@ async def poll_remote_jobs(
             logger.exception("[%s] remote reconcile failed", job.job_id)
     # Reattach scheduler-owned transfers first; stopped/preserved snapshots must
     # not jump ahead of an existing download when an older worker is still alive.
-    await recover_downloads(workspace_dir, conn, reconnect=recover_incomplete)
+    await recover_downloads(workspace_dir, conn, reconnect=recover_incomplete, cluster_name=cluster_name)
     return touched
 
 

@@ -282,6 +282,10 @@ class RunpodError(RuntimeError):
     pass
 
 
+class RunpodCapacityError(RunpodError):
+    """Provider explicitly rejected allocation; no pod was created."""
+
+
 # ── Where the key comes from ─────────────────────────────────────────────────
 # Resolution order — env var, then key file — is IDENTICAL to every script in
 # experiments/exp43_runpod_bench/ (balance.py:43, pod_watchdog.py:104,
@@ -599,7 +603,13 @@ class RunpodClient:
             )
         body = response.json()
         if body.get("errors"):
-            raise RunpodError(f"RunPod GraphQL create failed: {body['errors']}")
+            errors = body["errors"]
+            if not (body.get("data") or {}).get("podFindAndDeployOnDemand") and all(
+                (error.get("extensions") or {}).get("code") == "SUPPLY_CONSTRAINT"
+                for error in errors
+            ):
+                raise RunpodCapacityError("RunPod has no host available for the requested specifications")
+            raise RunpodError(f"RunPod GraphQL create failed: {errors}")
         data = (body.get("data") or {}).get("podFindAndDeployOnDemand") or {}
         return parse_pod(data)
 
@@ -723,7 +733,7 @@ class RunpodClient:
                 return await self.create_pod(payload)
             except RunpodError as exc:
                 message = str(exc).lower()
-                if not any(marker in message for marker in (
+                if not isinstance(exc, RunpodCapacityError) and not any(marker in message for marker in (
                     "no instances", "no longer any instances", "supply_constraint",
                     "insufficient capacity", "no available resources",
                 )):

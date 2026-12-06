@@ -75,11 +75,19 @@ def _mounted_paths() -> list[Path]:
     return sorted(set(paths), key=str)
 
 
+def _available_location(path: Path) -> bool:
+    """A stale optional mount must not prevent browsing another directory."""
+    try:
+        return path.is_dir()
+    except OSError:
+        return False
+
+
 def _locations() -> list[dict]:
     locations = [{"name": "Home", "path": str(Path.home())},
                  {"name": "Filesystem root", "path": str(Path(Path.home().anchor))}]
     for path in _mounted_paths():
-        if not path.is_dir():
+        if not _available_location(path):
             continue
         drive = re.fullmatch(r"/mnt/([a-zA-Z])", str(path))
         name = f"Windows drive ({drive[1].upper()}:)" if drive else f"Drive: {path.name or path}"
@@ -91,7 +99,7 @@ def _locations() -> list[dict]:
             pass
         locations.append(item)
     for path in (Path("/mnt"), Path("/media"), Path("/run/media")):
-        if path.is_dir():
+        if _available_location(path):
             locations.append({"name": f"Browse {path}", "path": str(path)})
     return locations
 

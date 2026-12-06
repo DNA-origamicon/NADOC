@@ -253,6 +253,7 @@ export function initMdIonPaths(scene, _getCenter = () => new THREE.Vector3(), { 
       const lines = new LineSegments2(geometry,
         new LineMaterial({ color: 0xffffff, linewidth: width, vertexColors: true }))
       lines.name = `ionPaths-${name}`
+      lines.userData.ionPath = true
       group.add(lines); pathBatches.push({ lines, ranks, ends, frames, name })
     }
     recolorPaths()

@@ -33,6 +33,7 @@ def runtime_dir() -> Path:
 
 
 class WorkerClient:
+    worker_module = 'backend.core.alpine_worker'
     def __init__(self, directory: Path | None = None):
         self.directory = directory or runtime_dir()
 
@@ -86,7 +87,7 @@ class WorkerClient:
             pass
         with (self.directory / 'worker.log').open('ab') as log:
             process = subprocess.Popen(
-                [sys.executable, '-m', 'backend.core.alpine_worker', str(self.directory)],
+                [sys.executable, '-m', self.worker_module, str(self.directory)],
                 cwd=ROOT, stdin=subprocess.DEVNULL, stdout=log, stderr=log,
                 start_new_session=True, close_fds=True)
         # Reap when possible without making the subprocess a child task of uvicorn.

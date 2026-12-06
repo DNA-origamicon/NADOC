@@ -71,6 +71,17 @@ async def run_watchdog(
         owner_alive = process_identity_alive(
             args.owner_pid, args.owner_start_ticks
         )
+        # Only a confirmed video supervisor can replace local process liveness.
+        # The independent absolute spending deadline is never extended.
+        remote_record = getattr(args, 'remote_owner_record', None)
+        if remote_record:
+            try:
+                from backend.video.durable import remote_owned
+                job = json.loads(Path(remote_record).read_text())
+                owner_alive = owner_alive or (job.get('pod_id') == args.pod_id and
+                    job.get('deadline') == args.deadline and remote_owned(job))
+            except (OSError, ValueError):
+                pass
         decision = decide_watchdog_action(
             pod_present=pod_present,
             owner_alive=owner_alive,
@@ -130,6 +141,7 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--campaign-ledger", type=Path)
     parser.add_argument("--campaign-cap-usd", type=float, default=10.0)
     parser.add_argument("--poll-seconds", type=float, default=30.0)
+    parser.add_argument("--remote-owner-record", type=Path)
     return parser
 
 

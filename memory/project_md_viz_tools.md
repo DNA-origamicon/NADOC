@@ -21,6 +21,13 @@ overlays, alignment, and atomistic/surface representations. Detailed incident hi
 
 ## Current state
 
+- Nanopore ion controls (2026-12-03): paths/vector switches retain their pending
+  shared request, including switches during average-representation application.
+  Progress accepts the shared flex reader's `backfill` stage instead of appearing
+  stalled while averaging. Saved trajectories and analysis sampling are unchanged.
+  Regression coverage: `md_ion_paths_controls.test.js`,
+  `md_ion_paths_progress.test.js`, and `namd_ion_controls.spec.js`.
+
 - UV analysis acceleration and frame settings (2026-11-30): streaming PSF
   metadata + raw reactive-prefix reads/cache replace solvent-wide loading for
   PSF/DCD jobs; original geometry and per-frame SQLite commits remain unchanged.
@@ -173,6 +180,24 @@ overlays, alignment, and atomistic/surface representations. Detailed incident hi
   temporary workspaces were removed. Full frontend suite: 10,462 passed, one skipped;
   final focused checks: 90 passed. Earlier browser attempts retained separately
   document binary-fixture and pre-navigation WebSocket-interception corrections.
+
+- P1 local unpaired-base imaging correction (2026-12-02): job `0d96d961b549`,
+  raw indices2100–2150, especially2126. `snap_mask` previously restored two
+  unpaired phosphate rows after the rest of their strands moved one cell,
+  creating up to4.975nm backbone steps. Eligible anchors now vote for one integer
+  lattice shift per connected strand; all its rows follow it, including unpaired
+  bases. Entirely unanchored strands remain unchanged. Python/C++ implementations
+  agree; all51 recorded frames retain the intact assembly and every intra-strand
+  vector, maximum step0.780nm. Derived trajectory cache version5 invalidates old
+  displayed/analysis positions; already-loaded browser playback needs reloading.
+  Real-coordinate regression fixture: `md_p1_local_unpaired_images.json`.
+  Validation:116 focused backend/native/cache tests and real-job Full playback
+  (94 displayed backbone positions match committed raw frame2126 within0.0001nm).
+  Browser checks must dispatch slider change/release after input: input alone
+  intentionally leaves drag-preview geometry visible.
+  Evidence: `.development-artifacts/p1-wrapping-20261202/`; source DCD/topology
+  unchanged, no authored structures. This also corrects the older comments that
+  described preserving unpaired rows independently of their connected strand.
 
 - P1 RunPod periodic-image correction (2026-10-12): shared reassembly includes
   the intact, sequentially unwrapped assembly as a scored candidate and rounds

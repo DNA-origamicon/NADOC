@@ -338,7 +338,7 @@ export class FigurePass extends Pass {
       const m = obj.material
       // Helper geometry: grid, axes, debug lines, point clouds, billboards.
       // None of these are surfaces, so none should generate a contour.
-      const isHelper = obj.isLine || obj.isLineSegments || obj.isLineLoop
+      const isHelper = obj.isLine || obj.isLineSegments || obj.isLineLoop || obj.isLineSegments2
         || obj.isPoints || obj.isSprite
       if (!isHelper && !obj.isMesh && !obj.isInstancedMesh) return
       const skip = isHelper

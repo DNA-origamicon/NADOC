@@ -67,6 +67,8 @@ from backend.api.routes_assembly_polymerize import router as assembly_polymerize
 from backend.api.routes_assembly_validation import router as assembly_validation_router
 from backend.api.routes_design_readiness import router as design_readiness_router
 from backend.api.routes_assembly_workspace import router as assembly_workspace_router
+from backend.api.assembly_edit_context import router as assembly_edit_context_router
+from backend.api.assembly_source_update_command import router as assembly_source_update_router
 from backend.api.routes_presentations import router as presentations_router
 from backend.api.routes_camera_poses import router as camera_poses_router
 from backend.api.routes_cluster import router as cluster_router
@@ -86,6 +88,7 @@ from backend.api.routes_export_md import router as export_md_router
 from backend.api.routes_export_structure import router as export_structure_router
 from backend.api.routes_extensions import router as extensions_router
 from backend.api.routes_feature_log import router as feature_log_router
+from backend.api.routes_multi_view import router as multi_view_router
 from backend.api.routes_part_element_copy import router as part_element_copy_router
 from backend.api.routes_part_cadnano_import import router as part_cadnano_import_router
 from backend.api.routes_sequences import router as sequences_router
@@ -171,6 +174,8 @@ async def _md_supervisor_loop() -> None:
     Runs the (blocking) supervisor pass in a worker thread so health-check I/O
     never stalls the event loop.  Resilient to per-pass errors.
     """
+    if os.environ.get('NADOC_DISABLE_MD_SUPERVISOR') == '1':
+        return  # Isolated browser servers must not adopt the user's live jobs.
     while True:
         try:
             from backend.core.md_preparation_recovery import resume_preparations
@@ -200,6 +205,8 @@ async def _md_supervisor_loop() -> None:
         try:
             from backend.core.md_executor import poll_remote_jobs
 
+            from backend.core.cluster_engine_supervisor import poll_cluster_engines
+            await asyncio.to_thread(poll_cluster_engines, _WORKSPACE_DIR)
             touched = await poll_remote_jobs(_WORKSPACE_DIR)
             if touched:
                 logger.info("MD supervisor polled remote jobs: %s", ", ".join(touched))
@@ -369,9 +376,14 @@ async def lifespan(app: FastAPI):
     from backend.api import routes_runpod
 
     runpod_connect = asyncio.create_task(routes_runpod.autoconnect())
+    from backend.video.durable_recovery import recovery_loop
+    video_recovery = asyncio.create_task(recovery_loop())
     yield
     # FIRST shutdown instruction: setting this after even one await has killed live pods.
     _begin_runpod_reload_handoff()
+    video_recovery.cancel()
+    with contextlib.suppress(asyncio.CancelledError):
+        await video_recovery
     from backend.api.vr_lifecycle import shutdown as shutdown_vr
     await asyncio.to_thread(shutdown_vr)
     await asyncio.to_thread(shutdown_tours)
@@ -479,6 +491,7 @@ app.include_router(chain_sim_router, prefix="/api")
 app.include_router(simulate_router, prefix="/api")
 app.include_router(extensions_router, prefix="/api")
 app.include_router(feature_log_router, prefix="/api")
+app.include_router(multi_view_router, prefix="/api")
 app.include_router(part_element_copy_router, prefix="/api")
 app.include_router(part_cadnano_import_router, prefix="/api")
 app.include_router(deformation_router, prefix="/api")
@@ -534,6 +547,8 @@ app.include_router(assembly_polymerize_router, prefix="/api")
 app.include_router(assembly_validation_router, prefix="/api")
 app.include_router(design_readiness_router, prefix="/api")
 app.include_router(assembly_workspace_router, prefix="/api")
+app.include_router(assembly_edit_context_router, prefix="/api")
+app.include_router(assembly_source_update_router, prefix="/api")
 app.include_router(presentations_router, prefix="/api")
 app.include_router(jobs_router, prefix="/api")
 app.include_router(md_router, prefix="/api")

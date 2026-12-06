@@ -160,3 +160,115 @@ def test_returned_values_do_not_alias_saved_result(source):
     first = item.load()
     first['nucleotides'][0]['backbone_position'][0] = 999
     assert item.load()['nucleotides'][0]['backbone_position'][0] == 1.
+
+
+def test_locked_initialization_closes_connection_and_recovers(tmp_path, monkeypatch):
+    path = tmp_path / 'contended.sqlite3'
+    connect = sqlite3.connect
+    opened = []
+
+    def tracked_connect(*args, **kwargs):
+        db = connect(*args, **kwargs)
+        opened.append(db)
+        return db
+
+    # A real independent writer holds the fresh schema unavailable beyond the
+    # disposable cache's short wait. Retain the failed handle so GC cannot hide
+    # an initialization leak.
+    blocker = connect(path)
+    try:
+        blocker.execute('BEGIN EXCLUSIVE')
+        monkeypatch.setattr(cache.sqlite3, 'connect', tracked_connect)
+        with pytest.raises(sqlite3.OperationalError, match='locked'):
+            cache._connect(path)
+        assert len(opened) == 1
+        with pytest.raises(sqlite3.ProgrammingError, match='closed'):
+            opened[0].execute('SELECT 1')
+        blocker.rollback()
+        recovered = cache._connect(path)
+        try:
+            assert recovered.execute('SELECT count(*) FROM results').fetchone() == (0,)
+        finally:
+            recovered.close()
+    finally:
+        blocker.close()
+        for db in opened:
+            db.close()
+
+
+def test_writer_does_not_discard_a_valid_cache_hit(source):
+    item = cache.DisplayResult(source)
+    payload = {'nucleotides': [], 'helix_axes': []}
+    item.save(payload)
+    blocker = sqlite3.connect(item.path)
+    try:
+        blocker.execute('BEGIN IMMEDIATE')
+        assert item.load() == payload
+        assert item.status == 'hit'
+    finally:
+        blocker.rollback()
+        blocker.close()
+
+
+def test_exclusive_cache_writer_does_not_block_existing_readers(source):
+    item = cache.DisplayResult(source)
+    payload = {'nucleotides': [], 'helix_axes': []}
+    item.save(payload)
+    blocker = sqlite3.connect(item.path)
+    try:
+        blocker.execute('BEGIN EXCLUSIVE')
+        blocker.execute('UPDATE results SET touched=0')
+        assert item.load() == payload
+    finally:
+        blocker.rollback()
+        blocker.close()
+
+
+def test_concurrent_fresh_initialization(tmp_path):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+    path = tmp_path / 'fresh.sqlite3'
+    barrier = Barrier(8)
+    def connect(_):
+        barrier.wait(timeout=5)
+        db = cache._connect(path)
+        try:
+            return db.execute('SELECT count(*) FROM results').fetchone()[0]
+        finally:
+            db.close()
+    with ThreadPoolExecutor(8) as pool:
+        assert list(pool.map(connect, range(8))) == [0] * 8
+
+
+def test_fresh_initialization_across_processes(tmp_path):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+    path = tmp_path / 'multi-process.sqlite3'
+    script = '''
+import sys
+from backend.api.display_result_cache import _connect
+from pathlib import Path
+print('ready', flush=True)
+sys.stdin.readline()
+db = _connect(Path(sys.argv[1]))
+try:
+    assert db.execute('SELECT count(*) FROM results').fetchone() == (0,)
+finally:
+    db.close()
+'''
+    barrier = Barrier(4)
+    def worker(_):
+        with subprocess.Popen([sys.executable, '-c', script, str(path)],
+                              stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                              text=True) as process:
+            try:
+                assert process.stdout.readline().strip() == 'ready'
+                barrier.wait(timeout=20)
+                _, errors = process.communicate('\n', timeout=20)
+                assert process.returncode == 0, errors
+            finally:
+                if process.poll() is None:
+                    process.kill()
+                    process.wait()
+    with ThreadPoolExecutor(4) as pool:
+        list(pool.map(worker, range(4)))

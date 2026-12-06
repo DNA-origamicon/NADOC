@@ -1989,3 +1989,25 @@ def test_remote_resume_refuses_seed_fallback_for_started_stage(tmp_path, alpine,
     with pytest.raises(ValueError, match="refusing to restart"):
         _run(ex.resume_job(job, tmp_path, profile=alpine, conn=conn))
     assert not any("sbatch" in cmd for cmd in conn.runs)
+
+
+@pytest.mark.parametrize("enabled", [True, False])
+def test_delta_skip_acceleration_is_staged_only_when_selected(tmp_path, monkeypatch, enabled):
+    from backend.core import delta_execution
+    profile = delta_execution.delta_profile()
+    resources = dict(account="test-delta-gpu", partition="gpuA100x4", cores=4,
+                     gpus=1, mem_gb=16, walltime="00:05:00", qos="")
+    async def validated(conn, profile, resources):
+        return delta_execution.launch_profile(profile, resources)
+    monkeypatch.setattr(delta_execution, "validate_launch", validated)
+    job = _make_prepared_job(tmp_path)
+    job.cluster_name = "delta"
+    job.early_stop_relax = enabled
+    conn = _submit(job, tmp_path, profile, resources)
+    staged = conn.put_contents
+    # A cached plan may already be part of the prepared package even when disabled.
+    if enabled:
+        assert any(path.endswith("/nadoc_wc_plan.json") for path in staged)
+    assert any(path.endswith("/nadoc_wc_eval.py") for path in staged) == enabled
+    assert any(path.endswith("/nadoc_cutoff_eval.py") for path in staged) == enabled
+    assert job.cluster_name == "delta"

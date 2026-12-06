@@ -144,7 +144,10 @@ Detailed extraction verification lives in the path-scoped [main-init rule](.clau
 ### Part/assembly feature parity
 
 **Ownership boundary (November 27, 2026): assemblies must not edit parts.**
-Open the source part separately, then update all referencing assembly instances.
+Edit the source in the part editor, separately or through the explicit **Edit in
+assembly context** host (authorized December 5, 2026), then update all referencing
+instances in the current assembly. Context mode retains part ownership and records
+its assembly context; see [workflow](docs/assembly_edit_context.md).
 Assembly authoring owns whole-part placement, repetition and connections.
 Part-defined periodic seams may drive assembly polymerization. This overrides
 older embedded-part editing goals; see

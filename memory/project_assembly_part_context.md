@@ -6,6 +6,26 @@ originSessionId: e02ef695-62a3-4cfa-b257-f610fa3635fb
 ---
 # Assembly Part-Context Panels
 
+## Current context editing — December 5, 2026
+
+Stage 1 now uses `ui/assembly_edit_context.js` and `api/assembly_edit_context.py`.
+It hosts an isolated ordinary part document against a frozen assembly backdrop;
+part tools, feature history and cadnano all address that document. Explicit Save
+publishes one native `assembly-replace-sources` command containing every target
+in one assembly undo boundary. Return reuses the resident history prefix and
+revision-confirmed local geometry; complete source/assembly files are saved
+before return. The BigO 30-mer metadata-edit benchmark meets the revised 10 s
+target at 7.39 s; this does not qualify all geometry edits.
+Real browser coverage exercises part extrusion, cadnano synchronization, both
+shared-instance updates and discard/return. Backend coverage includes independent
+part/assembly replay, conflicts and write exclusion. See
+[workflow and limitations](../docs/assembly_edit_context.md).
+
+The older selected-instance camera/animation adapters below are historical
+architecture; they do not implement this new editing host. The “zero tests” and
+“never manually exercised” claims below describe that July audit, not the new
+context mode. Part-owned named states and assembly playback remain deferred.
+
 **Rank:** P2 — authoring shipped without playback; one of the two deferred items landed under a
 different name, the other needs a backend field that doesn't exist yet. Real but niche.
 
@@ -118,6 +138,29 @@ on **`_bluntConnGroup`**, not `_connectorGroup`. Replaced during a later LOD/per
 `scene/assembly_pointer.js:89`, `scene/kinematics_ticker.js:262/337`,
 `scene/assembly_config_animator.js:109`. `_applyFKLive` → `applyFKLive`
 (`scene/assembly_transform.js:96`); `main.js:4806` keeps an alias.
+
+## December 5 expired-context startup
+
+An expired-session 409 on a restored context URL now replaces the URL with the
+original document's normal Welcome startup. The optional Open draft action
+explicitly reopens recovery; there is no silent save, discard or write-through
+relationship. Preserve the application's Welcome-on-reload policy rather than
+restoring assemblies automatically. Browser coverage checks the equivalent
+missing-session response and a second reload; actual server restart/draft
+retention remains a separate manual check.
+
+## December 5 in-place handoff refinement
+
+Normal entry now switches the active request/document scope without navigation
+or a document reset. `assembly_context_scene.js` retains assembly meshes under an
+inverse-placement root; sidebar columns keep their identities and widths, so the
+part remains at the same screen position. `context_part_view.js` separates prior
+part display state from the editing document. Assembly selection is passive until
+Move/Rotate is explicitly activated. The compact banner offers Save & return,
+Discard and Assembly opacity; measurements use ordinary Dimensions. The two
+browser regressions validate continuity, cadnano, source save/discard and bounded
+sub-second cylinder entry. Full-detail software rendering can still exceed the
+two-second target; see `docs/assembly_edit_context.md`.
 
 ## Open items (live as of 2026-07-30)
 

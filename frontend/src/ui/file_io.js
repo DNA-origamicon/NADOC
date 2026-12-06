@@ -152,6 +152,7 @@ export function initFileIo({
   async function savePartToAssembly({ silent = false } = {}) {
     const ctx = getPartEditContext()
     if (!ctx) return null
+    if (ctx.contextSession) return silent ? null : ctx.save()
     const content = await getDesignContent()
     if (!content) {
       if (!silent) showToast('Failed to read design.', { severity: 'error' })
@@ -220,6 +221,10 @@ export function initFileIo({
 
   /** Save As — server-side only.  Updates session identity to the chosen path. */
   async function saveAs() {
+    if (getPartEditContext()?.contextSession) {
+      showToast('Return from assembly context before saving an independent part.', { severity: 'warning' })
+      return false
+    }
     const { currentDesign } = store.getState()
     if (!currentDesign) { showToast('No design to save.', { severity: 'error' }); return }
     const workspacePath = getWorkspacePath()
@@ -359,7 +364,7 @@ export function initFileOpen({
     return raw.replace(/\.[^.]+$/, '') || raw
   }
 
-  async function openPartFromServer(path, name) {
+  async function openPartFromServer(path, name, prepared) {
     const task = tasks.begin()
     if (!task) return false
     showFileLoad('Opening Part')
@@ -369,7 +374,7 @@ export function initFileOpen({
       flAppendLog('Server is reading, migrating and validating the design…')
       resetForNewDesign()
       const partName = _partNameFromPath(path, name)
-      const opened = await api.openLibraryPart(path, partName, { isCancelled: () => task.cancelled })
+      const opened = await api.openLibraryPart(path, partName, { prepared, isCancelled: () => task.cancelled })
       if (await tasks.cancelled(task)) return false
       if (opened) {
         const identityMessages = {
@@ -538,11 +543,12 @@ export function initFileSave({
   getWorkspacePath, getFileHandle,
   getAssemblyWorkspacePath, getAssemblyFileHandle,
   getExportRepActive, setAssemblyWorkspacePath,
-  selfSavedPaths,
+  selfSavedPaths, getPartEditContext = () => null,
 }) {
   // "Save File" dispatch by mode: route to the assembly save path when
   // assemblyActive, else the design save path.
   async function saveDispatch() {
+    if (getPartEditContext()?.contextSession) return fileIo.savePartToAssembly()
     if (store.getState().assemblyActive) {
       await saveAssembly()
       return

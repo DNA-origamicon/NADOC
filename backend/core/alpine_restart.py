@@ -160,7 +160,7 @@ def snapshot_job(job, event, evidence, workspace):
     prior.health_samples = []
     prior.resume_history = []
     prior.error = (
-        "Interrupted by Alpine restart; preserved trajectory, no restart checkpoint."
+        f"Interrupted by {(job.cluster_name or 'alpine').title()} restart; preserved trajectory, no restart checkpoint."
     )
     prior.failure_kind = None
     prior.sampling_relationship = "same-seed restart; independence unverified"

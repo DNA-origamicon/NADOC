@@ -95,3 +95,18 @@ def test_pinned_digest_mismatch_is_rejected_by_both_source_readers(tmp_path):
         _load_design_from_source(source)
     with pytest.raises(ValueError, match='digest'):
         _load_design(source)
+
+
+def test_shared_update_failure_does_not_publish_earlier_instance_changes():
+    from backend.api.assembly_source_update_command import update_instance_sources
+    # Use the native empty assembly/part commands, preserving source history.
+    from backend.api.assembly import create_assembly
+    create_assembly()
+    source = authored_part(21)
+    add_instance(AddInstanceRequest(source={'type': 'inline', 'design': source.model_dump(mode='json')}))
+    original, revision = assembly_state.copy_for_persist()
+    replacement = authored_part(42)
+    with pytest.raises(HTTPException):
+        update_instance_sources([original.instances[0].id, 'missing'], PatchInstanceDesignRequest(content=replacement.to_json()))
+    assert assembly_state.get_or_404() == original
+    assert assembly_state.revision() == revision

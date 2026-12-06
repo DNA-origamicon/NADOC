@@ -153,6 +153,7 @@ class OxdnaJob:
     resources: Optional[dict] = None
     slurm_job_id: Optional[str] = None
     remote_scratch_dir: Optional[str] = None
+    remote_state: Optional[dict] = None
 
     # ── Paths ──────────────────────────────────────────────────────────────────
 

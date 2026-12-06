@@ -45,7 +45,7 @@ function _resolveDocId() {
   return id
 }
 
-const _docId = _resolveDocId()
+let _docId = _resolveDocId()
 
 /** Explicit doc id for this tab, or null when on the default document. */
 export function getDocId() { return _docId }
@@ -89,4 +89,10 @@ export async function mintDocId() {
   } catch { /* fall through */ }
   // Fallback: a client-side id still works (backend creates the session lazily).
   return (crypto.randomUUID?.() ?? String(Date.now())).replace(/-/g, '')
+}
+
+/** In-place editor handoff; callers retire pending requests before switching. */
+export function setDocId(id) {
+  _docId = id === '__default__' ? null : id
+  try { sessionStorage.setItem('nadoc:tab-doc', _docId ?? '__default__') } catch { /* private mode */ }
 }

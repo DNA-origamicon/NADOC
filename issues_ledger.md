@@ -38,7 +38,221 @@ intermediate checks. Investigate fitter initialization/local-frame covariance;
 do not relax detector gates to hide this. No production fix attempted. Evidence
 and exact controls: [honeycomb panel](docs/performance/join_honeycomb_panel.md).
 
+## December 5, 2026 — Generated NP handle loses blank overhang target — FIXED
+
+`NP_poly_test.nadoc` had an unsequenced 10 nt OH1 and an unbound 16 nt NP-1:S1.
+Conjugate Manager's Generate action cleared the selected overhang and retained
+its standalone length default, so Apply created a corona without attachment.
+Generation now uses the selected target's domain length and retains an empty
+sequence target. Apply records its complementary sequence, then creates and
+attaches the handle using native commands. Errors keep the manager open.
+The source file was inspected read-only and remains unchanged.
+
+## December 5, 2026 — BigO context Save & Return — revised target met
+
+The revised ten-second target is met for the benchmarked 30-mer strand-name edit:
+**7.39 s** from Save & Return through rendered assembly readiness (save request
+4.22 s), versus the pre-optimization run stopped after more than four minutes.
+Unchanged return: 4.67 s; unchanged after the edit: 4.48 s. Native batch source
+replacement preserves all prior history and one undo boundary. Compact return
+transport and revision-checked geometry reuse remove redundant work. The 137 MB
+input has 134 MB of feature JSON, so these input sizes do not isolate instance
+count. These are individual cylinder-display trials, not a guarantee for every
+geometry edit or machine. See `docs/assembly_edit_context.md` for evidence and
+scope. ISSUE-23's deferred named-state/playback work remains open.
+
+
+**December 5, 2026 — full-ledger audit complete.** All 375 numbered dossiers
+(including the original ten), 48 other second-level sections and 17 third-level
+sections have been reviewed. Numeric IDs repeat: use title/date. Audit notes
+supersede stale status/queue prose while preserving the original evidence.
+Completion means each item is resolved within its stated scope, updated, or
+categorized for review; it does **not** mean all defects are fixed or the full
+suite is green. New checks, source inspection and historical receipts are labeled
+separately. Detailed validation and nested coverage are in `issues_fix_log.md`.
+
+**Review queue — representative outstanding work; each dossier retains its full scope:**
+
+| Category | Entries / remaining decision | Next action |
+|---|---|---|
+| Actionable software | Partial SQLite ISSUE-311 | Use each recorded repro/ownership boundary; retain failure evidence before a bounded correction. Close Session ISSUE-105 and ordinary video callback ISSUE-285 are resolved with browser acceptance. |
+| Follow-up after stage 1 | ISSUE-23 assembly configuration playback | Edit in assembly context implemented; named part states and internal-state playback remain open. Completed whole-instance playback fixes retained. |
+| Reproduction / app acceptance | ISSUE-22 roll-return; MV-59 native Live stalls; cadnano MV-55/56; remaining VR physical checks | Run the exact requested workflow on the current build; unit success alone does not close user acceptance. |
+| Performance | ISSUE-80 assembly cold load/Full; video preparation ISSUE-297; native preview 200 ms target; EM field-free parity | Measure representative workloads and quality, including cold cost, against unchanged targets. |
+| Molecular / scientific review | ISSUE-163 polymer simulation semantics; ISSUE-164 long extensions; mrDNA zero-step; Corner reference/clash and rod overlap failures | Preserve deferred scope and constants; review concrete native evidence before changing or promoting geometry. |
+| Explicit user deferral / publication | ISSUE-304 local Join example; unreplayed loadout/provenance issues | Respect the recorded deferral and guard refusal; no replacement receipt, flattened part or invented history. |
+| Partial capability | WebM partial endpoints ISSUE-279; D014 raster routing ISSUE-265; unsupported legacy history ISSUE-82; non-native EM reflections | Implement and qualify the missing capability separately from the already-fixed subset. |
+| Missing evidence / infrastructure | Historical absent captures; Windows/WSL upload intermittency; VR transport timeouts; smoke setup failures | Retrieve receipts or reproduce with ownership/timing diagnostics; do not relabel historical claims as current verification. |
+
+The audit changed optional-mount handling, SQLite failure cleanup, and isolation
+of the VR build/tour test subprocess mocks. The follow-up fixed ordinary MP4/WebM
+export and verified both downloads in the running app. No production
+simulation, paid cloud job, molecular structure publication or geometry-policy
+change was performed.
+
+
+## Save & Return blocked by Library progress — December 5 (FIXED)
+
+A 2m07s Working popup identified GET /library/files. Library metadata/disk scans
+now remain local background progress; a held-request browser regression proves
+Save & Return can finish before the scan responds. Shared-source updates avoid
+repeated response encoding and nested transaction copies while preserving recorded
+commands, atomic rollback and one undo boundary. Bounded return timings: 0.35 s
+for resized geometry and 1.46 s for an edited four-instance source; see fix log.
+
+## Existing instance-history input-edit regression — December 5 (OPEN)
+
+`test_editing_instance_history_command_replays_later_assembly_operations` fails
+because `assembly_input_schema.command_schema` rejects the part-owned
+`assembly-instance-history-change` operation; the synchronous evaluation-job test
+adapter then releases its work slot twice. Reproduced with the pre-optimization
+recorded-command implementation as well as the current code. Nine sibling tests
+passed. Reconcile that test's editor contract and failure cleanup separately;
+this does not invalidate the independently passing context-save/replay tests.
+
+## Expired assembly-context startup URL — December 5 (FIXED; validation in fix log)
+
+A browser-restored `edit-context=1` URL repeatedly opened the expired-session
+recovery panel after the server lost its in-memory session. Startup now replaces
+that URL with the original document's normal Welcome entry, retaining an optional
+Open draft action. No draft is discarded or published. Explicit draft recovery
+still opens the recovery card; non-expiration failures remain visible.
+
+## Assembly-context Full-detail latency — December 5 follow-up to ISSUE-80 (OPEN)
+
+The in-place context handoff meets the two-second entry target on the tested
+rotated small part and four cylinder instances of a 20-helix × 210-bp source
+(0.52–0.84 s). A Full-detail variant submitted 6.7 million triangles/frame in
+headless software rendering and took 16.1 s through the banner observation;
+profiling attributed most delay before the backend response was consumed.
+This is retained performance evidence, not a universal speed acceptance.
+Production Full-detail GPU timing and rendering/response contention remain to
+qualify. Context entry itself no longer navigates, resets or rebuilds the assembly.
+See `docs/assembly_edit_context.md` and the dated fix-log entry.
+
+## ISSUE-304 — Local Join example withheld; upstream rewrite owns replacement (2026-12-05, DEFERRED)
+
+**Goal audit 2026-12-05 — USER-DEFERRED / PUBLICATION BLOCKED.** The retained
+beveled-example-audit.log still contains the exact design/report hash mismatch. The upstream
+rewrite is already integrated, but that does not validate this local example. Preserve the
+explicit instruction not to repair/publish it. Review action: decide whether the obsolete
+example should remain deferred or be retired; any replacement must use the upstream
+authoring path and a matching guarded review receipt.
+
+Before publishing the untracked `Shared Designs/Join Examples/Beveled end-to-end.nadoc`,
+the mandatory agent structure guard rejected its supplied bond-review receipt:
+`DESIGN_BOND_REVIEW_REQUIRED: Review design_sha256 does not match the current design/report`.
+No publication, geometry changes, replacement receipt or history bypass performed.
+Example and review artifacts remain local for Corner development on the other
+computer. Fetch/pull on December 5 found origin/master already at 8c7db0b8; the
+then-current Corner commits were already integrated. A later fetch received
+`f3b52945` and `92f84138`; their Join rewrite is now integrated unchanged. Evidence:
+`.development-artifacts/remaining-session-work-20261205/beveled-example-audit.log`.
+User clarification: Join is being completely rewritten on the other computer;
+that implementation will supersede this machine's Join work. Do not repair or
+publish this local example as part of the remaining-session cleanup.
+
+## ISSUE-303 — [x] Welcome activity lost Delta identity (2026-12-04)
+
+**Goal audit 2026-12-05 — CLOSED / CURRENT SOFTWARE CHECK.** backend/api/routes_jobs.py
+resolves top-level and nested remote.settings.cluster_name and emits it in activity rows;
+job_activity.js selects the Delta label from either saved form. The current
+job_activity.test.js Delta badge/tooltip regression passed in the 61-test file (combined
+focused run: 209 passed, 6.31 s). The native skip-acceleration statement below is retained
+historical evidence, not a newly observed scheduler/job state.
+
+The activity summary omitted cluster_name, resolved GPUs only against Alpine, and
+hardcoded oxDNA as local. Preserve top-level/nested saved cluster identity and
+actual execution target; display Delta GPU/scheduler badges for part and assembly
+rows. Regression coverage includes API, rendering and completion clearing.
+Read-only native evidence also confirms skip acceleration on Delta Slurm 25000605:
+four plateau bridges bypassed 13 relaxation chunks; completed 0:0 in 34m14s.
+
+## ISSUE-302 — [x] Delta parity and destination progress (2026-12-04)
+
+**Goal audit 2026-12-05 — CLOSED SOFTWARE SCOPE / NATIVE QUALIFICATION REVIEW.**
+docs/delta_integration.md explicitly distinguishes intercepted part/assembly launch tests
+from compute-node execution. It still records unqualified SNUPI/mrDNA remote Python/ARBD
+environments and an oxDNA installation build pending at the time of that report. Those are
+unresolved qualification items, not evidence of current live job state. Keep the software
+closure scoped to destination persistence and shared lifecycle; review installed
+environments and native engine results before claiming full execution parity. No remote job
+was started or polled in this audit.
+
+Extend shared cluster execution to oxDNA, SNUPI and mrDNA, including assemblies.
+Persist the actual destination through submission, reconciliation and results;
+show Delta in progress and card details. Native NAMD is verified; other engines
+have UI/API and lifecycle coverage with native qualification explicitly pending.
+See `docs/delta_integration.md`.
+
+## ISSUE-301 — [x] Delta wizard selection did not select a remote execution target (2026-12-04)
+
+**Goal audit 2026-12-05 — CLOSED SOFTWARE SCOPE / HISTORICAL NAMD ACCEPTANCE.**
+docs/delta_integration.md records native NAMD launch, cancellation, frame retrieval and
+verified downloads with disposable-job cleanup. It separately excludes custom-build
+acceptance and native qualification of the other engines. Current activity code retains the
+Delta identity. Retain this closure for selecting the runnable target; use the December 4
+ISSUE-302 entry for remaining engine qualification, and do not treat the recorded Slurm
+state as current.
+
+Delta discovery previously left the wizard's runnable target local. Carry the saved
+Delta cluster/account/partition through the shared Slurm lifecycle, isolate sessions,
+and synchronize the Clusters card. Also fix orphan preparation progress, show GPU
+time limits, and include minimization in Display MD Refresh. Live Delta NAMD,
+cancellation, frame retrieval and verified downloads demonstrated; see
+`docs/delta_integration.md` for evidence and remaining live qualification scope.
+
+
+## ISSUE-300 — [x] oxDNA launch tests waited a fixed microtask count (2026-12-05)
+
+**Goal audit 2026-12-05 — CLOSED / CURRENT REGRESSION PASS.** oxdna_jobs_panel.test.js now
+waits for the named startOxdnaJob call and final enabled control, and releases the slow-
+start deferred request in finally. All 148 panel tests passed in the current guarded focused
+run (209 total with job_activity.test.js, 6.31 s). This verifies test synchronization and
+isolation; no simulation was launched or production launch contract changed.
+
+Reproduced five failures / 143 passes before the fix. The launch contract saves
+settings before calling start; fixed microtask flushes asserted too early. The
+slow-start test then failed before releasing its deferred request, contaminating
+the following resume assertion. Tests now wait for the named start request and
+final enabled control, and release the deferred request in finally. All 148 panel
+tests pass. No production launch behavior or simulation settings changed.
+
+
+## ISSUE-299 — Sweep edit leaves scaffold sequence target stale (2026-12-04, FIXED)
+
+**Goal audit 2026-12-05 — CLOSED IMPLEMENTATION / RETAIN RECORDED ACCEPTANCE.**
+backend/api/part_sequence_edit_binding.py binds a missing explicit sequence selector only
+when independently observed directed-helix footprint ownership has a unique matching and
+touching scaffold. Split/ambiguous ownership leaves the selector unchanged for normal
+refusal. Current source agrees with the recorded replay/Undo and isolated new-loadout
+browser acceptance below. No molecular regression or app rerun was performed in this audit;
+review a new reproducer against these ownership conditions rather than silently migrating
+saved files.
+
+G-clef loadout editing fails at F5 Assign scaffold sequence after changing a
+Sweep point: native scaffold routing changes its nick-derived strand identity,
+but the downstream explicit sequence selector retains the old ID. Reproduced
+with native Sweep → Auto Scaffold → Full Sequence. Edit-time binding now uses
+independently replayed source selections and unique directed-helix ownership;
+it persists the new selector in the rebuilt feature. Missing or ambiguous
+ownership still refuses atomically. Source files/loadouts are not migrated.
+Focused coverage includes independent replay and undo/redo, split ownership
+refusal, and new-loadout UI Apply/save/reopen.
+Validation: two focused regression tests, eight recipe-edit tests, and the
+isolated new-loadout browser test pass; scratch cleanup verified.
+
 ## ISSUE-302 — Free Corner-style Join is confused with opposed-cluster Corner (2026-12-02, OPEN, experimental)
+
+**Goal audit 2026-12-05 — PARTIALLY RESOLVED / MOLECULAR QUALIFICATION.** Current
+backend/api/part_join_command.py and backend/core/corner_seam_placement.py both exclude
+mode=free from legacy Corner dispatch. The schema-only
+test_cluster_join_t.py::test_free_corner_replay_is_not_legacy_refinement passes (1 test,
+4.29 s). The December 4 follow-up is correct and supersedes the original classifier
+diagnosis below. Keep the issue open only for saved free-operation replay/provider and
+molecular qualification; the distinct corner_t workflow cannot certify it. Next: qualify the
+exact free-mode command through saved replay and existing placement checks; any placement
+change needs demonstrated authorization.
 
 A `FreeClusterJoinRequest(method='corner', mode='free')` also contains
 `fixed_cluster_id`. `part_join_command.is_cluster_corner` therefore returns true
@@ -54,12 +268,26 @@ Schema-only reproduction (no design generated):
 
 ## ISSUE-301 — [x] Beveled Join browser test selects two Method controls (2026-12-02)
 
+**Goal audit 2026-12-05 — CLOSED / SOURCE-CONFIRMED TEST SELECTOR.**
+frontend/e2e/cluster_join_bevel.spec.js scopes the exact Method label to the Joining method
+group, matching the recorded cause and correction. Retain its existing isolated
+preview/Apply acceptance; no browser or geometry replay was rerun here. This duplicate
+numeric ID is distinct from the December 4 Delta wizard issue.
+
 The imported browser test used an unscoped exact `Method` label, matching both
 the existing workflow selector and new seam-method selector. Scope it to the
 `Joining method` group. Isolated Corner-style preview/Apply now passes; preview
 visually checked, test designs/revision stores/screenshots/credentials cleaned.
 
-## ISSUE-298 — NP application replay diverges from native math (2026-12-02, OPEN)
+## ISSUE-298 — Stale NP application and distal-review test expectations (2026-12-02, FIXED)
+
+**Goal audit 2026-12-05 — CLOSED TEST-ORACLE SCOPE / SCIENTIFIC REVIEW SEPARATE.** Current
+test_part_np_application_commands.py passes fit=False for the historical topology-only
+oracle. test_nanoparticle_distal_review.py now checks the production distal bound,
+nonnegative core/duplex clearance, unchanged roots and saved-command replay. This matches
+the recorded 47+4 test correction, not a new production placement fix. No tests or
+structures were regenerated here; retain the explicit mobile-gold origami-health
+qualification requirement.
 
 After integrating the outstanding nanoparticle application/distal work, five
 `tests/test_part_np_application_commands.py` cases and
@@ -68,11 +296,32 @@ fail. The replayed design differs from the existing native helper result in
 nanoparticle, helix and duplex records (explicit 5p end-to-root and 3p
 root-to-root application, apply-pending lifecycle, conflict-selector switch and
 unequal-length handles). Present before the master merge, so not a merge artifact.
-A fix changes molecular placement: diagnose, then provide an A/B review under the
-geometry authorization gate before changing behaviour. User chose to push to
-master with this tracked.
+The initial diagnosis incorrectly assumed a production molecular-placement fix
+was necessary. The five application tests supply historical commands without
+`placement_engine`, but their oracle called the route helper with its new default
+distal fit enabled. Compare with `fit=False` to retain the documented historical
+topology-only contract; full authored-state equality now passes.
 
-## ISSUE-278 — Cloud video scene differs between benchmark worker startups (2026-11-30)
+The review fixture now uses the previously approved production distal fitter,
+so it already reaches full extension without the formerly expected collision.
+Its test now checks the bound before/after the recorded review rotation, clearances,
+unchanged root lengths, source immutability and independent saved-process replay.
+No production placement, engine fingerprint, tolerance or golden changed.
+Focused validation: 47 application tests and four distal-review tests pass.
+The initial failures were present before the master merge; the user had accepted
+pushing them with this issue tracked. Scientific mobile-gold qualification is a
+separate concern; these test corrections do not clear its origami health gate.
+
+## ISSUE-278 — [x] Cloud video scene differs between benchmark worker startups (2026-11-30)
+
+**Audit 2026-12-05 — DUPLICATE — resolved under ISSUE-284.** This is the same 241-versus-7
+mesh incident as ISSUE-284, Cloud video benchmark scene reproducibility (November 30), whose
+December 1 root-cause follow-up supersedes the unresolved text below. `design_renderer.js`
+retains requested axis visibility and reapplies it after controller rebuilds; its focused
+regression passes. Existing isolated-worker evidence records seven meshes and matching
+frames. Historical mismatched GPU rankings remain invalid; this is one duplicate closure,
+not another independently fixed defect. Historical intake below is retained; superseded
+status statements do not override this audit.
 
 - **Observed:** identical frozen Plasmonic animation input produced 241 native
   meshes on the first thread-profile worker and 7 on all five restarts. Decoded
@@ -89,6 +338,14 @@ master with this tracked.
   cross-GPU ranking or compression speedup claims. Retain matched frame images.
 
 ## ISSUE-294 — Routed Bend previews reject empty loops and lose rename history (2026-11-30, FIXED)
+
+**Goal audit 2026-12-05 — CLOSED SOFTWARE SCOPE / EVIDENCE RETRIEVAL.**
+part_dna_comparison_model.js accepts only an empty optional loops inventory; the
+corresponding deformation_preview_display suite passed 65 tests. part_capture_inputs.py
+explicitly charges and isolates document_history, matching the rename-proof correction.
+Populated unpaired loops still require their own complete projection and are not cleared by
+this closure. The cited .development-artifacts path is absent from this checkout; historical
+app/native claims were not independently re-inspected.
 
 The full circular rim's Bend editor closed with “incomplete or unsupported display
 fields”: native strand DTOs now include `loops: []`, while the closed JavaScript
@@ -107,6 +364,14 @@ count-one circle creation/edit/display, and unsupported-loop refusal. Evidence:
 
 ## ISSUE-293 — Smoke run has four failures outside the Corner Join flow (2026-11-29, OPEN)
 
+**Goal audit 2026-12-05 — MULTIPLE SMOKE FAILURES / SEPARATE REPRODUCERS.** Treat this as an
+observation bundle: title/startup, New Part request, assembly setup and Close Session
+visibility have different triggers. Current smoke.spec.js waits for actual creation requests
+and sequenceActivity.pending==0 before its held geometry read, while assembly setup still
+scans candidate raycasts. Next: reproduce each named check in isolated storage with proven
+cleanup, then link results to ISSUE-180 and ISSUE-268 as applicable. A passing Corner Join
+flow does not clear these four failures; no smoke rerun here.
+
 Required `just smoke` during Corner Join integration: 23 passed, 2 skipped, four
 failures. Initial page title, Honeycomb creation and assembly-exit setup timed out;
 Close Session expected a visible operation-progress indicator but it stayed hidden.
@@ -119,6 +384,14 @@ Details: `.development-artifacts/t-joint-corner-method-20261129/implementation-v
 
 ## ISSUE-292 — Existing Corner atom goldens differ from the current fitter (2026-11-29, OPEN)
 
+**Goal audit 2026-12-05 — EVIDENCE RECOVERY / SCIENTIFIC BASELINE REVIEW.** The current
+test_corner_seam_placement.py retains exact atom metadata/connectivity and 1e-8 coordinate
+comparison against approved fixtures. The cited prechange-golden-check.json is absent from
+this checkout; its historical numerical deltas have not been independently revalidated here.
+Next: recover the retained comparison or reproduce the existing native check, then establish
+the authorized fitter/baseline lineage before any update. A mismatch must not be closed by
+replacing goldens to match current output.
+
 Four frozen Corner atom comparisons (hc2, sq2, six, square) differ by up to
 0.42624, 0.10560, 0.40773 and 0.45339 nm respectively. The pre-change selector
 loaded directly from Git produces exactly the same coordinate counts and maximum
@@ -129,6 +402,12 @@ matches its previously reviewed native result. Evidence:
 
 ## ISSUE-291 — Generated fine routing discards a command's proof version (2026-11-29, FIXED)
 
+**Goal audit 2026-12-05 — CLOSED / SOURCE-CONFIRMED VERSION PRESERVATION.**
+generated_commands.fine_routing currently constructs params as {"_proof_version": 1,
+**params}, preserving an explicitly supplied version and defaulting only absent versions.
+That is the exact reported defect. Retain the recorded independent 170-command fixture
+replay as historical acceptance; no fixture was rebuilt or republished in this audit.
+
 Reconstructing the routed T socket failed at the user's positional v2 end resize:
 `fine_routing` overwrote its declared version with v1. Preserve an explicit native
 version and default only unversioned inputs to v1. The portable 170-command Corner
@@ -136,6 +415,14 @@ Join fixture includes this resize and independently replays after composition.
 
 
 ## ISSUE-290 — Flexible mark replay changes connector orientation across processes (2026-11-29, FIXED)
+
+**Goal audit 2026-12-05 — CLOSED IMPLEMENTATION / EVIDENCE RETRIEVAL.**
+routes_flexible_segments.py records capture_flexible_choices; part_annotation_commands.py
+applies the recorded choices. part_flexible_choices.py also preserves resolvable choices
+during refresh. This matches the process-order defect, but no saved structure was reopened,
+regenerated or independently audited here. Retrieve the recorded separate-process receipts
+before relying on those particular rebuilt parts. The cited .development-artifacts path is
+absent from this checkout; historical app/native claims were not independently re-inspected.
 
 A freshly reopened shortened T-joint failed the mandatory process audit on
 `flexible_connections` despite same-process replay passing. Mark/unmark commands
@@ -152,6 +439,14 @@ inputs remain local, excluded from the verified optimization comparison.
 
 ## ISSUE-289 — Publication detector proposes probability plots as routing (2026-11-29, OPEN)
 
+**Goal audit 2026-12-05 — ACTIONABLE EVIDENCE CLASSIFICATION / RESEARCH.** Current
+article_reconstruction.py is explicitly read-only screening and image_evaluation.py reports
+vector-routing-evidence-v1; detection is not topology validation. Next: recover the exact
+source-hashed probability-plot pages and add negative classification cases alongside real
+routing positives, then assess DOI full-text acquisition separately. Preserve
+can_reconstruct=false without reviewed strand/sequence evidence. No paper was retrieved or
+detector candidate promoted in this audit.
+
 Read-only DOI/PDF recovery audit for Chhabra2020: article-reconstruction/analyze
 returns three tentative routing candidates on PDF pages50–52 (FiguresS5–S7).
 These are angular probability plots, visually verified, with no staple lists;
@@ -161,6 +456,14 @@ plot-aware rejection; DOI-only screening also lacks full-text retrieval for thes
 arXiv-accessible papers. Research task only; no product changes made.
 
 ## ISSUE-288 — Driven force arrows missing outside trajectory playback (2026-11-28, FIXED)
+
+**Goal audit 2026-12-05 — CLOSED / CURRENT FOCUSED CHECK.** torque_setup_forces.js
+explicitly derives direction previews from the first nonzero valid protocol command and
+current backbone entries; empty/invalid inputs yield no vectors. torque_force_arrows.js
+prioritizes recorded frame vectors. Their two suites passed 6 tests; this is display
+behavior, not a native force or physical-motion certificate. The cited .development-
+artifacts path is absent from this checkout; historical app/native claims were not
+independently re-inspected.
 
 Torque card publishes its displayed pose and axis visibility to the shared arrow
 renderer. Without recorded frame forces, resolve explicit driven sites against
@@ -179,6 +482,13 @@ for the actual visibility change. Main.js delta0. No simulation changes.
 
 ## ISSUE-287 — Absolute job paths hide welcome-screen activity (2026-11-28, FIXED)
 
+**Goal audit 2026-12-05 — CLOSED / SOURCE-CONFIRMED PATH CONTRACT.** routes_jobs.py
+normalizes resolved in-workspace paths relative to the resolved workspace, preserving the
+symlink-aware contract described below. Current activity rendering tests passed (61 tests),
+but that frontend result is not a rerun of the six backend path cases or the live welcome-
+screen acceptance. Retain those recorded checks and their limited scope; do not infer
+current simulation/job state from the old output progression.
+
 Managed API-created jobs can store absolute source paths, including a symlinked
 workspace's physical path. Welcome rows match relative paths, so the live336bp
 oxDNA job was omitted from its row despite a correct running state. Normalize
@@ -192,6 +502,14 @@ cleanup: `.development-artifacts/welcome-jobs-20261128/`. Main.js delta0.
 
 ## ISSUE-286 — Protocol annotations intercept trajectory thumb dragging (2026-11-28, FIXED)
 
+**Goal audit 2026-12-05 — CLOSED IMPLEMENTATION / EVIDENCE RETRIEVAL.**
+trajectory_temperature_marker.css makes the full-height track marker pointer-transparent and
+places the interactive hover cap above it; tooltips are also pointer-transparent. The
+current CSS matches the reported interception fix. Browser thumb dragging was not rerun;
+retrieve or repeat the bounded tooltip-open gesture check if current app acceptance is
+required. The cited .development-artifacts path is absent from this checkout; historical
+app/native claims were not independently re-inspected.
+
 Temperature/torque ticks owned an8px hit box across the range input. Their visual
 track ticks now ignore pointer events; separate hover caps sit above the thumb
 travel area. Keyboard focus and top-layer, pointer-transparent tooltips remain.
@@ -204,6 +522,13 @@ no-page-error assertion and exact disposable-session cleanup at
 
 ## ISSUE-285 — Saved relaxation base anchors collapse across helices (2026-11-28, FIXED)
 
+**Goal audit 2026-12-05 — CLOSED IMPLEMENTATION / EVIDENCE RETRIEVAL.** efield_math.js
+normalizes saved snake_case descriptors, while anchor_glow.js resolves both field-name
+forms. The current oxDNA anchor setup suite passed 44 tests. That result does not
+independently reproduce the three real 252-anchor specimens; retrieve their read-only app
+report for the full specimen-specific claim. The cited .development-artifacts path is absent
+from this checkout; historical app/native claims were not independently re-inspected.
+
 Relaxation manifests accept backend snake_case references. The anchor card keyed
 these with undefined helixId, collapsing a252-base grip into42rows and losing
 its complete highlight. Canonicalize aliases before deduplication and selection
@@ -213,6 +538,13 @@ the running app. Read-only browser sessions cleaned; evidence in
 `.development-artifacts/6hb-castro-20261128/app-review.json`.
 
 ## ISSUE-284 — Trajectory frame counts before loading (2026-11-28, FIXED)
+
+**Goal audit 2026-12-05 — CLOSED / CURRENT FOCUSED CHECK.** oxdna_frame_count.js sums per-
+stage ceilings, aborts previous metadata requests and rejects stale completions. Its two
+focused tests passed; the larger oxDNA panel suite passed 148 tests in the previous audit
+batch. Retain the distinction between metadata estimates and actual coordinate loading; no
+real-job metadata traffic was inspected today. The cited .development-artifacts path is
+absent from this checkout; historical app/native claims were not independently re-inspected.
 
 Selecting View trajectory requests only the existing metadata endpoint at stride1.
 Display total available and the sampled count beside Frame interval; input events
@@ -228,6 +560,14 @@ session cleanup in `.development-artifacts/frame-count-20261128/`. Main.js uncha
 
 
 ## ISSUE-283 — Inline Maintain torque and protocol-only load controls (2026-11-28, FIXED)
+
+**Goal audit 2026-12-05 — CLOSED IMPLEMENTATION / EVIDENCE RETRIEVAL.** oxdna_torsion.js
+retains legacyTarget only as compatibility metadata, constructs equivalent protocol segments
+and preserves read-only legacy configurations. Editable settings select the tangential law,
+and mode editability is separate from protocol activation. The protocol-only UI and unsaved-
+popup behavior retain their recorded acceptance; no native loading or real-job edit was
+performed here. The cited .development-artifacts path is absent from this checkout;
+historical app/native claims were not independently re-inspected.
 
 The generic grid label placed Maintain torque below its checkbox; use the same
 inline flex layout as Apply torque. Remove the standalone load/rotation number
@@ -251,6 +591,15 @@ copy/session cleanup: `.development-artifacts/torque-protocol-only-20261128/`.
 
 
 ## ISSUE-282 — Tangential-only loading and per-frame driven force arrows (2026-11-28, FIXED)
+
+**Goal audit 2026-12-05 — RETAIN SCOPED CLOSURE / SCIENTIFIC RECEIPT REVIEW.**
+oxdna_balanced_torque.py selects the separate tangential-drive-v2 binary and requires its
+matching metadata schema when force_law is tangential. This source evidence does not
+reproduce the 36 CUDA comparisons or certify the installed binary/library receipt. Retrieve
+those native results before asserting current engine qualification. The recorded force law
+deliberately does not cancel net resultant/transverse moment; no physics change is
+authorized by this audit. The cited .development-artifacts path is absent from this
+checkout; historical app/native claims were not independently re-inspected.
 
 New/edited Torque configurations use a versioned native tangential force law.
 Maintain torque normalizes the axial moment; disabling it preserves initial
@@ -281,6 +630,14 @@ structures or user simulations modified; browser copies/sessions cleaned up.
 
 ## ISSUE-281 — Copied loading protocol locks torque control mode (2026-11-28, FIXED)
 
+**Goal audit 2026-12-05 — CLOSED IMPLEMENTATION / EVIDENCE RETRIEVAL.** oxdna_torsion.js
+sets mode.disabled from editability rather than protocol enablement, matching the reported
+copied-job control fix. Keep unit/channel preservation and inactive-draft semantics separate
+from changing force laws. The later November 28 ISSUE-283 is the broader protocol-only UI
+change; neither closes the smoke debt. Retrieve or repeat copy/autosave/readback acceptance
+if needed. The cited .development-artifacts path is absent from this checkout; historical
+app/native claims were not independently re-inspected.
+
 An enabled loading protocol disabled Control mode even on an editable queued
 copy. Permit mode changes, retaining the old protocol as inactive with its
 original channel/units and values. Do not silently reinterpret torque as angle.
@@ -297,6 +654,15 @@ No main.js changes this task. Prior broad smoke debt ISSUE-278 remains open.
 
 
 ## ISSUE-280 — Repeated precompute traceback for unmapped MD packages (2026-11-28, FIXED)
+
+**Goal audit 2026-12-05 — CLOSED IMPLEMENTATION / EVIDENCE RETRIEVAL.**
+trajectory_precompute.py validates unavailable markers against cache version, coverage and
+source inventory and writes state=unavailable with a reason; changed inputs invalidate the
+marker. This remains an unavailable result, not successful analysis or a fabricated mapping.
+Current source supports the correction; the reported affected-job observations are
+historical, and no job was prepared or scheduled here. The cited .development-artifacts path
+is absent from this checkout; historical app/native claims were not independently re-
+inspected.
 
 Completed PEG qualification job 94d4b96fd8d7 has no DNA segment-to-chain
 mapping. Background RMSF entered the strict playback mapper, failed with
@@ -317,6 +683,14 @@ No UI or main.js changes; no browser check required for this worker-only change.
 
 
 ## ISSUE-279 — Empty driven glow and relaxed-frame torque editing (2026-11-28, FIXED)
+
+**Goal audit 2026-12-05 — CLOSED DISPLAY SCOPE / GESTURE REVIEW.** torque_drive_glow.js
+explicitly treats empty selections as no visual overlay; torque_display_axis.js supports
+inverse pose transport to canonical settings. No change to the simulation meaning of an
+empty driven set follows. The original entry explicitly lacks a new end-to-end gizmo drag
+check; retain that limitation and use a bounded copied-job drag/readback workflow if further
+acceptance is needed. The cited .development-artifacts path is absent from this checkout;
+historical app/native claims were not independently re-inspected.
 
 Empty explicit driven selections no longer expand to an all-particle cyan overlay.
 Force semantics are unchanged: an empty drive still means all unanchored particles
@@ -341,6 +715,14 @@ repeated; prior ISSUE-278 remains open.
 
 ## ISSUE-278 — Smoke assembly setup timeout and local-workspace teardown gap (2026-11-28, OPEN)
 
+**Goal audit 2026-12-05 — SMOKE SETUP PLUS CLEANUP / TWO OPEN SCOPES.** The raycast timeout
+matches ISSUE-268, but this entry also contains an independent cleanup defect. Current
+global-teardown.js honors explicit NADOC_WORKSPACE yet otherwise defaults to checkout
+workspace, so that fallback alone does not prove agreement with the backend .nadoc-workspace
+resolver. Next: bind each launcher/server/teardown to the same resolved scratch root,
+inventory prefixed files and revision stores, and verify failure cleanup. Do not close the
+cleanup gap merely by fixing candidate scanning or deleting unexplained existing files.
+
 `just smoke` after ISSUE-277: 26 passed, 2 skipped; assembly-exit spec timed out
 at 60 s inside `loadAssemblyWithParts` → `assemblyInstanceCandidates`, before the
 exit gesture. No torque code appears in the failure stack. Root cause remains
@@ -355,10 +737,27 @@ read-only legacy fixture. Evidence: `.development-artifacts/torque-display-20261
 
 ## ISSUE-277 — Torque display frame, protocol labels and Library relocation (2026-11-28, FIXED)
 
+**Goal audit 2026-12-05 — CLOSED IMPLEMENTATION / MULTI-PART ACCEPTANCE REVIEW.**
+torque_display_axis.js carries the displayed pose separately from canonical job storage and
+supports inverse mapping. This verifies the display-frame mechanism, not all three recorded
+symptoms. Retrieve the protocol-label and Library Move absolute/symlink-path acceptance
+alongside the pose evidence; neither current force-arrow tests nor the welcome-path fix
+alone proves relocation correctness. No source job or Library path was changed. The cited
+.development-artifacts path is absent from this checkout; historical app/native claims were
+not independently re-inspected.
+
 The torque arrow retained its authored pose while molecular display applied unwrapping and rigid alignment; trajectory boundaries showed only thermostat setpoints even for loading protocols. Library Move also missed historical absolute design-source paths. Fix carries the fixed native fixture axis through the exact displayed-frame rigid transform, annotates stage boundaries from recorded stage protocols (temperature remains context), and resolves absolute/symlink aliases during job-source relocation. No topology, fixture or simulation load is changed by display fixes. Focused and app verification recorded in `.development-artifacts/torque-display-20261128/`.
 
 
 ## ISSUE-276 — Editing continuation forces resets anchor stiffness (2026-11-28, FIXED)
+
+**Goal audit 2026-12-05 — CLOSED / SOURCE-CONFIRMED FALLBACK.** routes_oxdna.py uses merged
+production_anchor_stiff, then recorded anchor_stiff, before DEFAULT_ANCHOR_STIFF when
+regenerating continuation settings. This matches the compatibility defect rather than
+changing the physical default. The reported queued-fixture regeneration is historical; do
+not infer that any current job was edited, regenerated or qualified by this audit. The cited
+.development-artifacts path is absent from this checkout; historical app/native claims were
+not independently re-inspected.
 
 - **Observed:** enabling Maintain torque on the prepared 6HB jobs changed the native clamp stiffness from 20 to 1000, while the new `production_anchor_stiff` alias still recorded 20. Neither production job had started.
 - **Cause:** continuation regeneration defaulted to 1000 when the older manifest had `anchor_stiff` but lacked the newer alias.
@@ -366,6 +765,15 @@ The torque arrow retained its authored pose while molecular display applied unwr
 - **Validation:** regression captures the actual validated request passed to continuation preparation. Native fixture and manifest readback accompany the actual-app checkbox/save/reselect check under `.development-artifacts/6hb-mechanics-20261128/`.
 
 ## ISSUE-275 — Torque trajectory periodic images tear covalent strands (2026-11-27, FIXED)
+
+**Goal audit 2026-12-05 — CLOSED RECONSTRUCTION SCOPE / SCIENTIFIC EVIDENCE REVIEW.**
+oxdna_interface.py validates covalent images before rigid fitting and retries covalent
+components when WC-assisted images tear chains; trajectory_cache.py records the
+corresponding reconstruction invalidation. This supports the display fix without certifying
+pairing, equilibrium or torque coupling. The 600-frame/topology/FENE measurements require
+the original audit receipts; no raw trajectory or molecular model was altered or sampled
+here. The cited .development-artifacts path is absent from this checkout; historical
+app/native claims were not independently re-inspected.
 
 - **Observed:** Tangential paired wheel / Torque 3 (`b88ff63099af`) draws box-spanning backbone lines. Frame 581 has 174 false jumps, up to 85.17 nm, in an 84.22 nm box.
 - **Cause:** the display unwrap traversal includes designed WC edges after partners separate; a winding contact cycle assigns inconsistent images along a real covalent chain.
@@ -376,12 +784,27 @@ The torque arrow retained its authored pose while molecular display applied unwr
 
 ## ISSUE-274 — Trajectory completion remains labelled “100% transferring” (2026-11-27, FIXED)
 
+**Goal audit 2026-12-05 — CLOSED / CURRENT PANEL COVERAGE.** oxdna_jobs_panel.js computes
+the final summary, awaits trajPlayer.prepare(), checks request currency and then publishes
+readiness. Its 148-test suite passed in the preceding audit batch. Current source therefore
+matches the late-transfer overwrite correction; real this-job/chain/cancel/retry app
+acceptance remains the historical evidence below. The cited .development-artifacts path is
+absent from this checkout; historical app/native claims were not independently re-inspected.
+
 - **Observed:** the real job-chain loader completed, but the sidebar retained a transfer-progress message instead of the loaded-frame summary.
 - **Cause:** the summary was written before playback preparation; its additional page transfers overwrote it while `_trajBusy` was still true.
 - **Fix:** publish the final summary after playback preparation, guarded by the current explicit-load request. Cancel clears preparation/progress and stale completions cannot replace a newer load.
 - **Validation:** the panel regression emits a late transfer event during preparation and checks the final summary; actual this-job and chain loads, cancellation and retry passed in the app. Screenshots and requests: `.development-artifacts/trajectory-options-20261127/`.
 
 ## ISSUE-273 — oxDNA relaxation step counter treats stage progress as step progress (2026-11-27, OPEN)
+
+**Goal audit 2026-12-05 — ACTIONABLE SOFTWARE / STATUS CONTRACT.** Current oxdna_runner.py
+still returns overall=(done+stage_frac)/n, while simulate_jobs.js falls back to
+total*progress_fraction without an explicit step count. The source-level mismatch remains.
+Next: a synthetic unequal-stage status regression should require actual completed steps or
+explicitly stage-labelled progress, then trace the API/job normalization contract before
+fixing it. No simulation is necessary for that regression. Do not change native stage
+lengths or reinterpret the stage-weighted fraction globally.
 
 - **Observed:** native relaxation `5ceae2c5af9d` displays 443,577 / 3,501,000 steps while still in its 1,000-step MC stage. Evidence: `.development-artifacts/tangential-wheel-20261127/tangential-paired-oblique.png` and `campaign.log`.
 - **Reproduce:** select a running oxDNA relaxation with strongly unequal MC, MD and equilibration stage lengths in the unified Jobs card.
@@ -391,6 +814,14 @@ The torque arrow retained its authored pose while molecular display applied unwr
 
 ## ISSUE-272 — Flexible strands remain magenta under strain maps (2026-11-27, FIXED)
 
+**Goal audit 2026-12-05 — CLOSED / SOURCE-CONFIRMED DISPLAY CONTRACT.** flexible_arcs.js
+uses flexible_scalar_colors.js, whose exact/copy-key lookup colors bead instances and
+interpolated tube rings, retaining native colors when values are missing and clearing vertex
+colors when inactive. This matches the stated scalar-only scope. The entry supplies no
+concrete artifact path for its five app flows; locate their report before treating the
+reported zero-mismatch measurements as independently reviewed. No renderer test or app rerun
+was made for this entry.
+
 - **Observed:** marked flexible segments have backend strain values but their separate renderer ignores the scalar map.
 - **Fix:** flexible bead/slab instances consume exact particle colors, and tubes interpolate colors along nucleotide intervals. Scalar repaint uses the existing simulation subscription, survives geometry and cluster-display refreshes, and clears back to native colors. Missing values and dsDNA-only exclusions remain native.
 - **Scope:** scalar display only; no geometry, topology or source design changes.
@@ -398,6 +829,14 @@ The torque arrow retained its authored pose while molecular display applied unwr
 
 
 ## ISSUE-271 — oxDNA strain maps lose insertion particles and reject valid torsion frames (2026-11-27, FIXED)
+
+**Goal audit 2026-12-05 — RETAIN SCOPED CLOSURE / ANALYSIS QUALIFICATION REVIEW.**
+oxdna_health.py documents raw minimum-image scalar measurements, covalent reconstruction
+retries and n_rejected/rejected_fraction reporting; oxdna_strain_geometry.py builds the
+fallback from backbone adjacency. This supports the reconstruction distinction but does not
+independently reproduce insertion-key correctness or the claimed 6e-13 real-data agreement.
+Locate the five-job report and raw-topology comparison before relying on numerical
+qualification; no analysis was rerun and no scientific tolerances changed.
 
 - **Observed:** Rim reinforced returned “no frames yet” despite a saved torsion trajectory.
 - **Cause:** the strain kernel collapsed insertion copies and measured phantom bonds across them. Separately, the WC-assisted periodic display tree tore real backbone bonds in two Hub and spokes frames whose raw periodic bonds were valid.
@@ -408,11 +847,25 @@ The torque arrow retained its authored pose while molecular display applied unwr
 
 ## ISSUE-269 — Autoscaffold replay changes joined-cluster identities and tether order (2026-11-27, FIXED)
 
+**Goal audit 2026-12-05 — CLOSED IMPLEMENTATION / PROCESS RECEIPT REVIEW.**
+join_scaffold_router.py uses routing_identity.crossover; routes_scaffold_routing.py captures
+flexible_choices and part_auto_commands.py reapplies them during replay. Current source
+matches both identity/order fixes. The ledger records eight tests and four reopened layouts
+but no concrete portable receipt path here; locate those before certifying the particular
+layouts. This audit creates no structures and does not upgrade old histories.
+
 - **Observed** — A wheel built with Sweep, Join Clusters and Autoscaffold replayed the same scaffold paths but failed publication verification on crossover IDs and flexible-connection ordering.
 - **Cause** — The joined-component router allocated crossover IDs outside the recorded routing namespace. It also rederived flexible connections with a process-dependent traversal order.
 - **Resolution** — The router uses the existing routing identity constructor. Autoscaffold records the native anchor selections and list order, then restores those choices after rederiving the connections on replay. Previously saved documents retain their histories.
 - **Validation** — The native API regression reverses the derived connector list during replay and compares the resulting crossover and flexible-connection records. Eight focused tests passed and two optional local-design tests were skipped. Four wheel layouts independently replayed after reopening.
-## ISSUE-279 — Assembly atomistic colors diverge from parts (2026-11-27)
+## ISSUE-279 — [x] Assembly atomistic colors diverge from parts (2026-11-27)
+
+**Audit 2026-12-05 — RESOLVED.** The formerly isolated changes are present in this checkout.
+Current atom-color and shared-renderer color tests pass (nine cases), including linear color
+conversion, ownership and live repaint. See the matching titled entry in `issues_fix_log.md`
+for prior running-app CPK/strand/base/cluster and Stick evidence. This closes coloring only,
+not general assembly parity. Historical intake below is retained; superseded status
+statements do not override this audit.
 
 - Shared atoms uploaded sRGB channel fractions as linear colors, ignored explicit
   cluster colors and per-nucleotide cluster ownership, and disallowed base mode.
@@ -427,7 +880,16 @@ The torque arrow retained its authored pose while molecular display applied unwr
   Focused renderer tests and isolated app evidence are recorded in the fix log.
 
 
-## ISSUE-278 — Assembly input editors omit recorded controls and pattern integration (2026-11-27)
+## ISSUE-278 — [x] Assembly input editors omit recorded controls and pattern integration (2026-11-27)
+
+**Audit 2026-12-05 — RESOLVED.** The typed form/editor implementation and request-schema
+inventory are present in this checkout. Current form/editor tests pass (11 cases); backend
+schema checks are included in the audit validation below. Existing
+browser/pattern/source-preservation evidence is in
+`docs/audits/assembly_feature_inputs_20261127.md` and the matching fix-log entry. Scale
+qualification, unsupported command families and source-part ownership work remain separate.
+Historical intake below is retained; superseded status statements do not override this
+audit.
 
 - Review: scalar-only forms hid nullable inputs, booleans, references, vectors,
   nested endpoints and transforms; master patterns lacked this branch's native
@@ -446,7 +908,14 @@ The torque arrow retained its authored pose while molecular display applied unwr
   alone without changing its limit.
 
 
-## ISSUE-277 — Assembly autosave silently replaces recorded source revisions (2026-11-27)
+## ISSUE-277 — [x] Assembly autosave silently replaces recorded source revisions (2026-11-27)
+
+**Audit 2026-12-05 — RESOLVED.** The source-preserving save and
+`test_autosave_preserves_source_history_revision_and_ready_candidate` are present in the
+current checkout. The audit runs that regression with the evaluation-job file. Prior
+save/reopen/proof and app evaluation/commit/undo evidence is recorded in the matching
+fix-log entry. This does not close ISSUE-274 assembly-wide provenance. Historical intake
+below is retained; superseded status statements do not override this audit.
 
 - **Observed:** running-app evaluation was correctly cancelled as source_changed;
   request tracing identified POST /assembly/save during worker execution.
@@ -461,7 +930,15 @@ The torque arrow retained its authored pose while molecular display applied unwr
   All three browser scratch roots were removed and independently checked absent.
 
 
-## ISSUE-276 — Assembly smoke helper waits for absent optional popup (2026-11-27)
+## ISSUE-276 — [x] Assembly smoke helper waits for absent optional popup (2026-11-27)
+
+**Audit 2026-12-05 — RESOLVED.** Current
+`frontend/e2e/helpers/scene_harness.js::_overlayRects` uses `evaluateAll` over existing
+nodes and filters visible rectangles; it no longer waits on an absent popup. The matching
+fix-log entry records the focused assembly-exit pass in 14.5 seconds and verified cleanup.
+No browser rerun in this audit. Later thin-rod candidate-scanning timeouts are a distinct
+open defect and remain open. Historical intake below is retained; superseded status
+statements do not override this audit.
 
 - **Evidence:** assembly-exit smoke timed out in `scene_harness._overlayRects`
   waiting for `.tool-popup:visible`, even though both parts were loaded. The
@@ -473,7 +950,14 @@ The torque arrow retained its authored pose while molecular display applied unwr
 - **Verification:** the other 28 smoke checks passed; the corrected assembly-exit
   check passed in a focused rerun in 14.5 seconds. Both roots were cleaned.
 
-## ISSUE-275 — Delayed kinematic writes overwrite assembly history edits (2026-11-27)
+## ISSUE-275 — [x] Delayed kinematic writes overwrite assembly history edits (2026-11-27)
+
+**Audit 2026-12-05 — RESOLVED.** Revision-authoritative playback is present, with current
+response-authority tests passing. Backend command-replay coverage includes delayed playback
+after gear editing and current silent/atomic playback; both are included in the audit run.
+Prior running-app animation/history/undo evidence is in the matching fix-log entry. Other
+silent routes and general assembly provenance are not certified. Historical intake below is
+retained; superseded status statements do not override this audit.
 
 - **Observed in app:** changing a gear ratio from 2 to 3 left its follower at
   -0.8 radians and reverse-drove the original 0.4-radian driver to 0.2667.
@@ -491,6 +975,16 @@ The torque arrow retained its authored pose while molecular display applied unwr
   or solve the remaining assembly document provenance work in ISSUE-274.
 
 ## ISSUE-274 — Assembly history lacks complete command contracts (2026-11-27)
+
+**Goal audit 2026-12-05 — PARTIAL / COMMAND-COVERAGE AND SCALE REVIEW.**
+assembly_command_replay.py maintains a finite COMMANDS registry, versioned inputs and
+explicit AGENT_PROCESS_REQUIRED rejection for unsupported definitions. replay_edited
+preserves surviving output identities while downstream missing selections still refuse.
+Existing entry documents substantial progress but not complete ordinary earlier-
+feature/selected-instance parity. Next: inventory missing command families and
+child/prefix/input controls, qualify each through independent replay and actual editor
+workflows, and retain larger-assembly resource review. User-deferred dedicated
+repair/verification UI is not a completion gate.
 
 - **Cause:** assembly replay used live-document intermediate states and a small
   legacy dispatcher. Mate/gear creation recorded summaries rather than complete
@@ -535,6 +1029,14 @@ The torque arrow retained its authored pose while molecular display applied unwr
 
 ## ISSUE-273 — Bevel repeats atomistic/display work on Apply and navigation (2026-11-27)
 
+**Goal audit 2026-12-05 — OPEN / MEASURED PERFORMANCE GAP.**
+memory/project_corner_primitive.md still records editor opening at 1170 ms and edit commit
+at 1469 ms against the unchanged 1000 ms app assertion, despite Apply at 982 ms and faster
+warm previews. Later warm cached update timings exclude rasterization and do not establish
+universal cold subsecond behavior. Next: profile the remaining upstream replay/capture work
+and rerun the full unchanged click-to-scene matrix with independent replay and canonical
+geometry checks; do not relax the threshold or substitute warm previews.
+
 - **Cause:** a plane deletion invalidated whole atom models and both Full/straight
   projections. Subsequent geometry allocation also repeatedly triggered costly GC.
 - **Partial fix; latency gate still failing:** exact optimizer/environment dependency certificates,
@@ -548,6 +1050,13 @@ The torque arrow retained its authored pose while molecular display applied unwr
 - **Evidence:** `memory/project_corner_primitive.md` records measured scope/results.
 
 ## ISSUE-272 — Bevel cannot traverse Corner wedges and popup covers its plane (2026-11-27)
+
+**Goal audit 2026-12-05 — RESOLVED SCOPE / PERFORMANCE SEPARATE.** The November 27 section
+of memory/project_corner_primitive.md records version-2 occupied-material behavior, retained
+coordinates, replay and actual face-drag/rotation acceptance. Its ownership/reference
+refusals remain explicit. Retain this functional closure; the distinct November 27 ISSUE-273
+latency gate remains open. No new molecular provider qualification or structure replay was
+performed.
 
 - **Cause:** v1 required every selected helix to cross the plane once, including
   the separate occupied wedges created by Corner. Its Full preview rebuilt after
@@ -566,6 +1075,13 @@ The torque arrow retained its authored pose while molecular display applied unwr
 
 ## ISSUE-271 — Corner plane intersections double-count nearly on-plane samples (2026-11-27)
 
+**Goal audit 2026-12-05 — OPEN / MOLECULAR QUALIFICATION REQUIRED.**
+corner_plan._intersection still adds a sign-changing root and then a near-zero sample
+independently. For the recorded [-1, 1e-14, 1] distances, the first interval crosses and the
+next appends the same station within tolerance. Bevel has its own corrected helper; that
+does not fix Corner. Keep the original next action: qualify an equivalent correction against
+Corner guides and frozen geometry before integration. No algorithm or tolerance was changed.
+
 - **Status:** open for Corner; Bevel uses a separate corrected intersection routine.
 - **Evidence:** while reusing Corner's `_intersection` for Bevel, a perpendicular
   cut on a recorded bent 2HB returned “Each helix must cross … exactly once.”
@@ -583,6 +1099,8 @@ The torque arrow retained its authored pose while molecular display applied unwr
 
 ## EM-CONTROLS-20261127 — [x] Contextual analysis controls and rendering warning
 
+**Goal audit 2026-12-05 — CONTROLS FIX RECONFIRMED. EM warning, settings, legend and volume suites passed 19 tests (2.79 s), including Continue/Clear/disable/cancel control coverage. The retained solver/settings/export wavelength contract remains distinct from the UI check; no solve or rendered field was produced. Reopen with the selected wavelength and persisted/exported settings if those diverge.**
+
 The calculation action was buried, wavelength was fixed at 520 nm, and unused DNA
 inputs and inline explanations crowded the panel. Enabling Appearance with tracing
 and an EM overlay also had no opportunity to avoid the added rendering cost.
@@ -593,6 +1111,8 @@ No molecular structures were authored or modified.
 
 ## EM-NATIVE-CHUNKS-20261126 — [x] Slow EM tracing and delayed viewport refinement
 
+**Goal audit 2026-12-05 — PARTIAL PERFORMANCE QUALIFICATION. The fix log explicitly retains unachieved field-free parity and per-render overhead, despite progressive disjoint sample delivery and the measured dense improvement. Do not interpret the checkbox as meeting publication convergence or interactive frame targets. Next review is the specified field-free/dense comparison and publication-resolution convergence; native timings below are historical, not rerun.**
+
 Native preview now accumulates disjoint sample chunks and displays each result.
 EM shader branching and shadow visibility filtering reduce unnecessary work while
 preserving volume tracking for reflections starting inside cells. Dense Plasmonic
@@ -601,6 +1121,8 @@ Field-free speed parity and publication-resolution convergence are not establish
 see MV-EM-CHUNKS-20261126 and the fix log for evidence.
 
 ## EM-VOLUME-REFLECTIONS-20261126 — [x] Smooth EM missing from gold reflections
+
+**Goal audit 2026-12-05 — NATIVE REFLECTION FIX RETAINED; OTHER BACKENDS / PUBLICATION REVIEW OPEN. Current EM documentation confirms original-cell native reflection integration while explicitly excluding WebGL/WebGPU/raster smooth reflections, refraction, absorption and scattering. Historical bare-sphere timing/appearance is not full-DNA publication acceptance. MV-EM-GLOW remains review scope; no native renderer or software installation was changed.**
 
 Native OptiX now traces emission through the original adaptive tetrahedra for
 specular/glossy reflected rays. Camera glow stays in the existing compositor;
@@ -615,6 +1137,8 @@ resolution/full-DNA visual review remains in MV-EM-GLOW-20261126.
 
 ## EM-VOLUME-PRECISION-20261126 — [x] Unstable near-coplanar volume cells
 
+**Goal audit 2026-12-05 — NUMERICAL DISPLAY FIX CONFIRMED BY SOURCE AND FOCUSED CHECKS. Current volume preparation rejects roundoff-sized determinants using relative double-precision scale; volume/tetrahedron tests passed in the 19-test run. The user-confirmed rectangle fix and measured peak/pixel preservation are historical evidence. No source scientific intensity, threshold or molecular constant was changed in this audit.**
+
 User reported a white curved rectangle that disappears with Clear field.
 Bare-sphere Plasmonic data exposed 191 retained cells with float32 barycentric
 errors above 0.1 (worst 2.47e11), caused by inverting roundoff-sized determinants.
@@ -627,6 +1151,8 @@ The user subsequently confirmed the white rectangle is fixed. See issues_fix_log
 
 
 ## EM-DIRECT-VOLUME-20261126 — [x] Direct adaptive camera-volume integration
+
+**Goal audit 2026-12-05 — CAMERA-VOLUME FIX RETAINED; LATER NATIVE REFLECTION SUPPORT RECONCILED. Current EM docs distinguish camera integration from later native reflected-volume support, superseding this entry’s broad early reflection-exclusion wording only for Native OptiX. Display volume tests passed; publication appearance and non-native reflection/refraction/scattering remain open limits. No convergence or real-scene browser run was performed.**
 
 Smooth glow now integrates rays through original adaptive tetrahedra instead of
 32 contour shells. Analytic interval/cutoff/depth clipping preserves narrow cells;
@@ -647,6 +1173,8 @@ Publication appearance remains MV-EM-GLOW-20261126.
 
 ## EM-SIDEBAR-LEGEND-20261126 — [x] Persistent color controls and docked EM analysis
 
+**Goal audit 2026-12-05 — SIDEBAR/LEGEND FIX RECONFIRMED; LAYERING REVIEW RETAINED. Legend/settings checks passed within 19 tests. Closing/collapsing remains distinct from explicitly clearing a field, and color transfer is a display contract. The recorded outer-glow layering remedies and publication review are not closed by these unit checks; the assembly smoke timeout remains its separate audited issue.**
+
 EM analysis now mounts into the shared right sidebar stack. Independent close
 and global collapse preserve the field; Clear field is explicit. A viewport-
 owned logarithmic legend reuses flex-map controls, persists color bounds/palette,
@@ -661,6 +1189,8 @@ at scene_harness.js:434 (ASSEMBLY-SMOKE-FRAMING-20261126). Main.js LOC delta 0;
 only an existing sidebar dependency is passed. Full dossier: issues_fix_log.md.
 
 ## PHOTO-EM-PEAK-20261126 — [x] Adaptive glow suppressed sampled hotspots
+
+**Goal audit 2026-12-05 — ORIGINAL-SAMPLE DISPLAY FIX RETAINED; COST/APP EVIDENCE HISTORICAL. Current smooth display uses adaptive tetrahedral contour connectivity and the four tetrahedron tests passed. The recorded source peak/cell/triangle counts are not new measurements. Later direct-volume integration supersedes contours for camera glow; preserve original samples and distinguish display topology from scientific archives. Performance and publication appearance still require their own evidence.**
 
 The 33³ display grid used cell-volume-weighted tent averaging, suppressing tiny
 refined peaks visible in the point cloud. Replaced adaptive resampling with
@@ -677,6 +1207,8 @@ Task main.js delta: 0. See PHOTO-EM-PEAK-20261126 in issues_fix_log.md.
 
 ## PHOTO-EM-VEIL-20261126 — [x] Weak contours obscured hotspots
 
+**Goal audit 2026-12-05 — CONTOUR TRANSFER FIX RETAINED; ILLUSTRATIVE OPTICS ONLY. Current contour implementation documents telescoping optical-depth differences rather than equal per-shell opacity. Later camera-volume rendering is a separate evolution of the display path. The recorded subdivision/transmittance results remain historical; this is not calibrated physical emission and no source field values were edited.**
+
 User observed weak foreground layers hiding hotspots in smooth EM raster and
 path tracing. All 32 contours previously used opacity .025, irrespective of
 intensity. Replaced equal opacity with differences of a fixed enhancement-to-
@@ -689,6 +1221,13 @@ maximum-intensity projection or calibrated volume emission.
 
 
 ## ASSEMBLY-SMOKE-FRAMING-20261126 — [ ] Assembly fixture setup exceeds smoke timeout
+
+**Goal audit 2026-12-05 — DUPLICATE SYMPTOM / LINK TO ISSUE-268.** This is the same reported
+assemblyInstanceCandidates setup phase as ISSUE-268 (Nov 27); retain the earlier
+measurements as corroborating observations, not another independent rendering defect.
+Current helper still grid-scans thin rods. Track the investigation with ISSUE-268;
+acceptance must reach the actual exit assertion and verify cleanup, without raising the
+60-second limit. No fresh runtime reproduction or resolved status is claimed.
 
 Observed during smooth EM validation: `just smoke` passed 26 tests, skipped two
 opt-in cases, and timed out in `assembly_exit_cleanup.spec.js` before its exit
@@ -705,6 +1244,8 @@ candidate-search/setup cost separately; the full smoke gate is not green.
 
 ## PHOTO-EM-WORLD-20261126 — [x] Stale native environment pixels
 
+**Goal audit 2026-12-05 — NATIVE IMAGE INVALIDATION FIX CONFIRMED BY SOURCE. Current OptiX worker calls image.update() immediately after generated environment pixel writes. Historical black-world/power/radius controls support the correction; no native lighting benchmark was run here. Keep the zero-power residual check explicit rather than subtracting a stale baseline.**
+
 During the EM illumination power check, changing the retained native world's
 1×1 float map from .05 to zero left ~.0524 mean receiver radiance. Cycles did
 not see the replacement generated image pixels after foreach_set alone.
@@ -715,6 +1256,8 @@ No molecular data changes; source-only fix in backend/rendering/optix_worker.py.
 
 
 ## PHOTO-NATIVE-UPLOAD-RETRY-20261126 — Confirmed screenshot settings; recover connection timeouts
+
+**Goal audit 2026-12-05 — UPLOAD RECOVERY FIX RETAINED; UNDERLYING NETWORK CAUSE OPEN. Current upload backend retains SHA256/offset receipts and rejects mismatched duplicates, supporting safe retry after lost acknowledgement. The historical Windows/WSL injected-failure run remains distinct from current diagnosis. Loopback intermittency and final-quality frame-rate goals are not resolved by retry; next network investigation needs browser/backend timestamps and transfer offsets. No render, upload or worker was launched.**
 
 Reproduced `Failed to fetch` on an OptiX upload as Chrome
 `ERR_CONNECTION_TIMED_OUT`, before rendering. The shown settings are supported:
@@ -743,6 +1286,8 @@ Main.js task LOC delta 0; broader regression debt unchanged.
 
 ## PHOTO-BALLSTICK-UPLOAD-20261126 — Native preview exceeded browser string/storage limits
 
+**Goal audit 2026-12-05 — BOUNDED UPLOAD FIX RECONFIRMED. Thirteen native-upload tests passed within 26 focused checks (2.89 s), including ordered pieces, subarray/base64 fidelity and refusal before rendering incomplete geometry. Current large-scene transport uses raw byte bodies; a small-data Blob helper still exists and is not the large-upload path. Historical full Plasmonic timings remain cold/diagnostic evidence, not final-quality FPS. No scene detail was dropped or large upload run.**
+
 - Plasmonic ball-and-stick expands to 14,743,332 traced triangles and roughly
   1 GB of base64 JSON. Eager binary-string packing plus whole-scene
   `JSON.stringify` exceeded browser string capacity. A giant/chained Blob also
@@ -769,6 +1314,8 @@ Main.js task LOC delta 0; broader regression debt unchanged.
 
 ## PHOTO-TRACE-STARTUP-20261126 — Frozen startup status and redundant native work
 
+**Goal audit 2026-12-05 — STARTUP LIFECYCLE FIX RECONFIRMED; TIMING LIMITS RETAINED. Async compile and scheduling tests passed within the 26-test run. The historical reduction is modest and does not meet the final-image target; later dense EM disjoint-chunk refinement supersedes the simple early 1-then-target description for that workload. No native cold-start benchmark was rerun; assembly smoke debt remains separate.**
+
 - Actual Plasmonic stationary-scene fingerprint stayed stable. WebGL blocked the
   browser for 36.5 s compiling its first tracing shader, after 4.7 s geometry
   preparation. Async compilation now keeps raster/status updates alive and
@@ -794,6 +1341,8 @@ Main.js task LOC delta 0; broader regression debt unchanged.
 
 ## PHOTO-OPTIX-SESSION-20261126 — Startup cancellation could orphan the native worker
 
+**Goal audit 2026-12-05 — SESSION OWNERSHIP FIX RECONFIRMED. All four native-session tests passed; current owner retains startup acknowledgement through cancellation, owns pagehide/heartbeat release and awaits deletion. This addresses the documented gap without claiming an orphan was observed in the original diagnosis. Genuine concurrent ownership remains protected. No worker allocation, kill or live lease inspection occurred.**
+
 - Cancelling an abortable startup fetch after server allocation could discard
   the returned session ID, leaving no ID to DELETE. Page exit and Vite module
   replacement also lacked explicit session release. A subsequent attempt could
@@ -814,6 +1363,12 @@ Main.js task LOC delta 0; broader regression debt unchanged.
   Task main.js LOC delta: 0. Broader regression debt remains unchanged.
 
 ## PHOTO-NATIVE-PREVIEW-20261126 — Native hardware rendering and 200 ms quality baseline
+
+**Deeper follow-up 2026-12-05 — MIXED — QUALITY/TIME TARGET REMAINS.** Inspected the current retained-scene native path: it already reuses scene uploads and reports preparation, rendering, readback and transfer separately. Each camera frame still crosses the native render/readback/Float32 delivery boundary. Historical matched tests place one native sample above 200 ms, before final-quality convergence. The reset-order correction does not resolve this architectural/quality budget. A matched foreground-quality benchmark and a reduced fixed per-frame cost remain required; no new convergence claim.
+
+**Core-fix pass 2026-12-05 — MIXED.** Camera resets during native rendering now queue the latest reset until obsolete rendering completes, preventing old samples from contaminating the next camera accumulation. Four unit tests and a real OptiX idle-preview/camera-motion check pass on RTX 2080 SUPER. The 200 ms quality target remains unproven. See `issues_fix_log.md` for validation.
+
+**Goal audit 2026-12-05 — PARTIAL — HARDWARE PREVIEW IMPLEMENTED; FINAL-IMAGE TARGET UNMET. Retained three-trial evidence explicitly fails the requested 200 ms native target and keeps foreground error separate from whole-image SSIM. Later upload/startup/chunk improvements do not automatically qualify that target. Next work needs matched foreground-quality/time comparisons with cold cost reported separately; full Plasmonic/backend physical equivalence and deferred silhouettes remain review scope. No GPU benchmark ran.**
 
 - Implemented a separate persisted Trace preview selector for WebGL / native
   OptiX. Retain native scenes for camera-only frames, serialize asynchronous
@@ -860,6 +1415,8 @@ Main.js task LOC delta 0; broader regression debt unchanged.
 
 ## PHOTO-TRACE-DENOISE-20261125 — Raw Monte Carlo grain in preview and exports
 
+**Goal audit 2026-12-05 — DENOISING IMPLEMENTED; FULL-SCENE VISUAL REVIEW OPEN. The recorded contour correction and raw/filtered comparison preserve narrow detail at some noise-cost tradeoff. MV-TRACE-DENOISE remains full Plasmonic review; neither the small-fixture SSIM nor motion FPS establishes final-quality acceptance. No filter thresholds or visual goldens changed; future review should retain raw samples, contour contrast and foreground error.**
+
 - **Contour follow-up (2026-11-25):** user reported missing silhouette lines.
   Reproduced 79.5% contrast loss on weak one-pixel contours. Both filter passes
   now guide on raw samples, and a bounded local restoration protects connected
@@ -885,6 +1442,8 @@ Main.js task LOC delta 0; broader regression debt unchanged.
 
 ## PHOTO-TRACE-THROUGHPUT-20261125 — Completed work waits on timing statistics
 
+**Goal audit 2026-12-05 — THROUGHPUT FIX RETAINED; INITIAL BUILD COST SEPARATE. Current engine selects SAH with four-triangle leaves, while focused scheduler checks passed. Historical readiness/query/metric evidence supports the bounded correction, not a fresh GPU throughput measurement. Keep cold preparation and completed-sample accounting explicit; queued work is not completed tracing.**
+
 - GPU fences could report completion while delayed timestamp availability still
   forced `ready()` false. Separate query collection from readiness using a bounded
   ring, retain one fenced work batch, and tune a bounded 12 ms batch target.
@@ -898,6 +1457,8 @@ Main.js task LOC delta 0; broader regression debt unchanged.
 - Native quality metrics and performance evidence are recorded in the fix log.
 
 ## PHOTO-TRACE-SCHEDULING-20261125 — Motion restarts and misleading display FPS
+
+**Goal audit 2026-12-05 — SCHEDULER FIX RECONFIRMED IN SOFTWARE; DENSE TARGET OPEN. Five schedule tests passed in this batch. The documented 15 traced FPS is a bare-metal fixture result, not full Plasmonic or final-quality evidence. Future acceptance must count GPU-completed frames during motion and separate adaptive from final resolution; no hardware timing was generated here.**
 
 - Camera and camera-pinned light changes previously invalidated the complete
   tracing snapshot, reverting to raster until 200 ms of stillness. A 60 FPS
@@ -913,6 +1474,8 @@ Main.js task LOC delta 0; broader regression debt unchanged.
 
 ## PHOTO-TRACE-SPECKLES-20261125 — Persistent speckles at completed sample count
 
+**Goal audit 2026-12-05 — SAMPLER FIX CONFIRMED BY SOURCE; VISUAL REVIEW RETAINED. Current WebGL engine selects the supported frame-seeded PCG path instead of the mismatched texture sampler. The historical spatial-noise regression is stronger than colored-pixel presence, but full Plasmonic hardware review remains MV-EM-TRACE. No new convergence samples or reference images were generated.**
+
 - User screenshot shows colored strands heavily speckled at 128/128 samples.
   The bundled WebGL sampler's texture dimensions are transposed relative to its
   shader indexing. With our 5+5 bounces, `rand(15)` is out of bounds; reflection
@@ -924,6 +1487,8 @@ Main.js task LOC delta 0; broader regression debt unchanged.
   Full Plasmonic hardware review remains MV-EM-TRACE.
 
 ## PHOTO-TRACE-GEOMETRY-20261125 — Tracing restarts before atomistic loading completes
+
+**Goal audit 2026-12-05 — GEOMETRY READINESS FIX RECONFIRMED. Three geometry-load tests passed in the 26-test run, supporting explicit ownership/revision handling rather than a quiet-time guess. Obsolete/failed work must release ownership and late builds must not publish. The actual dense-load/browser acceptance below remains historical; no molecular model or renderer session was created.**
 
 - The live preview inferred readiness from 200 ms without a fingerprint change.
   Fetch/reconstruction pauses could satisfy this while geometry was still absent
@@ -937,6 +1502,8 @@ Main.js task LOC delta 0; broader regression debt unchanged.
   status explains the wait and tracing remains enabled for automatic resumption.
 
 ## PHOTO-WEBGPU-TILES-20261125 — Export appears vertically wrapped
+
+**Goal audit 2026-12-05 — TILE ORIENTATION FIX RETAINED FROM SPATIAL REGRESSION EVIDENCE. The documented marker/seam/six-tile browser checks support owned-quad UV correction rather than camera-offset changes. This batch did not run a WebGPU export. Preserve separate row-conversion and dependency isolation; MV-EM-TRACE full hardware quality remains open. A new report should retain exact dimensions and tile-boundary markers.**
 
 - User image `nadoc-figure-2560x1271 (1).png` splits particles between the top
   and bottom edges. A spatial browser regression reproduced upside-down single
@@ -952,6 +1519,8 @@ Main.js task LOC delta 0; broader regression debt unchanged.
   export size. Full Plasmonic hardware quality review remains MV-EM-TRACE.
 
 ## PHOTO-TRACE-REUSE-20261125 — Locked controls, discarded samples and silent rendering
+
+**Goal audit 2026-12-05 — REUSE/ERROR HANDLING RECONFIRMED; QUALITY REVIEW OPEN. Reuse, output, limits and errors suites passed 17 tests (1.96 s). Exact completed-pixel reuse still requires matching scene/camera/settings/backend/dimensions; overlays must be freshly composited. These checks do not qualify full-scene performance or MV-EM-TRACE appearance, and no rendered output was created.**
 
 - Advanced controls were disabled with tracing off, forcing an unnecessary render
   before users could choose quality/backend. They now remain editable.
@@ -970,6 +1539,8 @@ Main.js task LOC delta 0; broader regression debt unchanged.
 
 ## PHOTO-TRACE-CAPACITY-20261125 — Fixed geometry and upload limits reject capable hardware
 
+**Goal audit 2026-12-05 — CAPACITY POLICY FIX RECONFIRMED. Three resource-limit tests passed in the 17-test batch. Current admission is hardware/resource bounded rather than the old arbitrary triangle/upload cutoffs; browser free VRAM still cannot be guaranteed. Do not reduce geometry to hide allocation failures or treat successful admission as proof a scene fits. No hardware allocation benchmark was run.**
+
 - **Confirmed trigger:** user’s OptiX scene and atomistic preview both fail the
   shared snapshot’s fixed three-million-triangle check before GPU allocation.
   The native worker repeats that cap and the upload path separately caps 128 MiB.
@@ -985,6 +1556,8 @@ Main.js task LOC delta 0; broader regression debt unchanged.
 
 ## PHOTO-TRACE-RESOLUTION-20261125 — Enlarged low-resolution preview (fixed)
 
+**Goal audit 2026-12-05 — DRAWING-BUFFER FIX CONFIRMED BY SOURCE. Preview uses renderer.getDrawingBufferSize, preserving DPR-sized output rather than the former 1024-edge downscale. Historical resize/fallback checks remain the visual evidence; this batch did not resize a live browser. Adaptive motion resolution from later scheduling work is a distinct intentional mode, not a return to hidden stationary downscaling.**
+
 - **Cause:** a 1024-pixel longest-edge cap rendered the observed 1882×1185
   viewport at approximately 1024×645. More samples could not recover the missing
   spatial detail. No depth-of-field blur is enabled.
@@ -996,6 +1569,8 @@ Main.js task LOC delta 0; broader regression debt unchanged.
   tile resizing verified.
 
 ## PHOTO-TRACE-FETCH-20261125 — Unlocalized export network error (diagnostics fixed; original cause unconfirmed)
+
+**Goal audit 2026-12-05 — PARTIAL — DIAGNOSTICS FIXED; ORIGINAL NETWORK CAUSE OPEN. Current error tests passed, but generic backend success never established the original failure cause. The historical 128 MiB early-refusal paragraph is superseded by later capacity/chunk-upload fixes, and bounded upload retries cover lost acknowledgements without replaying render requests. Windows/WSL intermittency remains a separate reproduction task with stage-specific evidence.**
 
 - User reported “Failed to fetch”; requested verification of all export backends.
 - WebGL, WebGPU and native OptiX successfully exported generic instanced geometry
@@ -1012,6 +1587,8 @@ Main.js task LOC delta 0; broader regression debt unchanged.
 
 ## PHOTO-TRACE-INPUT-20261125 — Status refresh overwrites unfinished sample input (fixed)
 
+**Goal audit 2026-12-05 — INPUT DRAFT FIX RETAINED FROM RECORDED UI/BROWSER EVIDENCE. The 59-case and real-panel typing/layout result below supports preserving unfinished values across status ticks. No new input/browser test ran in this batch. Keep draft stepping separate from committed 1–512 validation; reopen with focus/blur timing and status updates if digits are lost.**
+
 - **Cause:** the panel calls trace-control sync every 500 ms, replacing typed
   digits with the saved sample target before the user finishes entering it.
 - **Fix:** retain a draft until blur/Enter. Custom up/down buttons and keyboard
@@ -1022,6 +1599,8 @@ Main.js task LOC delta 0; broader regression debt unchanged.
 
 
 ## PHOTO-TRACE-SCHEDULE-20261125 — Single-tile pacing and repeated setup (fixed)
+
+**Goal audit 2026-12-05 — SCHEDULER/ENGINE REUSE FIX RETAINED. The scheduler suite passed five tests in the preceding audit batch, and current reuse tests passed here. Historical browser build/refit diagnostics remain separate from actual GPU throughput qualification. Preserve completion backpressure, cancellation cleanup and exact sample targets rather than equating queued tiles with work done.**
 
 - **Cause:** one trace tile per animation tick tied convergence to display pacing;
   every exported frame rebuilt the renderer, BVH and studio environment.
@@ -1034,6 +1613,8 @@ Main.js task LOC delta 0; broader regression debt unchanged.
 
 ## OPTIX-COLOR-20261125 — Native exports contained only background (fixed)
 
+**Goal audit 2026-12-05 — NATIVE ATTRIBUTE FIX CONFIRMED BY SOURCE. Current worker writes and reads explicit nadoc_color/nadoc_emission corner attributes, avoiding the reserved Blender name. Historical raw/final-pixel CPU/OptiX results remain the execution evidence; no renderer or native export ran here. Unknown native material differences remain separate from this missing-alpha fix.**
+
 - **Cause:** Blender's reserved `color` attribute name yielded zero shader alpha
   even when uploaded alpha was one. Reproduced with CPU Cycles and OptiX.
 - **Fix:** use explicit `nadoc_color` / `nadoc_emission` corner attributes.
@@ -1045,6 +1626,8 @@ Main.js task LOC delta 0; broader regression debt unchanged.
 
 ## PHOTO-TRACE-RELOAD-20261125 — First lazy tracer load reloads the editor (fixed)
 
+**Goal audit 2026-12-05 — PREBUNDLE FIX CONFIRMED BY SOURCE. Current Vite optimizeDeps includes three-gpu-pathtracer and excludes the BVH worker entry from ordinary dependency handling. This matches the recorded activation/build correction while retaining lazy tracer import. No new dev-server activation or production build was run; report any recurrence with dependency-discovery/reload logs.**
+
 - **Evidence:** activating GPU tracing in the browser fixture triggered Vite's
   newly-discovered dependency reload; the current view disappeared.
 - **Fix:** prebundle `three-gpu-pathtracer` and leave the BVH worker entry under
@@ -1053,6 +1636,8 @@ Main.js task LOC delta 0; broader regression debt unchanged.
   production build includes the separate tracer and worker chunks.
 
 ## EM-GIF-20261125 — Reused video palette loses new field colors (fixed)
+
+**Goal audit 2026-12-05 — PER-FRAME EM PALETTE FIX CONFIRMED BY SOURCE. Current GIF capture re-quantizes whenever a visible populated EM field is present, while retaining periodic quantization otherwise. Historical render/decode comparison remains evidence for recovered blue pixels. No GIF was generated here; 256-color fidelity and extra encoding cost remain inherent limitations.**
 
 - **Trigger:** export red → blue EM fields through Appearance GIF capture.
 - **Cause:** the encoder reused its first palette for twelve frames. Blue dots
@@ -1067,6 +1652,13 @@ Main.js task LOC delta 0; broader regression debt unchanged.
 
 
 ## ISSUE-267 — EM counts resident frames and stalls during trajectory playback (2026-11-24)
+
+**Goal audit 2026-12-05 — CLOSED / RETAINED REPORT INSPECTED.** The cited em-
+playback-20261124/report.md is present and explicitly limits the 794-to-23 ms comparison to
+response preparation, the 2.1 ms result to a field-only software-WebGL view, and the
+21-field estimate to the unchanged memory allowance. It records 194 frontend/six API tests
+and the real-EM workflow, while retaining the assembly smoke failure. Keep closure for
+extraction/delivery/cancellation; no full Run1 FPS or fresh benchmark is claimed.
 
 - **Cause:** sparse trajectory arrays were enumerated only over resident pages;
   the confirmation count and submitted analysis grew as streaming progressed.
@@ -1086,6 +1678,12 @@ Main.js task LOC delta 0; broader regression debt unchanged.
 
 ## ISSUE-266 — Representation change cancels foreground trajectory load (2026-11-24)
 
+**Goal audit 2026-12-05 — CLOSED / CURRENT REGRESSION PASS.** trajectory_downloads.js
+increments foreground ownership until settlement; retain() preserves entries with foreground
+readers, while explicit cancellation still aborts. All six focused download tests passed
+today. This verifies the ownership fix without claiming a new real-EM app run or molecular
+change.
+
 - **Cause:** the representation-change listener rebuilds Animation controls, which
   prunes its trajectory cache. Empty animation retention also aborted an active
   simulation visualization page download, producing “cancelled” and resetting
@@ -1098,6 +1696,13 @@ Main.js task LOC delta 0; broader regression debt unchanged.
   running-app EM trajectory workflow exercises the representation transition.
 
 ## ISSUE-265 — EM panel hides default-shell rejection (2026-11-24)
+
+**Goal audit 2026-12-05 — CLOSED / SOURCE-CONFIRMED ERROR RECOVERY.** em_analysis.js
+supplies onError, retains the rejection, exposes the explicit bare retry for overlapping
+shells and handles its button separately. The default-shell rejection is therefore not
+silently converted into a bare calculation. Retain recorded eight-panel/ten-shell and app
+acceptance; the stated gap/clearance is a historical specimen measurement, not a newly
+measured current design.
 
 - **Cause:** the shared API client returns null after HTTP rejection and supplies
   details through `onError`. EM omitted that callback and replaced the actual
@@ -1114,6 +1719,15 @@ Main.js task LOC delta 0; broader regression debt unchanged.
 
 ## ISSUE-264 — Assembly-exit smoke waits for an absent optional popup (2026-11-24)
 
+**Goal audit 2026-12-05 — STALE ORIGINAL STATUS / RELATED HELPER STILL ACTIONABLE.**
+_overlayRects now uses evaluateAll over existing visible nodes, avoiding the missing-popup
+locator wait. This is the same corrected setup defect as November 27 ISSUE-276, already
+reconciled in the initial ten. Do not count it as a new resolution. A separate
+clickEmptyAssemblySpace helper still calls boundingBox() on .tool-popup:visible and catches
+only after waiting; inspect/fix that optional-overlay path with a bounded browser
+regression. The raycast-scan timeout remains separate, tracked by November 26 ISSUE-268 and
+November 23 ISSUE-266. No full smoke pass is claimed.
+
 - **Evidence:** `_overlayRects` in `frontend/e2e/helpers/scene_harness.js`
   calls `locator('.tool-popup:visible').boundingBox()` with no existence check.
   With no popup open, the assembly setup waits until the 60-second test timeout,
@@ -1122,6 +1736,13 @@ Main.js task LOC delta 0; broader regression debt unchanged.
 - **Status:** open test-harness defect; timeout/guards unchanged.
 
 ## ISSUE-263 — Repaired Plasmonic part cannot save against workspace revision (2026-11-24)
+
+**Goal audit 2026-12-05 — CLOSED HISTORICAL REPAIR / DESTINATION GUARD PRESENT.**
+scripts/agent_structure_guard.py checks an existing destination branch head against the
+published portable head and refuses mismatches. The cited workspace-reconciliation.json
+exists and reports 24 commands, verified status, physical-reference checking and no recovery
+snapshots. This supports the recorded repair; it is not a fresh audit of the current part or
+workspace branch. No file was republished and no revision history was changed.
 
 - **Cause:** agent publication used an isolated revision store, leaving the
   portable file head different from the existing workspace branch. Save correctly
@@ -1135,6 +1756,12 @@ Main.js task LOC delta 0; broader regression debt unchanged.
 
 ## ISSUE-270 — Autosave invalidates a ready Corner candidate (2026-11-23)
 
+**Goal audit 2026-12-05 — CLOSED / CURRENT REGRESSION PASS.** corner_tool.js acquires the
+shared save hold before proceeding, waits for ready, and releases it on close/reset. The
+11-test tool suite passed today, including in-flight-save draining and reset during a
+pending hold. Keep backend source/revision policy checks intact; prior native
+save/reopen/replay acceptance remains historical.
+
 - **Evidence:** a native bundle followed immediately by preview/Apply failed
   because its pending workspace save advanced the source revision during the
   preview. The strict publication guard correctly refused the stale result.
@@ -1147,6 +1774,13 @@ Main.js task LOC delta 0; broader regression debt unchanged.
 
 ## ISSUE-269 — Corner axis extends through removed duplex stations (2026-11-23)
 
+**Goal audit 2026-12-05 — CLOSED / SOURCE-CONFIRMED OCCUPIED SEGMENTS.** helix_renderer.js
+selects segmented rendering for curved axes whenever segments.length is greater than zero,
+covering the single occupied interval rather than only multiple segments. This matches the
+reported rendering defect without modifying indexed paths or molecular coordinates. Retain
+recorded cropped-interval and 6HB/square app acceptance; no current app render was
+inspected.
+
 - **Cause:** curved helices with exactly one occupied domain used the entire
   indexed helix path. Corner retains that path for frame evaluation but trims
   strand domains, so a full-path tube drew the removed continuation.
@@ -1158,6 +1792,13 @@ Main.js task LOC delta 0; broader regression debt unchanged.
   axis segment belongs to an occupied domain; both applied views were inspected.
 
 ## ISSUE-268 — Apply recalculates an already completed Corner preview (2026-11-23)
+
+**Goal audit 2026-12-05 — CLOSED HANDOFF SCOPE / COLD PREVIEW STILL OPEN.**
+corner_prepared.py retains real evaluated candidates with four-entry, 96 MiB and 900-second
+limits; routes_corner.py accepts preview_token and preserves source/revision refusal paths.
+The recorded response timings and multi-second paint timings are distinct. Keep the
+candidate reuse closure, with the 1–2 s cold Full-preview target tracked separately under
+November 23 ISSUE-264. No retained candidate was generated or committed in this audit.
 
 - **Cause:** ready previews discarded the native candidate and supplied only
   display data. Apply generated another command identity, reran construction
@@ -1181,6 +1822,14 @@ Main.js task LOC delta 0; broader regression debt unchanged.
 
 ## ISSUE-267 — Read-only smoke fixture leaves a revision cache (2026-11-23)
 
+**Goal audit 2026-12-05 — OPEN / TEST-ARTIFACT OWNERSHIP REVIEW.** Current global-
+teardown.js gathers revision-store IDs from prefixed test files and deletes only stores
+proved test-owned. That protects user projects but does not supply before/after ownership
+tracking for the unprefixed read-only fixture. The retained preview-reuse-smoke.log confirms
+manual removal of two verified new snapshots for that historical run. Next: track newly
+created fixture stores in the isolated run and clean only proven new ownership; never delete
+a pre-existing project by matching ID.
+
 - **Evidence:** in a fresh isolated workspace with zero revision snapshots, the
   renderer smoke test loads `Examples/2hb_xover_val.nadoc` and leaves two snapshots
   under project `f16cfa15-b59d-4aef-803d-ab03872b6d24`. Their original `Bundle`
@@ -1193,6 +1842,13 @@ Main.js task LOC delta 0; broader regression debt unchanged.
   never delete a pre-existing user project merely because its ID matches.
 
 ## ISSUE-266 — Assembly-exit smoke fixture times out before exit (2026-11-23)
+
+**Goal audit 2026-12-05 — OPEN / RELATED SMOKE INVESTIGATION.** The retained preview-reuse-
+smoke.log confirms 26 passed, two skipped, one failure before the exit assertion. Current
+_overlayRects has since been corrected, while assemblyInstanceCandidates still performs the
+real canvas raycast scan. Link to the canonical November 26 ISSUE-268 investigation and
+distinguish the optional-popup fix from unresolved scan/readiness behavior. Next: isolate
+fixture readiness and pick cost under unchanged timeout/guards; no new smoke run was made.
 
 - **Corner Apply follow-up:** same fixture timeout at `scene_harness.js:434`;
   smoke again reports 26 passed / 2 skipped / 1 failed. Evidence:
@@ -1211,6 +1867,12 @@ Main.js task LOC delta 0; broader regression debt unchanged.
 
 ## ISSUE-265 — Corner and measured extension slabs recursively rebuild atoms (2026-11-23)
 
+**Goal audit 2026-12-05 — CLOSED / SOURCE-CONFIRMED INTERNAL GUARD.**
+corner_seam_placement.py requests _corner_seams=False and extension_slabs=False for its
+internal endpoint query. This matches the recursion prevention while leaving ordinary Full
+projection separate. Retain the recorded bounded reproduction and reopened replay checks; no
+molecular extension was authored, replayed or promoted here.
+
 - **Cause:** upstream extension slabs now derive from completed atoms. Corner's
   endpoint-only internal geometry query also requested those slabs, recursively
   re-entering the same atom builder after a native extension was added.
@@ -1223,6 +1885,14 @@ Main.js task LOC delta 0; broader regression debt unchanged.
   The regression, reopened replay and ordinary extension-slab checks pass.
 
 ## ISSUE-264 — Corner progress buffered and cold Full fit too slow in the app (2026-11-23)
+
+**Goal audit 2026-12-05 — PARTIAL / COLD LATENCY REVIEW.** corner_preview_stream.py still
+sends Content-Encoding: identity, avoiding gzip buffering. The entry itself records cold
+browser previews around 16–19 seconds after optimization, far above the requested 1–2
+seconds; earlier pre-provider timings in adjacent entries are not current acceptance. Keep
+progress/cancellation corrected and Full latency open. Next: measure the unchanged complete
+cold path with canonical geometry/replay checks; no solver, timeout or frozen geometry
+changes are authorized by this audit.
 
 - **Latest optimization:** measured routing/recording at 0.15–0.30 s; molecular
   projection dominates. Preserve exact seed-cost arithmetic in a compiled helper,
@@ -1262,6 +1932,12 @@ Main.js task LOC delta 0; broader regression debt unchanged.
 
 ## ISSUE-263 — Corner edit progress reaches 100% before Full preview is ready (2026-11-23)
 
+**Goal audit 2026-12-05 — CLOSED PROGRESS SCOPE / TIMING SEPARATE.** corner_history.py
+defines four observed phases and explicitly treats seam work as part of rebuilding rather
+than full completion. Its ETA remains approximate. This matches the reported contract fix;
+the old pre-provider 2.160-second preview is not a current performance claim. Use November
+23 ISSUE-264 for remaining latency work; no streamed app run was repeated.
+
 - **Cause:** the edited Corner's seam counter was displayed as whole-preview
   completion, excluding later-feature replay, validation and Full projection.
 - **Change:** count four observed phases, refine seam-phase progress using its
@@ -1275,6 +1951,12 @@ Main.js task LOC delta 0; broader regression debt unchanged.
 
 ## ISSUE-262 — Corner arrows snap instead of adding a full increment (2026-11-23)
 
+**Goal audit 2026-12-05 — CLOSED / CURRENT REGRESSION PASS.** corner_popup.js refreshes
+input.defaultValue from the entered value and adjusts the angle step origin while retaining
+its lower bound. Six focused popup tests passed today; together with the tool/download
+suites, 23 tests passed in 2.59 s. This verifies the number-control logic, not the
+historical native app/geometry timing. Full-preview latency remains separate.
+
 - **Cause:** native number controls use the original HTML value/minimum as
   their step origin. From 83 bp, Up produced 84 on HC or 88 on square.
 - **Change:** anchor native steps to each valid entered value, including the
@@ -1286,6 +1968,15 @@ Main.js task LOC delta 0; broader regression debt unchanged.
   1.945 s; current timings are tracked in ISSUE-264. Visual/artifact checks passed.
 
 ## ISSUE-261 — Native atomistic inserts use the wrong frame at Corner seams (2026-11-23)
+
+**Goal audit 2026-12-05 — RETAIN APPROVED SCOPE / SCIENTIFIC RECEIPT REVIEW.** The Corner
+audit directory is present with retained approval/app/worker logs; current
+corner_seam_placement.py remains the scoped provider and part_corner_commands.py explicitly
+recognizes versioned history. The original Current/Candidate comparison and its 53-phase
+metrics must not be read as current production defects or a stability certificate. This
+audit did not independently rerun phase geometries, frozen atoms or simulation stability.
+Review the specific provider/diagnostic-scope receipts before extending its insert coverage;
+no new molecular authorization or diagnostic exception is inferred.
 
 - **Status:** geometry approved November 23; scoped production provider integrated and frozen regression checks pass.
 - **Cause:** native inserts are built before deformation and transported through
@@ -1310,6 +2001,14 @@ Main.js task LOC delta 0; broader regression debt unchanged.
 
 ## ISSUE-260 — Corner miter extensions duplicate source endpoint/sequence ownership (2026-11-23)
 
+**Goal audit 2026-12-05 — CLOSED VERSIONED TOPOLOGY SCOPE / QUALIFICATION RETAINED.**
+corner_topology.py retains an explicit new_tip_sequences switch, assigns sequence fragments
+by source station and treats new duplex bases as N; part_corner_commands.py preserves
+supported historical versions rather than globally upgrading them. Retain the recorded
+endpoint/sequence and reopened-process checks. No scaffold sequence or topology was
+regenerated here; later version-4 routing work does not erase the version-1/2 compatibility
+requirement.
+
 - **Cause:** both wedges can occupy overlapping bp station ranges. The extended
   copy could claim an original nick endpoint, rejecting a natively routed
   scaffold, and could copy sequence belonging to the opposite source half.
@@ -1323,6 +2022,14 @@ Main.js task LOC delta 0; broader regression debt unchanged.
   flows pass preview, Apply, undo/redo and history edit; screenshots inspected.
 
 ## ISSUE-264 — Large-scene backbone rendering and native metadata assignment (2026-11-24)
+
+**Goal audit 2026-12-05 — CLOSED SCOPED PERFORMANCE / VARIABILITY REVIEW.**
+docs/desktop_large_scene.md is present and retains matched-camera measurements, byte-
+identical compact packets and the slower 31 fps candidate trial. Its three-run medians
+support the reported workstation improvement, not a universal 60 fps guarantee. It
+explicitly reports unchanged opening and incomparable selection timings. Keep this closure
+scoped to the renderer/metadata improvement; investigate trial variability separately if
+reliable throughput is required. No new hardware benchmark was run.
 
 [x] Desktop enables fast CG backbone spheres independently of atomistic flags;
 photo mode substitutes ordinary spheres and restores original interactive meshes.
@@ -1338,6 +2045,14 @@ unchanged, simulations not run. Details: `docs/desktop_large_scene.md`.
 
 ## ISSUE-263 — Applications-menu launch aborted by Ubuntu sandbox policy (2026-11-24)
 
+**Goal audit 2026-12-05 — CLOSED RECORDED INSTALLATION / ENVIRONMENT REVIEW.**
+docs/desktop_install.md records exact-executable userns policy and authenticated setup
+without --no-sandbox or a global namespace relaxation. It explicitly warns that a different
+install path needs its own rule and future acceptance must use the desktop launch context.
+Retain the recorded workstation closure; current installed profile/application state was not
+modified or revalidated. A future launch failure should first compare installation path,
+applied rule and unconfined menu-launch logs.
+
 [x] Initial installed tests inherited VS Code's AppArmor profile. GNOME's
 unconfined launch denied Chromium user-namespace capabilities, then aborted at
 the unconfigured SUID helper before NADOC logs existed. Installer now prepares
@@ -1348,6 +2063,13 @@ user service manager, new backend ready and visible welcome window captured.
 Five focused desktop tests and task lint pass. `main.js` delta: 0.
 
 ## ISSUE-262 — Desktop installation and delayed/end-on first display (2026-11-24)
+
+**Goal audit 2026-12-05 — CLOSED RECORDED HOST SCOPE / LIMITS RETAINED.**
+docs/desktop_install.md retains the 1.791-to-0.624 second three-sample opening comparison
+and diagonal initial-view behavior. It also states cancellation cannot preempt synchronous
+Python or mesh generation. Do not reinterpret cooperative cancellation as immediate
+interruption or the measured median as a general latency bound. The native HC24/30-mer
+publication is historical acceptance, not a new certificate issued by this audit.
 
 [x] Added an Electron host with bundled Python, production static entry point,
 workspace selection, capability-protected loopback server and owned shutdown.
@@ -1363,6 +2085,15 @@ Focused tests and real installed editing/cancellation/shutdown passed. See
 
 ## ISSUE-261 — Shared Git library with an external runtime workspace (2026-11-23)
 
+**Goal audit 2026-12-05 — CLOSED IMPLEMENTATION / STORAGE CONTRACT REVIEW.**
+workspace_location.py gives NADOC_WORKSPACE precedence, then resolves .nadoc-workspace and
+refuses unavailable configured storage. shared_design_paths.py resolves only bounded Shared
+Designs relocation records and binds source content; it explicitly cannot choose write
+destinations. Retain the recorded trusted-link containment/listing tests and Library
+acceptance; no workspace symlink, Archive document or job was moved here. Future smoke
+cleanup must use the same runtime-root resolution, as tracked by the November 28 smoke
+audit.
+
 [x] Git cannot track Shared Designs beneath a symlinked checkout workspace.
 Runtime storage now supports the ignored `.nadoc-workspace` directory link,
 with `NADOC_WORKSPACE` precedence. The checkout keeps a real tracked workspace;
@@ -1375,6 +2106,12 @@ pass; the live Library browser shows the Pointer through the new layout.
 
 ## ISSUE-260 — Scaffold sequence target overflows its dialog (2026-11-23)
 
+**Goal audit 2026-12-05 — CLOSED CSS SCOPE / CURRENT COMPONENT CHECK.**
+scaffold_sequence_target.css stacks the label and constrains width/min-width/max-width with
+ellipsis and wrapping. Five focused component tests passed today, but those are not a new
+visual-width or real-Pointer authoring check. Retain the recorded 1280/390 px negative-
+control and native-endpoint acceptance; no source file or sequence was changed.
+
 [x] The shared Assign Scaffold Sequence target select sized itself from long
 imported strand identifiers, exceeding the small modal body. Scoped CSS now
 stacks the label and constrains the select to its container with ellipsis.
@@ -1386,6 +2123,14 @@ pass. Tests use complete-history copies in a disposable workspace, never save
 to the user's source path. `main.js` task delta: 0 lines.
 
 ## ISSUE-259 — NAMD runner scheduling fixture intermittently sees a busy lease (2026-11-22)
+
+**Goal audit 2026-12-05 — TEST ISOLATION / ROOT CAUSE UNCONFIRMED.** Current
+test_md_runner_proceeds.py isolates NADOC_MEMORY_BUDGET_DIR and the foreground-demand
+directory, but the reported failure occurs acquiring the preexisting analysis lease before
+the task starts. A prior isolated pass cannot establish worker/process-state isolation.
+Next: inspect lease ownership and teardown within a deterministic contention reproduction,
+including cancellation, without mocking away WorkloadBusy or increasing budgets. This is
+software scheduling coverage; no NAMD simulation is needed or authorized by the audit.
 
 [ ] Occupancy archive FAST validation failed in
 `test_analysis_contention_waits_cancellably_before_launch[False]` before its task
@@ -1400,6 +2145,14 @@ Evidence: `.development-artifacts/occupancy-archive-backend.log` and
 
 
 ## ISSUE-258 — NAMD row selection waits for full job-list refresh (2026-11-22)
+
+**Goal audit 2026-12-05 — CLOSED / CURRENT SNAPSHOT REGRESSION PASS.**
+md_jobs_panel.selectJob merges snapshotJobs before selection; md_selection_snapshot.js seeds
+only absent NAMD records, preserving current panel records and rejecting other-engine
+snapshots. Its three focused tests passed today. The cited gerling_job_selection_20261122
+directory is absent here, so the stalled-request live browser claim was not independently
+re-inspected. This fix does not bypass launch/artifact validation or clear the recorded
+Create/Close smoke failures.
 
 [x] Selecting Gerling R1 Alpine could leave a second spinning circle indefinitely.
 The unified list had saved job metadata, but the NAMD panel awaited its separate
@@ -1418,7 +2171,17 @@ and verified by the focused rerun. Lint passed. Smoke: 22 passed, 2 skipped,
 Gerling source checksum unchanged. Feature `main.js` LOC Δ: 0.
 
 
-## ISSUE-234 — VR build test captures background trajectory subprocess (2026-11-20)
+## ISSUE-234 — [x] VR build test captures background trajectory subprocess (2026-11-20)
+
+**Goal audit 2026-12-05 — RESOLVED, FOCUSED TEST ISOLATION.** A new assertion
+reproduced that patching routes_vr.subprocess.run also replaced the unrelated
+standard-library launcher. The test now replaces only routes_vr's subprocess
+binding with its local fake. Serial/viewer-only build, freshness reuse and .inc
+rebuild checks remain intact, and the unchanged global launcher is asserted.
+Red: 1 failed; green: 1 passed in 4.30 s. Production VR code and test guards are
+unchanged. This removes the demonstrated shared-mock interference mechanism;
+it is not a broad-suite pass or a general background-worker teardown claim.
+Historical intake below is superseded for this exact test.
 
 [ ] During hybrid benchmark FAST validation, `test_automatic_build_is_serial_and_viewer_only`
 expected two mocked subprocess calls but captured a third from trajectory precompute.
@@ -1431,6 +2194,12 @@ do not weaken the serial/viewer-only build assertion. No VR code changed here.
 
 ## ISSUE-257 — Attachment Apply leaves Move/Rotate open (2026-11-21)
 
+**Goal audit 2026-12-05 — CLOSED / CURRENT TOOL REGRESSION PASS.** translate_rotate_tool.js
+uses one confirmation path, guards duplicate attachment commits, awaits commit, verifies
+document/selection ownership, detaches and then closes. Failures return without closing. All
+63 focused tool tests passed today, including attachment Apply completion. This is current
+software evidence; the historical gold browser save/history/closure check was not rerun.
+
 - **Cause:** both the panel and tool button handlers committed directly through
   protein/nanoparticle gizmos, bypassing session confirmation and closure.
 - **Change:** one shared Apply route resolves the active attachment controller,
@@ -1441,6 +2210,13 @@ do not weaken the serial/viewer-only build assertion. No VR code changed here.
 
 
 ## ISSUE-256 — Move/Rotate Clear selection retains its active cluster (2026-11-21)
+
+**Goal audit 2026-12-05 — CLOSED / CURRENT TOOL REGRESSION PASS.** _clearToolSelection
+awaits cancellation, checks the epoch and unchanged document/selection/session, then clears
+and reactivates picking. Assembly, nucleotide and attachment paths retain their separate
+selection handling. The 63-test translate_rotate_tool suite passed today. No JJ_Hinge app
+gesture or molecular transform was performed; retain the recorded browser acceptance as
+historical.
 
 - **Cause:** the popup cleared canonical selection only; the independent tool target,
   pending transform and gizmo remained attached. Reported on JJ_Hinge after select → M → Clear.
@@ -1454,6 +2230,14 @@ do not weaken the serial/viewer-only build assertion. No VR code changed here.
 
 ## ISSUE-255 — Completed remote progress retains stale-sync annotation (2026-11-20)
 
+**Goal audit 2026-12-05 — OPEN / CONFIRMED COSMETIC SOFTWARE DEFECT.** snupi_progress.js
+still appends last-known sync wording whenever progress_last_known is true, even after
+completed status forces the step count to total. This directly matches the symptom; no
+remote liveness inference is needed. Next: define terminal-and-collected suppression using
+actual result-collection state, test active/disconnected versus terminal-collected cases,
+and verify the completed-job label. Do not merely clear all stale flags for any terminal
+job, since failed collection remains a different condition.
+
 - **Status:** open cosmetic progress-label debt; completion and stage statuses remain correct.
 - **Observed:** completed RunPod SNUPI job `a2b747c76d72` shows all stages Done and 60,000/60,000 steps, but its persisted progress receipt ages into “last known (sync unavailable)” after the pod has correctly been destroyed.
 - **Next:** suppress transient sync-staleness wording for terminal, collected jobs while retaining it for genuinely active/disconnected jobs. Do not invent percentages or remote liveness.
@@ -1462,12 +2246,26 @@ do not weaken the serial/viewer-only build assertion. No VR code changed here.
 
 ## ISSUE-254 — Large solver results exceed remote packaging timeout (2026-11-20)
 
+**Goal audit 2026-12-05 — CLOSED PACKAGING SCOPE / HISTORICAL CAMPAIGN REVIEW.**
+solver_cluster.py runs the results tar command with timeout=900, matching the bounded
+packaging correction without changing compression or implicitly rerunning the solve. The
+cited campaign directory exists; this audit did not re-evaluate its native 30-mer receipt or
+current remote-volume contents. Retain recorded focused/native acceptance, and inspect the
+result identity/collection receipt before any recovery action. No cloud pod, paid operation
+or solver run was started.
+
 - **Cause:** 30-mer CUDA solve `f404d25df60e` completed in 693.43 s, but compressing its multi-gigabyte native trajectory on RunPod network storage exceeded the fixed 120-second archive deadline. The failed collection automatically destroyed the pod ($0.6585); raw outputs remain on the existing volume.
 - **Change:** bounded 900-second packaging window, preserving archive format/compression, provenance checks, staging and paid-lifetime watchdog. No simulation resubmission or fallback is implicit.
 - **Validation:** 19 focused cluster tests pass, including modeled large-archive latency for both solvers and result-identity acceptance. A fresh normal 30-mer run verifies the revised collection path; campaign receipts live under `.development-artifacts/snupi-runpod-gpu-20261119/`.
 
 
 ## ISSUE-253 — Cold RunPod imports exceed solver preflight timeout (2026-11-20)
+
+**Goal audit 2026-12-05 — CLOSED / SOURCE-CONFIRMED PREFLIGHT.** solver_cluster.preflight
+uses timeout=180 for the dependency command. memory/project_snupi_dynamics.md retains the
+failed cold-import attempt and subsequent campaign scope, separately from packaging time.
+Preserve dependency failure propagation and resource/watchdog limits. No remote preflight,
+retry or paid operation was performed here.
 
 - **Cause:** a valid managed Python environment on the persistent network volume exceeded the 30-second dependency-import check. The 10-mer job `53d8d2b83be8` failed before solving; its pod was automatically destroyed ($0.0521).
 - **Change:** allow a bounded 180-second dependency check; missing dependencies still deny startup. No resource admission, scientific settings or watchdog limits changed. Correct the Clusters help text to describe automatic default SNUPI setup and optional CUDA acceleration.
@@ -1476,6 +2274,14 @@ do not weaken the serial/viewer-only build assertion. No VR code changed here.
 
 ## ISSUE-252 — FAST tests depend on ambient RAM and background subprocesses (2026-11-19)
 
+**Goal audit 2026-12-05 — OPEN / TEST ISOLATION REVIEW.** tests/test_vr_tours.py still
+patches tours.subprocess.Popen on the shared subprocess module in multiple cases, leaving
+the documented cross-thread interception mechanism plausible. The separate VR build-budget
+mock was isolated earlier in this goal, but that does not repair these tour mocks or mrDNA
+ambient-RAM inputs. Next: use module-local process adapters and deterministic test-owned
+admission inputs, then verify the reproducing test interaction. Keep production limits
+unchanged and do not treat the later broad green run as isolation proof.
+
 - **Status:** open test-isolation debt, observed during SNUPI acceleration validation; no production resource guard changed.
 - **Repro/evidence:** `just test-smart` FAST, `.development-artifacts/snupi-gpu-implementation-20261119/test-smart.log`. Four mrDNA field/surface request tests received resource-admission HTTP 409 with only 1.71–1.89 GiB available against a 2.03 GiB estimate, rather than their expected validation/success status. The ligation tour test's mocked `Popen` also captured an unrelated background trajectory-precompute launch.
 - **Isolation check:** all four mrDNA cases and all 20 parametrized tour launch cases pass when run separately; logs retained beside the broad run. This does not repair the cross-test interference. Suspected locations: request-test RAM fixtures and lifetime/ownership of trajectory-precompute threads versus process-launch mocks.
@@ -1483,10 +2289,24 @@ do not weaken the serial/viewer-only build assertion. No VR code changed here.
 
 ## ISSUE-251 — SNUPI CPU integration and repeated output reconstruction (2026-11-19)
 
+**Goal audit 2026-12-05 — RETAIN SCOPED PERFORMANCE / SCIENTIFIC REVIEW.**
+project_snupi_dynamics.md preserves matched-noise local controls and distinguishes observed
+cloud scaling from controlled CPU/GPU speedup. Its remote campaign has one delivered run per
+size on differing hosts, excludes provisioning/transfer from solver timings, and retains the
+failed 30-mer packaging attempt. Those limitations remain binding. No numerical kernel, RNG,
+hydrodynamics model or physical-equilibration qualification was rerun in this audit;
+retrieve exact source/binary receipts before extending the claim.
+
 - **Change:** optional float64 CUDA linear/Stokes GJF, sampled translation transfers, bounded linear RMSF, and cached per-frame reconstruction including normals. CPU fallback preserves unsupported models. Actual execution metadata is saved/collected; managed RunPod setup includes CUDA Torch.
 - **Validation:** complete local same-host 60,000-step benchmarks: 2-mer 469.294→60.827 s (7.72×); 10-mer 2537.728→280.310 s (9.05×). Full matched-noise 2-mer RMSF max error 1.999e-15 nm. 90 focused tests pass. FAST broad debt remains (ISSUE-235/252); managed RunPod CUDA execution, collection and app visualization are now verified for 2-, 10- and 30-mers; campaign details are recorded in project memory. Evidence under `.development-artifacts/snupi-gpu-implementation-20261119/`; detailed methodology in `memory/project_snupi_dynamics.md`.
 
 ## ISSUE-250 — SNUPI results lose depth in point/line fallback (2026-11-19)
+
+**Goal audit 2026-12-05 — CLOSED / CURRENT RENDERER CHECK.** snupi_result_view.js builds
+InstancedMesh objects with MeshStandardMaterial, matching the lit opaque rendering
+correction. Six focused renderer tests passed today. This supports the renderer contract,
+not a new 2-/10-mer five-view/scrub app inspection; retain the recorded app acceptance and
+separate CanDo/default-Off scope.
 
 - **Cause:** static results above 50k nucleotides and all trajectory frames used unlit point/line glyphs; deform/trajectory had no categorical colors. The coarse cylinder option also became thin lines above the threshold.
 - **Change:** dedicated SNUPI instanced, opaque MeshStandardMaterial sphere/tube renderer consumes the existing bounded result transport at all sizes. Saved axis/joint pairs supply coarse geometry, saved nucleotide positions supply the other modes. RMSF/deviation recolor live; other beads use helix colors. No topology, molecular placements or solver results change.
@@ -1494,6 +2314,13 @@ do not weaken the serial/viewer-only build assertion. No VR code changed here.
 - **Validation:** all five views exercised on completed 2-mer and 10-mer jobs, including trajectory scrub to frame 21/40 and Off cleanup. Fresh focused renderer/controller run: 16 passed. Full frontend run: 10,786 passed, 1 skipped, 1 stale-module failure (the neutral-color test was added during the run; fresh rerun passed). Smoke: 27 passed, 2 skipped. Evidence in `.development-artifacts/snupi-rendering-20261119/`.
 
 ## ISSUE-236 — Legacy BigO source cannot pass construction replay (2026-11-18)
+
+**Goal audit 2026-12-05 — RETAIN HISTORICAL RECONSTRUCTION / PUBLICATION REVIEW.**
+rebuild_legacy_part.py uses the structure-guard audit/publish path and explicitly refuses
+unsupported content or molecular differences. The retained installation-checks.json records
+70 reconstruction commands, two tests and a successful native proof recheck. This supports
+the historical reconstruction record but does not certify current BigO files or authorize
+rebuilding another legacy source. No part, assembly or remote job was created in this audit.
 
 - **Status:** reconstructed through real editor commands; original source unchanged. User explicitly requested filling this legacy gap.
 - **Cause:** missing recipe root/random historic identities; modern automatic end-clearance rules produce 147 bp instead of the original 126 bp.
@@ -1504,6 +2331,14 @@ do not weaken the serial/viewer-only build assertion. No VR code changed here.
 
 ## ISSUE-235 — Duplex-link private gesture does not move auxiliary cluster (2026-11-18)
 
+**Goal audit 2026-12-05 — OPEN / CONSTRAINT-HOST INVESTIGATION.** The exact test still
+requires auxiliary translation, rotation or pivot to change for duplex-link; it then
+validates the complete host-accepted placement history. Retained timestep installation
+checks also list the known duplex-link failure. No fresh failure was reproduced here, and
+the old solver patch installation status is superseded by ISSUE-234/251. Next: inspect the
+auxiliary ownership/gesture proposal and independent host replay before considering any
+molecular constraint change; do not weaken the motion assertion to obtain a pass.
+
 - **Status:** open; unrelated existing failure discovered by the SNUPI optimization validation sweep; candidate solver patch was not installed.
 - **Repro:** `just test-focused 'tests/test_part_transform_gesture_contract.py::test_native_private_gesture_emits_complete_host_accepted_history[duplex-link-duplex-False]'`; fails both in FAST and alone.
 - **Observed:** line 267 expects some auxiliary translation/rotation/pivot change; all remain identical. No molecular/constraint changes attempted in the solver optimization task.
@@ -1511,6 +2346,15 @@ do not weaken the serial/viewer-only build assertion. No VR code changed here.
 
 
 ## ISSUE-234 — BigO-poly timestep sizing spends hours in default eigsh (2026-11-18)
+
+**Goal audit 2026-12-05 — RETAIN HISTORICAL INSTALLED CANDIDATE / LATER GPU SCOPE.** The
+retained installation-checks.json confirms 34 installed numerical checks, source hashes,
+70-command reconstruction and native proof recheck, while preserving broad-test failures.
+Its gpu_integrator_installed=false describes November 18; the later November 19 ISSUE-251
+and project_snupi_dynamics.md record production CUDA work. Keep those dates distinct rather
+than treating the prototype as the current whole implementation. No fresh
+timestep/operator/stability test was run and no physical constant or solver configuration
+was changed.
 
 - **Status:** experimental CPU candidate installed at user request; before case `bebad41f65e7` stopped and pod termination confirmed. 34 installed numerical checks pass; source reconstructed under ISSUE-236; two-monomer RunPod validation completed as `fe44cad5dfec` (60000 steps, 0.13 ps, no retry, finite outputs, pod terminated).
 - **Cause:** plain GJF asks a generalized ARPACK eigensolve for machine precision without a practical work limit. Setup also builds scalar electrostatic triplet lists and repeatedly converts LIL/CSR matrices.
@@ -1522,6 +2366,13 @@ do not weaken the serial/viewer-only build assertion. No VR code changed here.
 
 ## ISSUE-233 — Missing SNUPI activity spinner and stale solver cluster selection (2026-11-18)
 
+**Goal audit 2026-12-05 — CLOSED / CURRENT ACTIVITY CHECK AND RETAINED APP RECEIPT.**
+engine_activity_headers.js includes SNUPI and its seven focused tests passed today.
+solver_cluster_card retains selected-job display separate from provider payload. The cited
+checks.json exists and records the corrected actual-row browser check, spinner behavior,
+provider/RAM restoration and cleanup, including initial fixture failures. This retains the
+app closure without claiming a new full frontend/smoke run.
+
 - **Status:** fixed; full frontend 10,743 passed / one skipped; 28 existing smoke checks plus corrected focused sidebar check passed; lint passed.
 - **Cause:** SNUPI absent from shared tab activity map; solver `showJob` rendered only status text and was called during polling rather than detail selection.
 - **Fix:** standard tab spinner for SNUPI; regression coverage for CanDo/mrDNA; detail selection restores provider and saved resources, with selected RunPod job information separate from live quotes. Same-job polls preserve next-run edits.
@@ -1529,6 +2380,13 @@ do not weaken the serial/viewer-only build assertion. No VR code changed here.
 
 
 ## ISSUE-232 — SNUPI dynamics timeline remains a single pending stage (2026-11-18)
+
+**Goal audit 2026-12-05 — CLOSED TIMELINE SCOPE / CURRENT CHECK.** snupi_stage_timeline.js
+maps observed worker phases, includes conditional remote/hydrodynamics stages and renders
+completed stages as done. Seven focused timeline tests passed; the retained checks.json
+records the earlier browser/frontend acceptance. This does not close November 20 ISSUE-255,
+whose separate dynamics counter still appends stale-sync wording. Historical running-job
+telemetry in the receipt is not a present liveness observation.
 
 - **Status:** fixed; 15 focused checks, 10,737 frontend tests and all 28 browser smoke checks passed (one frontend test skipped).
 - **Cause:** the engine timeline rendered static job-stage metadata even though the progress stream already identified preparation, integration and analysis phases.
@@ -1538,6 +2396,14 @@ do not weaken the serial/viewer-only build assertion. No VR code changed here.
 
 ## ISSUE-231 — Test startup can reconcile live remote jobs through route aliases (2026-11-18)
 
+**Goal audit 2026-12-05 — CLOSED IMPLEMENTATION / ISOLATION SCOPE.**
+tests/workspace_isolation.py patches every already imported backend.api module exposing
+_WORKSPACE_DIR within a restoring MonkeyPatch context. It also isolates NADOC_WORKSPACE and
+the shared memory-budget directory. The cited recovery/progress receipt exists and retains
+the broad-test debt. Keep this fix scoped to imported workspace aliases; it does not prove
+all background process mocks are isolated (ISSUE-252). No live job status was repaired or
+polled in this audit.
+
 - **Status:** fixed; all four focused workspace-isolation tests pass.
 - **Observed:** broad validation marked live SNUPI job `bebad41f65e7` failed with “controller interrupted” while its API owner, remote process and telemetry remained active. No solver failure occurred.
 - **Cause:** the startup isolation fixture redirected assembly/main globals but previously imported engine/activity routes retained their real-workspace aliases. A separate test process has no entry in the live controller's in-memory registry.
@@ -1545,6 +2411,14 @@ do not weaken the serial/viewer-only build assertion. No VR code changed here.
 - **Recovery:** restored only this falsely failed job after independently verifying exact owner PID/start ticks, fresh telemetry, provider RUNNING state and the actual remote solver process. Evidence is in `.development-artifacts/snupi-runpod-progress-20261118/checks.json`.
 
 ## ISSUE-230 — Remote SNUPI dynamics progress never reaches the frontend (2026-11-18)
+
+**Goal audit 2026-12-05 — STALE QUALIFICATION STATUS / LATER CAMPAIGN COMPLETED.**
+solver_runpod.py now calls sync_remote_progress while monitoring remote work. The November
+19 campaign in project_snupi_dynamics.md records completed 2-/10-/30-mer trajectories,
+collection and finite outputs, superseding this entry’s not-yet-confirmed completion status.
+Keep the bounded telemetry implementation closure; the November 20 stale terminal wording is
+separately open under ISSUE-255. Historical pod/step/budget observations are not present-
+state telemetry and no cloud calls were made.
 
 - **Status:** implemented; live RunPod setup telemetry verified. Completed Langevin trajectory is not yet confirmed.
 - **Cause:** the remote controller polled process status but did not retrieve worker progress; remote progress stayed zero. Generic UI step formatting could use the static 20-load-step setting or a weighted setup fraction for dynamics.
@@ -1554,6 +2428,12 @@ do not weaken the serial/viewer-only build assertion. No VR code changed here.
 
 ## ISSUE-229 — Idle SNUPI Stop button remains visible (2026-11-18)
 
+**Goal audit 2026-12-05 — CLOSED / SOURCE-CONFIRMED VISIBILITY.**
+snupi_jobs_panel._syncStopBtn derives activity from runningJob(_jobs), disables Stop when
+inactive and sets the row display to none. It therefore does not depend solely on the
+selected older result. Retain the recorded factory/browser acceptance; no new app visibility
+check was run for this entry.
+
 - **Status:** fixed; four factory tests and the real-app visibility check pass. Full frontend: 10,726 passed / one skipped; 26 other smoke checks passed.
 - **Cause:** the row was intentionally always displayed; only the button's disabled state followed active jobs.
 - **Fix:** hide the row initially and whenever the current document has no queued, preparing or running SNUPI job. Keep cancellation targeted at the active job even when an older completed result is selected.
@@ -1561,12 +2441,30 @@ do not weaken the serial/viewer-only build assertion. No VR code changed here.
 
 ## ISSUE-228 — Trajectory scheduling queue empty during broad sweep (2026-11-18)
 
+**Goal audit 2026-12-05 — PARTIAL RECONCILIATION / CURRENT MISSING-TICKET CONTRACT
+VERIFIED.** TrajectoryActivity.try_acquire now detects a disappeared waiting ticket and
+recreates it under the registry lock before selecting min(queue); a disappeared active
+ticket raises MemoryBudgetExceeded. All 22 memory-budget tests passed (4.98 s), including
+removed waiters rejoining without bypassing active work, missing active tickets failing
+closed and cross-process admission. The old blanket no-production-fix statement is stale for
+this mechanism. The original broad-run removal cause remains unproven: retain test-
+lifecycle/registry ownership review if the failure recurs, rather than weakening admission
+or declaring all cross-test interference solved.
+
 - **Status:** intermittent validation failure; isolated rerun passed. No production fix claimed.
 - **Observed:** `test_distinct_views_and_jobs_share_one_trajectory_slot` raised `ValueError: min() iterable argument is empty` in `memory_budget.TrajectoryActivity.try_acquire` during the SNUPI environment regression sweep.
 - **Validation:** isolated rerun passed (0.31 s call). This test does not execute the remote environment or archive path; recorded separately from the RunPod repair.
 - **Evidence:** `.development-artifacts/snupi-runpod-environment-20261118/checks.json`.
 
 ## ISSUE-227 — Default SNUPI RunPod environment was never provisioned (2026-11-18)
+
+**Goal audit 2026-12-05 — CLOSED IMPLEMENTATION / RETAINED ACCEPTANCE.**
+solver_runpod_environment.py provisions only the default SNUPI Python path, preserving
+custom paths and mrDNA scope; solver_cluster.py extracts with --no-same-owner. The cited
+checks.json is present and records focused environment/archive/lifecycle tests, successive
+retry fixes and live completion while preserving broad-test failures. This supports the
+historical provisioning correction, not current remote inventory or a new GPU qualification.
+No environment was installed or pod rented here.
 
 - **Status:** fixed; live BigO-poly coarse + RMSF job completed, downloaded and served through NADOC; provider confirmed all retry pods absent.
 - **Observed:** BigO-poly coarse job `b6b1359b377e` rented a pod, then failed because `/workspace/nadoc-solver-env/bin/python` did not exist. The default path was only checked, never installed.
@@ -1576,12 +2474,26 @@ do not weaken the serial/viewer-only build assertion. No VR code changed here.
 
 ## ISSUE-226 — Resource-wizard button styling overrides hidden state (2026-11-18)
 
+**Goal audit 2026-12-05 — CLOSED / SOURCE-CONFIRMED CSS.** solver_resource_list.css
+explicitly applies display:none!important to hidden descendants of the solver wizard.
+solver_resource_wizard.js toggles Back/review and unavailable Refresh state. The retained
+solver-resource-list receipt describes inspected captures and the standard widened modal,
+including failed/interrupted preliminary attempts. Retain the scoped browser closure; no
+current viewport or app run was performed.
+
 - **Status:** fixed; verified in the browser.
 - **Repro:** Back was visible on the initial resource-selection step despite `hidden=true`; the shared button class's display rule outranked the browser's hidden rule. An unavailable refresh action had the same symptom.
 - **Fix:** scope an explicit hidden-state rule to the solver wizard. Use the standard extra-wide modal so availability/wait/completion columns fit without horizontal clipping on desktop.
 - **Validation:** browser assertions check initial hidden actions, review/back visibility and list width; temporary before/after captures inspected and removed by isolated-workspace cleanup.
 
 ## ISSUE-225 — Native auto-break proof exceeds synchronous verification deadline in broad sweep (2026-11-18)
+
+**Goal audit 2026-12-05 — OPEN / DEADLINE SENSITIVITY REVIEW.** part_history_verification.py
+still sets a 0.5-second synchronous verification deadline. The retained solver-resource-list
+checks.json confirms the broad-run 408 and isolated 0.11-second passing call, not a repaired
+timing mechanism. Next: capture which proof phase consumed the budget under the reproducing
+workload and distinguish scheduling delay from actual proof cost. Keep the deadline, proof
+requirements and test guards unchanged; no topology or auto-break execution was performed.
 
 - **Status:** intermittent validation failure; isolated rerun passed. No production fix claimed.
 - **Observed:** `test_native_auto_proof.py::test_auto_commands_and_upstream_length_edit[break]` hit HTTP 408 in `part_history_verification.checkpoint` during the second proof, after changing upstream length to 112 bp. This path does not use solver resource estimates or the GPU picker.
@@ -1591,6 +2503,13 @@ do not weaken the serial/viewer-only build assertion. No VR code changed here.
 
 ## ISSUE-224 — Solver wizard offered RunPod capacity outside the volume location (2026-11-18)
 
+**Goal audit 2026-12-05 — CLOSED / SOURCE-CONFIRMED REGIONAL ADMISSION.** runpod_api.py
+accepts dataCenterId or dataCenter. solver_runpod_stock.py requires a known volume
+datacenter and queries stock with that datacenter, GPU count and host constraints, refusing
+unverifiable availability. The retained resource-list acceptance remains historical. This
+prevents the reported global-versus-volume mismatch but cannot guarantee stock at rental
+time; no live availability query or paid retry was performed.
+
 - **Status:** fixed; live read-only availability verified, no paid retry performed.
 - **Repro:** SNUPI BigO-poly job `3869962f92e9` failed with `SUPPLY_CONSTRAINT` selecting A100 80GB PCIe, 75 GiB RAM and 8 CPUs. Global stock offered the GPU; the volume-scoped EU-RO-1 query returned no matching capacity. Job recorded no pod ID and zero spend.
 - **Cause:** solver picker checked global stock; REST network volumes now use `dataCenter`, while the parser recognized only `dataCenterId`.
@@ -1599,12 +2518,26 @@ do not weaken the serial/viewer-only build assertion. No VR code changed here.
 
 ## ISSUE-223 — mrDNA Fine export stops at residue 100000 (2026-11-18)
 
+**Goal audit 2026-12-05 — OPEN / EXTERNAL FORMAT COMPATIBILITY REVIEW.** The retained mrdna-
+fine-review.json explicitly reports 424144 PSF particles, last PDB residue 99999, no OOM
+events and failure before Fine ARBD launch. It states Fine GPU capacity was not measured.
+Keep the writer/reader-compatible encoding task open, preserving particle order, coordinates
+and PSF/DCD/manifest identity; do not reinterpret the failure as insufficient RAM or remove
+the assertion alone. No external checkout or scientific input was patched.
+
 - **Status:** open; confirmed software export limit, not a host-memory failure.
 - **Repro:** optimized BigO-poly Fine capacity pilot generates a 424,144-particle fine PSF, then external `arbdmodel/submodule/model.py:102` asserts `data['resid'] < 1e5` while writing `mrdna_relax-1.pdb`; its last record is residue 99999. Fine ARBD never starts.
 - **Evidence:** `.development-artifacts/bigo-engine-capacity-20261118/mrdna-fine-review.json`, traceback/log and stage-1 PSF/partial PDB. Process RSS peaked at 4.17 GiB; no cgroup memory events. Source designs unchanged.
 - **Next:** implement a writer/reader-compatible large-system identifier encoding while preserving particle order, PSF/DCD/manifest identity and all coordinates. Do not simply remove the assertion or truncate/wrap identities. Then retry Fine GPU capacity. No production or external-checkout patch included in this benchmark campaign.
 
 ## ISSUE-222 — Repair-draft fixture hits capture limit in broad sweep (2026-11-17)
+
+**Goal audit 2026-12-05 — OPEN / CAPTURE-BUDGET DIAGNOSIS.** part_repair_drafts.py maps both
+CaptureLimit and RepairFingerprintLimit to HTTP 413 draft_capture_limit with the underlying
+detail. This confirms the status alone does not identify elapsed-time versus graph/byte
+exhaustion. Next: recover the failing detail and budget counters from the reproducing
+fixture and compare against the isolated pass before choosing a fix. No capture guard, test
+classification or molecular fixture was changed.
 
 - **Status:** intermittent validation failure; isolated rerun passed. No production fix claimed.
 - **Observed:** `test_committed_draft_remains_pending_and_requires_explicit_new_expectation` failed during `controlled` fixture setup: draft creation returned HTTP 413 `draft_capture_limit`. CPU contention was present, but which capture budget was exceeded is not established.
@@ -1613,12 +2546,26 @@ do not weaken the serial/viewer-only build assertion. No VR code changed here.
 
 ## ISSUE-221 — Native duplex-link gesture test leaves auxiliary pose unchanged (2026-11-17)
 
+**Goal audit 2026-12-05 — DUPLICATE OPEN SYMPTOM / LINK ISSUE-235.** This is the same exact
+parametrized test and unchanged auxiliary-pose assertion as November 18 ISSUE-235, already
+audited in this goal. Keep this earlier baseline reproduction as evidence and use ISSUE-235
+for the auxiliary-propagation/host-contract investigation. The pre-change solver comparison
+separates the symptom from solver memory work; it does not establish the gesture root cause.
+No additional closure or passing gesture check is claimed.
+
 - **Status:** open; discovered during solver memory validation, reproduced with pre-change solver code. No gesture fix included in the memory optimization.
 - **Repro:** `just test-focused 'tests/test_part_transform_gesture_contract.py::test_native_private_gesture_emits_complete_host_accepted_history[duplex-link-duplex-False]'` fails at line 267: auxiliary translation, rotation, and pivot all remain equal to the original pose.
 - **Evidence:** `.development-artifacts/solver-memory-20261117/gesture-rerun.log`, `gesture-baseline.log`, and `baseline-gesture-module-proof.json`; original SNUPI and mrDNA adapter modules were injected for the baseline reproduction without modifying the working tree.
 - **Next:** diagnose native private gesture auxiliary propagation and its test contract; root cause is not yet established.
 
 ## ISSUE-249 — VMMC wizard rejects empty submodel selection (2026-11-18)
+
+**Goal audit 2026-12-05 — CLOSED IMPLEMENTATION / NATIVE RECEIPT MISSING.**
+oxdna_vmmc.validate_request rejects submodel only when its box is non-null, preserving full-
+system {box:null} requests. oxdna_jobs_panel treats creating rows separately for submodel
+selection and progress/visualization requests. The current wizard/model suite passed 25
+tests. The cited vmmc-wizard-422.json is absent here; no native eight-stage run or browser
+create/copy acceptance was repeated.
 
 Validation: 6 focused backend; FAST 21,015 passed (90 skipped), FULL deferred by session policy; 10,698 frontend passed (1 skipped). Smoke 23 passed, 2 skipped; existing Honeycomb request timeout passed isolated retry. Native job and copy each completed eight stages with explicit empty-box payload. All test jobs/captures removed. Evidence: `.development-artifacts/vmmc-wizard-422.json`.
 
@@ -1636,6 +2583,13 @@ with the corrected payload; both jobs completed all eight stages and were remove
 
 ## ISSUE-248 — Umbrella results entry points (2026-11-18)
 
+**Goal audit 2026-12-05 — CLOSED UI SCOPE / LABEL UPDATED.** oxdna_umbrella_results.js
+supplies one shared modal/results view and returns actions only for vmmc_melting jobs. The
+current action label is View results, rather than the older Show umbrella results wording.
+Two focused VMMC UI tests passed today. The cited umbrella-results-ui.json is absent;
+retrieve or repeat the bounded menu/metrics/export browser check before claiming freshly
+inspected gesture acceptance.
+
 Validation: dedicated browser gesture/export test and visual review passed; 10,696 frontend tests passed (1 skipped). Smoke: 23 passed, 2 skipped, unrelated Honeycomb creation request timeout; exact isolated retry passed. Screenshots/traces removed; compact receipt `.development-artifacts/umbrella-results-ui.json`.
 
 [x] VMMC job right-click menu and Graphs and Metrics now expose “Show umbrella
@@ -1646,6 +2600,15 @@ no simulations or molecular documents authored. Feature `main.js` LOC Δ: 0.
 
 
 ## ISSUE-247 — CPU VMMC equilibrium duplex workflow (2026-11-18)
+
+**Goal audit 2026-12-05 — RETAIN SCOPED IMPLEMENTATION / SCIENTIFIC RECEIPT REVIEW.**
+Current VMMC code rejects simultaneous thermal ramps, forces/regions, CPD/hybrid systems and
+noncomplementary duplexes, runs CPU stages, persists stage receipts/frozen weights and
+reports inconclusive sampling through its precision analysis. The five selected frontend
+suites passed 42 tests, but these are not native thermodynamic qualification. The cited
+vmmc-development/validation.json is absent here. Retrieve its native stage/seed/sampling
+receipts before relying on the historical melting analysis; no simulation or scientific
+input changed.
 
 Final checks: 9 focused backend, 10,696 frontend (1 skipped), 24 smoke (2 skipped); lint/diff clean. Edited salt 0.35 M and a fresh-seed copy each completed all eight native CPU stages. All validation jobs/captures removed. FAST: 21,009 passed; four energy compatibility failures fixed/retested, existing aptamer-history HTTP 413 remains. FULL deferred by session policy. Feature `main.js` LOC Δ: 0.
 
@@ -1666,12 +2629,26 @@ API; authored source unchanged. Compact evidence: `.development-artifacts/vmmc-d
 
 ## ISSUE-246 — Finish thermal dwell and prune melted series (2026-11-18)
 
+**Goal audit 2026-12-05 — CLOSED IMPLEMENTATION / PHYSICAL EVIDENCE SCOPE.**
+oxdna_thermal_ramp.py records completed fixed dwells before prune_after_melt and defaults
+missing legacy stop_on_unpaired fields to false during restoration. Current source supports
+the stated legacy/full-schedule distinction. The threshold is a sampled unpaired-base
+stopping condition, not proof of equilibrium melting or a reliable Tm. No native HBList or
+interrupted-attempt run was re-evaluated in this audit.
+
 [x] New ramp toggle defaults to stopping after a sampled 100% unpaired-base
 threshold. Complete the current fixed dwell, persist native HBList evidence,
 then skip later temperatures without failure. Preserve legacy full schedules,
 manual skips, interrupted-attempt offsets and clean copy/retry semantics.
 
 ## ISSUE-245 — Explicit oxDNA DNA concentration and readable units (2026-11-18)
+
+**Goal audit 2026-12-05 — CLOSED UI CONTRACT / NUMERICAL REVIEW SEPARATE.**
+oxdna_conditions.js displays requested versus resolved total-strand concentration and box
+dimensions; oxdna_wizard.css preserves recorded unit case with text-transform:none. Four
+conditions tests passed. This verifies the UI representation, not a new molarity-to-volume
+numerical campaign. Retain inherited-box semantics and do not alter saved concentrations or
+units to repair presentation.
 
 [x] Added total DNA strand concentration beside temperature/salt throughout the
 wizard. Translate molarity into simulation volume, preserve inherited boxes when
@@ -1680,12 +2657,27 @@ capitalization changing µM into ΜM; preserve unit case in recorded field label
 
 ## ISSUE-244 — Full geometry overlays native atoms after oxDNA Off (2026-11-18)
 
+**Goal audit 2026-12-05 — RESOLVED IMPLEMENTATION / APP RECHECK IF NEEDED.**
+oxdna_display.stopAndRestore now calls restoreDesignVisible before _restoreHeavy, so native
+representation restoration follows scene-ownership restoration; the suspended restore path
+also contains ownership restoration. This is the requested ordering correction. No new
+atomistic-Off app gesture or teardown renderer regression was run here; if the overlay
+recurs, exercise both suspended and terminal display paths before changing representation
+ownership.
+
 Select a job, switch to atomistic, show oxDNA positions, then select Off. Native
 scene-ownership restoration re-enables the CG root after native heavy restoration
 has already hidden it. Restore ownership before applying the selected native
 representation. Cover both teardown and suspended display restoration.
 
 ## ISSUE-243 — Consistent oxDNA conditions and wizard visual review (2026-11-17)
+
+**Goal audit 2026-12-05 — RESOLVED COMPONENT SCOPE / RESPONSIVE APP REVIEW.**
+oxdna_conditions.js provides the shared salt control and saved per-stage conditions; thermal
+controls receive the same salt/concentration elements rather than separate implicit
+defaults. Four conditions tests and three thermal-settings tests passed. The brief original
+dossier has no specific portable desktop/narrow visual receipt; locate it or repeat those
+viewport checks if current layout acceptance is needed. No job configuration was edited.
 
 Salt needs a visible control beside temperature for every wizard run type.
 Review creation, queued edits and recorded settings at desktop/narrow widths;
@@ -1694,12 +2686,26 @@ information competing with the experiment's primary conditions.
 
 ## ISSUE-242 — Thermal salt inheritance and visible editing (2026-11-17)
 
+**Goal audit 2026-12-05 — RESOLVED STAGE-PLAN SCOPE / CURRENT CHECK.** The eight thermal-
+ramp tests passed, including inherited parent salt and explicit stage override propagation.
+The wizard passes the shared inheritable salt control into the thermal UI; blank values map
+to undefined through saltControl. This supports the implemented inheritance contract, while
+a source-switch/clear browser gesture remains historical rather than newly observed. No
+preset salt, recorded stage or physical default was changed.
+
 The literature ramp preset overwrote parent salt with 0.1 M. Preserve salt from
 the saved continuation stage, expose a dedicated wizard field, and apply explicit
 user overrides uniformly across the ramp. Source switching updates inherited
 salt until an explicit override is provided; clearing restores inheritance.
 
 ## ISSUE-241 — Stopped production runs missing from continuation picker (2026-11-17)
+
+**Goal audit 2026-12-05 — RESOLVED / SOURCE AND CURRENT UI CHECK.**
+routes_oxdna._can_seed_production accepts completed/stopped only when is_running is false
+and an existing nonempty checkpoint is available. The wizard model has a stopped-parent
+eligibility regression and its 25 tests passed; source labels explicitly say stopped (last
+saved frame). This is branch eligibility, not permission to resume or modify the original
+source. No writer process or checkpoint was altered.
 
 Duplex Run 1 has a saved last configuration but status stopped, so completed-only
 filters in both wizard and production API reject it. Permit completed/stopped
@@ -1708,11 +2714,26 @@ unchanged and label stopped choices as using the last saved frame.
 
 ## ISSUE-240 — Raw thermal configuration in View/Edit Settings (2026-11-17)
 
+**Goal audit 2026-12-05 — RESOLVED RECORDED-SETTINGS SCOPE.** oxdna_thermal_settings.js
+renders saved stage physics/schedules and queued controls; recordedStageConditions uses
+saved values and displays Not recorded for missing data. Three focused thermal-settings
+tests and four shared-conditions tests passed. This supports readable settings without
+inventing new defaults; no live-job settings view or scientific job was modified in this
+audit.
+
 Running thermal jobs exposed nested configuration/metrics JSON as ordinary fields.
 Show a readable recorded schedule and saved simulation physics, and formatted
 controls for queued copies. Do not substitute new defaults for recorded settings.
 
 ## ISSUE-239 — Thermal progress falsely reaches 100% (2026-11-17)
+
+**Goal audit 2026-12-05 — RESOLVED DENOMINATOR / SCHEDULER ACCEPTANCE SEPARATE.**
+oxdna_protocol.expected_energy_lines now uses print_energy_every_override before the
+approximately-100-sample fallback; oxdna_runner calls it with replaced remaining-attempt
+specs for resumed progress. This matches the explicit-cadence defect. No current detached
+scheduler was inspected or API reload performed, so the historical scheduler-survival
+requirement is not newly verified. Never infer physical completion from the old displayed
+100 percent.
 
 Live duplex ramp e88bad894726 reported zero steps left at 25°C while native
 oxDNA was around 175M / 2B steps. expected_energy_lines ignored the explicit
@@ -1722,11 +2743,25 @@ verify the existing detached scheduler survives API server reload unchanged.
 
 ## ISSUE-238 — Selected temperature progress in the Jobs card (2026-11-17)
 
+**Goal audit 2026-12-05 — RESOLVED / CURRENT COMPONENT CHECK.** thermalStageProgress
+projects the selected plateau into a separate progress object, handles live stage fractions
+and finished stages, and leaves underlying job/control identity untouched. Four focused
+tests passed. This supports stage versus whole-series display scope, without a new live-job
+selection check.
+
 Selecting a temperature child must show that stage's percentage and completed /
 scheduled steps beneath the unified progress bar. Keep parent selection scoped
 to the whole series; handle pending, done, stopped, failed and skipped stages.
 
 ## ISSUE-237 — Literature-informed melting defaults (2026-11-17)
+
+**Goal audit 2026-12-05 — IMPLEMENTED / SCIENTIFIC INTERPRETATION REVIEW.**
+project_oxdna_relaxation.md documents the new 2B-step preset, sequence-dependent DNA2,
+Brownian interval, timestep/diffusion and inherited salt, while retaining saved legacy
+specs. Its later protocol-v4 note explicitly reports not_assessed rather than stationarity
+or reliable Tm. Do not treat a fixed literature-scale duration as convergence evidence.
+Review the published benchmark and concentration/finite-size applicability before scientific
+interpretation; no sampling/defaults changed in this audit.
 
 Use fixed literature-scale dwell and explicit MD physics for new thermal jobs.
 Enable sequence-dependent strengths for sequence-specific controls, editable
@@ -1735,12 +2770,27 @@ a published duplex benchmark and concentration/finite-size limitations.
 
 ## ISSUE-220 — Generic refusal on large constrained Move/Rotate Apply (2026-11-17)
 
+**Goal audit 2026-12-05 — OPEN / EXACT FAILING STATE NEEDED.** translate_rotate_tool.js
+propagates returned commit errors and preserves failure rather than silently retrying. The
+entry itself reports requested 55/65/90-degree rotations projected to roughly 20 degrees;
+those successes do not establish an accepted pose above 50 degrees or reproduce the original
+refusal. Next: capture the exact source/history position, selected owners, request and
+surfaced refusal from the failing workflow, then investigate that host/constraint path. No
+molecular constraint was changed.
+
 - **Status:** diagnosis open; failure reporting corrected. Saved JJ_Hinge accepts successive X requests of 55°, 65°, and 90° in an isolated app, clearing pending poses and appending one feature per Apply. Constraints project these requests to X=19.772/19.820/19.868°, so an accepted pose above 50° is not demonstrated. The user's exact failing editing state has not been reproduced.
 - **Change:** the atomic placement endpoint propagates its request-local HTTP/adoption error to Apply; organized moves opt into the same behavior. History-loading refusals are explicit. Pending poses remain intact on failure; no automatic retry or history branching.
 - **Next:** capture the specific refusal on the user's failing state; do not treat these successful isolated requests as proof the original defect is resolved.
 
 
 ## ISSUE-219 — Intermittent tether option after M/select; slow coupled preview (2026-11-17)
+
+**Goal audit 2026-12-05 — CLOSED ASYNC CONTRACT / PERFORMANCE REVIEW SEPARATE.**
+cluster_attachment.js coalesces same-cluster/design/epoch work and invalidates superseded
+requests; its two focused tests passed. tether_network_solver.js retains a default 60 ms
+update budget. The 120-update JJ maximum is a recorded hardware/workload result, not a fresh
+benchmark or universal guarantee. Retrieve the task receipt before reusing that performance
+claim; no solver geometry was recomputed here.
 
 - **Status:** fixed; 10,696 frontend tests passed / 1 skipped, smoke 24 passed / 2 skipped, lint passed. JJ GPU Full-frame benchmark: all 120 updates below 200 ms, maximum 171.8 ms.
 - **Cause:** two selection subscribers could attach the same cluster concurrently; gate requests could finish out of order, and waiting-mode options were built before gate discovery finished. Coupled preview repeatedly rebuilt derived display layers and allocated contact geometry inside projection loops.
@@ -1749,12 +2799,27 @@ a published duplex benchmark and concentration/finite-size limitations.
 
 ## ISSUE-218 — Tether collision preview treats flexible neighbors as fixed barriers (2026-11-17)
 
+**Goal audit 2026-12-05 — RETAIN SCOPED IMPLEMENTATION / MOLECULAR APP REVIEW.**
+tether_network_motion.js builds the flexible component, pins its largest owner and includes
+outside geometry as obstacles; the shared solver retains explicit contact handling. This
+matches the stated coupled-preview design but is not a new proof of contour/contact
+validity. The entry supplies no concrete receipt path for its JJ reversal/Cancel acceptance;
+locate it before extending collision or physical-validity claims. No molecular positions,
+constraints or tolerances were edited.
+
 - **Status:** fixed; full frontend 10,688 passed / 1 skipped, smoke 24 passed / 2 skipped, actual JJ rendered-preview/reversal/Cancel test passed.
 - **Cause:** direct ssDNA constraints pinned every neighboring anchor, and the contact guard could only clip the selected pose. Flexible small clusters never received a coupled solve; monotonically tightened contact bounds also opposed reversal.
 - **Fix:** gate-approved flexible components share a rigid-body tether/contact projection with the largest body fixed. Smaller bodies yield by translation and rotation, with all-part duplex obstacles. All participating poses use the existing atomic preview/Apply/Cancel transaction. Contact bounds remain fixed during each gesture. The checkbox wraps beside its label.
 - **Coverage:** yielding, reversal, immovable anchor, external obstacles, large-step barrier crossing, missing-anchor/gate fallback and follower preview capture. Real JJ app and broad validation results are recorded in the task receipt.
 
 ## ISSUE-217 — Numeric Move/Rotate bypasses tether projection (2026-11-17)
+
+**Goal audit 2026-12-05 — RESOLVED PATH UNIFICATION / ACCEPTANCE RETAINED.**
+cluster_gizmo._setTransform now runs through previewFrame and _projectTetherMotion(false),
+so numeric input no longer simply queues an unprojected pose. Retain the recorded
+pointer/numeric/controller acceptance, with the later ISSUE-218/219 coupled solver and async
+fixes as related scope. No numeric molecular transform or contact test was executed in this
+audit.
 
 - **Status:** fixed while adding tethered collision detection.
 - **Cause:** numeric `setTransform` painted and queued the requested pose directly;
@@ -1768,6 +2833,12 @@ a published duplex benchmark and concentration/finite-size limitations.
 
 ## ISSUE-216 — Smoke fixture setup races asynchronous File > New (2026-11-17)
 
+**Goal audit 2026-12-05 — CLOSED REPORTED RACE / LATER SMOKE DEBT SEPARATE.**
+scene_harness.js awaits the actual new-design POST, browser adoption of the named document
+and explicit getDesign/getGeometry refresh before fixture use. This supports the creation-
+race correction. It does not close later optional-popup/raycast-scan or cleanup-root
+failures already categorized in this audit; no full smoke run was made.
+
 - [x] Broad smoke exposes assembly fixture waiting for absent rendered beads
   despite a populated backend, and Square creation checking a request after a
   fixed 500 ms instead of awaiting it.
@@ -1779,6 +2850,13 @@ a published duplex benchmark and concentration/finite-size limitations.
 
 
 ## ISSUE-215 — Undo during Move/Rotate contaminates displayed positions (2026-11-17)
+
+**Goal audit 2026-12-05 — CLOSED HISTORY BOUNDARY / CURRENT CHECK.** The shared
+history_preview module exposes awaited cancellation and its five focused tests passed today.
+translate_rotate_tool registers preview restoration at that boundary; response_delta.js
+rejects whole-helix delta handling for partitioned/overlapping ownership and requests native
+geometry instead. This matches both reported contamination mechanisms. No JJ source was
+rewritten or current JJ app Undo/Redo/repair flow inspected.
 
 - [x] Inspect saved JJ_Hinge: F19, identity cluster poses, no nucleotide transforms,
   deformation or atomistic override; do not rewrite the user's legacy source.
@@ -1798,6 +2876,14 @@ a published duplex benchmark and concentration/finite-size limitations.
 
 ## ISSUE-214 — Twelve-tether hinge stalls in soft contact relaxation (2026-11-17)
 
+**Goal audit 2026-12-05 — BOUNDED FIX / BROADER COLLISION REVIEW.** Current
+flexible_network.py uses staged constrained contact solving and independently evaluates
+contour and penetration tolerances. The recorded 12-tether app success supports the
+paired-duplex contact model, not atomistic/ssDNA/overhang or continuous motion collision
+certification. Next: explicitly scope obstacle and path coverage before extending the solver
+or making a noncrossing claim. Keep this distinct from ISSUE-213 initial overlap diagnosis;
+no candidate geometry or relaxation run in this audit.
+
 - [x] Reproduced JJ_Hinge failure after marking its final two-base scaffold run.
 - [x] Replace false rounded-end clashes with conservative flat-cylinder bounds;
   stabilize nearly parallel segment distances.
@@ -1811,6 +2897,14 @@ a published duplex benchmark and concentration/finite-size limitations.
   outside the paired-duplex contact model.
 
 ## ISSUE-213 — Joint flexible relaxation permits rigid-body overlaps (2026-11-17)
+
+**Goal audit 2026-12-05 — BOUNDED FIX / CONTINUOUS-PATH QUALIFICATION.** Current
+flexible_network.py retains independent final contact reporting after constrained solving.
+The authorized endpoint-clearance integration is implemented; it cannot certify the swept
+path or all ssDNA obstacles. Next review: distinguish endpoint feasibility from
+collision-free motion and enumerate missing obstacle classes before any new placement
+algorithm. The 11-tether numeric result is historical evidence, not a new run or a general
+collision certificate.
 
 - [x] User's saved retry closes all 11 tethers but has 28 inter-body capsule
   overlaps (2 nm duplex diameter; maximum penetration 1.835 nm).
@@ -1827,6 +2921,15 @@ a published duplex benchmark and concentration/finite-size limitations.
 
 ## ISSUE-212 — Relax all breaks tethers solved earlier (2026-11-17)
 
+**Goal audit 2026-12-05 — RETAIN HISTORICAL CLOSURE / NETWORK REPLAY REVIEW.** The dossier
+records a network-wide solve, fixed reference, final contour verification and versioned
+explicit-pose replay, rather than a per-pair partial commit. No concrete artifact path is
+supplied here and this audit did not independently reopen the saved result or rerun the 48
+backend/three browser checks. Locate the native replay/contour/Undo receipts before
+certifying that particular relaxed structure. Later preview-network fixes (ISSUE-218/219) do
+not independently prove Relax-all publication correctness; no new relaxation or geometry
+authorization is inferred.
+
 - [x] Saved JJ_Hinge confirms 3/11 tethers remain overstretched; two worsen.
 - [x] Replace independent pair solves with one rigid network solve, fixing the
   largest participating cluster per component and allowing translation/rotation.
@@ -1840,6 +2943,13 @@ a published duplex benchmark and concentration/finite-size limitations.
 
 ## ISSUE-211 — Comparable fixed-duration thermal ramps (2026-11-17)
 
+**Goal audit 2026-12-05 — IMPLEMENTED FIXED-DURATION CONTRACT / DEFAULT SUPERSEDED.**
+oxdna_thermal_ramp.py reads but does not serialize or honor legacy adaptive controls;
+protocol v4 reports gate_enabled=false and stability_status=not_assessed. The requested 10M
+default was later superseded by ISSUE-237’s 2B literature preset, documented in
+project_oxdna_relaxation.md. Preserve existing saved durations and distinguish later sampled
+melt-pruning from convergence adaptation. No historical job was resized or restarted.
+
 Reduce the default from 50M to 10M steps per temperature and remove adaptive
 progression entirely. A single duration in the wizard controls every stage.
 Energy remains recorded for metrics without exponential fitting or convergence
@@ -1848,6 +2958,14 @@ historical decisions, numerical health checks and existing job durations.
 
 
 ## ISSUE-210 — Manual advance of a thermal ramp (2026-11-17)
+
+**Goal audit 2026-12-05 — IMPLEMENTED / RUNTIME RACE ACCEPTANCE REVIEW.**
+oxdna_thermal_skip.js addresses the actual current plateau with expected_stage, restricts
+the action to local active/interrupted thermal runs and requires a following thermal stage.
+routes_oxdna.py delegates to begin_skip/wait_skip and has cancellation handling. This
+supports the scoped command, not a new verification of every restart/Stop/natural-completion
+race. Retrieve the ownership/duplicate-request race receipt before broadening this
+acceptance; no user stage was skipped.
 
 Add Skip to next stage to the Tm parent and every temperature child context menu.
 Always address the active plateau; preserve its partial data, mark it skipped,
@@ -1858,6 +2976,13 @@ and a later Stop request. Do not mark a manual skip as an equilibration pass.
 
 ## ISSUE-209 — oxDNA energy needs metrics display/export with thermal annotations (2026-11-17)
 
+**Goal audit 2026-12-05 — IMPLEMENTED READ-ONLY METRIC / EXPORT REVIEW.**
+routes_oxdna_metrics.py dispatches the independent oxdna_energy metric;
+oxdna_energy_series.py assembles values with resumed offsets, per-row temperatures, stage
+names and job IDs. Project memory records independent Generate/Display/PNG/CSV behavior and
+oxDNA unit metadata. No energy history was recomputed or current export inspected here;
+locate the plot/export receipt if exact per-row/annotation acceptance is needed.
+
 The metrics card exposed geometry but not the recorded oxDNA energy history.
 Add independent energy generation for active or completed jobs, an annotated
 potential-energy plot, and PNG/CSV export. Preserve resumed samples and exact
@@ -1865,6 +2990,13 @@ per-row temperature identity, and keep metric caches isolated by selected job.
 
 
 ## ISSUE-208 — Energy waiting must fit the complete relaxation history (2026-11-17)
+
+**Goal audit 2026-12-05 — SUPERSEDED EXECUTION POLICY / OFFLINE ANALYSIS ONLY.** The later
+ISSUE-211 fixed-duration policy and protocol v4 explicitly remove exponential fitting and
+stationarity decisions from execution. project_oxdna_relaxation.md retains historical fits
+through an explicit offline analysis script; complete energies remain recorded. Do not
+implement this older gate request as current runtime work or infer that old fits prove
+convergence. Review offline fit identifiability/uncertainty separately when requested.
 
 Raw energies were retained, but gate v2 used only a bounded trailing portion.
 Replace that energy decision with a full-history exponential fit at every sampling
@@ -1875,6 +3007,13 @@ nonblocking behavior, old verdicts and independent optional pairing checks.
 
 ## ISSUE-207 — Fixed-dwell thermal runs must report actual stability (2026-11-17)
 
+**Goal audit 2026-12-05 — SUPERSEDED STABILITY POLICY / HISTORICAL VALIDATION.** Current
+protocol v4 records not_assessed and never substitutes a stability pass for a completed
+dwell. Project memory explicitly labels the earlier fixed-dwell stability/gate behavior as
+superseded. Numerical health checks remain distinct. The older real 13-temperature
+campaign/alerts are historical evidence, not a current validation job or authority to run
+CPD sampling. No event monitor or simulation was started.
+
 The cis-anti GPU ramp exhausted its energy gate at 25°C; the native blocks were
 healthy. User selected fixed dwell with convergence reported separately. Fixed
 dwell previously substituted `passed: true` without measuring stability. Evaluate
@@ -1883,6 +3022,14 @@ with no retained-pair floor; keep genuine numerical health checks. Add event-dri
 stage/failure/stall alerts for the real 13-temperature production validation.
 
 ## ISSUE-206 — CPD jobs had no CUDA execution path (2026-11-16)
+
+**Goal audit 2026-12-05 — RETAIN SCOPED EXECUTION CLOSURE / SCIENTIFIC REVIEW.**
+project_oxdna_relaxation.md records stable-ID sorting, separate frozen CUDA plugin/build
+hashes, selected CUDA for MD/production/thermal and CPU-only MC, with detailed scope in
+docs/oxdna_cpd.md. This supports the documented execution path, not current physical
+equivalence or small-system performance. No excluded CPD tests, kernels, model parameters or
+native workflows were run here; inspect the exact numerical/build receipts before any new
+promotion.
 
 The CPU-only plugin and forced backend in preparation/edit/continuation paths
 prevented GPU thermal ramps. Implement CUDA permanent welds, frozen package
@@ -1894,6 +3041,13 @@ Small-system performance is measured independently from execution correctness.
 
 ## ISSUE-205 — Extended thermal sampling kept a fixed statistical tail (2026-11-16)
 
+**Goal audit 2026-12-05 — SUPERSEDED ADAPTIVE RECOVERY / HISTORICAL EVIDENCE.** Project
+memory explicitly marks this growing-window gate recovery as superseded by v4. Its bounded
+windows and old failed ESS checks remain historical, while current execution cannot re-
+enable gating from saved legacy controls. Do not retry the old 175f1c31fdd9 sampling or
+reinterpret its healthy numerical blocks as statistical acceptance. Any offline statistical
+review must retain the original failed verdicts and accumulated data.
+
 User job 175f1c31fdd9 stopped at its first 25°C plateau after 10M healthy steps.
 Energy drift/spread passed the final original check, but two 20-sample windows
 had ESS below 10. Every extension discarded all but 60 observations, so additional
@@ -1904,6 +3058,13 @@ checkpoint and failed checks. Historical data still do not justify acceptance.
 
 
 ## ISSUE-204 — Wizard drops thermal settings before creating production jobs (2026-11-16)
+
+**Goal audit 2026-12-05 — RESOLVED SUBMISSION BOUNDARY / APP ACCEPTANCE RETAINED.**
+oxdna_jobs_panel.js now structured-clones wizardPayload.thermal_ramp into the production
+body before submission. Current thermal progress/scope modules distinguish stage and parent
+views; their component coverage was checked in preceding audit batches. This source evidence
+fixes the omitted-payload mechanism, but does not replace the recorded browser
+POST/tree/parent-child-parent flow with a new observation. No production job was created.
 
 - Symptom: enabling a ramp in the wizard still creates an ordinary production row.
 - Cause: `_launchProduction` rebuilt the request from steps and stage overrides,
@@ -1921,6 +3082,13 @@ checkpoint and failed checks. Historical data still do not justify acceptance.
 
 ## ISSUE-203 — Thermal-ramp wizard controls inherit incompatible field layout (2026-11-16)
 
+**Goal audit 2026-12-05 — RESOLVED CSS SCOPE / VISUAL RECEIPT MISSING.** oxdna_wizard.css
+contains the scoped thermal card, adjacent checkbox rules, responsive grids and subgrid
+input alignment. The eight thermal-ramp component tests passed in an earlier audit batch,
+but they do not constitute the recorded three-width visual inspection. thermal-ramp-layout-
+review.json is absent from this checkout. Retrieve it or repeat bounded viewport checks
+before claiming current pixel acceptance.
+
 - [x] Visual inspection showed 142 px field rows, distant checkbox labels and
   unstyled white inputs. The shared three-column layout reserved space for
   provenance that these controls do not have.
@@ -1934,6 +3102,13 @@ checkpoint and failed checks. Historical data still do not justify acceptance.
 
 ## ISSUE-202 — Deferred trajectory analysis outlives deleted jobs (2026-11-16)
 
+**Goal audit 2026-12-05 — CLOSED / CURRENT DELETION REGRESSION PASS.**
+trajectory_precompute.py catches FileNotFoundError around both MD and oxDNA job loading
+before creating the analysis cache. All four test_trajectory_precompute_deleted.py cases
+passed (4.47 s), covering missing-job cancellation and existing corrupt manifests. This
+verifies the reported background-load behavior without launching analysis or simulation on
+user jobs; it does not imply all later filesystem races are impossible.
+
 - [x] CPD browser cleanup exposed queued background analysis loading job.json
   after deletion and logging FileNotFoundError. Simulation execution was unaffected.
 - [x] Treat a missing MD/oxDNA job at background load as cancelled work; do not
@@ -1942,6 +3117,13 @@ checkpoint and failed checks. Historical data still do not justify acceptance.
 
 
 ## ISSUE-201 — Atomistic selection resurrects coarse glow geometry (2026-11-14)
+
+**Goal audit 2026-12-05 — RETAIN SCOPED CLOSURE / FOLLOW-UP IS AUTHORITATIVE.** The fix log
+explicitly marks its initial highlight implementation superseded by the later color/live-
+atom follow-up; use both records rather than the earlier generic-color description. It
+retains broad/frontend/app acceptance and separate Square/assembly smoke failures. No
+current halo app rendering was inspected here. Future review must check composed pools and
+preserved display colors, not merely the base tint buffer; no molecular coordinates changed.
 
 - [x] Resolve all coarse highlight pools against the current representation every
   time they are composed; cached strand entries can no longer bypass filtering
@@ -1958,6 +3140,12 @@ checkpoint and failed checks. Historical data still do not justify acceptance.
 
 ## ISSUE-200 — Atomistic clicks omit visible bonds (2026-11-14)
 
+**Goal audit 2026-12-05 — CLOSED / CURRENT PICKING CHECK.** atomistic_renderer/picking.js
+raycasts visible atom/bond meshes with clipping and endpoint identity handling. Six focused
+picking tests passed today. The fix log records the real three-representation click check
+and its initial test-selection carry-over correction. Shared-assembly bounding-box picking
+remains outside this closure, and no new app gesture was performed.
+
 - [x] Existing design/global and region-override picking already routes through
   the atomistic renderer, but its sphere-only raycast omitted visible cylinders
   and used invisible ball proxies in Stick.
@@ -1969,6 +3157,13 @@ checkpoint and failed checks. Historical data still do not justify acceptance.
 
 ## ISSUE-198 — Relax all visually re-rigidifies flexible bases (2026-11-14)
 
+**Goal audit 2026-12-05 — CLOSED METADATA SCOPE / REPLAY DISTINCT.**
+viewer/geometry_codec.js restores sparse b.flex into is_flexible_segment; its regression
+explicitly covers populated and absent sparse flags. The fix log records shared
+encoding/fallback changes and both deleted-slot and ordinary Relax-all app flows. This is
+display metadata preservation, not evidence that every tether physically relaxes or that its
+network solve is qualified. No relaxation or molecular file was created.
+
 - [x] Current JJ_Hinge retains all 22 marked bases / 11 flexible connections
   after Relax all; its compact partial geometry response drops the display flag.
 - [x] Preserve sparse flexible flags in shared compact encoding/decoding; marked
@@ -1978,6 +3173,13 @@ checkpoint and failed checks. Historical data still do not justify acceptance.
   bases from rigid meshes, including a deleted-slot anchor.
 
 ## ISSUE-197 — Partial cluster selection paints a whole-helix soft halo (2026-11-14)
+
+**Goal audit 2026-12-05 — CLOSED / CURRENT MEMBERSHIP CHECK.** annotation_targets.js uses
+clusterMemberFilter for target resolution, matching the regular mesh membership predicate.
+All ten annotation-target tests passed today. The fix log records actual halo/tint checks
+for nine JJ clusters and preserves unrelated broad/smoke failures. No current
+rectangle/sidebar app gesture was performed; retain exact copy/base membership rather than
+widening to whole helices.
 
 - [x] Reproduced both styles in current JJ_Hinge: exact bright mesh tint and
   weaker halo extending past the cluster's corner markers.
@@ -1991,6 +3193,14 @@ checkpoint and failed checks. Historical data still do not justify acceptance.
 
 ## ISSUE-196 — Connection geometry escapes the active display frame (2026-11-14)
 
+**Goal audit 2026-12-05 — CLOSED DISPLAY OWNERSHIP / RECEIPT MISSING.** display_geometry.js
+owns a document-local stable root and exact-key live frame with ordered producers/consumers;
+it explicitly does not write authored records. The fix log retains real-renderer and read-
+only endpoint comparisons, with assembly instancing and physical atomistic pipelines
+separate. Its cited display-geometry-refactor/validation.json is absent here, so those
+measurements were not independently re-inspected. Retrieve it before claiming current
+endpoint/app acceptance.
+
 - [x] Replace part-editor per-operation arc/insert/link refresh fanout with one
   document-local display owner, exact nucleotide identities and ordered producers.
 - [x] Crossover visibility refresh reads live endpoints; it cannot reset a
@@ -2003,6 +3213,12 @@ checkpoint and failed checks. Historical data still do not justify acceptance.
 
 ## ISSUE-195 — Auto-sized annotation wraps its final glyph (2026-11-14)
 
+**Goal audit 2026-12-05 — CLOSED / CURRENT FONT-FIT CHECK.** annotation_font_fit.js retains
+fractional measured sizing and fixes the inner box before placement. Three focused font-fit
+tests passed today. The cited annotation-text-fit/validation.json is absent, so the
+historical browser line-count/resize/rotation acceptance is not newly verified. No font size
+or manual line-break semantics were changed.
+
 - [x] Reproduced “Anchors” at 13 px as two rendered browser lines (Anchor + s).
 - [x] Preserve fractional border-box dimensions and pin them before switching
   to absolute positioning; integer offsetWidth rounded away needed text space.
@@ -2010,6 +3226,14 @@ checkpoint and failed checks. Historical data still do not justify acceptance.
   explicit newlines, narrow custom boxes, resizing and rotation still work.
 
 ## ISSUE-194 — Autoscaffold ends fall outside an earlier Bend (2026-11-14)
+
+**Goal audit 2026-12-05 — CLOSED VERSIONED SCOPE / GEOMETRY RECEIPT REVIEW.**
+part_auto_commands.py explicitly selects inherit_scaffold_end_deformations version 1 or
+legacy 0 and refuses unsupported versions. The fix log records independent publication,
+cache/native history, complementary images and recorded rename behavior. Do not infer
+approval to reroute legacy files or alter original Bend inputs. No guide images, native
+geometry or saved/reopened structure were regenerated here; locate the exact capture/replay
+receipt before certifying the guide’s current geometry.
 
 The Feature Log guide exposed 268 new scaffold bases outside the earlier Bend's
 recorded ranges. The defect first appeared after Autoscaffold, before Autostaple
@@ -2029,6 +3253,13 @@ or history scrubbing. Cached and native history both reproduced the bad state.
 
 ## ISSUE-193 — Atomistic inset depends on main representation during MD flex/playback (2026-11-14)
 
+**Goal audit 2026-12-05 — CLOSED SOURCE CONTRACT / CURRENT CHECK.** md_inset_source.js owns
+a representation-independent atom source, exact subset identities/topology and bounded five-
+frame retention. Its five focused tests passed today. inset-exact-app.log is absent here;
+the fix log’s 265-atom P1 parity and float tolerances remain historical evidence rather than
+new numerical acceptance. Do not substitute coarse slab reconstruction when exact data are
+pending.
+
 - [x] Full flex/playback did not request atom coordinates, so the inset transformed
   native atoms from coarse nucleotide poses. Atomistic main views instead supplied
   real trajectory atoms, producing different inset geometry.
@@ -2040,6 +3271,14 @@ or history scrubbing. Cached and native history both reproduced the bad state.
   Evidence: `.development-artifacts/inset-exact-app.log`.
 
 ## ISSUE-199 — Periodic-part guide exposes assembly rendering and Bend admission failures (2026-11-13)
+
+**Goal audit 2026-12-05 — PARTIAL FIX / TWO DISTINCT FOLLOW-UPS.** Current
+docs/guides/UX_LEDGER.md still marks GUIDE-UX-013 open for stale closure responses and the
+0.515 nm six-unit residual; GUIDE-UX-011/012 document the earlier rendering/admission fixes.
+Next: add request-identity protection for asynchronous closure readouts separately from
+automatic curvature refinement. The exact manual setting is a reviewed workaround, not
+evidence of automatic success. Preserve part/assembly ownership, the 0.5 nm threshold and
+complete recorded construction for any new geometry review.
 
 - [x] Shared assembly rendering replaces the source instance buffers; periodic
   continuation preview subsequently read a null color buffer and broke rendering.
@@ -2060,6 +3299,14 @@ or history scrubbing. Cached and native history both reproduced the bad state.
 
 ## ISSUE-192 — Sequence work has no continuous nonblocking feedback (2026-11-12)
 
+**Goal audit 2026-12-05 — FEEDBACK IMPLEMENTED / LATENCY TARGET OPEN.** Current
+sequence_activity.js retains the shared activity owner; the ledger records queued writes,
+draft preservation and local geometry updates as implemented. Its repeated
+visible-completion measurements remain above one second. Next: measure one consistent
+end-to-end resize workflow, separating server derivation, transfer and final paint, before
+selecting another optimization. A single 981 ms substitution cannot close reliable subsecond
+resizing. No new latency measurement or UI pass was performed.
+
 - [x] Shared spinner spans queued sequence writes, geometry application, the final
   paint, generated-sequence checks, and debounced live hairpin/dimer rechecks.
   It never captures pointer events or disables sequence fields.
@@ -2079,6 +3326,14 @@ or history scrubbing. Cached and native history both reproduced the bad state.
   `.development-artifacts/overhang-sequence-feedback-20261112/`.
 
 ## ISSUE-191 — QD_OH1 undo latency and passive-read head-of-line blocking (2026-11-12)
+
+**Goal audit 2026-12-05 — CLOSED CACHE CONTRACT / PERFORMANCE RECHECK.**
+history_body_cache.js hashes exact recovery-body contents rather than IDs and keeps cache
+tags outside authored entries. Its six tests passed today. The fix log preserves redo
+follow-up measurements and bounded preceding-source ownership; qd-undo-performance-20261112
+is absent here. Thus current software checks do not establish a fresh subsecond end-to-end
+result. Reuse the named QD browser latency harness under unchanged limits if current
+performance qualification is required.
 
 - [x] Profile the real VoltronCoreArmV2 sequence edit: 55.85 MB undo response,
   redundant deep copy, whole-owning-strand geometry footprint, duplicate display work.
@@ -2103,6 +3358,14 @@ or history scrubbing. Cached and native history both reproduced the bad state.
 
 ## ISSUE-190 — Shared overhang sequence resize moves root; undo retains stale arcs (2026-11-12)
 
+**Goal audit 2026-12-05 — SOFTWARE FIX RECORDED / APP ACCEPTANCE STILL DEFERRED.** The fix
+log records terminal-domain scoping, native reopened replay and junction-aware arc
+invalidation, but explicitly leaves the app exercise as MV-66 because of the active-NAMD
+smoke guard. The cited qd-oh1-resize-20261112 directory is absent. Retain that app review
+gap rather than reading the checked ledger bullets as a completed real-source gesture. Next:
+perform the bounded read-only/copied-source resize/Undo arc workflow when permitted; do not
+rewrite the legacy source or alter root geometry without the recorded native path.
+
 - [x] QD_OH1 in VoltronCoreArmV2 shares h_XY_17_25 with other overhangs.
   Sequence resize used the first crossover (bp 72), not its own root (bp 1223),
   and resized the whole shared helix. Resolve the selected strand's free end,
@@ -2118,6 +3381,13 @@ or history scrubbing. Cached and native history both reproduced the bad state.
 
 ## ISSUE-189 — Late Slurm stderr makes complete downloads appear incomplete (2026-11-12)
 
+**Goal audit 2026-12-05 — CLOSED / SOURCE-CONFIRMED INVENTORY CHECK.** md_executor.py
+refreshes remote_output_inventory after a size mismatch, updates expected sizes only when
+local bytes exactly match the refreshed remote size, and preserves failure if SSH is
+unavailable or mismatch persists. This matches the narrow late-stderr correction. The
+historical 18-file repair and 105-test result are not new remote observations; no status,
+files or paused/resumable state were altered here.
+
 - [x] Gerling WITHOUT_EXTRA_T run created November 5 12:47: initial remote
   inventory said stderr was zero bytes; downloaded TIMEOUT message was 106 bytes.
   All trajectory/checkpoint bytes were present, but strict old-inventory matching
@@ -2128,6 +3398,14 @@ or history scrubbing. Cached and native history both reproduced the bad state.
   and unavailable SSH. Focused executor suite: 105 passed.
 
 ## ISSUE-188 — Zoom volumes omit extension and crossover base selections (2026-11-12)
+
+**Goal audit 2026-12-05 — RETAIN IDENTITY FIX / EXACT SELECTION REVIEW.** Current atom
+identity handling distinguishes extension_id/ext_k and insertion copy_k, while the ledger
+names concrete zoom membership, backend identity and browser regressions. This audit did not
+rerun their combined extension-only/crossover trimming workflow or inspect actual selected
+atoms. Retain the software closure with that acceptance scope; if reopened, verify full
+membership plus owning-strand metadata and JSON identity, not just the base-ref capture. No
+coordinates or bonds were changed.
 
 - Exact base refs were captured, but the zoom lookup omitted the crossover bead
   renderer and treated a partial backbone list as complete. Extension-only source
@@ -2145,6 +3423,13 @@ or history scrubbing. Cached and native history both reproduced the bad state.
 
 ## ISSUE-187 — Trajectory readiness rail loses live progress (2026-11-12)
 
+**Goal audit 2026-12-05 — CLOSED EVENT CONTRACT / CURRENT CHECK.** animation_panel.js polls
+readiness and forwards baking_progress to reportReadiness before subsequent event handling.
+Four animation_readiness tests passed today. This supports the progress model, not a fresh
+compilation/downloaded-video/browser rail acceptance. Keep buffered exact-frame readiness
+distinct from blue work percentages and compiled-video validity; no unavailable frame is
+inferred ready.
+
 - [x] Player events dropped trajectory identity/range and compilation intercepted them
   before the readiness rail. Forward full progress before compiler handling, publish
   completion, poll cold preparation, and retain same-document readiness across row rebuilds.
@@ -2156,6 +3441,8 @@ or history scrubbing. Cached and native history both reproduced the bad state.
   prepared completion, successful compilation and stale-video indicators.
 
 ## Full regression follow-up (2026-11-11)
+
+**Goal audit 2026-12-05 — BROAD REGRESSION DEBT RETAINED; SCIENTIFIC REVIEW REQUIRED. Current mrDNA memory explicitly says production still uses the legacy decoder and the isolated candidate remains unapproved. The recorded corner clash and rod overlap failures are likewise not cleared by this audit’s focused software runs. Keep the full-suite watermark red; next actions are separate authorized molecular reviews/diagnoses with unchanged thresholds, not mass assertion updates. CPD remains opted out and no broad/scientific suite ran.**
 
 - Synced upstream after committing the existing work. Full `just test` at
   `12958aee`: 21,492 passed, 8 failed, 26 skipped in 2,510.59 seconds.
@@ -2182,6 +3469,14 @@ or history scrubbing. Cached and native history both reproduced the bad state.
   remains red; focused validation does not clear the full-suite watermark.
 
 ## ISSUE-186 — Display-schema omissions and test contamination (2026-11-11)
+
+**Goal audit 2026-12-05 — PARTIAL RESOLUTION / EXPLICIT CPD REVIEW.** The ledger separates
+completed ordinary schema/injector fixes from the remaining CPD display packet. Current
+test_part_transform_frontend_contract.py marks its cpd parameter scientific, matching the
+session exclusion. Next: retain ordinary completed results and route the CPD packet mismatch
+to an explicitly requested CPD contract review; do not update scientific reference data or
+include that case in this general audit. Historical placement acknowledgements and
+full-suite debt remain separate from that exclusion.
 
 - [x] Classified `zoom_volumes` as presentation state; strict immutable publication
   admits only an empty ordinary list, preserving its closed scope. NAMD input
@@ -2216,6 +3511,12 @@ or history scrubbing. Cached and native history both reproduced the bad state.
 
 ## ISSUE-185 — Compiled-presentation control styling (2026-11-11)
 
+**Goal audit 2026-12-05 — RETAIN UI CLOSURE / VISUAL REVIEW.** animation_compile.js contains
+the Compiled video size select. The ledger records a styling regression and single active
+modal correction, but provides no exact portable visual receipt here. Locate the browser
+check/report before claiming current pixel or duplicate-modal acceptance; retain the
+historical closure without a new app assertion. No compilation or export was initiated.
+
 - [x] User reported the unstyled Video size selector. It now declares dark-theme
   colors, border, padding, typography and keyboard focus; a browser regression checks it.
 - [x] New library modal is mounted outside mirrored sidebars after the browser test
@@ -2223,6 +3524,12 @@ or history scrubbing. Cached and native history both reproduced the bad state.
 
 
 ## ISSUE-184 — Unrelated view-volume host vetoes presentation export (2026-11-11)
+
+**Goal audit 2026-12-05 — CLOSED / CURRENT HOST-ISOLATION CHECK.** view_volumes.js rejects
+an incoming documentId that does not match its current owning document before registering
+readiness, and rechecks ownership during pending work. All three view_volumes.idle tests
+passed today. Full-app compilation/offline playback remains recorded historical acceptance
+rather than a new export. This closure does not permit ignoring a genuine document switch.
 
 - [x] Reproduced with a failing host-isolation unit test while validating Compile
   Presentation: a global presentation event for another document registered a
@@ -2265,6 +3572,13 @@ files carry all the state a cold session needs.
 
 ## ISSUE-183 — Transfer inputs and compact Alpine submission review (2026-11-11)
 
+**Goal audit 2026-12-05 — CLOSED IMPLEMENTATION / APP RECEIPT MISSING.** md_submit_review.js
+retains the compact estimate-details help button and tooltip assembly; md_job_wizard.js uses
+shared numeric input factories. The cited submit-review-20261111 directory is absent here,
+so the representative estimates/expanded-settings/Cancel browser acceptance was not
+independently re-inspected. Keep required clearance decisions and errors visible; no
+submission or cost estimate was authorized or executed.
+
 - [x] User requested standard upload/download fields and a submission popup focused
   on ETA, cost and speed, with collapsed settings and tooltip explanations.
 - [x] Reproduced unstyled numeric transfer controls with a failing regression.
@@ -2283,6 +3597,13 @@ files carry all the state a cold session needs.
 
 ## ISSUE-182 — Numeric shortcut scope and interrupted temperature edits (2026-11-10)
 
+**Goal audit 2026-12-05 — CLOSED SHORTCUT CONTRACT / TEMPERATURE APP REVIEW.**
+input/shortcuts.js checks contenteditable/form focus and visible dialogs/popovers before
+numeric commands; its four focused tests passed today. The temperature-draft persistence and
+live typing claims retain their recorded scope, but wizard-keyboard-20261110 is absent.
+Retrieve or repeat the pending-response/focused-input app check before claiming current
+temperature UX acceptance. No NAMD defaults or simulation parameters changed.
+
 - [x] User requested number shortcuts disabled in popups and editable fields, and
   editable NAMD relaxation temperature with the Aksimentiev default.
 - [x] Reproduced missing registry-level popup/focus guards and a pending protocol
@@ -2298,6 +3619,13 @@ files carry all the state a cold session needs.
 
 ## ISSUE-181 — Wizard numeric defaults and literature integrator (2026-11-10)
 
+**Goal audit 2026-12-05 — RETAIN PRESET FIX / APP RECEIPT MISSING.** md_job_wizard_model
+tests explicitly distinguish literature/fast defaults and explicit overrides in
+pinnedLadderIntegrator, matching the documented premature-global-default cause. Current
+numeric controls use shared input factories. wizard-numbers-20261110 is absent here; no
+preset-specific browser or integrator qualification was repeated. Preserve explicit user
+overrides and do not infer authorization to change recorded timesteps or HMR.
+
 - [x] Reproduced in the running app: unstyled NAMD temperature input had a white
   background with pale text; oxDNA defaults failed native step validation; an
   untouched literature selection still showed/pinned 4 fs and HMR.
@@ -2310,6 +3638,14 @@ files carry all the state a cold session needs.
 - [x] Frontend: 10,267 passed / 1 skipped; final focused: 260 passed; direct app audit: passed; smoke: 25 passed; lint and diff checks passed.
 - Validation evidence: `.development-artifacts/wizard-numbers-20261110/`.
 ## ISSUE-179 — Smoke setup timeouts during local presentation validation (2026-11-10)
+
+**Goal audit 2026-12-05 — REPEATED SMOKE OBSERVATIONS / SPLIT FAILURE STAGES.** Later
+candidate-scan observations overlap ISSUE-268; the original backbone-readiness and invisible
+New Part input waits occur earlier and should not be collapsed into the same proven cause.
+Current assembly_exit_cleanup.spec.js still builds its fixture through loadAssemblyWithParts
+before exiting. Next: instrument those readiness boundaries and track each exact failure
+with ISSUE-268 or ISSUE-180. Dedicated presentation checks are independent successes, not
+evidence that the smoke fixture recovered.
 
 - November 26 native-startup validation: isolated smoke again **26 passed / 2
   skipped / 1 failed**, with the same 60 s `assemblyInstanceCandidates` fixture
@@ -2344,6 +3680,8 @@ files carry all the state a cold session needs.
 
 ## Zoom-list validation follow-up (2026-11-10)
 
+**Goal audit 2026-12-05 — OPEN — SMOKE INFRASTRUCTURE FOLLOW-UP. The recorded before-close progress-appearance timeout is distinct from ISSUE-105’s after-close lingering overlay. Both and the assembly scaffold-mesh setup timeout remain unresolved by zoom-specific browser success. Next isolated repro must record whether progress was ever acquired, which owner held it and fixture readiness. No smoke/browser run occurred here; later green runs are not a root-cause analysis.**
+
 - Zoom-list follow-up (2026-11-10): 21 passed, two skipped, two failed.
   The assembly scaffold-mesh timeout repeated. Close Session also failed before
   closing, waiting for `#op-progress.visible` (8 seconds, smoke.spec.js:342).
@@ -2355,6 +3693,14 @@ files carry all the state a cold session needs.
 
 
 ## ISSUE-180 — Square-lattice smoke request assertion fails (2026-11-10)
+
+**Goal audit 2026-12-05 — REQUEST-WAIT FIX PRESENT / RECURRENT SETUP FAILURES.** Current
+smoke.spec.js waits for a matching POST /api/design before reading lattice_type, replacing
+the old fixed-delay assumption. It also drains sequence activity before the Close Session
+geometry hold. The ledger records subsequent Honeycomb/GET404/setup failures, so the entire
+bundle cannot be closed on those two fixes. Next: isolate actual creation completion, modal
+lifecycle and matching document/request identity; preserve separate outcomes for Square,
+Honeycomb and teardown. No new browser pass was performed.
 
 - November 22 occupancy archive validation: 24 browser checks passed, two skipped,
   and Honeycomb creation hit the existing request timeout; isolated retry passed.
@@ -2404,6 +3750,13 @@ files carry all the state a cold session needs.
 
 ## ISSUE-177 — Junction bases missing from spreadsheet and default drill (2026-11-04)
 
+**Goal audit 2026-12-05 — CLOSED UI SCOPE / TRACKED AUDIT INSPECTED.**
+docs/audits/extra_base_ui_20261104.json is present and records both connection types, exact
+copyable sequences/selection ownership, source hashes, 40 insert runs/226 bases and the
+corrected initial scrollIntoView test fixture. That is a UI/read-only source-table audit,
+not a certificate for current D003 molecular geometry or provenance. No D003 file or
+junction sequence was modified or republished.
+
 - [x] D003's forced-ligation inserts were absent from both strand spreadsheets;
   ordinary crossover inserts used brackets that polluted copied sequences.
   Default picking omitted the separate insert mesh, and selection reconciliation
@@ -2422,6 +3775,13 @@ files carry all the state a cold session needs.
 
 ## ISSUE-176 — Helix update discards unedited routing properties (2026-11-04)
 
+**Goal audit 2026-12-05 — CLOSED VERSIONED CONTRACT / SOURCE CONFIRMED.**
+part_structural_commands.py branches helix-update at version 2 to preserve unedited fields;
+part_proof_commands advertises authoring version 2 while supporting versions 1 and 2. This
+matches the stated compatibility boundary. Retain the recorded 35 native routing/history
+checks; this audit does not re-author D003 spacing or certify its geometry. No helix pitch,
+twist or physical constant was changed.
+
 - [x] Authoring D003's published 3 nm helix pitch exposed `helix-update` replacing
   the complete Helix from four editable fields, dropping its grid/frame ownership,
   deletion marks and nondefault twist. This prevented truthful axis editing.
@@ -2432,6 +3792,14 @@ files carry all the state a cold session needs.
   v1 compatibility oracle. D003 records each source-derived spacing edit.
 
 ## ISSUE-175 — Agent replay repeatedly copies recovery caches (2026-11-04)
+
+**Goal audit 2026-12-05 — CLOSED / SOURCE-CONFIRMED CACHE EXCLUSION.**
+recorded_review_process.Process normalizes updated state with
+model_dump_json(exclude={feature_log}), then preserves the previous prefix separately before
+appending the actual command. test_agent_structure_guard.py retains a regression rejecting
+serialization of accumulated recovery payloads. This matches the optimization without
+weakening proof. No long recipe, saved structure or guard publication was executed in this
+audit.
 
 - [x] D003's 1,592-command native recipe exposed quadratic copying of accumulated
   recovery snapshots in `Process.apply`'s molecular-state normalization. The
@@ -2444,6 +3812,14 @@ files carry all the state a cold session needs.
   tests pass, including hidden atom, unknown operation and private-command refusals.
 
 ## ISSUE-174 — Legacy D003 scripts bypass native construction history (2026-11-04)
+
+**Goal audit 2026-12-05 — RETAIN GUARDED WORKFLOW / SPECIMEN QUALIFICATION REVIEW.**
+tools/design_archive/shared_pipeline.py imports guarded publish/audit, verifies pinned
+sources and refuses unqualified extraction profiles or incomplete native compilation. Its
+source checks distinguish native reference documents from image/sequence evidence. Retain
+D003’s recorded compilation/replay scope; it does not qualify other catalog entries or
+certify today’s D003 bytes. No reconstruction, molecular fitting or publication was
+performed.
 
 - [x] User requested unified All Origami → Shared Designs authoring with complete
   feature histories. The D003 helpers directly wrote `design.to_json()` after
@@ -2462,6 +3838,15 @@ files carry all the state a cold session needs.
 - Focused regression coverage: `tests/test_shared_origami_pipeline.py`.
 
 ## ISSUE-173 — Backend regression findings during shared-workspace setup (2026-11-04)
+
+**Goal audit 2026-12-05 — PARTIAL FIX / REMAINING ENVIRONMENT AND CPD DEBT.** The /mnt/f
+ENODEV failure is now reproduced and fixed: optional mounted/browse locations that raise
+OSError are omitted without breaking an accessible directory. Two new
+mounted-drive/browse-root cases failed before the fix; all 29 filesystem-navigation/archive
+tests pass afterward (5.56 s), including the original archive API listing/mkdir case. Other
+CPD contract, proof timing and different VR test contamination observations remain separate;
+the ISSUE-234 build-test fix is not evidence about every VR mock. No broad regression
+watermark, simulation or app check is claimed.
 
 - D003 qualification follow-up: FAST 20,601 passed / 19 skipped / seven failed
   (554.04 s). The capabilities assertion now includes helix-update v2; all 24
@@ -2510,6 +3895,8 @@ files carry all the state a cold session needs.
 
 ## Session kickoff prompt (paste at the start of a fix session)
 
+**Goal audit 2026-12-05 — PROCEDURAL SECTION REVIEWED, NOT AN ISSUE CLOSURE. This is an older reusable fix-session template. Current user-authorized whole-ledger audit and CLAUDE.md govern this session; the template does not require an unsolicited pull/rebase, commit, broad sweep or repeated UX question for mechanical fixes already authorized. Preserve molecular authorization, focused verification and module ownership requirements. No repository synchronization or commit was performed.**
+
 ```
 Address the next issue in issues_ledger.md (the "fix next issue" loop).
 
@@ -2540,6 +3927,8 @@ asking. Use `rg` not `grep` on main.js (grep treats it as binary — silently re
 
 ## Don't grow main.js (the prime directive of this loop)
 
+**Goal audit 2026-12-05 — PROCEDURAL MODULE-OWNERSHIP RULE REVIEWED. Audit changes remain in existing backend helpers, tests and ledger/evidence documents; frontend main.js has no session diff. This section is development guidance, not an outstanding product defect. No extraction or new composition-root work is implied by the audit.**
+
 main.js is the worst structural debt in the repo and the carve-up loop is actively shrinking it
 (16.5k → ~7.5k LOC). A bug-fix session must NOT undo that. This is one instance of the project-wide
 **module-first law** that also governs feature work — see [FEATURE_DEVELOPMENT.md](FEATURE_DEVELOPMENT.md)
@@ -2565,6 +3954,12 @@ commit leaves its LOC flat or lower). Rules:
 
 ### Selected NAMD details remain terminal after an external restart (2026-11-04)
 
+**Goal audit 2026-12-05 — CLOSED / SOURCE-CONFIRMED LIFECYCLE.** md_jobs_panel.js compares
+previousSelected.status with the reconciled selected status and reopens detail on change.
+md_jobs_panel.test.js retains the external-restart selected-detail/socket regression. The
+live Firefox and DOM checks below are historical acceptance, not a simulation run or current
+browser check. No warning-policy work was promoted from the isolated copy.
+
 Fixed, visually reproduced in the user's Firefox tab for cis-anti production
 `949886d10003`. The live job row/header and Pause run control showed running at
 172,500 steps, while the selected timeline retained a failed reseed and 0/100 ns.
@@ -2583,6 +3978,15 @@ Warning-only policy work remains in
 the isolated copy recorded by `.development-artifacts/md-warning-policy-location.json`.
 
 ### CPD display-contract regression found during HMR validation (2026-11-04)
+
+**Goal audit 2026-12-05 — OPEN / DISPLAY CONTRACT REVIEW.** Current
+features/transform_preview_display.js still defines a closed photoproduct
+representation_geometry map with backbone_position, base_position and frame_rotation;
+display_crosslinks and bond_sites are absent. Do not close this intake based on unrelated
+empty-loop/schema fixes. It overlaps the CPD remainder of ISSUE-186. Next: reconcile the
+actual native packet with the strict frontend schema and add rejection/acceptance coverage
+under the applicable CPD authorization. No excluded CPD test or scientific run was
+performed.
 
 Open, outside the integrator change: `tests/test_part_transform_frontend_contract.py::test_actual_complete_native_packet_is_accepted_by_frontend[cpd]`
 fails with `Comparison unavailable: incomplete or unsupported display fields`.
@@ -2608,6 +4012,8 @@ A bug pushed in already-fixed still earns a dossier + fix-log row — the record
 ---
 
 ## Priority / sequencing
+
+**Goal audit 2026-12-05 — STALE AGGREGATE PRIORITY TABLE — INDIVIDUAL AUDITS GOVERN. The August/October ordering and blanket closed/open claims are historical, superseded by the dated audit on each title/date and later qualification. In particular ordinary grouping/deformation qualifications must not be reopened solely from this old next-task text. Open roll-return, assembly animation/export, performance and molecular-policy reviews retain their individual next actions. This audit categorizes them without inventing a new user priority or archiving evidence.**
 
 Ordered for the loop. Functional bugs with a bounded surface come before big UX overhauls that need
 design decisions + research (so early sessions build the loop's muscle on tractable wins).
@@ -2646,6 +4052,16 @@ future priority calculations.
 ---
 
 ## ISSUE-1 — Too many context menus (UX + tech debt)
+
+**Goal audit 2026-12-05 — PARTIAL / UI CONSOLIDATION REVIEW.** Current frontend/index.html
+still contains blunt-end-ctx-menu; spreadsheet.js, assembly_context_menu.js and
+empty_space_menu.js still build bespoke menus. overhang_orientation_menu.js uses
+createContextMenu, and cadnano-editor/main.js now uses it for a strand menu, so the June
+inventory is not a complete current migration map. The former overhang_binding_menu.js path
+is absent and must be traced before treating its historical migration as present under that
+name. Next: refresh the per-builder inventory and complete bounded migrations with
+factory/app coverage using the already approved distinct-editor/global-section spec. No new
+product decision is needed for the previously approved Phase 2 scope.
 
 - **Status:** Phase 1 `[x]` DONE 2026-06-05 (inventory + spec). Phase 2 `[~]` IN PROGRESS — **2a-binding `[x]` DONE 2026-06-05** (overhang-binding menu migrated); **2a-orientation `[x]` DONE 2026-06-05** (overhang-orientation menu migrated → `ui/overhang_orientation_menu.js`; primitive gained a `{ type:'custom', el }` passthrough for the rep flyout; main.js −83 LOC; 16 vitest tests); 2a-blunt `[ ]`, 2b–2e `[ ]`. Phase 3+ `[ ]` (content cleanup).
 
@@ -2724,6 +4140,16 @@ future priority calculations.
 
 ## ISSUE-8 — Autoscaffold doesn't route irregular multi-section designs to a single scaffold strand (routing correctness + tech debt)
 
+**Goal audit 2026-12-05 — PARTIAL STATUS UPDATE / ROUTING ACCEPTANCE.** Current seamed and
+seamless routers invoke route_sections for multi-section coverage without the historical
+NADOC_SECTION_ROUTER switch; the default-off handoff below is obsolete. Current
+section_router.py documents corrected clean teeth input and bounded gap intrusion, and
+test_section_router.py retains explicit gap-extension/clearance checks. The ledger itself
+retracts the original 5/11-strand result as a corrupt-fixture measurement. Next: reconcile
+the complete irregular-design matrix and prior visual acceptance against the actual clean
+fixtures; do not revive the obsolete window-face choice or close general single-strand
+support from the End-to-side fix. No new design or gap policy was authored.
+
 - **Status:** `[~]` IN PROGRESS — **warn-only mitigation shipped** (commits `e9d6750` + `91fa2ac`,
   2026-06-08). **Build session 2 (2026-06-08): single-strand construction SOLVED + GENERALIZED in the
   harness** (NOT yet codified): reuse-trunk + reuse-window-cycles + 2-opt splice gives **1 strand, 0 bad
@@ -2785,6 +4211,16 @@ pre-routing input fixture: `tests/fixtures/teeth.nadoc` (replaced 2026-06-08 wit
 
 ## ISSUE-21 — Exported animation video: three defects in the SHARED frame loop (found 2026-08-02 while building the photo-mode video export)
 
+**Goal audit 2026-12-05 — PARTIAL / SOFTWARE INTEGRATION.** Current export_video.js
+editorVideoFrame and GIF paths await player.settleFrame({exact:true}); the original
+statement that no quiescence signal exists is stale. This is source evidence, not a new
+heavy-trajectory export acceptance run. _preparePlayer still calls player.play(animation)
+without the joint callback, and animation_player.js still does not consume configuration_id.
+Keep (b) and (c) open; configuration work overlaps ISSUE-23. Next: test heavy trajectory
+frame identity for (a), implement and verify display-only joint/configuration evaluation for
+(b)/(c), and address the distinct November 30 ISSUE-285 entry before ordinary encoded-export
+acceptance.
+
 - **Status:** `[ ]` OPEN — found while wiring `exportPhotoVideo` (see `memory/project_photo_mode.md`
   → "Video export"). User decision 2026-08-02: **fix only the photo-specific material/bounds gap;
   file these three.** None is photo-specific — all three hit the **existing** Animations-tab
@@ -2835,6 +4271,15 @@ configuration plays back as a no-op, in the app and in every export.
 
 ## ISSUE-20 — The fast-suite guard's per-test budget measures CONTENDED time, so it flags healthy sub-2s tests and ratchets them out of the fast suite
 
+**Goal audit 2026-12-05 — TEST POLICY REVIEW / EXISTING AUTHORIZATION BOUNDARY.** Current
+scripts/test_guard.sh still consumes per-test violation records; focused commands bypass
+broad timing classification by design, and the current resource guard serializes heavy
+checks with lower worker defaults. These changes reduce contention but do not prove the
+original wall-time misclassification problem resolved. Next: review a concrete
+serial-remeasurement proposal using existing timing evidence before changing guard
+semantics. Preserve the explicit do-not-relegate-healthy-tests decision, budgets and
+test-session protection; no guard or classification changes in this audit.
+
 - **Status:** `[ ]` OPEN — found 2026-07-16 during the AF-39 loop (`/automate-feature`). Diagnosed + evidenced,
   **not fixed**: the fix changes the test guard itself (a risky-action / infra file), so it wants a decision first.
   User decision 2026-07-16: **stop and file it; do NOT relegate the healthy tests.**
@@ -2884,7 +4329,17 @@ configuration plays back as a no-op, in the app and in every export.
 
 ---
 
-## ISSUE-19 — The scaffold router EXTENDS ITS DOMAIN THROUGH a linker/staple (double occupancy), and the validator doesn't notice
+## ISSUE-19 — [x] The scaffold router EXTENDS ITS DOMAIN THROUGH a linker/staple (double occupancy), and the validator doesn't notice
+
+**Goal audit 2026-12-05 — RESOLVED / STALE OPEN STATUS.** Current validator.py reports
+shared nucleotide-slot occupancy as a failed check, and routing transactions reject
+obstructed candidates without changing source/history. The exact end-zone linker test now
+asserts zero occupancy conflicts; all 41 test_routing_integrity.py and 10 strand-isolation
+cases pass. The user-authorized September 22 R1 resolution in
+docs/audits/topology_conversion_20260922/routing_resolution.md supplies
+four-router/two-lattice/both-face and earlier browser evidence. This supersedes both
+no-validator and undecided-policy claims below. No new routing policy or molecular change
+was introduced.
 
 - **Status:** `[ ]` OPEN — found 2026-07-13 while fixing ISSUE-18 (its sibling: same rule, different verb).
   Repro'd, not fixed — the fix changes *where the scaffold is allowed to extend*, i.e. real routing behaviour
@@ -2921,6 +4376,15 @@ configuration plays back as a no-op, in the app and in every export.
 
 ## ISSUE-16 — `predict_shape(with_rmsf=True)` is NONDETERMINISTIC (unseeded ARPACK start vector)
 
+**Goal audit 2026-12-05 — IMPLEMENTATION PRESENT / NUMERICAL ORACLE FOLLOW-UP.** Every eigsh
+call in current fem_solver.py now supplies _eigsh_v0, which uses a local default_rng(0)
+normal vector. The unseeded-call diagnosis is obsolete. However,
+test_g12_salt_ignored_by_cando still describes random-start noise and allows drift below
+1e-2; no current numerical reproducibility run was made here. Next: test same-input
+reproducibility and salt invariance under the intended solver, then correct the stale test
+description/tolerance using measured evidence. Keep hardware/library-dependent numerical
+limits explicit; no solver or scientific settings changed.
+
 - **Status:** `[ ]` OPEN — found 2026-07-13 while chasing a "flaky" test in the full suite. Repro'd, not fixed
   (it lives in the SNUPI/FEM area under active development on the other machine — coordinate before touching).
 - **Symptom (the messenger):** `tests/test_snupi_element.py::test_g12_salt_ignored_by_cando` fails
@@ -2947,6 +4411,14 @@ configuration plays back as a no-op, in the app and in every export.
   ~4e-3 nm of run-to-run jitter cannot resolve differences below that.
 
 ## ISSUE-9 — Autoscaffold is not idempotent — ✅ FIXED 2026-07-13
+
+**Goal audit 2026-12-05 — RESOLVED STATUS CONFIRMED / EXISTING FIX.** All 12 current
+test_scaffold_idempotence.py cases pass in this audit, including repeated routing,
+multi-section inputs, crossover accumulation and forced-ligation reset refusal. Current
+routing-integrity protections restrict the old staples-are-the-design shortcut; see
+memory/project_autoscaffold_single_strand.md and the September 22 resolution. Retain the
+already-fixed status. This is not a new fix and does not certify every possible constrained
+route or replace any still-requested visual acceptance.
 
 - **Status:** `[x]` FIXED 2026-07-13. `backend/core/scaffold_reset.py` + wiring in
   `seamed_router` / `seamless_router` / `section_router`; pinned by `tests/test_scaffold_idempotence.py`
@@ -3014,6 +4486,15 @@ configuration plays back as a no-op, in the app and in every export.
 
 ## ISSUE-11 — Deformed-continuation helices carry `grid_pos=None` (data-model inconsistency; ask-first)
 
+**Goal audit 2026-12-05 — TOPOLOGY/GEOMETRY CONTRACT REVIEW.** Current
+make_bundle_deformed_continuation still constructs new Helix records without grid_pos,
+unlike the ordinary continuation constructor; tests/automation_harness.py still sorts raw
+grid_pos keys. The original omission and fragile oracle remain source-visible. Next:
+establish the intended coordinate/frame contract and consumer behavior before adding grid
+coordinates. Oracle hardening can be considered separately, but a stable sort cannot make
+omitted molecular frame ownership correct. No axis, phase or topology mutation is authorized
+by this classification.
+
 - **Status:** `[ ]` OPEN. Discovered 2026-06-17 during AF-5 (`/automate-feature`, deformed-continuation
   headless wrapper). NOT fixed — it's a three-layer/directionality question (see "desired behavior").
 - **Symptom:** `make_bundle_deformed_continuation` (`backend/core/lattice.py:1234`) is the **only** bundle
@@ -3043,6 +4524,15 @@ configuration plays back as a no-op, in the app and in every export.
 
 ## ISSUE-12 — `cluster_create` feature-log entries mislabel as "move/rotate" in the log panel (UI correctness)
 
+**Goal audit 2026-12-05 — SOFTWARE FIX PRESENT / APP ACCEPTANCE NOT RECHECKED.** Current
+feature_log_panel.js explicitly distinguishes cluster_create from cluster_op, renders Make
+Cluster and does not offer the pose editor. All 10 feature_log_transform_history.test.js
+cases pass, including creation label/no-Move-Rotate and creation revert. The original
+catch-all diagnosis is obsolete. Current revert support is intentional and should not be
+removed merely because the old proposal requested delete-only. Next: recover exact prior app
+evidence or verify creation-row behavior in a recorded native part before claiming the
+original app acceptance gate complete; no browser run in this audit.
+
 - **Status:** `[ ]` OPEN. Discovered 2026-06-18 during AF-16 (`/automate-feature`, loggable cluster creation).
   NOT fixed — frontend work outside the backend design-automation loop's scope; logged for cross-loop intake.
 - **Symptom:** the feature-log panel's render dispatch (`frontend/src/ui/feature_log_panel.js`) switches on
@@ -3066,6 +4556,14 @@ configuration plays back as a no-op, in the app and in every export.
   + smoke + one app exercise (load a headless design carrying the entry). Low priority.
 
 ## ISSUE-13 — `resize_strand_ends` re-trims a helix axis to a different endpoint convention than `create_bundle` (geometry-convention off-by-one; ask-first)
+
+**Goal audit 2026-12-05 — MOLECULAR AXIS-CONVENTION REVIEW.** Current resize_strand_ends and
+shift_domains still derive the high-axis offset from hi_bp-old_bp_start, whereas fresh
+bundles span their full length. The old proposed one-line change has downstream axis/frame
+implications; no new inverse-resize or visual comparison was performed. Next: qualify both
+endpoint conventions and affected consumers using a compliant demonstrated review before
+selecting a canonical convention. Do not silently normalize saved axes or change locked
+phase constants. This remains separate from the missing-grid contract in ISSUE-11.
 
 - **Status:** `[ ]` OPEN. Discovered 2026-06-26 during AF-30 (`/automate-feature`, strand end-resize headless
   wrapper). NOT fixed — it's a geometry-convention question (CLAUDE.md: geometry/axis changes ask-first).
@@ -3094,6 +4592,14 @@ configuration plays back as a no-op, in the app and in every export.
   settling step. Low priority (cosmetic axis offset; no nucleotide-count impact).
 
 ## ISSUE-14 — `assembly_exit_cleanup` smoke spec fails — ✅ FIXED 2026-07-13 (it was the TEST HARNESS, not the app)
+
+**Goal audit 2026-12-05 — CLOSED HISTORICAL HARNESS FIX / LATER DEBT SEPARATE.** Current
+scene_harness.js awaits real document creation/adoption, paints the scaffold through the
+live route and explicitly refreshes geometry. scripts/sim_guard.py still refuses smoke under
+heavy simulation. These match the original setup-race/dead-route correction and later
+refinement in ISSUE-216. Separate November raycast/optional-popup/cleanup failures remain
+tracked; a spec name does not establish a teardown console error. No guard override or smoke
+run was used.
 
 - **Status:** `[x]` FIXED 2026-07-13. **The recorded diagnosis above was WRONG** and is preserved below as a
   lesson in what a red gate does NOT tell you.
@@ -3126,6 +4632,13 @@ configuration plays back as a no-op, in the app and in every export.
 
 ## ISSUE-15 — `fetch_outputs` marks a remote MD job `completed` even when its output download failed (correctness; surfaced-by-review, ask-first)
 
+**Goal audit 2026-12-05 — CLOSED RETRY CONTRACT / CURRENT SOURCE.** md_executor.py checks
+both fetched is False and _completion_checkpoint_present before marking a completed
+scheduler job locally complete, increments bounded fetch_attempts and retains re-polling
+before final failure. Current inventory verification is additionally hardened by November 12
+ISSUE-189. Preserve the user-approved retry semantics; no remote files, job state or
+scheduler process was changed.
+
 - **Status:** `[x]` FIXED 2026-07-08. A SLURM-COMPLETED job whose checkpoint restart set
   (`.coor/.vel/.xsc`) failed to download is no longer reported `completed`: `reconcile_remote_job` now checks
   `_completion_checkpoint_present` after `fetch_outputs` and, if no segment has a complete local restart set,
@@ -3156,6 +4669,13 @@ configuration plays back as a no-op, in the app and in every export.
 
 ## ISSUE-17 — `polymer_router` synthesizes staples over bare scaffold ends — ✅ NOT A BUG (by design, 2026-07-13)
 
+**Goal audit 2026-12-05 — CLOSED BY USER DESIGN DECISION / NO FIX REQUIRED.**
+routes_scaffold_routing.py retains the explicit route-for-polymerization endpoint as the
+connector/bridging-staple operation. The historical user ruling permits that explicitly
+requested operation; it is not permission for scaffold autorouting to silently add staples.
+Keep part seam ownership separate from assembly repeat/polymerization and do not convert
+polymerization strands into ordinary extensions. No topology was authored.
+
 - **Status:** `[x]` CLOSED as WORKING AS INTENDED — user ruling 2026-07-13. **Do not "fix" this.**
 - **Raised because:** `backend/core/polymer_router.py` reads scaffold coverage and manufactures a STAPLE
   complementary to each unpaired scaffold run at a helix cap (`_complement_strand` ~:146-157, appended ~:277),
@@ -3170,7 +4690,15 @@ configuration plays back as a no-op, in the app and in every export.
   `feedback_staples_are_user_intent` is on *scaffold routers* silently touching staples — not on user-invoked
   tools whose entire purpose is to create linking staples.
 
-## ISSUE-18 — A SCAFFOLD router can nick/ligate a STAPLE — two unfiltered helpers in `seamed_router`
+## ISSUE-18 — [x] A SCAFFOLD router can nick/ligate a STAPLE — two unfiltered helpers in `seamed_router`
+
+**Goal audit 2026-12-05 — RESOLVED / STALE OPEN STATUS.** Current
+seamed_router.is_routable_scaffold is a positive SCAFFOLD-and-not-reference allowlist used
+by the relevant nick/ligation helpers. All 10 test_scaffold_router_strand_isolation.py cases
+pass, including seamed/seamless preservation of LINKER, STAPLE and OH_BINDER paths. The
+exact missing-filter defect is already corrected. This closure is separate from routing
+occupancy, general single-strand acceptance and molecular-placement qualification. No
+routing code changed during the audit.
 
 - **Status:** `[ ]` OPEN — surfaced 2026-07-13 by the same audit. Latent via `section_router` (its sub-design
   holds scaffold only), but **live** on the direct `auto_scaffold_seamed` / `auto_scaffold_seamless` API path,
@@ -3201,6 +4729,17 @@ configuration plays back as a no-op, in the app and in every export.
   nicked or fused).
 
 ## ISSUE-22 — Roll/return staleness workflow remains broken after multiple fixes
+
+**Deeper follow-up 2026-12-05 — MIXED — CLOSE DURING GEOMETRY FIXED.** Added a generation check after asynchronous geometry synchronization, so closing while the roll geometry is loading returns null instead of authorizing a follow-up run/view on a closed document. Both MD/oxDNA regressions pass; real browser Close Session checks pass for delayed roll response and delayed geometry. Nine roll tests plus eight shared staleness-controller tests pass. Complete native roll/follow/return acceptance remains open.
+
+**Core-fix pass 2026-12-05 — MIXED.** MD/oxDNA roll requests capture document generation, own their exact progress token, and ignore responses after reset, including reset before dispatch. Unit and real Close Session/late-roll checks pass. Full native roll/follow/return workflow acceptance remains open. See `issues_fix_log.md` for validation.
+
+**Goal audit 2026-12-05 — OPEN / EXACT APP REVALIDATION.** toast.js replaces controls when
+reusing the persistent slot and toast.test.js retains the discriminating action-swap case.
+Those source/test contracts and prior API lifecycle passes do not resolve the user-confirmed
+end-to-end failure. Keep the exact current-app roll→follow/view→return check for both MD and
+oxDNA as the next action, with fingerprints/history and stale markers verified. No job
+snapshot was rolled into a document and no app pass is claimed.
 
 - **Status:** REVALIDATION REQUIRED — API lifecycle green; one frontend edge fixed 2026-08-08.
 - **Observed:** user-confirmed failure on 2026-06-24 persisted across multiple fix rounds. Rolling the
@@ -3233,7 +4772,30 @@ configuration plays back as a no-op, in the app and in every export.
 
 ## ISSUE-23 — Assembly animation playback ignores keyframe `configuration_id`
 
-- **Status:** OPEN — promoted from MV-8 on 2026-08-08.
+**Stage 1 prerequisite implemented 2026-12-05.** Edit in assembly context now hosts
+ordinary part authoring, part-specific history and cadnano with a frozen assembly
+backdrop. Explicit Save updates shared references through recorded source-update
+commands; part history records the authoring context. See
+[workflow](docs/assembly_edit_context.md). This does not implement named part states
+or legacy part-internal animation channels; ISSUE-23 remains open for that follow-up.
+The earlier blocked status below records the decision preceding this implementation.
+
+**User decision 2026-12-05 — BLOCKED ON EDIT IN ASSEMBLY CONTEXT.** Remaining ISSUE-23 work is blocked until an explicit **Edit in assembly context** feature is developed. Preserve the completed whole-instance configuration playback, seeking/export, restoration, and joint-capture precedence fixes. The prerequisite must define replayable part-owned edits with recorded assembly context and explicit source/update ownership before revisiting legacy part-internal configuration states and the broader assembly-animation workflow. This status supersedes the earlier MIXED/ACTIONABLE queue notes below; it does not claim the prerequisite is implemented or authorize implicit source mutation.
+
+**Deeper follow-up 2026-12-05 — MIXED — ORDINARY JOINTED CONFIGURATIONS FIXED.** Deeper review found that the create-keyframe endpoint automatically captures all assembly joint values. Rejecting every configuration plus joint-values record therefore rejected ordinary jointed assemblies. Configuration-bearing keyframes now use the named saved pose as authority, ignoring incidental auto-captured joint values. A following nonconfiguration frame may carry matching joint values; a separate joint-only pose change still requires a saved configuration and fails explicitly. UI labels this Configuration pose. Seven focused playback tests and real assembly playback/export pass. Legacy part-internal overrides remain unsupported under the part/assembly ownership boundary.
+
+**Core-fix pass 2026-12-05 — MIXED.** Whole-instance configuration playback now interpolates saved poses, supports seeking/export, and restores the original display on Stop without mutating the assembly. Fixed lazy animation-panel initialization in assembly mode. Real browser playback verified halfway/end/restoration and WebM export. Missing configurations, loading sources, mixed configuration/joint-value timelines and differing legacy part-internal overrides fail explicitly; unsupported channels remain open. See `issues_fix_log.md` for validation.
+
+**Goal audit 2026-12-05 — ACTIONABLE ANIMATION SOFTWARE / UNIMPLEMENTED CONTRACT.** Current
+animation_panel.js still persists configuration_id, while animation_player.js contains no
+direct configuration_id consumption and only applies joint values through its optional
+callback. Next: trace the complete assembly playback host and add a
+configuration-bearing-keyframe regression before integrating configuration transitions and
+export settlement. Do not infer configuration support from joint interpolation or Appearance
+trajectory export work. Real playback/export and cancellation/reload qualification remain
+required; no assembly state or frontend behavior changed here.
+
+- **Status:** OPEN — stage 1 context-editing prerequisite implemented; named part states and internal-state playback remain follow-up. Originally promoted from MV-8 on 2026-08-08.
 - **Static repro:** `ui/animation_panel.js` persists and displays `configuration_id`, while
   `scene/animation_player.js` has no `configuration_id` reference. Playback therefore cannot apply a
   configuration attached to a keyframe.
@@ -3242,6 +4804,15 @@ configuration plays back as a no-op, in the app and in every export.
   application through the animation player. Manual validation comes after the functional fix.
 
 ## Next-session handoff
+
+**Goal audit 2026-12-05 — HISTORICAL HANDOFF / CURRENT REVIEW LINKS.** Treat the dated
+handoff as navigation rather than current completion evidence. December 5 audits under
+ISSUE-8, ISSUE-11, ISSUE-16, ISSUE-23 and the feature-history dossiers record remaining
+decision/qualification scope; deterministic eigensolver source alone does not prove the
+requested reproducibility gate. ISSUE-1 still has incomplete builder migration, confirmed
+against current files. Preserve the explicit optional-user-decision scope for ISSUE-4
+assembly drill/text breadcrumb; no permission to add them is inferred. The old live-process
+and app anecdotes below are not current-state observations.
 
 Feature-history status was reconciled October 26, 2026. Use the
 [current handoff](docs/audits/feature_history_20261014/session_handoff.md)
@@ -3329,6 +4900,14 @@ EXCLUDES same-docId siblings (cadnano child windows share our backend doc = genu
 
 ## ISSUE-24 — [x] Animation trajectory rows wait forever on stale operation timing
 
+**Goal audit 2026-12-05 — CLOSED INITIALIZATION SCOPE / DOCUMENTED LIMITS.**
+docs/animation_trajectory_loading_audit.md explicitly records visible lookup bypass,
+independent row initialization and the bounded two-second background idle wait.
+animation_panel.js initializes visible choices independently of idle-only polling. The
+original orphaned timing callback cause remains unidentified; the fix prevents it from
+hanging these rows rather than proving no orphaned timings exist. Retain the report’s
+separate rendering/performance limits; no playback or compilation was launched.
+
 User observed all trajectory dropdowns stuck at Loading jobs with indeterminate bars.
 Read-only browser evidence showed unfinished POST /design/import timing after the backend
 was idle. Job-list lookup awaited the timing idle gate without a deadline; row metadata
@@ -3340,6 +4919,15 @@ the original panel fails the new pending-list regression. See
 subsequent ordered preparation/readiness feature. No topology changes; main.js delta 0.
 
 ## ISSUE-25 — PEG coating setup UI and validation boundaries
+
+**Goal audit 2026-12-05 — REVIEW / SPLIT SOFTWARE AND SCIENTIFIC CONTRACTS.** The existing
+docs/peg_coating_setup.md barrier catalogue remains the detailed review queue. PEG-06
+requires saved-state restoration/engine-activation lifecycle coverage; PEG-08 requires
+strict raw validation on legacy persistence paths; PEG-09 requires the stiffness input
+numeric contract to accept existing values. PEG-07 is a compatibility decision about half-
+count rounding, not permission to change physical graft counts. Keep these four follow-ups
+open; prior styling/setup validation does not close them. No engine or scientific inputs
+changed in this audit.
 
 2026-09-11, user-requested PEG setup work. [x] Numerical fields now match adjacent
 sidebar colors and pass browser contrast checks; invalid raw PEG values are rejected
@@ -3353,6 +4941,13 @@ scope and next actions: [barrier catalogue](docs/peg_coating_setup.md).
 
 ## ISSUE-26 — PEG Live rejected prepared coating jobs
 
+**Goal audit 2026-12-05 — PARTIAL / NATIVE EXECUTION QUALIFICATION.** docs/peg_live.md
+explicitly distinguishes fake-oxpy subprocess coverage and mocked browser Live frames from
+real CPU/CUDA stepping. It states the real worker stepping tests have not run and retains
+the execution-validation barrier. Keep the implemented UI/worker plumbing, but do not close
+real-engine force/sampling validity based on compilation/import. No engine test, simulated
+job or guard override was performed.
+
 2026-09-11: [x] Replaced the unconditional PEG Live rejection with an isolated
 persistent PEG oxpy worker, job-specific capability gating, retained coating
 topology and PEG CM frame output. Reconfiguration preserves topology and current
@@ -3363,6 +4958,13 @@ Evidence and unresolved validation: [PEG Live](docs/peg_live.md).
 
 ## ISSUE-27 — First autosave erased a blank document's NAMD surface setup
 
+**Goal audit 2026-12-05 — CLOSED / SOURCE-CONFIRMED FIRST-SAVE SCOPE.** md_jobs_panel.js
+recognizes previousPath=null with a new path and no selected job as firstSave, preserving
+controls; other path changes reset trajectory/selection/settings. This matches the blank-
+document setup correction rather than preserving drafts across unrelated documents. Retain
+the recorded charged-surface browser persistence check; no draft job or file was created
+here.
+
 [x] Fixed 2026-09-13 within the requested blank-document charged-wall workflow.
 Playwright reproduced the enabled surface resetting after New job triggered the
 first save. `workspace-path-change` now preserves unsaved controls on that first
@@ -3370,6 +4972,13 @@ save; actual file switches still reset. The charged-surface browser regression
 creates a real draft and checks persisted charge, salt and temperature.
 
 ## ISSUE-28 — GPU electrode loading and restart initialization
+
+**Goal audit 2026-12-05 — CLOSED LOADER/ORDERING / PHYSICAL LIMITS RETAINED.**
+docs/namd_electrode_gpu.md records ./electrode_gpu.so loading, initialization after
+finalized settings and per-job checksum pins. Its later screening section explicitly says a
+normal 4 fs exit does not prove unbiased screening; matched controls and physical-time
+sampling matter. Retain loader/restart acceptance without upgrading scientific validity. No
+plugin, engine, timestep, force input or native run was changed.
 
 [x] Fixed 2026-09-14. Managed launch exposed the loader's need for `./electrode_gpu.so`;
 client creation also freezes NAMD settings before the existing restart writer adds
@@ -3380,12 +4989,24 @@ Native managed 4 fs pilot passes; config and fallback regressions pass. Details:
 
 ## ISSUE-29 — Process adoption matched the validation controller's shell text
 
+**Goal audit 2026-12-05 — CLOSED / SOURCE-CONFIRMED ARGUMENT MATCHING.**
+namd_runner._segment_pid delegates to namd_process.is_segment_command, which requires a
+recognized executable basename and a separate exact stage/resume config argument. Shell text
+merely mentioning NAMD no longer qualifies. No process was adopted, signalled or launched
+during this audit; retain the historical native API acceptance.
+
 [x] Fixed 2026-09-14. `_segment_pid` searched the entire command string for both
 "namd" and a config filename, so a shell that mentioned them could be adopted as
 NAMD and stall launch. Matching now requires a native executable plus a real config
 argument. The same prepared job subsequently launched through the normal API.
 
 ## ISSUE-30 — Screening time and stationarity depended on an assumed cadence
+
+**Goal audit 2026-12-05 — CLOSED TIMING CONTRACT / SCIENTIFIC LIMITS.**
+docs/namd_electrode_gpu.md records DCD/segment timestep cross-checks, restart handling, a
+600 ps health window and separate physical-time block fits. Its explicit matched-control and
+timestep-bias limits remain in force. This is not a fresh reanalysis of saved trajectories
+or confirmation of physical stationarity; no sampling or health threshold was changed.
 
 [x] Fixed 2026-09-14. Standalone screening used a hardcoded 2 fs time axis, and the
 managed health window was 60 frames. A 4 fs run with 2 ps output would mislabel time
@@ -3394,6 +5015,12 @@ restart rollback is respected; health retains 600 ps and reports its actual span
 Sampling diagnostics use physical-time blocks and report correlation explicitly.
 
 ## ISSUE-31 — LAN viewer crashed before join when secure UUID API was absent
+
+**Goal audit 2026-12-05 — CLOSED / CURRENT CAPABILITY CHECK.** viewer_test_bridge.js returns
+an inert disposer when crypto.randomUUID is unavailable; viewer_performance.js also has a
+fallback identifier for manual metrics. Four focused bridge tests passed. The recorded
+nonsecure-origin browser check remains distinct from localhost and was not rerun here. The
+nested ensemble-submit issue below is separately audited.
 
 [x] Fixed 2026-09-20. The prepared viewer initialized its optional performance
 automation bridge, which called `crypto.randomUUID()` unconditionally. A real
@@ -3408,6 +5035,11 @@ localhost project passes as well. No `main.js` change for this fix.
 
 ### ISSUE-32 — Alpine ensemble review discarded its partition before submitting [x]
 
+**Goal audit 2026-12-05 — CLOSED / SOURCE-CONFIRMED CONTEXT CAPTURE.** md_submit_review.js
+destructures partition with jobId, clusterName, mode, parentId and count before disposing
+the overlay. This matches the nested ensemble-submit correction, separate from CPD ISSUE-32.
+Retain its existing payload regression; no ensemble or remote job was submitted.
+
 - **Found:** 2026-09-21 while adding the periodic-image submission block.
 - **Trigger:** Open ensemble submission review and click Submit.
 - **Cause:** `dispose()` cleared `_ctx`, then the ensemble branch read `_ctx.partition`.
@@ -3418,6 +5050,14 @@ localhost project passes as well. No `main.js` change for this fix.
 
 ## ISSUE-31 — CPD builder retained a reactant planar improper
 
+**Goal audit 2026-12-05 — RETAIN HISTORICAL TOPOLOGY FIX / QUALIFICATION REVIEW.** The
+forcefield tree retains per-isomer topology_audit.json records of added/removed impropers,
+while project CPD documentation limits native numerical admission separately from physical
+validation. This audit did not rerun or independently rederive the CSV6 atom-type delta,
+minimization or 2 ps dynamics. Retrieve the cited native_check.json and exact topology
+hashes before relying on that particular model; no CPD test or forcefield edit was
+performed.
+
 [x] Fixed 2026-09-20. The bundled THY topology has a planar C5 improper absent
 from the v6 research fixture. Native startup of a builder-created CPD reproduced
 missing parameters for `CS005 CS001 CS006 CS003`. The CSV6 patch explicitly
@@ -3427,6 +5067,14 @@ Evidence: `.development-artifacts/cpd-builder-integration-v1/native_check.json`.
 
 ## ISSUE-32 — Raw solute coordinates could bypass CPD placement
 
+**Goal audit 2026-12-05 — RETAIN BYPASS-FIX RECORD / CPD BOUNDARY REVIEW.** The original
+defect concerns post-placement raw coordinate replacement and graphene-only topology
+omission, not merely valid seed import. Retain the stated refusal contract and its two
+bypass regressions; this audit did not independently execute the solvation/placement
+pipeline or certify a product. Next review should inspect both overrides against formed
+products and exact seed/topology audit authority, without loosening placement admission or
+rerunning excluded CPD work.
+
 [x] Fixed 2026-09-20 during strand-builder integration. The solvation builder
 applied `solute_coords` after audited product placement, permitting reactant
 coordinates to overwrite the product. Formed products now reject that raw
@@ -3434,6 +5082,8 @@ coordinate override and graphene-only topology omission. Atomistic seed models
 still go through placement and topology audits. Regression covers both bypasses.
 
 ## 2026-09-22 VR inspector validation: unrelated backend gate failures
+
+**Goal audit 2026-12-05 — HISTORICAL BROAD-RUN DEBT; NO CURRENT BASELINE CLAIM. This September run lacked a baseline comparison; neither pre-existing status nor present failure is established by its totals. Later focused corrections must be evaluated per dossier. Missing fixtures, geometry failures and transport cases need their exact current repro before closure; no broad suite or CPD execution was launched. Timing-budget policy remains unchanged.**
 
 `just test-smart` selected FAST (full suite deferred without a test session):
 8,685 passed, 30 failed, 9 errors, 118 skipped. Recheck after the current workspace
@@ -3451,6 +5101,8 @@ calls; 9s guarded run); they stay fast per ISSUE-20. Budgets unchanged.
 
 ## 2026-09-22 — Live VR matrix transport interruptions (open)
 
+**Goal audit 2026-12-05 — OPEN — VR TRANSPORT/TIMING REPRODUCTION. The retained capture-heavy motion lateness and socket timeouts have no established root cause. Later decoder throughput improvements do not prove these interruptions fixed. Next authorized physical/instrumented run should use the bounded single-profile probe and preserve frame/sequence/socket timing; no silent input retry, raised deadline or profile blame. No headset/process run was started by this audit.**
+
 Combined, capture-heavy Extrude runs intermittently abort with either a motion
 lateness error (250 ms versus the unchanged 150 ms budget) or a three-second
 Unix-socket timeout. Native viewing resumes focused; input cleanup releases held
@@ -3465,12 +5117,25 @@ from the reproducible variable-profile wheel-detent overshoot and visible-path f
 
 ## ISSUE-33 — null native tool draft stops VR event polling
 
+**Goal audit 2026-12-05 — CLOSED / SOURCE-CONFIRMED NULL GUARD.** main.js
+_requestVRToolPreflight explicitly cancels and returns when draft is absent before reading
+target_kind/target_identity. This corrects the undefined-versus-none branch mechanism. The
+recorded physical fit/Undo and painted-commit acceptance was not repeated; no native event
+stream or molecular commit was produced.
+
 - [x] Guard target resolution when native tool_config draft is null.
 - Reproduced in physical fit/undo run: browser pageError at main.js target_identity access after configuration sequence9; polling stopped before valid painted preflight.
 - Root cause: optional chaining returns undefined, and undefined !== 'none' incorrectly treated a missing draft as a target snapshot. Guard existence before comparing; same fix for plane-pick branch.
 - Regression: vr_painted_commit.spec.js dispatches null draft before valid paint and commit/undo. Validation recorded in VR fit artifacts.
 
 ## ISSUE-34 — VR status reader races launch publication
+
+**Goal audit 2026-12-05 — RETAIN RECORDED FIX / SESSION-RACE REVIEW.** The dossier records
+atomic private-session replacement and reader nondeletion, with old-record/new-record races
+tested. Current VR control modules use temporary-file replacement, but that adjacent pattern
+alone is not proof of the exact session-status path. Retrieve the named focused session
+race/physical-launch receipt before certifying current behavior. No session file, native
+process or orphan was created or removed here.
 
 - [x] Publish complete private session JSON with atomic rename; readers never unlink.
 - Physical test launch failed chmod because another status reader removed its partially written state. Native process existed but status reportednone.
@@ -3479,11 +5144,26 @@ from the reproducible variable-profile wheel-detent overshoot and visible-path f
 
 ## ISSUE-35 — autosave invalidates native topology refresh
 
+**Goal audit 2026-12-05 — RETAIN BOUNDED RETRY FIX / PHYSICAL REVALIDATION.** Keep the
+recorded same-design-only snapshot-publication retry contract distinct from replaying
+extrusion. The dossier specifies unchanged-revision and switched-document refusal tests;
+current save acknowledgements are covered separately under ISSUE-36. This audit did not
+execute scene serialization or the three-attempt race. Retrieve those exact
+regressions/physical sixhb receipts before generalizing the closure; no topology operation
+was repeated.
+
 - [x] Retry snapshot publication for a newer revision of the same design, at most three attempts; never replay extrusion.
 - Reproduced with real six-helix42-bp VR paint: commit201, save-workspace advances revision, scene-refresh409 during serialization. Native remains empty.
 - Regression covers same-design revision advance, unchanged revision, and switched document refusal. Physical confirmation recorded in sixhb artifacts.
 
 ## ISSUE-36 — confirmed autosave leaves VR preflight revision stale
+
+**Goal audit 2026-12-05 — CLOSED ACKNOWLEDGEMENT CONTRACT / CURRENT CHECK.** state.py
+captures previous_revision and revision with design_id; frontend client.js advances the
+watermark only when previous_revision equals its current watermark. All eight
+workspace_save_sync tests passed today. This verifies the acknowledgement boundary, not a
+new physical existing-frame commit/Undo roundtrip or a scene-serialization speedup. Retain
+the recorded physical acceptance and latency limitation.
 
 - [x] Lightweight confirmed-save acknowledgement includes design_id, previous_revision and revision captured under the state lock.
 - Browser advances watermark only for its current design and exact previous watermark, without replacing Design or restarting autosave.
@@ -3492,6 +5172,14 @@ from the reproducible variable-profile wheel-detent overshoot and visible-path f
 - Evidence: `.development-artifacts/vr-workflows/existing-frame-complete/`, save-ack test logs.
 
 ## ISSUE-37 — native End selection returns default selection mode in live workflow
+
+**Goal audit 2026-12-05 — PARTIAL / ORIGINAL MODE FAILURE SUPERSEDED.** The entry already
+records that two-hand acquisition reached End mode and that browser/native ordering guards
+were fixed. The remaining unsuccessful target acquisition belongs to ISSUE-38, rather than
+evidence that mode selection still fails. Current native interaction and selection-owner
+code retain exact-End filtering. Retain physical workflow review: confirm the two-hand
+menu/event ordering on the current build and link the result here; no headset or live native
+run was performed in this audit.
 
 - [ ] Diagnose native selection-level publication/browser feedback ordering.
 - New physical end probe reaches a visible terminal using captured depth and the
@@ -3517,6 +5205,15 @@ from the reproducible variable-profile wheel-detent overshoot and visible-path f
   plus an axis alias mapping to the distant end. Record below, not a mode failure.
 
 ## ISSUE-38 — end volume acquisition includes coarse spanning axis owners
+
+**Goal audit 2026-12-05 — PARTIAL / PHYSICAL USABILITY REVIEW.** Current
+native/vr_viewer/src/selection_owner_index.hpp and interaction.hpp reject segment identities
+in End mode; interaction_test.cpp includes the single-remote-end segment case. Recorded
+physical Confirm/Undo/save/reload evidence in this entry supports the exact-target fix, but
+does not resolve dense/noisy acquisition or the documented need for 4x zoom. Keep the
+usability remainder open. Next: current-build physical acquisition at normal and adjusted
+scale, preserving exact owner identity and extrusion scope; no new headset evidence is
+claimed.
 
 - [ ] End-mode sphere on a visible terminal returns multiple end owners, including
   a remote endpoint from a spanning axis alias; browser correctly refuses a single
@@ -3557,6 +5254,14 @@ usability boundary; noisy acquisition remains unresolved, not closed by ideal zo
 
 ## ISSUE-39 — Tools menu Extrude does not open paint tablet
 
+**Goal audit 2026-12-05 — RETAIN MENU FIX / PHYSICAL WORKFLOW REVIEW.** Native
+interaction.hpp explicitly recognizes targetless Extrude/Sweep configuration identities. The
+original record also requires shared visible-menu initialization and forbids treating hidden
+semantic activation as menu evidence. No native viewer or headset check was run here.
+Retrieve the menu-capability-fixed physical receipt and initialization regression before
+claiming current visible-UI roundtrip acceptance; do not widen other tools’ selection
+requirements.
+
 Reproduced through profiled visible Tools→Inspect→Extrude clicks in physical viewer
 (menu-activation-real). Tool settings open but extrude.open staysfalse.
 Radial/semantic activation initializes the lattice; the tools-menu branch omitted
@@ -3573,6 +5278,12 @@ No geometry or input-tolerance change.
 
 ## ISSUE-40 — VR labels silently drop minus signs
 
+**Goal audit 2026-12-05 — CLOSED GLYPH FIX / PHYSICAL LABEL REVIEW.** stroke_font.hpp
+contains distinct minus and plus bitmap rows; minus is no longer the blank fallback. This is
+the exact rendering omission described. No native eye capture or numeric behavior changed in
+this audit. Retain the settings-sign submitted-eye check separately from hover/action
+correctness; retrieve its report if current label legibility needs confirmation.
+
 Observed in settings-targets-steady/wheel-before-drag/left.png: intended -1 BP
 renders as 1 BP, DIRECTION - loses its sign, and SIZE - is indistinguishable by
 sign. Root cause: stroke_font.hpp supports '+' but omits '-' and defaults unknown
@@ -3584,6 +5295,13 @@ in settings-targets-validation.md. This mechanical correction is within the user
 explicit VR UI clarity goal.
 
 ## ISSUE-41 — Native authored-pixel presence check accepts an unhelpful review view
+
+**Goal audit 2026-12-05 — CLOSED OPT-IN ORACLE / COMFORT STILL OPEN.** review_view.py uses
+ordinary observation gestures and requires at least 1000 pixels, useful major/minor coverage
+and edge margins, instead of relying on the old 100-pixel presence test. It does not mutate
+design records. The opt-in/legacy distinction remains explicit. Keep physical headset
+comfort and authoring-trace delivery open; submitted-eye/desktop screenshots do not prove
+through-lens visibility or interaction comfort. No viewer was launched.
 
 Resolved for opt-in authored-geometry review checks2026-09-23; physical headset
 comfort and authoring-trace delivery remain separate open validation work.
@@ -3612,6 +5330,13 @@ checks remain when flags are absent. Evidence: `.development-artifacts/vr-workfl
 
 ## ISSUE-42 — Simulations browsing prepares an entire assembly; recommendation GET rejected
 
+**Goal audit 2026-12-05 — CLOSED PASSIVE-REQUEST CONTRACT / AUDIT INSPECTED.**
+simulation_context.js distinguishes methods and excludes passive engine job/status reads
+from assembly materialization. The tracked assembly_simulations_20260927.md records the GET-
+body reproduction, isolated browser checks and unchanged source hashes, while retaining
+broad-suite debt. This supports passive browsing separation, not a new assembly launch or
+flattened authored part. No assembly or Design slot was modified.
+
 2026-09-27: [x] Opening Simulations reached automatic availability/list/recommendation
 requests which all unconditionally materialized the assembly into the Design slot.
 The recommendation also supplied a body with GET, rejected by real Chromium.
@@ -3622,6 +5347,13 @@ cannot launch against stale Design state. See
 and validation. No scientific topology or physical sampling changed.
 
 ## ISSUE-43 — Assembly FEM launch rebuilds browser geometry and polling rehashes full topology
+
+**Goal audit 2026-12-05 — RETAIN SCOPED EXECUTION FIX / LIMITS INSPECTED.** The tracked
+assembly_fem_execution_20260927.md distinguishes compact explicit FEM preparation and
+snapshot-owned display from passive browsing, preserves numerical inputs and records final
+isolated smoke/frontend acceptance. Its expensive-mode/aggregate-test limitations remain
+separate. No native FEM solve, assembly flattening or result computation was repeated in
+this audit; do not treat the historical completed checks as current remote capacity.
 
 CanDo/SNUPI assembly launch prepared a full frontend Design projection before creating
 jobs; matching backend fingerprints could then incorrectly select live-part geometry
@@ -3636,6 +5368,13 @@ Validation and expensive-mode limits: [execution audit](docs/audits/assembly_fem
 
 ## ISSUE-44 — CanDo thermal reconstruction repeats immutable geometry and hides progress
 
+**Goal audit 2026-12-05 — RETAIN JOB-LOCAL OPTIMIZATION / AUDIT INSPECTED.**
+cando_thermal_optimization_20260927.md records one job-local numeric reconstruction context,
+representative full reconstruction as oracle, per-frame cancellation and a 15-test native
+lifecycle pass. Its originally stopped BigO job is historical state, not a currently
+observed process. Retain numerical-equivalence and workload limits; no sampling count,
+solver or thermal job was changed.
+
 BigO's 48 thermal frames rebuilt full reference geometry and discarded full
 orientation/axis records on each iteration; progress updated only every five frames
 and gave all thermal work an 8% weight. Stop waited for the whole prediction.
@@ -3645,6 +5384,13 @@ boundaries. The original full reconstruction remains the representative geometry
 path and numerical oracle. [Evidence and limits](docs/audits/cando_thermal_optimization_20260927.md).
 
 ## ISSUE-45 — Completed BigO CanDo views freeze during scene rebuilds and joint remapping
+
+**Goal audit 2026-12-05 — CLOSED SCOPED DISPLAY FIX / PERFORMANCE LIMITS.**
+cando_visualization_guards_20260927.md records compact all-position display above 50k
+nucleotides, bounded metrics/caches, cancellation and read-only completed-job checks. Its
+SwiftShader timing is explicitly not a hardware-GPU guarantee and its broad sweep retained
+eight unrelated photoproduct failures. Keep these boundaries and the detailed small-view
+behavior; no solver rerun or new full-scene timing was made.
 
 Four result modes rebuilt detailed geometry or performed quadratic cylinder-joint
 mapping; hidden shared source meshes remained in render traversal. Stale loads
@@ -3656,12 +5402,25 @@ and GPU scalar recoloring. Detailed small-result views remain available. See
 
 ## ISSUE-46 — Simulation fingerprint cache can match a recycled object ID
 
+**Goal audit 2026-12-05 — CLOSED / CURRENT ID-REUSE REGRESSION PASS.** oxdna_staleness.py
+stores a weak reference alongside the cached fingerprint and validates actual object
+identity. The exact deterministic reused-object-ID regression passed via just test-focused
+(1 passed, 4.70 s). This confirms the reported cache collision fix without retaining closed
+large designs or changing simulation fingerprints.
+
 Closing and reopening a document can recycle the Python design object's ID at
 the same revision. The cache now verifies a weak reference to the actual design
 before returning its fingerprint, avoiding stale results without retaining closed
 large designs. A deterministic ID-reuse regression and all 18 staleness tests pass.
 
 ## ISSUE-47 — SNUPI result views rebuild large scenes and unbounded trajectories
+
+**Goal audit 2026-12-05 — CLOSED TRANSPORT SCOPE / RENDERER SUPERSEDED.**
+snupi_visualization_guards_20260928.md records bounded frame/index transport, cancellation
+and metric ownership, with explicit broad-test failures and no new physical simulation. Its
+point/axis-line appearance is historical: November 19 ISSUE-250 replaces SNUPI’s fallback
+with lit instanced sphere/tube rendering. Retain the transport/ownership closure without
+claiming the old glyphs remain the current renderer or applying the SNUPI change to CanDo.
 
 SNUPI retained the pre-guard FEM visualization paths, uncancelled panel races and
 per-job metric caches. Dynamics downloaded every JSON frame and rebuilt position
@@ -3670,6 +5429,13 @@ metrics controller; trajectory playback indexes and loads one frame at a time,
 reuses GPU buffers and cancels stale scrubs. [Audit](docs/audits/snupi_visualization_guards_20260928.md).
 
 ## ISSUE-48 — VR representation acknowledgements fall back to Full; selective loads erase Full
+
+**Goal audit 2026-12-05 — CLOSED LOADING CONTRACT / MOTION LIMIT RETAINED.** The tracked
+vr_representation_parity_20260929.md records all eleven acknowledgements, selective-load
+availability and both-eye geometry. It explicitly says the heavy-session motion matrix did
+not pass and retains 151–163 ms late reaches, while the separate final cylinder matrix
+passed. Do not collapse those into an all-representation comfort/timing pass. No native GL
+or headset run was performed.
 
 - [x] Share all eleven representation names across both browser publishers.
 - [x] Install only genuinely available native blocks; injected reference axes do
@@ -3685,6 +5451,13 @@ geometry. See [audit](docs/audits/vr_representation_parity_20260929.md).
 
 ## ISSUE-49 — VR shadow parity and continuous sidebar navigation (2026-09-29)
 
+**Goal audit 2026-12-05 — CLOSED RENDER/SCROLL SCOPE / COMFORT LIMIT RETAINED.**
+vr_shadow_scroll_20260929.md records common lit cylinders, 200 ms adjacent-row scrolling,
+clipping/ancestry fixes and final five native tests plus smoke. It preserves missed
+acquisitions and the earlier browser baseline race; dense-scene timing, physical comfort and
+OS-window occlusion remain unproven. Keep those follow-ups distinct from the corrected
+shadow/scroll behavior; no geometry, radii or native input tolerance changed.
+
 - [x] Stick/Ball & Stick bonds bypassed lighting via a GL_LINES branch; use the
   shared cylinder color/shadow geometry and lighting path.
 - [x] Touchpad focus could not reach off-page rows; reveal one adjacent item with
@@ -3696,6 +5469,15 @@ geometry. See [audit](docs/audits/vr_representation_parity_20260929.md).
 Verification and retained failed attempts: [audit](docs/audits/vr_shadow_scroll_20260929.md).
 
 ## ISSUE-50 — Representation loading blocks VR frame delivery (2026-09-29, OPEN)
+
+**Goal audit 2026-12-05 — RUNTIME PERFORMANCE / HEADSET REVIEW.** The tracked
+vr_loading_frame_delivery_20260929.md still records the 73.87 ms Surface gap, correlated
+62.13 ms runtime wait and failed fourth profile. Those results support the CPU preparation
+fix but not closure of presentation latency. Next: capture the same registered
+representation-loading/browser-representation workflows on the intended physical host with
+current runtime provenance, then separate GPU, XR-end and compositor waits. Physical comfort
+remains an explicit review item; do not change runtime settings or thresholds based on
+historical timing alone.
 
 - [x] Reproduce with real browser launches and controller-selected Stick,
   Ball & Stick and Surface; retain end-to-end CPU phase traces.
@@ -3715,6 +5497,14 @@ Reaching 100% is functional success, not evidence of comfortable frame delivery.
 
 ## ISSUE-51 — Detailed VR representations trail during motion (2026-09-29, OPEN)
 
+**Goal audit 2026-12-05 — RUNTIME REGRESSION / CONTROLLED MOTION REVIEW.** The tracked
+vr_motion_regression_20260929.md retains the restored-renderer result and a failed Ball &
+Stick motion window, and identifies local desktop GPU contention as a possible confound. The
+tour catalog still exposes four-profile representation workflows. Next: compare matching
+original/current motion conditions on the physical runtime, keeping lighting, quality and
+head-relative tracking intact. A loaded 100% model or a passing stationary pixel check
+cannot close this regression; no current headset session was examined here.
+
 - [x] Record the user's baseline: loaded-model motion was satisfactory before
   the loading-freeze changes; treat new blur/lag as a regression.
 - [x] Remove speculative lighting/shadow optimizations and restore original
@@ -3728,6 +5518,11 @@ Reaching 100% is functional success, not evidence of comfortable frame delivery.
 
 ## ISSUE-52 — Hidden animation slab connectors contain NaNs (2026-09-30, FIXED)
 
+**Goal audit 2026-12-05 — CLOSED / CURRENT RENDERER CHECK.** All three
+helix_renderer.simulation_visibility tests passed today, covering the recorded
+hidden/restore display path. Retain the finite collapsed-connector contract without changing
+visible placement; no authored molecular state or live presentation frame was generated.
+
 - [x] Reproduce by fading a slab to zero scale; its connector matrix becomes
   nonfinite and the shared-presentation host rejects the frame.
 - [x] Skip rotation decomposition for collapsed slabs and hide their connectors
@@ -3736,6 +5531,8 @@ Reaching 100% is functional success, not evidence of comfortable frame delivery.
   in `helix_renderer.simulation_visibility.test.js`.
 
 ## Archive transfer progress appears stalled during a large file — 2026-10-03
+
+**Goal audit 2026-12-05 — ARCHIVE PROGRESS FIX CONFIRMED BY SOURCE; HISTORICAL TRANSFER TERMINAL. Current copy loop advances moved_bytes per 8 MiB chunk, matching the recorded fixed status and earlier memory reconciliation. The old running snapshots and do-not-reload warning describe the completed October transfer, not a confirmed live handle now. cube_pore recovery is historical receipt evidence; no new transfer, deletion, restart or live-job probe occurred. New moves still require exact ownership and verified copy-before-delete.**
 
 - **Status:** Fixed 2026-10-03 after the original transfer finished; user explicitly authorized the fix and recovery of a later interrupted cube_pore move. Copy progress now advances every 8 MiB; frontend reports a lost/idle task after restart instead of polling forever. Regression reproduced red before implementation; 22 archive tests and the frontend interrupted-task test pass.
 - **Observed:** Change directory for `small_plate` production job `a5e2cf157a76` to `/mnt/f/NADOC/a5e2cf157a76` shows roughly 1.2 GiB (1%) and appears stopped.
@@ -3750,6 +5547,14 @@ Reaching 100% is functional success, not evidence of comfortable frame delivery.
 job loads successfully. Audit: `.development-artifacts/archive-recovery-cube-pore-20261003/`.
 
 ## ISSUE-53 — Backend FAST environment failures during tool validation (2026-10-04, OPEN)
+
+**Goal audit 2026-12-05 — ENVIRONMENT/SCIENTIFIC INVENTORY / HISTORICAL BROAD DEBT.** This
+bundles missing native viewer/build and external CPD evidence, a host-admission refusal, a
+CPD comparison and contention-inflated timings. Current CLAUDE.md requires serialized
+focused validation and explicit CPD opt-in. Next: assess native build/host requirements only
+on the intended runtime and inventory unavailable external evidence; route CPD to its
+dedicated session. Do not alter geometry references, weaken WSL admission or reclassify
+healthy tests to make this historical broad report green.
 
 Reproduced with `just test-smart`: 9,633 passed, 19 failed, 17 skipped. Ten VR
 representation tests require missing `native/vr_viewer/build/nadoc-vr-viewer`;
@@ -3813,12 +5618,29 @@ failure names: `.development-artifacts/headless-api-parity-20261010/`.
 
 ## ISSUE-54 — Pattern confirmation treated rejected requests as success (2026-10-04, FIXED)
 
+**Goal audit 2026-12-05 — CLOSED / CURRENT REQUEST REGRESSION PASS.**
+pattern_requests.test.js asserts both circular and linear wrappers reject the backend error
+while retaining the current design, rather than syncing null as success. All five tests in
+that file passed. This confirms API rejection handling; a new real panel/app gesture was not
+performed.
+
 [x] `createCircularPattern` previously passed `_request`'s null failure through the
 sync helper. The tool then closed its preview as though creation had succeeded.
 Circular and linear request wrappers now reject with the recorded backend error,
 so the panel retains its inputs and preview for correction. Covered by
 `frontend/src/api/pattern_requests.test.js` and the linear panel rejection test.
-## ISSUE-59 — All-helix cluster creation leaves a dangling lattice placement reference (2026-10-05, OPEN)
+## ISSUE-59 — All-helix cluster creation leaves a dangling lattice placement reference (2026-10-05, RESOLVED FOR CURRENT AUTHORING)
+
+**Goal audit 2026-12-05 — RESOLVED FOR CURRENT AUTHORING / LEGACY REPAIR SEPARATE.**
+routes_clusters.add_cluster now delegates to part_group_recording.create_group, which
+records GROUP_CREATE_VERSION=3; the old default-removal implementation is no longer the
+authoring path. Existing
+test_ordinary_all_members_group_records_v3_with_one_undo_and_valid_serialized_state passed
+via just test-focused (1 passed, 4.53 s): actual route, version-3 record, valid JSON
+roundtrip, independent verified replay, and Undo restoration. test_group_creation_v2.py also
+documents retained empty placement owners; the separate legacy characterization
+intentionally preserves the invalid version-1 effect. Close the current product defect; do
+not infer that the retained Benchy file or legacy histories were repaired or republished.
 
 - **Status:** `[ ]` OPEN; observed during the native-tool Benchy benchmark. The saved design was repaired through existing tools; product cluster code is unchanged.
 - **Repro / observed:** Create a square-lattice bundle, continue it with `hb.extrude`, then call `hb.add_cluster(..., helix_ids=all_helix_ids)` and save normally. The resulting Benchy file has 1,157 helices and one new cluster, while `lattice_frames[0].placement_cluster_id` still names the removed default cluster. `Design.from_json(...)` rejects the saved file with `Value error, lattice frame placement cluster is missing`.
@@ -3829,6 +5651,15 @@ so the panel retains its inputs and preview for correction. Covered by
 
 ## ISSUE-60 — Extruded fresh cells are omitted from default placement-cluster membership (2026-10-05, OPEN)
 
+**Goal audit 2026-12-05 — PARTIAL / EXACT CONTINUATION REGRESSION NEEDED.** Current
+backend/core/lattice_frames.py append_frame_bundle appends fresh helix IDs to the referenced
+placement owner; routes_frame_extrusion.py uses that helper for frame-based extrusion.
+test_group_creation_v2.py contains a refill-empty-owner regression. This is stronger than
+the original statement that no membership handling changed, but it does not establish the
+exact headless extend_inplace Benchy contour path followed by whole-cluster Move and
+saved/reopened replay. Keep open pending that bounded regression and route trace. No
+benchmark file or molecular placement was changed.
+
 - **Status:** `[ ]` OPEN; observed during the native-tool Benchy benchmark. Only the benchmark design received a native membership patch; product extrusion/cluster code is unchanged.
 - **Repro / observed:** Create 443 square-lattice cells, then call `hb.extrude(..., extend_inplace=True)` for successive contours containing fresh cells. The completed design has 1,157 helices, but its default placement cluster still contains only the original 443. Moving that cluster by `[-1.649, 0, 0]` nm moves 443 helices and leaves 714 unmoved. Actual occupied-domain geometry then differs from the intended uniformly moved reference by 972 missing and 874 extra sampled cell-slabs.
 - **Evidence:** The final saved file's last `extrude-continuation` post-state still records the 443/1,157 membership before the workaround; [read-only extracted counts and observed movement](.development-artifacts/benchy_20261005/cluster_bug_evidence.json). [Native build log](.development-artifacts/benchy_20261005/build.log) records the contour growth. Entry points to investigate are `backend/api/headless_build.py::extrude` and its native bundle-continuation route; no deeper cause has been established.
@@ -3837,6 +5668,12 @@ so the panel retains its inputs and preview for correction. Covered by
 
 ## ISSUE-55 — Native atomistic and print export fail above 702 strands (2026-10-05, FIXED)
 
+**Goal audit 2026-12-05 — CLOSED IDENTITY IMPLEMENTATION / NATIVE EXPORT SCOPE.**
+chain_ids.py provides unbounded alphabetic encoding/decoding with the original A..ZZ prefix
+unchanged. This addresses the 702-label indexing limit, not arbitrary PDB identity/format
+limits or physical correctness. Retain the recorded 3062-strand/export compatibility checks;
+no Benchy model or print surface was rebuilt or published in this audit.
+
 - [x] Reproduce the 3,062-strand Benchy failing before surface extraction: `build_atomistic_model` indexes beyond `A`…`Z` while assigning chain 702.
 - [x] Replace the two-letter limit with shared alphabetic chain labels (`A`…`ZZ`, `AAA`…), preserving all existing 702 labels. Generalize PDB single-character cycling and the matching NAMD package/playback encoders.
 - [x] Verify 24 focused chain tests, including a real 3,062-strand atomistic model and legacy semantic component IDs such as `ST0`. Existing NAMD segment-order, streptavidin preparation, and large-design PDB-connectivity compatibility tests also pass. Native Benchy print export now completes.
@@ -3844,12 +5681,27 @@ so the panel retains its inputs and preview for correction. Covered by
 
 ## ISSUE-56 — VR Extrude Confirm leaves editing windows open; menu text collides or fades (2026-10-05, FIXED)
 
+**Goal audit 2026-12-05 — RETAIN FUNCTIONAL CLOSURE / TIMING FAILURES RETAINED.**
+vr_menu_formatting_20261005.md is present and explicitly preserves 0.153/0.155-second late
+reaches against the unchanged 0.150-second limit, as well as the successful
+layout/render/commit evidence. Those failed timing attempts are not cleared by the 12001
+layout or 425 render counts. Physical through-lens legibility/reach comfort remain separate;
+no native viewer or headset was launched.
+
 - [x] Accepted Confirm dismisses the painter and right-hand menu immediately, freezes the submitted target/configuration, and clears the successful draft while retaining feature-bound Undo. Failed/refused commits restore the draft with fresh validation.
 - [x] Audit all sidebar tabs, tool pages, legacy menus, desktop chrome, View Tools, loading panels and component galleries. Separate titles/subtitles/value columns, bound dynamic text, retain padding and readable tab labels, and keep text clear of controls, progress bars and borders.
 - [x] Correct transparent-menu alpha handling, framebuffer restoration during cache allocation, and texture aspect preservation after the width cap; wide desktop headers retain visible lettering.
 - **Evidence:** 12,001 layout states, 425 production-rendered states, native lifecycle regressions, the full frontend suite, and an actual browser-backed VR commit. Initial observation failures and human-headset limits remain recorded in the [audit](docs/audits/vr_menu_formatting_20261005.md).
 
 ## ISSUE-57 — Nick tour cannot reliably observe scissors and bond glow together (2026-10-05, OPEN)
+
+**Goal audit 2026-12-05 — VISUAL TEST DIAGNOSIS / MISSING LOCAL CAPTURES.** Current
+nick_pixels.py projects controller forward along -Z and still requires minimum coverage .66;
+the registered Nick tour remains available. The cited vr-edit-wheel-20261005/nick directory
+is absent here. Next: recover captures or execute the existing isolated tour on the proper
+runtime, diagnose occlusion at every squeeze state, and retain evidence before changing
+either observation or rendering. The corrected axis alone does not certify full
+Nick/Undo/Redo or justify weaker pixel gates.
 
 - **Status:** `[ ]` OPEN. Found during right-touchpad-wheel regression work; wheel selection succeeds before this failure.
 - **Repro:** `uv run python -m tools.vr_workflows.nick_tour --validate --profile steady_fast`. The isolated one-helix fixture fails the existing stereo/mirror scissors-and-glow coverage requirement at open, half, or almost-closed squeeze.
@@ -3860,6 +5712,14 @@ so the panel retains its inputs and preview for correction. Covered by
 
 ## ISSUE-58 — Ligate tour stretched-preview pixel coverage fails (2026-10-05, OPEN)
 
+**Goal audit 2026-12-05 — VISUAL TEST DIAGNOSIS / MISSING LOCAL CAPTURES.** Current
+ligation_pixels.py still requires minimum .7 coverage and the tour catalog retains the
+ligate workflow. The cited local ligate evidence directory is absent. Next: recover or
+recapture the stretched preview and inspect line projection/occlusion in both eyes before
+touching the oracle. Historical execution stopped before commit; later commit/save/Undo are
+unverified, not implicitly successful. No ligation geometry or controller behavior was
+changed in this audit.
+
 - **Status:** `[ ]` OPEN; discovered during right-wheel regression work after Ligate was selected successfully through thumb input.
 - **Repro:** `uv run python -m tools.vr_workflows.ligation_tour --validate --profile steady_fast`. The isolated one-helix fixture acquires an end and rejects a same-polarity release, then fails at the stretched-preview pixel assertion before committing a bond.
 - **Evidence:** `.development-artifacts/vr-edit-wheel-20261005/ligate/`. Coverage is 3/7 left-eye samples and 2/7 right-eye/mirror samples, below the unchanged 0.7 requirement. Captured state, images and input reaches are retained.
@@ -3867,12 +5727,26 @@ so the panel retains its inputs and preview for correction. Covered by
 
 ## ISSUE-65 — Native cluster creation loses attachment ownership during history replay (2026-10-08, FIXED)
 
+**Goal audit 2026-12-05 — CLOSED HISTORY OWNERSHIP SCOPE / REPLAY REVIEW.**
+feature_history_clusters.py restores active creations from cluster_snapshot and handles
+historical snapshot baselines. This matches parent/driver preservation rather than
+permission to substitute snapshots for new construction. Retain the recorded
+98-boundary/28428-position result as specimen-specific historical evidence; no 4NP file was
+reopened or independently replayed here.
+
 - **Status:** `[x]` FIXED during generator conversion to ordinary operations.
 - **Repro / cause:** Seeking to an attachment's native Create cluster entry could omit its parent and duplex driver, because the entry only retained helix/domain membership. Snapshot substitution also omitted original groups when seeking before generation.
 - **Fix:** Optional full cluster-creation snapshots preserve ownership; a small replay helper reconstructs active creations before pose replay. Native generator snapshots restore the full cluster baseline; legacy v1 histories retain compatibility.
 - **Evidence:** `tests/test_feature_history_clusters.py`; all 98 history boundaries in the isolated `4NP_standard_operations.nadoc` review passed. Geometry equivalence remains 28,428 positions with maximum delta 0 nm.
 
 ## ISSUE-61 — Pending-review regression was not isolated from WSL platform rejection (2026-10-07, FIXED)
+
+**Goal audit 2026-12-05 — CLOSED TEST PRECONDITION / REVIEW RECEIPT INSPECTED.** The exact
+test stubs only _native_platform_reason. The retained review.json explicitly identifies the
+infrastructure-only WSL precondition failure and binds the original report SHA-256. That
+historical acknowledgement is not a current all-incidents-clear audit and is not molecular-
+placement evidence. No incident was acknowledged, cleared or deleted during this task;
+production platform checks remain unchanged.
 
 - **Status:** `[x]` FIXED; discovered during readiness-feature FAST validation. The test-only platform isolation is verified and the infrastructure incident explicitly reviewed. Runtime platform policy, placement geometry, and review-gate behavior are unchanged.
 - **Observed / cause:** `tests/test_native_placement_vr_failure.py::test_pending_review_prevents_relaunch_without_duplicate_incident` expects the structured `NATIVE_PLACEMENT_REVIEW_REQUIRED` response. On this WSL2 host, `launch_vr` calls `_require_local` first and receives the platform rejection as a plain-string HTTP 503. The test's `detail["code"]` assertion then raises `TypeError` at line 121, before the pending-review check is reached.
@@ -3883,6 +5757,12 @@ so the panel retains its inputs and preview for correction. Covered by
 
 ## ISSUE-63 — SNUPI PDB reader drops adjacent negative coordinates (2026-10-07, FIXED)
 
+**Goal audit 2026-12-05 — CLOSED / SOURCE-CONFIRMED FIXED-WIDTH FALLBACK.**
+backend/physics/snupi_reference.py retains normal parsing and falls back to header identity
+plus eight-character XYZ columns starting at 30, 38 and 46. This matches adjacent-negative
+fields without changing order/coordinates. Keep complete mapping and the independent 0.1 nm
+residual gate; no external SNUPI output or scientific comparison was rerun.
+
 - **Status:** `[x]` Fixed during the three-design Exp comparison.
 - **Repro:** Official SNUPI platform output contains `11.250-155.885` in adjacent 8-character coordinate fields. Whitespace parsing silently returned 5,572 of 6,766 graph nodes.
 - **Root cause:** The reader assumed separators between every coordinate even though SNUPI writes PDB-width xyz fields.
@@ -3890,6 +5770,13 @@ so the panel retains its inputs and preview for correction. Covered by
 - **Evidence:** `tests/test_snupi_reference.py::test_parse_snupi_pdb_adjacent_negative_coordinate_fields`; task artifacts under `.development-artifacts/exp_local_20261007/`. The comparison still requires complete mapping and a 0.1 nm geometric residual check.
 
 ## ISSUE-64 — Requested MgCl2 absorbed by Mg counterion count (2026-10-07, FIXED)
+
+**Goal audit 2026-12-05 — CLOSED RECIPE CONVENTION / PHYSICAL INTERPRETATION.**
+namd_solvate.ion_counts explicitly adds requested salt to neutralizing counterions and
+documents historical max behavior, new audit convention and unchanged old packages. Its
+docstring distinguishes nominal added-salt concentration from equilibrated free Mg
+concentration. No ion counts, packages, coordinates or defaults were modified; retain the
+original focused/native tutorial evidence without inferring a universal concentration.
 
 - **Repro:** DNA -6982 e and a requested 84 MgCl2 units produced 3491 Mg / 0 Cl,
   because `ion_counts` selected max(counterions, salt). UI describes salt excluding counterions.
@@ -3903,6 +5790,14 @@ so the panel retains its inputs and preview for correction. Covered by
   deferred without a test-dedicated session; retained log in the audit directory.
 
 ## ISSUE-62 — Fast relaxation PME cadence contradicts manifest (2026-10-07, OPEN)
+
+**Goal audit 2026-12-05 — CONFIRMED SOURCE MISMATCH / SIMULATION INPUT REVIEW.** Current
+md_protocols._common_header still emits fullElectFrequency 2 while protocol_fidelity reports
+ours=1; the separate production builder uses 1. Thus production-path tests do not clear the
+relaxation-header discrepancy. Next: pin actual generated relaxation configurations against
+the reported manifest for each supported timestep, and obtain review of the intended cadence
+before changing scientific inputs. Correct reporting and physical parameter selection are
+distinct decisions. No active package, manifest, remote job or dynamics was changed.
 
 - **Observed remotely:** job `8466ccc17eff` has 4 fs relaxation configs with
   `fullElectFrequency 2` (8 fs full electrostatics). Remote hashes match the local
@@ -3918,6 +5813,14 @@ so the panel retains its inputs and preview for correction. Covered by
 
 ## ISSUE-66 — Add Loops/Skips recomputation retains obsolete marks (2026-10-08, FIXED)
 
+**Goal audit 2026-12-05 — RETAIN RECORDED ATOMIC FIX / REPLAY RECEIPT REVIEW.** The dossier
+identifies the specific calculation-copy versus committed-source merge defect and names
+test_tool_api_recomputes_atomically_and_supports_history plus stale/atomic-failure coverage.
+This audit did not run the topology-mutating path or independently recheck its saved
+histories. Review that exact regression and active-bundle-only clearing before any
+reopening; retain reference/overhang/linker marks and revision refusal. No loops/skips were
+authored.
+
 - **Status:** `[x]` Fixed while extending realization to sweeps.
 - **Repro:** Seed a routed bundle with a loop at a helix end, then run Add Loops/Skips. The recomputed pattern excludes that end, but the old mark survives.
 - **Root cause:** Calculation cleared a local design copy; commit merged the new marks into the original, uncleared design.
@@ -3925,6 +5828,14 @@ so the panel retains its inputs and preview for correction. Covered by
 - **Evidence:** `tests/test_sweep_loop_skips.py::test_tool_api_recomputes_atomically_and_supports_history` covers HC/SQ, forbidden sites, repeat application, undo/redo, feature revert and JSON persistence; stale-computation and atomic-failure tests cover transaction boundaries. Existing 75 loop/skip tests pass.
 
 ## ISSUE-67 — Build animations reuse current topology and wall-clock video timestamps (2026-10-08, FIXED)
+
+**Goal audit 2026-12-05 — RETAIN BUILD-STATE FIX / EXPORT LIMITS.** encode_video.js
+explicitly defines offline timing from the animation clock; the dossier separately records
+adjacent-state/topology ownership and sweep-reveal follow-up. build-animation/validation-
+status.json is absent from this checkout, so decoded frame-count and headed acceptance were
+not independently re-inspected. This closure does not implement assembly joint/configuration
+export (ISSUE-21), and the later ordinary callback defect (November 30 ISSUE-285) remains
+open. No video or molecular build state was produced.
 
 - **Status:** `[x]` Fixed under the user's construction-animation/export request.
 - **Repro:** pin two keyframes several feature ticks apart. The old player blended
@@ -3974,6 +5885,8 @@ record: `.development-artifacts/build-animation/sweep-validation.json`.
 
 ## ISSUE-68 — UI polling falsely stops live headless simulations (2026-10-11, FIXED)
 
+**Goal audit 2026-12-05 — SOFTWARE FIX RETAINED; cross-process validation scope. `docs/simulation_runtime.md` documents persistent-inode flock ownership, workspace-scoped registries and generation-scoped stop commands across seven local engines, with focused runtime/API regressions. This prevents a polling process from declaring another owner dead. No real simulation was started for this audit; future reports should identify workspace, execution generation and lease owner before orphan recovery.**
+
 - **Repro:** start native CanDo from a separate process and poll its job through
   the UI API. The polling process's empty thread registry previously classified
   the live job as orphaned. The interrupted Benchy run exposed this defect.
@@ -3996,12 +5909,29 @@ record: `.development-artifacts/build-animation/sweep-validation.json`.
 
 ## ISSUE-69 — Native menu-spacing gate fails on existing Extrude layout (2026-10-11, OPEN)
 
+**Goal audit 2026-12-05 — ACTIONABLE NATIVE UI / REPRODUCTION NEEDED.** Current
+native/vr_viewer/tests/menu_spacing_test.cpp still checks content-rail alignment and
+contains an Extrude-specific right-rail calculation. The historical
+native-spacing-baseline.log is absent locally, so the old failure cannot be claimed current
+from that log. Next: run this exact native target under the resource guard against current
+headers; if it fails, inspect the offending row bounds and rendered layout before choosing
+layout versus oracle correction. No test threshold, compiler parallelism or native source
+was changed here.
+
 - Repro: build/run `nadoc-vr-menu-spacing-test`; it throws `extrude: row does not align to content rails` before reaching Join.
 - The identical failure occurs with untouched HEAD headers and test source at `d6e10e23aeb7149580575fa4699caf04296340c5`; retained proof: `.development-artifacts/vr-join-20261011/native-spacing-baseline.log`.
 - Scope: existing Extrude layout versus the spacing oracle; root cause and intended rail alignment are not yet established. No Extrude behavior or spacing assertion was changed during Join development.
 - [ ] Determine whether the layout or oracle is stale, then restore this broad native gate. Join-specific layout, footer and production GL checks pass independently.
 
 ## ISSUE-70 — Extra precursor Join connections prevent an otherwise valid brace (2026-10-11, OPEN)
+
+**Goal audit 2026-12-05 — ACTIONABLE MATCHING / TOPOLOGY REALIZABILITY.** Current
+cluster_join_free.py still passes routes=None for deferred precursors before join_precursors
+realization, consistent with the reported separation between candidate matching and route
+feasibility. Next: recover the exact two-/three-/four-pair evidence and constrain final
+selection by realizability while preserving the no-native-nick rejection. The newer
+End-to-side join is not proof for this free precursor workflow. Any topology ambiguity
+requires clarification; no candidate placement or algorithm change here.
 
 - Repro: `.development-artifacts/braced-corner-20261011/braced-rounded-corner-v3/baseline.nadoc`
   plus `join-request.json`: a rounded 90-degree 1x6 Sweep and separate flat 1x6 brace,
@@ -4026,6 +5956,15 @@ record: `.development-artifacts/build-animation/sweep-validation.json`.
   braced corners are routable in either routing mode.
 
 ## ISSUE-71 — Flexible connector geometry changes on native import (2026-10-11, OPEN)
+
+**Goal audit 2026-12-05 — LATER ORDERING SUPPORT / EXACT LEGACY RECHECK.** Current
+part_flexible_choices.py captures/applies explicit reference-only ordering, and Join,
+scaffold and flexible-mark recording/replay use it. This supersedes the assumption that all
+paths rely only on set discovery; it does not automatically certify this historical
+unrecorded fixture. Next: compare the exact native import in fresh processes with its saved
+ordering, using the later ISSUE-290 Nov 29 implementation as context. Preserve valid
+historical choices rather than inventing placement intent, and require demonstrated review
+for a changed arc geometry.
 
 - Repro: the braced-corner fixture at
   `.development-artifacts/braced-corner-20261011/final/routed-seamed.nadoc` passes
@@ -4056,6 +5995,8 @@ record: `.development-artifacts/build-animation/sweep-validation.json`.
 
 ## ISSUE-72 — VR range acknowledgement briefly restores old frame bounds (2026-10-12, FIXED)
 
+**Goal audit 2026-12-05 — SOFTWARE FIX RECONFIRMED. Current trajectory configure calls `cancel(false)` before publishing the new range, suppressing the transient old-bounds notification. The trajectory and Join frontend suites passed together (35 tests, 1.26 s). Physical wheel acceptance remains historical, not a new headset check.**
+
 - Repro: the slow/fast live range-wheel tour changes End 1225 → 515; the native
   drag trace is correct but the first acknowledged desktop snapshot says 1225.
 - Cause: trajectory `configure()` called notifying `cancel()` before assigning
@@ -4067,6 +6008,8 @@ record: `.development-artifacts/build-animation/sweep-validation.json`.
   `.development-artifacts/vr-range-wheels-20261012/initial/`.
 
 ## ISSUE-73 — Simulation snapshots close the right VR menu and representation changes discard results (2026-10-12, FIXED)
+
+**Goal audit 2026-12-05 — FIX RETAINED; historical physical evidence unavailable locally. Native `simulation_panel_test.cpp` explicitly asserts that snapshot adoption leaves the right sidebar open; current trajectory tests passed in the 35-test focused run. The cited dual-menu/representation artifact directory is absent in this checkout. Keep the software closure narrow; retrieve that receipt or repeat the prescribed physical tour if headset/representation acceptance is needed.**
 
 - User repro: load a trajectory and try to open the right controller menu beside
   the focused left simulation menu. Periodic snapshot adoption closes it again.
@@ -4084,6 +6027,8 @@ record: `.development-artifacts/build-animation/sweep-validation.json`.
 
 ## ISSUE-74 — Disabled transport controls intercept trajectory number-popup hits (2026-10-12, FIXED)
 
+**Goal audit 2026-12-05 — FIX RETAINED; native regression present. `simulation_panel.hpp` places raised popup controls first because SidebarMenu chooses the first overlapping hit; its native test aims at all ten digit centers. The initial live failure directory is absent locally. Native ray tests were inspected, not executed in this audit; physical acceptance is not renewed.**
+
 - Repro: open the source-frame popup in the focused VR trajectory menu and point
   at digit 2. Disabled frame/scrubber rows below the raised popup can win the hit.
 - Root cause: SidebarMenu returns the first overlapping control; SimulationPanel
@@ -4093,6 +6038,8 @@ record: `.development-artifacts/build-animation/sweep-validation.json`.
 - Failed live evidence: `.development-artifacts/vr-trajectory-loop-20261012/initial/`.
 
 ## ISSUE-75 — Large exported Flex Stick renders at half headset cadence (2026-10-13, FIXED for the measured workload)
+
+**Goal audit 2026-12-05 — WORKLOAD-SPECIFIC PERFORMANCE FIX RETAINED; physical review stays open. The recorded comparison supports the eight-instance grouping improvement for the named exported Stick workload, with two final left-eye IDs explicitly unknown. It does not resolve MV-44 worn-headset doubling or certify every workload. Next physical review must use the retained frame-identity procedure and preserve unknown samples; no renderer/geometry change or live capture was made here.**
 
 The retained `24hb_0xT` P1 Alpine Aug 7 Flex Stick workload renders about 44.763
 new images/s while the compositor presents about 89.526/s. Session/eye/frame/CRC
@@ -4133,6 +6080,8 @@ Reusable entry: Debug → VR Tours & Tests → Controls & layout → Origami tra
 No scientific geometry/topology changes or global SteamVR configuration changes.
 
 ## ISSUE-76 — Normal VR launch reopened the original renderer and recorder (2026-10-13, FIXED for normal-launch integration)
+
+**Goal audit 2026-12-05 — INTEGRATION FIX RETAINED; evidence retrieval/physical review. The cited normal-launch handoff JSON is absent locally, so the detailed launch/decoder results below remain historical evidence rather than a reproduced audit result. Historical PIDs are not current owner identities. Keep MV-44 and combined foreground workload qualification open; retrieve the pinned build/capture receipts before claiming optical resolution or broad-suite success.**
 
 Normal API launch now selects the versioned optimized native build and final-output
 recorder through owner-controlled Archive configuration. It provides an inspect
@@ -4194,6 +6143,15 @@ Worn-headset doubling remains MV-44.
 
 ## ISSUE-77 — Menus/hover coincide with renewed VR lag after the dense Stick fix (2026-10-13, OPEN)
 
+**Goal audit 2026-12-05 — RUNTIME CAUSAL INVESTIGATION / EVIDENCE RECOVERY.** The cited
+interaction-timing-findings.json is absent here. The retained ledger records correlation
+with reused images, not a proven hover/haptic cause; historical process IDs and deployment
+claims are not current live-state evidence. Next: recover the exact-ID capture or obtain
+paired menus-open/closed and actual hover input using the existing telemetry on the intended
+runtime. Preserve the proven launch/mirror path and user session; do not disable effects,
+haptics or restart SteamVR speculatively. Keep separate from the no-hover temporal-splitting
+recording in ISSUE-97.
+
 The user reports that doubling is substantially reduced, but lag/frame drops
 remain as menus enter view or the other controller aims, hovers or vibrates while
 moving the model. Request 962531370889719 saves all 179 final presentations with
@@ -4253,6 +6211,8 @@ Evidence: [native pathway audit](.development-artifacts/vr-output-capture-202610
 
 ## ISSUE-78 — VR Join remains checking after Cancel and reselection (2026-10-13, FIXED)
 
+**Goal audit 2026-12-05 — SOFTWARE FIX RECONFIRMED. Current `vr_join.js` restores a valid cached result only for the same pose/document/revision and otherwise schedules checking; it no longer leaves unchanged reselection indefinitely checking without work. Join plus trajectory suites passed (35 tests, 1.26 s). Cancel/reselect/Apply/Undo headset behavior below remains historical physical evidence.**
+
 The physical Join tour selected the donor again after Cancel, received valid
 connection feedback, then could not Apply. A duplicate tool-preview event for
 the unchanged pose made `loadTarget` publish checking; `queuePose` deduplicated
@@ -4266,6 +6226,14 @@ completed Cancel, reselection, Apply, one routed scaffold and Undo. Evidence:
 `reselection-fixed.log`, and `physical-fixed/steady_fast/`.
 
 ## ISSUE-97 — Ball+Stick Flex temporal splitting at half application cadence (2026-10-15, IMPROVED, OPEN)
+
+**Goal audit 2026-12-05 — IMPROVED SOFTWARE / PHYSICAL MOTION ACCEPTANCE.** The referenced
+vr-temporal-fix-20261015/index.html is absent locally; the ledger explicitly withholds
+closure pending torso-motion capture despite improved quiet timing. Next: recover the
+reviewed build/evidence, verify current rendering provenance and compare actual
+moving-landmark image reuse in both eyes on the physical headset. Do not treat mean 87 Hz as
+proof against splitting or merge this with menu/hover correlation. No historical deployment
+PID was treated as live.
 
 User recording 140701076018774 contains 179 final stereo presentations but only
 90 distinct submitted images. Actual molecular landmarks shift on a reused image
@@ -4294,6 +6262,8 @@ evidence: [.development-artifacts/vr-temporal-fix-20261015/index.html](.developm
 
 ## ISSUE-79 — Selecting assembly parts writes animations and rebuilds large Full assemblies (2026-10-13, FIXED)
 
+**Goal audit 2026-12-05 — BOUNDED FIX RETAINED; performance follow-up separated. The tracked Benchy audit records passive-selection, retained-mesh and recoloring improvements while expressly retaining expensive cold loads and broad-suite failures. This resolves the unintended writes/rebuild trigger for that measured workflow; ISSUE-80 remains the performance follow-up. No fresh browser performance numbers or broad-green claim are introduced.**
+
 - Repro: open the seven-part native Benchy, select previously unanimated parts,
   and wait. A hidden animation panel seeds a default animation by PATCHing the
   entire part; invalidation starts a full geometry rebuild. Independent sidebar
@@ -4312,6 +6282,12 @@ evidence: [.development-artifacts/vr-temporal-fix-20261015/index.html](.developm
 
 ## ISSUE-80 — Assembly cold loading and Full frame rates remain costly (2026-10-13, PARTIAL)
 
+**Deeper follow-up 2026-12-05 — MIXED — GPU AND SERVER WORK REMAIN.** Deeper review confirms that client abort does not cancel already-running synchronous source geometry work. The retained measured Hinge500 workload submits about 1.517 billion triangles and reaches 2.36/1.85 Full FPS versus 59.21 Cylinders FPS (October 13 evidence, not a new benchmark). Closing this requires cancellable server preparation and a measured Full-representation rendering improvement while preserving its visual contract; request cleanup alone cannot close it. New history-warning inspection deduplicates/caches source versions to avoid adding per-repeat reads.
+
+**Core-fix pass 2026-12-05 — MIXED.** Assembly GET reads and read-only POST geometry now participate in document cancellation; closed/replaced assemblies cannot leave client reads and progress alive. Cancellation regressions pass. Already-running backend work, representative cold-load timing and 500-instance Full FPS remain open. See `issues_fix_log.md` for validation.
+
+**Goal audit 2026-12-05 — OPEN — PERFORMANCE / USER PRIORITIZATION. The retained assembly-loading audit still falls short of the sub-five-second and large-instance goals; the final measured 500-hinge Full rate is only about 1.9–2.4 fps. Preserve the unresolved selector/state evidence discrepancy and distinguish repeated-instance from unique-part cost. Next work is an isolated cold-load/render profile with new artifact names, then targeted optimization; do not close this based on ISSUE-79 selection improvements.**
+
 - **Status:** `[~]` PARTIAL for measured cold-load/GPU limits. Implementation, final frontend, post-fix smoke, hardware measurements and cleanup are complete. This follows ISSUE-79's resolved selection/recoloring defects and does not reopen them. Sub-five-second cold loading and historical 2,000/5,000-instance targets remain unmet.
 - **Baseline / scope:** this session's Benchy has seven distinct sources and 462,002 nucleotides; hinge500 is 500 copies of one source. The earlier hardware workflow measured 69.71 s opening and 22.60 s first Full, with different opening boundaries. Do not substitute repeated-instance performance for unique-source cost.
 - **Implemented:** bounded native compact production, lossless NDGB/default-JSON cache interchange, versioned renderer readiness and base/display Design separation, hidden library/panel deferral, semantic backend readiness, exact hull-work reuse, prepared CG primitives and lazy indexes. Ordered optimistic CG saves preserve source versions, rollback and accepted API provenance; atomistic/surface confirmation remains. Inactive volumes/warnings, semantic panel/joint reuse and lazy connectors avoid repeated UI work. Autosave is quiet; manual Save retains progress.
@@ -4326,6 +6302,8 @@ evidence: [.development-artifacts/vr-temporal-fix-20261015/index.html](.developm
 
 ## ISSUE-81 — Long pose histories pay missing-attribute lookup costs (2026-10-14, FIXED)
 
+**Goal audit 2026-12-05 — BACKEND OPTIMIZATION RETAINED; historical benchmark verified. The tracked completion JSON contains 14 cases, all equivalent and none exceeding its stated regression gate. Current cluster history code discriminates `feature_type` before snapshot-only fields. The numbers are the retained October benchmark, not a new run or an app latency claim; no numerical or geometry benchmark was executed.**
+
 - [x] Reproduced on pushed `bd9248cc`: the 1,000-pose evaluator cases take about 3.6 ms against a 0.64–0.68 ms frozen reference, failing the existing unchanged timing gate.
 - Join/Pattern recovery scanned every pose using `getattr(entry, "op_kind", None)`. On Pydantic variants without that field, repeated fallback/exception handling dominated the work. Empty cluster-creation scans also copied an unchanged design.
 - Added feature-type discrimination before snapshot-only access and returned the unchanged design when there are no cluster creations. No molecular algorithms, phase constants, history semantics, or timing thresholds changed.
@@ -4333,6 +6311,12 @@ evidence: [.development-artifacts/vr-temporal-fix-20261015/index.html](.developm
 
 
 ## ISSUE-82 — Producer parameter edits retain stale downstream routing (2026-10-14, PARTIAL)
+
+**Deeper follow-up 2026-12-05 — WARNING MITIGATION FIXED.** User-requested warning symbols now identify parts with missing roots, unsupported root versions, unsupported commands or invalid command metadata. Hover/accessible text: “This part may load, but its history is not replayable and may result in errors.” The symbol appears beside the standalone loadout selector and beside assembly instances. Read-only support endpoints use the existing command-contract registry, never replay, certify, or migrate parts. Repeated assembly sources share versioned, document-scoped results. Three backend and two UI tests plus real part/assembly hover coverage pass; source hashes are unchanged. This completes the requested mitigation, not general legacy regeneration.
+
+**Core-fix pass 2026-12-05 — FAILED.** Remaining unsupported/legacy-history scope was not resolved. Existing truthful producer/downstream regeneration passes all eight recipe-edit tests, including poisoned recovery data and concurrent publication. Missing authoring operations cannot be recovered by inventing history or trusting snapshots. A concrete refused recipe and its missing user-facing replay operation remain needed; compound/CPD coverage is not claimed. See `issues_fix_log.md` for validation.
+
+**Goal audit 2026-12-05 — PARTIAL — HISTORY COVERAGE REVIEW. Current recipe evaluation documentation still publishes unsupported selection/command boundaries; the recorded producer regeneration fix is not blanket legacy-history support. Keep general unsupported/legacy regeneration and unverified compound/CPD branches open. Next action is to identify the exact refused recipe and capability boundary before implementing its user-facing replayable operation; do not repair it by trusting recovery snapshots. No molecular replay or CPD execution was performed in this audit.**
 
 - The old snapshot editor rebuilt only the selected producer and carried later routing rows forward without executing their commands. A bundle length edit could retain a joint log entry while dropping its authored joint state.
 - Fully covered recipes now regenerate from inputs, rebuild recovery data, and publish with an expected revision/source identity. Tests in `test_part_recipe_edit.py` cover downstream joints, poisoned payloads, cascade, undo/redo, invalid references, unlogged changes and concurrent edits.
@@ -4344,6 +6328,8 @@ evidence: [.development-artifacts/vr-temporal-fix-20261015/index.html](.developm
 2026-10-15 — ISSUE-82 continuation: native contracts expanded to 83 kinds with explicit method/action restrictions. Independent deletion now resolves actual failed commands; producer edits reuse one independently proved prefix. Added empty-root lifecycle, generated-scope, hash-seed/thread-isolation and poisoned-payload regressions. Framed paste retained missing frames; refinement selection was made independent of live session state; older cluster membership setters no longer erase later extrusion membership during recovery. Compound branch generation and unbounded CPD conversion remain unverified, and existing history UI limits are published by capabilities. ISSUE-82 remains PARTIAL; no blanket legacy/agent-enforcement claim.
 
 ## ISSUE-83 — Interrupted prepared-model publication can leave a partial commit (2026-10-15, FIXED)
+
+**Goal audit 2026-12-05 — TRANSACTION FIX RETAINED. Current `part_replacement_transaction.py` restores the exact source, complete undo/redo stacks, revision and request markers on `BaseException`, including the publication tail. The historical focused regression result remains the execution evidence; this audit inspected the implementation rather than rerunning model publication. No new user-data incident is established. Reopen on an exact rollback failure, not merely on later unrelated repair UI failures.**
 
 - Audit found that `state.set_design` appended undo, cleared redo and replaced
   the design before publishing its revision, without rollback around that tail.
@@ -4361,6 +6347,8 @@ evidence: [.development-artifacts/vr-temporal-fix-20261015/index.html](.developm
 
 ## ISSUE-84 — Maximum-size saved repair proposals could fail their own roundtrip (2026-10-15, FIXED)
 
+**Goal audit 2026-12-05 — SCHEMA FIX RETAINED. Current `RepairDraft` bounds raw input before construction and validates `model_dump(mode="json")` afterward, covering optional-default expansion in the persisted envelope without loosening limits. The recorded boundary regressions support this specific roundtrip fix; no fresh coating benchmark or performance qualification was run. Preserve draft correctness separately from evaluation latency.**
+
 - The retained-draft coating benchmark found that a sparse proposal near its
   byte limit was accepted, but serialization added optional action defaults.
   Undo's dump/validate copy then rejected that larger canonical envelope. No
@@ -4376,6 +6364,8 @@ evidence: [.development-artifacts/vr-temporal-fix-20261015/index.html](.developm
 
 ## ISSUE-85 — Evaluated candidates could outlive their document session (2026-10-15, FIXED)
 
+**Goal audit 2026-12-05 — SESSION-LIFETIME FIX RETAINED. Current state capture accepts/returns host session identity, and source/session matching and guarded publication check it. This closes the same-object/same-revision reopened-session ambiguity described here; historical session regressions remain the execution evidence. No claim of universal session/cache isolation is made. A new report should retain the original session identity and exact close/reopen phase.**
+
 - Source identity and revision alone did not distinguish a dropped document
   session from a recreated session containing that same object/revision. This
   was an audit finding, not an observed user-data incident.
@@ -4389,6 +6379,8 @@ evidence: [.development-artifacts/vr-temporal-fix-20261015/index.html](.developm
   Existing verification and default three-value capture remain compatible.
 
 ## ISSUE-86 — Browser number serialization rejects unchanged repair expectations (2026-10-15, FIXED)
+
+**Goal audit 2026-12-05 — SOFTWARE TRANSPORT FIX RECONFIRMED IN FOCUSED FRONTEND CHECKS. `part_repair_fields.js` carries `expected_old_json` unchanged, and field/commit/refresh suites passed together (38 tests, 2.17 s). Exact numeric encoding remains distinct from displayed-value equality; the broader browser-to-HTTP codec validation below is historical, not newly rerun. Invalid-parameter recognition remains a separate contract scope.**
 
 - Input metadata can contain an exact authored float such as `12.0`, but browser
   `JSON.stringify` returns `12`. The repair planner deliberately distinguishes
@@ -4411,6 +6403,8 @@ evidence: [.development-artifacts/vr-temporal-fix-20261015/index.html](.developm
   Invalid-parameter contract recognition remains separate work.
 
 ## ISSUE-87 — Repair Apply mistakes a commit receipt for a full design (2026-10-15, FIXED)
+
+**Goal audit 2026-12-05 — SOFTWARE INTEGRATION FIX RECONFIRMED; APP ACCEPTANCE OPEN. Current commit tests verify metadata-only receipts, refresh of the original revision and read-only retry after refresh failure; refresh tests cover document/session checks. All three focused repair frontend suites passed (38 tests, 2.17 s). Preserve MV-45 visual/app acceptance debt and unknown-publication handling; this does not certify a fresh browser or headset workflow.**
 
 - Integration audit found that the actual evaluation commit endpoint publishes
   one revision and returns only job/design/revision metadata. The new desktop
@@ -4445,6 +6439,8 @@ evidence: [.development-artifacts/vr-temporal-fix-20261015/index.html](.developm
   is tested integration code, not a claim of visual/headset qualification.
 
 ## ISSUE-88 — Session cache aliases unsafe document identities (2026-10-15, FIXED)
+
+**Goal audit 2026-12-05 — IDENTITY ADMISSION FIX RETAINED. Current `_doc_dir` calls the shared exact validator, which refuses unsafe characters, non-string/empty/oversize values and dot entries rather than sanitizing or truncating them. Autosave explicitly skips unsupported identities while allowing supported documents to flush. The historical 122-test result remains the regression evidence; cache restore qualification and typed immutable namespaces are separate. No existing cache was migrated, renamed or removed.**
 
 - Static audit found that `_doc_dir` replaces non-filename characters and
   truncates document IDs to 80 characters. Distinct live identities therefore
@@ -4481,6 +6477,8 @@ evidence: [.development-artifacts/vr-temporal-fix-20261015/index.html](.developm
 
 ## ISSUE-89 — Inert generator annotations pass admission but fail strict native replay (2026-10-15, FIXED)
 
+**Goal audit 2026-12-05 — EXECUTION FILTER FIX RETAINED. Current `part_proof_commands.py` removes only `_generator` from a private parameter dictionary after the scoped handoff. The regression dossier explicitly checks annotation preservation, both executors, forged authority and real scope validation. Historical fresh-worker results support the bounded fix; this audit did not run a new molecular proof. Annotation text must still never provide missing command authority.**
+
 - The shared dependency resolver deliberately removes `_generator` annotation
   metadata, and scoped execution does the same. Ordinary `execute`/`execute_long`
   instead pass the annotation into strict native schemas. A valid annotated gold
@@ -4508,6 +6506,8 @@ evidence: [.development-artifacts/vr-temporal-fix-20261015/index.html](.developm
   scope guards remain covered; no molecular model or version changed.
 
 ## ISSUE-90 — Pending NP candidate deletion clears unrelated direct-binding metadata (2026-10-15, API FIXED; LATENCY UNQUALIFIED)
+
+**Goal audit 2026-12-05 — API FIX RETAINED; LATENCY / APP REVIEW OPEN. Current compatibility deletion immediately removes an unapplied candidate without global binding synchronization, preserving unrelated direct-bound owners. Applied deletion remains a separate path. The historical native/compatibility tests and timings below are not new measurements, and do not establish legacy provenance. Next qualification is the exact pending-delete app workflow and latency target; applied connections and candidate movement remain separate scope.**
 
 - The existing pending connection delete route called `_sync_np_applied_bindings`
   for the entire design after deleting one unapplied candidate. That helper
@@ -4537,6 +6537,14 @@ evidence: [.development-artifacts/vr-temporal-fix-20261015/index.html](.developm
 
 ## ISSUE-91 — Missing physical-input evidence is indistinguishable from a match in job APIs (2026-10-15, API/SHARED UI FIXED; FULL RECEIPTS/APP OPEN)
 
+**Goal audit 2026-12-05 — PARTIAL FIX / PHYSICAL RECEIPT COVERAGE REVIEW.** Current
+physical_input_freshness.py deliberately reports unknown for matching legacy hashes; the 14
+current jobs-panel freshness tests pass. This fixes false equivalence at the display
+boundary, not complete provenance for every engine/source/restart. Next: inventory actual
+receipt coverage and result selection per engine against physical_freshness_plan.md, then
+verify those labels in app. Do not retroactively certify old jobs or infer physical
+freshness from authoring replay.
+
 - Legacy `out_of_date: false` includes equal, missing and incomparable hashes;
   the shared v4 projection also omits consumed cluster/nucleotide transforms and
   ordinary proteins. Equality cannot establish complete physical freshness.
@@ -4558,6 +6566,15 @@ evidence: [.development-artifacts/vr-temporal-fix-20261015/index.html](.developm
   certificate.
 
 ## ISSUE-92 — Applied NP connection lifecycle leaves stale ownership and constraint metadata (2026-10-15, FOCUSED CORRECTION VALIDATED; APP OPEN)
+
+**Goal audit 2026-12-05 — METADATA FIX PRESENT / LIFECYCLE ACCEPTANCE REVIEW.** Current
+nanoparticle_connections.py clears inactive constraint root/radius; the ledger retains
+explicit affected-handle ownership tests and later application contracts. The original
+global-sync/constraint diagnosis must be assessed against those current paths rather than
+reapplied blindly. Next: verify apply/unapply/conflict/delete and subsequent pending-handle
+motion through the actual UI, including unrelated legacy owners and saved replay.
+Assembly/collective-relaxation and molecular placement are separate scopes; no new placement
+test or fix here.
 
 - Static audit found that `_set_np_version_applied` clears applied/relaxed/
   residual/duplex state on unapply or conflict replacement, but retains
@@ -4606,6 +6623,14 @@ evidence: [.development-artifacts/vr-temporal-fix-20261015/index.html](.developm
 
 ## ISSUE-93 — Private DNA comparison disposal can mutate shared renderer metadata (2026-10-15, FOCUSED FIX VALIDATED; APP OPEN)
 
+**Goal audit 2026-12-05 — SOFTWARE FIX VERIFIED / APP RESOURCE ACCEPTANCE.** Current
+transform_history_preview.js detaches clone userData before clearing shared, preserving the
+native template marker. All 12 transform-preview and 14 deformation-preview cases pass now.
+Next: verify repeated open/cancel/dispose in the live owned editor and bound resource
+behavior before clearing the original app/resource acceptance gap. The old description of an
+unshipped adapter is historical; production rollout status must follow the current editor,
+not that intake wording.
+
 - The unshipped private DNA adapter identifies alpha-enabled private geometry
   clones before disposal. Three's `BufferGeometry.copy` shares the `userData`
   object by reference, so clearing `shared` in place also changed the native
@@ -4625,6 +6650,14 @@ evidence: [.development-artifacts/vr-temporal-fix-20261015/index.html](.developm
   formula changed.
 
 ## ISSUE-94 — Cold strict DNA decode depends on prior Helix construction (2026-10-15, FOCUSED CORRECTION VALIDATED; MEASUREMENT OPEN)
+
+**Goal audit 2026-12-05 — COLD-DECODE FIX PRESENT / MEASUREMENT REVIEW.** Current
+part_immutable_revision.py explicitly calls Helix.model_rebuild at import. This addresses
+the documented initialization dependency without changing model fields. Next: reconcile the
+later production immutable-worker qualification with the exact mixed-DNA/large-source HTTP
+measurement and cancellation cases originally deferred here; rerun only missing focused
+cases. The old failed benchmark is retained evidence, not proof the fix still fails. No new
+large-resource run in this audit.
 
 - The first real strict-byte benchmark completed six gold publications and two
   independent proofs, but mixed DNA and the 50,000-residue source both refused
@@ -4647,6 +6680,8 @@ evidence: [.development-artifacts/vr-temporal-fix-20261015/index.html](.developm
 
 ## ISSUE-95 — Copying an oxDNA job drops its packaged sequence parameters (2026-10-15, FOCUSED FIX VALIDATED)
 
+**Goal audit 2026-12-05 — PACKAGE COPY FIX RETAINED; SCIENTIFIC RECEIPTS SEPARATE. Current oxDNA Copy Job path includes `oxDNA2_average_sequence_parameters.txt` alongside packaged mobile-gold inputs. The recorded present/absent-file regressions establish byte propagation while preserving legacy absence. No solver was launched, and this does not certify source isolation, complete physical inputs or restart provenance; those require their own receipts.**
+
 - Preparation freezes `oxDNA2_average_sequence_parameters.txt` in the job package;
   the runner selects that exact file when rendering stage inputs. Copy Job omitted
   it, so a copied job could fall back to the currently installed parameters.
@@ -4664,6 +6699,14 @@ evidence: [.development-artifacts/vr-temporal-fix-20261015/index.html](.developm
 
 ## ISSUE-96 — Three-anchor platform generator rejects its second fitted connection (2026-10-15, BASELINE REPRODUCED; OPEN)
 
+**Goal audit 2026-12-05 — MOLECULAR GENERATED-ASSET REVIEW.** The tracked
+np_application_generator_baseline.json is present and records the exact historical-helper
+comparison failing with fitted-duplex intersection at the platform case. It explicitly used
+current generator/native algorithms, not a full old binary. Next: localize the offending
+atoms/owners and assess current generator behavior with compliant provenance before
+proposing a reviewed correction. Do not dismiss it as extraction noise, weaken collision
+checks or assume later NP metadata fixes solve the placement defect.
+
 - The focused existing generator regression
   `test_multiple_connections_close_without_moving_centers[platform-HONEYCOMB-3]`
   fails at connection 2/3 for nanoparticle 1 with a fitted-duplex collision. The
@@ -4679,6 +6722,8 @@ evidence: [.development-artifacts/vr-temporal-fix-20261015/index.html](.developm
   Diagnose the actual collision before any proposed scientific correction.
 
 ## ISSUE-97 — Sequence application truncates a shared overhang host (2026-10-15; FIXED 2026-10-28)
+
+**Goal audit 2026-12-05 — BOUNDED FIX RETAINED; HISTORICAL OPEN CLAIM SUPERSEDED. Current `overhang_patch.py` distinguishes same-length assignment from host resizing using actual backing-domain length. FH-25 completion records the shared-host same-length correction and ordinary workflow qualification. The earlier general defect paragraph is historical for this case; arbitrary shared-host length changes remain outside this closure. No geometry or sequence operation was executed by this audit.**
 
 - Two native 12-base overhangs can reuse the same 42-base helix, with reverse
   domains 41→30 and 11→0. The existing connection-version Apply path normalizes
@@ -4701,6 +6746,8 @@ not authorize arbitrary shared-host length changes. See FH-25 acceptance.
 
 ## ISSUE-98 — Cold coating tests author numerical pins in the wrong process (2026-10-15, FOCUSED TEST FIX VALIDATED)
 
+**Goal audit 2026-12-05 — TEST-ISOLATION FIX RETAINED; SCIENTIFIC RUNTIME POLICY UNCHANGED. The recorded failure concerns process-local numerical fingerprints after MDAnalysis imports, not an erroneous production refusal. Preserve worker-authored pins and the cold-worker integration test boundary; do not replace them with parent fingerprints or relax matching. The 258-case run below is historical evidence, not a fresh audit run. Reopen with the exact import order and parent/worker library inventories if it recurs; no numerical packing or cold scientific run was launched here.**
+
 - The two lifecycle modes passed alone but failed after the API/MDAnalysis group
   with `runtime_mismatch`. A minimal inspection established that importing
   MDAnalysis adds a GNU OpenMP library to the parent fingerprint; NumPy/SciPy
@@ -4719,6 +6766,8 @@ not authorize arbitrary shared-host length changes. See FH-25 acceptance.
   [runtime introspection](https://github.com/joblib/threadpoolctl#python-runtime-programmatic-introspection).
 
 ## ISSUE-99 — Ordinary grouping can omit its construction inputs (2026-10-15; RESOLVED 2026-10-27)
+
+**Goal audit 2026-12-05 — QUALIFIED ORDINARY SCOPE; OLD APP-OPEN CONTINUATIONS SUPERSEDED. The tracked FH-18 October 27 qualification explicitly covers ordinary creation/name/style/membership, finite dissolution, component repair, app undo/reopen and cold proof. It also explicitly refuses posed/special-owned/dependent dissolution and preserves FH-27 broad-test debt. All three October 16 continuation status paragraphs below are historical checkpoints, not new blockers to the qualified scope. No new app or model replay occurred in this audit.**
 
 Current cluster scope is qualified under FH-18: ordinary sidebar/context creation,
 membership/name/style edits, finite dissolution and component repair are recorded;
@@ -4840,6 +6889,8 @@ MV-48 retains aggregate FH-27 integration/resource debt only.
 
 ## ISSUE-100 — Bend/twist history preview replaces canonical state before Apply (2026-10-15, RESOLVED FOR ORDINARY SUPPORTED HISTORY)
 
+**Goal audit 2026-12-05 — ORDINARY BEND/TWIST FIX QUALIFIED; OLD QUEUE SUPERSEDED. The tracked release-acceptance document explicitly reconciles October 26 status to acceptance complete with production gates on, superseding S53/S54 and old open C8 claims. Current editor-focused tests passed in the 58-test audit run. Preserve the separate FH-27 integration/broad-test scope and excluded history classes; neither the old bug-characterization green tests nor this unit run alone certify every history or app path.**
+
 **October 26 reconciliation:** October 20 Bend/Twist C1–C9 acceptance and enabled isolated production paths supersede the open claims below. Exact Cancel and canonical-state isolation are qualified. FH-18/27/28 retain their distinct cluster/integration/lifecycle exits; excluded sealed rollout is not a prerequisite.
 
 **Historical evidence (superseded status/queue):**
@@ -4899,6 +6950,13 @@ MV-48 retains aggregate FH-27 integration/resource debt only.
 
 ## ISSUE-101 — Forced ligation can replace an intervening authored edit (2026-10-15, FOCUSED FIX VALIDATED; APP OPEN)
 
+**Goal audit 2026-12-05 — TRANSACTION FIX PRESENT / APP ACCEPTANCE.** Current
+record_forced_ligation acquires the state lock before source selection and loadout
+admission. This supports the recorded lost-interleaved-edit fix. Next: reconcile or perform
+the focused app interleaving/refusal/undo workflow against the existing continuation
+evidence, keeping extension fallback and periodic seams intact. No new authoring or geometry
+change; broad-suite and latency conclusions cannot be inferred from this source audit.
+
 - The ordinary route selected strands and built `_ligate` output before taking
   the recording lock, then returned that prebuilt design while ignoring the
   recorder's current source. A deterministic intervening nick was discarded.
@@ -4928,6 +6986,13 @@ MV-48 retains aggregate FH-27 integration/resource debt only.
 
 ## ISSUE-102 — Live Fine Routing silently accepts invalid batch selections (2026-10-16, FOCUSED FIX VALIDATED; APP OPEN)
 
+**Goal audit 2026-12-05 — STRICT BATCH FIX PRESENT / APP ACCEPTANCE.** Current nick and
+strand-end resize routes share _record_checked_batch under the recording lock with
+protected-loadout checks. The recorded invalid-selection/rollback correction remains
+applicable. Next: verify actual Fine Routing batch errors, no partial mutation and one-step
+undo in the UI; preserve tolerant legacy builder semantics only where explicitly intended. A
+passed characterization of the old builder is not acceptance of the ordinary strict path.
+
 - Batch nick reused the tolerant legacy builder, silently skipping missing,
   terminal, repeated or otherwise inapplicable targets. Resize did not apply the
   native history terminal-reference guard; a wrong helix or empty-domain target
@@ -4951,6 +7016,14 @@ MV-48 retains aggregate FH-27 integration/resource debt only.
 
 ## ISSUE-103 — Automatic crossover publication can discard newer edits (2026-10-16, FOCUSED FIX VALIDATED; APP OPEN)
 
+**Goal audit 2026-12-05 — TRANSACTION FIX PRESENT / LATENCY AND APP REVIEW.** Current
+record_auto_crossover snapshots under lock, builds outside it and rechecks
+document/session/revision/source/policy before recording, refusing stale output with 409.
+The original overwrite mechanism is corrected in code. Next: validate the app
+stale-source/refusal and protected-loadout paths, then measure the additional full-copy cost
+at representative size if that acceptance remains missing. No need to move expensive native
+calculation back under the lock or loosen source guards.
+
 - The native fixed-point builder received the live mutable source before the
   recorder acquired its lock. Its prebuilt result could replace an intervening
   nick; protected-loadout checks ran after native work. A failing builder could
@@ -4972,6 +7045,13 @@ MV-48 retains aggregate FH-27 integration/resource debt only.
 
 ## ISSUE-104 — Typed error explanations appear as raw JSON (2026-10-16, AUTOMATED FIX VALIDATED; APP OPEN)
 
+**Goal audit 2026-12-05 — SOFTWARE FIX VERIFIED / VISIBLE ERROR ACCEPTANCE.** All 22 current
+error_detail.test.js cases pass. The adapter recognizes typed explanations while retaining
+fallback behavior. Next: verify an actual typed refusal is readable in the running editor,
+including the affected routing/history dialog, before clearing the exact app acceptance
+requirement. No formatter change was needed; test success is not being presented as a new
+browser check.
+
 - `errorDetailToMessage` understood a direct `msg`, but new native reference
   diagnostics use `detail` and other refusals use `message`. The browser therefore
   displayed serialized codes/reference metadata instead of the explanation.
@@ -4985,6 +7065,14 @@ MV-48 retains aggregate FH-27 integration/resource debt only.
   App error-display checks remain MV-48; `main.js` delta is zero.
 
 ## ISSUE-105 — Historical bend/twist group changes retain old affected helices (2026-10-16, BACKEND CORRECTED; DESKTOP OPEN)
+
+**Goal audit 2026-12-05 — ROLLOUT STATUS STALE / RETARGET ACCEPTANCE RECONCILIATION.** The
+October 26 status reconciliation in bend_twist_release_acceptance.md says production gates
+are ON and ordinary Bend/Twist acceptance is complete, superseding the old gated-popup
+statement. That broad status alone does not identify every historical group-retarget case.
+Next: map recorded group/plane All/None, undo/reload and downstream replay evidence to this
+exact issue; rerun gaps only. Do not re-enable an already-enabled gate or change native
+deformation math.
 
 - The ordinary popup offers group selection, but the historical commit sends
   the saved context's cluster IDs. Even with new IDs passed directly,
@@ -5008,6 +7096,14 @@ MV-48 retains aggregate FH-27 integration/resource debt only.
   do not claim ordinary desktop closure until the integration gate is qualified.
 
 ## ISSUE-106 — Grouping every helix removes a retained lattice-frame owner (2026-10-16, PREVENTION + LIVE/SAVED REPAIR IMPLEMENTED; APP OPEN)
+
+**Goal audit 2026-12-05 — VERSIONED PREVENTION PRESENT / LEGACY REPAIR REVIEW.** Current
+part_overlay_commands retains an empty group when cluster_create version is at least 2,
+preserving a referenced frame owner. The old v1 characterization intentionally demonstrates
+invalid legacy behavior and cannot serve as a green acceptance test. Next: separately review
+ordinary current grouping save/reopen, explicit legacy repair and broader posed/group
+lifecycle coverage. Never rewrite v1 replay or certify invalid files just because
+independent replay reproduces them.
 
 - `part_overlay_commands.build("cluster_create", ...)` drops the default group
   when its final helices move into named groups. A retained
@@ -5066,6 +7162,15 @@ MV-48 retains aggregate FH-27 integration/resource debt only.
 
 ## ISSUE-107 — Standalone geometry responses lack a revision contract (2026-10-16, SOURCE-AUDITED; OPEN)
 
+**Goal audit 2026-12-05 — ACTIONABLE RESPONSE-ORDERING CONTRACT.** The current code has
+design revision tracking and embedded response guards, but the standalone geometry path
+still needs its own demonstrated capture/adoption contract. Source inspection of
+get_geometry and _applyGeometryResponse does not prove the required reversed GET ordering
+case. Next: hold revision-A full/partial reads, adopt revision B, then release A and verify
+current geometry plus complementary partial data. Do not substitute a global latest-request
+counter that discards useful partial responses; this remains open pending exact
+reproduction/coverage.
+
 - `crud.get_geometry` captures a Design but its response has no document/revision
   identity; `client._applyGeometryResponse` applies completed GET results without
   a design-revision check. Two same-document reads can therefore finish out of
@@ -5083,6 +7188,14 @@ MV-48 retains aggregate FH-27 integration/resource debt only.
   general fix is claimed; MV-48 retains the interaction acceptance work.
 
 ## ISSUE-108 — Native crossover growth drops authored helix metadata (2026-10-16, REPRODUCED; OPEN)
+
+**Goal audit 2026-12-05 — KNOWN METADATA LOSS / GUARDED REFUSAL.** Current
+test_group_lineage_crossovers.py explicitly characterizes dropped metadata and guards
+organized growth before builder invocation, including intermediate batch growth. That is
+containment, not a native preservation fix. Next: retain every authored helix field through
+growth and independently verify source/frame/save/replay behavior before removing refusal.
+Any resulting molecular placement change requires the existing demonstrated authorization;
+no builder or metadata rewrite in this audit.
 
 - **Trigger:** single/batch crossover motion extends beyond a helix's stored
   range. Both native growth branches reconstruct `Helix` with a partial field
@@ -5106,6 +7219,8 @@ MV-48 retains aggregate FH-27 integration/resource debt only.
   counted overhaul milestone. Desktop acceptance remains open.
 
 ## ISSUE-109 — Repair capture rejects native deformation direction enums (2026-10-16, FIXED IN FOCUSED CHECKS)
+
+**Goal audit 2026-12-05 — EXACT ENUM CAPTURE FIX RETAINED. Current `part_repair_capture.py` admits only the exact native `Direction` scalar and charges its encoded value; unrelated enums are not granted a stringify escape. The scoped capture fix is supported by historical backend evidence, not a fresh numerical replay. Its original disabled-rollout wording predates the later ordinary Bend/Twist qualification; consult that qualified scope rather than treating this entry as a blanket present-day app blocker.**
 
 - **Trigger:** a recipe contains a resolved scoped deformation. Its typed
   `DeformationRange.direction` is the native `Direction` enum; cloning the
@@ -5132,6 +7247,8 @@ MV-48 retains aggregate FH-27 integration/resource debt only.
 
 ## ISSUE-110 — Move Apply discarded refused pending placement input (2026-10-16, FIXED IN SOFTWARE CHECKS)
 
+**Goal audit 2026-12-05 — SOFTWARE ACKNOWLEDGEMENT FIX RECONFIRMED. Current placement commit regressions passed (8 cases within 58 total frontend checks, 2.03 s), covering accepted/refused inputs and request ownership. The older pending FH-23/disabled-gate statement must be read with later ordinary placement qualifications; do not infer all placement or VR acceptance from these unit checks. Remaining review is exact app/latency scope for any newly reported refusal, with accepted IDs and document generation retained.**
+
 - **Trigger/source evidence:** the gizmo's sequential commit awaited
   `patchCluster` without checking its nullable response, counted the request as
   accepted, then cleared every pending transform. A failed request could therefore
@@ -5157,6 +7274,8 @@ MV-48 retains aggregate FH-27 integration/resource debt only.
 
 ## ISSUE-111 — Queued visibility rollback and same-ID reload (2026-10-16, CORRECTED BEFORE U12 CHECKPOINT)
 
+**Goal audit 2026-12-05 — VISIBILITY RACE FIX RECONFIRMED. Current visibility-controller suite includes serialized rollback and same-ID replacement with a held old-generation save; all 34 cases passed in the 58-test focused run. This is document/reset ownership behavior, not new molecular authoring. Retain aggregate FH-27 app/resource debt separately; no fresh visual latency claim is made.**
+
 - Final review of the new organized visibility adapter found two cases:
   an earlier successful save advances the document revision before the latest
   queued save fails, invalidating a gesture-time rollback token; and old pending
@@ -5171,6 +7290,8 @@ MV-48 retains aggregate FH-27 integration/resource debt only.
   or a new milestone. Desktop/latency acceptance remains MV-48/FH-27.
 
 ## ISSUE-112 — Held deformation Prepare blocks reopening after reset (2026-10-16, FIXED IN SOFTWARE CHECKS)
+
+**Goal audit 2026-12-05 — EDITOR OWNERSHIP FIX RECONFIRMED. Current history editor retires the opening generation after its first open state transitions to closed, and late completion cannot clear a replacement owner. The editor suite passed 16 cases within the 58-test focused run. The original no-rollout statement is a historical checkpoint; later ordinary deformation acceptance governs that scope. A new report should capture reset timing and the held transport, not assume cancellation was honored.**
 
 - **Trigger:** reset the document while private Prepare is pending and its
   transport ignores cancellation. The controller retired the lease immediately,
@@ -5192,6 +7313,8 @@ MV-48 retains aggregate FH-27 integration/resource debt only.
 
 ## ISSUE-113 — Strand visibility queried by rebuilding every mask (2026-10-16, FIXED IN SOFTWARE CHECKS)
 
+**Goal audit 2026-12-05 — QUERY-COST FIX RECONFIRMED. The current visibility suite explicitly checks repeated strand queries and unrelated store notifications against the cached effective mask; its 34 cases passed in this audit. The deterministic regression supports removal of repeated scans, while larger-part end-user latency remains unqualified. Next performance review should measure the requested workload rather than extrapolate from query counts.**
+
 - With a hidden placement, each spreadsheet strand query iterated the complete
   geometry to rebuild a visibility mask already held by the controller.
 - A deterministic iteration-counter regression observed 40 extra geometry scans
@@ -5201,6 +7324,8 @@ MV-48 retains aggregate FH-27 integration/resource debt only.
   U14 evidence records the failing regression and final software checks.
 
 ## ISSUE-114 — Saved Join decorations ignore endpoint hiding (2026-10-16, FIXED IN SOFTWARE CHECKS)
+
+**Goal audit 2026-12-05 — DISPLAY FIX RETAINED; PUBLICATION SCOPE SEPARATE. Current `cluster_join_tool.test.js` checks endpoint hiding immediately, retaining line/geometry/material identity and avoiding disposal. This audit inspected that regression but did not execute the Join suite in this batch. Keep native Join admission/publication and later Join qualifications separate from this display-only closure; a new report should distinguish hidden endpoints from placement visibility.**
 
 - Native candidate selection used the effective endpoint visibility callback,
   but saved dashed bridges checked placement IDs only. Hiding their bases or
@@ -5212,6 +7337,8 @@ MV-48 retains aggregate FH-27 integration/resource debt only.
   calculations are unchanged; organized Join publication is still unqualified.
 
 ## ISSUE-115 — Save/export can race queued presentation writes (2026-10-16, FIXED IN SOFTWARE CHECKS)
+
+**Goal audit 2026-12-05 — SAVE/EXPORT SOFTWARE FIX RECONFIRMED. Current file I/O drains presentation writes under a captured document incarnation and checks identity at asynchronous boundaries. File I/O, pattern and Sweep editor suites passed (76 tests, 2.39 s). Already-dispatched writes/closed files remain non-recallable as documented; this is not a new app acceptance run. The nested ISSUE-111 both-fail reopening is also audited: its null/throw acknowledged-checkpoint regressions passed in the preceding 34-case visibility suite; the original FH-18-open statement is superseded by later qualification.**
 
 - Hide persists asynchronously; immediate Save/Save As/export previously read
   the server before that write completed. A reset during a held save could also
@@ -5238,6 +7365,8 @@ milestone because FH-18 remains open. App qualification remains MV-48/FH-27.
 
 ## ISSUE-116 — Empty new display field breaks prior strict recovery bytes (2026-10-16, CORRECTED BEFORE U14 CHECKPOINT)
 
+**Goal audit 2026-12-05 — SERIALIZATION COMPATIBILITY FIX RETAINED. Current `hidden_part_group_ids` uses `exclude_if` only for an empty list, preserving nonempty masks and existing fields. The historical strict recovery/worker checks below establish the bounded byte-compatibility correction; they were not rerun here. No stored cache bytes or integrity policy were rewritten. Reopen with an exact old-record/new-serialization difference if compatibility fails.**
+
 - During schema review, adding the default-empty group mask made serialized
   designs differ from otherwise valid prior strict records. Three tests failed
   at canonical-byte equality, stored preparation and real spawned recovery.
@@ -5250,6 +7379,8 @@ milestone because FH-18 remains open. App qualification remains MV-48/FH-27.
   This was an unreleased intermediate regression; no completed milestone reopens.
 
 ## ISSUE-117 — Pattern refusal/reset and delayed geometry adoption (2026-10-16, FIXED IN SOFTWARE CHECKS)
+
+**Goal audit 2026-12-05 — PATTERN RESPONSE FIX RECONFIRMED. The current pattern request and Sweep/editor/file suites passed together (76 tests, 2.39 s), including five pattern request cases. Keep exact-candidate embedded geometry and reset ownership distinct from the explicitly unchanged shared legacy fetch path. Historical app/latency statements require their later qualification evidence; this focused software result does not qualify all geometry-fetch callers.**
 
 - Pattern panels previously closed after a null response and retained old previews
   during a same-ID reset while committing. Preserve refused drafts, retire reset
@@ -5264,6 +7395,8 @@ milestone because FH-18 remains open. App qualification remains MV-48/FH-27.
 
 ## ISSUE-118 — Copied Sweep consumes original operation identities (2026-10-16, CORRECTED IN ORGANIZED PATTERNS)
 
+**Goal audit 2026-12-05 — ORGANIZED COPY FIX RETAINED. Current `part_pattern_organization.copy_deformation` remaps Sweep `preceding_op_ids` only when the identity is in `copied_operation_ids`; other predecessors remain unchanged. This matches the recorded linear/circular independent checks. Those coordinate checks remain historical, not a fresh numerical comparison. Legacy pattern behavior and visual acceptance are outside this bounded fix.**
+
 - Pattern copies assign new deformation identities. Sweep's consumed-operation
   list must follow those identities so a copied earlier Bend/Twist is not applied
   again. The organized copier remaps only operations actually copied; historical
@@ -5274,6 +7407,8 @@ milestone because FH-18 remains open. App qualification remains MV-48/FH-27.
 
 
 ## ISSUE-119 — Historical continuation keeps stale source receipts after input edits (2026-10-16, CORRECTED IN OWNED EXTRUSION EDITOR)
+
+**Goal audit 2026-12-05 — INPUT RECEIPT FIX RETAINED. Current `part_extrusion_edit_inputs.py` recomputes continuation `_source_helix_ids` from `continuation_sources(prefix, ...)` after input normalization. The old receipt cannot stand in for newly selected prefix dependencies. Historical full-rebuild/worker evidence remains the execution basis; later Extrude workspace qualification in the handoff supersedes blanket old editor-not-qualified wording, without closing aggregate FH-27 debt.**
 
 - Changing continuation cells or its source frame can select different prefix
   helices, while generic identity preservation retains `_source_helix_ids` from
@@ -5288,6 +7423,8 @@ milestone because FH-18 remains open. App qualification remains MV-48/FH-27.
 
 ## ISSUE-120 — Native Sweep preview used legacy downstream rebasing (2026-10-16, CORRECTED IN GATED EDITOR)
 
+**Goal audit 2026-12-05 — NATIVE PREVIEW SEMANTICS RETAINED; OLD GATE STATUS HISTORICAL. Current Sweep preview validates the selected source against its prefix, and current editor tests passed (8 cases in the 76-test run). The recorded typed downstream-nick refusal is distinct from legacy proportional recovery rebasing. Later ordinary Sweep acceptance supersedes the October 16 disabled-rollout checkpoint; preserve unsupported suffix/refusal boundaries and use the current handoff for qualified scope.**
+
 - The legacy history preview proportionally rebases routing addresses and follows
   attachments using recovery snapshots. Native Apply rebuilds saved command
   inputs. Those two meanings must not share an authoritative preview claim.
@@ -5301,6 +7438,8 @@ milestone because FH-18 remains open. App qualification remains MV-48/FH-27.
 
 ## ISSUE-121 — Preview Apply could exceed deadline during preservation (2026-10-16, CORRECTED)
 
+**Goal audit 2026-12-05 — PUBLICATION DEADLINE FIX RETAINED. Current `part_deformation_preview_sessions.py` checks monotonic time again after preservation/dependency work and before issuing publication authority, alongside source/lease ownership. This matches the deterministic expiry regression recorded below. No fresh backend Apply or timing run was made; a new expiry report should identify whether time was spent before or after the final guarded publication boundary.**
+
 - The legacy-source branch checked the deadline before preserving presentation
   and validating dependencies but could publish after that work exceeded it.
 - Recheck the deadline, original source and lease immediately before publication,
@@ -5309,6 +7448,8 @@ milestone because FH-18 remains open. App qualification remains MV-48/FH-27.
   post-preservation expiry regression covers the shared host.
 
 ## ISSUE-122 — Legacy picker callbacks and newer-view ownership during Sweep (2026-10-16, CORRECTED IN GATED EDITOR)
+
+**Goal audit 2026-12-05 — PRIVATE EDITOR OWNERSHIP FIX RECONFIRMED IN SOFTWARE. Current Sweep editor tests exercise private prefix controls without canonical writes; its eight cases passed in this audit. Picker release must remain bound to the owning context, including reset/camera/tool transitions. The old gated-editor/MV-51 wording is a historical checkpoint, not proof the later ordinary Sweep rollout is still disabled; physical and broader app claims require their own acceptance evidence.**
 
 - A hidden Extrude button/Enter handler could still call canonical authoring
   while the picker held Sweep's private prefix. Private context now refuses
@@ -5320,6 +7461,8 @@ milestone because FH-18 remains open. App qualification remains MV-48/FH-27.
   controls and ownership regressions are included in U17; desktop remains MV-51.
 
 ## ISSUE-123 — Native move history could discard requested inputs or retain stale reset targets (2026-10-16, CORRECTED IN NATIVE HISTORY API)
+
+**Goal audit 2026-12-05 — NATIVE INPUT FIX RETAINED; CONTROL SCOPE SEPARATE. Current `part_geometry_inputs.py` explicitly preserves omission of derived reset receipts on retargeting; the recorded native-movement dossier covers strict inputs, refreshed prefix references and failure atomicity. This audit did not rerun native movement/replay. Keep new-group movement and complete controls/display acceptance separate; use exact role, selected row and failing feature when reopening this issue.**
 
 - Placement edits ignored unknown fields and target changes; nucleotide edits
   accepted coerced booleans and empty batches. A reset target change kept the
@@ -5335,6 +7478,8 @@ milestone because FH-18 remains open. App qualification remains MV-48/FH-27.
 
 ## ISSUE-124 — Sweep test generated random collection IDs under xdist (2026-10-16, CORRECTED)
 
+**Goal audit 2026-12-05 — DETERMINISTIC TEST COLLECTION FIX CONFIRMED BY SOURCE. The protected Sweep parameter now uses a fixed UUID literal in `test_identity_and_saved_transport_cannot_be_edited`; runtime fixture UUIDs are not collection IDs. This removes the identified xdist node-ID divergence. No fresh multiworker sweep was run, and this closure does not clear missing CPD fixtures or broad-suite debt; CPD execution remains excluded.**
+
 - The U17 protected-identity test generated its parameter UUID at import time.
   Separate pytest workers collected different node IDs, stopping the standard
   fast suite before execution. Use a fixed distinct UUID for this test case.
@@ -5343,6 +7488,8 @@ milestone because FH-18 remains open. App qualification remains MV-48/FH-27.
   failure or deferred FULL-suite debt; focused multiworker validation is separate.
 
 ## ISSUE-125 — Historical constrained movement omits linked owner writes (2026-10-16, RESOLVED FOR QUALIFIED CLUSTER/INDIVIDUAL SCOPE)
+
+**Goal audit 2026-12-05 — QUALIFIED MULTI-OWNER FIX; OLD SINGLE-OWNER LIMIT SUPERSEDED. The current tracked checkpoint table marks FH-23 complete for cluster/individual movement with atomic complete-owner publication, constraints and downstream history. The October 16 U20 open clause is historical. Retain retired arbitrary named-group motion and explicit differential-end rigid-insert refusal; this is not general permission to infer linked poses or rewrite topology. No new physical control or cold replay run occurred.**
 
 **October 26 reconciliation:** October 26 FH-23 acceptance covers atomic complete multi-owner publication and linked/joint constraints, cold replay and desktop behavior. The old single-owner limitation below is historical. Arbitrary named-group motion is retired; differential-end rigid-insert motion explicitly refuses.
 
@@ -5370,6 +7517,8 @@ solve matrices and qualified rollout remain open, so the still-used legacy path
 and this issue are not declared resolved.
 
 ## ISSUE-126 — Connection-version DS application can retain duplicate bridge occupancy (2026-10-16, FIXED — COLLISION-FREE EXECUTION/PUBLICATION)
+
+**Goal audit 2026-12-05 — COLLISION-FREE PUBLICATION FIX RETAINED; STALE FOLLOW-UP STATUS UPDATED. Current state admission refuses any remaining occupancy conflict, including equal/decreased counts from an invalid source, with `nucleotide_double_occupancy`. The current checkpoint table marks FH-25 complete and records the unequal Duplex/shared-host corrections, superseding the paragraph claiming FH-25 and ISSUE-143 remain open. This does not authorize polarity or geometry changes; future repair must remove all conflicts atomically.**
 
 **October 26 correction:** The user requires a completely collision-free result,
 including edits to already-invalid sources. Native connection construction and
@@ -5402,6 +7551,8 @@ FH-25 and the independent ISSUE-143 remain open.
 
 ## ISSUE-127 — Four regression expectations lagged grouping and dependency contracts (2026-10-16, CORRECTED TESTS)
 
+**Goal audit 2026-12-05 — TEST EXPECTATION RECONCILIATION RETAINED; BROAD-SUITE DEBT SEPARATE. The historical correction tightened structured references and refusal atomicity rather than relaxing production behavior. Do not freeze new tests to the historical v2 pin: subsequent FH-18 qualified Make Cluster v3. The repair-job setup error remains only an unreproduced broad-run observation here; its eight-case isolated pass does not establish global isolation. Next action on recurrence is to retain the failing test order and owned-session teardown evidence.**
+
 - Standard FAST exposed a v1 grouping pin after the v2 recorder change, two
   generic missing-owner expectations after typed reference resolution, and an
   authored Bend scope test still expecting silent removal of a missing group.
@@ -5417,6 +7568,8 @@ FH-25 and the independent ISSUE-143 remain open.
 
 ## ISSUE-128 — Late Apply reply could obscure confirmed publication (2026-10-16, CORRECTED)
 
+**Goal audit 2026-12-05 — PUBLICATION-AUTHORITY FIX RECONFIRMED. The current shared controller suite explicitly tests confirmed Cancel/publication authority surviving conflicting late Apply replies and transport failures. All 78 controller cases passed within 114 focused frontend tests (1.91 s). A malformed late reply remains reportable but cannot erase a confirmed receipt or authorize duplicate commit. No browser acceptance claim is added.**
+
 - A Cancel reply could confirm publication while the original Apply remained in
   flight. A subsequent malformed Apply reply retained the receipt but set
   `publicationUnknown` again, obscuring an already confirmed save.
@@ -5426,6 +7579,8 @@ FH-25 and the independent ISSUE-143 remain open.
   exact origin/role; legacy small-receipt enrichment keeps its prior contract.
 
 ## ISSUE-129 — Private joint drag preview/final pose used incomplete callback state (2026-10-16, CORRECTED PRIVATELY)
+
+**Goal audit 2026-12-05 — PRIVATE GESTURE FIX RETAINED; OLD ROLLOUT STATUS SUPERSEDED IN QUALIFIED SCOPE. Later FH-23 ordinary cluster/individual acceptance covers the linked/joint control path; October 16 paired-rollout-off wording is historical. Current private gesture tests retain captured historical targets and native drag behavior. This batch inspected those tests without executing their suite; complete native pose ownership and active-drag refusal remain required. Unsupported movement must still refuse rather than approximate the solver.**
 
 - Actual offset-axis ring tests exposed an interim translation mismatch and a
   release-time callback that preceded the native final pending pose. An accepted
@@ -5439,6 +7594,8 @@ FH-25 and the independent ISSUE-143 remain open.
   No molecular solver/math change. Paired rollout remains off; MV-52 app debt stays.
 
 ## ISSUE-130 — Terminal extension CRUD bypassed feature-history inputs (2026-10-16, CORRECTED PRIVATELY)
+
+**Goal audit 2026-12-05 — RECORDED EXTENSION PATH RETAINED; SCOPE REVIEW. Current extension command/publication modules retain explicit upsert/delete kinds and versioned admission (v2 upsert, v1 delete); existing input-only provenance remains mandatory. Current endpoint/dialog checks passed in the 114-test run, but they do not certify legacy rootless histories, complete scientific geometry, or every replay prefix. Original rollout flags are dated checkpoint evidence; qualify the exact ordinary path from current acceptance rather than blanket-closing extension geometry work.**
 
 - Ordinary terminal sequence/modification create/update/batch/delete changed the
   design without executable feature inputs. New closed top-level upsert/delete
@@ -5461,6 +7618,8 @@ FH-25 and the independent ISSUE-143 remain open.
 
 ## ISSUE-131 — Private movement display rejected junctions owned by flexible arcs (2026-10-16, CORRECTED PRIVATELY)
 
+**Goal audit 2026-12-05 — FLEXIBLE-JUNCTION DISPLAY FIX RETAINED. Current transform-preview regressions require actual native flexible-path coverage and reject unrelated flexible endpoints or a companion that failed to render. This supports the bounded completeness correction without weakening topology checks. Those renderer tests were inspected, not executed in this batch. Later FH-23 qualification supplies ordinary scope; a new failure needs the omitted bond/path keys and actual companion result.**
+
 - Actual empty-root three-arm flexible/joint histories exposed a completeness
   check that counted only rigid cones/connectors. Native flexible arcs own the
   internal forced-ligation bonds, so valid packets were refused before rendering.
@@ -5470,6 +7629,8 @@ FH-25 and the independent ISSUE-143 remain open.
   flexible coordinates. Real source→renderer→gesture→Apply proof is the exit.
 
 ## ISSUE-132 — Reaped verification workers could release admission before buffer cleanup (2026-10-16, CORRECTED)
+
+**Goal audit 2026-12-05 — RESOURCE-OWNERSHIP FIX CONFIRMED BY SOURCE. Current `part_verification_jobs._dispose` keeps retrying `worker.close()`, reports stopping and retains admission until child/buffer cleanup succeeds. There is no three-attempt release. Historical shared-memory regression results remain the execution evidence; no worker or new allocation was launched here. Persistent cleanup failure is an explicit operational blocker requiring its close/unlink error, not permission to admit more work.**
 
 - The shared supervisor treated three cleanup failures after process death as
   sufficient to release its single worker slot. Process death does not prove
@@ -5487,6 +7648,8 @@ FH-25 and the independent ISSUE-143 remain open.
 
 ## ISSUE-133 — Numerical preview phase transitions could lose results or authorize a duplicate retry (2026-10-16, CORRECTED PRIVATELY)
 
+**Goal audit 2026-12-05 — FRONTEND UNCERTAINTY FIX RECONFIRMED; BACKEND RACES RETAIN HISTORICAL EVIDENCE. Current shared controller tests cover unavailable/404 status without losing publication uncertainty and charge local validation against the response lease; all 78 controller cases passed. Backend sequence/admission/timer corrections below were not re-executed by this audit. Keep numerical readiness, scalar receipts and authoritative publication separate; no timer/status transport failure alone permits a duplicate retry or renews the lease.**
+
 - Integration review reproduced four backend races: a stale Apply bound a newer
   sequence, a busy claim erased a completed packet, receipt-timer failure removed
   an already published result, and a failed ready timer retained a prefix/result
@@ -5503,6 +7666,8 @@ FH-25 and the independent ISSUE-143 remain open.
 
 
 ## ISSUE-134 — Extension requests and dialogs could lose ownership or report false success (2026-10-16, CORRECTED)
+
+**Goal audit 2026-12-05 — EXTENSION OWNERSHIP FIX RECONFIRMED IN SOFTWARE. Current extension endpoint and dialog suites passed (26 and 10 cases respectively, within 114 total). Retain null-refusal drafts, reset ownership and explicit same-revision no-op authority; a no-op does not waive native-work admission for full geometry. Desktop/representative latency and full native transport coverage are not established by this frontend run. Long-extension geometry remains separate development scope.**
 
 - The old dialog treated a null API result as success and closed; keyboard Delete
   cleared selection before acceptance. The new shared dialog retains failed input,
@@ -5522,6 +7687,8 @@ FH-25 and the independent ISSUE-143 remain open.
   desktop behavior and representative latency remain unverified.
 
 ## ISSUE-135 — Saved terminal-nucleotide pose moves atomistic tail but not Full tail (2026-10-16, RESOLVED UNDER USER-SELECTED LOCALITY)
+
+**Goal audit 2026-12-05 — RESOLVED UNDER THE RECORDED LOCALITY DECISION. The named current regression exists and asserts preservation of unselected tails in both representations. The historical discrepancy characterization and pending-policy language below are superseded by the October 26 reconciliation. This audit did not run a molecular comparison or change tail placement; no new locality policy or geometry authorization is inferred.**
 
 **October 26 reconciliation:** The user selected single-nucleotide locality: unselected tails remain fixed. Later identity-alias/bridge repairs and the October 26 accepted Move/Rotate scope supersede the historical discrepancy and unresolved-policy claims below. Current regression: `tests/test_part_motion_native_characterization.py::test_saved_terminal_pose_preserves_unselected_tail_in_both_representations`. This does not authorize a new tail-placement policy.
 
@@ -5551,6 +7718,8 @@ FH-25 and the independent ISSUE-143 remain open.
 
 ## ISSUE-136 — Ordinary routing calculations could use a different source than their history row (2026-10-16, CORRECTED)
 
+**Goal audit 2026-12-05 — ROUTING OWNERSHIP FIX RETAINED. Current `part_routing_recording.py` captures and validates the source under the existing recording transaction and computes ordinary operations once. Source identity/incarnation checks precede work/publication. The historical 47-case ownership suite is the execution evidence, not a new run; representative lock time and app responsiveness remain separate FH-27 review. Preserve no-op semantics and typed missing-reference refusals.**
+
 - Loop insertion and loop/skip twist/bend computed an updated design before
   acquiring the recording lock, then ignored the callback's current source.
   A concurrent edit could be overwritten while the history row described inputs
@@ -5570,6 +7739,8 @@ FH-25 and the independent ISSUE-143 remain open.
 
 ## ISSUE-137 — Native routing failures could lose the actual failing history child (2026-10-16, CORRECTED)
 
+**Goal audit 2026-12-05 — ERROR ATTRIBUTION FIX RETAINED; OLD MILESTONE STATUS HISTORICAL. Current routing edit evaluation retains selected feature/child identities and wraps native input failures separately from resource outcomes. The recorded two-case reproduction supports this bounded diagnostic fix. Do not use the October 16 unfinished-FH-26 statement as current rollout status; later repair qualification must govern its own scope. A new report should preserve the actual downstream child and error category.**
+
 - Regeneration attributed typed reference failures, but a native `ValueError`
   (for example nicking an already nicked site) escaped without its child identity.
   Two legacy/organized owned-editor tests reproduced the lost row attribution.
@@ -5583,6 +7754,8 @@ FH-25 and the independent ISSUE-143 remain open.
 
 
 ## ISSUE-138 — Owned history edit responses could retain stale browser recovery bodies (2026-10-16, CORRECTED)
+
+**Goal audit 2026-12-05 — FULL-HISTORY RESPONSE FIX CONFIRMED IN SOURCE. Current routing and extrusion feature routes explicitly request `full_feature_log=True` with matching accepted-candidate geometry. This prevents old later-row recovery bodies from being restored solely by unchanged IDs. Historical eight-case HTTP evidence below covers the affected families; no fresh backend regeneration was run here. Native command replay remains authoritative and response-size/app qualification remains separate.**
 
 - Routing, extrusion and organized pattern edits regenerate later snapshots/diffs
   while retaining feature IDs. Their HTTP replies preserved only the selected
@@ -5601,6 +7774,8 @@ FH-25 and the independent ISSUE-143 remain open.
 
 ## ISSUE-139 — Combined Connect default naming mutates held source versions (2026-10-16, CORRECTED)
 
+**Goal audit 2026-12-05 — SOURCE-ALIAS FIX RETAINED FROM RECORDED REGRESSION EVIDENCE. The historical 111-case run includes held-source and failed-publication controls for copied connection-version records. No fresh native Connect run was made in this audit. The earlier unfinished-FH-25 statement is superseded by the tracked ordinary connection qualification; it does not weaken the requirement that naming leave held source objects untouched. Reopen with exact before/after source identities and names if aliasing recurs.**
+
 - `model_copy(deep=True, update={...})` applies update objects without deep-copying
   them. Combined Connect supplied the original connection-version records, then
   default naming mutated their blank names through shared references.
@@ -5617,6 +7792,8 @@ FH-25 and the independent ISSUE-143 remain open.
 
 ## ISSUE-140 — Direct replacement retains Duplex ownership and relocation (2026-10-16, CORRECTED)
 
+**Goal audit 2026-12-05 — DIRECT-REPLACEMENT FIX RETAINED; EARLY APP/HISTORY LIMITS SUPERSEDED FOR QUALIFIED SCOPE. Later FH-25 ordinary direct/finite/indirect acceptance supersedes the October 16 claim that full direct history is still unfinished. Preserve exact binding/Duplex restoration before replacement, rather than dropping display records to conceal invalid topology. The 157-case result is historical; this audit ran no native replacement or geometry qualification.**
+
 Ordinary connection-version Apply removed conflicting bindings/linkers but never
 removed their display Duplex records or restored unequal-length Duplex-owned
 topology. Native bundle/extrusion controls reproduced all eight equal/unequal,
@@ -5629,6 +7806,14 @@ history contracts remain FH-25 work. App/visual qualification remains unverified
 
 
 ## ISSUE-141 — Conditional direct binding IDs make downstream replacement brittle (2026-10-16, OPEN)
+
+**Goal audit 2026-12-05 — ORDINARY PATH ENABLED / LEGACY MIGRATION REVIEW.** Current
+routes_connection_versions.py enables NATIVE_CONNECTION_OWNER_SELECTION_ENABLED;
+part_connection_owner_selection.py resolves creator namespaces while preserving literal
+legacy IDs. October 28 ordinary-connection qualification supersedes private/gates-off
+wording. Next: distinguish newly recorded v2/v4 branch-changing edits from legacy consumers
+requiring explicit reviewed upgrade_connection_owners; verify repair acceptance separately.
+Do not silently rebind old saved contracts or request manual internal-ID edits.
 
 An equal-to-unequal upstream extrusion edit changes native direct ownership from
 binding+display Duplex to a bound Duplex. Exact consumer conflict lists retain the
@@ -5646,7 +7831,16 @@ no longer require internal binding-ID repairs. Old literal recipes intentionally
 retain their saved meaning; reviewed legacy rebinding and public qualification
 remain open. No molecular builder or restoration snapshot format changed.
 
-## ISSUE-142 — Ordinary Unapply/Delete UI omits Duplex teardown and is non-atomic (2026-10-16, OPEN)
+## ISSUE-142 — [x] Ordinary Unapply/Delete UI omits Duplex teardown and is non-atomic (2026-10-16; RESOLVED 2026-12-05)
+
+**Audit 2026-12-05 — RESOLVED.** The October 28 production qualification supersedes the
+historical gates-off paragraph below: `nativeConnectionRemovalEnabled()` returns true and
+the panel uses the shared atomic disconnect/delete controller. Its seven current frontend
+cases pass. The direct/finite/indirect browser matrix and backend/reload evidence are
+recorded in `docs/audits/feature_history_20261014/ordinary_connection_completion_plan.md`,
+under Ordinary connection qualification. Integrated repair and general legacy admission
+remain separate; no new browser run is claimed. Historical intake below is retained;
+superseded status statements do not override this audit.
 
 Source audit: `frontend/src/ui/overhang_connections_panel.js::_onApply` and
 `_deleteVersion` call `_teardownPair` and then patch/delete saved metadata in
@@ -5675,6 +7869,8 @@ MV-54 desktop/latency acceptance is outstanding, so the public defect is not
 claimed resolved. Existing metadata-only API semantics remain unchanged.
 
 ## ISSUE-143 — Unequal direct relocation leaves stale Duplex registers (2026-10-17; FIXED 2026-10-28)
+
+**Goal audit 2026-12-05 — REGISTER FIX QUALIFIED; OLD FAILURE STATUS SUPERSEDED. Current Duplex command code transports endpoint offsets through old/new backing domains; the October 28 FH-25 record qualifies unequal cases and cold replay. The old NOT FIXED paragraph is historical. The nested ISSUE-141 U43 update is also reviewed: owner upgrade remains an explicit guarded proposal/regeneration, never automatic historical rewriting on load. No new A/B authorization or molecular comparison is inferred from the old evidence.**
 
 October28: endpoint registers now transport through the existing domain offset
 mapping on relocation and inverse restoration. All four unequal cases preserve
@@ -5722,6 +7918,8 @@ failure remain, so this is private migration evidence, not a full public closure
 
 ## ISSUE-144 — Full software suite can touch real job metadata and audit logs (2026-10-17, FIXED — focused validation)
 
+**Goal audit 2026-12-05 — TWO DEMONSTRATED TEST WRITERS ISOLATED; GLOBAL CLAIM EXCLUDED. The tracked S05 repair report confirms module-scoped startup workspace/logger isolation and private verified seed inputs, with 18 distinct focused passes and source guards. This audit read that evidence without running the full suite or touching the real job/audit files. No pre-incident byte snapshot exists, so preserve their provenance. New broad runs still require the established test guards; this does not certify every possible writer.**
+
 The authorized October 17 full run touched existing
 `workspace/mrdna_jobs/102c5d2a99dc/job.json` and `.runtime.lock` and added two
 `logger_ready` events to the real Alpine audit log. The mrDNA seed test directly
@@ -5737,6 +7935,8 @@ No new broad run or claim about every possible workspace writer. Existing source
 job/audit provenance is preserved. Other full-run failures remain separate.
 
 ## ISSUE-145 — Bend end menus lack sidebar DOM and discard explicit scope (2026-10-17, FIXED — targeted browser validation and S18 production smoke)
+
+**Goal audit 2026-12-05 — MENU FIX RECONFIRMED IN FOCUSED SOFTWARE; HISTORICAL APP SMOKE RETAINED. Current menu/creation-launcher suites passed 40 tests (2.10 s), including mounting real sidebar markup and explicit selection behavior. The tracked S18 report records 23/23 smoke cases and cleanup, superseding both the initial no-correction and later smoke-pending paragraphs. These are historical browser results, not a new app launch; later release scope belongs to the current handoff.**
 
 S16 real-browser acceptance at `96ab701e` plus existing worktree reproduces two
 blockers. Sidebar left-click reaches a path whose `blunt-panel-*`/`blunt-bend-btn`
@@ -5771,6 +7971,8 @@ S19 Twist menu parity is the sole current successor in the handoff.
 
 ## ISSUE-146 — Part recipe repair launcher hidden in configuration-only toolbar (2026-10-19, FIXED)
 
+**Goal audit 2026-12-05 — REPAIR LAUNCHER FIX RETAINED; PART-CONTEXT GUARD PRESENT. Current repair panel controls launcher visibility through the part context. Recorded Sweep/Extrude proposal workflows below supply the historical end-to-end acceptance; this audit did not rerun browser Save/reopen/replay. Reopen if the actual launcher host is hidden by an assembly-only ancestor, retaining the document mode and DOM ancestry rather than treating unit-created hosts as visual proof.**
+
 The part history repair launcher was mounted inside the assembly configuration toolbar,
 whose parent is hidden in part mode. Source repair browser checks timed out before
 opening the panel. Mount the existing launcher in its own sibling host; its existing
@@ -5778,6 +7980,8 @@ part-context guard controls visibility. Sweep and Extrude saved-proposal workflo
 pass selection, evaluation, Apply, undo/redo, reopen and independent replay.
 
 ## ISSUE-147 — Replay cache skips repair progress accounting (2026-10-19, FIXED)
+
+**Goal audit 2026-12-05 — TRACKED REPLAY FIX CONFIRMED BY SOURCE. Both `part_repair_selection` and `part_recipe_repair` invoke regeneration with `use_cache=False` for their accounting executor. Normal untracked reconstruction caching is not disabled by this bounded fix. The recorded repeat-selection/repair regression remains historical execution evidence; no new source replay was run. Reopen with the exact repeated request and planned/observed command order if tracking diverges.**
 
 Repeating a source-selection or repair proposal with a cached prefix skipped the
 tracking executor and failed with “Repair replay diverged from planned command order”.
@@ -5787,6 +7991,8 @@ both selection and repair, checking all prefix/recipe rows were accounted for.
 
 ## ISSUE-148 — Complete linked Move/Rotate falsely refuses posed crossover insert (2026-10-22, FIXED)
 
+**Goal audit 2026-12-05 — COMPLETE-OWNER FIX CONFIRMED BY SOURCE. `part_placement_pose_commands.build` stages all selected owner poses before calling `carry_member_poses` once on the final frames. This avoids an artificial intermediate differential-end refusal while preserving true differential refusal. Native four-case/host/browser results below remain historical; this audit did not execute geometry or loosen joint constraints. Qualified scope remains the accepted complete-owner movement contract.**
+
 Reproduced with two native owners and an individually posed extra base: a single
 complete pose command moves both crossover ends identically but sequential
 transport checks an intermediate one-end state and refuses. Stage all owner
@@ -5795,6 +8001,8 @@ all-atom/Full rigid chronology, cold replay, input-order independence and retain
 atomic refusal for genuinely differential end motions. Host6 and actual app1 also pass.
 
 ## ISSUE-149 — Undo of carried member poses leaves stale native display fields (2026-10-22, FIXED)
+
+**Goal audit 2026-12-05 — DISPLAY INVALIDATION FIX CONFIRMED BY SOURCE. Current `render_diff` excludes residue-pose-bearing changes from the cluster-only shortcut and returns a nucleotide-transform change category when those fields differ. The recorded native/browser checks establish exact Undo/redo/reopen behavior at that checkpoint; no fresh browser or geometry run was made. A new failure should retain both response category and site-frame/inserted-base fields, not only bead positions.**
 
 The real multi-owner history editor passed Apply but undo selected `cluster_only`
 even though `nucleotide_transforms` also changed. The client moved beads while
@@ -5806,6 +8014,8 @@ browser1 pass after repair, with exact geometry after undo/redo/save/reopen.
 
 ## ISSUE-150 — Fine Routing rebuild refusals omit feature-log failure badges (2026-10-25, FIXED)
 
+**Goal audit 2026-12-05 — FAILURE FEEDBACK FIX RECONFIRMED. `feature_log_routing_history.test.js` passed all nine cases (2.51 s), exercising source-bound failure/blocked-suffix feedback and cleanup. This is transient UI evidence; canonical history must remain unchanged on refusal. Historical native browser retry acceptance is retained separately, with no fresh browser run claimed.**
+
 The native routing editor preserves its refused draft and displays the attributed
 error, but does not connect the shared transient feature-history feedback. The
 failing child and blocked suffix consequently appear healthy. Attach feedback to
@@ -5815,6 +8025,8 @@ Regression: `feature_log_routing_history.test.js` checks the failing child, bloc
 suffix and exact cleanup; native browser refusal and corrected-retry cases pass.
 
 ## ISSUE-151 — Ordinary large-part Fine Routing editor refuses during capture (2026-10-25, FIXED)
+
+**Goal audit 2026-12-05 — BOUNDED CAPTURE FIX RETAINED; PERFORMANCE REVALIDATION SEPARATE. The recorded large native/app acceptance supports selecting the existing CAD capacity for routing rather than raising generic policies. Current routing evaluation retains exact captured-context/input-receipt checks. This audit did not remeasure the 18HB fixture or independently rerun capacity admission; a new 413 report needs capture size/timing and current policy before changing limits. The five-second operation and transport bounds remain part of acceptance.**
 
 The actual 18HB × 504 bp scaffolded/autostapled desktop fixture cannot open its
 resize history editor: HTTP 413 `routing_capture_limit`. The generic source copy
@@ -5828,6 +8040,8 @@ record); the 2 MB transport bound remains. Large native and actual app validatio
 
 ## ISSUE-152 — Seamless fallback changes across Python hash seeds (2026-10-25, FIXED)
 
+**Goal audit 2026-12-05 — DETERMINISTIC FALLBACK FIX CONFIRMED BY SOURCE. Current `seamless_router.py` extends its traversal stack with sorted unvisited neighbors, removing the identified set-order dependence. The hash-seed 1/2 cold-replay results are historical evidence, not a new scientific run. This preserves the existing no-Hamiltonian-path fallback; it neither promises a different routing solution nor authorizes new seed/geometry changes.**
+
 The 6×3 honeycomb scaffold adjacency has four degree-one vertices and no
 Hamiltonian path. Seamless routing falls back to its connected-component order;
 unordered set traversal made that order differ between ordinary creation and the
@@ -5840,6 +8054,8 @@ and 2, and the large routing lifecycle/atomic-capacity regression passes.
 
 ## ISSUE-153 — Nested routing forms hide fields outside the modal (2026-10-25, FIXED)
 
+**Goal audit 2026-12-05 — RESPONSIVE LAYOUT FIX CONFIRMED BY SOURCE; VISUAL EVIDENCE HISTORICAL. The editor CSS now uses a two-column bounded grid, full-width nested objects/lists, wrapped action rows and a one-column narrow-screen rule. The recorded 22-form bounds matrix supplies historical visual acceptance; no screenshot or browser check was run here. Reopen with the affected form/viewport and actual control bounds, since keyboard scrolling alone is not visibility proof.**
+
 Live desktop inspection of the positional resize editor showed only the first
 reference fields: the shared no-wrap flex layout pushed Direction, End and Delta
 past the dialog's horizontal edge. Keyboard/browser automation could scroll them
@@ -5849,6 +8065,8 @@ wrap into two columns (one on narrow screens), and action rows wrap. The app
 matrix now checks every input/select's horizontal bounds in all 22 forms.
 
 ## ISSUE-154 — Organized placement Apply loses carried member poses (2026-10-25, FIXED)
+
+**Goal audit 2026-12-05 — MEMBER-POSE PUBLICATION FIX CONFIRMED BY SOURCE. Current organized group recording includes prepared `nucleotide_transforms`, while the shared complete-pose builder stages owners before carrying member poses. This addresses both false intermediate refusal and dropped residue poses. Independent atom/ordering/replay checks below remain historical; no new molecular comparison was made. One recorded atomic operation and exact recovery remain requirements.**
 
 The organization recorder applied selected placements sequentially, falsely refusing
 common movement of both ends of an individually posed insert. It also published
@@ -5860,6 +8078,8 @@ arithmetic, both input orders, history seeking, undo/redo and cold replay.
 
 ## ISSUE-155 — Move/Rotate entry drops multiple selected placements (2026-10-25, FIXED)
 
+**Goal audit 2026-12-05 — MULTI-SELECTION ENTRY FIX RETAINED; FACTORY REGRESSIONS PRESENT. Current `translate_rotate_tool.test.js` explicitly covers menu and shortcut activation with C1/C2, requires `attachGroup` and forbids single-owner attach. That suite was inspected, not run in this batch. The organized browser qualification below is historical; explicit targeted single-owner actions retain their intended scope.**
+
 Menu/keyboard activation passed the primary selected placement as an explicit
 target, bypassing the existing common group gizmo. Preserve multiple valid
 placement selections at activation. Explicit targeted actions retain their
@@ -5867,6 +8087,8 @@ single-placement meaning. Both entry paths have factory regression coverage;
 the organized posed-insert browser case requires both owners in one feature.
 
 ## ISSUE-156 — Organized-part HTTP undo/redo/reopen refuses an admitted lifecycle (2026-10-25, FIXED)
+
+**Goal audit 2026-12-05 — HTTP LIFECYCLE NAME FIX CONFIRMED BY SOURCE. Current CRUD undo/redo guards use the same `undo`/`redo` names as state admission; state load uses `load_design`. The recorded organized HTTP lifecycle regression remains the execution evidence. The historical default-off statement is checkpoint context, not a new claim about all current gates. Preserve strict policy and exact source/undo/reopen checks; do not bypass admission to make an unsupported lifecycle pass.**
 
 The HTTP routes checked legacy_undo/legacy_redo/legacy_design_load while the
 organization gate admits the reviewed undo/redo/load_design lifecycle names. Native undo worked, but the UI
@@ -5876,6 +8098,8 @@ HTTP regression covers accepted move, undo, redo and reopen on an organized pose
 
 
 ## ISSUE-157 — Ordinary multi-cluster Apply publishes sequentially (2026-10-25, FIXED)
+
+**Goal audit 2026-12-05 — ATOMIC ORDINARY APPLY FIX RETAINED. Current `placement_commit.js` requires the atomic batch editor for the complete-cluster path rather than silently using sequential partial acceptance. Its focused suite passed earlier in this audit (8 cases). The native/browser proof below remains historical and establishes the bounded ordinary two-owner case; no new pose or replay operation ran. A missing batch API must refuse, not fall back to partial publication.**
 - Reproducer: select two clusters and Apply; `placement_commit.js` called `patchCluster` in a loop, retaining the first accepted move if the second refused.
 - Root cause: ordinary placement publication had no complete-operation boundary, unlike the experimental organized path.
 - Fix: one revision-checked ordinary cluster-pose request uses the existing `placement-poses` command and replacement publisher, complete member transport, recovery snapshots and one undo step.
@@ -5883,18 +8107,24 @@ HTTP regression covers accepted move, undo, redo and reopen on an organized pose
 - Scope: no organizational-group authoring, native geometry constants or scientific manifests changed.
 
 ## ISSUE-158 — Posed cluster undo can retain moved display coordinates (2026-10-26, FIXED)
+
+**Goal audit 2026-12-05 — POSE-FIRST DISPLAY FIX CONFIRMED BY SOURCE. Current `render_diff` checks residue-pose changes and owner changes with residue poses before topology differences, requiring full native geometry even when the pose list itself is unchanged. This matches the recorded undo failure mechanism. Historical response/browser/baseline results are not a new broad-green result; no native geometry or app test was run in this batch.**
 - Reproducer: Move/Rotate a single cluster in the nucleotide-pose fixture, Apply, then undo; owner state restores but the geometry differs from its original native records.
 - Root cause: topology classification took precedence over pose recovery. A simultaneous staple reclassification admitted a partial occupancy patch and omitted other moved helices; unchanged pose records also admitted lean cluster recovery.
 - Fix: pose recovery takes priority over topology classification; cluster changes with residue poses require full native geometry even when pose records compare equal.
 - Regression: render-diff22pass/1fail became23pass; real partial-response regression8pass/1fail became9pass. Final creation/undo/reopen app5pass, backend19429pass with exact83 baseline failures unchanged. Evidence in the transform plan.
 
 ## ISSUE-159 — Asset publication races autosave and loses its save target (2026-11-01, FIXED)
+
+**Goal audit 2026-12-05 — SAVE-IDENTITY FIX RETAINED; APP EVIDENCE HISTORICAL. Current `part_save_identity.py` retains saved identity confirmation metadata, and the recorded controller/save coordination and real asset flows support the original fix. This batch did not rerun the asset controller, cold replay or app flow. Preserve source/save ownership during unknown publication; if a new save fork appears, retain original path, document/session identity and job receipt before retrying.**
 - Reproducer: File → New, coat a particle, attach biotin DNA, edit an earlier coating row, save/reopen. Autosave replaces source objects during a private job; rebuilt publication drops the existing identity path and subsequent saves can fork the file.
 - Root cause: recipe publication rebuilt authoring from its root without retaining host identity metadata; the asset controller had no coordination with in-flight/queued saves and treated metadata-only object replacement as an authoring change.
 - Fix: retain the exact source identity path/confirmation, wait for in-flight saves, hold new saves through editing/publication, and bind adoption to document/loadout/revision/session. Unknown publication retains the hold until the same job confirms its outcome.
 - Evidence: controller/save/editor focused19pass; real biotin flow passes through upstream edit, undo/redo, library reopen and cold proof (`remaining-assets-browser-library-20261101.log`). Generated app flow also passes (`generated-assets-browser-capture-20261101.log`). Final aggregate validation remains in the campaign handoff.
 
 ## ISSUE-160 — Generated history capture exhausts its unchanged deadline (2026-11-01, FIXED)
+
+**Goal audit 2026-12-05 — CAPTURE OPTIMIZATION RETAINED; SAFE REFUSAL STILL PART OF THE CONTRACT. Current reviewed copy helpers retain exact type/field admission and fallback rather than dropping model fields. The recorded qualification is 29/30 captures and 30/30 publications, not zero refusals or a real-time guarantee. No new capture benchmark was run. Reopen with workload and lock-time evidence if refusals recur; unchanged budgets and correctness must not be relaxed to improve the percentage.**
 - Reproducer: create a generated native part, then edit its graft. The app returned413; all30 original captures failed. The twelve-anchor fixture independently reproduced the deadline refusal.
 - Root causes: generic model/container allocation dominated the source lock; a recursive copy closure retained its memo in a cycle; history header construction repeatedly inspected built-in empty-container factories. Biotin undo copying also allocated its large scalar atom graph under the publication lock.
 - Fix: bounded empty destinations allocate outside the source lock; exact model/crossover/atom copies retain aliases and unknown-field fallbacks. Module-level copy recursion releases acyclic copies immediately; fresh header defaults preserve the original fields-set. Complete undo copies retain history/display data.
@@ -5902,18 +8132,24 @@ HTTP regression covers accepted move, undo, redo and reopen on an organized pose
 - No field, byte/node allowance, deadline, GC policy, molecular formula or geometry lock changed. Scalar-leaf seeding and prefilled dictionaries worsened timings and were removed; failed profiles remain in `.development-artifacts/feature-history-focus/`.
 
 ## ISSUE-161 — Diagnostic history retains final atoms and loses source placement owners (2026-11-01, FIXED)
+
+**Goal audit 2026-12-05 — RECOVERY/DISPLAY FIX RETAINED; AUTHORING BOUNDARY EXPLICIT. Current render classification forces full geometry when atomistic references change. The historical diagnostic recovery evidence below does not make a materialized assembly a valid authored part or authorize recreating private diagnostic feature logs. Current AGENTS publication/process requirements supersede any broader interpretation of those old examples. No structure was generated or republished in this audit.**
 - Reproducer: seek a fully logged FH-27 materialized assembly back to its source bundle or current molecular stage. The final atom reference survived backward seeks; missing source cluster owners made recovered lattice frames invalid.
 - Cause: topology substitution retained live physical references and final cluster lists. Render classification also treated changed atom references as unchanged geometry.
 - Repair: diagnostic snapshot recovery restores its recorded reference, placements and deformations; atom-reference changes require a full render refresh. No candidate solver runs during seeking. Ordinary histories retain their prior reference recovery behavior.
 - Focused regression: missing references before creation, exact return to tip, source-owner roundtrip validation and mandatory molecular render refresh. App qualification is recorded in the FH-27 handoff; no molecular placement or detector changed.
 
 ## ISSUE-162 — Full representation connects an extension's far tip to its host (2026-11-02, FIXED)
+
+**Goal audit 2026-12-05 — DISPLAY CONNECTOR FIX RECONFIRMED. All eight extension-renderer cases passed in this batch (36 total frontend checks, 2.26 s), covering extension-root ordering rather than new molecular placement. Keep the exact S37 → Extension - 0[-5›1] requirement. The historical twelve-root/app result is separate evidence; this display closure does not validate polymer conversion or long-tail chemistry.**
 - User reproducer: 01 Terminal linker, staple S37 position 1 connects to `Extension - 0[-5›16]`; it must connect to `Extension - 0[-5›1]`, as in atomistic views.
 - Cause: the Full renderer sorts extension indices by the parent helix's FORWARD/REVERSE direction. Extension indices instead count away from the attachment; 5′ tails traverse descending indices and 3′ tails ascending indices.
 - Scope: correct rendered connector ordering, including the cross-helix arc; do not move any nucleotide or alter atomistic geometry/topology.
 - Reproduction: actual renderer regression fails for FORWARD 5′ and REVERSE 3′ 16-base tails; single-base controls and the other two orientations pass. Eight extension cases pass after the correction; existing loop/continuation checks make 58 focused passes. Isolated app confirms all 12 roots use ›1, S37's actual Properties labels and Full→Beads→Full recovery; zero browser errors. Complete frontend: 800 files, 9,527 passed / 1 skipped (384.68 s). Evidence: `.development-artifacts/extension-connectivity-20261102/`.
 
 ## ISSUE-163 — Assembly materialization silently converts polymerization strands to extensions (2026-11-02, DEFERRED)
+
+**Goal audit 2026-12-05 — DEFERRED DEFECT CONFIRMED; USER-DECIDED FOLLOW-ON. Current `assembly_flatten._materialize_periodic_strands` still synthesizes `StrandExtension` records. The active polymerization scope memory explicitly says to track dedicated treatment as follow-on and leave production preparation unchanged for now, including no immediate refusal. Next work needs a reviewed dedicated simulation representation preserving polymer identity and process; neither truncation nor ordinary extension substitution is an acceptable inferred solution. No conversion or new structure was run here.**
 - User decision: polymerization strands retain their identity and require dedicated simulation treatment. There is no user-facing convert-overhang-to-extension operation.
 - Current defect: `assembly_flatten._materialize_periodic_strands` completes unmatched terminal staple fragments by synthesizing ordinary `StrandExtension` records. This is reached by assembly simulation preparation and readiness, not only the retired review writer.
 - Required behavior: no implicit conversion and no private agent authoring feature. Preserve source topology/process; do not guess a replacement by truncating, discarding sequence, or restoring synthetic duplex tails.
@@ -5921,12 +8157,16 @@ HTTP regression covers accepted move, undo, redo and reopen on an organized pose
 - Explicit follow-up decision: **“Track the conversion change as follow-on work.”** Leave production simulation preparation unchanged for now; do not add an immediate unsupported-case refusal. Dedicated molecular treatment remains unimplemented; deferral does not approve the existing conversion policy.
 
 ## ISSUE-164 — Long-extension molecular geometry needs further development (2026-11-02, DEFERRED)
+
+**Goal audit 2026-12-05 — DEFERRED MOLECULAR DEVELOPMENT / USER REVIEW. The active scope memory keeps long-extension chemistry separate and scheduled after the feature-log/dependency work, with no authorized arbitrary length cap. The retained piercing/stereochemistry/root issues and failed candidate remain unresolved evidence. Next acceptance needs truthful native reproducers, short/long 5′/3′ controls and concrete molecular review; this audit provides no A/B grant or candidate promotion.**
 - **Separate from the feature-log/dependency overhaul; schedule afterwards.** The user says extensions were intended to be short, and long-tail geometries were never comprehensively developed. No arbitrary length cap is authorized.
 - Retained example: 01 Terminal linker, S37, bond from O3′ of `Extension - 0[-5›3]` to P of `Extension - 0[-5›2]` pierces the former's sugar ring. The long polymer tails themselves came from the rejected conversion in ISSUE-163.
 - Existing diagnostics also expose overstretched 5′ attachment bonds and reversed local C3′ stereochemistry. The isolated internal-linker candidate leaves the roots unchanged and introduces a 0.07524 nm OP2–C4′ contact in the phase stress control; it is not a production solution.
 - Future acceptance: native user-operation reproducers with complete feature logs, appropriate short/long 5′/3′ controls, chemical connectivity, reachable anchors, stereochemistry, ring-piercing/clash checks and representation agreement. Establish dedicated polymerization simulation semantics separately. Preserve phase constants/oracles and require concrete molecular review before promotion.
 
 ## ISSUE-165 — Clash visualizer omits ring piercings and can show a failed read as clean (2026-11-02, FIXED)
+
+**Goal audit 2026-12-05 — DISPLAY REQUEST-LIFECYCLE FIX RECONFIRMED. Clash overlay and progress suites passed alongside extension rendering (36 total tests, 2.26 s). Failure/pending reports must not become a clean zero, and superseded responses must not restore old markers. Historical app counts/screenshots remain separate; no detector run or threshold/coordinate change occurred. Piercing visibility does not repair the underlying geometry tracked in ISSUE-164.**
 - User request: add piercing detection and distinguish it from clashes in the visualizer legend. Existing backbone distance checks cannot detect a bond passing through a nucleotide ring.
 - Repair: the visualizer additionally runs the existing ring detector on the same model used by the atomistic display. Red clash halos and cyan wireframe diamonds mark involved bases independently. The legend gives separate counts and definitions; shared views retain both. A bounded report explicitly displays `200+` when truncated.
 - Identity: preserve extension indices, loop copies and crossover insert indices, rather than mapping these residues to their common anchor. Retained 01 Terminal linker reports zero backbone clashes and one piercing, marking S37's `Extension - 0[-5›3]` and `Extension - 0[-5›2]`.
@@ -5935,6 +8175,8 @@ HTTP regression covers accepted move, undo, redo and reopen on an organized pose
 - Evidence: `.development-artifacts/clash-piercing-20261102/`. Focused qualification: 55 frontend checks and five backend checks. Required SMART: FAST 19,954 passed / 19 skipped; FULL deferred by the existing session gate. Full frontend: 801 files, 9,538 passed / one skipped. Isolated smoke: 23 passed. Lint passes; aggregate FAST timing warning reviewed with zero per-test offenders. Test workspaces, services and reviewed screenshots were removed; source-file hashes remained unchanged.
 
 ## ISSUE-166 — Piercing checks repeatedly rebuild ring triangles and provide no progress (2026-11-02, FIXED)
+
+**Goal audit 2026-12-05 — BOUNDED SCAN/PROGRESS IMPLEMENTATION RETAINED. Current `ring_piercing_scan.py` precomputes ring data and uses bounded batches with actual bond-count progress and cancellation checkpoints; frontend progress/overlay checks passed in the 36-test run. The 74× comparison and platform timings below are historical warm-read/app measurements, not a fresh performance guarantee. Detector equivalence was not rerun here; ISSUE-163/164 remain deferred independently.**
 - Reproducer: the retained 49,086-atom terminal-linker review takes 32.25 s for the combined check; 31.76 s is the ring scan. Profiling identifies 268,742 scalar bond/ring tests and repeated centroid-fan construction.
 - Optimization: precompute ring triangles, query neighbour candidates in bounded bond batches, and vectorize the existing segment/triangle predicates. Preserve ordering, tolerances, shared-atom exclusions and bounded-report semantics. The terminal-linker scan falls to 0.43 s (about 74× faster), with 0.86 s for the combined check; corner 8.82 → 0.36 s. Both saved reports are exactly equal before/after. Timings are unprofiled warm reads, not browser latency guarantees.
 - A 208,000-atom platform still takes 4.40 s. The legend therefore displays a spinner and percentage beside the piercing count after one second. Atom preparation remains 0%; percentage advances from actual scanned heavy-atom bonds. Completed or obsolete requests clear the indicator, poller and ephemeral document-scoped record; cancellation stops at a scan checkpoint.
@@ -5944,6 +8186,8 @@ HTTP regression covers accepted move, undo, redo and reopen on an organized pose
 - Full frontend: 802 files, 9,545 passed / one skipped (383.99 s). Isolated `just smoke`: 23 passed (2.6 min), including console-error and teardown gates; its owned root was verified absent. Lint and memory hygiene pass.
 
 ## ISSUE-167 — Cadnano crossover indicators alias cells across Sweep lattice frames (2026-11-03, FIXED; user review pending)
+
+**Goal audit 2026-12-05 — FRAME-IDENTITY FIX RECONFIRMED; USER VISUAL REVIEW RETAINED. Current crossover keys include lattice frame, row and column; focused cadnano suites passed 14 tests (1.48 s). Historical real-editor/full-suite evidence is not renewed here. MV-55 remains user visual review; the old autoscaffold deferral refers to that checkpoint and must be read alongside the later ISSUE-169 implementation, not as proof it remains unimplemented.**
 - Symptom: staple indicators and Shift-hover scaffold indicators disappear in continued sections of `workspace/test.nadoc`.
 - Cause: `_ensureXoverIndicatorLayout` indexed neighbors by row/column alone. Sweep creates a second lattice frame with the same local cells; the later row overwrote the earlier neighbor. Coverage checks then rejected a destination in the wrong segment.
 - Fix: use frame/row/column identity for both insertion and lookup, preserving the existing crossover tables, strand occupancy rules and click command.
@@ -5951,6 +8195,8 @@ HTTP regression covers accepted move, undo, redo and reopen on an organized pose
 - User review boundary: stop after crossover verification. Autoscaffold's next-valid-site clearance change remains deferred until user review.
 
 ## ISSUE-168 — Attached Sweep appears as a separate helix block in cadnano (2026-11-03, FIXED; user review pending)
+
+**Goal audit 2026-12-05 — CONTINUED-ROW FIX RECONFIRMED; USER REVIEW RETAINED. All eight continued-row cases passed within the 14-test cadnano run. Projection remains read-only and ambiguous/detached segments must remain distinct. MV-56 visual acceptance is not established by this unit run. The later autoscaffold dossier supersedes the earlier implementation-deferred wording without supplying the user’s editor approval.**
 - Symptom: `test.nadoc` displays 20 helix rows although its ten extrusion helices continue through ten attached Sweep segments at bp 55→56.
 - Cause: pathview layout equated one helix record with one display row; separate segment IDs became separate tracks and coaxial arcs.
 - Fix: a read-only continued-row projection uses active Sweep attachment provenance or certified existing longitudinal connections. All native IDs, frames, features and molecular data remain intact. Picking/hover/nicks resolve the member by bp; selection, gutter reordering and painting address all appropriate members. Slice labels match the shared source row. Detached/ambiguous equal-cell segments remain separate.
@@ -5958,18 +8204,31 @@ HTTP regression covers accepted move, undo, redo and reopen on an organized pose
 - Review: MV-56; autoscaffold remains deferred until the user's editor review is complete.
 
 ## ISSUE-169 — Autoscaffold rejects end turns after bow normalization reduces staple clearance (2026-11-03, FIXED; user review pending)
+
+**Goal audit 2026-12-05 — IMPLEMENTED CLEARANCE FIX; USER REVIEW STILL PENDING. The recorded native/browser/replay evidence supports checking final normalized clearance under the unchanged minimum; this audit did not rerun construction or routing. The heading’s user-review requirement is not cleared by automated results. Next review is the named near/far end-turn behavior and retained staples in the actual editor; no new molecular change or numerical constant is authorized.**
 - Reproducer: `test.nadoc`, same-cell 56-bp extrusion plus Sweep to bp 231. Matched near selection chose −3 then normalized to −2, leaving only 2 bp to the staple beginning at 0.
 - Candidate search now checks final normalized sites against the existing 3-bp minimum on both helices and tries the next outward legal site (−12 in this case). Far translation reserves clearance after left-partner normalization and advances all matched pairs together when needed. Local searches check clearance within their existing windows.
 - Preserves crossover/nick rules, lattice tables, continuation bonds, staple strands, recorded history and transaction/extension guards. Regression includes public construction/routing and independent replay; real browser coverage is `frontend/e2e/autoscaffold_clearance.spec.js`.
 - Validation: FAST 19,994 passed / 19 skipped; FULL deferred (no session). Focused clearance 10, continuations 25, seamed 8 passed / 2 skipped; actual browser routing/undo/redo/reload and visual review passed; lint passed. Two timing outliers passed below budget in isolation. Compact evidence and cleanup: `.development-artifacts/autoscaffold-clearance-20261103/validation.json`.
 
 ## ISSUE-170 — Selected internal crossover pairs block one another during drag (2026-11-03, FIXED)
+
+**Goal audit 2026-12-05 — JOINT-DRAG FIX RECONFIRMED IN SOFTWARE. The four crossover-drag cases passed within the 14-test run, covering collective endpoint/occupancy behavior. Recorded public-command and browser replay evidence remains historical. Preserve atomic batch movement and existing lattice/bow constraints; no source design was mutated in this audit.**
 - Reproducer: select the internal scaffold crossovers at 116/117 in `test.nadoc`, then drag to 127/128. Individual moves snap, but the selection does not.
 - Cause: each crossover's candidate search used the other selected crossovers and their original domain intervals as stationary blockers before intersecting legal displacements.
 - Fix: exclude all selected crossover slots from stationary occupancy, then validate all endpoint edits together. Shared domains move both endpoints; each ghost uses the same joint endpoint state and its actual domain track. Existing lattice/bow rules and the atomic recorded batch command are retained.
 - Coverage: joint endpoint/occupancy unit tests (including 20 crossovers and reference overlays), browser canvas gestures against the existing fixture, and a public-command construction/batch-move/publish/reopen/independent-replay regression. Original `test.nadoc` is read-only. Main composition roots LOC delta: 0.
 
 ## ISSUE-171 — Agent publication audit cannot replay saved Main loadout state (2026-11-03, OPEN)
+
+**Goal audit 2026-12-05 — ORDINARY JOURNAL IMPLEMENTED / PROTECTED-LOADOUT CONTRACT.**
+Current document_operation_provenance.md confirms independent source/target replay,
+saved-branch/revision checks and ordinary Main/loadout journaling. It now also documents
+visible Document ops rows, superseding the intake statement that all UI exposure is
+deferred. Protected simulation loadouts and unrecorded legacy wrappers remain uncertified;
+annotations/visuals and animation remain deferred. Next: specify protected-branch provenance
+and separately review any explicit legacy migration. Never invent historical initialization,
+strip physical fields or bypass publication refusal.
 - **November 3 implementation, scoped resolution:** ordinary newly recorded documents now retain a separate semantic operation journal. Main initialization occurs once; repeated autosaves add no operations or visible feature rows. Rename/metadata and loadout create/rename/select/delete use the real routes, including assembly part-loadout routes.
 - The guard independently replays operation inputs, verifies every embedded branch including physical fields, and checks portable head/base revision receipts. Current/native metadata replay and document ownership are preserved through regeneration and branch navigation. No snapshot/import-root exception was introduced.
 - Existing wrappers without recorded initialization are not retrospectively certified. Protected simulation loadouts still lack their dedicated contract and remain refused; ISSUE-171 stays open for those boundaries. UI exposure, annotation/view-volume operations and animation uses are explicitly deferred by the user. See [document provenance](docs/document_operation_provenance.md).
@@ -5986,6 +8245,14 @@ HTTP regression covers accepted move, undo, redo and reopen on an organized pose
 
 ## ISSUE-98 — VR numeric popup buttons miss angled rays (2026-10-20)
 
+**Goal audit 2026-12-05 — SOFTWARE CORRECTION RECORDED / HEADSET ACCEPTANCE.** Current
+SidebarMenu::raySurfacePoint intersects raised controls at their controlDepth before falling
+back to the base panel. That supports the general correction mechanism but is not a current
+physical angled-ray acceptance test. Next review: open the applicable numeric popup in the
+headset, approach above/below its drawn face, verify Cancel leaves value/frame untouched and
+Apply changes exactly the requested value. MV-48 remains open; a direct action callback or
+perpendicular ray alone is insufficient.
+
 - [x] Reproduce against production `SidebarMenu::hit`: aim at the drawn popup face from above/below, then Cancel and Apply.
 - [x] Match hit/control-observation depth to the rendered 0.070 panel-local face; prioritize generic numeric popup controls over disabled background rows.
 - [ ] Physical headset verification after the user's current viewer session ends (MV-48).
@@ -5993,6 +8260,15 @@ HTTP regression covers accepted move, undo, redo and reopen on an organized pose
 Root cause: raised numeric controls used the base panel ray plane. Earlier tests aimed perpendicular rays or invoked Apply directly, masking parallax. Regression covers trajectory and generic numeric edits, unchanged frame/request on Cancel, and requested seek/value on Apply. Existing simulation tour now exercises Cancel before Apply.
 
 ## ISSUE-99 — Atomistic VR frame packing and repeated native style acknowledgement (2026-10-21)
+
+**Goal audit 2026-12-05 — SOFTWARE CORRECTION RECORDED / PHYSICAL COMFORT.** Current main.js
+still routes native representation acknowledgement through ensureRepresentation; the
+representation switcher avoids reapplying an already settled representation. The tracked
+cpd_vr_hitches_20261021.json explicitly excludes startup-confounded observations and leaves
+MV-49 through-lens comfort unverified. Next: review continuity and remaining transport/GPU
+limits with the existing workflow when that physical/CPD session is explicitly selected.
+This audit only read existing records; it does not launch excluded CPD validation or certify
+hitch-free playback.
 
 - [x] Profile the completed CPD jobs and isolate resident 24HB playback from disk reads.
 - [x] Cache immutable local vertex templates; pack current instance matrices/colors directly into Float32 buffers. Geometry, saved coordinates, visibility and material semantics remain unchanged.
@@ -6004,11 +8280,21 @@ Evidence and final validation: `docs/audits/cpd_vr_hitches_20261021.json`, `docs
 
 ## ISSUE-100 — Overhang menu test leaves deferred bindings after jsdom teardown (2026-10-21)
 
+**Goal audit 2026-12-05 — TEST TEARDOWN FIX CONFIRMED BY SOURCE. Current overhang orientation tests await deferred binding and dispatch Escape before DOM teardown. The tracked October 21 audit exists; its full frontend result is historical. Runtime menu code is outside this test-only correction. Reopen with post-suite uncaught output rather than treating passing assertions alone as clean shutdown.**
+
 - [x] Full frontend run: all 8,384 assertions passed, then a `document is not defined` uncaught exception originated from the unchanged overhang-orientation menu test.
 - [x] Test cleanup now drains the zero-delay binding and dispatches Escape through the normal menu lifecycle before removing DOM. Runtime context-menu code is unchanged.
 - Validation is recorded with ISSUE-99 in `docs/audits/cpd_vr_hitches_20261021.json`.
 
 ## ISSUE-101 — Repeated atomistic snapshot rebuild/transfer (2026-10-21)
+
+**Goal audit 2026-12-05 — IMPLEMENTED TRANSPORT / HEADSET ACCEPTANCE.** The tracked
+vr_transform_stream_20261021.json and vr_cpd_playback.md describe lossless absolute
+transforms, base validation and retained geometry buffers, while explicitly preserving
+large-model GPU limits and no physical comfort claim. Next: review current end-to-end
+scene-delivery versus headset-submission cadence and MV-50 through-lens continuity; do not
+infer it from publication acknowledgements. Read-only historical audit only, with no new CPD
+or native session.
 
 - [x] Negotiate lossless absolute transform packets with legacy fallback and immutable full-base validation.
 - [x] Preserve mesh/index/group buffers; alternate fenced instance buffers under the unchanged staging budget.
@@ -6020,6 +8306,8 @@ Main.js task delta: zero. No topology, source-coordinate or geometry-authority c
 
 ## ISSUE-102 — Per-vector stream-read overhead in native transform decoding (2026-10-21)
 
+**Goal audit 2026-12-05 — BOUNDED DECODER OPTIMIZATION RETAINED; PHYSICAL REVIEW OPEN. The tracked final-pass JSON documents up to 1024 instances per read using 48 KiB scratch with exact ordering/finite checks/arithmetic retained. End-to-end improvement and scene medians are historical measurements, not a new native benchmark. MV-50 physical review remains; no CPD repeat, viewer or headset run occurred.**
+
 - [x] Compare original scalar decode with bounded block reads, retaining exact matrix bytes and arithmetic.
 - [x] Validate block boundaries, truncation/nonfinite late blocks and production GL pixel/buffer parity.
 - [x] Measure 24HB P1 end-to-end: native preparation improves ~12%; scene medians unchanged. Decoder-only tuning has diminishing returns.
@@ -6027,6 +8315,14 @@ Main.js task delta: zero. No topology, source-coordinate or geometry-authority c
 
 
 ## ISSUE-103 — Dense trajectory sphere meshes dominate large-model GPU work (2026-10-21)
+
+**Goal audit 2026-12-05 — DEVELOPMENT PROPOSAL / RENDERING FIDELITY REVIEW.** The tracked
+vr_gpu_20261021.json limits its evidence to offline both-eye mesh rendering, and
+vr_cpd_playback.md still describes analytic sphere rendering as the next target. Existing
+ray/capsule picking is not an analytic display renderer. Next: scope a renderer with exact
+centers/radii/colors and stereo, clipping, inside-camera, depth, bond-occlusion and fallback
+validation before runtime performance claims. Group-size sweeps did not establish a
+consistent win; do not silently reduce tessellation or promote the rejected culling variant.
 
 - [x] Reproduce 24HB P1 ball-and-stick/VDW and preserve source-job fingerprints.
 - [x] Add guarded, version-matched native-oriented offline inputs and exact-pixel
@@ -6044,6 +8340,15 @@ docs/audits/vr_gpu_20261021.json. Main.js task LOC delta: 0.
 
 
 ## ISSUE-104 — Burst-prone Smooth playback and repeated GPU attributes (2026-10-21)
+
+**Goal audit 2026-12-05 — PARTIAL PERFORMANCE FIX / RESIDUAL STALLS AND HEADSET REVIEW.**
+The tracked vr_gpu_iterations_20261021.json retains >200 ms scene gaps and an earlier ~1 s
+publication gap, with explicit limits on attributing upstream/queue delay to GPU.
+vr_cpd_playback.md records the later GC isolation while still declining
+seamless-motion/comfort claims. Next: instrument remaining browser encoding, queue and
+publication intervals separately from native scene presentation, then perform MV-51 physical
+review in an explicitly selected session. Retain raw 12 Hz source sampling and the current
+Smooth policy; no CPD validation or runtime alteration in this audit.
 
 - [x] Start Smooth pacing after pair preparation, stretch transitions to at least
   250 ms, and wait for busy publication without catch-up skipping.
@@ -6066,6 +8371,10 @@ Evidence: `docs/audits/vr_gpu_iterations_20261021.json`. Main.js task LOC delta:
 
 ## ISSUE-105 — Close Session smoke leaves operation-progress overlay visible (2026-10-27)
 
+**Core-fix pass 2026-12-05 — FIXED.** Document reset retires document-owned progress immediately, including completed requests awaiting minimum-visible timers and in-flight mutations, without aborting mutations or hiding independent owners. Real Close Session browser coverage passes with held geometry and a late roll response. See `issues_fix_log.md` for validation.
+
+**Goal audit 2026-12-05 — OPEN — INTERMITTENT CLOSE-SESSION CLEANUP / APP REPRODUCTION. The actual smoke test still asserts that #op-progress loses visible after closing a loaded document; current progress UI tracks concurrent owners. Later unrelated smoke passes do not identify the root cause or prove this intermittent report resolved. Next action is the isolated Close Session case with progress-token acquisition/release diagnostics and document-reset timing; do not blindly hide all owners or attribute it to the inventory menu. No browser reproduction was run in this batch.**
+
 - Status: open; observed during Nanobase inventory validation outside the feature workflow.
 - Repro: `just smoke`, `frontend/e2e/smoke.spec.js` test “Close Session from a loaded
   design tears down cleanly”. At line 357, `#op-progress` retains class `visible`.
@@ -6075,6 +8384,15 @@ Evidence: `docs/audits/vr_gpu_iterations_20261021.json`. Main.js task LOC delta:
   regression test and investigate cancellation/progress cleanup separately.
 
 ## ISSUE-106 — Figure detector misses verified diagrams and can identify grids as routing (2026-10-27)
+
+**Goal audit 2026-12-05 — RECONSTRUCTION RESEARCH / COVERAGE AND FALSE POSITIVES.** Current
+image_evaluation.py still states embedded raster routing is unsupported by its vector
+detector. Separate publication_raster_tracing helpers do not establish that the
+article-screening endpoint supports automatic raster reconstruction. Next: recover the
+21-record evaluation, maintain grid/plot negatives and verified routing positives, and
+qualify source registration/direction/nicks/indels before publication. Do not equate
+detected crossover-like pixels with authored connectivity or certify an unsupported native
+reconstruction.
 
 - Open. All 21 verified Nanobase figure records evaluated: only 3 yield candidates.
   Fourteen records have raster routing, which the current vector-only detector cannot trace.
@@ -6086,6 +8404,14 @@ Evidence: `docs/audits/vr_gpu_iterations_20261021.json`. Main.js task LOC delta:
   reviewed direction/nicks/indels; no claim of automatic reconstruction accuracy.
 
 ## ISSUE-107 — NADOC caDNAno-to-oxDNA geometry differs from converter-matched deposited starts (2026-10-27)
+
+**Goal audit 2026-12-05 — SCIENTIFIC COMPARISON / NO ROOT CAUSE ESTABLISHED.** The recorded
+trial comparison excludes loop-copy alignment and one deposited start has nonzero simulation
+time. These are material comparison limits, not proof that either exporter is physically
+wrong. Next: recover exact source/config/converter hashes, qualify directed mapping
+including loop copies and compare positions/orientations in a shared frame before proposing
+placement changes. No converter rerun, external retrieval, simulation or geometry promotion
+here; native provenance and molecular authorization remain independent requirements.
 
 - Open investigation; no production geometry modification authorized or made.
 - Ten native-file trials: equal particle counts/strand-length multisets and zero mismatches
@@ -6100,6 +8426,8 @@ Evidence: `docs/audits/vr_gpu_iterations_20261021.json`. Main.js task LOC delta:
 
 ## ISSUE-108 — oxDNA nucleotide walk omitted forced-ligation inserts (2026-10-28)
 
+**Goal audit 2026-12-05 — EXPORT WALK FIX RETAINED. Current oxDNA exporter indexes forced ligations as part of insertion handling, consistent with the recorded full directed-endpoint correction. The six-case and native sequence/backbone verification below are historical, not a new simulation/export run. Preserve unique particle keys and crossover ownership; no placement formula or sequence was changed by this audit.**
+
 - [x] Fixed. Gerling Fig.S1's saved design contains forced ligations carrying TT;
   the canonical exporter emitted only inserts belonging to crossover records,
   shortening published staples despite the insert sequence remaining in the file.
@@ -6112,6 +8440,8 @@ Evidence: `docs/audits/vr_gpu_iterations_20261021.json`. Main.js task LOC delta:
 - No atom-placement formula, molecular phase constant, or simulation was changed.
 
 ## ISSUE-109 — Linker authority test triggers persistent placement review (2026-11-02)
+
+**Goal audit 2026-12-05 — ACKNOWLEDGED INCIDENT FIX RETAINED; NO NEW GLOBAL CLEAR CLAIM. The portable review for 20261103T064355-2dbec3347e96 is present and records absent-boundary decorative connector suppression with unchanged native inputs. It explicitly excludes physical-headset and new molecular-placement comparison. This audit did not acknowledge another incident or run the current global audit check; the historical clear result must not be reported as present global state.**
 
 - [x] Resolved 2026-11-03 after user-authorized review. October 29 commit
   `9cbbf654` reused zero-scale DS connector meshes for playback, including when
@@ -6127,7 +8457,15 @@ Evidence: `docs/audits/vr_gpu_iterations_20261021.json`. Main.js task LOC delta:
   `python3 -m tools.native_placement_audit check` reports clear. Immutable original
   evidence retained; portable acknowledgement is in `tools/native_placement_audit/reviews/`.
 
-## ISSUE-110 — Trajectory buffer expectation differs from actual fill (2026-11-02)
+## ISSUE-110 — [x] Trajectory buffer expectation differs from actual fill (2026-11-02)
+
+**Audit 2026-12-05 — RESOLVED.** The current regression explicitly accounts for 12-byte
+Float32 frames: the 8-frame seed plus four 16-frame pages retain 72 frames within 900 bytes.
+It also verifies exact requested-frame availability, eviction and the byte ceiling. All
+eight `frontend/src/scene/trajectory_stream.test.js` cases pass on this audit. The old
+24-frame expectation was stale; this does not claim unlimited trajectory buffering.
+Historical intake below is retained; superseded status statements do not override this
+audit.
 
 - [ ] Open. `just test-frontend` failed `trajectory_stream.test.js:108`: expected
   buffered 24, received 72, with limited=true and complete=false.
@@ -6136,6 +8474,8 @@ Evidence: `docs/audits/vr_gpu_iterations_20261021.json`. Main.js task LOC delta:
 
 
 ## ISSUE-172 — Master relaxation bypasses replayable import history (2026-11-03, FIXED)
+
+**Goal audit 2026-12-05 — REPLAYABLE RELAXATION INTEGRATION RETAINED. The tracked November 3 integration audit records private-session Make Cluster/Move/Rotate publication, independent proof and optional-import save/reopen acceptance. Unsupported fits preserve the import and explanation; numerical fitting alone is not authoring history. No optimizer, import, molecular structure or replay was executed by this audit. Reopen with pinned import identity and exact failing recorded step if it recurs.**
 
 - [x] Merge integration reproduced two missing scadnano relaxation responses: the
   replayable import returned before the newly added option ran. The new manual
@@ -6150,6 +8490,8 @@ Evidence: `docs/audits/vr_gpu_iterations_20261021.json`. Main.js task LOC delta:
 - Validation and cleanup: [final master integration audit](docs/audits/feature_history_merge_20261103.md).
 
 ## ISSUE-178 — Autostaple shadows source cells after sweep continuation (2026-11-04, FIXED)
+
+**Goal audit 2026-12-05 — FRAME-SCOPED ROUTING FIX RETAINED; NESTED TEST RACE FIXED IN THIS AUDIT. The historical routing/replay result remains bounded to recorded frame-scoped semantics; original loadout provenance refusal is not cleared. Current tour tests still patched shared subprocess.Popen, matching the nested November 5 race. Added a module-local subprocess namespace and an assertion that the global launcher remains unchanged; all 55 tour tests passed (4.77 s), without launching VR. Nested capture-budget observations remain intermittent safe refusals, not permission to raise limits; retain failing order/timing if they recur.**
 
 `workspace/test.nadoc` has two lattice frames with the same ten cells. The saved
 full-autostaple placed 193 staple crossovers in the sweep and zero in the source
@@ -6193,6 +8535,12 @@ Evidence: `.development-artifacts/scaffold-sequence-scope-validation.json`.
 
 ## ISSUE-179 — Live oxDNA intermittently stalls despite smooth playback (2026-11-09)
 
+**Deeper follow-up 2026-12-05 — MIXED — SNAPSHOT FAILURE DIAGNOSTICS FIXED.** The producer already retained the last valid frame identity on capture failure, but the UI ignored its error and reported healthy Live status; successful captures also retained the stale error indefinitely. The worker now clears capture errors on success; the UI reports snapshot unavailable/retrying and resumes normal presentation after recovery. The fake-engine capture regression, 38 controller tests and real-display browser error/recovery check pass. Native slow-producer/transport acceptance still needs a matched job trace; no new scientific run was launched.
+
+**Core-fix pass 2026-12-05 — MIXED.** Live playback no longer caps measured producer cadence at two seconds. The first interval initializes cadence, later intervals smooth it. A steady three-second producer regression runs 120 simulated seconds without underruns. Playback/controller and real display checks with intercepted frames pass; no new native simulation was run, so MV-59 remains unqualified. See `issues_fix_log.md` for validation.
+
+**Goal audit 2026-12-05 — LIVE SOFTWARE FIX RETAINED; MV-59 VISUAL CONFIRMATION OPEN. Current Live adoption uses frame identity (with burst fallback), consistent with the atomic snapshot/queued-playback correction. Deterministic capture/jitter results below remain historical; this batch ran no native simulation or new playback checks. Next acceptance must observe native Live timing/queue behavior and distinguish source, network and render stalls using the existing diagnostics.**
+
 - **Status:** fixed in code; native-simulation visual confirmation remains MV-59.
 - **Cause:** burst count advanced before captured positions were published. Polls
   during capture could tag old positions with the new count and cause the browser
@@ -6214,6 +8562,8 @@ Evidence: `.development-artifacts/scaffold-sequence-scope-validation.json`.
 
 ## Zoom volume persistence and animation output (2026-11-10)
 
+**Goal audit 2026-12-05 — ZOOM PERSISTENCE/COMPOSITION FIX RETAINED; BROAD DEBT SEPARATE. Recorded browser evidence covers stable display-only definitions, fullscreen placement and exported inset pixels. This batch did not rerun save/export or author a document. Preserve serialized request ownership and distinguish the separate smoke progress/assembly setup failures from zoom functionality. Reopen with the exact part/assembly identity, inset ID and saved/frame state if persistence or composition regresses.**
+
 - [x] Per-entry +/- magnification was camera-local, zoom definitions disappeared
   on document reload, and video export copied the main canvas without inset canvases.
   Fullscreen presentation excluded overlays appended outside its viewport subtree.
@@ -6228,6 +8578,8 @@ Evidence: `.development-artifacts/scaffold-sequence-scope-validation.json`.
 
 ## MAGICDNA-SCAFFOLD-POINTER-20261126 — [x] Native crossover predecessor corruption
 
+**Goal audit 2026-12-05 — EXACT-ANCHOR INTERCHANGE FIX CONFIRMED BY SOURCE. Current prepare_matlab patch writes the prior-pointer row before advancing Z0, matching the recorded native reciprocity failure. Historical MATLAB exports and upstream Hinge.mat restoration remain the acceptance evidence; no MATLAB/native export or source download ran. Preserve directed edge verification and avoid interpreting this pointer fix as a geometry change.**
+
 Native MagicDNA 2 `ConvertScafSQ/HC` assigned the current bp to `Z0` before
 writing the preceding nucleotide pointer at each crossover. Actual native exports
 failed reciprocity (6HB: helix 1, bp 16). The reproducible exact-anchor patch in
@@ -6238,6 +8590,15 @@ its default `Previous Mechanism/Hinge.mat`; restoring the existing upstream
 example fixes GUI startup. Details: `docs/magicdna_interchange.md`.
 
 ## JOIN-CORNER-AUTOROUTE-20261128 — [ ] Seamless routing after a whole-face Join
+
+**Goal audit 2026-12-05 — ACTIONABLE ROUTING / DISTINCT FROM END-TO-SIDE.** Current
+tests/test_join_corner.py still expects Routing would change forced ligation and exact
+source preservation. corner_scaffold_policy.native_corner_links explicitly excludes
+mode=free, so ISSUE-323 End-to-side seam discovery does not establish closure for this
+whole-face free Join. Next: preserve exact authored seam ownership in the supported
+whole-face routing contract, with versioned replay and an exact failure-to-success
+regression. Joining already-routed bundles remains a separate deferred policy decision; no
+topology interpretation or guard weakening is authorized by this audit.
 
 - Reproduction: Extrude two square 4HB precursors, Bevel their end faces, apply
   Corner-style Join, then run seamless autoscaffold. Covered by
@@ -6251,6 +8612,15 @@ example fixes GUI startup. Details: `docs/magicdna_interchange.md`.
   Native molecular placement and helix-phase constants are unchanged.
 
 ## CORNER-FAST-FIT-20261128 — [~] Faster placement requires whole-model rejection and cold-operation qualification
+
+**Goal audit 2026-12-05 — PERFORMANCE TARGET OPEN / CANDIDATE REVIEW.**
+docs/corner_cold_load_performance.md still states the five-second cold target is unmet;
+recorded full calculations are approximately 13-22 seconds, and corner-fast-fit candidate
+evidence is present locally. Persistent cache reuse is a warm-load improvement, not
+cold-operation qualification. Next: separately review candidate geometry/whole-model vetoes,
+straight-projection failures and complete-operation cold timing. No candidate promotion,
+golden update or new geometry comparison was performed. This shares the projection failure
+family with CORNER-SQUARE-PROJECTION but is not a duplicate of its performance scope.
 
 - Target: all relevant Corner operations below five seconds from a cold start.
   Current production still misses this target; atom-build timing alone is not
@@ -6282,6 +8652,14 @@ example fixes GUI startup. Details: `docs/magicdna_interchange.md`.
 
 ## CORNER-PATTERN-FIT-20261128 — [ ] Patterned Corner inserts bypass specialized recognition
 
+**Goal audit 2026-12-05 — MOLECULAR REVIEW / PROVIDER OWNERSHIP.** Current
+corner_insert_links still requires an operation-owned :seam: prefix and 24-hex suffix; it
+does not resolve ordinary remapped pattern ownership. The local corner-scaling
+results/summary are present. Replaying a pattern does not prove copied atoms use the same
+provider. Next: recover copied-seam lineage and compare exact original/copy placement using
+a compliant review process before changing dispatch. No blanket prefix relaxation, new
+geometry or production provider change in this audit.
+
 During the requested cross-section benchmark, the unchanged
 `workspace/corner_test.nadoc` contains 72 forced seam links with 200 inserted
 bases. `corner_insert_links` recognizes only the original 36 links / 100 bases;
@@ -6298,6 +8676,15 @@ alone does not establish equivalent placement of patterned seam atoms. Evidence:
 
 ## CORNER-SQUARE-PROJECTION-20261128 — [ ] Square Corner Straight projection can contain non-finite atoms
 
+**Goal audit 2026-12-05 — MOLECULAR REVIEW / COMPLETE-OPERATION FAILURE.** Current
+crossover_extra_base_frame has bow/cross-product fallbacks but still divides by norm_y after
+the second cross; a zero line direction is not established as safe. This source inspection
+is not a rerun of the failing square commands. scripts/study_square_corner_units.py remains
+available. Next: isolate the exact degenerate input and qualify both authoring and response
+generation, preserving native placement until an authorized candidate is demonstrated. Do
+not silently choose a new molecular frame or count a committed mutation with a failed
+response as success.
+
 The square template study reproduced a native direct-create response failure for
 16 helices, 203 bp, 90° Corner: 2 rows × 8 columns at direction 0°/bp101 and
 direction 90°/bp100 or bp101. `atomistic_helpers.py` divides by a zero frame-normal
@@ -6312,6 +8699,8 @@ both complete native reconstruction and independently replay. Reproduce with
 
 ## ISSUE-278 — [x] Pending Corner search with no placement broke status polling (2026-11-28)
 
+**Goal audit 2026-12-05 — NULL-GEOMETRY RESPONSE FIX RETAINED FROM RECORDED REGRESSIONS. The two documented status cases distinguish absent geometry from retained provisional placement; this batch did not rerun the background search or app check. No molecular fitting or validation changes are implied. Reopen with the actual pending worker payload and status response if polling fails before placement exists.**
+
 The background Corner worker can persist `geometry: null` while an off-table fit
 has not produced a placement. The status route unpacked that value as a mapping,
 returning HTTP 500 during the search. The 2x3, 82-degree running-app check caught
@@ -6323,6 +8712,8 @@ The exact-lookup case did not encounter this intermediate state. This is a fix t
 response construction, with no topology, molecular placement or validation changes.
 
 ## ISSUE-265 — D014 length-only image screen includes scaffold strokes (2026-11-26)
+
+**Goal audit 2026-12-05 — PARTIAL — IMAGE SCREENING FIX; RASTER ROUTING REVIEW OPEN. Current anchor mapping admits classified staple traces and counts excluded scaffold paths instead of reverting to unclassified strokes. The three source matches remain rejected scaffold evidence, not candidate staple placements. Ambiguous junctions/endpoints remain unresolved; next work needs supported continuity/endpoints rather than hue-only topology. No source image reinterpretation or native structure generation occurred.**
 
 - **Status:** fixed for scaffold/staple screening and conservative connected tracing.
   Full raster routing remains incomplete at ambiguous junctions and endpoints.
@@ -6345,6 +8736,8 @@ response construction, with no topology, molecular placement or validation chang
 
 ## ISSUE-266 — Pattern browser checks click a cluster colour control (2026-11-27, FIXED)
 
+**Goal audit 2026-12-05 — BROWSER TEST TARGET FIX CONFIRMED BY SOURCE. Current linear-pattern browser selection clicks the row at x=10/y=12, avoiding the color control while retaining real input. The historical circular/viewport checks support the bounded harness correction; no fresh browser was launched. A failed test should retain canonical selection and hit target before blaming pattern authoring.**
+
 The part linear-pattern and circular-confirm checks clicked the centre of the
 cluster row. With the current sidebar width that point hits the colour button,
 which deliberately stops selection propagation; the tool correctly remains in
@@ -6353,6 +8746,14 @@ circular-axis check passes. Target the row's left selection area explicitly;
 retain real mouse input and all preview, construction, history and undo assertions.
 
 ## ISSUE-267 — Part autosave invalidates an unchanged pattern draft (2026-11-27)
+
+**Goal audit 2026-12-05 — ACTIONABLE EDITOR LIFECYCLE / SOURCE GUARD RETAINED.** The
+existing report concerns a part draft opened before a later autosave revision, not assembly
+pattern refresh. Earlier Extrude save coordination shows a relevant existing mechanism but
+is not proof it is wired into both pattern panels. Next: inspect linear/circular draft
+lifetimes and reproduce autosave during an open draft; reuse appropriate coordination and
+preserve revision/session refusal for actual edits. Waiting for a prior autosave in the
+fixture is only setup containment, not a production fix. No guard weakened.
 
 Open: the existing part `save-workspace` path increments the design revision;
 metadata polling advances the frontend watermark without replacing the displayed
@@ -6366,6 +8767,15 @@ refresh their authoritative context at open and retain revision/history guards.
 
 ## ISSUE-268 — Assembly exit smoke setup times out scanning thin rods (2026-11-27)
 
+**Goal audit 2026-12-05 — ACTIONABLE BROWSER HARNESS / CANONICAL SCAN INVESTIGATION.**
+Current assemblyInstanceCandidates performs roughly 3,300 in-page raycasts over a fine grid;
+its comment that density is free is not performance evidence. assembly_exit_cleanup still
+invokes the full loadAssemblyWithParts path before the exit it intends to test. Next: use a
+genuine rendering-readiness prerequisite for exit cleanup and retain raycast/picking
+coverage in tests that actually need it. Reproduce current setup timing and verify real
+exit/console cleanup with the unchanged timeout. Link repeated Nov 25–28 observations here;
+retain other setup stages and workspace teardown as separate defects.
+
 Open: `assembly_exit_cleanup.spec.js` exhausts its 60-second timeout in
 `scene_harness.assemblyInstanceCandidates` / `_enterAssemblyAndFrame`, before the
 exit action. Reproduced both in `just smoke` and alone with one worker in an
@@ -6377,6 +8787,8 @@ checks passed (two experimental autostaple cases skipped).
 
 ## MERGE-20261127 — Corner reference-coordinate baseline failures
 
+**Goal audit 2026-12-05 — OPEN — BASELINE GEOMETRY REVIEW. Four approved-coordinate failures reproduced on both integration and baseline according to the retained evidence; unrelated suite passes do not clear them. No coordinate reference, tolerance or molecular file was altered. Next review must bind the current native inputs/output deltas to the approved reference and establish authorization before any molecular correction; no numerical revalidation was run here.**
+
 During worktree synchronization, all four approved-coordinate cases in
 `tests/test_corner_seam_placement.py` failed on both the integrated worktree
 and isolated baseline `3853b8f7` (before the remaining-worktree snapshot).
@@ -6386,6 +8798,15 @@ The integrated assembly-pattern backend tests, 182 focused frontend tests and
 terminal-T, forced-TT and extension-plane motif suites passed.
 
 ## HINGE-FLEX-MARKS-20261129 — [ ] Autoscaffold leaves flexible markers on removed scaffold strands
+
+**Goal audit 2026-12-05 — ACTIONABLE REFERENCE INTEGRITY / LEGACY SOURCE LIMIT.** Current
+hinge_router.py has no direct flexible_segment_marks remap; other Join routing and explicit
+flexible-choice capture are separate consumers and do not prove this defect resolved. Next:
+construct a compliant recorded regression preserving each marker by directed nucleotide
+identity through rerouting, refresh derived connections, and assert no dangling
+strand/domain reference. Do not merely drop marks or infer full legacy history from a
+successful routing invariant. The old source remains diagnostic evidence, not a publishable
+rebuilt part.
 
 Read-only compatibility audit of `workspace/Hinge_test.nadoc`: public seamed
 Autoscaffold routes30 scaffold strands to1 with58 crossovers, preserves all6
@@ -6406,6 +8827,10 @@ replay remains unverified and no derived part was published.
 
 ## ISSUE-279 — Partial video endpoint rounds to frame grid (2026-11-29)
 
+**Core-fix pass 2026-12-05 — FIXED.** Partial endpoints omit constant-frame-rate metadata for both formats. MediaBunny 1.61.3 is pinned with an idempotent postinstall patch emitting explicit WebM BlockDuration for variable-rate video. Vite consumes patched ESM directly to avoid stale optimized dependencies. Real encode/demux checks verified WebM and MP4 durations of 0.25 and 0.30 seconds at 10 FPS; whole frames retain FPS metadata. See `issues_fix_log.md` for validation.
+
+**Goal audit 2026-12-05 — PARTIAL — MP4 FIX RETAINED; WEBM ENDPOINT ROUNDING OPEN. Current encoder omits fixed-FPS track metadata only for partial MP4 endpoints; WebM retains it. This matches the documented muxer limitation and must not be marked globally resolved from mocked frame timestamps. Next work requires actual WebM duration/BlockDuration support and browser-encoded measurement at a partial endpoint, preserving full-frame behavior.**
+
 Browser encoding of 0.25 s at 10 fps yielded 0.20 s in new MP4 and 0.30 s in
 existing WebM. Fixed-FPS track metadata selects an MP4 timescale equal to FPS
 and rounds WebM packet durations; mocks did not expose muxer quantization.
@@ -6417,6 +8842,8 @@ frame of rounding); full-frame WebM and MP4 regression coverage is retained.
 
 ## ISSUE-280 — Test backend reaped a live video pod (2026-11-30)
 
+**Goal audit 2026-12-05 — INCIDENT CONTAINMENT RETAINED; NO REMOTE RECOVERY ACTION. Current RunPod supervisor explicitly excludes signed video rental names from simulation reaping, and standard browser config disables startup autoconnect. The lost-frame incident remains real historical impact, not a provider failure. Regression results below do not establish recovery of the missing frames. No cloud access, paid pod, job mutation or new incident message was initiated.**
+
 An isolated browser-test workspace still inherited the installation identity and
 stored RunPod key. Startup autoconnect found no local video receipt and the
 simulation orphan reaper terminated active video pod k77o8vp1tbfq18. User job
@@ -6427,7 +8854,15 @@ watchdog, deadline and exact-job recovery. Both standard browser-test configs
 explicitly disable startup autoconnect. Regression coverage includes an empty
 second workspace and existing simulation orphan/adoption behavior.
 
-## ISSUE-281 — Cloud worker completion raced its controller poll (2026-11-30)
+## ISSUE-281 — [x] Cloud worker completion raced its controller poll (2026-11-30)
+
+**Audit 2026-12-05 — RESOLVED.** Current `backend/video/controller.py::worker_snapshot`
+reads exit before progress.
+`tests/test_video_history.py::test_worker_finishing_between_polls_is_not_a_failed_exit`
+explicitly completes the worker between those reads and is included in the audit run. This
+reconciles the already-completed matching fix-log entry; no cloud job or paid retry was
+launched. Historical intake below is retained; superseded status statements do not override
+this audit.
 
 A worker could finish encoding while the controller downloaded checkpoints from
 an earlier progress receipt. Reading the exit marker afterward paired a clean
@@ -6438,7 +8873,13 @@ focused asynchronous snapshot test covers completion between reads. Failed
 trial cost remains in the comparison ledger; retries use the remaining original
 combined $1 allowance, with fresh identical frames for fair timing.
 
-## ISSUE-282 — Smooth EM omitted from export palette refresh detection (2026-11-30)
+## ISSUE-282 — [x] Smooth EM omitted from export palette refresh detection (2026-11-30)
+
+**Audit 2026-12-05 — RESOLVED.** All five current `frontend/src/scene/em_export.test.js`
+cases pass, including populated Smooth EM volumes and hidden-parent/material visibility. The
+matching fix-log entry records earlier actual trajectory/crossfade WebGL and OptiX export
+checks. No new EM calculation or molecular change was made during this audit. Historical
+intake below is retained; superseded status statements do not override this audit.
 
 `hasVisibleEM` checked only point clouds. Smooth trajectory fields contain volume
 meshes, so the raster/video frame session could advertise that its palette did
@@ -6449,6 +8890,8 @@ real trajectory-to-Appearance export checks cover session integration.
 
 ## ISSUE-283 — RunPod video runtime omitted compiled Smooth EM sources (2026-11-30)
 
+**Goal audit 2026-12-05 — RUNTIME BUNDLE FIX CONFIRMED BY SOURCE; FRESH PAID BOOTSTRAP UNQUALIFIED. Current package allowlist includes native/smooth_em; bootstrap installs g++ and invokes build_smooth_em.py. These support the packaging fix but do not substitute for a fresh worker acceptance receipt. Keep that deployment qualification explicit; no paid bootstrap was launched.**
+
 The production runtime allowlist included the build script but omitted
 `native/smooth_em`, and bootstrap never compiled it. A fresh worker could not
 use the new compiled preparation/evaluator. Include sources, install g++, build
@@ -6456,6 +8899,8 @@ the library and require native EM after that stage. Bundle-content regression
 and shell syntax pass; no fresh paid RunPod bootstrap was launched for this fix.
 
 ## ISSUE-284 — [x] Cloud video benchmark scene reproducibility (2026-11-30)
+
+**Goal audit 2026-12-05 — SCENE REPRODUCIBILITY FIX CONFIRMED BY SOURCE. Current design renderer stores requested axis visibility and reapplies it to rebuilt helix controllers, matching the December 1 root cause. Historical 7-mesh captures establish the bounded correction; prior 241-mesh GPU rankings remain invalid. No new cloud benchmark or ranking was produced. Use exact frozen mesh/light/field manifests for future comparisons.**
 
 Identical frozen inputs previously yielded241 versus7 native meshes across starts.
 The extra234 are display axis cylinders; the remaining7 meshes and EM fields match
@@ -6476,7 +8921,30 @@ View → Helical axes toggle across rebuilds). Verified in the isolated backend
 worker: Plasmonic animation 1 packages 7 meshes (was 241) and frames match the
 in-tab render. Earlier cloud GPU rankings recorded with the extra meshes stay invalid.
 
-## ISSUE-285 — [ ] Ordinary animation video export references undeclared callbacks (2026-11-30)
+## ISSUE-285 — [x] Ordinary animation video export references undeclared callbacks (2026-11-30)
+
+**Fix 2026-12-05 — RESOLVED / BROWSER VERIFIED.** Removed the two
+undeclared callback arguments from ordinary `captureVideo`'s encoded handoff.
+New MP4 and WebM regressions both reproduced `ReferenceError: onArtifact is not
+defined` before the fix, then passed with frame rendering, encoded-blob download,
+filename and player-stop assertions. Focused export, encoder and save-destination
+suites: **50 passed**. Follow-up `animation_video_export.spec.js`: **1 passed**
+in Chromium using isolated running app servers. The real Animations-tab controls
+exported MP4 (8,157 bytes) and WebM (10,193 bytes), both 676×634 and 0.4 seconds;
+both downloads decoded and played to completion. No encoder mock in this browser
+check. It covers the download fallback, not the interactive OS save picker.
+The earlier localhost refusal was sandbox-restricted access; both dev endpoints
+responded HTTP 200 outside the sandbox. Browser acceptance used dedicated test
+servers to preserve the user's live session. Downloads were deleted and artifact
+cleanup checked. This supersedes the actionable-defect status below.
+
+**Goal audit 2026-12-05 — CONFIRMED / ACTIONABLE SOFTWARE DEFECT.** Current captureVideo
+still passes undeclared onArtifact and onFrameTiming to _captureEncoded in the non-GIF
+branch. _captureEncoded does not consume either callback, while capturePhotoVideo declares
+and handles its own callbacks separately. Next: reproduce ordinary MP4/WebM export with a
+mocked encoder regression, remove the stray arguments or implement an explicit supported
+callback contract, then verify the ordinary Animations-tab route in the app. No fix or app
+acceptance is claimed by this audit.
 
 Static inspection during dedicated Appearance sidebar integration found
 `captureVideo` in `frontend/src/scene/export_video.js` passing `onArtifact` and
@@ -6488,6 +8956,8 @@ MP4/WebM route before fixing and add a focused regression.
 
 ## ISSUE-286 — [x] Native video owner falsely considered dead after WSL clock shift (2026-11-30)
 
+**Goal audit 2026-12-05 — PROCESS-IDENTITY FIX CONFIRMED BY SOURCE. Dedicated/local/controller receipts now record owner_start_ticks and recovery uses PID plus Linux start ticks when present, avoiding wall-clock creation-time drift. The deliberate wrong-wall-clock regression remains historical evidence, not a live owner probe. No process was signalled or job status rewritten in this audit.**
+
 Real sidebar validation observed the same live PID with `psutil.create_time()`
 changing by one second between the owner and API processes. A creation-time-only
 receipt triggered a false interrupted-job status. Dedicated jobs now record Linux
@@ -6496,6 +8966,8 @@ the existing PID-plus-start-ticks identity check. Focused regression deliberatel
 makes the wall-clock creation time wrong while preserving the live start ticks.
 
 ## ISSUE-287 — [x] Video history absent until Appearance lighting enabled (2026-11-30)
+
+**Goal audit 2026-12-05 — HISTORY ACCESS FIX RETAINED; CURRENT UI CHECKS PASS. Photo mode now constructs its panel during initialization rather than only on entry; video-history/local-export/progress suites passed 18 cases (1.88 s). The real saved-MP4 reload check below remains historical, not a new browser run. Opening history must not change lighting or molecular state; reopen with actual fieldset/host visibility if access disappears.**
 
 A real native export completed after browser reload, but video history could not
 be reopened: `initPhotoMode.enter()` lazily constructed the entire Appearance
@@ -6507,6 +8979,8 @@ state or rendering setting is changed merely to open history.
 
 ## ISSUE-288 — [x] Pausing a building WebGL preview leaks an abort rejection (2026-11-30)
 
+**Goal audit 2026-12-05 — ABORT OBSERVATION FIX RETAINED FROM RECORDED INTEGRATION EVIDENCE. The documented correction observes early cancellation without replacing the rejected promise needed by the BVH race. This batch did not reproduce the pause-during-snapshot browser timing. Keep unhandled-page-error checks active; a new regression must distinguish expected cancellation from an unobserved promise rather than suppress AbortError globally.**
+
 The full native sidebar flow completed rendering, resume, reload, playback and
 download, but Playwright collected two unhandled `AbortError` events. The WebGL
 engine creates a cancellation promise before awaiting its asynchronous scene
@@ -6516,6 +8990,8 @@ handled. Attach a rejection observer immediately, retaining the original rejecte
 promise for the BVH race. Do not suppress page errors in the integration test.
 
 ## ISSUE-289 — [x] Trajectory-only animation unnecessarily replayed build state −1 (2026-11-30)
+
+**Goal audit 2026-12-05 — UNPINNED TRAJECTORY FIX RETAINED. Current player explicitly limits history baking to history pins, and the trajectory suite passed 62 cases in this batch. The design/trajectory handoff retains buffers and resume state; it does not author history. Historical Plasmonic reproduction remains separate. Explicit history pins still require replay and must not be bypassed to avoid a preparation refusal.**
 
 Plasmonic_test.nadoc animation 1 has four camera keyframes followed by a smooth
 oxDNA trajectory, with no feature-history pins. Adding that trajectory made the
@@ -6532,6 +9008,8 @@ cover no-history-fetch playback, initial camera handoff, retained frames and res
 
 ## ISSUE-290 — [x] Dedicated export must await unsmoothed trajectory pages (2026-11-30)
 
+**Goal audit 2026-12-05 — EXACT EXPORT SETTLEMENT RECONFIRMED. Current trajectory settlement awaits `showFrameForExport` for exact unsmoothed frames; the 62-case trajectory suite passed. Live coarse-frame policy remains distinct. This validates request settlement, not a new encoded movie or native rendering benchmark.**
+
 The synchronous trajectory showFrame path can start a page fetch and return before
 painting it. Smooth keyframes already await their interpolation endpoints, but an
 unsmoothed keyframe's settle could finish before its saved frame was ready. The
@@ -6542,6 +9020,8 @@ waits rather than capturing the previous displayed frame.
 
 ## ISSUE-291 — [x] Appearance video progress hidden or stalled during local preparation (2026-11-30)
 
+**Goal audit 2026-12-05 — PROGRESS/CANCELLATION UI FIX RECONFIRMED. Current video stage/history/backend-local suites passed 18 tests, covering preparation-stage presentation and backend-owned requests. Historical visual/footer/transfer behavior was not rerun in a browser. Retain immediate job ownership and cancellation during preparation; no paid transfer or local render was started.**
+
 Local export opened modal progress while its sidebar job stayed at zero during
 preparation. Connect the shared session to the local job card immediately,
 including within-frame native progress. Keep the footer visible while settings
@@ -6550,12 +9030,16 @@ Cancel aborts local preparation as well as requesting worker cancellation.
 
 ## ISSUE-292 — [x] In-progress video history cannot preview completed checkpoints (2026-11-30)
 
+**Goal audit 2026-12-05 — CHECKPOINT PREVIEW UI FIX RECONFIRMED. Current history cards expose Preview so far, disable redundant encode requests until the prefix grows and retain cached playback actions; history tests passed in the 18-test run. Actual encoding/cache artifact production was not exercised here. Partial previews remain separate from final movie receipts and must be requested explicitly.**
+
 Add an explicit Preview so far action for native and RunPod jobs with saved frames.
 Encode only on request; cache the result separately from the final movie and
 renderer receipts. Disable another encode until the available completed prefix
 exceeds the cached preview count. Cached playback does not encode again.
 
 ## ISSUE-293 — [x] Cancelled video history hides saved-output actions (2026-11-30)
+
+**Goal audit 2026-12-05 — UNFINISHED-JOB ACTION FIX RECONFIRMED. Current terminal unfinished cards offer Open folder and conditional partial download, disabled when no completed frames exist. Video history tests passed. This audit did not open user directories or encode/download files; cached partial output must remain clearly named and cannot be reported as a completed export.**
 
 Completed-only card actions hid Open folder even though the backend could open a
 cancelled job's directory. Terminal unfinished jobs now expose the existing styled
@@ -6564,6 +9048,8 @@ encode the completed prefix on request or reuse its cached MP4, with a partial_
 filename. Jobs without frames have the download button disabled.
 
 ## ISSUE-294 — [x] Static EM disappears when animation enters a trajectory (2026-11-30)
+
+**Goal audit 2026-12-05 — EXPLICIT TRAJECTORY EM FIX RECONFIRMED IN SOFTWARE. The current keyframe control persists Include EM analysis and optical settings; player forwards explicit EM intent and trajectory tests exercise settlement. Trajectory/control/gold suites passed 69 cases (1.85 s). No EM batch was computed. Requested missing fields must still fail export; preserving stale static fields is not an acceptable substitute.**
 
 Read-only diagnosis of cancelled Plasmonic job 02c77437a78c4323bca4e0371f501d87:
 the captured package explicitly changes smoothEM to false, volumes to empty and
@@ -6596,6 +9082,8 @@ is left. This does not retain or reinterpret the invalid static field.
 
 ## ISSUE-295 — [x] Local MP4/WebM export failed silently and needed the tab open (2026-12-01)
 
+**Goal audit 2026-12-05 — BACKEND-OWNED EXPORT FIX RECONFIRMED IN SOFTWARE. Current local worker launch persists errors and retains completed-frame/package state, and backend-local UI tests passed within the 18-test run. The historical full render remains separate from this validation. Tab closure is not permission to lose error receipts or delete retry inputs; no new render job was launched.**
+
 Plasmonic_test animation 1 (trajectory keyframe, smooth playback, trajectory EM,
 lighting, Native OptiX, adaptive) reported only "Graphics preparation stopped".
 The in-tab dedicated path cancelled the job on any browser error without
@@ -6609,6 +9097,8 @@ persisted on the job; a prepared native package is retained for Retry.
 
 ## ISSUE-296 — [x] Gold nanoparticles turn dull when selected in Appearance (2026-12-01)
 
+**Goal audit 2026-12-05 — MATERIAL OWNERSHIP FIX RECONFIRMED; STATUS NOW EXPLAINED. Current nanoparticle refresh preserves Appearance-owned studio material during selection/fluorescence updates and returns to editor material outside that mode. All five subsystem tests passed within the 69-test run. The original entry only described the cause; this note supplies current correction evidence. No new traced/exported image or browser visual comparison was produced.**
+
 Selecting/deselecting a gold particle (also fluorescence/quenching refreshes)
 ran `nanoparticle_subsystem.refreshAppearance()`, which assigned the editor gold
 (metalness .575, roughness .34, emissive fill .15/.35) over Appearance's studio
@@ -6618,6 +9108,12 @@ never re-applied for the rest of the session, including traces and exports.
 Exiting also restored the entry-time (stale) selection material.
 
 ## ISSUE-297 — [x] Background export looked stuck on frame 1; slow graphics preparation (2026-12-01)
+
+**Deeper follow-up 2026-12-05 — MIXED — RETRY AND FAILURE CLEANUP FIXED.** Two new regressions reproduced cancelled-future reuse on immediate retry and orphaned temporary payloads after failed atomic publication. Forget now retires the exact pending future before cancellation, completion callbacks cannot evict a replacement, and failed encoding publication cleans its temporary file. Seven EM cache tests pass. Global prewarming remains bounded; this does not establish end-to-end 90-frame 1080p preparation throughput.
+
+**Core-fix pass 2026-12-05 — MIXED.** EM speculative prewarming is capped globally at four outstanding jobs per executor, replacing four per archive. An eight-archive regression verifies the bound; five cache tests pass. Existing progress fixes stand. Representative complete export throughput and quality/convergence targets remain open. See `issues_fix_log.md` for validation.
+
+**Goal audit 2026-12-05 — PROGRESS MODEL VERIFIED; PERFORMANCE CLAIMS REQUIRE MEASUREMENTS. Current per-stage card tests passed (five cases within 18 total), and worker preparation waits for tracked geometry settlement. This supports stage presentation, not fresh proof that every reported triangulation/upload/compression bottleneck is resolved; retain representative preparation timings as performance review before claiming a speed target. The nested December 4 ISSUE-302 discriminator follow-up is confirmed in current `part_join_command.py`: legacy Corner excludes mode=free and corner_t is distinct. Broader saved free-movement molecular qualification remains open.**
 
 A 90-frame 1080p trajectory-EM export showed "EM field ready for this trajectory
 frame" with a frozen bar for its whole preparation: per-frame EM status replaced
@@ -6642,6 +9138,8 @@ not implied by the new T method's atom/replay checks.
 
 ## ISSUE-307 — [x] Join mode-specific rows ignore the hidden attribute (2026-12-04)
 
+**Goal audit 2026-12-05 — LAYOUT FIX RECONFIRMED. Current Join CSS explicitly hides [hidden] descendants and allows bounded controls; panel tests passed in the 15-test display batch (1.87 s). Historical real-browser visibility evidence remains separate from jsdom. No geometry or app screenshot was changed.**
+
 The shared `.def-row` display rule overrode the browser's hidden styling. The
 T Join browser screenshot showed legacy outward-shift/cap controls and the
 minimum-length row although their `hidden` properties were true. Scope an
@@ -6650,6 +9148,8 @@ selects to shrink beside their labels. The real browser regression checks
 visibility, rather than only the DOM property.
 
 ## ISSUE-308 — [x] End to side hull picks used triangle winding (2026-12-04)
+
+**Goal audit 2026-12-05 — PICKING FIX RECONFIRMED. Current face picker uses DoubleSide materials and native vertex normals; its raycast regression passed. The occluded-stem observation remains valid failed evidence, not a reason to change picking to the desired face. Exact live face acceptance below is historical.**
 
 The new picker initially treated Hull Prism triangle winding as its outward
 face direction and used one-sided materials. Native panel geometry supplies
@@ -6662,6 +9162,8 @@ retained as `.development-artifacts/corner-t-join-20261204/join-picking-occluded
 
 ## ISSUE-309 — [x] Long Join reports push Apply outside the visible popup (2026-12-04)
 
+**Goal audit 2026-12-05 — FOOTER LAYOUT FIX CONFIRMED BY SOURCE. Current Join CSS separates a scrolling body from a nonshrinking action footer; panel/display checks passed. The actual 1600×1100 complete-button bounds result remains historical; a future layout regression needs viewport and complete control bounds, not only click success.**
+
 Native End to side visual review at 1600×1100 showed Apply below the scroll
 viewport. Join now uses a fixed flex action footer and a scrolling options body;
 per-helix cuts are collapsed by default. The browser asserts the complete Apply
@@ -6669,6 +9171,8 @@ button fits within the viewport. The native model is framed clear of the panel
 in the retained review image; this is an observation adjustment only.
 
 ## ISSUE-310 — [x] Join browser runner SIGTERM skipped cleanup (2026-12-04)
+
+**Goal audit 2026-12-05 — RUNNER CLEANUP FIX CONFIRMED BY SOURCE. The Join runner installs SIGTERM handling and restores the previous handler in its cleanup path. The interrupted run remains unpassed. No runner was launched or unrelated process stopped in this audit; future signal failures require owned-PID and scratch-root verification before deletion.**
 
 A layout rerun received SIGTERM after its checked preview, leaving its isolated
 servers and scratch directory. The run was not counted as passed. Only its
@@ -6679,6 +9183,32 @@ use owned-process verification before scratch removal.
 
 ## ISSUE-311 — [ ] Fresh display cache can report SQLite locked (2026-12-04)
 
+**Deeper follow-up 2026-12-05 — MIXED — CONCURRENT READERS FIXED.** A real exclusive writer still defeated the previous timestamp-only fix at CREATE TABLE. Cache connections now use WAL, avoiding journal-mode transitions once configured. The regression failed before and passes after; existing reads survive both immediate and exclusive writers. Eight concurrent threads and four independent processes initialize fresh databases successfully. Twelve cache tests pass, with the molecular Corner fixture excluded. An externally held pre-initialization schema lock still uses bounded fallback; no timeout increase, polling loop or user-cache deletion. Broad intermittent application incidence is not certified eliminated.
+
+**Core-fix pass 2026-12-05 — MIXED.** Valid cached payloads survive contention on the optional eviction timestamp write, with a zero-timeout best-effort touch. A real BEGIN IMMEDIATE writer regression passes. Fresh/exclusive schema-lock contention still falls back to native computation. Cache suite: 9 passed, 1 molecular-fixture case deselected. See `issues_fix_log.md` for validation.
+
+**Implementation follow-up 2026-12-05 — PARTIAL FIX, CONTENTION STILL OPEN.**
+A real exclusive SQLite writer reproduces CREATE TABLE failure after the existing
+100 ms timeout. Retaining the failed connection proved it was still open; the
+caller never received it and could not close it. `_connect` now closes on failed
+initialization and rethrows to the existing native fallback. The regression checks
+closure and successful fresh initialization after the writer releases its lock.
+Red: 1 failed; green: 8 passed / 1 deselected in 5.45 s across the focused cache
+file. The deselected case reconstructs a legacy Corner molecular fixture; no
+provider/kernel changed. Current coverage includes fresh-process reuse, invalidation,
+partial responses, bounded storage and corrupt/read-only fallback. Original
+intermittent app contention is not claimed resolved; no increased timeout, retry
+loop or cache deletion. Follow-up remains concurrent-startup characterization.
+
+**Goal audit 2026-12-05 — ACTIONABLE SOFTWARE / CACHE INITIALIZATION.** Current
+backend/api/display_result_cache.py opens SQLite with a 0.1-second timeout and runs CREATE
+TABLE on every connection. Tests cover corrupt/read-only fallback, but not concurrent fresh
+initialization. Additionally, a failed CREATE exits _connect before the caller owns its
+connection for closing; deterministic resource cleanup merits coverage. Next: reproduce
+contention with an isolated temporary database and verify bounded fallback/connection
+closure before selecting a fix. Existing native fallback is retained; no cache deletion or
+increased global timeout is proposed.
+
 The isolated End to side layout run logged `sqlite3.OperationalError: database
 is locked` in `display_result_cache._connect` during initial table creation.
 Both load and save fell back to native geometry as designed; no molecular
@@ -6687,6 +9217,8 @@ initialization separately. Reproducer context: `run_join_t_e2e --layout-only`,
 fresh `NADOC_DISPLAY_CACHE_DIR`; occurrence is intermittent.
 
 ## ISSUE-312 — [x] Staged hull selector misses late geometry (2026-12-04)
+
+**Goal audit 2026-12-05 — LATE-GEOMETRY FIX RECONFIRMED IN CONTROLLER CHECKS. Current Join controller suite passed 28 tests (3.50 s), including staged target behavior. The app fixture separately waits for axes and nucleotide geometry. Do not treat readiness waits as proof of face correctness; both are retained requirements.**
 
 Join previously built staged hulls only on selection/catalog changes. A cold
 fixture run showed blank geometry at its first click. The controller now
@@ -6697,6 +9229,8 @@ before attempting canvas gestures, distinguishing setup readiness from picking.
 
 ## ISSUE-313 — [x] Partial curved-cylinder overrides reference an out-of-scope radius (2026-12-04)
 
+**Goal audit 2026-12-05 — CURVED RESTORE FIX RECONFIRMED. Mixed-curved and polarity regressions passed in the 15-test display batch, exercising the restored partial-cylinder path without the missing-scope radius error. This is display construction, not a molecular radius/coordinate change. No new browser comparison was made.**
+
 Restoring a saved partial curved-cylinder override raised `CYL_TUBE_R is not
 defined`. That constant only existed in the initial domain builder. The clipped
 builder now uses the same radius expression in its own scope. Polarity coverage
@@ -6704,12 +9238,16 @@ exercises partial override → temporary whole-helix cylinders → restore.
 
 ## ISSUE-314 — [x] Curved coloring discards domain ownership (2026-12-04)
 
+**Goal audit 2026-12-05 — DOMAIN-COLOR FIX RETAINED WITH FOCUSED COVERAGE. Mixed-curved/polarity tests passed in this batch, supporting retained domain ownership rather than hardcoded domain zero. Historical shared/native parity remains separate; no geometry golden or molecular data changed. Reopen with the exact domain/direction and representation transition.**
+
 Both native and shared-assembly curved recoloring hardcoded domain index zero.
 They now retain actual domain metadata, needed for direction coverage as well
 as cluster ownership. Shared/native color parity includes polarity; clipped
 mixed cylinders refresh their colors too.
 
 ## ISSUE-315 — [x] Join browser fixture races New Part initialization (2026-12-04)
+
+**Goal audit 2026-12-05 — FIXTURE READINESS FIX CONFIRMED BY SOURCE. Current End-to-side browser test awaits the New Part upload completion, native axes/nucleotides and hull targets before gestures. No direct-create workaround was added. The full browser pass below is historical; no new fixture or structure was authored.**
 
 The modal hides before New Part finishes creation and its first workspace upload.
 Installing the fixture at modal dismissal could leave a blank scene and no hull
@@ -6720,6 +9258,8 @@ The complete native browser flow then passed. No application workaround added.
 
 ## ISSUE-316 — [x] End to side placement ghost overlaps its original cluster (2026-12-04)
 
+**Goal audit 2026-12-05 — PRIVATE PREVIEW FIX RETAINED; SOURCE ISOLATION REQUIRED. The Join controller suite passed 28 cases; the recorded backend and held-request browser checks provide historical evidence for the posed-component/private-owner handoff. No native placement endpoint or browser was run here. Clearing preview must restore live display without publishing the provisional pose.**
+
 The quick placement stage used a translucent cyan overlay and left the live model
 visible, unlike the checked native preview. The placement endpoint now supplies
 the posed native component to the same private preview owner. Selected clusters
@@ -6728,6 +9268,8 @@ and restored on preview clear. Backend coverage verifies the source document is
 unchanged. Browser coverage holds the checked request to inspect this stage alone.
 
 ## ISSUE-317 — [x] Corner cylinder joints have independent flat ends (2026-12-04)
+
+**Goal audit 2026-12-05 — MITER DISPLAY FIX RECONFIRMED. All seven Corner-cylinder geometry tests passed within the 15-test display run. Native/shared display classification and historical coloring checks remain distinct from molecular seam acceptance. Welded display rings do not authorize changing native topology or treating a rendered elbow as a validated seam.**
 
 Add welded-ring miter geometry to Corner guides and reciprocal native Corner
 seams. Terminal-axis intersection prevents skew short links from becoming rigid
@@ -6738,6 +9280,8 @@ them as fixed-LOD linkers.
 
 ## ISSUE-318 — [x] End to side settings revert and overlap while checking (2026-12-04)
 
+**Goal audit 2026-12-05 — PROVISIONAL PREVIEW FIX RETAINED. Current Join controller checks passed; the documented cached-frame path preserves ownership while native validation is pending. Apply must remain tied to the latest checked token, and invalid changes must disable it. This audit did not perform a new native fit or visual timing check.**
+
 Clearing the preview on every edit restored the source pose, then awaited full
 native placement projection. Use cached native face frames for synchronous
 provisional miter paths, omit participating untrimmed cylinders, and preserve
@@ -6745,6 +9289,8 @@ preview ownership while debounced native validation runs. Apply remains tied to
 the latest checked token. Invalid edits keep the last display but disable Apply.
 
 ## ISSUE-319 — [x] Join cluster stages omit ordinary snap highlighting (2026-12-04)
+
+**Goal audit 2026-12-05 — SELECTION ADAPTER FIX RETAINED. Current Join controller suite passed, while the actual browser test explicitly uses ordinary nearest-bead cluster selection before hull face stages. Keep eligibility/visibility filtering and glow cleanup separate from face picking. No new headset or canvas run was made.**
 
 Join previously intercepted cluster picks through invisible hull meshes, bypassing
 the selection manager's nearest-bead magnet and yellow cluster preview. Its two
@@ -6754,6 +9300,8 @@ fixed cluster during moving-cluster selection. Stage/leave/reset/close clear glo
 
 ## ISSUE-320 — [x] Corner Join fixes one layer pairing before polarity matching (2026-12-04)
 
+**Goal audit 2026-12-05 — VERSIONED ARRANGEMENT FIX RETAINED; SUPERSEDED BY V3 SAFETY RULES. Current Corner Join schema admits versions 1/2/3 and defaults to 3. V2 enumeration is historical progression, not permission to accept the invalid alternatives described in ISSUE-321. Each selected arrangement still needs its own native feasibility/Apply authority; no molecular enumeration was executed here.**
+
 Add algorithm-v2 bounded directed arrangement enumeration, explicit selectable
 side/end slice pairs, shared native planning and immediate display of those rows.
 Keep version-1 authoring replay stable. Separate polarity discovery from native
@@ -6761,6 +9309,8 @@ feasibility; selected alternatives cannot borrow another arrangement's Apply
 check. Expose the same catalog/selection through headless commands.
 
 ## ISSUE-321 — [x] Join arrangements delete outer arms or cross retained cylinders (2026-12-04)
+
+**Goal audit 2026-12-05 — V3 ARRANGEMENT SAFETY RETAINED; NATIVE ACCEPTANCE HISTORICAL. Current Corner Join defaults to algorithm 3 while retaining explicit prior versions. The nested pairing/cross-section acceptance below is recorded historical evidence, not re-executed in this frontend batch. Do not infer molecular clearance from cylinder display tests; new alternatives require native whole-model screens and versioned replay.**
 
 Version-2 polarity matching admitted geometrically invalid layer assignments.
 Version 3 enforces nested outer-to-inner pairs and both arms of every host slice,
@@ -6772,6 +9322,8 @@ Checked display retains the continuous envelope; short arrows show scaffold
 
 ## ISSUE-322 — [x] T-shape3 published outside the active workspace (2026-12-04)
 
+**Goal audit 2026-12-05 — WORKSPACE PUBLICATION FIX RETAINED FROM HISTORICAL RECEIPT. The documented guard/reopen/library verification establishes the original destination correction, not a current live-library observation. This audit did not republish or move T-shape3. Future authored examples must resolve the intended active workspace and obey the current shared-reconstruction destination and publication/process rules; an old exception cannot authorize bypassing them.**
+
 The example was saved in the checkout's `workspace/Join Tests`, while the live
 app resolves `.nadoc-workspace` to runtime storage. The welcome listing was
 correctly scanning a different root. Published the unchanged, reviewed document
@@ -6781,6 +9333,8 @@ welcome tree both now show T-shape3 beside T-shape1 and T-shape2. The authoring
 recipe resolves the intended workspace before switching to scratch storage.
 
 ## ISSUE-323 — [x] Autoscaffold omitted End to side seams; renames looked like moves (2026-12-05)
+
+**Goal audit 2026-12-05 — SEAM DISCOVERY/RENAME FIX CONFIRMED BY SOURCE; GEOMETRY LIMIT RETAINED. Current seam discovery includes Corner-style cluster-join bridge seeds, and name-only group recording emits source=rename with a dedicated history regression. Native scaffold/replay results and guarded publication below remain historical. The bp47 piercing refusal is not cleared by the passing bp48 control; no geometry threshold or source design was changed.**
 
 Rebuilding T-shape3 exposed that Corner-aware scaffold routing recognized native
 Corner features but not Corner-style Join bridge seeds. Routing after an unrouted

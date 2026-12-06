@@ -625,6 +625,12 @@ def test_failed_live_capture_keeps_the_published_frame_identity():
     assert live.frame()["n_bursts"] == 0
     assert live.frame()["positions"] == [{"snapshot": 1}]
 
+    assert "capture unavailable" in live.frame()["error"]
+    live._frame_builder = lambda _: [{"snapshot": 2}]
+    live._capture_frame()
+    assert live.frame()["error"] is None
+    assert live.frame()["frame_id"] == 2
+
 
 @pytest.mark.parametrize("fail", [False, True])
 def test_live_prioritizes_foreground_and_releases_lease(tmp_path, monkeypatch, fail):

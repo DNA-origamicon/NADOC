@@ -27,18 +27,23 @@ def test_distal_rotation_reaches_triangle_inequality_bound(center):
     assert move["pivot"] == joint.tolist() and move["translation"] == [0.0, 0.0, 0.0]
 
 
-def test_review_search_preserves_roots_and_replays_saved_commands():
+def test_review_rotation_preserves_production_distal_pose_and_replays_saved_commands():
     from backend.api.part_proof_commands import execute_long, dependencies
     from backend.core.part_history_contract import assess_part_history
     from backend.core.models import Design
 
     base, current = source()
     original = base.model_dump_json(), current.model_dump_json()
-    with pytest.raises(ValueError, match="collides"):
-        candidate(current)
-    result = candidate(current, base)
+    # Automatic distal placement is now part of Attach to Overhang. This
+    # fixture no longer starts at the old colliding, shortened review pose.
+    # Its review rotation must retain the attained bound and root closure.
+    result = candidate(current)
     before, after = measure(current), measure(result)
-    assert after["anchor_distance_nm"] > before["anchor_distance_nm"] + 2
+    assert before["anchor_distance_nm"] == pytest.approx(
+        before["upper_bound_nm"], abs=1e-6
+    )
+    assert before["core_clearance_nm"] >= 0 and before["duplex_clearance_nm"] >= 0
+    assert after["anchor_distance_nm"] == pytest.approx(before["anchor_distance_nm"], abs=1e-6)
     assert after["anchor_distance_nm"] == pytest.approx(
         after["upper_bound_nm"], abs=1e-6
     )
@@ -53,5 +58,6 @@ def test_review_search_preserves_roots_and_replays_saved_commands():
         ]
         == "verified"
     )
-    assert reopened.feature_log[-2].op_kind == "nanoparticle-patch"
-    assert reopened.feature_log[-1].params["fixed_center"] is True
+    assert reopened.feature_log[-2].op_kind == "nanoparticle-attach-overhang"
+    assert reopened.feature_log[-1].op_kind == "nanoparticle-patch"
+    assert reopened.feature_log[-1].params["gizmo_move"]

@@ -203,3 +203,25 @@ it('defaults Native OptiX reflections to the voxel grid and persists the choice 
   expect(JSON.parse(localStorage.getItem('nadoc.em.settings.v1'))).toMatchObject({'reflection-volume':'tetra','reflection-voxel-dim':384})
   expect(document.querySelector('[data-status]').textContent).not.toMatch(/cleared|Recalculate/)
 })
+
+it('captures every repeated AuNP with its own rotated assembly pose above sixteen particles', () => {
+  const instances = Array.from({length:20}, (_,i)=>({id:`repeat-${i}`,visible:false}))
+  const local = new THREE.Matrix4().makeTranslation(2, 0, 0)
+  const particles = captureEMParticles({state:{assemblyActive:true,currentAssembly:{instances}},
+    assemblyRenderer:{
+      getInstanceDesign:()=>({nanoparticles:[{...sphere,pose:{values:local.clone().transpose().toArray()}}]}),
+      getLiveTransform:id=>new THREE.Matrix4().makeRotationZ(Math.PI/2).setPosition(Number(id.split('-')[1])*30,0,0),
+    }})
+  expect(particles).toHaveLength(20)
+  expect(new Set(particles.map(p=>p.id)).size).toBe(20)
+  particles.forEach((p,i)=>{
+    expect(p.center_nm[0]).toBeCloseTo(i*30)
+    expect(p.center_nm[1]).toBeCloseTo(2)
+  })
+})
+
+it('refuses incomplete assembly captures and oversized snapshots without silently dropping particles', () => {
+  expect(()=>captureEMParticles({state:{assemblyActive:true,currentAssembly:{instances:[{id:'loading'}]}},
+    assemblyRenderer:{getInstanceDesign:()=>null,getLiveTransform:()=>null}})).toThrow(/loading/)
+  expect(()=>captureEMParticles({state:{},nanoparticleSubsystem:{getQuenchingParticles:()=>Array(65).fill(sphere)}})).toThrow(/1–64/)
+})

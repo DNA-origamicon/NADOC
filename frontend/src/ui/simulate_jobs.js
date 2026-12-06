@@ -207,7 +207,7 @@ export function masterProgressTooltip(node) {
   if (node.remote_submit_progress) {
     const p = node.remote_submit_progress
     const destination = p.target === 'runpod' || node.execution_target === 'runpod'
-      ? 'transferring to RunPod volume' : 'submitting to Alpine'
+      ? 'transferring to RunPod volume' : `submitting to ${(p.cluster_name || node.cluster_name) === 'delta' ? 'Delta' : 'Alpine'}`
     const files = p.files_total ? `\n${p.files_done || 0}/${p.files_total} files` : ''
     const bytes = Number(p.bytes_total) > 0
       ? `\n${formatBytes(p.bytes_done || 0)} / ${formatBytes(p.bytes_total)}` : ''
@@ -378,7 +378,7 @@ export function masterStatusText(node) {
   if (node.remote_submit_progress) {
     const p = node.remote_submit_progress
     const destination = p.target === 'runpod' || node.execution_target === 'runpod'
-      ? 'transferring to RunPod volume' : 'submitting to Alpine'
+      ? 'transferring to RunPod volume' : `submitting to ${(p.cluster_name || node.cluster_name) === 'delta' ? 'Delta' : 'Alpine'}`
     return `${eng} · ${destination} · ${p.label || p.phase || 'Working…'} · ${masterProgressPct(node)}%`
   }
   if (node.engine === 'namd' && node.status === 'preparing' && node.prep_progress) {
@@ -858,7 +858,7 @@ export function initSimulateJobs({
       ? `oxDNA · ${stageProgress.thermal_stage_label} · ${stageProgress.status} · ${masterStepText(stageProgress)}`
       : masterStatusText(node)
     let transfer = node ? _endTransfers.get(node.job_id) : null
-    const remoteName = node?.execution_target === 'runpod' ? 'RunPod' : 'Alpine'
+    const remoteName = node?.execution_target === 'runpod' ? 'RunPod' : node?.cluster_name === 'delta' ? 'Delta' : 'Alpine'
     if (!transfer && node?.execution_target === 'runpod' && !nodeIsActive(node)) {
       const ds = node.download_status
       if (ds?.state === 'verified') transfer = { ...ds, phase: 'done', pct: 100 }
@@ -890,7 +890,7 @@ export function initSimulateJobs({
         + `${transfer.current_file ? ` · ${transfer.current_file}` : ''}`
       : ''
     const transferText = transfer?.phase === 'queued' ? (node?.execution_target === 'alpine'
-      ? 'Finished on Alpine — waiting to download results…' : 'Simulation transfer queued…')
+      ? `Finished on ${node.cluster_name === 'delta' ? 'Delta' : 'Alpine'} — waiting to download results…` : 'Simulation transfer queued…')
       : transfer?.phase === 'cancelling' ? 'Cancelling simulation transfer…'
       : transfer?.phase === 'downloading'
       ? (transfer.peer_id ? `Transferring simulation from ${transfer.source_peer_name || 'peer'}${peerDetail}…`
@@ -1431,11 +1431,11 @@ export function initSimulateJobs({
   // unified card immediately, then let its normal poll replace this optimistic phase
   // with the durable phase/fraction written by the backend.
   window.addEventListener('nadoc:md-submit-progress', (e) => {
-    const { jobId, active, label } = e.detail || {}
+    const { jobId, active, label, clusterName } = e.detail || {}
     const node = _nodes.find(n => n.engine === 'namd' && n.job_id === jobId)
     if (node && active) {
       node.remote_submit_progress = {
-        phase: 'starting', label: label || 'Starting cluster submission…', fraction: 0,
+        phase: 'starting', label: label || 'Starting cluster submission…', fraction: 0, cluster_name: clusterName,
       }
       _renderList()
       _renderMaster()

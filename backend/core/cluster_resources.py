@@ -370,6 +370,11 @@ def recommend(
     normal_ceil = normal.max_walltime_h if normal else 24
     long_ceil = long_q.max_walltime_h if long_q else 168
 
+    if profile.name == 'delta':
+        normal_name = ''  # Allocation default QoS, never Alpine's gpu-* tiers.
+        normal_ceil = 1 if partition_name.endswith('-interactive') else 48
+        long_q = None
+
     if walltime_h <= normal_ceil:
         qos = normal_name
     elif long_q is not None:

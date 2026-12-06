@@ -122,8 +122,6 @@ def write_trajectory(lines, destination, *, compute_backend='auto', workers=None
                     gpu = None
                     record(backend, count, resources, reason='GPU became occupied; remaining frames use CPU')
                 count = 1 if backend == 'gpu' else count
-                if decisions[-1]['workers'] != count:
-                    record(backend, count, resources, reason='CPU resource budget changed')
                 batch = []
                 for _ in range(count):
                     line = next(entries, None)
@@ -133,9 +131,24 @@ def write_trajectory(lines, destination, *, compute_backend='auto', workers=None
                 if not batch:
                     break
                 pool = gpu_executor() if backend == 'gpu' else cpu
-                futures = [pool.submit(solve_frame, entry['input'], backend) for entry in batch]
+                # The existing worker policy budgets ~1 GiB per small scene.
+                # Larger assemblies can consume the full matrix budget: run
+                # their entire batch sequentially, never four dense solves.
+                large = any(len(entry['input'].get('particles', [])) > 4 for entry in batch)
+                effective_count = 1 if large else count
+                if decisions[-1]['workers'] != effective_count:
+                    record(backend, effective_count, resources, reason=(
+                        'Large assembly matrix budget' if large else 'CPU resource budget changed'))
+                futures = []
                 try:
-                    for entry, future in zip(batch, futures):
+                    if not large:
+                        futures = [pool.submit(solve_frame, entry['input'], backend) for entry in batch]
+                    for ordinal, entry in enumerate(batch):
+                        if large:
+                            future = pool.submit(solve_frame, entry['input'], backend)
+                            futures.append(future)
+                        else:
+                            future = futures[ordinal]
                         result = future.result()
                         archive.append(result, frame_index=entry['frame_index'], time_ps=entry.get('time_ps'))
                 finally:

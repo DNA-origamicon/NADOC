@@ -1,3 +1,4 @@
+import { createAssemblyConfigurationPlayback } from './assembly_configuration_playback.js'
 import { prefetchAnimationFrame } from './animation_frame_ahead.js'
 import { createPresentationAnimation } from './presentation_checkpoint_animation.js'
 import { sweepAnimationReveal, revealSweepSurface } from './sweep_animation_reveal.js'
@@ -59,7 +60,8 @@ function _ease(t, curve) {
  * @param {function(number[]): Promise} [opts.onFetchGeometryBatch] — fetches geometry for multiple feature-log positions
  * @param {function(object): void} [opts.onEvent]          — receives player events
  */
-export function initAnimationPlayer({ camera, controls, getCameraPoses, getDesign, getClusterTransforms, getHelixCtrl, getBluntEnds, getUnfoldView, getDesignRenderer, getOverhangLinkArcs, getOverhangUnzipOverlay, getMultiOverhangStrandAnim, getDesignGeometry, onFetchGeometryBatch, trajectoryKeyframes, onFetchAtomisticBatch, getAtomisticRenderer, onFetchSurfaceBatch, getSurfaceRenderer, onEvent, onTextOverlayUpdate, onPlaybackFrame, getNanoparticleRenderer, getPresentationDocument = getDesign }) {
+export function initAnimationPlayer({ camera, controls, getCameraPoses, getDesign, getClusterTransforms, getHelixCtrl, getBluntEnds, getUnfoldView, getDesignRenderer, getOverhangLinkArcs, getOverhangUnzipOverlay, getMultiOverhangStrandAnim, getDesignGeometry, onFetchGeometryBatch, trajectoryKeyframes, onFetchAtomisticBatch, getAtomisticRenderer, onFetchSurfaceBatch, getSurfaceRenderer, onEvent, onTextOverlayUpdate, onPlaybackFrame, getNanoparticleRenderer, getPresentationDocument = getDesign, getAssembly, getAssemblyRenderer, getAssemblyJointRenderer }) {
+  const configurations = createAssemblyConfigurationPlayback({ getAssembly, getRenderer: getAssemblyRenderer, getJointRenderer: getAssemblyJointRenderer })
   const presentation = createPresentationAnimation({ getDocument: getPresentationDocument })
   let presentationOnly = false
   let holdKeyframeText = false
@@ -842,6 +844,7 @@ export function initAnimationPlayer({ camera, controls, getCameraPoses, getDesig
       if (elapsed <= s.endT) { seg = s; break }
     }
 
+    configurations.apply(elapsed)
     onTextOverlayUpdate?.(_textOverlayAt(elapsed))
 
     const { fromState, toState, startT, transEnd, easing } = seg
@@ -1179,7 +1182,9 @@ export function initAnimationPlayer({ camera, controls, getCameraPoses, getDesig
     const generation = _playGeneration
     if (!animation?.keyframes?.length) return Promise.resolve()
 
-    _onJointUpdate   = opts.onJointUpdate   ?? null
+    const editsJoints = !animation.keyframes.some(k => k.configuration_id) &&
+      animation.keyframes.some(k => Object.keys(k.joint_values ?? {}).length)
+    _onJointUpdate   = editsJoints ? opts.onJointUpdate ?? null : null
     _liveJointValues = opts.liveJointValues ?? null
 
     _animation = animation
@@ -1228,6 +1233,7 @@ export function initAnimationPlayer({ camera, controls, getCameraPoses, getDesig
 
       _direction    = 1
       _lastSeekKfId = null
+      configurations.start(animation)
       const initialState           = _liveState()
       const { segments, totalDur } = _buildSchedule(animation, initialState)
       _schedule   = segments
@@ -1304,6 +1310,7 @@ export function initAnimationPlayer({ camera, controls, getCameraPoses, getDesig
     _restoreBaseGeometry()
     featureDisplay.clear()
     presentation.clear()
+    configurations.clear()
     getSurfaceRenderer?.()?.getMesh?.()?.geometry.setDrawRange(0, Infinity)
     featureAtoms.clear()
     // Restore overhang link arcs to full visibility — playback may have

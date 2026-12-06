@@ -5,7 +5,7 @@ import { createAssemblyLoadDefaults, initAssemblyModeSync } from './assembly_mod
 
 const stub = () => vi.fn()
 
-function harness() {
+function harness(overrides = {}) {
   let subscriber
   const elementTarget = { addEventListener: stub(), removeEventListener: stub() }
   const deps = {
@@ -53,11 +53,19 @@ function harness() {
     clusterGlowLayer: { clear: stub() },
     getClusterPanel: () => null,
   }
-  initAssemblyModeSync(deps)
+  initAssemblyModeSync({ ...deps, ...overrides })
   return { deps, subscriber }
 }
 
 describe('initAssemblyModeSync', () => {
+  it('resolves the animation panel after its later initialization', () => {
+    let panel = null
+    const { subscriber } = harness({ animPanel: null, getAnimPanel: () => panel })
+    panel = { setAssemblyMode: stub() }
+    subscriber({ assemblyActive: true, currentAssembly: { instances: [], joints: [] }, activeInstanceId: null },
+      { assemblyActive: false, currentAssembly: null, activeInstanceId: null })
+    expect(panel.setAssemblyMode).toHaveBeenCalledWith(true)
+  })
   it('normalizes assembly load representation in one batched persistence call', async () => {
     const api = { batchPatchInstances: vi.fn(() => Promise.resolve()) }
     const setColoringMode = stub()
@@ -111,4 +119,22 @@ describe('initAssemblyModeSync', () => {
       'contextmenu', deps.onAssemblyContextMenu,
     )
   })
+})
+
+it('selection highlights the instance without attaching the Move/Rotate gizmo', () => {
+  const { deps, subscriber } = harness()
+  const assembly = { instances: [{ id: 'a' }], joints: [] }
+  subscriber({ assemblyActive: true, currentAssembly: assembly, activeInstanceId: 'a' },
+    { assemblyActive: true, currentAssembly: assembly, activeInstanceId: null })
+  expect(deps.assemblyRenderer.setActiveInstance).toHaveBeenCalledWith('a')
+  expect(deps.attachGroupGizmo).not.toHaveBeenCalled()
+})
+
+it('keeps resident assembly meshes on contextual mode exit', () => {
+  const { deps, subscriber } = harness()
+  const assembly = { instances: [], joints: [] }
+  subscriber({ assemblyActive: false, assemblyEditContext: true, currentAssembly: assembly },
+    { assemblyActive: true, currentAssembly: assembly })
+  expect(deps.assemblyRenderer.dispose).not.toHaveBeenCalled()
+  expect(deps.canvas.removeEventListener).toHaveBeenCalledWith('click', deps.onAssemblyClick)
 })

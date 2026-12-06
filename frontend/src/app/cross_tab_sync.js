@@ -192,7 +192,7 @@ export function initCrossTabSync({
         }
       }
     }
-    if (type === 'session-closed') {
+    if (type === 'session-closed' || (type === 'context-edit-ended' && broadcast.isSameDoc(data))) {
       try { window.close() } catch { /* best-effort */ }
       setTimeout(() => { window.location.href = '/' }, 50)
     }

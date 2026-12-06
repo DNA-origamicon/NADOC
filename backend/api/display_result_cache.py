@@ -53,8 +53,18 @@ def cache_path():
 def _connect(path):
     path.parent.mkdir(parents=True, exist_ok=True)
     db = sqlite3.connect(path, timeout=.1)
-    db.execute('CREATE TABLE IF NOT EXISTS results '
-               '(key TEXT PRIMARY KEY, digest TEXT, payload BLOB, touched REAL)')
+    try:
+        # WAL keeps verified readers available while a cache writer commits.
+        # Do not request a journal-mode transition on an already configured DB:
+        # that operation itself needs a writer lock during concurrent startup.
+        if db.execute('PRAGMA journal_mode').fetchone()[0] != 'wal':
+            db.execute('PRAGMA journal_mode=WAL')
+        db.execute('CREATE TABLE IF NOT EXISTS results '
+                   '(key TEXT PRIMARY KEY, digest TEXT, payload BLOB, touched REAL)')
+    except BaseException:
+        # The caller cannot close a handle that initialization never returned.
+        db.close()
+        raise
     return db
 
 
@@ -88,7 +98,7 @@ class DisplayResult:
         if self.key is None:
             return None
         try:
-            with closing(_connect(self.path)) as db, db:
+            with closing(_connect(self.path)) as db:
                 row = db.execute('SELECT digest, payload FROM results WHERE key=? '
                                  'AND length(payload)<=?', (self.key, _MAX_RAW)).fetchone()
                 if row is None:
@@ -103,7 +113,14 @@ class DisplayResult:
                         or not isinstance(value.get('helix_axes'), list)
                         or not ('nucleotides' in value or 'nucleotides_compact' in value)):
                     return None
-                db.execute("UPDATE results SET touched=julianday('now') WHERE key=?", (self.key,))
+                # Eviction bookkeeping must never turn a verified hit into an
+                # expensive native rebuild while another request is saving.
+                try:
+                    db.execute('PRAGMA busy_timeout=0')
+                    with db:
+                        db.execute("UPDATE results SET touched=julianday('now') WHERE key=?", (self.key,))
+                except sqlite3.Error:
+                    _LOG.debug('Display cache hit retained without eviction timestamp refresh.', exc_info=True)
             self.status = 'hit'
             return value
         except (OSError, sqlite3.Error, ValueError, TypeError, zlib.error):

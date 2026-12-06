@@ -184,6 +184,12 @@ def verify_part_history():
     return verify_current_part()
 
 
+@router.get("/design/history-support")
+def get_part_history_support():
+    from backend.api.part_history_support import history_support
+    return history_support(design_state.get_or_404())
+
+
 class SeekFeaturesBody(BaseModel):
     position: int  # -2 = empty (no features); -1 = end (all active); ≥0 = index of last active entry
     sub_position: Optional[int] = None

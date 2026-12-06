@@ -75,7 +75,7 @@ Topic heads use `type`/`status`/`authority`/`review_after` frontmatter when usef
 
 ## User feedback
 
-**New UI:** [NADOC style review](feedback_ui_style_review.md) — review colors, fonts, spacing, visibility and consistency; reuse shared tokens/components and inspect each host before delivery.
+**New UI:** [NADOC style review](feedback_ui_style_review.md) — buttons, popup placement, borders, typography and dropdown colors must follow shared templates/tokens; inspect normal and constrained sizes before delivery.
 
 Files are `feedback_<name>.md`. Match the name against what you're editing; each is short.
 

@@ -51,7 +51,8 @@ def script(engine, job, remote, config, partition):
     q = shlex.quote
     minutes = config.walltime_minutes
     lines = ["#!/bin/bash", f"#SBATCH --job-name=nadoc_{engine}_{job.job_id}",
-             f"#SBATCH --partition={config.partition}", f"#SBATCH --qos={config.qos}",
+             f"#SBATCH --partition={config.partition}",
+             *([f"#SBATCH --qos={config.qos}"] if config.qos else []),
              f"#SBATCH --account={config.account}", f"#SBATCH --cpus-per-task={config.cores}",
              f"#SBATCH --mem={config.mem_gb}G", f"#SBATCH --time={minutes}",
              "#SBATCH --nodes=1", "#SBATCH --ntasks=1", "#SBATCH --output=slurm.out"]
@@ -111,6 +112,12 @@ async def submit(engine, job_id, workspace, conn):
     cls = job_class(engine)
     job = cls.load(job_id, workspace)
     config, profile, partition = validate_settings(engine, job.remote["settings"], workspace)
+    if config.cluster_name == "delta":
+        from backend.core.delta_execution import validate_launch
+        resources = dict(partition=config.partition, account=config.account, cores=config.cores,
+                         mem_gb=config.mem_gb, gpus=1,
+                         walltime=f"{config.walltime_minutes // 60:02d}:{config.walltime_minutes % 60:02d}:00")
+        profile = await validate_launch(conn, profile, resources)
     await preflight(conn, engine, config)
     from backend.core.cluster_config import resolve_paths
     remote = resolve_paths(profile, conn.user, f"{engine}-{job_id}-{uuid.uuid4().hex[:8]}")["scratch_dir"]
@@ -148,9 +155,10 @@ def _background(engine, job_id, workspace, action):
             return
         _TASKS.add(key)
     def work():
-        from backend.core.alpine_worker import WorkerClient
+        from backend.core.cluster_sessions import manager_for_job
         try:
-            asyncio.run(action(engine, job_id, workspace, WorkerClient()))
+            job = job_class(engine).load(job_id, workspace)
+            asyncio.run(action(engine, job_id, workspace, manager_for_job(job)))
         except Exception as exc:
             job = job_class(engine).load(job_id, workspace)
             job.remote["last_error"] = str(exc)
@@ -186,7 +194,7 @@ async def refresh(engine, job_id, workspace, conn):
         receipt = await conn.run(f"cat {shlex.quote(job.remote['directory'] + '/submission.id')}", timeout=20)
         jid = receipt.stdout.strip().split(";")[0]
         if receipt.rc or not re.fullmatch(r"\d+", jid):
-            raise RuntimeError("Submission receipt unresolved. Inspect Alpine before retrying; no duplicate job will be submitted.")
+            raise RuntimeError("Submission receipt unresolved. Inspect the selected cluster before retrying; no duplicate job will be submitted.")
         job.remote.update(slurm_job_id=jid, submission_uncertain=False)
         job.save(workspace)
     result = await conn.run(f"timeout 15s sacct -X -n -P -j {int(jid)} -o JobID,State,ExitCode", timeout=20)
@@ -245,7 +253,7 @@ async def collect(engine, job, workspace, conn, state, exit_code):
                 setattr(job, field, reported[field])
         success = state == "COMPLETED" and exit_code == "0:0" and reported.get("status") == "completed" and (staging / "display.json").is_file()
         job.status = type(job.status)("completed" if success else "stopped" if state == "CANCELLED" else "failed")
-        job.error = None if success else reported.get("error") or f"{job.execution_target} {state}. No completed result. A new run restarts from the original snapshot."
+        job.error = None if success else reported.get("error") or f"{job.remote.get("settings", {}).get("cluster_name", job.execution_target).title()} {state}. No completed result. A new run restarts from the original snapshot."
         for stage in job.stages:
             stage.status = "done" if success else "failed"
     try:
@@ -271,13 +279,13 @@ def reconcile(job, workspace, engine):
 
 
 async def cancel(job, workspace):
-    from backend.core.alpine_worker import WorkerClient
-    conn = WorkerClient()
+    from backend.core.cluster_sessions import manager_for_job
+    conn = manager_for_job(job)
     jid = job.remote.get("slurm_job_id")
     if not jid:
         raise ValueError("Submission has not returned a scheduler ID. Wait for its receipt before cancelling.")
     if not conn.is_connected():
-        raise ValueError("Reconnect to Alpine to cancel this job")
+        raise ValueError("Reconnect to the job’s cluster to cancel this job")
     result = await conn.run(f"scancel {int(jid)}", timeout=20)
     if result.rc:
         raise ValueError(result.stderr or "Cancellation failed")
@@ -290,13 +298,13 @@ def progress(job, workspace=None):
     if getattr(job, 'dynamics', False) and workspace is not None:
         from backend.core.solver_progress import dynamics_progress, load_receipt
         result = dynamics_progress(job, load_receipt(job.job_dir(workspace), remote=True), remote=True)
-        provider = "RunPod" if job.execution_target == "runpod" else "Alpine"
+        provider = "RunPod" if job.execution_target == "runpod" else job.remote.get("settings", {}).get("cluster_name", "alpine").title()
         result['phase'] = f"{provider} · {result['phase']}"
         return result
     remote = job.remote
     phase = "Downloading results" if remote.get("downloading") else remote.get("scheduler_state", "Preparing remote submission")
     return {"status": job.status.value, "overall": 1.0 if job.status.value == "completed" else 0.0,
-            "eta_seconds": None, "phase": f"{job.execution_target.title()} · {phase}", "remote": remote}
+            "eta_seconds": None, "phase": f"{job.remote.get("settings", {}).get("cluster_name", job.execution_target).title()} · {phase}", "remote": remote}
 
 
 def error_log(job, workspace):

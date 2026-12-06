@@ -203,3 +203,23 @@ def test_submit_pipeline_failure_retains_uncertainty(tmp_path, monkeypatch):
     assert live.remote['submission_uncertain']
     with pytest.raises(ValueError, match='unresolved submission'):
         remote.start(live, tmp_path, 'snupi')
+
+@pytest.mark.parametrize('engine', ['snupi', 'mrdna'])
+def test_delta_settings_use_allocation_default_qos_and_saved_session(tmp_path, monkeypatch, engine):
+    from backend.core.cluster_sessions import manager_for_job
+    from backend.core import delta_connection
+    config, profile, partition = validate_settings(engine, dict(
+        cluster_name='delta', python='/project/env/bin/python', arbd='/project/bin/arbd',
+        account='example-delta-gpu', partition='gpuA100x4-interactive', qos='', walltime_minutes=60), tmp_path)
+    job = job_at(tmp_path, engine)
+    job.remote['settings'] = config.model_dump()
+    session = object()
+    monkeypatch.setattr(delta_connection, 'manager', session)
+    assert manager_for_job(job) is session
+    script = remote.script(engine, job, '/work/nvme/example/job', config, partition)
+    assert '--qos' not in script
+    assert '--account=example-delta-gpu' in script
+    assert '--gres=gpu:1' in script
+    assert 'Delta' in remote.progress(job)['phase']
+    with pytest.raises(ValueError, match='Walltime'):
+        validate_settings(engine, {**config.model_dump(), 'walltime_minutes': 61}, tmp_path)

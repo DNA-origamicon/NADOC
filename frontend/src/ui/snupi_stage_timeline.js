@@ -11,7 +11,7 @@ export function snupiDynamicsStages(job) {
     ...(remote ? [['download', 'Download results']] : []),
   ].map(([id, label]) => ({ id, label, status: 'pending', detail: '' }))
   if (job.status === 'completed') return stages.map(s => ({ ...s, status: 'done' }))
-  const phase = String(job.phase || '').replace(/^(RunPod|Alpine)\s*·\s*/i, '').toLowerCase()
+  const phase = String(job.phase || '').replace(/^(RunPod|Alpine|Delta)\s*·\s*/i, '').toLowerCase()
   let current = null
   if (remote && (job.remote?.downloading || phase === 'downloading results')) current = 'download'
   else if (['queued', 'preparing'].includes(job.status)) current = remote ? 'deployment' : null

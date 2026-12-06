@@ -1,11 +1,27 @@
 # Manual Validation Debt — shift register
 
-- **MV-DELTA-SETUP-20261203 — PENDING:** Open NAMD → New job → Where it runs,
-  expand the Delta setup checklist, check readability and documentation links,
-  and confirm the selected target stays unchanged. Focused Vitest and real-app
-  Playwright coverage were added but could not run while the existing corner
-  campaign held the validation lock. Live Delta commissioning additionally needs
-  allocation approval and Duo; see `docs/delta_integration.md`.
+- **MV-CONTEXT-EDIT-20261205 — PENDING EXTENDED REVIEW:** Stage 1 browser coverage
+  verifies rotated-context entry, part extrusion, cadnano synchronization, shared
+  source updates and discard/return. Review Assembly opacity and screen continuity
+  on representative production assemblies; exercise expired-session recovery after
+  a real backend restart. Unit tests cover coordinate transforms, retained buffers,
+  sidebar widths and document isolation. Bounded benchmark timings do not certify
+  arbitrary large-scene speed or restart UX. See `docs/assembly_edit_context.md`.
+
+- **MV-DELTA-ENGINES-20261204 — PENDING NATIVE EXECUTION:** oxDNA/SNUPI/mrDNA
+  Delta routing, part/assembly browser contracts and background lifecycle checks
+  pass. oxDNA native installation 25000823 is queued; verify build and a bounded
+  compute-node run after admission. SNUPI/mrDNA need remote Python/ARBD environments
+  and native submission/output qualification. Existing NAMD live evidence does not
+  establish execution of these engines. See `docs/delta_integration.md`.
+
+- **MV-DELTA-SETUP-20261203 — LOGIN/NAMD/REFRESH/CANCEL/DOWNLOAD VERIFIED 2026-12-04:**
+  Real Delta login, native job submission (Slurm 24999854), advancing CUDA NAMD,
+  latest-checkpoint retrieval, advisory pairing health, cancellation and checksum
+  verified downloads passed. Shared GPU list/time limits and card selection pass
+  the browser flow. Remaining live qualification: preparation under memory pressure,
+  preemption/reconnect recovery during computation, every NVIDIA partition and long
+  production. See `docs/delta_integration.md`; these are not physical convergence tests.
 
 - **MV-CLOUD-VIDEO-20261130 — PENDING:** Review long cloud MP4/WebM videos for
   temporal quality with/without Smooth EM; calibrate estimator by scene, GPU and
@@ -1974,6 +1990,24 @@ in `frontend/e2e/extrude_defaults.spec.js` and
 `frontend/src/scene/slice_plane_selection.test.js`. Execution was blocked by another
 session's long-running corner continuity check holding the validation guard;
 syntax and diff checks passed, but unit/browser/smoke checks remain pending.
+
+### MV-76 — Feature log edge-railed scrubber (PARTLY VERIFIED, 2026-12-03)
+
+In the full app, open a long feature history and scroll the selected feature
+offscreen in each direction. Confirm the circle stays below the sticky loadout
+controls or above the sidebar bottom, can be dragged to a visible feature, and
+a click without movement leaves history unchanged. Repeat in assembly history
+and configurations, with expanded clusters and after resizing the sidebar.
+Five focused unit tests and three Chromium tests passed. Full-app read-only
+`VoltronCoreArm.nadoc` (94 entries) was opened through the file-open UI, with
+the library request redirected to in-memory import to avoid identity writes,
+workspace saves blocked, and source bytes checked unchanged. Its selected last
+feature moved from screen Y=1809 to Y=917 while the thumb stayed at Y=704;
+at Y=694 the thumb aligned with the now-visible feature. Viewer rendering was
+paused through the test hook to keep this sidebar-only check responsive under
+headless rendering. Both edge drag gestures passed with the isolated panel.
+Remaining: full-app assembly/configuration and expanded-cluster gestures, and
+actual backend seek replay. No molecular fixtures were authored.
 
 
 ### MV-T-JOIN-20261204 — Corner depth and layer readability (PENDING user review)

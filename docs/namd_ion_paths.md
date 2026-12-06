@@ -17,8 +17,8 @@ then choose **View nanopore ion paths** under Visualizations & processing.
   The readout gives the shown and total counts. No network request or geometry
   rebuild is needed when dragging the slider.
 - Cyan shows the origami's existing RMSF average, including 5′ termini and measured
-  mean base positions. It uses the same up-to-150-frame sampling and Kabsch alignment
-  as the flexibility map. The exact first saved frame's affine places that average
+  mean base positions. It uses the shared RMSF calculation over all saved frames
+  with Kabsch alignment. The exact first saved frame's affine places that average
   relative to the pore; this is a fitted RMSF mean, not a time average of lab-frame
   translation and rotation.
 - Grey shows the simulated graphene coordinates from the first saved frame, with a
@@ -42,6 +42,30 @@ segment appears when the first selected path containing it is shown, so the
 percentage slider still reveals complete paths and updates only instance counts.
 Failed downloads retain the current scene and controls, report the backend error,
 and can be retried with **Reload paths**.
+
+Switching between paths and vectors during loading retains the single shared
+request and applies the latest selected mode when it completes. Streaming RMSF
+saved-frame progress is displayed during average preparation, including the
+combined bead/atom averaging stage.
+
+## Lighting & Appearance
+
+Raster rendering preserves the paths' wide-line shader and scientific colors.
+Path-traced previews and exports convert the selected line segments into lit,
+round-capped tubes in the shared tracing scene, so they participate in occlusion,
+shadows and reflections. The conversion retains every visible segment, its
+species/time color, and the pore-frame transform. Pixel thickness is projected
+into world space for the current camera; camera and width changes rebuild that
+projection. The percentage control also applies to tracing, including 0% paths.
+A subtle emission (0.15 intensity), matched to each segment's species/time color,
+keeps densely overlapping paths readable where external light cannot reach.
+
+For the graphene membrane, **Hard surface → Settings → Representation** offers
+**Stick (bonds)** and **Ball and stick**, alongside the plane and ball views.
+Ball and stick shows smaller carbon spheres and bonds together in the setup
+preview, trajectory playback and ion-path view. Bonds use the existing nearest
+carbon adjacency, excluding second neighbors, adjacent layers and periodic-image
+connections. This is display geometry; simulation topology is unchanged.
 
 ## Verification (2026-09-09)
 

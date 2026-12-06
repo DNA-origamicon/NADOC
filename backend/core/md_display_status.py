@@ -45,14 +45,14 @@ def display_not_ready(
             "code": "no_package",
             "reason": "No package built for this job yet — nothing to display.",
         }
-    remote = execution_target in ("alpine", "runpod")
+    remote = execution_target in ("alpine", "delta", "runpod")
     in_flight = status in _IN_FLIGHT
     if remote and in_flight:
         return {
             "code": "remote",
             "reason": (
                 "This run is on "
-                + ("the pod" if execution_target == "runpod" else "Alpine")
+                + ("the pod" if execution_target == "runpod" else "Delta" if execution_target == "delta" else "Alpine")
                 + ". Select Refresh to check for a newer display frame."
             ),
         }

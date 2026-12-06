@@ -193,6 +193,7 @@ export function initAutosaveSync({
       if (newState.currentDesign !== prevState.currentDesign) syncBadge.setSyncStatus('yellow', 'unsaved — autosave off')
       return
     }
+    if (getPartEditContext()?.contextSession) return // Draft lives in its isolated document; source updates are explicit.
     if (getPartEditContext()) {
       if (newState.currentDesign === prevState.currentDesign) return
       syncBadge.setSyncStatus('yellow', 'auto-saving…')

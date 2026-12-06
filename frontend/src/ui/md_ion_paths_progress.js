@@ -16,6 +16,18 @@ export const ION_PATH_STAGES = [
 ]
 export function ionPathsProgress(snapshot) {
   const stages = new Map((snapshot?.stages || []).map(s => [s.stage, s]))
+  // The shared streaming flex reader computes bead and atom means together.
+  // Older ion-path responses reported these as separate stages; keep accepting
+  // those, but do not discard the reader's live saved-frame progress.
+  const backfill = stages.get('backfill')
+  if (backfill) {
+    for (const name of ['rmsf_setup', 'atomistic_setup']) {
+      stages.set(name, { done: 1, total: 1 })
+    }
+    for (const name of ['rmsf', 'atomistic_average']) {
+      if (!stages.has(name)) stages.set(name, backfill)
+    }
+  }
   let percentage = 0, label = 'Preparing nanopore ion visualization'
   for (const [name, weight, title] of ION_PATH_STAGES) {
     const stage = stages.get(name)

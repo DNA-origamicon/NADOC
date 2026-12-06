@@ -106,6 +106,23 @@ export function initSidebarStack({ side, labels, panePrefix, defaultTab, default
     instances = instances.filter(other => other !== item)
     if (notify) changed()
   }
+  // Swap a contextual panel without changing the canvas width or column order.
+  function replace(instanceId, type) {
+    const item = instances.find(item => item.id === instanceId)
+    if (!item || !shared[type] || !allowed(type)) return false
+    item.view.dispose()
+    const body = item.el.querySelector('.sidebar-column-body')
+    body.replaceChildren()
+    item.type = type
+    item.el.dataset.panelType = type
+    item.el.setAttribute('aria-label', `${labels[type]} sidebar`)
+    item.el.querySelector('.sidebar-close').setAttribute('aria-label', `Close ${labels[type]} sidebar`)
+    item.el.querySelector('.sidebar-column-resize').setAttribute('aria-label', `Resize ${labels[type]} sidebar`)
+    item.view = shared[type].mount(body)
+    activeTab = type
+    changed()
+    return true
+  }
   function resize(item, requested) {
     item.width = Math.max(MIN_SIDEBAR_WIDTH, Math.min(MAX_SIDEBAR_WIDTH, budget() - total() + item.width, requested))
     render()
@@ -208,7 +225,7 @@ export function initSidebarStack({ side, labels, panePrefix, defaultTab, default
   if (main) observer?.observe(main)
   if (opposite) observer?.observe(opposite)
   const controller = {
-    setActiveTab, selectTab, toggleCollapsed, close,
+    setActiveTab, selectTab, toggleCollapsed, close, replace,
     setDetached(value) { detached = value; if (value) changed(); else reconcile() },
     mountDetached(type, host, options) { return mountDetachedControlView(panes[type], host, options) },
     getLabel: type => labels[type] + titleSuffix(type),

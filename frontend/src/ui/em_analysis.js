@@ -30,7 +30,7 @@ export function captureEMParticles({ state, nanoparticleSubsystem, assemblyRende
     particles = nanoparticleSubsystem.getQuenchingParticles()
   }
   if (particles.some(p => p.kind !== 'gold_nanosphere')) throw new Error('This experimental model supports gold spheres only; other particle materials cannot be silently omitted.')
-  if (particles.length < 1 || particles.length > 4) throw new Error('Load a design containing one to four gold nanospheres.')
+  if (particles.length < 1 || particles.length > 64) throw new Error('EM analysis requires 1–64 gold nanospheres across the current part or assembly.')
   return particles.map(p => ({ id: p.id, diameter_nm: p.diameter_nm,
     center_nm: [p.pos.x, p.pos.y, p.pos.z] }))
 }
@@ -43,7 +43,7 @@ export function initEMAnalysis({ scene, store, nanoparticleSubsystem, assemblyRe
   const button = document.getElementById('menu-tools-em-analysis')
   const railButton=document.querySelector('#right-tab-strip [data-tab="em"]')
   const standalone=()=>open(false)
-  const availability = initEMTabAvailability({ store, rightSidebar, api })
+  const availability = initEMTabAvailability({ store, rightSidebar })
   const capture = () => captureEMParticles({ state: store.getState(), nanoparticleSubsystem, assemblyRenderer })
   const unregisterCloud = registerEMCloud(scene, () => {
     if (!result || !panel) return null

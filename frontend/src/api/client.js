@@ -1,3 +1,5 @@
+import { createContextGeometryCache } from './context_geometry.js'
+import { setDocId } from '../shared/doc_id.js'
 import { sidebarStapleGroups } from './staple_groups.js'
 import { requiresRevertJob } from './history_revert_job.js'
 import { showSolverResourceDenial } from '../ui/solver_resource_denial.js'
@@ -93,7 +95,7 @@ function _signalDesignChanged({
   }
 }
 import { showToast } from '../ui/toast.js'
-import { showOpProgress, hideOpProgress, setOpProgressLabel } from '../ui/op_progress.js'
+import { showOpProgress, hideOpProgress, setOpProgressLabel, updateOpProgress } from '../ui/op_progress.js'
 import { notifyRequestFailure, notifyRequestSuccess, pokeProbe } from '../shared/connection_monitor.js'
 import { docHeaders, docHeadersFor, docKey, docKeyFor, getDocId } from '../shared/doc_id.js'
 import { createAssemblySimulationContext } from './simulation_context.js'
@@ -491,7 +493,7 @@ async function _performRequest(method, path, body, { signal, suppressBusy = fals
   }
   const version = _documentRequests.capture()
   if (sequenceActivity.pending && /^\/design\/(?:overhang|connection-versions|geometry)/.test(path)) suppressBusy = true
-  const scoped = docId === undefined && /^\/design(?:\/|\?|$)/.test(path)
+  const scoped = docId === undefined && /^\/(?:design|assembly)(?:\/|\?|$)/.test(path)
   const retired = () => scoped && !_documentRequests.isCurrent(version)
   if (!skipSimulationPrepare && docId === undefined) {
     await _ensureAssemblySimulation(path, { method, timeoutMs, protectedRetry })
@@ -534,7 +536,8 @@ async function _performRequest(method, path, body, { signal, suppressBusy = fals
   // default so it never aborts a legitimately long op; the fast "is the server
   // actually wedged?" signal comes from pokeProbe() below, not from this ceiling.
   const _timeoutCtrl = new AbortController()
-  const untrack = scoped && method === 'GET' ? _documentRequests.track(_timeoutCtrl) : () => {}
+  const displayRead = method === 'GET' || (method === 'POST' && /^\/assembly\/geometry(?:\?|$)/.test(path))
+  const untrack = scoped && displayRead ? _documentRequests.track(_timeoutCtrl) : () => {}
   const _timeoutTimer = setTimeout(
     () => _timeoutCtrl.abort(new DOMException('Request timed out', 'TimeoutError')), timeoutMs)
   if (signal) {
@@ -590,6 +593,7 @@ async function _performRequest(method, path, body, { signal, suppressBusy = fals
     finishOperationTiming(operationTrace, { status: 'Superseded', phase: 'document-reset' })
   }
   _timeoutCtrl.signal.addEventListener('abort', retireDisplay, { once: true })
+  const untrackDisplay = scoped ? _documentRequests.trackDisplay(retireDisplay) : () => {}
   let r, json, tNetwork = 0
   try {
     r = await fetch(`${BASE}${path}`, opts)
@@ -629,11 +633,12 @@ async function _performRequest(method, path, body, { signal, suppressBusy = fals
       const wait = Math.max(0, _BUSY_POPUP_MIN_VISIBLE_MS - visibleFor)
       const hide = () => {
         hideOpProgress(_busyToken)
+        untrackDisplay()
         _emitRequestDiagnostic({ phase: 'busy-hide', id: diagnosticId, method, path })
       }
       if (wait > 0) setTimeout(hide, wait)
       else hide()
-    }
+    } else untrackDisplay()
   }
   const tTotal = performance.now() - t0
   _emitRequestDiagnostic({
@@ -798,6 +803,7 @@ async function _applyDesignResponse(json, {
   simulationProjection = false,
   deferGeometry = false,
   persistAfterPaint = false,
+  viewState = null,
 } = {}) {
   if (!json) return null
   if (_isStaleDesignResponse(json)) return json   // superseded by a newer response → skip (rapid-edit race)
@@ -809,7 +815,7 @@ async function _applyDesignResponse(json, {
     json.design = _mergeFeatureLogPayloads(json.design, store.getState().currentDesign, json.feature_log_reused_entry_ids)
   }
   _designSyncTransient = transient
-  const updates = _partRepairResponse.summaryPatch(json)
+  const updates = { ...viewState, ..._partRepairResponse.summaryPatch(json) }
   if (json.design)     updates.currentDesign     = json.design
   if ('corner_background' in json) updates.cornerBackground = json.corner_background
   if (json.validation) {
@@ -832,7 +838,7 @@ async function _applyDesignResponse(json, {
   // Sync strandColors with strand.color from the design — respects both
   // color assignments and null resets (palette fallback).
   if (json.design?.strands) {
-    const existing = store.getState().strandColors ?? {}
+    const existing = viewState?.strandColors ?? store.getState().strandColors ?? {}
     const fromDesign = {}
     const removals = []
     for (const strand of json.design.strands) {
@@ -2258,7 +2264,7 @@ export async function loadDesign(path) {
  */
 export async function importDesign(content) {
   const json = await _request('POST', '/design/import', { content })
-  return _syncFromDesignResponse(json)
+  return _syncFromDesignResponse(json, { deferGeometry: true, persistAfterPaint: true })
 }
 
 // Reconstruction rebuilds the import from native recorded features and verifies it by replay.
@@ -2796,6 +2802,8 @@ export async function patchStrand(strandId, { name, notes, color, sequence } = {
       recordNameEdit('request-failure', { strandId, value: cleanName })
     } else {
       _signalDesignChanged({ geometryUnchanged: true, metadataOnly: true })
+      if (json.design_id === store.getState().currentDesign?.id &&
+          json.previous_revision === currentRevisionWatermark()) _designRevisions.acceptMetadata(json, [], json.design_id)
       recordNameEdit('request-success', { strandId, value: cleanName })
     }
     return json
@@ -3860,6 +3868,7 @@ export const stageMdEnsemble     = (id, body = {}) => _oxdnaJSON('POST', `/md/jo
 /** Submit every prepared replica of a parent to the cluster in one action (needs a live session). */
 export const submitMdEnsemble    = (id, body = {}) => _oxdnaJSON('POST', `/md/jobs/${id}/ensemble-submit`, body)
 /** Current cluster connection status ({state, who, host}); used to gate the Alpine target. */
+export const getDeltaStatus = () => _oxdnaJSON('GET', '/delta/status')
 export const getClusterStatus    = ()            => _oxdnaJSON('GET',    '/cluster/status')
 /**
  * Live per-partition GPU availability + queue-wait estimate (needs a live session).
@@ -4167,31 +4176,33 @@ export async function rollMdJobDesign(jobId) {
  * through the complete sync; the generic request popup starts after five seconds and
  * used to disappear before the subsequent geometry/render work was finished. */
 async function _rollJobDesign(engine, jobId) {
-  showOpProgress(
+  const version = _documentRequests.capture()
+  const progress = showOpProgress(
     'Switching simulation loadout',
     'Restoring the design saved with this job…',
     { indeterminate: true },
   )
+  const untrackDisplay = _documentRequests.trackDisplay(() => hideOpProgress(progress))
   // Yield once so the popup is painted before snapshot decoding can occupy either side.
   await new Promise(resolve => {
     if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => resolve())
     else setTimeout(resolve, 0)
   })
   try {
+    if (!_documentRequests.isCurrent(version)) return null
     const json = await _request(
       'POST', `/${engine}/jobs/${jobId}/roll-design`, undefined,
       { suppressBusy: true },
     )
-    if (!json) return null
-    setOpProgressLabel(
-      'Switching simulation loadout',
-      'Loading geometry and rebuilding the 3D view…',
-    )
+    if (!json || !_documentRequests.isCurrent(version)) return null
+    updateOpProgress(progress, { label: 'Loading geometry and rebuilding the 3D view…' })
     await _syncFromDesignResponse(json, { transient: true })
-    setOpProgressLabel('Switching simulation loadout', '3D view updated')
+    if (!_documentRequests.isCurrent(version)) return null
+    updateOpProgress(progress, { label: '3D view updated' })
     return json
   } finally {
-    hideOpProgress()
+    hideOpProgress(progress)
+    untrackDisplay()
   }
 }
 
@@ -5063,7 +5074,14 @@ export function getInstanceDesign(id) { return _instanceDesigns.get(id) }
 // Compatibility export; the decoder is shared with prepared viewer packages.
 export { expandCompactNucleotides as _expandCompactNucleotides } from '../viewer/geometry_codec.js'
 
+const _contextGeometry = createContextGeometryCache(() => ({ docId: getDocId(), assembly: store.getState().currentAssembly }))
+export function primeContextGeometry(assembly, targetIds, data) {
+  _contextGeometry.prime(_expandV2Assembly(assembly), targetIds, data)
+}
+
 export async function getInstanceGeometry(id) {
+  const resident = _contextGeometry.get(id)
+  if (resident) return resident
   const json = await _request('GET', `/assembly/instances/${id}/geometry?format=ndgb1`)
   // Decode compact wire format → flat nuc list (legacy shape the renderer
   // expects). Server always ships compact for this endpoint now.
@@ -5203,6 +5221,11 @@ export async function convertHistory({ apply = false, expectedRevision = null } 
   return json
 }
 
+export function getPartHistorySupport(instanceId = null) {
+  const path = instanceId ? `/assembly/instances/${encodeURIComponent(instanceId)}/history-support` : '/design/history-support'
+  return _request('GET', path, undefined, { suppressBusy: true })
+}
+
 /** Save current in-memory design to an explicit workspace path.
  *  Pass overwrite:false to get a 409 if the file already exists (for Save As confirm flow). */
 export function saveDesignAs(path, overwrite = true) {
@@ -5236,7 +5259,9 @@ export async function saveAssemblyAs(path, overwrite = true, { suppressBusy = fa
 let _libraryFilesInflight = null
 export async function listLibraryFiles() {
   if (_libraryFilesInflight) return _libraryFilesInflight
-  _libraryFilesInflight = _request('GET', '/library/files')   // returns array directly
+  // The Library owns its loading state; a workspace scan must never block
+  // part editing, source publication, or returning to the assembly.
+  _libraryFilesInflight = _request('GET', '/library/files', undefined, { suppressBusy: true })
   try {
     return await _libraryFilesInflight
   } finally {
@@ -5247,7 +5272,7 @@ export async function listLibraryFiles() {
 /** Simulation bytes keyed by workspace-relative design path. Kept separate so
  * the welcome screen can paint file metadata before disk accounting completes. */
 export async function libraryDiskUsage() {
-  return _request('GET', '/library/disk-usage')
+  return _request('GET', '/library/disk-usage', undefined, { suppressBusy: true })
 }
 
 /** Currently-busy (running/preparing) MD + oxDNA jobs across the workspace, for the
@@ -5521,10 +5546,12 @@ export async function listSimJobs(designSourcePath = null, showAll = false, { wa
  *  Replaces getLibraryFileContent → importDesign for opening: an 80 MB design used to
  *  cross the wire twice and be re-encoded in the browser. Resolves to
  *  `{ identityDisposition }` on success, `null` on failure (see store.lastError). */
-export async function openLibraryPart(path, name, { isCancelled = () => false } = {}) {
-  const json = await _request('POST', '/library/open-part', { path, name })
+export async function openLibraryPart(path, name, { isCancelled = () => false, prepared } = {}) {
+  const json = prepared === undefined ? await _request('POST', '/library/open-part', { path, name }) : prepared
   if (isCancelled()) return null
-  const ok = await _syncFromDesignResponse(json)
+  // Install topology and its matching geometry together; subscribers must not
+  // build an intermediate scene (or launch dependent reads) before geometry.
+  const ok = await _syncFromDesignResponse(json, { deferGeometry: true, persistAfterPaint: true })
   return ok ? { identityDisposition: json?.identity_disposition ?? null } : null
 }
 
@@ -5950,4 +5977,11 @@ export async function previewRevoluteEdit(index, params, context, featureId, inc
   }, { docId: context.docId, suppressBusy: true, protectedRetry: false })
   if (!isFeatureEditContextCurrent(context)) throw new Error('The part changed. Reopen Revolute.')
   return result
+}
+
+/** Retire old display reads without clearing the scene or opening Welcome. */
+export function switchContextDocument(docId) {
+  _documentRequests.reset()
+  setDocId(docId)
+  resetRevisionWatermark()
 }

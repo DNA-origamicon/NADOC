@@ -188,8 +188,8 @@ export function createTracePreview({scene,camera,renderer,settings,isActive,load
         requested.layers.mask!==camera.layers.mask)return null
       return {pixels:engine.readPixels(),samples:engine.samples}
     },
-    getStatus(){return {enabled:settings.pathTracing,backend:settings.pathTracePreviewBackend??'webgl',samples:valid?Math.floor(engine?.samples??0):0,target:traceSamples(settings.pathTraceSamples),
-      state:!settings.pathTracing?'off':geometry.getState().busy?'loading':error?'error':exporting?'exporting':pending?'building':!valid&&engine?.diagnostics?.pending?'updating':moving?'interactive':valid?'tracing':'waiting',
+    getStatus(){return {enabled:isActive()&&settings.pathTracing,backend:settings.pathTracePreviewBackend??'webgl',samples:valid?Math.floor(engine?.samples??0):0,target:traceSamples(settings.pathTraceSamples),
+      state:!isActive()||!settings.pathTracing?'off':geometry.getState().busy?'loading':error?'error':exporting?'exporting':pending?'building':!valid&&engine?.diagnostics?.pending?'updating':moving?'interactive':valid?'tracing':'waiting',
       progress,phase,work:work.get(),emSamples:engine?.emSamples??0,triangles:engine?.triangles??0,diagnostics:engine?.diagnostics,metrics:{...metrics.get(),...motion.state,interactive:moving},error}},
   }
 }

@@ -539,3 +539,13 @@ it('does not call an ordinary short submodel run large just because its source i
     submodel:{source_solute_atoms:5000000,retained_solute_atoms:1000}})).toBeNull()
   expect(bigRunSummary({predicted_bytes:11*GiB,est_hours:2}).title).toBe('Large output — start it?')
 })
+
+
+it('identifies Delta activity and GPU in the welcome badge and tooltip', () => {
+  const job = { engine: 'md', status: 'running', execution_target: 'alpine',
+    cluster_name: 'delta', accelerator_name: 'NVIDIA A100', slurm_job_id: '123' }
+  expect(jobLocationTag(job)).toBe('Delta(NVIDIA A100)')
+  expect(jobActivityTooltip(job)).toContain('Delta(NVIDIA A100)')
+  expect(jobActivityTooltip(job)).toContain('SLURM 123')
+  expect(jobLocationTag({ execution_target: 'alpine', remote: { settings: { cluster_name: 'delta' } } })).toBe('Delta')
+})

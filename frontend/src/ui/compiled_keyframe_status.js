@@ -17,10 +17,11 @@ export function initCompiledKeyframeStatus({ getAnimation, getSource, onChange =
   const notify = () => onChange(new Map(states))
   async function refresh() {
     const token = ++generation, animation = getAnimation(), current = getSource()
-    if (!hashWork || source !== current) { source = current; hashWork = Promise.resolve().then(() => hashSource(current)) }
     const rows = (animation?.keyframes || []).filter(kf => kf.trajectory_job_id)
     states = new Map(rows.map(kf => [kf.id, records.has(key(current?.id, animation.id, kf.id)) ? 'checking' : 'none']))
     notify()
+    if (!rows.length) return
+    if (!hashWork || source !== current) { source = current; hashWork = Promise.resolve().then(() => hashSource(current)) }
     try {
       const hash = await hashWork
       if (token !== generation) return

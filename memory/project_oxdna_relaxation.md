@@ -12,6 +12,13 @@ CG-to-atomistic handoff. Historical phases and experiments are in
 
 ## Current state
 
+- Delta (2026-12-04): shared Slurm submission now preserves selected cluster/account
+  for parts and assemblies; receipts, cancellation and background staged-result
+  collection are implemented. No local fallback. Interrupted remote jobs require
+  Copy job (new seed), not local checkpoint resume. Native patched build 25000823
+  is queued; oxDNA compute-node execution remains unqualified. See
+  [Delta integration](../docs/delta_integration.md).
+
 - Stiffness pilots (2026-11-29): five completed normal CUDA jobs on local Castro
   168bp design, visible as Torque2–6:481c8fc9771f/17e8d0e6398a/fe46c6b844f7/
   abf4adf2cc4a/a708adf52e45. Brownian/Andersen-like,296K,average DNA2,0.5M,

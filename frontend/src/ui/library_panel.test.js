@@ -11,6 +11,44 @@ import {
 
 afterEach(() => { document.body.replaceChildren(); localStorage.clear(); vi.restoreAllMocks() })
 
+describe('stable welcome targets', () => {
+  it('waits for current metadata and patches delayed sizes without replacing or reordering rows', async () => {
+    document.body.innerHTML = '<div id="library-panel-mount"></div>'
+    writeLibraryCache([{ path: 'old.nadoc', name: 'Old', type: 'part' }])
+    let resolveFiles, resolveUsage
+    const api = {
+      listLibraryFiles: () => new Promise(resolve => { resolveFiles = resolve }),
+      libraryDiskUsage: () => new Promise(resolve => { resolveUsage = resolve }),
+    }
+    const onOpenPart = vi.fn()
+    initLibraryPanel({ api, onOpenPart })
+    expect(document.querySelector('.lib-file-row')).toBeNull()
+    expect(document.querySelector('.lib-loading').textContent).toContain('Loading files')
+    resolveFiles([
+      { path: 'a.nadoc', name: 'A', type: 'part', size_bytes: 100 },
+      { path: 'b.nadoc', name: 'B', type: 'part', size_bytes: 200 },
+    ])
+    await vi.waitFor(() => expect(resolveUsage).toBeTypeOf('function'))
+    ;[...document.querySelectorAll('.lib-sort-col')].find(el => el.textContent === 'Size').click()
+    const rows = [...document.querySelectorAll('.lib-file-row')]
+    expect(rows.map(row => row.dataset.libraryPath)).toEqual(['b.nadoc', 'a.nadoc'])
+    rows[0].focus()
+    resolveUsage({ 'a.nadoc': 1024 ** 3 })
+    await vi.waitFor(() => expect(rows[1].querySelector('.lib-row-size').textContent).toContain('GB'))
+    expect([...document.querySelectorAll('.lib-file-row')]).toEqual(rows)
+    expect(document.activeElement).toBe(rows[0])
+    rows[0].click()
+    expect(onOpenPart).toHaveBeenCalledWith('b.nadoc', 'B')
+  })
+
+  it('restores the cached list if the metadata request fails', async () => {
+    document.body.innerHTML = '<div id="library-panel-mount"></div>'
+    writeLibraryCache([{ path: 'old.nadoc', name: 'Old', type: 'part' }])
+    initLibraryPanel({ api: { listLibraryFiles: vi.fn().mockRejectedValue(new Error('offline')) } })
+    await vi.waitFor(() => expect(document.querySelector('.lib-file-row')?.textContent).toContain('Old'))
+  })
+})
+
 describe('hidden direct-open library startup', () => {
   const mountHidden = () => {
     document.body.innerHTML = '<div id="welcome-screen" class="hidden"><div id="library-panel-mount"></div></div>'

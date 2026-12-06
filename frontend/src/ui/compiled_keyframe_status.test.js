@@ -34,3 +34,11 @@ it('ignores obsolete async checks when switching documents', async () => {
   release('a'); await old
   expect(changed).toHaveBeenCalledTimes(calls)
 })
+
+it('does not hash a large source when there are no trajectory keyframes', async () => {
+  const hashSource = vi.fn()
+  const status = initCompiledKeyframeStatus({ getAnimation: () => ({ keyframes: [] }), getSource: () => ({ id: 'large' }), hashSource })
+  await status.refresh()
+  expect(hashSource).not.toHaveBeenCalled()
+  status.dispose()
+})

@@ -1,3 +1,4 @@
+import {errorDetailToMessage} from '../api/client.js'
 /** Backend-owned local MP4/WebM export. After submission the tab may close: a
  *  detached NADOC worker reproduces the frozen scene headlessly and renders it. */
 import {dedicatedEligibility} from './dedicated_local_video.js'
@@ -29,6 +30,6 @@ export async function submitBackendVideo({args, getSpec, range, fetchImpl = fetc
   const body = backendRenderRequest(spec, range, backendRenderer(args), localDevice)
   const response = await fetchImpl('/api/video-jobs/local-render', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)})
   const value = await response.json()
-  if (!response.ok) throw new Error(typeof value.detail === 'string' ? value.detail : JSON.stringify(value.detail ?? value))
+  if (!response.ok) throw new Error(errorDetailToMessage(value.detail, `Video request failed (${response.status})`))
   return value
 }

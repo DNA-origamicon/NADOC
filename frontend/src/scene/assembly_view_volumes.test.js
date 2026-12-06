@@ -28,3 +28,13 @@ it('rejects stale async volumes and restores native assembly when disabled', asy
   expect(native.setVisible).toHaveBeenLastCalledWith(true)
   manager.dispose()
 })
+
+it('does not serialize assembly histories when no view volumes are active', async () => {
+  const toJSON = vi.fn(() => { throw new Error('Unrelated assembly history was traversed') })
+  const state = { assemblyActive: true, currentAssembly: { feature_log: [{ toJSON }] } }
+  const manager = initAssemblyViewVolumes({ scene: new THREE.Scene(), store: { getState: () => state }, api: {}, assemblyRenderer: { setVisible: vi.fn() } })
+  await manager.update([])
+  await manager.update([])
+  expect(toJSON).not.toHaveBeenCalled()
+  manager.dispose()
+})

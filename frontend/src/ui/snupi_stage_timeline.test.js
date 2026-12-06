@@ -9,8 +9,8 @@ describe('SNUPI dynamics stage evidence', () => {
       deployment: 'done', mesh: 'done', stiffness: 'done', timestep: 'running', integration: 'pending', analysis: 'pending', download: 'pending',
     })
   })
-  it('includes hydrodynamic preparation only when requested', () => {
-    const s = states({ ...base, hydrodynamics: true, phase: 'Alpine · building hydrodynamic friction' })
+  it.each(['Alpine', 'Delta'])('includes %s hydrodynamic preparation only when requested', cluster => {
+    const s = states({ ...base, hydrodynamics: true, phase: `${cluster} · building hydrodynamic friction` })
     expect(s.timestep).toBe('done'); expect(s.friction).toBe('running'); expect(s.integration).toBe('pending')
     expect(states({ ...base, phase: 'mesh' }).friction).toBeUndefined()
   })

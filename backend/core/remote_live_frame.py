@@ -327,7 +327,7 @@ async def fetch_live_frame(
     if not topology:
         raise ValueError(f"No PSF in {package_dir} to pair the frame with.")
 
-    conn = conn or md_executor._default_conn()
+    conn = conn or md_executor._job_conn(job)
     report("checking", 2, "Checking remote checkpoint")
     # Freshness probe first: XSC is a few hundred bytes while COOR is 24 bytes/atom.
     # A manual refresh of an unchanged checkpoint therefore avoids the expensive pull.

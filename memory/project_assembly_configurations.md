@@ -6,6 +6,8 @@ originSessionId: 770e357f-ae2f-4cd2-b87f-af6de5746cac
 ---
 # Assembly Configurations, Camera Poses, and Animation Keyframes
 
+**Current user decision — 2026-12-05:** ISSUE-23 is BLOCKED until **Edit in assembly context** is developed. Keep the completed whole-instance configuration playback fixes. Defer the remaining internal-state/animation redesign scope to that prerequisite; do not interpret the discussion as implementation or permission for implicit assembly writes into source-part histories.
+
 **Branch:** `kinematics-cleanup` (built on top of `assembly-overhaul` work).
 **Date:** 2026-04-29.
 
@@ -136,24 +138,21 @@ Keyframe state selector toggles content based on `_assemblyMode`:
   pending part-joint cluster transforms (`patchInstanceClusterTransform`) and
   pending FK transforms (`propagateFk`).
 
-## Animation player — what's NOT wired (deferred)
+## Animation playback — December 5, 2026
 
-`scene/animation_player.js` currently consumes only `kf.feature_log_index`,
-`kf.camera_pose_id`, `kf.joint_values`. **It does NOT yet apply
-`kf.configuration_id` during playback.** Storing configuration_id on a keyframe
-shows correctly in the panel and round-trips through the API, but pressing
-Play won't trigger configuration restoration.
-
-For an assembly-mode animation, the player would need to:
-- Pre-resolve each keyframe's `configuration_id` to its
-  `AssemblyConfigurationSnapshot` (poses live on the assembly, not the design).
-- During the transition window, lerp instance `transform` per
-  `instance_states` (and joint `current_value`) — same shape as the manual
-  `_animateAssemblyConfiguration` in `main.js`.
-- Apply final state via `restoreAssemblyConfiguration(id)` at hold-start.
-
-The standalone `_animateAssemblyConfiguration` exists as a working reference;
-a future player path can borrow its structure.
+`scene/assembly_configuration_playback.js` resolves `configuration_id` into
+whole-instance display transforms, interpolates translation/rotation/scale,
+supports seek/export, and restores pre-play display on Stop. No per-frame API
+authoring mutations occur. Assembly camera poses use the assembly source;
+mode synchronization resolves the animation panel after initialization.
+Named configurations take precedence over automatically captured joint values
+on their keyframes. Matching joint values carry through unconfigured frames;
+separate joint-only pose changes require another saved configuration. Missing
+configurations, loading sources and differing legacy part-internal overrides
+are explicitly refused.
+Configuration joint metadata is not authored during playback. ISSUE-23 remains
+MIXED. Seven focused configuration tests and real assembly playback/WebM export
+pass; no source fixtures or saved assemblies changed. See `issues_fix_log.md`.
 
 ## Other changes shipped in the same diff
 

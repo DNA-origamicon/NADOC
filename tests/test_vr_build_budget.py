@@ -1,6 +1,7 @@
 """Launching VR must not rebuild the test suite with unbounded compiler jobs."""
 from types import SimpleNamespace
 import os
+import subprocess
 from backend.api import routes_vr
 
 
@@ -15,6 +16,7 @@ def test_automatic_build_is_serial_and_viewer_only(tmp_path, monkeypatch):
     monkeypatch.setattr(routes_vr, '_BUILD_DIR', build)
     monkeypatch.setattr(routes_vr, '_VIEWER', viewer)
     calls = []
+    unrelated_run = subprocess.run
 
     def run(command, **kwargs):
         calls.append(command)
@@ -23,7 +25,8 @@ def test_automatic_build_is_serial_and_viewer_only(tmp_path, monkeypatch):
             viewer.write_text('built')
         return SimpleNamespace(returncode=0, stderr='')
 
-    monkeypatch.setattr(routes_vr.subprocess, 'run', run)
+    monkeypatch.setattr(routes_vr, 'subprocess', SimpleNamespace(run=run))
+    assert subprocess.run is unrelated_run  # Background workers keep their real launcher.
     routes_vr._ensure_viewer_built()
     assert len(calls) == 2
     routes_vr._ensure_viewer_built()

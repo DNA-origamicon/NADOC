@@ -1,17 +1,18 @@
 import { versionedAssemblySourceKey } from '../api/assembly_instance_design_cache.js'
 
-/** Preserve every authored input; only the live display representation is irrelevant.
+/** Preserve every authored input; history payloads and live display representation do not affect joint geometry.
  * Shared inline Designs are serialized once per snapshot, not once per instance.
  * The strings also retain the old values when a caller mutates a snapshot in place.
  */
 export function captureAssemblyJointInputs(assembly) {
-  const { instances = [], ...rest } = assembly ?? {}
+  const { instances = [], feature_log: _history, feature_log_cursor: _cursor, ...rest } = assembly ?? {}
   const values = [JSON.stringify(assembly == null ? null : rest)]
   const designs = new Map()
   let reusable = true
   for (const instance of instances) {
     const { representation: _representation, source, ...fields } = instance
-    const { design, ...sourceFields } = source ?? {}
+    const { design: inline, revision, ...sourceFields } = source ?? {}
+    const design = inline ?? revision
     const version = versionedAssemblySourceKey(instance)
     if (source?.type === 'file' ? !version
       : source?.type !== 'inline' || !design) reusable = false

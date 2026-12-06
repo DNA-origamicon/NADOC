@@ -1380,3 +1380,11 @@ it('shows each engine’s remembered directory when switching simulation tabs', 
   localStorage.removeItem('nadoc.runDir.oxdna')
   localStorage.removeItem('nadoc.runDir.namd')
 })
+
+it('labels Delta submission consistently in the master bar and tooltip', () => {
+  const job = { engine: 'namd', execution_target: 'alpine', cluster_name: 'delta', status: 'preparing',
+    remote_submit_progress: { phase: 'upload', label: 'Uploading package', fraction: .4 } }
+  expect(masterStatusText(job)).toContain('submitting to Delta')
+  expect(masterProgressTooltip(job)).toContain('submitting to Delta')
+  expect(masterProgressTooltip(job)).not.toContain('Alpine')
+})

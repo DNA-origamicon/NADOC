@@ -116,9 +116,20 @@ export function initRightSidebarTabs({ document, storage = globalThis.localStora
     if (removed) for (const item of stack.getInstances()) if (item.type === 'em') stack.close(item.id)
     if (emButton) emButton.hidden = !emAvailable && !stack.getOpenPanels().includes('em')
   }
-  function setAssemblyMode(enabled) {
+  let contextColumns = []
+  function setAssemblyMode(enabled, { contextual = false } = {}) {
     const button = strip.querySelector('[data-tab="assembly"]')
     if (button) button.hidden = !enabled
+    if (contextual && !enabled) {
+      contextColumns = stack.getInstances().filter(item => item.type === 'assembly').map(item => item.id)
+      for (const id of contextColumns) stack.replace(id, 'properties')
+      return
+    }
+    if (contextual && enabled && contextColumns.length) {
+      for (const id of contextColumns) stack.replace(id, 'assembly')
+      contextColumns = []
+      return
+    }
     if (enabled) stack.selectTab('assembly')
     else {
       for (const item of stack.getInstances()) if (item.type === 'assembly') stack.close(item.id)

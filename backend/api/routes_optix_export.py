@@ -12,6 +12,8 @@ from backend.rendering.optix_upload import append_upload, verify_upload
 
 sessions = {}
 admission = asyncio.Lock()
+_capability_result = None
+_capability_checked = 0.0
 
 
 async def release_expired_sessions():
@@ -54,12 +56,46 @@ router = APIRouter(prefix="/render/optix", tags=["render"], lifespan=lifespan)
 
 
 @router.get("/capabilities")
-async def capabilities():
+async def capabilities(verify: bool = False, request: Request = None):
+    global _capability_result, _capability_checked
     try:
         blender_executable()
-        return {"installed": True, "experimental": True, "gpu_verified": False}
     except RuntimeError as error:
-        return {"installed": False, "reason": str(error)}
+        return {"installed": False, "gpu_verified": False, "reason": str(error)}
+    if not verify:
+        return {"installed": True, "experimental": True, "gpu_verified": False}
+    # Use the same device initialization as actual rendering. An installed
+    # Blender or an NVIDIA name alone does not prove Cycles can use OptiX.
+    # Serialize with render admission; never interrupt an existing renderer.
+    async with admission:
+        if request is not None and await request.is_disconnected():
+            raise asyncio.CancelledError()
+        await release_expired_sessions()
+        for session in sessions.values():
+            if session.device:
+                return {"installed": True, "gpu_verified": True, "device": session.device}
+        if _capability_result is not None and time.monotonic() - _capability_checked < 300:
+            return _capability_result
+        session = OptixSession()
+        task = None
+        try:
+            task = asyncio.create_task(session.start())
+            while not task.done():
+                await asyncio.wait({task}, timeout=.2)
+                if request is not None and await request.is_disconnected():
+                    raise asyncio.CancelledError()
+            await task
+            _capability_result = {"installed": True, "gpu_verified": True, "device": session.device}
+        except (RuntimeError, OSError, asyncio.TimeoutError) as error:
+            _capability_result = {"installed": True, "gpu_verified": False, "reason": str(error)}
+        finally:
+            if task is not None:
+                task.cancel()
+                with suppress(asyncio.CancelledError, Exception):
+                    await task
+            await session.close()
+        _capability_checked = time.monotonic()
+        return _capability_result
 
 
 @router.post("/session")

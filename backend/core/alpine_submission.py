@@ -52,7 +52,7 @@ async def recover_active_submission(job, workspace, conn):
     """
     result = await conn.run("squeue --me --noheader --format='%i|%Z|%T'")
     if result.rc:
-        raise RuntimeError('Cannot check for an existing Alpine allocation')
+        raise RuntimeError('Cannot check for an existing cluster allocation')
     matches = [line.split('|') for line in result.stdout.splitlines()
                if len(line.split('|')) == 3 and line.split('|')[1] == job.remote_scratch_dir]
     if not matches:

@@ -10,6 +10,7 @@ test('multi-view controls live inside responsive synchronized viewport panels', 
   const pageErrors = []
   page.on('pageerror', error => pageErrors.push(error.stack || error.message))
 
+  await page.route('**/api/design/save-workspace', route => route.fulfill({ status: 200, json: { saved: true } }))
   await page.goto('/?doc=e2e-multi-view')
   await page.evaluate(async content => {
     const api = await import('/src/api/client.js')
@@ -58,13 +59,15 @@ test('multi-view controls live inside responsive synchronized viewport panels', 
   await expect(grid.locator('.mv-coloring').nth(1)).toHaveValue('strand')
   await expect(grid.locator('.mv-viewport-panel[data-ready="true"]')).toHaveCount(3, { timeout: 60_000 })
 
-  // One OrbitControls instance drives the camera used by every panel render.
+  // Each pane uses the standard viewport navigation implementation and bindings.
+  const initialControls = await page.evaluate(() => window.__nadocTest.comparisonScenesForTest().views.slice(0, 3).map(p => ({ multiscale: typeof p.controls.probeNavScale === 'function', left: p.controls.mouseButtons.LEFT, fov: p.camera.fov })))
+  expect(initialControls.every(c => c.multiscale && c.left === null && c.fov === 55)).toBe(true)
   const poseBefore = await page.evaluate(() => window.__nadocTest.viewerDiagnostic().camera.position)
   const firstPanel = await grid.locator('.mv-viewport-panel').first().boundingBox()
   await page.mouse.move(firstPanel.x + firstPanel.width * 0.5, firstPanel.y + firstPanel.height * 0.55)
-  await page.mouse.down()
+  await page.mouse.down({ button: 'right' })
   await page.mouse.move(firstPanel.x + firstPanel.width * 0.62, firstPanel.y + firstPanel.height * 0.62, { steps: 8 })
-  await page.mouse.up()
+  await page.mouse.up({ button: 'right' })
   const poseAfter = await page.evaluate(() => window.__nadocTest.viewerDiagnostic().camera.position)
   expect(poseAfter).not.toEqual(poseBefore)
 
@@ -78,6 +81,18 @@ test('multi-view controls live inside responsive synchronized viewport panels', 
     const next = await page.evaluate(() => window.__nadocTest.viewerDiagnostic().camera.position)
     return next.some((value, index) => Math.abs(value - zoomBefore[index]) > 1e-5)
   }).toBe(true)
+
+  // Mode changes made in the standard viewport menu apply to every pane live.
+  for (const [mode, type] of [['turntable', 'OrbitControls'], ['trackball', 'TrackballControls'], ['multiscale', 'TrackballControls']]) {
+    await page.evaluate(m => document.getElementById(`menu-view-orbit-${m}`).click(), mode)
+    await expect.poll(() => page.evaluate(() => window.__nadocTest.comparisonScenesForTest().views.slice(0, 3).map(p => p.controls.constructor.name))).toEqual([type, type, type])
+  }
+  const leftBefore = await page.evaluate(() => window.__nadocTest.viewerDiagnostic().camera.position)
+  await page.mouse.move(secondPanel.x + secondPanel.width * .5, secondPanel.y + secondPanel.height * .65)
+  await page.mouse.down()
+  await page.mouse.move(secondPanel.x + secondPanel.width * .6, secondPanel.y + secondPanel.height * .75, { steps: 8 })
+  await page.mouse.up()
+  expect(await page.evaluate(() => window.__nadocTest.viewerDiagnostic().camera.position)).toEqual(leftBefore)
 
   // Collapsing the sidebar enlarges the canvas and the panel grid follows it.
   const before = await grid.boundingBox()

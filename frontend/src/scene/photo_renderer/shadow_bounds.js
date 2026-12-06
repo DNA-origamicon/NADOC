@@ -46,6 +46,7 @@ export function isShadowExcluded(obj) {
     || obj.isSprite
     || m?.isLineBasicMaterial
     || m?.isLineDashedMaterial
+    || m?.isLineMaterial
     || m?.blending === THREE.AdditiveBlending
     // A mesh that does not write depth cannot occlude anything — by definition.
     // Also the signature of every editor overlay, and those are exactly the

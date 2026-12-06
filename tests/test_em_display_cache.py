@@ -81,3 +81,62 @@ def test_encoding_never_recreates_a_deleted_archive(tmp_path, encoder):
     with pytest.raises(FileNotFoundError):
         em_display_cache._encode_to_file(str(volumes), 1, str(DisplayCache.path(volumes, 1)))
     assert not (tmp_path/'gone').exists()
+
+
+def test_multiple_archives_cannot_fill_executor_with_speculative_work(tmp_path, encoder):
+    _, gate = encoder
+    archives = [tmp_path / str(i) / 'volumes' for i in range(8)]
+    for folder in archives:
+        folder.mkdir(parents=True)
+    cache = DisplayCache(lambda: ThreadPoolExecutor(1))
+    async def scenario():
+        gate.clear()
+        try:
+            started = sum(cache.warm(folder, range(20)) for folder in archives)
+            assert started == WARM_AHEAD
+        finally:
+            gate.set()
+            await asyncio.gather(*list(cache._pending.values()), return_exceptions=True)
+    try:
+        run(scenario())
+    finally:
+        cache.shutdown()
+
+
+def test_forget_then_immediate_retry_cannot_reuse_cancelled_future(tmp_path):
+    from concurrent.futures import Future
+    class HeldExecutor:
+        def __init__(self):
+            self.jobs = []
+        def submit(self, *args):
+            future = Future()
+            self.jobs.append(future)
+            return future
+        def shutdown(self, **kwargs):
+            for job in self.jobs:
+                job.cancel()
+    executor = HeldExecutor()
+    cache = DisplayCache(lambda: executor)
+    async def scenario():
+        try:
+            first = cache._submit(tmp_path, 0)
+            cache.forget(tmp_path)
+            second = cache._submit(tmp_path, 0)
+            assert second is not first
+            await asyncio.sleep(0)  # obsolete completion callbacks must not evict retry
+            assert cache._pending[(str(tmp_path), 0)] is second
+        finally:
+            cache.shutdown()
+            await asyncio.sleep(0)
+    run(scenario())
+
+
+def test_failed_atomic_publish_cleans_temporary_payload(tmp_path, encoder, monkeypatch):
+    volumes = tmp_path / 'volumes'; volumes.mkdir()
+    target = DisplayCache.path(volumes, 1)
+    def fail(*_):
+        raise OSError('disk failure')
+    monkeypatch.setattr(em_display_cache.os, 'replace', fail)
+    with pytest.raises(OSError, match='disk failure'):
+        em_display_cache._encode_to_file(str(volumes), 1, str(target))
+    assert list(target.parent.iterdir()) == []

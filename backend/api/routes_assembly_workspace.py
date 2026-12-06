@@ -851,16 +851,16 @@ async def library_delete(path: str, delete_jobs: bool = False) -> dict:
             )
         from backend.core.job_archive import purge_index_entry
 
-        from backend.core import alpine_deletion, cluster_ssh
-        mgr = cluster_ssh.get_manager()
+        from backend.core import alpine_deletion
+        from backend.core.cluster_sessions import manager_for_job
         for _kind, j in jobs:
-            if j.execution_target == "alpine" and j.status == "queued" and not mgr.is_connected():
-                raise HTTPException(409, "Connect to Alpine before deleting queued jobs so they can be cancelled.")
+            if j.execution_target == "alpine" and j.status == "queued" and not manager_for_job(j).is_connected():
+                raise HTTPException(409, "Connect to the job’s cluster before deleting queued jobs so they can be cancelled.")
         for _kind, j in jobs:
             try:
-                await alpine_deletion.prepare(_asm._WORKSPACE_DIR, j, mgr)
+                await alpine_deletion.prepare(_asm._WORKSPACE_DIR, j, manager_for_job(j))
             except Exception as exc:
-                raise HTTPException(502, f"Alpine deletion has not finished; cleanup will retry on reconnect: {exc}") from exc
+                raise HTTPException(502, f"Cluster deletion has not finished; cleanup will retry on reconnect: {exc}") from exc
 
         for _kind, j in jobs:
             job_dir = j.job_dir(_asm._WORKSPACE_DIR)
@@ -967,6 +967,11 @@ def save_assembly(body: SaveAssemblyRequest = None) -> dict:
     assembly, _revision = assembly_state.copy_for_persist()
     if assembly is None:
         assembly_state.get_or_404()
+    return save_assembly_snapshot(assembly, body)
+
+
+def save_assembly_snapshot(assembly, body=None):
+    """Persist an independently captured snapshot without copying it a second time."""
     _asm._WORKSPACE_DIR.mkdir(parents=True, exist_ok=True)
 
     # Determine output path
@@ -988,7 +993,7 @@ def save_assembly(body: SaveAssemblyRequest = None) -> dict:
         out_rel = f"{safe_stem}.nass"
         dest = _asm._WORKSPACE_DIR / out_rel
 
-    dest.write_text(assembly.to_json(), encoding="utf-8")
+    _atomic_write_text(dest, assembly.to_json())
     # A save is an acknowledgement, not a source mutation or renderer refresh.
     return {"path": out_rel}
 

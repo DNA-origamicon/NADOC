@@ -68,7 +68,7 @@ export function gateAMessage(advice) {
   }
   lines.push(`${resource} is the limiting resource. `
     + (hostBound ? 'Free host RAM, select a machine with more RAM, or reduce the system size.'
-      : 'Select CUDA offload, a GPU with more memory, Alpine, or RunPod.'))
+      : 'Select CUDA offload, a GPU with more memory, Alpine, Delta, or RunPod.'))
   return { tier, canProceed: false, title: 'The fully solvated system does not fit', lines }
 }
 

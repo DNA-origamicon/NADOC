@@ -6,6 +6,7 @@ import { instanceAlphaOnBeforeCompile } from '../instance_alpha.js'
 import { selectionBaseCompiler } from '../selection_tint.js'
 import { compactEMCloud } from './path_trace_em.js'
 import { checkTraceGeometry } from './path_trace_limits.js'
+import { ionPathSegmentCount, ionPathTraceVertices, ionPathTraceTriangles, traceIonPathGeometry } from './path_trace_ion_paths.js'
 
 const volumeLight=o=>o.userData.emLight&&o.parent?.parent?.children.some(child=>child.userData.emVolume)
 
@@ -163,10 +164,52 @@ function* snapshotSteps(scene, camera, viewHeight, { maxTextureSize = Infinity, 
     for(let i=0;i<count;i++) for(let j=0;j<emitterVertices;j++) uv.setXY(i*emitterVertices+j,((i%width)+.5)/width,(Math.floor(i/width)+.5)/height)
     mesh.userData.emEmitter=true; emSamples+=count
   }
+  function* ionPaths(line) {
+    const count = ionPathSegmentCount(line)
+    if (!count) return
+    budget(count * ionPathTraceTriangles, count * ionPathTraceVertices)
+    const steps = traceIonPathGeometry(line, camera, viewHeight)
+    let geometry
+    try {
+      for (;;) {
+        const next = steps.next()
+        if (next.done) { geometry = own(next.value); break }
+        yield Math.min(.999, (completedWork + next.value * count * ionPathTraceVertices) / Math.max(1, totalWork))
+      }
+    } finally { steps.return() }
+    // Ion colors are constant within each saved-frame segment. A small colored
+    // emission keeps densely overlapping paths readable without washing out
+    // their shading. Share one palette instead of a material/light per segment.
+    const width = Math.ceil(Math.sqrt(count)), height = Math.ceil(count / width)
+    const texels = new Float32Array(width * height * 4)
+    const colors = geometry.attributes.color, uv = geometry.attributes.uv
+    for (let i = 0; i < count; i++) {
+      texels.set(colors.array.subarray(i * ionPathTraceVertices * 4, i * ionPathTraceVertices * 4 + 4), i * 4)
+      for (let j = 0; j < ionPathTraceVertices; j++)
+        uv.setXY(i * ionPathTraceVertices + j, ((i % width) + .5) / width, (Math.floor(i / width) + .5) / height)
+    }
+    const palette = own(new THREE.DataTexture(texels, width, height, THREE.RGBAFormat, THREE.FloatType))
+    palette.needsUpdate = true
+    const material = own(new THREE.MeshStandardMaterial({ color: line.material.color,
+      emissive: line.material.color, emissiveIntensity: .15, emissiveMap: palette,
+      vertexColors: true, roughness: .5, opacity: line.material.opacity,
+      transparent: line.material.transparent, side: THREE.DoubleSide }))
+    const mesh = new THREE.Mesh(geometry, material)
+    mesh.name = line.name; mesh.userData.ionPath = true
+    root.add(mesh)
+    completedWork += count * ionPathTraceVertices
+  }
   try {
     scene.updateMatrixWorld(true); camera.updateMatrixWorld(true)
     function visit(object) {
       if (!object.visible || object.isTransformControlsRoot || object.userData?.presentationSelection || object.userData?.vrAnnotation) return
+      if (object.isLineSegments2 && object.userData.ionPath) {
+        if (!onlyEM) {
+          totalWork += ionPathSegmentCount(object) * ionPathTraceVertices
+          jobs.push(() => ionPaths(object))
+        }
+        return
+      }
       if (object.isLine || object.isLineSegments2 || object.isSprite || object instanceof THREE.ArrowHelper) return
       if (object.userData.emVolume) return
       if (object.userData.emSmooth) smoothEM = true

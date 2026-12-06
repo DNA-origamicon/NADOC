@@ -47,7 +47,6 @@ import json
 import math
 import os
 import uuid as _uuid
-from datetime import datetime as _dt, timezone as _tz
 from pathlib import Path
 from typing import Optional
 
@@ -123,11 +122,8 @@ def _assembly_response(assembly: Assembly) -> dict:
       ``instances_v2`` + ``sources`` and expand client-side.  See
       ``project_path_to_thousands.md`` Phase 5 contract step.
     """
-    full = assembly.to_dict()
-    # Drop the per-instance v1 payload — v2 fields below carry the same
-    # information in the compact form.  Other v1 fields on the Assembly
-    # (joints, assembly_helices, camera_poses, …) survive unchanged.
-    full.pop("instances", None)
+    full = assembly.model_dump(mode="json", exclude={"instances"})
+    # V2 fields below carry instances; avoid building a discarded v1 payload.
     from backend.core.assembly_source_identity import compact_sources
     sources, instances_v2 = compact_sources(assembly.instances)
     # Source identity preserves portable authoring content; it is not a live
@@ -747,16 +743,23 @@ def resolve_assembly() -> dict:
     ``{joint_id: {satisfied, discrepancy}}`` reflecting the state *before*
     re-applying — i.e. which joints were out of sync.
     """
+    assembly, solve_status = _resolve_assembly()
+    return {**_assembly_response(assembly), 'solve_status': solve_status}
+
+
+def _resolve_assembly():
     assembly = assembly_state.get_or_404()
     inst_by_id = _build_inst_by_id(assembly)
 
     # Per-source design cache so cluster-aware connector lookups don't
     # re-load .nadoc files for every instance.
     _design_cache: dict[str, "Design"] = {}
+    from backend.core.assembly_source_keys import source_keys
+    source_key = source_keys(_geo_cache_key)
 
     def _design_for(inst: "PartInstance") -> "Optional[Design]":
         try:
-            key = _geo_cache_key(inst) or inst.id
+            key = source_key(inst) or inst.id
             d = _design_cache.get(key)
             if d is None:
                 d = _design_with_instance_overrides(
@@ -1047,9 +1050,7 @@ def resolve_assembly() -> dict:
             queue.append(child_id)
 
     assembly_state.set_assembly(assembly)
-    resp = _assembly_response(assembly)
-    resp["solve_status"] = solve_status
-    return resp
+    return assembly, solve_status
 
 
 class BatchPatchItem(BaseModel):
@@ -1440,17 +1441,11 @@ def _replace_instance_design(
 @router.patch("/assembly/instances/{instance_id}/design", status_code=200)
 def patch_instance_design(instance_id: str, body: PatchInstanceDesignRequest) -> dict:
     """Replace this instance's source revision in one recorded assembly operation."""
-    from backend.api.assembly_recorded_mutation import apply_recorded_change
-    from backend.api.assembly_command_replay import command_params
-    candidate = apply_recorded_change(
-        lambda: _patch_instance_design(instance_id, body),
-        op_kind="assembly-replace-instance-source", label="Update part source revision",
-        params=command_params(body, instance_id=instance_id),
-    )
-    return _assembly_response(candidate)
+    from backend.api.assembly_source_update_command import update_instance_source
+    return _assembly_response(update_instance_source(instance_id, body))
 
 
-def _patch_instance_design(instance_id: str, body: PatchInstanceDesignRequest) -> dict:
+def _patch_instance_design(instance_id: str, body: PatchInstanceDesignRequest) -> Assembly:
     from backend.core.models import Design
 
     assembly = assembly_state.get_or_404()
@@ -1482,7 +1477,7 @@ def _patch_instance_design(instance_id: str, body: PatchInstanceDesignRequest) -
         resolve_assembly()
         updated_assembly = assembly_state.get_or_404()
 
-    return _assembly_response(updated_assembly)
+    return updated_assembly
 
 
 def _apply_assembly_mutation_with_feature_log(
@@ -1515,81 +1510,9 @@ def _apply_assembly_mutation_with_feature_log(
     recovered on demand from the prior entry's post.  Halves snapshot
     encode work per mutation in the common consecutive-mutations path.
     """
-    from backend.core.models import SnapshotLogEntry
-
-    pre_assembly = assembly_state.get_or_404()
-
-    pre_n = len(pre_assembly.instances)
-    post_n = len(mutated.instances)
-    pre_inst_ids = {i.id for i in pre_assembly.instances}
-    post_inst_ids = {i.id for i in mutated.instances}
-    # ``symmetric_difference`` already counts both adds and removes, so
-    # ``instance_churn`` IS |added| + |removed|.  An earlier version added
-    # ``max(0, post_n - pre_n)`` on top, which double-counted adds and
-    # cut the effective threshold to ~5% for pure-add ops.
-    instance_churn = len(pre_inst_ids.symmetric_difference(post_inst_ids))
-    use_diff = pre_n >= _DIFF_SNAPSHOT_MIN_INSTANCES and instance_churn <= max(
-        1, int(_DIFF_SNAPSHOT_RATIO * max(pre_n, post_n))
-    )
-
-    timestamp = _dt.now(_tz.utc).isoformat()
-    if use_diff:
-        # Diff variant: skip the expensive pre-state gzip (recoverable via
-        # inverse-diff applied to the post-state).  Still encode the full
-        # post-state — keeps seek/revert paths reliable across multiple
-        # scrubs without requiring a full chain-walk reconstruction.
-        # Net win: ~50% of the per-mutation gzip cost is removed, scaling
-        # linearly with assembly size.
-        diff_fields = assembly_state.encode_diff_snapshot(pre_assembly, mutated)
-        post_payload, post_size = assembly_state.encode_assembly_snapshot(mutated)
-        entry = SnapshotLogEntry(
-            op_kind=op_kind,
-            label=label,
-            timestamp=timestamp,
-            params=params,
-            post_state_gz_b64=post_payload,
-            post_state_size_bytes=post_size,
-            evicted=False,
-            **diff_fields,
-        )
-    elif (
-        getattr(pre_assembly, "feature_log_cursor", -1) == -1
-        and len(mutated.feature_log) > 0
-        and bool(mutated.feature_log[-1].post_state_gz_b64)
-    ):
-        # Skip-pre variant: previous entry's post == current pre by the
-        # append-only invariant + cursor==-1 (no mid-seek mutation).  Save
-        # the gzip of pre entirely; mark the entry so navigation routes
-        # know to chain-walk to the prior post.
-        post_payload, post_size = assembly_state.encode_assembly_snapshot(mutated)
-        entry = SnapshotLogEntry(
-            op_kind=op_kind,
-            label=label,
-            timestamp=timestamp,
-            params=params,
-            post_state_gz_b64=post_payload,
-            post_state_size_bytes=post_size,
-            pre_state_from_previous=True,
-            evicted=False,
-        )
-    else:
-        pre_payload, pre_size = assembly_state.encode_assembly_snapshot(pre_assembly)
-        post_payload, post_size = assembly_state.encode_assembly_snapshot(mutated)
-        entry = SnapshotLogEntry(
-            op_kind=op_kind,
-            label=label,
-            timestamp=timestamp,
-            params=params,
-            design_snapshot_gz_b64=pre_payload,
-            snapshot_size_bytes=pre_size,
-            post_state_gz_b64=post_payload,
-            post_state_size_bytes=post_size,
-            evicted=False,
-        )
-    new_log = list(mutated.feature_log) + [entry]
-    updated = mutated.model_copy(
-        update={"feature_log": new_log, "feature_log_cursor": -1}
-    )
+    from backend.api.assembly_feature_entry import record_result
+    updated = record_result(assembly_state.get_or_404(), mutated,
+                            op_kind=op_kind, label=label, params=params)
     assembly_state.snapshot()
     assembly_state.set_assembly_silent(updated)
     return assembly_state.get_or_404()
@@ -1690,7 +1613,13 @@ def _part_geometry_signature(design) -> tuple:
         )
         for h in (design.helices or [])
     )
-    return (clusters, deforms, loopskips)
+    # Resizing an end also moves automatically derived blunt-end connectors.
+    # Contextual source edits must re-resolve these just like a bend or twist.
+    axes = tuple((h.id, h.length_bp, h.bp_start,
+                  h.axis_start.x, h.axis_start.y, h.axis_start.z,
+                  h.axis_end.x, h.axis_end.y, h.axis_end.z) for h in design.helices)
+    overhangs = tuple(o.model_dump_json() for o in design.overhangs)
+    return (clusters, deforms, loopskips, axes, overhangs)
 
 
 @router.post("/assembly/instances/{instance_id}/features/seek", status_code=200)

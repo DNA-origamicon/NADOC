@@ -79,7 +79,10 @@ def oracle(design, kind, values, monkeypatch):
             scoped.setattr(application_kernel, "relocate_duplex", lambda source, duplex: original_relocate(
                 source, duplex, identity_seed=values["history_seed"]))
         candidate = routes._set_np_version_applied(
-            candidate, values["version_id"], kind != DELETE and values["applied"])
+            candidate, values["version_id"], kind != DELETE and values["applied"],
+            # These historical commands have no placement_engine. Compare the
+            # native topology operation, without the route's newer distal fit.
+            fit=False)
     if kind == DELETE:
         candidate = candidate.copy_with(nanoparticle_connection_versions=[
             item for item in candidate.nanoparticle_connection_versions if item.id != values["version_id"]])

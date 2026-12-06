@@ -182,8 +182,9 @@ def md_snap_mask(p_order, eq_valid, rigid_mask):
     sequential unwrap can leave an extra base a full box away from the structure
     (the "few bases wrapped" bug).
     Genuinely free ssDNA tails (``bp_index < 0`` integer) stay OUT: their
-    transverse swing can exceed the ~half-box, so a whole-box snap would
-    over-correct them onto the wrong image.
+    transverse swing can exceed the ~half-box, so they cannot vote for the
+    strand image. They still follow the uniform lattice shift chosen by the
+    connected strand’s eligible anchors; no local conformation is imposed.
     """
     import numpy as np
 
@@ -981,9 +982,10 @@ def reassemble_to_posed_reference(
          whose fit residual exceeds ¼·min(box) — exactly the atoms step 2 mis-imaged —
          so the pose is estimated only from reliably-placed atoms.
       4. Pose the FULL design reference into the box frame with that rotation.
-      5. Nearest-image-snap every ``snap_mask`` atom to its posed reference; a
-         previously-mis-imaged end atom is now RECOVERED because its reference is close.
-      6. Free ssDNA (~snap_mask) keeps its sequential-unwrap position (no design snap).
+      5. Eligible ``snap_mask`` anchors vote for a whole-strand lattice shift;
+         compare posed, translated and unchanged candidates after rigid alignment.
+      6. Unpaired bases follow their strand’s integer image translation; their
+         measured conformation is unchanged. Entirely unanchored strands stay put.
 
     Returns ``(p_corr_box, c_box)``.  When the structure is un-rotated and un-split the
     result is identical to the old translation-only snap (R≈I, circular≈plain centroid).
@@ -1047,35 +1049,31 @@ def reassemble_to_posed_reference(
     # The per-run shift is the MEDIAN of its atoms' individual shifts, so a few atoms whose
     # reference is off by >L/2 are outvoted instead of escaping.
     runs = _strand_runs(p_box, box, strand_ids)
-    run_starts = np.fromiter((s for s, _e in runs), dtype=np.int64)
     run_lengths = np.fromiter((e - s for s, e in runs), dtype=np.int64)
     run_group = np.repeat(np.arange(len(runs), dtype=np.int64), run_lengths)
 
-    def _run_medians(values: np.ndarray) -> np.ndarray:
-        """Exact median per contiguous strand run without Python/NumPy call loops."""
-        order = np.lexsort((values, run_group))
-        ordered = values[order]
-        lo = run_starts + (run_lengths - 1) // 2
-        hi = run_starts + run_lengths // 2
-        return (ordered[lo] + ordered[hi]) * 0.5
+    # Only reference-eligible positions vote for a strand's image. Unpaired
+    # bases may have no valid equilibrium coordinate, but must follow the same
+    # integer translation as their connected backbone (never restore them alone).
+    eligible = np.ones(N, dtype=bool) if snap_mask is None else np.asarray(snap_mask, dtype=bool)
+    voters = np.flatnonzero(eligible)
+    counts = np.bincount(run_group[voters], minlength=len(runs))
+    active = counts > 0
+    offsets = np.cumsum(counts) - counts
 
     def _whole_strand_candidate(ref_box: np.ndarray) -> np.ndarray:
-        dc = p_box - ref_box
-        shift = np.zeros_like(dc)
+        shift = np.zeros_like(p_box)
         for k in range(3):
-            if box[k] > 0:
-                shift[:, k] = np.round(dc[:, k] / box[k])
-                # Even-length strands can tie between two lattice indices. The
-                # median then lies halfway between images: round the INDEX before
-                # scaling, otherwise this changes physical inter-strand distances.
-                shift[:, k] = np.repeat(
-                    np.rint(_run_medians(shift[:, k])), run_lengths
-                ) * box[k]
-        candidate = p_box - shift
-        if snap_mask is not None:
-            keep = ~np.asarray(snap_mask, dtype=bool)
-            candidate[keep] = p_box[keep]
-        return candidate
+            if box[k] > 0 and len(voters):
+                votes = np.rint((p_box[voters, k] - ref_box[voters, k]) / box[k])
+                ordered = votes[np.lexsort((votes, run_group[voters]))]
+                lo = offsets[active] + (counts[active] - 1) // 2
+                hi = offsets[active] + counts[active] // 2
+                per_run = np.zeros(len(runs))
+                # Round lattice indices before scaling, including even ties.
+                per_run[active] = np.rint((ordered[lo] + ordered[hi]) * 0.5)
+                shift[:, k] = np.repeat(per_run, run_lengths) * box[k]
+        return p_box - shift
 
     posed = _whole_strand_candidate(ref_box_posed)
     translated = _whole_strand_candidate(ref_box_translation)
@@ -1107,9 +1105,8 @@ def reassemble_to_posed_reference(
             p_corr = candidate
             best_rms = rms
 
-    # 6. Free ssDNA was restored inside each candidate and therefore never gets
-    # snapped to equilibrium.  Return the PBC centroid used by the caller's final
-    # global placement.
+    # No local conformation changes: every candidate translates complete strands
+    # by integer box vectors. Return the centroid for the global display pose.
     return p_corr, c_box
 
 

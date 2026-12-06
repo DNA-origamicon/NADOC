@@ -3,9 +3,10 @@ import { test, expect } from '@playwright/test'
 // No saved designs, jobs, downloads, or custom artifact paths. Browser storage is
 // confined to Playwright's disposable context; the backend disables session cache.
 test('nanopore display controls affect preview and MD independently of inclusion', async ({ page }) => {
-  test.setTimeout(90_000)
+  test.setTimeout(180_000)
   const errors = []
   page.on('pageerror', error => errors.push(error.message))
+  await page.route('**/api/render/optix/capabilities?verify=true', r => r.fulfill({ json: { installed: false, gpu_verified: false } }))
   await page.goto('/?doc=__e2e__graphene-display')
   await page.waitForFunction(() => !!window.__nadocTest)
   // Show the actual MD card without creating or editing a workspace document.
@@ -27,9 +28,10 @@ test('nanopore display controls affect preview and MD independently of inclusion
   })
   const include = await page.locator('#md-surface-enable').isChecked()
   await expect.poll(async () => (await meshInfo())?.style).toBe('plane')
-  for (const style of ['ball', 'stick', 'plane']) {
+  for (const style of ['ball', 'stick', 'ball-stick', 'plane']) {
     await page.locator('#md-graphene-representation').selectOption(style)
     await expect.poll(async () => (await meshInfo())?.style).toBe(style)
+    if (style === 'ball-stick') expect(await page.evaluate(() => window.__nadocScene.getObjectByName('Graphene bonds')?.count)).toBeGreaterThan(0)
     await page.locator('#md-graphene-show').uncheck()
     await expect.poll(async () => (await meshInfo())?.visible).toBe(false)
     await page.locator('#md-graphene-show').check()
@@ -48,9 +50,10 @@ test('nanopore display controls affect preview and MD independently of inclusion
     window.dispatchEvent(new CustomEvent('nadoc:graphene-md-active', { detail: { active: true } }))
   })
   await expect.poll(async () => (await meshInfo())?.visible).toBe(false)
-  for (const style of ['ball', 'stick', 'plane']) {
+  for (const style of ['ball', 'stick', 'ball-stick', 'plane']) {
     await page.locator('#md-graphene-representation').selectOption(style)
     await expect.poll(() => page.evaluate(() => window.__nadocScene.getObjectByName('Graphene nanopore')?.userData.grapheneRepresentation)).toBe(style)
+    if (style === 'ball-stick') expect(await page.evaluate(() => window.__nadocScene.getObjectByName('Graphene bonds')?.count)).toBeGreaterThan(0)
     await page.locator('#md-graphene-show').uncheck()
     await expect.poll(() => page.evaluate(() => window.__nadocScene.getObjectByName('Graphene nanopore')?.visible)).toBe(false)
     await page.locator('#md-graphene-show').check()

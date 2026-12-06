@@ -4,9 +4,9 @@ from types import SimpleNamespace
 from backend.core.solver_resources import GIB, estimate_resources
 
 
-def alpine_choices(workspace):
+def alpine_choices(workspace, cluster_name="alpine"):
     from backend.core.cluster_config import load_profiles
-    profile = load_profiles(workspace)["alpine"]
+    profile = load_profiles(workspace)[cluster_name]
     rows = []
     for part in profile.partitions:
         rows.append(dict(id=part.name, label=part.name, kind=part.kind, gpu_model=part.gpu_model, gres_type=part.gres_type,
@@ -14,8 +14,8 @@ def alpine_choices(workspace):
                          max_cores=part.max_cores,
                          mem_per_core_gb=part.mem_per_core_gb,
                          max_ram_gib=math.floor(part.max_cores * part.mem_per_core_gb),
-                         qos=[dict(name=q.name, minutes=int(q.max_walltime_h * 60))
-                              for q in profile.qos_tiers_for_partition(part.name)]))
+                         qos=([dict(name="", minutes=60 if part.name.endswith("-interactive") else 2880)] if cluster_name == "delta" else [dict(name=q.name, minutes=int(q.max_walltime_h * 60))
+                              for q in profile.qos_tiers_for_partition(part.name)])))
     return rows
 
 
@@ -41,4 +41,4 @@ def resource_preview(engine, design, options, workspace):
     return dict(ram_gib=need.ram / GIB, vram_gib=need.gpu / GIB,
                 disk_gib=need.disk / GIB, min_ram_gib=math.ceil(need.ram / GIB / .8),
                 min_vram_gb=math.ceil(need.gpu / 1e9 / .85),
-                alpine=alpine_choices(workspace), runtime=runtime_preview(engine, need.sites, options))
+                alpine=alpine_choices(workspace), delta=alpine_choices(workspace, "delta"), runtime=runtime_preview(engine, need.sites, options))

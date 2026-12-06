@@ -6,7 +6,7 @@ import { createAssemblyInputForm } from './assembly_input_form.js'
 import { getDocId } from '../shared/doc_id.js'
 
 const partCommands = new Set(['assembly-instance-history-change', 'assembly-instance-overhang-extrude',
-  'assembly-instance-overhang-patch', 'assembly-transform-instance-cluster', 'assembly-replace-instance-source'])
+  'assembly-instance-overhang-patch', 'assembly-transform-instance-cluster', 'assembly-replace-instance-source', 'assembly-replace-sources'])
 const excluded = new Set(['source', 'silent', 'expected_revision', 'expected_assembly_id', 'mode',
   'allow_part_joints', 'joint_states', 'cluster_transform_overrides'])
 

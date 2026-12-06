@@ -10,6 +10,17 @@ metadata:
 
 # Alpine cluster submission
 
+## Delta connection — 2026-12-04
+
+Delta has a separate detached-worker `/api/delta` session, reached from the NAMD
+wizard's Where it runs step and all existing engine Clusters cards (NAMD,
+oxDNA, mrDNA, SNUPI). Cards show the login pane only when their Delta radio is
+selected. All reuse Alpine's login component with synchronized Delta state, isolated events and
+NCSA host-key pinning. Alpine's manager/worker and job reconciliation are not
+used by Delta login. Delta submission remains disabled. The wizard now has live GPU discovery and
+commissioning selection; a bounded NAMD probe script is ready. The user confirmed
+the old login; live scheduler/NAMD checks await a fresh detached-worker login. See [Delta integration](../docs/delta_integration.md).
+
 ## Topic navigation and current boundaries
 
 Reorganized October 17, 2026. Read the retained contracts here, then only the
@@ -205,3 +216,26 @@ requests, and preserve queued intent across reloads. Local indexing is scheduled
 separately. Existing authenticated workers are preserved; their own admission
 enforcement loads on the next ordinary restart. See the queue policy in
 [restart recovery](../docs/alpine_restart_recovery.md).
+
+### Delta NAMD integration — 2026-12-04
+
+Delta now reuses the Slurm execution lane (`execution_target=alpine`) with saved
+`cluster_name=delta`. Resolve sessions via `cluster_sessions`, including preparation,
+recovery, polling, deletion receipts and interrupted downloads; never substitute the
+Alpine session. Delta account/project validation and profile live in `delta_execution`.
+The NAMD wizard selection is operational, not discovery-only. All engine cards expose
+Delta login and execution routing for NAMD, oxDNA, SNUPI and mrDNA, including assemblies.
+Solver jobs store identity in `remote.settings.cluster_name`; NAMD/oxDNA store it
+at top level. Background reconciliation and progress labels follow that identity.
+Native qualification is complete only for NAMD; oxDNA build 25000823 is queued,
+and SNUPI/mrDNA require remote Python/ARBD installations. Live bounded tests: Slurm
+24999854 (explicitly cancelled, outputs verified) and 24999997 (22 stages, CUDA A100,
+exit 0, 2m20s). Refresh includes minimization and advisory local structural analysis of
+the fetched cluster frame. See `docs/delta_integration.md` for evidence and limits.
+
+**2026-12-04 skip/welcome validation:** Delta job 181711cd66d7 / Slurm 25000605
+completed in 34m14s (0:0); native logs prove four plateau bridges skipping 13 later
+relaxation chunks. Shared energy+WC gates and production exclusions remain unchanged.
+Welcome `/jobs/active` now carries actual cluster identity (including nested solver
+settings), uses that profile for GPU names and preserves remote oxDNA routing.
+See `docs/delta_integration.md` for the evidence and submission-time toggle contract.

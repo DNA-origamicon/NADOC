@@ -192,7 +192,7 @@ def test_frozen_runtime_carries_dedicated_renderer_files(tmp_path, monkeypatch):
     import tarfile
     from backend.video import package
     root = tmp_path/'repo'
-    for rel in ('backend/video/worker.mjs', 'native/dedicated_renderer/THREE_LICENSE.txt', 'native/smooth_em/x.cpp',
+    for rel in ('backend/video/worker.mjs', 'backend/video/worker_startup.mjs', 'native/dedicated_renderer/THREE_LICENSE.txt', 'native/smooth_em/x.cpp',
                 'native/surface_motion/motion.cpp', 'frontend/public/surface-motion.wasm',
                 'pyproject.toml', 'uv.lock', 'README.md', 'native/vr_viewer/src/annotation_glyph_shader.inc'):
         (root/rel).parent.mkdir(parents=True, exist_ok=True); (root/rel).write_text('x')
@@ -201,6 +201,7 @@ def test_frozen_runtime_carries_dedicated_renderer_files(tmp_path, monkeypatch):
     with tarfile.open(tmp_path/'runtime.tar.gz') as tar:
         names = set(tar.getnames())
     assert 'native/dedicated_renderer/THREE_LICENSE.txt' in names and 'backend/video/worker.mjs' in names
+    assert 'backend/video/worker_startup.mjs' in names
     assert {'native/surface_motion/motion.cpp', 'frontend/public/surface-motion.wasm'} <= names
 
 

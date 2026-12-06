@@ -15,6 +15,16 @@ On-disk size accounting for designs and their simulation data (added 2026-06-24)
   / job_cleanup linkage), `jobs_for_source_path`, `assemblies_referencing`.
 - `GET /api/library/files` returns file metadata; `/library/disk-usage` separately
   enriches simulation sizes. The welcome screen shows the combined "Size" column.
+  Since December 3, initial loading waits for current metadata; background size
+  replies patch cells without replacing or reordering rows, preserving click
+  targets and keyboard focus. Cached metadata is an error fallback.
+  The lightweight `src/startup.js` now starts file retrieval before editor imports;
+  peer/job polling waits behind it and the editor adopts the existing panel.
+  Early part clicks now overlap canonical server open/geometry requests with
+  editor startup, publishing once after reset; duplicate early actions stay
+  blocked until handoff. See `docs/part_loading_performance.md`.
+  Three local full-handoff checks reached file targets in 0.95–1.13 s (previously
+  8.79 s); backend-load outliers remain possible. See the performance document.
   The November 2 listing optimization uses `workspace_listing.py` to avoid
   repeated path processing and omit document-free validation result folders,
   retaining validation parts at any depth. See `docs/welcome_library_performance.md`.

@@ -1,10 +1,11 @@
 """Validated Alpine settings shared by SNUPI and mrDNA (no credentials)."""
 from typing import Literal
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, ValidationInfo, field_validator
 
 
 class SolverClusterSettings(BaseModel):
+    cluster_name: Literal["alpine", "delta"] = "alpine"
     python: str = Field(min_length=1, description="Absolute Python path in the remote solver environment")
     partition: str = "acpu"
     qos: str = "cpu-normal"
@@ -23,8 +24,10 @@ class SolverClusterSettings(BaseModel):
 
     @field_validator("partition", "qos", "account")
     @classmethod
-    def token(cls, value):
+    def token(cls, value, info: ValidationInfo):
         import re
+        if value == "" and info.field_name == "qos":
+            return value
         if not re.fullmatch(r"[A-Za-z0-9_-]+", value):
             raise ValueError("Invalid scheduler name")
         return value
@@ -55,10 +58,10 @@ class SolverExecutionRequest(BaseModel):
 def validate_settings(engine, settings, workspace):
     from backend.core.cluster_config import load_profiles
     config = SolverClusterSettings.model_validate(settings)
-    profile = load_profiles(workspace)["alpine"]
+    profile = load_profiles(workspace)[config.cluster_name]
     partition = profile.partition(config.partition)
     if partition is None:
-        raise ValueError("Choose an Alpine partition from the cluster profile")
+        raise ValueError("Choose a supported cluster partition from the cluster profile")
     if engine == "mrdna" and partition.kind != "gpu":
         raise ValueError("mrDNA requires a GPU partition")
     if config.cores > partition.max_cores:
@@ -66,7 +69,12 @@ def validate_settings(engine, settings, workspace):
     if partition.allowed_qos and config.qos not in partition.allowed_qos:
         raise ValueError("QoS is not supported by this partition")
     qos = profile.qos(config.qos)
-    if qos is None or config.walltime_minutes > qos.max_walltime_h * 60:
+    limit = (60 if config.partition.endswith("-interactive") else 2880) if config.cluster_name == "delta" else (qos.max_walltime_h * 60 if qos else 0)
+    if config.cluster_name == "delta":
+        from backend.core.delta_execution import account_project
+        account_project(config.account)
+        config.qos = ""
+    if config.walltime_minutes > limit:
         raise ValueError("Walltime exceeds the selected QoS limit")
     if engine == "mrdna" and not config.arbd:
         raise ValueError("Set the absolute path to the remote ARBD executable")

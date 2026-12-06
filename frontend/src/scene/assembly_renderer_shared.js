@@ -2697,6 +2697,7 @@ export function _createSharedInstancingRenderer({ scene, store, api, prepareFull
   // at first use) to avoid GC pressure.
   // Reused scratch for bbox diagonal lookup so we don't allocate per frame.
   const _tmpBboxSize = new THREE.Vector3()
+  const _lodCameraPosition = new THREE.Vector3()
 
   function _updateLodForSource(srcEntry, camera, renderer) {
     if (!srcEntry || !camera) return
@@ -2729,7 +2730,11 @@ export function _createSharedInstancingRenderer({ scene, store, api, prepareFull
     }
     const farPxSq   = _lodFarPx   * _lodFarPx
 
-    const cx = camera.position.x, cy = camera.position.y, cz = camera.position.z
+    // Context editing places the resident assembly under an inverse-placement root.
+    // Instance transforms and LOD distances remain in that root's coordinates.
+    camera.getWorldPosition(_lodCameraPosition)
+    scene.worldToLocal(_lodCameraPosition)
+    const { x: cx, y: cy, z: cz } = _lodCameraPosition
     const data = srcEntry.xformData
     const vis  = srcEntry.visibility
 

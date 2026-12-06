@@ -2,12 +2,12 @@ import './em_tab_availability.css'
 
 const INTRO_KEY = 'nadoc.em.tabIntro.v1'
 
-/** Keep EM discoverable for nanoparticle-bearing parts and assembly sources. */
-export function initEMTabAvailability({ store, rightSidebar, api, document = globalThis.document,
+/** Keep EM discoverable for nanoparticle-bearing parts and all assembly documents. */
+export function initEMTabAvailability({ store, rightSidebar, document = globalThis.document,
   storage = globalThis.localStorage }) {
   const anchor = document.querySelector('#right-tab-strip [data-tab="em"]')
   const window = document.defaultView
-  let context, previous = null, generation = 0, popup = null, dismissed = false
+  let context, previous = null, popup = null, dismissed = false
   try { dismissed = storage?.getItem(INTRO_KEY) === 'dismissed' } catch {}
 
   function hideIntro() { popup?.remove(); popup = null }
@@ -47,7 +47,6 @@ export function initEMTabAvailability({ store, rightSidebar, api, document = glo
   }
   function sync(state) {
     const current = state.assemblyActive ? `assembly:${state.currentAssembly?.id}` : `part:${state.currentDesign?.id}`
-    const token = ++generation
     if (current !== context) {
       context = current
       previous = null
@@ -55,19 +54,9 @@ export function initEMTabAvailability({ store, rightSidebar, api, document = glo
       rightSidebar?.setEMAvailable?.(false)
     }
     if (!state.assemblyActive) { apply(!!state.currentDesign?.nanoparticles?.length); return }
-    const instances = state.currentAssembly?.instances ?? []
-    const designs = instances.map(instance => instance.source?.design)
-    if (designs.some(design => design?.nanoparticles?.length)) { apply(true); return }
-    const missing = instances.filter((_, index) => !designs[index])
-    if (!missing.length) { apply(false); return }
-    // The shared API cache deduplicates reads of repeated part sources and
-    // invalidates updated revisions. Do not infer absence from a loading renderer.
-    Promise.all(missing.map(instance => api?.getInstanceDesign?.(instance.id)))
-      .then(results => {
-        if (token !== generation) return
-        if (results.some(result => result?.design?.nanoparticles?.length)) apply(true)
-        else if (results.every(result => result?.design)) apply(false)
-      }).catch(() => { /* An unresolved source is not proof of particle removal. */ })
+    // Assemblies are an analysis host even while their sources are loading.
+    // Keep the tool reachable; capture validates the complete optical snapshot.
+    apply(true)
   }
   const unsubscribe = store.subscribe?.((state, old) => {
     if (state.currentDesign !== old.currentDesign || state.currentAssembly !== old.currentAssembly || state.assemblyActive !== old.assemblyActive) sync(state)
@@ -78,5 +67,5 @@ export function initEMTabAvailability({ store, rightSidebar, api, document = glo
   window.addEventListener('scroll', position, true)
   const observer = typeof window.ResizeObserver === 'function' ? new window.ResizeObserver(position) : null
   if (anchor) observer?.observe(anchor)
-  return { dispose() { generation++; unsubscribe?.(); unsubscribeSidebar?.(); hideIntro(); observer?.disconnect(); window.removeEventListener('resize', position); window.removeEventListener('scroll', position, true) } }
+  return { dispose() { unsubscribe?.(); unsubscribeSidebar?.(); hideIntro(); observer?.disconnect(); window.removeEventListener('resize', position); window.removeEventListener('scroll', position, true) } }
 }

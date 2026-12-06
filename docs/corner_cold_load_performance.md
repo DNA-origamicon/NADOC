@@ -59,6 +59,15 @@ browser scratch artifacts were removed and absence verified. Production
 
 ## Reproduction and scope
 
+December 5 cache audit: a real exclusive SQLite writer reproduces initialization
+failure after the existing 100 ms wait. Failed initialization now closes its
+connection before propagating to the native-display fallback. A regression retains
+the failed handle to verify closure, then releases the writer and verifies fresh
+initialization succeeds. This fixes resource cleanup, not all concurrent-cache
+contention; ISSUE-311 remains open. Eight non-slow cache checks pass, including
+fresh-process reuse, invalidation, partial requests and corrupt/read-only fallback.
+No timeout, geometry provider, stored design or cache-authority boundary changed.
+
 ```bash
 just validate-safe .venv/bin/python -m scripts.benchmark_corner_load workspace/corner_test.nadoc
 just validate-safe .venv/bin/python -m scripts.benchmark_corner_load workspace/corner_test.nadoc --parallel

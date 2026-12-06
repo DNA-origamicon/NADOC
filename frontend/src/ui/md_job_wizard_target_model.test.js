@@ -8,8 +8,8 @@ import {
 } from './md_job_wizard_target_model.js'
 
 describe('TARGETS', () => {
-  it('offers exactly the three compute targets, local first', () => {
-    expect(TARGET_IDS).toEqual(['local', 'alpine', 'runpod'])
+  it('recognizes Delta separately from the three runnable compute cards', () => {
+    expect(TARGET_IDS).toEqual(['local', 'alpine', 'runpod', 'delta'])
     expect(TARGETS[0].label).toBe('This computer')
   })
 })
@@ -97,6 +97,7 @@ describe('targetReadiness', () => {
     // RunPod is wired now, so the map is empty — but the escape hatch has to keep working for
     // the next target that appears in the list before its UI does.
     expect(UNWIRED_TARGETS).toEqual({})
+    expect(targetReadiness('delta', { clusterState: 'connected', partition: 'gpuA100x4' })).toMatchObject({ ready: false })
   })
 
   it('keeps RunPod advisory until the prepared job is submitted', () => {
@@ -431,4 +432,13 @@ describe('renderSlurmDetails', () => {
     expect(html).not.toContain('<script>')
     expect(html).toContain('&lt;script&gt;')
   })
+})
+
+
+it('Delta readiness enforces allocation and selected partition wall time', () => {
+  const choice = { clusterState: 'connected', partition: 'gpuA100x4-interactive', account: 'test-delta-gpu', walltime: '00:10:00', maxTime: '01:00:00' }
+  expect(targetReadiness('delta', choice).ready).toBe(true)
+  expect(targetReadiness('delta', { ...choice, walltime: '02:00:00' }).ready).toBe(false)
+  expect(targetReadiness('delta', { ...choice, walltime: '00:00:00' }).ready).toBe(false)
+  expect(targetPayloadFields('delta', { partition: choice.partition, resources: { account: choice.account, walltime: choice.walltime, gpus: 1 } })).toMatchObject({ execution_target: 'alpine', cluster_name: 'delta', partition: choice.partition, slurm_resources: { account: choice.account, walltime: choice.walltime, gpus: 1 } })
 })

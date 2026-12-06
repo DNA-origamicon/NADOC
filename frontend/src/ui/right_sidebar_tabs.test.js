@@ -87,6 +87,18 @@ describe('right sidebar tabs', () => {
     expect(tabs.getOpenPanels()).not.toContain('em')
   })
 
+  it('preserves column identities and widths through context editing', () => {
+    const tabs = initRightSidebarTabs({ document, storage: null, getAvailableWidth: () => 1600 })
+    tabs.setAssemblyMode(true)
+    const before = tabs.getInstances()
+    tabs.setAssemblyMode(false, { contextual: true })
+    expect(tabs.getInstances().map(({ id, width }) => ({ id, width }))).toEqual(before.map(({ id, width }) => ({ id, width })))
+    expect(tabs.getOpenPanels()).not.toContain('assembly')
+    tabs.setAssemblyMode(true, { contextual: true })
+    expect(tabs.getInstances()).toEqual(before)
+    tabs.dispose()
+  })
+
   it('does not leave an EM tab when there is no room to open it', () => {
     const tabs = initRightSidebarTabs({ document, storage: null, getAvailableWidth: () => 280 })
     expect(tabs.open('em')).toBe(false)

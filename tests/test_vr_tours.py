@@ -1,10 +1,21 @@
 """Debug launch catalog and process ownership; never start SteamVR in unit tests."""
 from unittest.mock import Mock
+from types import SimpleNamespace
+import subprocess
 import pytest
 from fastapi.testclient import TestClient
 from backend.api.main import app
 from backend.api import routes_vr_tours as tours
 from tools.vr_workflows.tour_catalog import catalog, arguments
+
+
+@pytest.fixture(autouse=True)
+def isolated_tour_subprocess(monkeypatch):
+    # Patching the shared module also intercepts unrelated background workers.
+    original = subprocess.Popen
+    monkeypatch.setattr(tours, 'subprocess', SimpleNamespace(**vars(subprocess)))
+    yield
+    assert subprocess.Popen is original
 
 
 @pytest.fixture

@@ -1679,11 +1679,11 @@ describe('initMdJobsPanel — shared jobs-panel base parity (U3 slice 2c-3b)', (
       'md-jobs-panel': 'div', 'md-jobs-panel-body': 'div', 'md-jobs-list': 'div',
       'md-jobs-detail': 'div', 'md-jobs-run-btn': 'button',
       'md-run-target-local': 'input', 'md-run-target-alpine': 'input',
-      'md-run-target-runpod': 'input',
+      'md-run-target-runpod': 'input', 'md-run-target-delta': 'input',
       'md-jobs-local-pane': 'div', 'md-jobs-alpine-pane': 'div',
-      'md-jobs-runpod-pane': 'div',
+      'md-jobs-runpod-pane': 'div', 'md-jobs-delta-pane': 'div',
     })
-    for (const id of ['md-run-target-local', 'md-run-target-alpine', 'md-run-target-runpod']) {
+    for (const id of ['md-run-target-local', 'md-run-target-alpine', 'md-run-target-runpod', 'md-run-target-delta']) {
       $(id).type = 'radio'
       $(id).name = 'md-run-target'
     }
@@ -1691,6 +1691,7 @@ describe('initMdJobsPanel — shared jobs-panel base parity (U3 slice 2c-3b)', (
     const jobs = [
       { job_id: 'L', execution_target: 'local', status: 'completed', created_at: 3 },
       { job_id: 'A', execution_target: 'alpine', status: 'completed', created_at: 2 },
+      { job_id: 'D', execution_target: 'alpine', cluster_name: 'delta', partition: 'gpuA100x4', status: 'completed', created_at: 2 },
       { job_id: 'R', execution_target: 'runpod', status: 'completed', created_at: 1 },
     ]
     mdApi.listMdJobs.mockResolvedValue(jobs)
@@ -1698,12 +1699,17 @@ describe('initMdJobsPanel — shared jobs-panel base parity (U3 slice 2c-3b)', (
     const panel = initMdJobsPanel({ getClusterState: () => 'disconnected' })
     await flushMicro()
 
-    for (const [jobId, target] of [['L', 'local'], ['A', 'alpine'], ['R', 'runpod']]) {
+    expect($('md-jobs-delta-pane').hidden).toBe(true)
+    $('md-run-target-delta').click()
+    expect($('md-jobs-delta-pane').hidden).toBe(false)
+    expect($('md-jobs-alpine-pane').hidden).toBe(true)
+
+    for (const [jobId, target] of [['L', 'local'], ['A', 'alpine'], ['D', 'delta'], ['R', 'runpod']]) {
       await panel.selectJob(jobId)
       await flushMicro()
       expect($(`md-run-target-${target}`).checked).toBe(true)
       expect($(`md-jobs-${target}-pane`).hidden).toBe(false)
-      for (const other of ['local', 'alpine', 'runpod'].filter(name => name !== target)) {
+      for (const other of ['local', 'alpine', 'runpod', 'delta'].filter(name => name !== target)) {
         expect($(`md-jobs-${other}-pane`).hidden).toBe(true)
       }
     }
@@ -3051,4 +3057,44 @@ it('lists a pathless NAMD copy only for its recorded project', () => {
   expect(filterJobsForPart(jobs, 'part.nadoc', false, 'part')).toEqual(jobs.slice(0, 1))
   expect(filterJobsForPart(jobs, 'part.nadoc', false)).toEqual([])
   expect(filterJobsForPart(jobs, null, false, 'part')).toEqual([])
+})
+
+it('refreshes a local MD frame explicitly and reports when no frame has been written', async () => {
+  vi.useFakeTimers(); vi.clearAllMocks(); clearDom(); localStorage.clear()
+  mountIds({ 'tab-content-dynamics': 'div', 'md-jobs-panel': 'div', 'md-jobs-panel-body': 'div',
+    'md-jobs-display-toggle': 'input', 'md-jobs-display-status': 'div',
+    'md-jobs-live-frame-refresh': 'button', 'md-jobs-live-frame-progress': 'div',
+    'md-jobs-live-frame-progress-label': 'div' })
+  const job = { job_id: 'live-local', status: 'running', execution_target: 'local', design_name: 'D', design_source_path: '/w/D.nadoc', segments: [] }
+  mdApi.listMdJobs.mockResolvedValue([job]); mdApi.getMdJob.mockResolvedValue(job)
+  mdApi.getMdDisplayMeta.mockResolvedValue({ ready: false, not_ready_reason: 'Running — no frames written yet.' })
+  mdApi.getMdTrajectoryMeta.mockResolvedValue({ ready: false })
+  const display = { displayLatest: vi.fn(() => queueMicrotask(() => window.dispatchEvent(new CustomEvent('nadoc:md-display-state', { detail: { state: 'frame', jobId: job.job_id } })))), stopDisplayKeepWarm: vi.fn(), prewarmLatest: vi.fn(), stopPrewarm: vi.fn() }
+  const panel = initMdJobsPanel({ mdDisplayController: display, getWorkspacePath: () => '/w/D.nadoc' })
+  const flush = async () => { for (let i = 0; i < 80; i++) await Promise.resolve() }
+  try {
+    await flush(); await panel.selectJob(job.job_id); await flush()
+    const toggle = document.getElementById('md-jobs-display-toggle')
+    toggle.checked = true; toggle.dispatchEvent(new Event('change')); await flush()
+    const refresh = document.getElementById('md-jobs-live-frame-refresh')
+    expect(refresh.style.display).toBe('flex'); expect(refresh.disabled).toBe(false)
+    refresh.click(); await flush()
+    expect(document.getElementById('md-jobs-display-status').textContent).toContain('no frames written')
+    expect(mdApi.startMdLiveFrameRefresh).not.toHaveBeenCalled()
+    mdApi.getMdDisplayMeta.mockResolvedValue({ ready: true, config_path: '/local.json', trajectory_path: '/local.dcd' })
+    refresh.click(); await flush()
+    expect(display.displayLatest).toHaveBeenLastCalledWith('/local.json', expect.objectContaining({ forceReload: true, jobId: job.job_id }))
+    expect(document.getElementById('md-jobs-live-frame-progress-label').textContent).toContain('Display frame applied')
+    expect(mdApi.startMdLiveFrameRefresh).not.toHaveBeenCalled()
+    toggle.checked = false; toggle.dispatchEvent(new Event('change')); panel.deselectJob()
+  } finally { clearDom(); vi.useRealTimers() }
+})
+
+
+it('uses Delta throughout submission and download control messages', () => {
+  const job = { execution_target: 'alpine', cluster_name: 'delta', status: 'preparing' }
+  expect(mdRunControl(job).title).toContain('Delta')
+  expect(mdRunControl(job).title).not.toContain('Alpine')
+  const terminal = { ...job, status: 'running', download_status: { state: 'queued' } }
+  expect(mdRunControl(terminal).title).toContain('Finished on Delta')
 })

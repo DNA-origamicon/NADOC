@@ -17,7 +17,6 @@
 import { openFileBrowser } from './file_browser.js'
 import { getSectionCollapsed, setSectionCollapsed } from './section_collapse_state.js'
 import { showConfirm } from './primitives/confirm.js'
-import { getDocId } from '../shared/doc_id.js'
 import { initAssemblyPartContext } from './assembly_part_context.js'
 import { paintAssemblyPanelSelection } from './assembly_panel_selection.js'
 import { initAssemblyPanelRows } from './assembly_panel_rows.js'
@@ -43,7 +42,7 @@ const _JOINT_TYPE_ICON = {
 
 const _JOINT_TYPES = ['revolute', 'prismatic', 'rigid', 'spherical']
 
-export function initAssemblyPanel(store, { api, onInstanceSelect, onPartContextChange, beforePatchDesign, onDefineConnector, onDefineMate, onMateHighlight, onMateHighlightClear, onMateDebugMarkers, computeDuplicateOffset, onEditBeltPath, isBeltHidden, onToggleBeltVisibility, onAttachToBelt, onDeleteBeltRider }) {
+export function initAssemblyPanel(store, { api, onEditPart, onInstanceSelect, onPartContextChange, beforePatchDesign, onDefineConnector, onDefineMate, onMateHighlight, onMateHighlightClear, onMateDebugMarkers, computeDuplicateOffset, onEditBeltPath, isBeltHidden, onToggleBeltVisibility, onAttachToBelt, onDeleteBeltRider }) {
   const panelEl    = document.getElementById('assembly-panel')
   const instanceEl = document.getElementById('assembly-instance-list')
   const nameEl     = document.getElementById('assembly-panel-name')
@@ -209,7 +208,7 @@ export function initAssemblyPanel(store, { api, onInstanceSelect, onPartContextC
 
     const editBtn = document.createElement('button')
     editBtn.textContent = '✎'
-    editBtn.title       = 'Edit part in new tab'
+    editBtn.title       = 'Edit in assembly context'
     editBtn.style.cssText = [
       'background:none;border:none;cursor:pointer;flex-shrink:0;padding:0 2px',
       'color:#6e7681;font-size:13px;line-height:1',
@@ -218,15 +217,7 @@ export function initAssemblyPanel(store, { api, onInstanceSelect, onPartContextC
     editBtn.addEventListener('pointerleave', () => { editBtn.style.color = '#6e7681' })
     editBtn.addEventListener('click', (e) => {
       e.stopPropagation()
-      // Pass an EXPLICIT per-part doc (NOT inherited): window.open copies the
-      // opener's sessionStorage, so without an explicit `?doc=` the part editor
-      // would resolve to the assembly tab's sticky doc and clobber sibling parts.
-      // `&assembly-doc=` names where the assembly lives (source-read + save-back).
-      // Mirrors onEditPart in main.js.
-      const asmDoc  = getDocId()
-      const partDoc = `pe-${asmDoc ?? 'default'}-${inst.id}`
-      const asm     = asmDoc ? `&assembly-doc=${encodeURIComponent(asmDoc)}` : ''
-      window.open(`/?part-instance=${inst.id}&doc=${encodeURIComponent(partDoc)}${asm}`, `nadoc-part-${inst.id}`)
+      onEditPart?.(inst)
     })
 
     const dupBtn = document.createElement('button')

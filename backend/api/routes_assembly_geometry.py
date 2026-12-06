@@ -81,6 +81,15 @@ def get_instance_design(instance_id: str) -> dict:
     return {"design": design.to_dict(), "instance_name": inst.name}
 
 
+@router.get("/assembly/instances/{instance_id}/history-support")
+def get_instance_history_support(instance_id: str) -> dict:
+    from backend.api.part_history_support import history_support
+    assembly = assembly_state.get_or_404()
+    inst = _find_instance(assembly, instance_id)
+    design = _load_design_from_source(inst.source, _assembly_source_path(assembly))
+    return history_support(design)
+
+
 @router.get("/assembly/instances/{instance_id}/geometry", status_code=200)
 def get_instance_geometry(
     instance_id: str,

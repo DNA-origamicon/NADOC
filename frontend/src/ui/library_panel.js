@@ -10,20 +10,17 @@ import { libraryRenameStem, libraryRenameFilename } from './library_filename.js'
 import { openFileBrowser } from './file_browser.js'
 import { showToast } from './toast.js'
 import { confirmAndDeleteFile } from './file_deletion.js'
-import { formatBytes } from './format_bytes.js'
+import { updateLibrarySize, updateLibrarySizes } from './library_sizes.js'
 import { fetchActiveJobs, activeJobForPath, jobActivityTooltip, jobLocationTag, normPath } from './job_activity.js'
 import { visibleWorkspaceEntries } from './sim_folders.js'
 import { showConfirm } from './primitives/confirm.js'
 import { welcomeVisible, observeWelcomeVisibility } from '../shared/welcome_visibility.js'
 
+export { hasLargeSimulationData } from './library_sizes.js'
+
 const _JOB_POLL_MS = 4000   // welcome-screen activity-spinner refresh cadence
 const _PEER_POLL_MS = 4000  // keep remote tabs in sync with current reachability
 const _LIBRARY_CACHE_KEY = 'nadoc:library-files:v1'
-const _LARGE_SIM_DATA_BYTES = 0.5 * 1024 ** 3
-
-export function hasLargeSimulationData(simBytes) {
-  return Number(simBytes) > _LARGE_SIM_DATA_BYTES
-}
 
 export function readLibraryCache(storage = localStorage) {
   try {
@@ -428,17 +425,19 @@ export function initLibraryPanel({ api, onOpenPart, onOpenAssembly, onNewPart, o
     }
     _allEntries = mergeLibraryDiskUsage(_allEntries, usage)
     _saveCachedEntries()
-    _render()
+    updateLibrarySizes(treeEl, _allEntries)
   }
 
+  let _filesRefreshing = false
   let _initialRefreshPending = true
   async function refresh() {
+    _filesRefreshing = _filesRefreshing || _initialRefreshPending || !_allEntries.length
     _initialRefreshPending = false
     clearTimeout(_diskUsageTimer)
     const generation = ++_refreshGeneration
     _diskRefreshing = !_activePeerId
     _updateRefreshStatus()
-    if (!_allEntries.length) treeEl.innerHTML = '<div class="lib-loading">Loading…</div>'
+    if (_filesRefreshing) _render()
     try {
       const files = _activePeerId
         ? await api.listPeerLibraryFiles(_activePeerId)
@@ -447,11 +446,14 @@ export function initLibraryPanel({ api, onOpenPart, onOpenAssembly, onNewPart, o
       _allEntries = Array.isArray(files) ? files : []
     } catch {
       if (generation !== _refreshGeneration) return
+      _filesRefreshing = false
+      _render()
       _diskRefreshing = false
       _updateRefreshStatus()
       if (!_allEntries.length) treeEl.innerHTML = '<div class="lib-empty">Could not reach server.</div>'
       return
     }
+    _filesRefreshing = false
     if (!_activePeerId) _saveCachedEntries()
     _render()
     if (!_activePeerId) void _refreshDiskUsage(generation)
@@ -460,6 +462,11 @@ export function initLibraryPanel({ api, onOpenPart, onOpenAssembly, onNewPart, o
   function _render() {
     // Background replies must not replace an active editor.
     if (_inlineEdit?.isConnected) return
+    if (_filesRefreshing) {
+      treeEl.innerHTML = '<div class="lib-loading" role="status">Loading files…</div>'
+      _statusEls.clear()
+      return
+    }
     treeEl.innerHTML = ''
     _statusEls.clear()   // rows are rebuilt below; re-registered in _renderFileRow
     // Apply search filter: include files matching the query, plus every folder
@@ -652,16 +659,7 @@ export function initLibraryPanel({ api, onOpenPart, onOpenAssembly, onNewPart, o
 
     const sizeEl = document.createElement('span')
     sizeEl.className = 'lib-row-size'
-    const diskBytes = _entryDiskBytes(file)
-    sizeEl.textContent = diskBytes ? formatBytes(diskBytes) : ''
-    if (file.disk_usage_pending) sizeEl.textContent = 'Calculating…'
-    const simBytes = file.sim_bytes ?? 0
-    if (simBytes > 0) {
-      if (hasLargeSimulationData(simBytes)) sizeEl.classList.add('lib-row-size-sim')
-      sizeEl.title = `File ${formatBytes(file.size_bytes ?? 0)} + simulation data ${formatBytes(simBytes)}`
-    } else if (diskBytes) {
-      sizeEl.title = `File ${formatBytes(diskBytes)}`
-    }
+    updateLibrarySize(sizeEl, file)
 
     const actEl = _makeActionsEl(_activePeerId ? [] : [
       { label: '✎', title: 'Rename', fn: (e) => { e.stopPropagation(); _startRename(rowEl, nameEl, file) } },
@@ -882,7 +880,7 @@ export function initLibraryPanel({ api, onOpenPart, onOpenAssembly, onNewPart, o
     _jobsRefreshing = true
     _updateRefreshStatus()
     try {
-      _activeJobs = await fetchActiveJobs()
+      _activeJobs = await fetchActiveJobs(api.listActiveJobs)
       for (const [path, el] of _statusEls) _applyJobStatus(el, path)
     } finally {
       _jobsRefreshing = false
@@ -1160,7 +1158,6 @@ export function initLibraryPanel({ api, onOpenPart, onOpenAssembly, onNewPart, o
   _loadCachedEntries()
   _renderServerTabs()
   _updateActionVisibility()
-  if (_allEntries.length) _render()
   // Direct-open tabs hide welcome before this factory runs. Their editor load
   // should not race a library scan; explicit refresh calls remain immediate.
   if (document.getElementById('welcome-screen') && !welcomeVisible()) {
