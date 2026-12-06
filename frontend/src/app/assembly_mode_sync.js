@@ -4,18 +4,15 @@ import { computeGroupHiddenInstanceIds } from '../scene/assembly_groups_util.js'
 import { assemblyTransformOnlyChange, matrixFromInstance, sameInstanceTransform, constraintRelevantChanged } from '../scene/assembly_diff.js'
 
 /** Build the consistent representation policy applied before an assembly load. */
-export function createAssemblyLoadDefaults({ api, setColoringMode, updateReprRadio }) {
+export function createAssemblyLoadDefaults({ setColoringMode, updateReprRadio }) {
   return function applyAssemblyLoadDefaults(assembly) {
     const instances = assembly?.instances ?? []
     if (!instances.length) return
     setColoringMode('overhang-only')
-    updateReprRadio('cylinders')
-    if (instances.every(instance => instance.representation === 'cylinders')) return
-    for (const instance of instances) instance.representation = 'cylinders'
-    api.batchPatchInstances(
-      instances.map(instance => ({ id: instance.id, representation: 'cylinders' })),
-      { skipSync: true },
-    ).catch(error => console.error('[assembly] default rep PATCH failed:', error))
+    // Saved per-instance display choices belong to the assembly. Opening a
+    // document must not overwrite mixed representations with one global mode.
+    const first = instances[0].representation ?? 'full'
+    if (instances.every(instance => (instance.representation ?? 'full') === first)) updateReprRadio(first)
   }
 }
 
@@ -50,11 +47,7 @@ export function initAssemblyModeSync({
       if (newState.assemblyActive) {
         _setDesignGeometryVisible(false)
         assemblyPanel.show()
-        // Force the cylinders load-default + coloring BEFORE the panel rebuild AND
-        // the geometry build: the renderer builds cylinders directly — never the
-        // saved representation (a surface-saved assembly would otherwise pay a
-        // ~24 s surface build here that's immediately discarded) — and the panel's
-        // per-part Repr dropdown shows the rep that's actually on screen.
+        // Set assembly-wide coloring before rendering, retaining each saved part display choice.
         if (newState.currentAssembly && !prevState.assemblyEditContext) _applyAssemblyLoadDefaults(newState.currentAssembly)
         assemblyPanel.rebuild(newState)
         if (newState.currentAssembly) {

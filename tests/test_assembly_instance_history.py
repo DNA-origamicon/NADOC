@@ -120,3 +120,23 @@ def test_failed_instance_history_change_never_publishes(failure):
         jobs.commit(identity)
     assert assembly_state.get_or_404() == before
     assert (assembly_state.undo_depth(), assembly_state.revision()) == (depth, revision)
+
+
+def test_instance_display_preferences_roundtrip_without_authoring_changes():
+    from backend.api.assembly import seek_assembly_features, SeekAssemblyFeaturesRequest
+    from backend.core.assembly_history_contract import authoring_state
+    iid, _ = authored()
+    before = assembly_state.get_or_404().model_copy(deep=True)
+    patch_instance(iid, PatchInstanceRequest(coloring_mode='cluster', representation='surface-detail'))
+    saved = Assembly.from_json(assembly_state.get_or_404().to_json())
+    assert saved.instances[0].coloring_mode == 'cluster'
+    assert saved.instances[0].representation == 'surface-detail'
+    assert authoring_state(saved) == authoring_state(before)
+    assert saved.feature_log == before.feature_log
+    proof = verify(saved)
+    assert proof['status'] == 'verified', proof
+    seek_assembly_features(SeekAssemblyFeaturesRequest(position=-2))
+    seek_assembly_features(SeekAssemblyFeaturesRequest(position=-1))
+    assert assembly_state.get_or_404().instances[0].coloring_mode == 'cluster'
+    patch_instance(iid, PatchInstanceRequest(coloring_mode='inherit'))
+    assert assembly_state.get_or_404().instances[0].coloring_mode == 'inherit'

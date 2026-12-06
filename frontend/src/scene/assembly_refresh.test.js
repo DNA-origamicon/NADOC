@@ -45,6 +45,16 @@ function makeDeps(overrides = {}) {
 }
 
 describe('initAssemblyRefresh', () => {
+  it('refreshes multiple edited parts and their sidebar entries with one rebuild', async () => {
+    const { deps, clusterPanel } = makeDeps()
+    const r = initAssemblyRefresh(deps)
+    r.requestRefresh(['i1', 'other'])
+    await r.flush()
+    expect(deps.assemblyRenderer.rebuild).toHaveBeenCalledOnce()
+    expect(deps.api.getInstanceDesign.mock.calls).toEqual([['i1'], ['other']])
+    expect(clusterPanel.syncInstanceDesign.mock.calls.map(([id]) => id)).toEqual(['i1', 'i2', 'other'])
+    r.dispose()
+  })
   beforeEach(() => { vi.useFakeTimers() })
   afterEach(() => { vi.useRealTimers() })
 

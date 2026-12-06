@@ -1,5 +1,29 @@
 # Issues & bugs ledger — "fix next issue" loop
 
+## December 6, 2026 — Collapsible assembly part entries and independent appearance
+
+Part entries now collapse to a single name/action line with consistent typography,
+bordered SVG buttons and per-instance expansion preferences. Expanded controls
+expose independent representation and coloring alongside connectors. The full
+nine native representations include both surface modes; the three simulation
+input representations are visibly restricted to the part editor, as before.
+Color preferences travel through compact/native persistence and history display
+overlays without becoming molecular authoring commands. Opening an assembly now
+retains saved representations. Shared rendering partitions incompatible display
+buffers and preserves instance lookup when a copy leaves/rejoins its source group.
+Color changes preserve connector expansion, mate drafts and selected-part context.
+The row/display UI is extracted from assembly_panel.js; main.js LOC delta: 0.
+
+Validation: 83 focused frontend tests, 13 native history-verification tests, the
+saved/reopened display-preference proof/seek test, and the isolated browser
+export/reimport and single-copy scene-lookup exercise passed. The smoke
+run passed 28 checks before its unchanged six-minute cap; its one unrun check
+passed separately. Scratch roots were removed; lint retains the five unrelated
+existing findings. The pre-existing
+`test_editing_instance_history_command_replays_later_assembly_operations` fails
+because assembly_input_schema rejects editing assembly-instance-history-change
+inputs (followed by a double-release in its synchronous test fixture).
+
 ## December 6, 2026 — Reuse smooth EM geometry for palette edits — FIXED
 
 The tiled assembly display was clearing and fetching every tile even when only
@@ -99,6 +123,28 @@ Generation now uses the selected target's domain length and retains an empty
 sequence target. Apply records its complementary sequence, then creates and
 attaches the handle using native commands. Errors keep the manager open.
 The source file was inspected read-only and remains unchanged.
+
+## December 5, 2026 — Deferred standalone part updates and close-tab application — FIXED
+
+Standalone autosave previously rebuilt its assembly on every save. Part tabs now
+retain complete native drafts in IndexedDB, scoped to parent document, assembly
+identity and occurrence. The canvas-top **Update all parts** control applies
+pending drafts, while closing an editor applies its latest completed autosave.
+Reloads do not count as closes. Native source replacement checks the original
+source and assembly identity, records the update, and retains conflicting drafts.
+Multiple updated occurrences refresh together; other editors cannot silently
+replace a pending draft. See `docs/assembly_edit_context.md` for recovery scope.
+
+
+## December 5, 2026 — Restore separate-tab part editing — FIXED
+
+The assembly pencil again opens **Edit in separate tab**. The right-click menu
+keeps **Edit in assembly context** and places **Edit in separate tab** immediately
+below it; part-list rows now expose that same menu. Standalone boot uses an
+isolated document, preserves native source history, and retains the existing
+selected-occurrence save-back behavior. Browser checks cover both entry points,
+part geometry, history, saving, parent assembly continuity and context mode.
+
 
 ## December 5, 2026 — BigO context Save & Return — revised target met
 

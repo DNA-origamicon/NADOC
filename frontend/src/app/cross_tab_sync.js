@@ -174,11 +174,15 @@ export function initCrossTabSync({
       editorRegistry.delete(source)
       renderEditorDropdown()
     }
+    if (type === 'part-draft-applied' && broadcast.isSameDoc(data)
+        && data.assemblyId === store.getState().currentAssembly?.id) {
+      assemblyRefresh.requestRefresh(instanceId, 'saved part draft')
+    }
     if (type === 'part-design-updated') {
       syncBadge.syncLog('info', 'BC-RX', `part-design-updated id=${instanceId}`)
       assemblyRefresh.requestRefresh(instanceId, 'broadcast')
       const context = getPartEditContext()
-      if (context?.instanceId === instanceId) {
+      if (context?.instanceId === instanceId && !context.saveDraft) {
         try {
           const response = await fetch(`/api/assembly/instances/${instanceId}/design`, {
             headers: docHeadersFor(context.assemblyDoc),

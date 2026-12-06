@@ -212,3 +212,64 @@ it('renders corner sleeves through shared instance shaders and repaints their ex
     expectRgb(mesh.geometry.attributes.color.array,0,0x885511)
   } finally {f.renderer.dispose()}
 })
+
+it('keeps colors and atomistic families independent for copies of the same source', async () => {
+  const f = fixture('vdw')
+  f.assembly.instances[0].coloring_mode = 'cpk'
+  f.assembly.instances.push({ ...f.assembly.instances[0], id: 'copy', representation: 'stick', coloring_mode: 'cluster' })
+  f.api.getInstanceGeometry = vi.fn(async () => ({ design: f.design, nucleotides: f.nucleotides, helix_axes: {} }))
+  try {
+    await f.renderer.rebuild(f.assembly)
+    const sphere = f.scene.getObjectByName('atomImpostor_C')
+    const bond = f.scene.getObjectByName('atomBond_shared')
+    expect(sphere).toBeTruthy()
+    expect(bond).toBeTruthy()
+    const texture = mesh => {
+      const shader = { uniforms: {}, vertexShader: THREE.ShaderLib.phong.vertexShader, fragmentShader: THREE.ShaderLib.phong.fragmentShader }
+      mesh.material.onBeforeCompile(shader)
+      return shader.uniforms.u_atomColor?.value ?? shader.uniforms.u_segColor.value
+    }
+    expectRgb(texture(sphere).image.data, 0, 0x505050)
+    expectRgb(texture(bond).image.data, 0, 0xff2200)
+    f.renderer.updateColoringMode('base')
+    expectRgb(texture(sphere).image.data, 0, 0x505050)
+    expectRgb(texture(bond).image.data, 0, 0xff2200)
+    expect(f.api.getInstanceAtomisticGeometry).toHaveBeenCalledTimes(2)
+  } finally { f.renderer.dispose() }
+})
+
+it('loads detailed surface for one copy while another keeps its coarse representation', async () => {
+  const f = fixture('surface-detail')
+  f.assembly.instances[0].coloring_mode = 'cluster'
+  f.assembly.instances.push({ ...f.assembly.instances[0], id: 'copy', representation: 'beads', coloring_mode: 'base' })
+  f.api.getInstanceGeometry = vi.fn(async () => ({ design: f.design, nucleotides: f.nucleotides, helix_axes: {} }))
+  f.api.getInstanceSurfaceGeometry = vi.fn(async () => ({ vertices: [0, 0, 0, 1, 0, 0, 0, 1, 0], faces: [0, 1, 2], vertex_strand_index_table: ['s0'], vertex_strand_index: [0, 0, 0] }))
+  try {
+    await f.renderer.rebuild(f.assembly)
+    expect(f.api.getInstanceSurfaceGeometry).toHaveBeenCalledWith('part', 'strand', .28, .2, 'chimerax')
+    const surface = f.scene.getObjectByName('assemblySurface')
+    expect(surface.count).toBe(1)
+    expect(f.renderer.getInstanceBackboneEntries('copy').nucleotides.length).toBeGreaterThan(0)
+    const before = surface.geometry.attributes.color.array.slice()
+    f.renderer.updateColoringMode('strand')
+    expect(surface.geometry.attributes.color.array).toEqual(before)
+  } finally { f.renderer.dispose() }
+})
+
+
+it('preserves instance lookup when one copy leaves and rejoins a shared color group', async () => {
+  const f = fixture()
+  f.assembly.instances.push({ ...f.assembly.instances[0], id: 'copy' })
+  f.api.getInstanceGeometry = vi.fn(async () => ({ design: f.design, nucleotides: f.nucleotides, helix_axes: {} }))
+  try {
+    await f.renderer.rebuild(f.assembly)
+    for (const coloring_mode of ['cluster', 'inherit', 'base']) {
+      f.assembly.instances[0].coloring_mode = coloring_mode
+      await f.renderer.rebuild(f.assembly)
+      for (const id of ['part', 'copy']) {
+        expect(f.renderer.getInstanceDesign(id)).toBeTruthy()
+        expect(f.renderer.getInstanceBackboneEntries(id).nucleotides.length).toBe(f.nucleotides.length)
+      }
+    }
+  } finally { f.renderer.dispose() }
+})

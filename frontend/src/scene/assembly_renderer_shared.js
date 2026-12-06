@@ -1,3 +1,4 @@
+import { assemblyDisplaySourceKey, assemblyDisplayColor } from './assembly_display.js'
 import { createAssemblyNanoparticles } from './assembly_nanoparticles.js'
 import { assemblyAtomColorContext, assemblyAtomRGB, repaintAssemblyAtoms } from './assembly_atom_colors.js'
 import { geometryLoads } from './geometry_loads.js'
@@ -292,7 +293,7 @@ export function _createSharedInstancingRenderer({ scene, store, api, prepareFull
 
   // ── Source-key helper (mirror of `_sourceKey` in initAssemblyRenderer) ────
   function _sharedSourceKey(inst) {
-    return assemblyRenderSourceKey(inst)
+    return assemblyDisplaySourceKey(inst)
   }
 
   // ── Transform helper: row-major 16-float → THREE.Matrix4 (column-major) ───
@@ -841,7 +842,7 @@ export function _createSharedInstancingRenderer({ scene, store, api, prepareFull
     }
 
     // Use the part atom color resolver with this source's own design/sequence.
-    const ctx = assemblyAtomColorContext(srcEntry, store.getState().coloringMode)
+    const ctx = assemblyAtomColorContext(srcEntry, assemblyDisplayColor(srcEntry, store.getState().coloringMode))
 
     const batch = []
     for (const [el, list] of byEl) {
@@ -977,7 +978,7 @@ export function _createSharedInstancingRenderer({ scene, store, api, prepareFull
     const colorMode = (store.getState().coloringMode === 'uniform') ? 'uniform' : 'strand'
     let data
     try {
-      data = await api.getInstanceSurfaceGeometry(instId, colorMode, _SURFACE_PROBE_RADIUS)
+      data = await api.getInstanceSurfaceGeometry(instId, colorMode, _SURFACE_PROBE_RADIUS, 0.20, instancesForKey[0].representation === 'surface-detail' ? 'chimerax' : 'coarse')
     } catch (err) {
       console.warn('[shared_renderer] surface fetch failed:', err)
       srcEntry.isSurface = false; _setCgVisible(true); return false
@@ -1027,14 +1028,14 @@ export function _createSharedInstancingRenderer({ scene, store, api, prepareFull
       customColors:   srcEntry.customColors,
       strandType:     new Map((design?.strands ?? []).map(s => [s.id, s.strand_type])),
       strandCluster,
-      sourceColor:    _srcColorHex(srcEntry.group.userData.sharedSource),
+      sourceColor:    _srcColorHex(srcEntry.sourceKey ?? srcEntry.group.userData.sharedSource),
     }
     srcEntry.surfaceMesh = {
       mesh, geo, mat,
       strandTable:     data.vertex_strand_index_table ?? [],
       vertexStrandIdx: data.vertex_strand_index ?? null,
     }
-    _recolorSurface(srcEntry, store.getState().coloringMode)
+    _recolorSurface(srcEntry, assemblyDisplayColor(srcEntry, store.getState().coloringMode))
     return true
   }
 
@@ -1568,6 +1569,9 @@ export function _createSharedInstancingRenderer({ scene, store, api, prepareFull
 
     const srcEntry = {
       group: helixGroup,
+      sourceKey: assemblyRenderSourceKey(instancesForKey[0]),
+      coloringMode: instancesForKey[0].coloring_mode,
+      reprKey: instancesForKey[0].representation ?? 'full',
       helixCtrl,
       design,
       nucleotides,
@@ -1747,7 +1751,7 @@ export function _createSharedInstancingRenderer({ scene, store, api, prepareFull
     const _allAtomistic = numInstances > 0 && instancesForKey.every(
       i => i.representation === 'vdw' || i.representation === 'ballstick' || i.representation === 'stick')
     const _allSurface = numInstances > 0 && instancesForKey.every(
-      i => i.representation === 'surface')
+      i => ['surface', 'surface-detail'].includes(i.representation))
     if (_allSurface) {
       // Molecular surface — one mesh per source, instanced at each placement.
       await _buildSurfaceBatch(srcEntry, instancesForKey[0].id, numInstances, helixGroup, instancesForKey)
@@ -1795,7 +1799,11 @@ export function _createSharedInstancingRenderer({ scene, store, api, prepareFull
     srcEntry.overhangLod?.segColorTex?.dispose()
     srcEntry.atomBondLod?.segXformTex?.dispose()
     srcEntry.atomBondLod?.segColorTex?.dispose()
-    for (const id of srcEntry.instanceIds) _instToSrc.delete(id)
+    // Splitting a shared source may already have assigned a member to a new
+    // display group. Retiring the old group must not erase that new lookup.
+    for (const id of srcEntry.instanceIds) {
+      if (_instToSrc.get(id) === srcEntry.group.userData.sharedSource) _instToSrc.delete(id)
+    }
   }
 
   // ╔══════════════════════════════════════════════════════════════════════════╗
@@ -3664,7 +3672,7 @@ export function _createSharedInstancingRenderer({ scene, store, api, prepareFull
   }
 
   function _applyColorsToSource(srcEntry, modeOverride) {
-    const mode = modeOverride ?? (store.getState().coloringMode || 'strand')
+    const mode = assemblyDisplayColor(srcEntry, modeOverride ?? store.getState().coloringMode)
     repaintAssemblySourceColors(srcEntry, mode)
     _applyCrossoverColorsToSource(srcEntry, mode)
   }
@@ -3673,7 +3681,7 @@ export function _createSharedInstancingRenderer({ scene, store, api, prepareFull
     if (strandId == null || hexColor == null) return
     for (const srcEntry of _sources.values()) {
       srcEntry.customColors[strandId] = hexColor
-      if (srcEntry.isAtomistic) repaintAssemblyAtoms(srcEntry, store.getState().coloringMode)
+      if (srcEntry.isAtomistic) repaintAssemblyAtoms(srcEntry, assemblyDisplayColor(srcEntry, store.getState().coloringMode))
       else _applyColorsToSource(srcEntry, null)  // null = pick current mode from store
     }
   }
@@ -3681,8 +3689,8 @@ export function _createSharedInstancingRenderer({ scene, store, api, prepareFull
   function updateColoringMode(mode) {
     if (mode == null) return
     for (const srcEntry of _sources.values()) {
-      if (srcEntry.isAtomistic)    repaintAssemblyAtoms(srcEntry, mode)
-      else if (srcEntry.isSurface) _recolorSurface(srcEntry, mode)
+      if (srcEntry.isAtomistic)    repaintAssemblyAtoms(srcEntry, assemblyDisplayColor(srcEntry, mode))
+      else if (srcEntry.isSurface) _recolorSurface(srcEntry, assemblyDisplayColor(srcEntry, mode))
       else _applyColorsToSource(srcEntry, mode)
     }
   }

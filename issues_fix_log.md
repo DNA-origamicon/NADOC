@@ -1,5 +1,40 @@
 # Issues fix log
 
+## December 6, 2026 — Collapsible assembly part entries and independent appearance
+
+Part entries now collapse to a single name/action line with consistent typography,
+bordered SVG buttons and per-instance expansion preferences. Expanded controls
+expose independent representation and coloring alongside connectors. The full
+nine native representations include both surface modes; the three simulation
+input representations are visibly restricted to the part editor, as before.
+Color preferences travel through compact/native persistence and history display
+overlays without becoming molecular authoring commands. Opening an assembly now
+retains saved representations. Shared rendering partitions incompatible display
+buffers and preserves instance lookup when a copy leaves/rejoins its source group.
+Color changes preserve connector expansion, mate drafts and selected-part context.
+The row/display UI is extracted from assembly_panel.js; main.js LOC delta: 0.
+
+Validation: 83 focused frontend tests, 13 native history-verification tests, the
+saved/reopened display-preference proof/seek test, and the isolated browser
+export/reimport and single-copy scene-lookup exercise passed. The smoke
+run passed 28 checks before its unchanged six-minute cap; its one unrun check
+passed separately. Scratch roots were removed; lint retains the five unrelated
+existing findings. The pre-existing
+`test_editing_instance_history_command_replays_later_assembly_operations` fails
+because assembly_input_schema rejects editing assembly-instance-history-change
+inputs (followed by a double-release in its synchronous test fixture).
+
+## December 6, 2026 — Show Update all parts only for pending changes
+
+The assembly control now starts hidden and appears only after detecting saved,
+unapplied drafts for existing instances in the current assembly document. Draft
+save/apply notifications, assembly changes and window focus refresh detection;
+stale asynchronous reads cannot reveal a control for another assembly. Successful
+updates hide it, while failed or newer concurrent drafts keep it available.
+Validation: 13 focused frontend tests, the real standalone-tab browser flow,
+and all 29 isolated smoke checks passed. Scratch cleanup verified; lint retains
+five unrelated existing findings. `main.js` LOC delta for this adjustment: zero.
+
 ## December 6, 2026 — Reuse smooth EM geometry for palette edits — FIXED
 
 The tiled assembly display was clearing and fetching every tile even when only
@@ -137,6 +172,53 @@ Both isolated console-error and close-session teardown smoke gates passed; their
 scratch root was verified absent.
 Lint retains five pre-existing unrelated findings; this task changes no Python.
 main.js LOC delta for this fix: 0.
+
+## December 5, 2026 — Deferred part drafts and assembly Update all parts
+
+Added the compact canvas-top Update all parts control. Standalone part Save and
+autosave now retain native drafts in IndexedDB; explicit assembly updates and
+editor-window closure publish through recorded source replacement. The assembly
+reads the last committed draft after closure, so no unload network operation is
+needed. Reload restores the pending native draft without publishing it. Updates
+preserve newer concurrent autosaves, reject changed sources/assembly identities,
+and refresh all updated occurrences together. Source broadcasts cannot overwrite
+a standalone draft. Other tabs showing the same assembly receive refresh notices.
+
+Focused validation: 100 frontend tests and 20 backend tests pass, including native
+part/assembly serialization and independent history replay. All four context and
+standalone browser flows pass; standalone coverage checks pending edits, explicit
+update, reload recovery, close-triggered autosave application and unchanged
+neighboring occurrences. The initial button placement overlapped the menu and was
+corrected to anchor in the canvas. A later close-test failure came from polling an
+async predicate incorrectly; explicit polling of the committed IndexedDB record
+now verifies the actual autosave boundary. Browser scratch cleanup was verified.
+All 29 isolated application smoke checks passed (3.9 minutes), and the owned
+scratch root was verified absent. Lint retains the same five unrelated findings;
+there are no new findings. `main.js` adds three lines, solely an import, factory
+wiring and a blank line.
+
+
+## December 5, 2026 — Separate-tab editing restored beside context editing
+
+Restored the pencil tooltip/action to Edit in separate tab and added a distinct
+right-click action directly below Edit in assembly context. The parts list also
+opens the shared context menu on right click. Extracted the standalone tab opener
+and late boot handler into `ui/assembly_part_tab.js`: explicit child/parent document
+identities prevent cross-tab slot sharing, native source history loads intact,
+and existing selected-instance save/broadcast behavior remains in place. UI
+occurrence labels do not rename the source document. Parent cache recovery and
+load-error handling are covered. `main.js` net LOC delta is zero (+6/-6).
+
+97 focused frontend tests passed. The new browser flow passed for both pencil
+and menu entry, rendered geometry, preserved feature identities, save-back to the
+selected occurrence, and the assembly remaining active. Existing rotated-context,
+cadnano, expired-session and scale flows passed; the scale test initially still
+clicked the pencil and was corrected to use the menu before passing its rerun.
+Scale context entries measured 1.09/0.68/0.64 s. All 29 isolated smoke checks
+passed (4.7 min), and all three owned browser scratch roots were verified absent.
+Lint has the same five pre-existing unrelated findings. Evidence:
+`.development-artifacts/assembly-part-tab/`.
+
 
 ## December 5, 2026 — BigO Save & Return optimization
 

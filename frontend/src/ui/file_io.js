@@ -148,11 +148,31 @@ export function initFileIo({
     }, false)
   }
 
-  /** Save this tab's design back to the assembly instance, then notify the assembly tab. */
+  let draftSaveChain = Promise.resolve()
+
+  /** Retain standalone drafts; context mode keeps its explicit Save & return. */
   async function savePartToAssembly({ silent = false } = {}) {
     const ctx = getPartEditContext()
     if (!ctx) return null
     if (ctx.contextSession) return silent ? null : ctx.save()
+    if (ctx.saveDraft) {
+      const pending = draftSaveChain.then(async () => {
+        if (ctx !== getPartEditContext()) return null
+        const content = await getDesignContent()
+        if (!content || ctx !== getPartEditContext()) return null
+        try {
+          const saved = await ctx.saveDraft(content)
+          setSyncStatus('green', 'draft saved — update in assembly or close this tab')
+          return saved
+        } catch (error) {
+          setSyncStatus('red', 'draft save error')
+          if (!silent) showToast(error.message, { severity: 'error' })
+          return null
+        }
+      })
+      draftSaveChain = pending.catch(() => null)
+      return pending
+    }
     const content = await getDesignContent()
     if (!content) {
       if (!silent) showToast('Failed to read design.', { severity: 'error' })
