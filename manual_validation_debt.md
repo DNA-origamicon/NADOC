@@ -2107,3 +2107,59 @@ and poses survive routing. Native geometry and saved/reopened replay pass.
 Overview and miter-detail views inspected; normal editor reopening and cluster
 rename are checked in an isolated copy. User acceptance and broader cross-section
 coverage remain open. Open **This computer → Join Tests → T-shape3**.
+
+## MV-JOIN-FULL-PREVIEW-20261205 — solved Full representation
+
+Automated browser checks and an inspected overview confirm the transition from
+instant miter cylinders to Full DNA after checks. The visible bead/base inventory
+matches the native packet; source/provisional cylinders are hidden, Apply returns
+the same coordinates, and the native command independently replays. Selected
+view: `.development-artifacts/join-full-preview-20261205/solved-preview.png`.
+Human acceptance of dense junction legibility and larger cross-sections remains
+open. This revision does not change the active T-shape3 design. Current runtime
+canonical coverage is 0/16 pairs for the 4×4 fixture; the checked native fallback
+is explicit, and the newly completed experimental 1HB library is not promoted.
+
+## MV-JOIN-TOOLTIPS-DEPTH-20261205 — compact solve workflow
+
+Inspected the real browser's uniform Extrude-style ghost cylinders and compact
+panel, followed by checked Full DNA at depths 1 and 2. Both browser workflows
+pass native replay and complete Apply; control tooltips and coarse pending/ready
+progress are covered by factory tests. The precomputed bound is tested for
+4/6/8 layers and rectangular quarter-turns, including blocking solve requests.
+Human review of tooltip ergonomics and additional cross-sections remains open.
+Evidence: `.development-artifacts/join-tooltip-depth/`; actual T-shape3 was read
+and replayed in isolated memory, not modified or republished.
+
+## MV-JOIN-CANONICAL-OFFSETS-20261205
+
+End to side algorithm 4 uses the canonical library's solved retained-tip offsets
+and reciprocal insert counts before native assembled validation. Inspect the
+T junction at depths 1 and 2 in Full and cylinder representations, especially
+both crossbar arms and the nonjoining stem end. Automated browser coverage checks
+native Full preview/Apply equality, complete representation inventory, hidden old
+geometry and replay; screenshot review covers the standard 4×4 fixture. Other
+cross-sections, assigned sequences and nondefault face/roll combinations are not
+claimed as exhaustive visual coverage. Evidence is local under
+`.development-artifacts/join-library-offsets/`. No user design was republished.
+
+
+## MV-JOIN-OBLIQUE-20261205 — native oblique panel
+
+Automated actual-app checks at60°/depth2 and120°/depth1 exercise real cluster and
+hull-face clicks, Beam angle, immediate cylinders, solved Full preview, Apply,
+saved replay and cleanup. Screenshots were visually inspected. The complete
+headless960-case T-shape3 panel is measured separately. Manual aesthetic review,
+VR gestures and other face/roll combinations remain unqualified. Evidence:
+`.development-artifacts/join-oblique-solve/`. The end-adjacent Autoscaffold defect is fixed by version7 (ISSUE-331);
+additional real UI qualification is recorded with the panel evidence.
+
+## MV-JOIN-SHARP-MITER-20261205 — cluster role colors
+
+Actual-app60°/depth2 and120°/depth1 pass real cluster/hull clicks, sharp blue/red
+provisional materials, immediate setting updates, complete solved Full preview,
+Apply and saved native replay. Screenshots inspected at1600×1100: red moving stem,
+blue fixed arms, hard miter boundary and standard arrows; source geometry hidden.
+Unit checks cover all five angles and a zero-length arm. Other face/roll choices,
+VR and subjective aesthetic approval remain unqualified. Both owned workspace
+roots and bridge files were removed. Evidence: `.development-artifacts/join-optimization/`.

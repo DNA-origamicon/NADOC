@@ -74,7 +74,7 @@ def test_end_side_routing_replays(depth):
     from backend.core.part_history_contract import assess_part_history
 
     d, f, m = native_source()
-    body = request(d, f, m, short_connection_offset_bp=1, corner_depth=depth)
+    body = request(d, f, m, short_connection_offset_bp=1, corner_depth=depth, algorithm_version=3)
     candidate, report = propose_end_side(d, body, identity_seed="end-side-test")
     saved = recorded_candidate(d, candidate, parameters(body, "end-side-test"))
     proof = assess_part_history(saved, execute=execute, dependencies=dependencies)
@@ -116,6 +116,16 @@ def test_end_side_api_native_preview_apply_and_reopen(monkeypatch):
     report = preview.json()
     assert report["native_preview"]["component_kind"] == "corner-preview-dna"
     assert report["geometry"]["join_clashes"] == 0
+    assert report['corner_library']['lookup_attempted'] is False
+    from backend.api import part_corner_join_commands
+    with monkeypatch.context() as patch:
+        patch.setattr(part_corner_join_commands, 'propose',
+                      lambda *a, **k: pytest.fail('Identical preview rebuilt native routing'))
+        patch.setattr(part_corner_join_commands, 'geometry_report',
+                      lambda *a, **k: pytest.fail('Identical preview repeated validation'))
+        repeated = client.post('/design/cluster-join/preview', json=body).json()
+    assert repeated['reused_native_solution'] is True
+    assert repeated['native_preview'] == report['native_preview']
     rejected = client.post(
         "/design/cluster-join/apply",
         json={
@@ -138,7 +148,7 @@ def test_end_side_api_native_preview_apply_and_reopen(monkeypatch):
     saved = Design.model_validate_json(state.get_or_404().model_dump_json())
     assert saved.feature_log[-1].label == "End to side"
     assert saved.feature_log[-1].params["arrangement_id"] == body["arrangement_id"]
-    assert saved.feature_log[-1].params["algorithm_version"] == 3
+    assert saved.feature_log[-1].params["algorithm_version"] == 4
     assert (
         assess_part_history(saved, execute=execute, dependencies=dependencies)["status"]
         == "verified"

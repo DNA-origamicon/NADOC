@@ -1,4 +1,4 @@
-import { Color } from 'three'
+import { Vector3 } from 'three'
 import { C } from './helix_renderer/palette.js'
 import { expect, it } from 'vitest'
 import { endSidePreview } from './end_side_preview.js'
@@ -7,6 +7,23 @@ function fixture() {
   const catalog=[0,30].map(offset=>({cluster_id:String(offset),min_bp:0,max_bp:100,display_frame:{axis:[0,0,1],row:[1,0,0],rise:.32,axes:axes(offset)},faces:[{id:'row-',normal:[-1,0,0],center:[offset-4.875,0,16]},{id:'end',normal:[0,0,1],center:[offset,0,32]},{id:'start',normal:[0,0,-1],center:[offset,0,0]}]}))
   return {catalog,first:{cluster_id:'0',face_id:'row-'},second:{cluster_id:'30',face_id:'end'},params:{attachment_bp:50,quarter_turns:0,corner_depth:1},design:{strands:catalog.flatMap(c=>c.display_frame.axes.map((a,i)=>({strand_type:'scaffold',domains:[{helix_id:a.helix_id,start_bp:i%2?100:0,end_bp:i%2?0:100,direction:i%2?'REVERSE':'FORWARD'}]}))),helices:catalog.flatMap(c=>c.display_frame.axes.map((a,i)=>({id:a.helix_id,direction:i%2?'REVERSE':'FORWARD'})))}}
 }
+it('shows the requested oblique beam angle and retains every outer endpoint',()=>{
+  for(const angle of [60,75,90,105,120]) for(const depth of [1,2]) {
+    const input=fixture();input.params={...input.params,intersection_angle_deg:angle,corner_depth:depth}
+    const root=endSidePreview(input), paths=root.children.filter(m=>m.userData.path)
+    for(const mesh of paths.filter(m=>m.name==='join-miter-path')) {
+      const [a,b,c]=mesh.userData.path.map(p=>new Vector3(...p))
+      const actual=Math.acos(c.clone().sub(b).normalize().dot(new Vector3(0,0,1)))*180/Math.PI
+      expect(actual).toBeCloseTo(angle)
+      expect(a.x).toBeCloseTo(b.x)
+      expect(mesh.geometry.attributes.position.array.every(Number.isFinite)).toBe(true)
+    }
+    const endpoints=paths.flatMap(m=>[m.userData.path[0],m.userData.path.at(-1)])
+    const outer=root.userData.outerSections
+    for(const p of [...outer.host.flatMap(h=>[h.start,h.end]),...outer.stem.map(h=>h.point)])
+      expect(endpoints.some(q=>q.every((x,i)=>Math.abs(x-p[i])<1e-8))).toBe(true)
+  }
+})
 it('replaces participating straight helices with complete right-angle miter paths at every depth and rotation',()=>{
   for(const corner_depth of [1,2]) for(const quarter_turns of [0,1,2,3]) for(const face_id of ['start','end']) {
     const input=fixture();input.params={...input.params,corner_depth,quarter_turns};input.second.face_id=face_id
@@ -94,17 +111,30 @@ it('does not infer scaffold arrows from a bare helix direction',()=>{
   expect(endSidePreview(input).children.filter(m=>m.name==='join-scaffold-end-arrow')).toHaveLength(0)
 })
 
-it('uses normal cylinder colors and the standard axis color for both arrow directions',()=>{
+it.each([60,75,90,105,120])('uses solid cluster colors meeting at the %s° miter, with standard arrows',angle=>{
   const input=fixture();input.colorFor=()=>0x6bcb77
+  input.params.intersection_angle_deg=angle
   const root=endSidePreview(input)
-  const color=new Color(0x6bcb77)
   for(const mesh of root.children.filter(m=>m.userData.path)) {
-    const attr=mesh.geometry.getAttribute('color')
-    expect(attr.count).toBeGreaterThan(0)
-    for(let i=0;i<attr.count;i++) {
-      expect(attr.getX(i)).toBeCloseTo(color.r)
-      expect(attr.getY(i)).toBeCloseTo(color.g)
-      expect(attr.getZ(i)).toBeCloseTo(color.b)
+    for(const [i, material] of mesh.material.entries()) {
+      expect(material.opacity).toBe(.28)
+      expect(material.depthWrite).toBe(false)
+      expect(material.vertexColors).toBe(false)
+      expect(material.color.getHex()).toBe(mesh.userData.helixIds[i+1].startsWith('30-')?0xef5350:0x58a6ff)
+    }
+    if(mesh.name==='join-miter-path') {
+      const geometry=mesh.geometry, [blue,red]=geometry.groups
+      expect(mesh.material.map(m=>m.color.getHex())).toEqual([0x58a6ff,0xef5350])
+      const indices=group=>Array.from(geometry.index.array.slice(group.start,group.start+group.count))
+      const shared=new Set(indices(blue).filter(i=>indices(red).includes(i)))
+      expect(shared.size).toBeGreaterThan(2)
+      const [a,b,c]=mesh.userData.path.map(p=>new Vector3(...p))
+      const normal=b.clone().sub(a).normalize().add(c.clone().sub(b).normalize()).normalize()
+      for(const i of shared) {
+        const p=new Vector3().fromBufferAttribute(geometry.attributes.position,i)
+        expect(p.sub(b).dot(normal)).toBeCloseTo(0,5)
+      }
+      expect(geometry.groups.slice(2).map(g=>g.materialIndex)).toEqual([0,1])
     }
   }
   const arrows=root.children.filter(m=>m.name==='join-scaffold-end-arrow')

@@ -88,6 +88,22 @@ def _remember(key, result):
                 _projections.popitem(last=False)
 
 
+def remember_native_projection(design, model):
+    """Reuse a complete native model already built for this exact design.
+
+    Projection consumers apply nucleotide poses separately. A model with those
+    poses or physical reference coordinates cannot populate the unposed cache.
+    Only landmarks are retained; the caller remains the owner of the atom model.
+    """
+    if design.nucleotide_transforms or design.atomistic_reference is not None:
+        return False
+    links = corner_insert_links(design)
+    if not links:
+        return False
+    _remember(_projection_key(design), _project_model(model, links))
+    return True
+
+
 def _projection(design, links):
     from backend.core.atomistic_cache import build_atomistic_model_cached
     from backend.core.corner_seam_dependencies import model_dependencies

@@ -26,17 +26,18 @@ class _SeamPreferenceSearchBound(RoutingIntegrityError):
 
 
 def _route_component(design, result_type, *, seams=True):
-    from backend.core.corner_scaffold_policy import prefer_centered_corner_seams
+    from backend.core.corner_scaffold_policy import prefer_centered_corner_seams, bound_corner_end_turns
     centered = prefer_centered_corner_seams() and bool(corner_routing_links(design))
+    bounded_ends = bound_corner_end_turns() and bool(corner_routing_links(design))
     try:
-        return _route_component_impl(design, result_type, seams=seams, centered=centered)
+        return _route_component_impl(design, result_type, seams=seams, centered=centered, bounded_ends=bounded_ends)
     except _SeamPreferenceSearchBound:
         from backend.core.corner_scaffold_policy import corner_routing_version, retry_incomplete_seam_preference
-        process_id = ('auto_scaffold_corner_v6' if centered else
+        process_id = ('auto_scaffold_corner_v7' if bounded_ends else 'auto_scaffold_corner_v6' if centered else
                       'auto_scaffold_corner_v5' if retry_incomplete_seam_preference() else 'auto_scaffold_corner_v4')
         links = [link.id for link in corner_routing_links(design)]
         with corner_routing_version(3, links):
-            out, result = _route_component_impl(design, result_type, seams=seams, centered=centered)
+            out, result = _route_component_impl(design, result_type, seams=seams, centered=centered, bounded_ends=bounded_ends)
         out = out.copy_with(crossovers=[
             xo.model_copy(update={'process_id': process_id})
             if xo.process_id == 'auto_scaffold_corner_v3' else xo
@@ -48,7 +49,7 @@ def _route_component(design, result_type, *, seams=True):
         return out, result
 
 
-def _route_component_impl(design, result_type, *, seams=True, centered=False):
+def _route_component_impl(design, result_type, *, seams=True, centered=False, bounded_ends=False):
     from backend.core.constants import HC_CROSSOVER_PERIOD, SQ_CROSSOVER_PERIOD
     from backend.core.crossover_positions import (
         crossover_allowed,
@@ -79,7 +80,7 @@ def _route_component_impl(design, result_type, *, seams=True, centered=False):
     from backend.core.corner_scaffold_policy import prefer_single_helix_seam, continuous_scaffold_tracks, retry_incomplete_seam_preference
     single_seam = distributed and prefer_single_helix_seam()
     retry_preference = single_seam and retry_incomplete_seam_preference()
-    process_id = ("auto_scaffold_corner_v6" if centered else
+    process_id = ("auto_scaffold_corner_v7" if bounded_ends else "auto_scaffold_corner_v6" if centered else
                   "auto_scaffold_corner_v5" if retry_preference else
                   "auto_scaffold_corner_v4" if single_seam else
                   "auto_scaffold_corner_v3" if distributed else
@@ -270,6 +271,9 @@ def _route_component_impl(design, result_type, *, seams=True, centered=False):
             constraint(dict.fromkeys(ins, 1), 0, 1)
     for i in fixed_indices:
         constraint({i: 1}, 1, 1)
+    if bounded_ends:
+        from backend.core.scaffold_end_turn_bounds import constrain_end_turns
+        constrain_end_turns(edges, pairs, ranges, incoming, constraint)
     seam_indices = []
     for (a, b, bp), (i, clear) in pairs.items():
         if not seams or (optimized and clear):

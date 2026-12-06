@@ -10,12 +10,13 @@ from backend.core.corner_routing import occupied_duplex_spans
 
 
 class EndSideJoinRequest(TCornerJoinRequest):
-    algorithm_version: Literal[1, 2, 3] = 3
+    algorithm_version: Literal[1, 2, 3, 4, 5] = 4
     method: Literal["end_to_side"]
     side_face: Literal["row-", "row+", "column-", "column+"]
     end_face: Literal["start", "end"]
     attachment_bp: int | None = Field(default=None, strict=True)
     quarter_turns: int = Field(default=0, strict=True, ge=0, le=3)
+    intersection_angle_deg: float = Field(default=90., ge=60., le=120.)
 
 
 def frame(design, cluster):
@@ -169,12 +170,23 @@ def place_end_side(design, body):
         )
     normal = np.array(side["normal"])
     target_axis = normal * (1 if body.end_face == "start" else -1)
+    transverse = host['axis']
+    if body.algorithm_version == 5:
+        from backend.library.join_angle_tables import angle_key
+        angle_key(body.intersection_angle_deg)
+        angle = np.deg2rad(body.intersection_angle_deg)
+        away = np.cos(angle) * host['axis'] + np.sin(angle) * normal
+        target_axis = away * (1 if body.end_face == 'start' else -1)
+        transverse = host['axis'] - target_axis * (target_axis @ host['axis'])
+        transverse /= np.linalg.norm(transverse)
+    elif body.intersection_angle_deg != 90:
+        raise ValueError('Oblique intersection angles require Join algorithm 5.')
     # Use a right-handed frame independent of lattice row sign conventions.
     source = np.column_stack(
         [stem["row"], np.cross(stem["axis"], stem["row"]), stem["axis"]]
     )
     target = np.column_stack(
-        [host["axis"], np.cross(target_axis, host["axis"]), target_axis]
+        [transverse, np.cross(target_axis, transverse), target_axis]
     )
     rotation = (
         Rotation.from_rotvec(target_axis * body.quarter_turns * np.pi / 2).as_matrix()
@@ -215,6 +227,7 @@ def place_end_side(design, body):
         end_face=body.end_face,
         quarter_turns=body.quarter_turns,
         construction_steps=[dict(kind="cluster_op", params=pose)],
+        intersection_angle_deg=body.intersection_angle_deg,
     )
 
 
@@ -240,6 +253,7 @@ def propose_end_side(design, body, *, identity_seed):
         end_face=body.end_face,
         quarter_turns=body.quarter_turns,
         token=join_preview_token(design, body),
+        intersection_angle_deg=body.intersection_angle_deg,
         preview_token=join_preview_token(design, body),
         construction_steps=placement["construction_steps"]
         + report["construction_steps"],

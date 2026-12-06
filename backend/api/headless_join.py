@@ -20,6 +20,8 @@ class EndToSide:
     def reset(self):
         self.values = dict(
             method="end_to_side",
+            algorithm_version=5,
+            intersection_angle_deg=90.,
             expected_design_id=self.catalog["design_id"],
             expected_revision=self.catalog["revision"],
             quarter_turns=0,
@@ -39,6 +41,7 @@ class EndToSide:
                 "end_face",
                 "quarter_turns",
                 "corner_depth",
+                "intersection_angle_deg",
             )
         ):
             self.values.pop("arrangement_id", None)
@@ -105,6 +108,9 @@ class EndToSide:
 
     def set_corner_depth(self, layers):
         return self._change(corner_depth=layers)
+
+    def set_intersection_angle(self, degrees):
+        return self._change(algorithm_version=5, intersection_angle_deg=degrees)
 
     def set_seam_limit(self, nucleotides):
         return self._change(max_bridge_nt=nucleotides)

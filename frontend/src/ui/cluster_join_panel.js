@@ -1,5 +1,6 @@
 /** Native Join controls use the shared non-modal CAD tool popup. */
 import './cluster_join_panel.css'
+import { joinDepthLimit, updateJoinHelp } from './join_solve_display.js'
 import { createEndSideOptions } from './join_end_side_options.js'
 import { createToolPopup } from './tool_popup.js'
 
@@ -14,7 +15,7 @@ export function createClusterJoinPanel({ onApply, onReset, onCancel, onParameter
       <div class="def-row"><label for="join-corner-fixed">Fixed cluster</label><select id="join-corner-fixed" data-join-corner-select="first"></select></div>
       <div class="def-row"><label for="join-corner-moving">Moving cluster</label><select id="join-corner-moving" data-join-corner-select="second"></select></div>
       <div class="def-row" data-join-t-depth hidden><label for="join-corner-depth">Corner depth</label><input id="join-corner-depth" name="corner_depth" type="number" min="1" max="32" step="1" value="1"><span class="unit">layers</span></div>
-      <p class="tool-help" data-join-t-help hidden>Square-lattice rectangular beams with matching face rows and perpendicular axes. Fixed is the crossbar; Moving is the stem. Depth pairs bottom crossbar layers with outer stem layers, moving inward. The stem slides along its axis. Local nicks and rerouting connect the remaining layers; routing elsewhere is preserved. Preview checks final atoms.</p>
+      <p class="tool-help" data-join-t-help hidden>Square-lattice rectangular beams with matching face rows. Fixed is the crossbar; Moving is the stem. End to side uses the selected beam angle. Depth pairs bottom crossbar layers with outer stem layers, moving inward. The stem slides along its axis. Local nicks and rerouting connect the remaining layers; routing elsewhere is preserved. Preview checks final atoms.</p>
       <div class="def-row" data-join-legacy><label for="join-corner-outward">Outward shift</label><input id="join-corner-outward" name="outward_nm" type="number" min="0" max="1" step="0.05" value="0.2"><span class="unit">nm</span></div>
       <div class="def-row" data-join-legacy><label><input id="join-corner-caps" name="preserve_scaffold_caps" type="checkbox"> Preserve scaffold caps at staple-only attachments</label></div>
       <p class="tool-help" data-join-legacy>Refine an existing routed 90° interface. Retains staple attachment choices and crossovers, trims duplex tips, minimizes inserts, and restores one scaffold. Supports either terminal end. Reassigns M13mp18 scaffold and complementary staples. Preview checks final atoms; this can take a minute.</p>
@@ -86,6 +87,8 @@ export function createClusterJoinPanel({ onApply, onReset, onCancel, onParameter
     show: () => popup.show(), hide: () => popup.hide(),
     render({ arrangementSearch = {}, arrangements = [], faceCatalog = [], faceStage = 'side-cluster', method = 'standard', cornerClusters = [], first, second, clusters = [], loading = false, applying = false, previewLoading = false, needsResync = false, status = '', canApply = false, preview = null, params, freeMovement = false, movementMode = 'translate', selectionTarget = 'second', hintCount = 0 }) {
       endSide.render({ arrangementSearch, arrangements, faceCatalog, faceStage, method, first, second, params, applying, loading, needsResync })
+      const limit = joinDepthLimit(faceCatalog, first, second, params?.quarter_turns)
+      panel.querySelector('#join-corner-depth').max = String(limit ?? 32)
       const corner = ['corner', 'corner_t', 'end_to_side'].includes(method)
       const t = ['corner_t', 'end_to_side'].includes(method)
       panel.querySelector('[data-join-t-depth]').hidden = !t
@@ -173,6 +176,7 @@ export function createClusterJoinPanel({ onApply, onReset, onCancel, onParameter
       panel.querySelector('[data-join-cut-details]').hidden = adjustments.hidden
       if (method === 'end_to_side') panel.querySelector('[data-join-step]').hidden = true
       else panel.querySelector('[data-join-step]').hidden = false
+      updateJoinHelp(panel, {loading, applying, previewLoading, arrangementSearch, preview, status})
       const excluded = clusters.filter(cluster => !cluster.eligible)
       const details = panel.querySelector('[data-join-details]')
       details.hidden = corner || !excluded.length

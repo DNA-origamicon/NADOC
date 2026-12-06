@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
 import { createMockStore } from '../test-helpers/mock_store.js'
 import { initClusterJoinTool, nearbyJoinSites } from './cluster_join_tool.js'
+import { dnaRecord } from '../test-helpers/part_dna_comparison.js'
 
 const deferred = () => { let resolve, reject; const promise = new Promise((yes, no) => { resolve = yes; reject = no }); return { promise, resolve, reject } }
 const port = (id, cluster, position, kind = 'side') => ({ id, cluster_id: cluster, kind, position, normal: [0, 1, 0], axis: [1, 0, 0], from: { helix_id: cluster.toLowerCase(), bp_index: 12, direction: 'FORWARD' }, to: { helix_id: cluster.toLowerCase(), bp_index: 13, direction: 'FORWARD' } })
@@ -533,7 +534,7 @@ it('stages side and end picks, exposes bp and quarter-turn API, and invalidates 
   tool.updateParameters({arrangement_id:'two'})
   expect(await tool.apply()).toBe(false)
   await vi.advanceTimersByTimeAsync(130)
-  expect(api.previewClusterJoin).toHaveBeenLastCalledWith(expect.objectContaining({arrangement_id:'two',algorithm_version:3}),expect.anything())
+  expect(api.previewClusterJoin).toHaveBeenLastCalledWith(expect.objectContaining({arrangement_id:'two',algorithm_version:5,intersection_angle_deg:90}),expect.anything())
   expect(tool.getState().arrangements.find(a=>a.id==='two').validation).toBe('fully checked')
   tool.testApi.selectFaceStage('side-face')
   expect(tool.getState().second).toBe(null)
@@ -557,4 +558,80 @@ it('rebuilds staged hull targets when native geometry arrives after activation',
   expect(scene.getObjectByName('join-face-selector').children).toHaveLength(0)
   store.setState({currentHelixAxes:axes})
   expect(scene.getObjectByName('join-face-selector').children).toHaveLength(2)
+})
+
+it.each([false, true])('shows checked native Full DNA and fails closed if display is invalid (%s)', async broken => {
+  const live = new THREE.Group()
+  const {api,scene,store,design} = setup({getLiveRoot:()=>live})
+  scene.add(live)
+  api.getClusterJoinFaces = vi.fn(async () => ({ design_id:'part', revision:7,
+    clusters:['A','B'].map(cluster_id => ({cluster_id,eligible:true,midpoint_bp:47,
+      faces:[{id:'row-',kind:'side',normal:[-1,0,0]},{id:'end',kind:'end',normal:[0,1,0]}]})) }))
+  const component = {component_kind:'corner-preview-dna',component_version:broken ? 99 : 1,
+    nucleotides:[dnaRecord(0),dnaRecord(1)],helix_axes:[],seam_inserts:[],
+    display_topology:{helices:[],strands:[{id:'s',strand_type:'scaffold',domains:[]}],crossovers:[],forced_ligations:[]}}
+  const original = JSON.stringify(component)
+  api.previewClusterJoin.mockResolvedValue(validPreview({native_preview:component}))
+  await tool.activate(); tool.testApi.setMethod('end_to_side')
+  for (const args of [['A'],['A','row-'],['B'],['B','end']]) tool.testApi.pickFace(...args)
+  await vi.advanceTimersByTimeAsync(130)
+  if (broken) {
+    expect(await tool.apply()).toBe(false)
+    expect(document.querySelector('[data-join-status]').textContent).toContain('Unsupported Corner preview')
+    expect(live.visible).toBe(true)
+  } else {
+    const full = scene.getObjectByName('corner-full-preview')
+    expect(full.getObjectByName('backboneSpheres').count).toBe(1)
+    expect(full.getObjectByName('backboneCubes').count).toBe(1)
+    expect(full.getObjectByName('baseSlabs').count).toBe(2)
+    expect(full.getObjectByName('backboneSpheres').visible).toBe(true)
+    expect(live.visible).toBe(false)
+    const pending = deferred()
+    api.previewClusterJoin.mockReturnValue(pending.promise)
+    tool.updateParameters({attachment_bp:40})
+    await vi.advanceTimersByTimeAsync(130)
+    expect(await tool.apply()).toBe(false)
+    tool.deactivate()
+    expect(scene.getObjectByName('corner-full-preview')).toBeUndefined()
+    expect(live.visible).toBe(true)
+    pending.resolve(validPreview({native_preview:component}))
+    await vi.advanceTimersByTimeAsync(1)
+    expect(scene.getObjectByName('corner-full-preview')).toBeUndefined()
+  }
+  expect(store.getState().currentDesign).toBe(design)
+  expect(JSON.stringify(component)).toBe(original)
+})
+
+it('blocks a known impossible depth before sending an arrangement or solve request',async()=>{
+ const {api}=setup()
+ api.getClusterJoinFaces=vi.fn(async()=>({design_id:'part',revision:7,clusters:['A','B'].map((id,index)=>{
+  const offset=index*30
+  return {cluster_id:id,eligible:true,min_bp:0,max_bp:95,midpoint_bp:47,
+   display_frame:{axis:[0,0,1],row:[1,0,0],rise:.334,axes:Array.from({length:16},(_,i)=>({helix_id:id+i,
+    start:[offset+2.25*(Math.floor(i/4)-1.5),2.25*(i%4-1.5),0],end:[offset+2.25*(Math.floor(i/4)-1.5),2.25*(i%4-1.5),32]}))},
+   faces:[{id:'row-',kind:'side',normal:[-1,0,0],center:[offset-4.5,0,16]},
+    {id:'end',kind:'end',normal:[0,0,1],center:[offset,0,32]}]}
+ })}))
+ api.getClusterJoinArrangements=vi.fn()
+ await tool.activate();tool.testApi.setMethod('end_to_side')
+ for(const args of [['A'],['A','row-'],['B'],['B','end']]) tool.testApi.pickFace(...args)
+ tool.updateParameters({corner_depth:3})
+ await vi.advanceTimersByTimeAsync(130)
+ expect(document.querySelector('#join-corner-depth').max).toBe('2')
+ expect(api.getClusterJoinArrangements).not.toHaveBeenCalled()
+ expect(api.previewClusterJoin).not.toHaveBeenCalled()
+ expect(await tool.apply()).toBe(false)
+ expect(tool.getState().status).toContain('Maximum corner depth')
+})
+
+it.each(['success', 'request failure', 'refresh failure', 'document switch'])('releases deferred scene drawing after Apply: %s', async outcome => {
+  const release = vi.fn(), deferSceneDraws = vi.fn(() => release)
+  const { api, onApplied, setDocumentToken } = setup({ deferSceneDraws })
+  await tool.activate(); await choosePair()
+  if (outcome === 'request failure') api.applyClusterJoin.mockRejectedValueOnce(new Error('offline'))
+  if (outcome === 'refresh failure') onApplied.mockRejectedValueOnce(new Error('refresh failed'))
+  if (outcome === 'document switch') api.applyClusterJoin.mockImplementationOnce(async () => { setDocumentToken('another'); return {} })
+  await tool.apply()
+  expect(deferSceneDraws).toHaveBeenCalledTimes(1)
+  expect(release).toHaveBeenCalledTimes(1)
 })

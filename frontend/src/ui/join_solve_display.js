@@ -1,0 +1,58 @@
+/** Geometry-only depth bound; the server retains final routing validation. */
+export function joinDepthLimit(catalog, first, second, turns = 0) {
+  const host = catalog.find(c=>c.cluster_id===first?.cluster_id)
+  const stem = catalog.find(c=>c.cluster_id===second?.cluster_id)
+  const normal = host?.faces.find(f=>f.id===first?.face_id)?.normal
+  if (!normal || !host.display_frame || !stem?.display_frame) return null
+  const count = (axes, direction) => {
+    const values = axes.map(a=>a.start.reduce((s,x,i)=>s+x*direction[i],0)).sort((a,b)=>a-b)
+    let layers = 0, previous = -Infinity
+    for (const value of values) if (value-previous > .05) { layers++; previous = value }
+    return layers
+  }
+  const {row,axis} = stem.display_frame
+  const direction = turns%2 ? [axis[1]*row[2]-axis[2]*row[1],axis[2]*row[0]-axis[0]*row[2],axis[0]*row[1]-axis[1]*row[0]] : row
+  const sideLayers = count(host.display_frame.axes,normal), endLayers = count(stem.display_frame.axes,direction)
+  const maximum = Math.min(sideLayers,Math.floor(endLayers/2))
+  return Math.max(0, Math.min(32, endLayers > 2*maximum && maximum === sideLayers ? maximum-1 : maximum))
+}
+
+export function updateJoinHelp(panel, {loading, applying, previewLoading, arrangementSearch, preview, status}) {
+  const tips = new Map()
+  for (const help of panel.querySelectorAll('.tool-help, .tool-picking-hint')) {
+    if (help.matches('[data-join-status]')) continue
+    let target = help.previousElementSibling
+    while (target?.matches('.tool-help, .tool-picking-hint')) target = target.previousElementSibling
+    target ||= help.parentElement
+    tips.set(target, [...(tips.get(target) || []), help.textContent.trim()])
+    help.hidden = true
+  }
+  for (const [target, texts] of tips) {
+    target.title = texts.filter(Boolean).join(' · ')
+    for (const control of target.querySelectorAll('input, select, button')) control.title = target.title
+  }
+  let box = panel.querySelector('[data-join-progress]')
+  if (!box) {
+    box = document.createElement('div'); box.dataset.joinProgress = ''
+    box.innerHTML = '<label></label><progress max="3" aria-label="Join solution progress"></progress>'
+    panel.querySelector('[data-join-status]').before(box)
+  }
+  const busy = loading || applying || previewLoading
+  box.hidden = !busy && !preview?.valid
+  const label = applying ? 'Applying checked solution…' : loading ? 'Loading cluster faces…' : preview?.valid ? 'Solution ready' : arrangementSearch.ready ? 'Arrangements ✓ · Solving routing and geometry…' : 'Finding compatible arrangements…'
+  box.querySelector('label').textContent = label
+  const bar = box.querySelector('progress')
+  if (busy) bar.removeAttribute('value'); else bar.value = 3
+  box.title = status
+  const message = panel.querySelector('[data-join-status]')
+  message.title = status
+  message.hidden = true
+  let info = panel.querySelector('[data-join-help]')
+  if (!info) {
+    info = document.createElement('button'); info.type = 'button'; info.className = 'def-btn'
+    info.dataset.joinHelp = ''; info.textContent = 'ⓘ'; info.setAttribute('aria-label', 'Join details')
+    message.before(info)
+  }
+  info.title = [status, panel.querySelector('[data-join-report]')?.textContent].filter(Boolean).join(' · ')
+  info.setAttribute('aria-description', info.title)
+}

@@ -1,0 +1,266 @@
+{
+  "scope": "T-shape3; native End to side solve plus Apply; five angles, both depths at bp48, and two difficult edge cases. Single process, numerical fit/projection caches cleared per case; JIT load occurs in first case.",
+  "target_seconds": 2,
+  "target_met": false,
+  "cases": [
+    {
+      "angle_deg": 60,
+      "attachment_bp": 48,
+      "depth": 1,
+      "before_seconds": 10.696400450979127,
+      "after_seconds": 8.707128491980257,
+      "speedup_fraction": 0.18597583066523804,
+      "attempts": 2,
+      "apply_seconds": 0.18857186898821965,
+      "geometry": {
+        "join_clashes": 0,
+        "other_contacts": 0,
+        "ring_piercings": 0,
+        "max_seam_bond_nm": 0.16341576577661449,
+        "clash_threshold_nm": 0.08,
+        "conflict_link_ids": [],
+        "conflict_helix_ids": []
+      },
+      "replay": "verified",
+      "all_attempt_models_bitwise_equal": true
+    },
+    {
+      "angle_deg": 60,
+      "attachment_bp": 48,
+      "depth": 2,
+      "before_seconds": 9.752889660012443,
+      "after_seconds": 7.416967935016146,
+      "speedup_fraction": 0.23951073029911796,
+      "attempts": 2,
+      "apply_seconds": 0.0366857539920602,
+      "geometry": {
+        "join_clashes": 0,
+        "other_contacts": 0,
+        "ring_piercings": 0,
+        "max_seam_bond_nm": 0.16236439146913517,
+        "clash_threshold_nm": 0.08,
+        "conflict_link_ids": [],
+        "conflict_helix_ids": []
+      },
+      "replay": "verified",
+      "all_attempt_models_bitwise_equal": true
+    },
+    {
+      "angle_deg": 75,
+      "attachment_bp": 48,
+      "depth": 1,
+      "before_seconds": 5.952377248991979,
+      "after_seconds": 5.386782926012529,
+      "speedup_fraction": 0.09501990537902016,
+      "attempts": 1,
+      "apply_seconds": 0.03548926499206573,
+      "geometry": {
+        "join_clashes": 0,
+        "other_contacts": 0,
+        "ring_piercings": 0,
+        "max_seam_bond_nm": 0.17777905143846018,
+        "clash_threshold_nm": 0.08,
+        "conflict_link_ids": [],
+        "conflict_helix_ids": []
+      },
+      "replay": "verified",
+      "all_attempt_models_bitwise_equal": true
+    },
+    {
+      "angle_deg": 75,
+      "attachment_bp": 48,
+      "depth": 2,
+      "before_seconds": 5.808611635991838,
+      "after_seconds": 4.604062790982425,
+      "speedup_fraction": 0.20737293530620626,
+      "attempts": 1,
+      "apply_seconds": 0.03747607400873676,
+      "geometry": {
+        "join_clashes": 0,
+        "other_contacts": 0,
+        "ring_piercings": 0,
+        "max_seam_bond_nm": 0.16448646324872382,
+        "clash_threshold_nm": 0.08,
+        "conflict_link_ids": [],
+        "conflict_helix_ids": []
+      },
+      "replay": "verified",
+      "all_attempt_models_bitwise_equal": true
+    },
+    {
+      "angle_deg": 90,
+      "attachment_bp": 48,
+      "depth": 1,
+      "before_seconds": 6.05760905702482,
+      "after_seconds": 5.262536074005766,
+      "speedup_fraction": 0.13125194701976228,
+      "attempts": 1,
+      "apply_seconds": 0.043097287009004503,
+      "geometry": {
+        "join_clashes": 0,
+        "other_contacts": 0,
+        "ring_piercings": 0,
+        "max_seam_bond_nm": 0.17389661645232682,
+        "clash_threshold_nm": 0.08,
+        "conflict_link_ids": [],
+        "conflict_helix_ids": []
+      },
+      "replay": "verified",
+      "all_attempt_models_bitwise_equal": true
+    },
+    {
+      "angle_deg": 90,
+      "attachment_bp": 48,
+      "depth": 2,
+      "before_seconds": 5.419825155986473,
+      "after_seconds": 4.666139935987303,
+      "speedup_fraction": 0.13906079962131002,
+      "attempts": 1,
+      "apply_seconds": 0.047091574990190566,
+      "geometry": {
+        "join_clashes": 0,
+        "other_contacts": 0,
+        "ring_piercings": 0,
+        "max_seam_bond_nm": 0.16001163378792602,
+        "clash_threshold_nm": 0.08,
+        "conflict_link_ids": [],
+        "conflict_helix_ids": []
+      },
+      "replay": "verified",
+      "all_attempt_models_bitwise_equal": true
+    },
+    {
+      "angle_deg": 105,
+      "attachment_bp": 48,
+      "depth": 1,
+      "before_seconds": 10.666684725001687,
+      "after_seconds": 8.742943957011448,
+      "speedup_fraction": 0.18035039167147926,
+      "attempts": 2,
+      "apply_seconds": 0.04194334798376076,
+      "geometry": {
+        "join_clashes": 0,
+        "other_contacts": 0,
+        "ring_piercings": 0,
+        "max_seam_bond_nm": 0.16303618593557664,
+        "clash_threshold_nm": 0.08,
+        "conflict_link_ids": [],
+        "conflict_helix_ids": []
+      },
+      "replay": "verified",
+      "all_attempt_models_bitwise_equal": true
+    },
+    {
+      "angle_deg": 105,
+      "attachment_bp": 48,
+      "depth": 2,
+      "before_seconds": 5.9926717189955525,
+      "after_seconds": 4.793273808987578,
+      "speedup_fraction": 0.20014410370688696,
+      "attempts": 1,
+      "apply_seconds": 0.04713746102061123,
+      "geometry": {
+        "join_clashes": 0,
+        "other_contacts": 0,
+        "ring_piercings": 0,
+        "max_seam_bond_nm": 0.16000317849940157,
+        "clash_threshold_nm": 0.08,
+        "conflict_link_ids": [],
+        "conflict_helix_ids": []
+      },
+      "replay": "verified",
+      "all_attempt_models_bitwise_equal": true
+    },
+    {
+      "angle_deg": 120,
+      "attachment_bp": 48,
+      "depth": 1,
+      "before_seconds": 6.647673256986309,
+      "after_seconds": 5.902996948017972,
+      "speedup_fraction": 0.11202059430128075,
+      "attempts": 1,
+      "apply_seconds": 0.04998075499315746,
+      "geometry": {
+        "join_clashes": 0,
+        "other_contacts": 0,
+        "ring_piercings": 0,
+        "max_seam_bond_nm": 0.17989094989160606,
+        "clash_threshold_nm": 0.08,
+        "conflict_link_ids": [],
+        "conflict_helix_ids": []
+      },
+      "replay": "verified",
+      "all_attempt_models_bitwise_equal": true
+    },
+    {
+      "angle_deg": 120,
+      "attachment_bp": 48,
+      "depth": 2,
+      "before_seconds": 5.529252667009132,
+      "after_seconds": 4.5760651500022504,
+      "speedup_fraction": 0.17238993665349667,
+      "attempts": 1,
+      "apply_seconds": 0.04408967599738389,
+      "geometry": {
+        "join_clashes": 0,
+        "other_contacts": 0,
+        "ring_piercings": 0,
+        "max_seam_bond_nm": 0.17125879688747267,
+        "clash_threshold_nm": 0.08,
+        "conflict_link_ids": [],
+        "conflict_helix_ids": []
+      },
+      "replay": "verified",
+      "all_attempt_models_bitwise_equal": true
+    },
+    {
+      "angle_deg": 105,
+      "attachment_bp": 15,
+      "depth": 1,
+      "before_seconds": 61.37871482799528,
+      "after_seconds": 44.655927838000935,
+      "speedup_fraction": 0.2724525437988963,
+      "attempts": 13,
+      "apply_seconds": 0.04499744699569419,
+      "geometry": {
+        "join_clashes": 0,
+        "other_contacts": 0,
+        "ring_piercings": 0,
+        "max_seam_bond_nm": 0.16745833382463707,
+        "clash_threshold_nm": 0.08,
+        "conflict_link_ids": [],
+        "conflict_helix_ids": []
+      },
+      "replay": "verified",
+      "all_attempt_models_bitwise_equal": true
+    },
+    {
+      "angle_deg": 120,
+      "attachment_bp": 16,
+      "depth": 2,
+      "before_seconds": 37.91082467199885,
+      "after_seconds": 23.878345681994688,
+      "speedup_fraction": 0.3701443878209443,
+      "attempts": 8,
+      "apply_seconds": 0.04622903300332837,
+      "geometry": {
+        "join_clashes": 0,
+        "other_contacts": 0,
+        "ring_piercings": 0,
+        "max_seam_bond_nm": 0.17011639380882806,
+        "clash_threshold_nm": 0.08,
+        "conflict_link_ids": [],
+        "conflict_helix_ids": []
+      },
+      "replay": "verified",
+      "all_attempt_models_bitwise_equal": true
+    }
+  ],
+  "attempts_verified": 34,
+  "median_reduction_fraction": 0.18316311116835865,
+  "date": "2026-12-05",
+  "source_sha256": "f42a5cb0267f73a98dee86aa0bb0b425f255488fa93d4fc81a77d6d8b41ce3ef",
+  "checkpoint_commit": "292152b4a",
+  "main_js_lines_added": 0,
+  "measurement_runtime": "Existing shared working-tree Corner code, including fused closure objective; these unrelated changes are preserved and excluded from the Join commits. Timings are working-tree headless solve+Apply, not UI or clean-clone latency."
+}

@@ -13,7 +13,7 @@ CORNER_CROSSOVER_CLEARANCE_BP = 3
 
 @contextmanager
 def corner_routing_version(version, connection_ids=None):
-    if type(version) is not int or version not in (0, 1, 2, 3, 4, 5, 6):
+    if type(version) is not int or version not in (0, 1, 2, 3, 4, 5, 6, 7):
         raise ValueError("Unsupported corner scaffold routing version")
     selection = _selected.set(None if connection_ids is None else frozenset(connection_ids))
     token = _version.set(version)
@@ -156,6 +156,10 @@ def retry_incomplete_seam_preference():
 
 def prefer_centered_corner_seams():
     return _version.get() >= 6
+
+
+def bound_corner_end_turns():
+    return _version.get() >= 7
 
 
 def continuous_scaffold_tracks(originals, fixed):

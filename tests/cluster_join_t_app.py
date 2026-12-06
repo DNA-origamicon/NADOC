@@ -10,8 +10,21 @@ router = APIRouter()
 
 @router.post('/api/test/corner-t/source')
 def source():
-    from tests.test_cluster_join_t import native_source
-    design, _, _ = native_source()
+    from backend.api import headless_build as hb
+    from backend.api.doc_context import _skip_geometry
+    from backend.core.models import LatticeType
+    token = _skip_geometry.set(True)
+    try:
+        with hb.scratch_session(LatticeType.SQUARE):
+            design = hb.create_bundle([(r, c) for r in range(4) for c in range(4)], 96,
+                lattice=LatticeType.SQUARE, name='__e2e__corner_t')
+            side = design.cluster_transforms[0].id
+            hb.rename_cluster(side, 'Crossbar')
+            design = hb.extrude_segment([(r + 6, c) for r in range(4) for c in range(4)], 64, 0)
+            end = next(c.id for c in design.cluster_transforms if c.id != side)
+            design = hb.rename_cluster(end, 'Stem').model_copy(deep=True)
+    finally:
+        _skip_geometry.reset(token)
     state.load_design(design)
     return _design_response_with_geometry(design, validate_design(design))
 

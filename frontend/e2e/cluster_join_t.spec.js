@@ -1,5 +1,8 @@
 import { test, expect } from '@playwright/test'
+const benchmarkDepth = Number(process.env.NADOC_T_JOIN_DEPTH || 1)
 const layoutOnly = process.env.NADOC_T_JOIN_LAYOUT_ONLY === '1'
+const beamAngle = Number(process.env.NADOC_T_JOIN_ANGLE || 90)
+const attachmentBp = Number(process.env.NADOC_T_JOIN_BP || 48)
 
 test('End to side hull picks, pose controls, native preview, Apply and replay', async ({ page }, testInfo) => {
   const errors = []
@@ -92,13 +95,15 @@ test('End to side hull picks, pose controls, native preview, Apply and replay', 
   expect(await page.evaluate(async () => (await import('/src/state/store.js')).store.getState().selection.level)).toBe('cluster')
   await clickFace('Stem','end')
   await expect.poll(() => page.evaluate(() => window.__nadocTest.clusterJoin.getState().faceStage)).toBe('end-face')
-  if (!layoutOnly) await panel.locator('#join-corner-depth').fill('2')
+  await panel.locator('#join-attachment-bp').fill(String(attachmentBp))
+  if (!layoutOnly || benchmarkDepth === 2) await panel.locator('#join-corner-depth').fill('2')
   let releaseCheckedPreview
   const checkedGate = new Promise(resolve => { releaseCheckedPreview = resolve })
   const holdChecked = async route => { await checkedGate; await route.continue() }
   await page.route('**/api/design/cluster-join/preview', holdChecked)
   await page.evaluate(() => { window.__joinOriginalRoot = window.__nadocTest.scene.getObjectByName('helixCylinders').parent })
   await clickFace('Stem','end')
+  await panel.locator('#join-intersection-angle').selectOption(String(beamAngle))
   await expect.poll(() => page.evaluate(() => !!window.__nadocTest.scene.getObjectByName('end-side-cylinder-preview'))).toBe(true)
   expect(await page.evaluate(() => { for(let node=window.__joinOriginalRoot;node;node=node.parent) if(!node.visible) return false; return true })).toBe(false)
   const immediate = await page.evaluate(() => {
@@ -116,6 +121,21 @@ test('End to side hull picks, pose controls, native preview, Apply and replay', 
   expect(immediate.count).toBe(16)
   expect(immediate.points.every(n=>n===3)).toBe(true)
   console.log('Immediate miter update',immediate.ms,'ms')
+  const ghostColors=await page.evaluate(()=>{
+    const tool=window.__nadocTest.clusterJoin.getState()
+    const stem=new Set(tool.faceCatalog.find(c=>c.cluster_id===tool.second.cluster_id).display_frame.axes.map(a=>a.helix_id))
+    return window.__nadocTest.scene.getObjectByName('end-side-cylinder-preview').children
+      .filter(m=>m.userData.path).map(m=>({corner:m.name==='join-miter-path',
+        colors:m.material.map(material=>material.color.getHex()),
+        expected:m.userData.helixIds.slice(1).map(id=>stem.has(id)?0xef5350:0x58a6ff),
+        interpolated:m.material.some(material=>material.vertexColors)}))
+  })
+  expect(ghostColors.filter(m=>m.corner).length).toBeGreaterThan(0)
+  for(const row of ghostColors) {
+    expect(row.colors).toEqual(row.expected)
+    expect(row.interpolated).toBe(false)
+    if(row.corner) expect(row.colors).toEqual([0x58a6ff,0xef5350])
+  }
   await page.evaluate(() => window.__nadocTest.applyCameraPoseForTest({ position: [54,-55,76], target:[-8,-4,27], up:[0,1,0] }))
   await page.screenshot({path:testInfo.outputPath('join-placement-default.png')})
   await expect.poll(()=>page.evaluate(()=>window.__nadocTest.clusterJoin.getState().arrangements.length)).toBe(1)
@@ -128,7 +148,17 @@ test('End to side hull picks, pose controls, native preview, Apply and replay', 
   })
   expect(preserved).toEqual({arrows:48,retained:48})
   await page.screenshot({path:testInfo.outputPath('join-arrangements.png')})
+  const solutionStart = Date.now()
+  // The edge-case construction search can exceed a UI assertion's 60-second
+  // timeout. Await its actual response under the existing whole-test budget.
+  const solvedResponse = page.waitForResponse(response => {
+    if (!response.url().endsWith('/api/design/cluster-join/preview')) return false
+    const request = response.request().postDataJSON()
+    return request?.intersection_angle_deg === beamAngle && request?.attachment_bp === attachmentBp
+  })
   releaseCheckedPreview()
+  const solvedReport = await (await solvedResponse).json()
+  expect(solvedReport.valid, JSON.stringify(solvedReport.errors)).toBe(true)
   await expect.poll(() => page.evaluate(() => window.__nadocTest.clusterJoin.getState().faceStage)).toBe('review')
   await page.evaluate(() => window.__nadocTest.applyCameraPoseForTest({ position: [54,-55,76], target:[-8,-4,27], up:[0,1,0] }))
   await expect(panel.locator('[data-join-apply]')).toBeEnabled()
@@ -139,10 +169,13 @@ test('End to side hull picks, pose controls, native preview, Apply and replay', 
   await expect(panel.locator('[data-join-apply]')).toBeDisabled()
   await expect(panel.locator('[data-join-apply]')).toBeEnabled()
   }
+  const solutionMs = Date.now()-solutionStart
   const preview = await page.evaluate(() => window.__nadocTest.clusterJoin.getState().preview)
-  expect(preview.corner_depth).toBe(1)
-  expect(preview.cuts.length).toBe(8)
+  expect(preview.corner_depth).toBe(layoutOnly ? benchmarkDepth : 1)
+  expect(preview.intersection_angle_deg).toBe(beamAngle)
+  expect(preview.cuts.length).toBe(8*(layoutOnly ? benchmarkDepth : 1))
   expect(preview.geometry.join_clashes).toBe(0)
+  expect(preview.cuts.every(cut => cut.canonical_offsets?.template && cut.canonical_offsets?.table_sha256)).toBe(true)
   expect(preview.geometry.ring_piercings).toBe(0)
   expect(preview.native_preview.component_kind).toBe('corner-preview-dna')
   if (!layoutOnly) {
@@ -159,11 +192,78 @@ test('End to side hull picks, pose controls, native preview, Apply and replay', 
   }
   const applyBounds = await panel.locator('[data-join-apply]').boundingBox()
   expect(applyBounds.y + applyBounds.height).toBeLessThanOrEqual(1100)
-  const elbows = await page.evaluate(() => window.__nadocTest.scene.getObjectByName('end-side-cylinder-preview').children.filter(m=>m.name==='join-miter-path').length)
-  expect(elbows).toBe(preview.cuts.length)
-  expect(await page.evaluate(()=>window.__nadocTest.scene.getObjectByName('end-side-cylinder-preview').children.filter(m=>m.name==='join-scaffold-end-arrow').length)).toBe(48)
+  const full = await page.evaluate(() => {
+    const scene = window.__nadocTest.scene, root = scene.getObjectByName('corner-full-preview')
+    const visibleInstances = name => {
+      const mesh = root?.getObjectByName(name)
+      if (!mesh?.visible) return 0
+      const alpha = mesh.geometry.getAttribute('instanceAlpha')
+      return Array.from({length:mesh.count}, (_, i) => alpha ? alpha.getX(i) : 1).filter(a=>a>0).length
+    }
+    return {exists:!!root, spheres:visibleInstances('backboneSpheres'), bases:visibleInstances('baseSlabs'),
+      cylinders:visibleInstances('helixCylinders'), provisional:!!scene.getObjectByName('end-side-cylinder-preview'),
+      liveVisible:(()=>{for(let node=window.__joinOriginalRoot;node;node=node.parent) if(!node.visible) return false;return true})()}
+  })
+  console.log('Solved Full preview',full,'Corner lookup',preview.corner_library)
   await page.screenshot({ path: testInfo.outputPath('corner-t-preview.png') })
+  const assigned = preview.native_preview.nucleotides.filter(n=>n.strand_id && !n.is_modification)
+  expect(full.exists).toBe(true)
+  expect(assigned.length).toBeGreaterThan(1000)
+  expect(full.spheres).toBe(assigned.filter(n=>!n.is_five_prime).length)
+  expect(full.bases).toBe(assigned.filter(n=>n.slab_position).length)
+  expect(full.cylinders).toBe(0)
+  expect(full.provisional).toBe(false)
+  expect(full.liveVisible).toBe(false)
+  expect(preview.prepared_geometry).toBe(true)
+  const appliedResponse = page.waitForResponse(r => r.url().endsWith('/api/design/cluster-join/apply'))
+  await panel.locator('[data-join-apply]').evaluate(button => {
+    button.addEventListener('click', () => { window.__joinApplyClickedAt = Date.now() }, { once: true, capture: true })
+  })
+  const profileSession = process.env.NADOC_T_JOIN_PROFILE === '1' ? await page.context().newCDPSession(page) : null
+  await profileSession?.send('Performance.enable')
+  await profileSession?.send('Profiler.enable')
+  await profileSession?.send('Profiler.start')
+  const traceEvents = []
+  if (profileSession) {
+    profileSession.on('Tracing.dataCollected', event => traceEvents.push(...event.value))
+    await profileSession.send('Tracing.start', { categories: 'devtools.timeline,v8,gpu', transferMode: 'ReportEvents' })
+  }
+  const metricsBefore = profileSession ? (await profileSession.send('Performance.getMetrics')).metrics : []
+  const applyStart = Date.now()
   await panel.locator('[data-join-apply]').click()
+  const received = await appliedResponse
+  const headersMs = Date.now()-applyStart
+  const applied = await received.json()
+  const decodedMs = Date.now()-applyStart
+  await page.waitForFunction(()=>!window.__nadocTest.clusterJoin.getState().active && !window.__nadocTest.scene.getObjectByName('corner-full-preview'))
+  const applyResponseMs = Date.now()-applyStart
+  const clickedAt = await page.evaluate(() => window.__joinApplyClickedAt)
+  console.log('JOIN_INPUT_TIMING', JSON.stringify({ depth: benchmarkDepth,
+    automationBeforeClickMs: clickedAt-applyStart, clickToCompletionMs: applyResponseMs-(clickedAt-applyStart),
+    requestIssuedMs: received.request().timing().startTime-applyStart }))
+  if (profileSession) {
+    const tracingDone = new Promise(resolve => profileSession.once('Tracing.tracingComplete', resolve))
+    await profileSession.send('Tracing.end')
+    await tracingDone
+    console.log('JOIN_APPLY_TRACE', JSON.stringify(traceEvents.filter(e => e.ph === 'X' && e.dur > 10000).sort((a,b)=>b.dur-a.dur).slice(0,30).map(e=>({name:e.name,category:e.cat,ms:e.dur/1000,thread:e.tid,args:e.args}))))
+    const { profile } = await profileSession.send('Profiler.stop')
+    const nodes = new Map(profile.nodes.map(node => [node.id, node.callFrame]))
+    const costs = new Map()
+    for (const [index, id] of (profile.samples || []).entries()) {
+      const frame = nodes.get(id)
+      const key = `${frame.functionName || '(anonymous)'} ${frame.url}:${frame.lineNumber + 1}`
+      costs.set(key, (costs.get(key) || 0) + (profile.timeDeltas?.[index] || 0))
+    }
+    console.log('JOIN_APPLY_CPU', JSON.stringify([...costs].sort((a,b)=>b[1]-a[1]).slice(0,20).map(([frame,micros])=>({frame,seconds:micros/1e6}))))
+    const metricsAfter = (await profileSession.send('Performance.getMetrics')).metrics
+    const delta = name => (metricsAfter.find(m=>m.name===name)?.value??0)-(metricsBefore.find(m=>m.name===name)?.value??0)
+    console.log('JOIN_APPLY_PROFILE',JSON.stringify({depth:benchmarkDepth,headersMs,decodedMs,visibleMs:applyResponseMs,network:received.request().timing(),rendererTaskSeconds:delta('TaskDuration'),rendererScriptSeconds:delta('ScriptDuration'),layoutSeconds:delta('LayoutDuration')}))
+    await profileSession.detach()
+  }
+  console.log('JOIN_BENCHMARK', JSON.stringify({angle:beamAngle,depth:benchmarkDepth,solutionMs,applyVisibleMs:applyResponseMs,totalActiveMs:solutionMs+applyResponseMs}))
+  expect(applied.join.reused_preview_geometry).toBe(true)
+  expect(applied.nucleotides).toEqual(preview.native_preview.nucleotides)
+  console.log('Apply returned checked preview geometry in',applyResponseMs,'ms (before coordinate comparison)')
   await expect.poll(() => page.evaluate(async () => (await import('/src/state/store.js')).store.getState().currentDesign.feature_log.at(-1)?.params?.method)).toBe('end_to_side')
   const audit = await page.evaluate(async () => (await import('/src/api/client.js'))._request('GET', '/test/corner-t/audit'))
   expect(audit.status).toBe('verified')
@@ -181,5 +281,25 @@ test('End to side hull picks, pose controls, native preview, Apply and replay', 
   })).toBe(preview.cuts.length)
   await page.screenshot({path:testInfo.outputPath('join-default-coloring.png')})
   await expect(page.locator('#polarity-legend')).toHaveCount(0)
+  if (process.env.NADOC_T_JOIN_AUTOSCAFFOLD === '1') {
+    await page.keyboard.press('1')
+    await expect(page.locator('#autoscaffold-modal')).toBeVisible()
+    await page.locator('input[name="as-mode"][value="seamed"]').check()
+    await page.locator('#as-run').click()
+    await expect.poll(() => page.evaluate(async () =>
+      (await import('/src/state/store.js')).store.getState().currentDesign.feature_log.at(-1)?.op_kind
+    )).toBe('auto-scaffold-seamed')
+    const routed = await page.evaluate(async () => {
+      const d = (await import('/src/state/store.js')).store.getState().currentDesign
+      const scaffolds = d.strands.filter(s => s.strand_type === 'scaffold' && !s.is_reference)
+      return {count:scaffolds.length, helices:new Set(scaffolds.flatMap(s=>s.domains.map(dm=>dm.helix_id))).size,
+        version:d.feature_log.at(-1).params.corner_routing}
+    })
+    expect(routed).toEqual({count:1,helices:32,version:7})
+    const replay = await page.evaluate(async () => (await import('/src/api/client.js'))._request('GET', '/test/corner-t/audit'))
+    expect(replay.status).toBe('verified')
+    await page.screenshot({path:testInfo.outputPath('join-after-autoscaffold.png')})
+    console.log('Native Autoscaffold',routed)
+  }
   expect(errors).toEqual([])
 })
