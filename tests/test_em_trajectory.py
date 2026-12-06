@@ -157,3 +157,27 @@ def test_real_cpu_pool_cli_and_auto_busy_policy(tmp_path):
     for i in (1, 2):
         assert first['intensity'].tobytes() == read_frame(destination, i)['intensity'].tobytes()
     assert [r['frame_index'] for r in manifest['frames']] == [2, 4, 8]
+
+
+def test_large_assembly_batches_never_overlap_dense_solves(tmp_path):
+    pending = []
+    class Deferred:
+        def __init__(self, payload, backend):
+            self.payload, self.backend, self.done = payload, backend, False
+        def result(self):
+            self.done = True
+            return result(self.payload, self.backend)
+        def cancel(self):
+            self.done = True
+    class DensePool(InlinePool):
+        def submit(self, fn, payload, backend):
+            assert all(f.done for f in pending), 'Dense assembly solves overlapped'
+            future = Deferred(payload, backend)
+            pending.append(future)
+            return future
+    frames = [json.dumps({'frame_index': i, 'input': {'value': i, 'particles': [{}]*20}}) for i in range(5)]
+    manifest = trajectory.write_trajectory(frames, tmp_path/'out', compute_backend='cpu',
+        resource_probe=lambda: resources(False, 4), executor_factory=DensePool)
+    assert manifest['status'] == 'complete'
+    assert len(manifest['frames']) == 5
+    assert manifest['processing']['decisions'][-1]['workers'] == 1

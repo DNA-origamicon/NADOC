@@ -1,5 +1,15 @@
 # Issues & bugs ledger — "fix next issue" loop
 
+## December 5, 2026 — Generated NP handle loses blank overhang target — FIXED
+
+`NP_poly_test.nadoc` had an unsequenced 10 nt OH1 and an unbound 16 nt NP-1:S1.
+Conjugate Manager's Generate action cleared the selected overhang and retained
+its standalone length default, so Apply created a corona without attachment.
+Generation now uses the selected target's domain length and retains an empty
+sequence target. Apply records its complementary sequence, then creates and
+attaches the handle using native commands. Errors keep the manager open.
+The source file was inspected read-only and remains unchanged.
+
 ## December 5, 2026 — BigO context Save & Return — revised target met
 
 The revised ten-second target is met for the benchmarked 30-mer strand-name edit:

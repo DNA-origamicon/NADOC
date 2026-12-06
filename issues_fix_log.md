@@ -1,5 +1,25 @@
 # Issues fix log
 
+## December 5, 2026 — Generate and bind a handle to an unsequenced overhang
+
+Preserved the selected blank overhang through Generate/Create/Apply and derived
+the generator length from its actual domain. Extracted binding orchestration to
+`nanoparticle_conjugate_binding.js`: validate the live target, record its reverse
+complement, create the corona and attach its first handle through the existing
+public commands. Failed operations remain visible; stale generator responses
+cannot overwrite a changed selection. Manual edits/deselection remain standalone.
+
+Validation: 28 focused frontend tests passed. The isolated running-app regression
+created a part through public authoring commands, generated a 10 nt handle for an
+empty target, applied exactly one conjugate, checked native binding and connection
+version, saved/reopened, and independently replayed the complete history with
+numerical verification. Browser scratch cleanup was verified. The user's source
+SHA-256 stayed `74ce6b6e1deb41f7eb5adcb1ca6a5daaef9cdf35356f6867d27866e62cc5504b`.
+Both isolated console-error and close-session teardown smoke gates passed; their
+scratch root was verified absent.
+Lint retains five pre-existing unrelated findings; this task changes no Python.
+main.js LOC delta for this fix: 0.
+
 ## December 5, 2026 — BigO Save & Return optimization
 
 Revised target: ten seconds for the 30-mer. The existing 137 MB input completed

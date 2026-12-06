@@ -42,6 +42,15 @@ targets plus percentage-density targets derived from the selected scheme and
 particle diameter. A value above the estimated maximum may also be entered
 manually.
 
+For an overhang without a sequence, select its row and click **Generate**.
+The generator uses the overhang's actual nucleotide length and keeps it selected.
+Choose **Create ssDNA handle**, set the desired count (including one), then
+**Apply**. Apply assigns the reverse complement to the overhang, creates the
+corona and attaches its first handle through the normal recorded commands.
+These are separate undoable operations. Attachment failures keep the manager
+open with an error. Typing a sequence or deselecting the row instead creates a
+standalone handle without an overhang connection.
+
 Creating the corona makes every previewed handle a first-class NADOC strand.
 Handles on one particle share a color and group, and receive stable names such as
 `NP-1:S1`. Unbound handles rigidly follow particle translation, rotation, and

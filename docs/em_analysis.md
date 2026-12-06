@@ -183,7 +183,7 @@ at the top. Simulation visualization gear buttons open the same panel's settings
 changes both the calculation and button label; the default remains 520 nm.
 The analysis reads the current scene's gold sphere positions (including hidden
 particles and live particle poses); it never edits the design, DNA, history or
-simulation. Assembly inputs use each instance's world transform. One to four
+simulation. Assembly inputs use each instance's world transform. One to 64
 spheres, 5–100 nm diameters, gaps ≥2 nm and a volume ≤500 nm per axis are supported.
 Other nanoparticle materials reject rather than silently disappearing.
 
@@ -218,14 +218,32 @@ from Appearance with a field present gives the same choices.
 
 EM Analysis is a docked right-sidebar column. The right-sidebar toggle hides or
 shows it with the other columns; its header × closes that column independently.
-Its rail tab stays available while the current part or any assembly instance
-contains nanoparticles, even after closing the column. Removing the last
-nanoparticle closes EM columns and hides the tab. On the first addition, a callout
-beside the tab explains it; **OK** dismisses the callout and remembers that choice
+Its rail tab is always available in assembly mode, including empty assemblies and
+while sources load. In part mode it stays available while the part contains
+nanoparticles; removing the last particle closes EM columns and hides the tab.
+On the first addition in a part, a callout beside the tab explains it; **OK** dismisses the callout and remembers that choice
 in this browser. Loading an already populated document does not show the callout.
-Without nanoparticles, menu/gear commands can still open a temporary EM tab,
+For parts without nanoparticles, menu/gear commands can still open a temporary EM tab,
 which disappears when its last column closes. Saved layouts do not reopen EM
-automatically. This behavior is shared by the part and assembly editors.
+automatically. Both editors use the same calculation, coating, visualization and
+export controls. Assembly capture includes hidden particles and every repeated
+instance at its live world transform, with unique instance-qualified IDs.
+Moving an instance invalidates the previous field. An incomplete renderer
+snapshot refuses calculation rather than omitting unloaded instances.
+
+Assembly snapshots admit up to 64 gold spheres. The existing 500 nm field-volume,
+metal-gap, shell-overlap and 1% multipole-probe convergence checks still apply.
+Each order is admitted against a conservative 4 GiB interaction-matrix estimate
+(six complex matrices); if a required order exceeds it, no field is published.
+Trajectory batches containing more than four spheres per frame serialize their
+dense solves. This is a bounded dense solver, not support for arbitrarily large polymers.
+Software regression checks cover bare 20/64-sphere arrays and a coated 20-sphere
+array; successful calculation is not general physical validation of these arrays.
+The isolated `em_assembly.spec.js` browser check authors a nanoparticle part and
+20 assembly instances through public commands, exports/reopens the assembly,
+independently verifies its recorded process, calculates the actual field, and
+checks stale-field invalidation after an instance move. No molecular geometry
+algorithms or source part ownership change.
 Closing the column retains the calculated field and viewport legend. **Clear
 field** removes a standalone field; simulation EM remains controlled by its own
 visualization checkbox. Particle/optical changes still invalidate stale results.
@@ -686,7 +704,7 @@ Receipt: `.development-artifacts/em-performance/volumes.json`.
 ## CPU/GPU research and measured applicability (November 24, 2026)
 
 The relevant distinction is **coupled multipole solving versus evaluating the
-result at many spatial samples**. Our current 1–4-sphere volume workload is dominated
+result at many spatial samples**. The original 1–4-sphere benchmark workload is dominated
 by the latter. Hundreds of frames provide a second independent parallel dimension.
 
 - **MiePy:** the author's software report gives approximately **12×** GPU speedup

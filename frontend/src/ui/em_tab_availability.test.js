@@ -46,35 +46,22 @@ it('removes an undismissed callout on removal or document switch', () => {
  store.setState({currentDesign:{id:'other',nanoparticles:[]}})
  expect(document.querySelector('.em-tab-intro')).toBeNull()
 })
-it('keeps availability while any assembly instance has particles', () => {
+it('keeps EM available in empty, loading and populated assemblies', () => {
  const assembly = instances => ({id:'assembly',instances})
  const {store,rightSidebar} = setup({assemblyActive:true,currentAssembly:assembly([])})
- store.setState({currentAssembly:assembly([inline([particle]), {...inline([particle]),id:'second'}])})
  expect(rightSidebar.setEMAvailable).toHaveBeenLastCalledWith(true)
- expect(document.querySelector('.em-tab-intro')).not.toBeNull()
- store.setState({currentAssembly:assembly([inline([particle])])})
- expect(rightSidebar.setEMAvailable).toHaveBeenLastCalledWith(true)
- store.setState({currentAssembly:assembly([])})
- expect(rightSidebar.setEMAvailable).toHaveBeenLastCalledWith(false)
+ for (const instances of [[{id:'loading',source:{type:'file'}}], [inline([particle])], []]) {
+  store.setState({currentAssembly:assembly(instances)})
+  expect(rightSidebar.setEMAvailable).toHaveBeenLastCalledWith(true)
+ }
  expect(document.querySelector('.em-tab-intro')).toBeNull()
-})
-it('waits for file sources and ignores stale assembly reads after a document switch', async () => {
- let resolve
- const api={getInstanceDesign:vi.fn(()=>new Promise(r=>{resolve=r}))}
- const {store,rightSidebar}=setup({assemblyActive:true,currentAssembly:{id:'assembly',instances:[{id:'file',source:{type:'file'}}]}},api)
- resolve({design:part([particle])})
- await vi.waitFor(()=>expect(rightSidebar.setEMAvailable).toHaveBeenLastCalledWith(true))
- expect(document.querySelector('.em-tab-intro')).toBeNull()
- store.setState({currentAssembly:{id:'assembly',instances:[{id:'file',source:{type:'file',revision:'next'}}]}})
  store.setState({assemblyActive:false,currentDesign:part([])})
- resolve({design:part([particle])})
- await Promise.resolve(); await Promise.resolve()
  expect(rightSidebar.setEMAvailable).toHaveBeenLastCalledWith(false)
 })
-it('does not infer particle removal from a failed source read, and removes its listeners on disposal', async () => {
- const {store,rightSidebar}=setup({assemblyActive:true,currentAssembly:{id:'assembly',instances:[inline([particle])]}},{getInstanceDesign:vi.fn().mockRejectedValue(new Error('offline'))})
- store.setState({currentAssembly:{id:'assembly',instances:[{id:'file',source:{type:'file'}}]}})
- await Promise.resolve(); await Promise.resolve(); await Promise.resolve()
+it('does not fetch assembly sources for tab visibility and removes listeners on disposal', () => {
+ const api={getInstanceDesign:vi.fn()}
+ const {store,rightSidebar}=setup({assemblyActive:true,currentAssembly:{id:'assembly',instances:[{id:'file',source:{type:'file'}}]}},api)
+ expect(api.getInstanceDesign).not.toHaveBeenCalled()
  expect(rightSidebar.setEMAvailable).toHaveBeenLastCalledWith(true)
  feature.dispose(); rightSidebar.setEMAvailable.mockClear()
  store.setState({currentAssembly:{id:'assembly',instances:[]}})

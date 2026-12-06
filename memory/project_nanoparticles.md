@@ -5,6 +5,16 @@ description: Display-layer nanoparticle authoring and automation.
 
 # Nanoparticles
 
+**December 5 — assembly EM:** the EM rail is always available in assembly mode,
+including empty/loading assemblies. The shared capture retains every repeated
+AuNP in its live world pose (hidden particles included); incomplete captures fail
+explicitly. Full-wave admission is now 1–64 spheres, retaining metal-gap,
+shell-overlap, 500 nm volume and 1% probe-convergence checks. A conservative
+4 GiB interaction-matrix budget refuses excessive orders without a field result.
+Large trajectory batches serialize dense solves. See `docs/em_analysis.md` and
+`tests/test_em_assembly_limits.py` for bounded scaling checks; this is not an
+unbounded-polymer solver or physical validation of an origami optical model.
+
 **December 3 — molecular optical response foundation:** isolated read-only
 `em_optical_parameters.py`, `em_molecular.py`, and `em_dipoles.py` provide a
 vacuum TDDFT transition-to-tensor converter, explicit site/frame parameter mapping,
@@ -578,6 +588,18 @@ bridge credentials and browser reports were verified removed. main.js LOC delta:
 The final confirmatory Plasmonic run measured 18.98/45.91 seconds; serializing and
 reopening the in-memory result followed by independent native replay verified the
 complete process in 44.59 seconds. The saved source SHA-256 remained unchanged.
+
+## Generated handles for unsequenced overhangs (2026-12-05)
+
+Generate retains an unsequenced selected overhang and uses its actual domain
+length instead of the standalone 16 nt default. Apply composes public recorded
+`overhang-sequence`, `nanoparticle-conjugate` and `nanoparticle-attach-overhang`
+commands. The target receives the reverse complement before corona creation;
+failures remain visible in the manager. Manual sequence edits and row deselection
+still mean standalone handles. Pending generator responses cannot restore a
+selection that changed while awaiting generation. Binding orchestration lives in
+`frontend/src/ui/nanoparticle_conjugate_binding.js`; main.js delta is zero.
+The source `workspace/NP_poly_test.nadoc` was inspected only, not repaired.
 
 ## Conjugate-manager overhang selection (2026-11-21)
 
