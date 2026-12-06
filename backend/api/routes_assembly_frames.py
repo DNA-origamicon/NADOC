@@ -127,11 +127,13 @@ def get_all_connector_frames() -> dict:
     # before this change; cached version is ~30ms total at N=500.
     inst_by_id = _build_inst_by_id(assembly)
     design_cache: dict[str, "Design"] = {}
+    from backend.core.assembly_source_keys import source_keys
+    source_key = source_keys(_geo_cache_key)
 
     def _design_for(inst) -> "Optional[Design]":
         if not inst.interface_points:
             return None
-        key = _geo_cache_key(inst) or inst.id
+        key = source_key(inst) or inst.id
         d = design_cache.get(key)
         if d is None:
             try:

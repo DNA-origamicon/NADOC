@@ -1,3 +1,4 @@
+import { retainAssemblyContext } from './assembly_context_scene.js'
 import { assemblyRenderSourceKey } from '../api/assembly_instance_design_cache.js'
 import { geometryLoads } from './geometry_loads.js'
 /**
@@ -1889,6 +1890,10 @@ export function createAssemblyRenderer(opts) {
   if (globalThis.__nadocAssemblyDebug) {
     console.debug('[assembly_renderer] useShared=', useShared)
   }
-  if (useShared) return _createSharedInstancingRenderer({ scene, store, api })
-  return initAssemblyRenderer(scene, store, api)
+  const root = new THREE.Group()
+  root.name = 'assembly-resident-scene'
+  scene.add(root)
+  const renderer = useShared ? _createSharedInstancingRenderer({ scene: root, store, api })
+    : initAssemblyRenderer(root, store, api)
+  return retainAssemblyContext(renderer, root)
 }

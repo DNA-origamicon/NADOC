@@ -55,13 +55,13 @@ export function initAssemblyModeSync({
         // saved representation (a surface-saved assembly would otherwise pay a
         // ~24 s surface build here that's immediately discarded) — and the panel's
         // per-part Repr dropdown shows the rep that's actually on screen.
-        if (newState.currentAssembly) _applyAssemblyLoadDefaults(newState.currentAssembly)
+        if (newState.currentAssembly && !prevState.assemblyEditContext) _applyAssemblyLoadDefaults(newState.currentAssembly)
         assemblyPanel.rebuild(newState)
         if (newState.currentAssembly) {
           // _runAssemblyRebuild owns the build so the disk-load path doesn't ALSO
           // build separately.
           _runAssemblyRebuild(newState.currentAssembly, {
-            fitOnDone: true,
+            fitOnDone: !prevState.assemblyEditContext,
             activeInstanceId: newState.activeInstanceId,
           })
         }
@@ -84,7 +84,7 @@ export function initAssemblyModeSync({
         instanceGizmo.detach()
         _assemblyPendingTransforms.clear()
         _assemblyPendingPartJoints.clear()
-        assemblyRenderer.dispose()
+        if (!newState.assemblyEditContext) assemblyRenderer.dispose()
         assemblyJointRenderer.exitAttachMode()
         assemblyJointRenderer.rebuild(null)   // clear all joint indicators
         beltPathRenderer.rebuild(null)        // clear persistent belt tubes
@@ -241,13 +241,13 @@ export function initAssemblyModeSync({
       // cleared AND no single instance is selected.
       const groupChanged = newState.activeGroupId !== prevState.activeGroupId
       if (groupChanged) {
-        if (newState.activeGroupId) {
+        if (newState.activeGroupId && isTranslateRotateActive()) {
           _attachGroupGizmoForGroup(newState.activeGroupId)
         } else if (!newState.activeInstanceId) {
           instanceGizmo.detach()
           _setMotionChip(null)
         }
-      } else if (assemblyChanged && newState.activeGroupId) {
+      } else if (assemblyChanged && newState.activeGroupId && isTranslateRotateActive()) {
         // Group still selected, members may have moved — re-anchor.
         _attachGroupGizmoForGroup(newState.activeGroupId)
       }
@@ -261,7 +261,7 @@ export function initAssemblyModeSync({
       // snap the gizmo back to the last committed pose, hiding the user's
       // in-flight edit). The group path above already does the same.
       if (
-        assemblyChanged &&
+        assemblyChanged && isTranslateRotateActive() &&
         !groupChanged &&
         newState.activeInstanceId &&
         !newState.activeGroupId &&
@@ -284,7 +284,7 @@ export function initAssemblyModeSync({
           getClusterPanel()?.expandInstance?.(newState.activeInstanceId)
         }
         const newInst = newState.currentAssembly?.instances?.find(i => i.id === newState.activeInstanceId)
-        if (newState.activeInstanceId && !newInst?.fixed) {
+        if (newState.activeInstanceId && !newInst?.fixed && isTranslateRotateActive()) {
           _attachGroupGizmo(newState.activeInstanceId)
         } else if (!newState.activeGroupId) {
           // Guard: don't detach the group gizmo just because activeInstanceId

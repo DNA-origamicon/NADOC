@@ -1,5 +1,13 @@
 # Manual Validation Debt — shift register
 
+- **MV-CONTEXT-EDIT-20261205 — PENDING EXTENDED REVIEW:** Stage 1 browser coverage
+  verifies rotated-context entry, part extrusion, cadnano synchronization, shared
+  source updates and discard/return. Review Assembly opacity and screen continuity
+  on representative production assemblies; exercise expired-session recovery after
+  a real backend restart. Unit tests cover coordinate transforms, retained buffers,
+  sidebar widths and document isolation. Bounded benchmark timings do not certify
+  arbitrary large-scene speed or restart UX. See `docs/assembly_edit_context.md`.
+
 - **MV-DELTA-ENGINES-20261204 — PENDING NATIVE EXECUTION:** oxDNA/SNUPI/mrDNA
   Delta routing, part/assembly browser contracts and background lifecycle checks
   pass. oxDNA native installation 25000823 is queued; verify build and a bounded

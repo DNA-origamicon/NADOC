@@ -8,14 +8,17 @@ export function initAssemblyViewVolumes({ scene, store, api, assemblyRenderer, o
   const stage = phase => window.dispatchEvent(new CustomEvent('nadoc:view-volume-stage', { detail: { stage: `assembly-${phase}`, viewVolume: true } }))
   async function update(layers) {
     const state = store.getState()
-    const next = JSON.stringify([state.assemblyActive, state.currentAssembly, state.coloringMode, layers])
-    if (signature === next) { if (current && state.assemblyActive) assemblyRenderer.setVisible(false); return }
-    signature = next
-    const mine = ++generation
     if (!state.assemblyActive || !layers.length) {
+      const inactive = state.assemblyActive ? 'native' : 'inactive'
+      if (signature === inactive) return
+      signature = inactive; ++generation
       clear(); if (state.assemblyActive) assemblyRenderer.setVisible(true)
       stage('cleared'); return
     }
+    const next = JSON.stringify([state.assemblyActive, state.currentAssembly, state.coloringMode, layers])
+    if (signature === next) { if (current) assemblyRenderer.setVisible(false); return }
+    signature = next
+    const mine = ++generation
     stage('scheduled')
     flight = flight.catch(() => {}).then(async () => {
       if (mine !== generation) return

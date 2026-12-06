@@ -4946,6 +4946,7 @@ def patch_strand(strand_id: str, body: StrandPatchRequest) -> dict:
     """
     from backend.api.part_strand_patch import build
     design = design_state.get_or_404()
+    previous_revision = design_state.revision()
     updated, patch, setting_sequence, clearing_sequence, new_seq = build(design, strand_id, body)
 
     bits = []
@@ -4989,6 +4990,9 @@ def patch_strand(strand_id: str, body: StrandPatchRequest) -> dict:
             if d.overhang_id is not None
         }
         return {
+            "design_id": updated.id,
+            "previous_revision": previous_revision,
+            "revision": design_state.revision(),
             "strand_id": strand_id,
             "name": named.name if named else None,
             "overhang_labels": {

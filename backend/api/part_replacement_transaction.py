@@ -32,6 +32,8 @@ def publish_replacement(session, candidate, *, publication_permit=None, atom_cop
     # (immutable host invariant); that gated path is parked (re-plan R3) and must
     # check occupancy in its worker before it is re-enabled.
     if not immutable:
+        from backend.api.assembly_edit_context import stamp_features
+        stamp_features(before, candidate)
         state._assert_occupancy(candidate, before)
     if immutable and checked is None:
         from fastapi import HTTPException

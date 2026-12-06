@@ -11,7 +11,7 @@ def test_response_separates_portable_identity_from_live_geometry_version(monkeyp
     from backend.api import assembly as api
     from backend.core import assembly_source_identity
     instances = [SimpleNamespace(id=i, source=SimpleNamespace(type="file")) for i in ("a", "copy")]
-    assembly = SimpleNamespace(instances=instances, to_dict=lambda: {"instances": []})
+    assembly = SimpleNamespace(instances=instances, model_dump=lambda **kwargs: {})
     entries = [{"id": i.id, "src_key": "portable-source"} for i in instances]
     monkeypatch.setattr(assembly_source_identity, "compact_sources", lambda _: ({"portable-source": {}}, entries))
     calls = []

@@ -1,5 +1,19 @@
 # Issues & bugs ledger — "fix next issue" loop
 
+## December 5, 2026 — BigO context Save & Return — revised target met
+
+The revised ten-second target is met for the benchmarked 30-mer strand-name edit:
+**7.39 s** from Save & Return through rendered assembly readiness (save request
+4.22 s), versus the pre-optimization run stopped after more than four minutes.
+Unchanged return: 4.67 s; unchanged after the edit: 4.48 s. Native batch source
+replacement preserves all prior history and one undo boundary. Compact return
+transport and revision-checked geometry reuse remove redundant work. The 137 MB
+input has 134 MB of feature JSON, so these input sizes do not isolate instance
+count. These are individual cylinder-display trials, not a guarantee for every
+geometry edit or machine. See `docs/assembly_edit_context.md` for evidence and
+scope. ISSUE-23's deferred named-state/playback work remains open.
+
+
 **December 5, 2026 — full-ledger audit complete.** All 375 numbered dossiers
 (including the original ten), 48 other second-level sections and 17 third-level
 sections have been reviewed. Numeric IDs repeat: use title/date. Audit notes
@@ -14,7 +28,7 @@ separately. Detailed validation and nested coverage are in `issues_fix_log.md`.
 | Category | Entries / remaining decision | Next action |
 |---|---|---|
 | Actionable software | Partial SQLite ISSUE-311 | Use each recorded repro/ownership boundary; retain failure evidence before a bounded correction. Close Session ISSUE-105 and ordinary video callback ISSUE-285 are resolved with browser acceptance. |
-| Blocked on feature development | ISSUE-23 assembly configuration playback | User decision December 5: defer remaining scope until Edit in assembly context is developed; retain the completed whole-instance playback fixes. |
+| Follow-up after stage 1 | ISSUE-23 assembly configuration playback | Edit in assembly context implemented; named part states and internal-state playback remain open. Completed whole-instance playback fixes retained. |
 | Reproduction / app acceptance | ISSUE-22 roll-return; MV-59 native Live stalls; cadnano MV-55/56; remaining VR physical checks | Run the exact requested workflow on the current build; unit success alone does not close user acceptance. |
 | Performance | ISSUE-80 assembly cold load/Full; video preparation ISSUE-297; native preview 200 ms target; EM field-free parity | Measure representative workloads and quality, including cold cost, against unchanged targets. |
 | Molecular / scientific review | ISSUE-163 polymer simulation semantics; ISSUE-164 long extensions; mrDNA zero-step; Corner reference/clash and rod overlap failures | Preserve deferred scope and constants; review concrete native evidence before changing or promoting geometry. |
@@ -28,6 +42,45 @@ export and verified both downloads in the running app. No production
 simulation, paid cloud job, molecular structure publication or geometry-policy
 change was performed.
 
+
+## Save & Return blocked by Library progress — December 5 (FIXED)
+
+A 2m07s Working popup identified GET /library/files. Library metadata/disk scans
+now remain local background progress; a held-request browser regression proves
+Save & Return can finish before the scan responds. Shared-source updates avoid
+repeated response encoding and nested transaction copies while preserving recorded
+commands, atomic rollback and one undo boundary. Bounded return timings: 0.35 s
+for resized geometry and 1.46 s for an edited four-instance source; see fix log.
+
+## Existing instance-history input-edit regression — December 5 (OPEN)
+
+`test_editing_instance_history_command_replays_later_assembly_operations` fails
+because `assembly_input_schema.command_schema` rejects the part-owned
+`assembly-instance-history-change` operation; the synchronous evaluation-job test
+adapter then releases its work slot twice. Reproduced with the pre-optimization
+recorded-command implementation as well as the current code. Nine sibling tests
+passed. Reconcile that test's editor contract and failure cleanup separately;
+this does not invalidate the independently passing context-save/replay tests.
+
+## Expired assembly-context startup URL — December 5 (FIXED; validation in fix log)
+
+A browser-restored `edit-context=1` URL repeatedly opened the expired-session
+recovery panel after the server lost its in-memory session. Startup now replaces
+that URL with the original document's normal Welcome entry, retaining an optional
+Open draft action. No draft is discarded or published. Explicit draft recovery
+still opens the recovery card; non-expiration failures remain visible.
+
+## Assembly-context Full-detail latency — December 5 follow-up to ISSUE-80 (OPEN)
+
+The in-place context handoff meets the two-second entry target on the tested
+rotated small part and four cylinder instances of a 20-helix × 210-bp source
+(0.52–0.84 s). A Full-detail variant submitted 6.7 million triangles/frame in
+headless software rendering and took 16.1 s through the banner observation;
+profiling attributed most delay before the backend response was consumed.
+This is retained performance evidence, not a universal speed acceptance.
+Production Full-detail GPU timing and rendering/response contention remain to
+qualify. Context entry itself no longer navigates, resets or rebuilds the assembly.
+See `docs/assembly_edit_context.md` and the dated fix-log entry.
 
 ## ISSUE-304 — Local Join example withheld; upstream rewrite owns replacement (2026-12-05, DEFERRED)
 
@@ -4671,6 +4724,14 @@ snapshot was rolled into a document and no app pass is claimed.
 
 ## ISSUE-23 — Assembly animation playback ignores keyframe `configuration_id`
 
+**Stage 1 prerequisite implemented 2026-12-05.** Edit in assembly context now hosts
+ordinary part authoring, part-specific history and cadnano with a frozen assembly
+backdrop. Explicit Save updates shared references through recorded source-update
+commands; part history records the authoring context. See
+[workflow](docs/assembly_edit_context.md). This does not implement named part states
+or legacy part-internal animation channels; ISSUE-23 remains open for that follow-up.
+The earlier blocked status below records the decision preceding this implementation.
+
 **User decision 2026-12-05 — BLOCKED ON EDIT IN ASSEMBLY CONTEXT.** Remaining ISSUE-23 work is blocked until an explicit **Edit in assembly context** feature is developed. Preserve the completed whole-instance configuration playback, seeking/export, restoration, and joint-capture precedence fixes. The prerequisite must define replayable part-owned edits with recorded assembly context and explicit source/update ownership before revisiting legacy part-internal configuration states and the broader assembly-animation workflow. This status supersedes the earlier MIXED/ACTIONABLE queue notes below; it does not claim the prerequisite is implemented or authorize implicit source mutation.
 
 **Deeper follow-up 2026-12-05 — MIXED — ORDINARY JOINTED CONFIGURATIONS FIXED.** Deeper review found that the create-keyframe endpoint automatically captures all assembly joint values. Rejecting every configuration plus joint-values record therefore rejected ordinary jointed assemblies. Configuration-bearing keyframes now use the named saved pose as authority, ignoring incidental auto-captured joint values. A following nonconfiguration frame may carry matching joint values; a separate joint-only pose change still requires a saved configuration and fails explicitly. UI labels this Configuration pose. Seven focused playback tests and real assembly playback/export pass. Legacy part-internal overrides remain unsupported under the part/assembly ownership boundary.
@@ -4686,7 +4747,7 @@ export settlement. Do not infer configuration support from joint interpolation o
 trajectory export work. Real playback/export and cancellation/reload qualification remain
 required; no assembly state or frontend behavior changed here.
 
-- **Status:** BLOCKED — awaiting Edit in assembly context (user decision 2026-12-05); originally promoted from MV-8 on 2026-08-08.
+- **Status:** OPEN — stage 1 context-editing prerequisite implemented; named part states and internal-state playback remain follow-up. Originally promoted from MV-8 on 2026-08-08.
 - **Static repro:** `ui/animation_panel.js` persists and displays `configuration_id`, while
   `scene/animation_player.js` has no `configuration_id` reference. Playback therefore cannot apply a
   configuration attached to a keyframe.

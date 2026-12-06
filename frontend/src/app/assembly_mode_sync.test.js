@@ -120,3 +120,21 @@ describe('initAssemblyModeSync', () => {
     )
   })
 })
+
+it('selection highlights the instance without attaching the Move/Rotate gizmo', () => {
+  const { deps, subscriber } = harness()
+  const assembly = { instances: [{ id: 'a' }], joints: [] }
+  subscriber({ assemblyActive: true, currentAssembly: assembly, activeInstanceId: 'a' },
+    { assemblyActive: true, currentAssembly: assembly, activeInstanceId: null })
+  expect(deps.assemblyRenderer.setActiveInstance).toHaveBeenCalledWith('a')
+  expect(deps.attachGroupGizmo).not.toHaveBeenCalled()
+})
+
+it('keeps resident assembly meshes on contextual mode exit', () => {
+  const { deps, subscriber } = harness()
+  const assembly = { instances: [], joints: [] }
+  subscriber({ assemblyActive: false, assemblyEditContext: true, currentAssembly: assembly },
+    { assemblyActive: true, currentAssembly: assembly })
+  expect(deps.assemblyRenderer.dispose).not.toHaveBeenCalled()
+  expect(deps.canvas.removeEventListener).toHaveBeenCalledWith('click', deps.onAssemblyClick)
+})

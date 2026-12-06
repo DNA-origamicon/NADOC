@@ -784,3 +784,21 @@ describe('initFileSave — saveAssemblyAsGuarded', () => {
     expect(fileIo.saveAssemblyAs).toHaveBeenCalled()
   })
 })
+
+
+describe('contextual source save ownership', () => {
+  it('coordinates explicit Save and never silently autosaves the source', async () => {
+    const save = vi.fn(async () => true)
+    const { fileIo, api } = makeFactory({ state: { partEditContext: { contextSession: true, save } } })
+    await fileIo.savePartToAssembly({ silent: true })
+    expect(save).not.toHaveBeenCalled()
+    await fileIo.savePartToAssembly()
+    expect(save).toHaveBeenCalledOnce()
+    expect(api.patchInstanceDesign).not.toHaveBeenCalled()
+  })
+  it('prevents Save As from bypassing contextual ownership', async () => {
+    const { fileIo, api } = makeFactory({ state: { partEditContext: { contextSession: true } } })
+    await fileIo.saveAs()
+    expect(api.saveDesignAs).not.toHaveBeenCalled()
+  })
+})

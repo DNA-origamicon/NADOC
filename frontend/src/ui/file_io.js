@@ -152,6 +152,7 @@ export function initFileIo({
   async function savePartToAssembly({ silent = false } = {}) {
     const ctx = getPartEditContext()
     if (!ctx) return null
+    if (ctx.contextSession) return silent ? null : ctx.save()
     const content = await getDesignContent()
     if (!content) {
       if (!silent) showToast('Failed to read design.', { severity: 'error' })
@@ -220,6 +221,10 @@ export function initFileIo({
 
   /** Save As — server-side only.  Updates session identity to the chosen path. */
   async function saveAs() {
+    if (getPartEditContext()?.contextSession) {
+      showToast('Return from assembly context before saving an independent part.', { severity: 'warning' })
+      return false
+    }
     const { currentDesign } = store.getState()
     if (!currentDesign) { showToast('No design to save.', { severity: 'error' }); return }
     const workspacePath = getWorkspacePath()
@@ -538,11 +543,12 @@ export function initFileSave({
   getWorkspacePath, getFileHandle,
   getAssemblyWorkspacePath, getAssemblyFileHandle,
   getExportRepActive, setAssemblyWorkspacePath,
-  selfSavedPaths,
+  selfSavedPaths, getPartEditContext = () => null,
 }) {
   // "Save File" dispatch by mode: route to the assembly save path when
   // assemblyActive, else the design save path.
   async function saveDispatch() {
+    if (getPartEditContext()?.contextSession) return fileIo.savePartToAssembly()
     if (store.getState().assemblyActive) {
       await saveAssembly()
       return

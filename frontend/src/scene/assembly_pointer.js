@@ -534,12 +534,7 @@ export function initAssemblyPointer({
     }
     if (newId !== prevId) setAssemblySelectedPartJoint(null)
     store.setState({ activeInstanceId: newId })
-    // Selecting an instance by click immediately attaches the move/rotate
-    // gizmo so the user can manipulate it without an extra menu step.
-    // Skipped when the click cleared the selection (newId == null).
-    if (newId && newId !== prevId) {
-      await activateTranslateRotateTool()
-    }
+
   }
 
   // Right-click menu for an assembly cross-part linker. Mirrors the per-design

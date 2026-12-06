@@ -95,3 +95,13 @@ def test_nested_evaluation_restores_outer_session_and_registry():
         assert assembly_state.get_or_404().metadata.name == "outer"
         assert assembly_state.revision_map() == registry
     assert assembly_state.get_or_404() is original
+
+
+def test_captured_source_still_rejects_concurrent_changes():
+    source, revision = assembly_state.copy_for_persist()
+    assembly_state.set_assembly(renamed(source, 'concurrent'))
+    with pytest.raises(HTTPException):
+        apply_history_change(lambda: assembly_state.set_assembly(renamed(source, 'candidate')),
+                             source=source, expected_revision=revision)
+    assert assembly_state.get_or_404().metadata.name == 'concurrent'
+    assert source.metadata.name != 'candidate'

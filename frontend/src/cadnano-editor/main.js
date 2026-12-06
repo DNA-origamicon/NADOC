@@ -2146,7 +2146,7 @@ nadocBroadcast.onMessage(async (data) => {
     _editorRegistry.delete(source)
     _renderEditorDropdown()
   }
-  if (type === 'session-closed') {
+  if (type === 'session-closed' || (type === 'context-edit-ended' && nadocBroadcast.isSameDoc(data))) {
     // Another NADOC tab closed the session. Try window.close() first (works
     // for script-opened tabs); if the browser blocks it, fall back to
     // navigating this tab to the 3D welcome screen so the user isn't left

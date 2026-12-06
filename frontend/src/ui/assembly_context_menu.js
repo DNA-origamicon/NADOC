@@ -200,7 +200,7 @@ export function initAssemblyContextMenu({
       }))
     }
     if (onEditPart) {
-      el.appendChild(_item('Edit Part…', () => { hide(); onEditPart(inst) }))
+      el.appendChild(_item('Edit in assembly context…', () => { hide(); onEditPart(inst) }))
     }
     if (onDuplicate) {
       el.appendChild(_item('Duplicate', () => { hide(); onDuplicate(inst) }))

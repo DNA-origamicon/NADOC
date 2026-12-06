@@ -374,6 +374,9 @@ def cold_replay(source):
 
 
 def create_app():
+    if os.environ.get("NADOC_CONTEXT_PROFILE") == "1":
+        from tests.context_benchmark_profile import install
+        install()
     sealed = os.environ.get("NADOC_HISTORY_E2E_SEALED") == "1"
     transforms = os.environ.get("NADOC_HISTORY_E2E_TRANSFORMS") == "1"
     connections = os.environ.get("NADOC_HISTORY_E2E_CONNECTIONS") == "1"

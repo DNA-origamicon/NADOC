@@ -12,7 +12,7 @@ assembly-linear-pattern assembly-circular-pattern
 assembly-delete-instance assembly-propagate-fk assembly-transform-instance
 assembly-instance-overhang-extrude assembly-instance-overhang-patch
 assembly-instance-history-change
-assembly-transform-instance-cluster assembly-replace-instance-source
+assembly-transform-instance-cluster assembly-replace-instance-source assembly-replace-sources
 assembly-overhang-bind assembly-overhang-bind-patch assembly-overhang-unbind
 assembly-overhang-connection-add assembly-overhang-connection-patch
 assembly-overhang-connection-delete assembly-overhang-connection-relax

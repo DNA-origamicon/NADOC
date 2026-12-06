@@ -12,6 +12,7 @@ export function createDocumentRequestScope(window = globalThis.window) {
   }
   window?.addEventListener('nadoc:document-reset', reset)
   return {
+    reset,
     capture: () => generation,
     isCurrent: version => version === generation,
     track(controller) { reads.add(controller); return () => reads.delete(controller) },

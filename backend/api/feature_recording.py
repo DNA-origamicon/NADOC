@@ -87,6 +87,8 @@ def _publish(session, before, parent_id, state):
     state._require_compatibility_write("feature_recording_publication")
     # A validation report may contain warnings/errors on an editable draft;
     # preserve that contract. An exception, however, must never publish state.
+    from backend.api.assembly_edit_context import stamp_features
+    stamp_features(before, session.design)
     validation = state.validate_design(session.design)
     session.history.append(before)
     session.redo.clear()

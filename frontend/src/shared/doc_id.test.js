@@ -66,3 +66,15 @@ describe('document identity across editor handoffs', () => {
     expect(sessionStorage.getItem(stickyKey)).toBe('other')
   })
 })
+
+it('switches request and recovery scope in place and restores the assembly scope', async () => {
+  const identity = await at('/?doc=assembly')
+  identity.setDocId('context-part')
+  expect(identity.getDocId()).toBe('context-part')
+  expect(identity.docHeaders()).toEqual({ 'X-NADOC-Doc': 'context-part' })
+  expect(identity.docKey('nadoc:design')).toBe('nadoc:design:context-part')
+  identity.setDocId('assembly')
+  expect(identity.docHeaders()).toEqual({ 'X-NADOC-Doc': 'assembly' })
+  identity.setDocId('__default__')
+  expect(identity.getDocId()).toBeNull()
+})

@@ -1,3 +1,5 @@
+import { createContextGeometryCache } from './context_geometry.js'
+import { setDocId } from '../shared/doc_id.js'
 import { sidebarStapleGroups } from './staple_groups.js'
 import { requiresRevertJob } from './history_revert_job.js'
 import { showSolverResourceDenial } from '../ui/solver_resource_denial.js'
@@ -801,6 +803,7 @@ async function _applyDesignResponse(json, {
   simulationProjection = false,
   deferGeometry = false,
   persistAfterPaint = false,
+  viewState = null,
 } = {}) {
   if (!json) return null
   if (_isStaleDesignResponse(json)) return json   // superseded by a newer response → skip (rapid-edit race)
@@ -812,7 +815,7 @@ async function _applyDesignResponse(json, {
     json.design = _mergeFeatureLogPayloads(json.design, store.getState().currentDesign, json.feature_log_reused_entry_ids)
   }
   _designSyncTransient = transient
-  const updates = _partRepairResponse.summaryPatch(json)
+  const updates = { ...viewState, ..._partRepairResponse.summaryPatch(json) }
   if (json.design)     updates.currentDesign     = json.design
   if ('corner_background' in json) updates.cornerBackground = json.corner_background
   if (json.validation) {
@@ -835,7 +838,7 @@ async function _applyDesignResponse(json, {
   // Sync strandColors with strand.color from the design — respects both
   // color assignments and null resets (palette fallback).
   if (json.design?.strands) {
-    const existing = store.getState().strandColors ?? {}
+    const existing = viewState?.strandColors ?? store.getState().strandColors ?? {}
     const fromDesign = {}
     const removals = []
     for (const strand of json.design.strands) {
@@ -2799,6 +2802,8 @@ export async function patchStrand(strandId, { name, notes, color, sequence } = {
       recordNameEdit('request-failure', { strandId, value: cleanName })
     } else {
       _signalDesignChanged({ geometryUnchanged: true, metadataOnly: true })
+      if (json.design_id === store.getState().currentDesign?.id &&
+          json.previous_revision === currentRevisionWatermark()) _designRevisions.acceptMetadata(json, [], json.design_id)
       recordNameEdit('request-success', { strandId, value: cleanName })
     }
     return json
@@ -5069,7 +5074,14 @@ export function getInstanceDesign(id) { return _instanceDesigns.get(id) }
 // Compatibility export; the decoder is shared with prepared viewer packages.
 export { expandCompactNucleotides as _expandCompactNucleotides } from '../viewer/geometry_codec.js'
 
+const _contextGeometry = createContextGeometryCache(() => ({ docId: getDocId(), assembly: store.getState().currentAssembly }))
+export function primeContextGeometry(assembly, targetIds, data) {
+  _contextGeometry.prime(_expandV2Assembly(assembly), targetIds, data)
+}
+
 export async function getInstanceGeometry(id) {
+  const resident = _contextGeometry.get(id)
+  if (resident) return resident
   const json = await _request('GET', `/assembly/instances/${id}/geometry?format=ndgb1`)
   // Decode compact wire format → flat nuc list (legacy shape the renderer
   // expects). Server always ships compact for this endpoint now.
@@ -5247,7 +5259,9 @@ export async function saveAssemblyAs(path, overwrite = true, { suppressBusy = fa
 let _libraryFilesInflight = null
 export async function listLibraryFiles() {
   if (_libraryFilesInflight) return _libraryFilesInflight
-  _libraryFilesInflight = _request('GET', '/library/files')   // returns array directly
+  // The Library owns its loading state; a workspace scan must never block
+  // part editing, source publication, or returning to the assembly.
+  _libraryFilesInflight = _request('GET', '/library/files', undefined, { suppressBusy: true })
   try {
     return await _libraryFilesInflight
   } finally {
@@ -5258,7 +5272,7 @@ export async function listLibraryFiles() {
 /** Simulation bytes keyed by workspace-relative design path. Kept separate so
  * the welcome screen can paint file metadata before disk accounting completes. */
 export async function libraryDiskUsage() {
-  return _request('GET', '/library/disk-usage')
+  return _request('GET', '/library/disk-usage', undefined, { suppressBusy: true })
 }
 
 /** Currently-busy (running/preparing) MD + oxDNA jobs across the workspace, for the
@@ -5963,4 +5977,11 @@ export async function previewRevoluteEdit(index, params, context, featureId, inc
   }, { docId: context.docId, suppressBusy: true, protectedRetry: false })
   if (!isFeatureEditContextCurrent(context)) throw new Error('The part changed. Reopen Revolute.')
   return result
+}
+
+/** Retire old display reads without clearing the scene or opening Welcome. */
+export function switchContextDocument(docId) {
+  _documentRequests.reset()
+  setDocId(docId)
+  resetRevisionWatermark()
 }

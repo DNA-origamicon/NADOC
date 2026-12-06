@@ -1,10 +1,22 @@
 ---
 name: Assembly and source-part ownership
-description: Edit source parts separately and update all instances; assemblies position and connect parts.
+description: Part-owned edits use standalone or explicit context editing; assemblies position and connect parts.
 type: feedback
 authority: canonical
 status: active
 ---
+
+# User clarification — December 5, 2026
+
+The user authorized stage 1 of **Edit in assembly context**: switch to ordinary
+part tools in an isolated part document while retaining a frozen assembly view.
+The feature log and cadnano editor target only that part. Explicit Save updates
+all references to the source in the current assembly; the header identifies the
+part, occurrence and affected instance count. Record context provenance on real
+part operations and preserve existing histories. This refines the separate-editor
+requirement below without transferring part construction to assembly ownership.
+See [the implemented workflow](../docs/assembly_edit_context.md). Named part states
+and their assembly playback remain follow-up scope.
 
 # User clarification — November 27, 2026
 

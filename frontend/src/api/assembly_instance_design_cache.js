@@ -64,6 +64,9 @@ export function initAssemblyInstanceDesignCache({ getContext, fetchDesign }) {
     if (instance?.source?.type === 'inline' && instance.source.design) {
       return { design: instance.source.design, instance_name: instance.name }
     }
+    if (instance?.source?.type === 'file' && instance.source.revision && versionedAssemblySourceKey(instance)) {
+      return { design: instance.source.revision, instance_name: instance.name }
+    }
     const key = keyFor(instanceId, instance)
     let request = requests.get(key)
     if (!request) {

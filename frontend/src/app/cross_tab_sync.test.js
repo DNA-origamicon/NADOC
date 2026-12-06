@@ -124,3 +124,22 @@ describe('selection broadcasts', () => {
     expect(deps.broadcast.emit).toHaveBeenCalledWith('selection-changed', { strandIds: ['b'] })
   })
 })
+
+
+it('only closes matching document tabs when a context session ends', async () => {
+  vi.useFakeTimers()
+  const close = vi.spyOn(window, 'close').mockImplementation(() => {})
+  const { deps, message } = harness()
+  try {
+    deps.broadcast.isSameDoc.mockReturnValue(false)
+    await message({ type: 'context-edit-ended' })
+    expect(close).not.toHaveBeenCalled()
+    deps.broadcast.isSameDoc.mockReturnValue(true)
+    await message({ type: 'context-edit-ended' })
+    expect(close).toHaveBeenCalledOnce()
+  } finally {
+    vi.clearAllTimers()
+    vi.useRealTimers()
+    close.mockRestore()
+  }
+})

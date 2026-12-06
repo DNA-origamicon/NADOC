@@ -1,5 +1,160 @@
 # Issues fix log
 
+## December 5, 2026 — BigO Save & Return optimization
+
+Revised target: ten seconds for the 30-mer. The existing 137 MB input completed
+an edited return in 7.39 s (save request 4.22 s), unchanged return in 4.67 s, and
+unchanged-after-edit return in 4.48 s. Baseline edited run had been stopped after
+more than four minutes. Metadata edit and cylinder display match the original
+benchmark; these observations do not certify every geometry edit or percentile.
+
+One native `assembly-replace-sources` operation replaces all target occurrences,
+with complete inputs/upstream history, independent replay, and one undo boundary.
+A pure history-entry builder avoids repeated temporary undo copies; publication
+still compares revision and captured content. Saved assembly output remains
+complete and uses atomic replacement. Return sends only new rows, reattaching
+the exact resident prefix. Equal sources serialize once; connector source keys
+are request-local. Inactive animation/volume paths avoid whole-history hashing.
+Server-confirmed draft geometry can be handed back to the renderer, with version,
+document, reference-strand and pose-override fallback guards. Native name edits
+acknowledge their revision step without a geometry rebuild. Numeric JSON encoding
+retains legacy nonfinite and arbitrary-precision integer behavior.
+
+Validation: 42 focused backend checks and 37 frontend checks passed.
+Saved/reopened native part and assembly histories independently replay; undo,
+conflicts, partial-save retry, stale geometry, and mate solving are covered.
+All three context browser regressions passed, including real extrusion/cadnano
+editing and a held Library scan (0.59 s return), four-instance 20-helix scale,
+and expired context startup. `just lint` has only the five pre-existing findings
+in unrelated files; no new findings. This optimization adds zero lines to
+`main.js` (cumulative earlier context work remains +29/-115, net -86).
+All 29 isolated smoke checks passed (4.0 min). Optimized edited returns for
+2/10/30 monomers were 2.66/4.15/7.39 s; the complete three-mode comparison is
+in `optimized-results.json`. All four original input hashes are unchanged and
+all owned benchmark/context/smoke scratch roots were verified absent.
+Local compact evidence: `.development-artifacts/bigo-context-benchmark/`.
+
+
+## December 5, 2026 — BigO Save & Return benchmark (performance debt remains)
+
+Added isolated, one-size-per-server browser benchmark for existing 2/10/30-monomer
+BigO inputs. Completed edited results: 7.28 s / 35.62 s; 30 stopped after >4 min,
+with backend RSS observed at approximately 5.2 GiB. Unchanged 30 returned in
+36.21 s. The 137 MB input's feature history dominates its size; no count-only
+scaling claim. Ten-monomer final focused browser run passed; thirty did not finish.
+Initial cross-case source reset caused branch divergence in the harness, corrected
+by fresh revision stores per size. Browser animation-frame timeout was unreliable
+under load; added an independent runner deadline. Original four input hashes and
+removal of all four owned scratch roots verified. No product-code change in this
+benchmark task; main.js delta for this task is zero. Details in context workflow
+document and `.development-artifacts/bigo-context-benchmark/results.json`.
+
+
+## 2026-12-05 — Save & Return no longer waits behind Library scans
+
+The reported Working popup named GET /library/files, a background workspace scan.
+A regression with a simulated 130-second request reproduced its global popup.
+Library listing and disk accounting now use their existing local loading state
+without blocking the editor. Listing request coalescing remains intact.
+
+Shared-source publication now composes the same per-instance recorded replacement
+commands in one atomic transaction, reuses the already captured source/revision,
+and encodes the replacement payload once. It avoids nested transaction copies and
+unused per-instance HTTP assembly responses. Source conflict checks, per-instance
+history, one-step undo, partial-save reporting and file persistence remain active.
+The ordinary single-instance endpoint uses the same command implementation.
+
+Validation: 59 focused frontend tests, 25 focused backend tests and all 29
+isolated smoke checks passed. Changed Python files pass Ruff. Backend checks include
+rollback on a later instance failure, stale-capture rejection, source persistence,
+undo and independent replay. Both browser flows passed. Resizing a part and updating
+two instances took 352 ms while a Library request remained deliberately stalled;
+the 20-helix × 210-bp / four-cylinder-instance benchmark took 1461 ms after a strand
+name edit and 354 / 334 ms on unchanged saves. The larger timings are measured
+inside the browser from the actual click through source readiness and two rendered
+frames, excluding Playwright assertion-polling delay. They are bounded benchmark
+results, not qualification of every production file or storage device. Browser
+scratch roots were removed. `main.js` delta for this fix: 0 lines.
+
+An adjacent instance-history suite had nine passes and one failure: editing an
+assembly-instance-history-change row is rejected by the existing input schema,
+then its synchronous test adapter releases the work slot twice. The same failure
+was reproduced with the original recorded-command implementation in a process-local
+comparison; no working files were rolled back. The temporary comparison plugin
+and its bytecode were removed. This is separate from source-save publication.
+
+## 2026-12-05 — Expired context URL no longer traps startup
+
+A browser-restored temporary editing URL could outlive the server's in-memory
+context session and repeatedly show its recovery panel. On an expired-session
+409, startup now replaces the URL with the original document's normal Welcome
+entry and removes the transient recovery flag. An optional Open draft action
+retains access to the recovery card without publishing or discarding anything.
+Explicit recovery and other errors remain visible. Recovery buttons also have
+separate borders and spacing.
+
+Validation: all 10 focused controller tests passed; an isolated browser regression
+passed for a missing session (the same 409 as after restart), Welcome startup,
+optional draft recovery and a second clean reload. All 29 isolated smoke checks
+passed and their scratch root was removed. This does not claim actual
+server-process restart or draft durability testing. The isolated scratch root
+was removed. `main.js` delta for this fix: 0 lines.
+
+## 2026-12-05 — Seamless assembly-context handoff
+
+Assembly selection no longer activates Move/Rotate. Context entry now switches
+request scope in place, reuses the resident assembly buffers, transforms the
+camera with the selected placement, and swaps sidebar contents without changing
+canvas width. No page navigation, document-reset event or Welcome screen occurs.
+The part host receives clean document-specific view state and file scope; failed
+entry restores the previous document. Shared shader hooks and root-relative LOD
+coordinates survive the faded backdrop. The compact banner uses bordered
+“Save & return” / “Discard” buttons and “Assembly opacity”; Measure context is
+removed in favor of the existing Dimensions tools.
+
+Validation: 105 focused frontend tests, 14 backend context tests and all 29
+isolated smoke checks passed. Changed Python files pass Ruff; repository lint
+retains the same five unrelated errors.
+Both isolated browser flows passed: rotated-part extrusion, cadnano, shared-source
+save, discard, unchanged mesh identities and screen position (error < 1e-15 NDC).
+Entry took 843 ms in that flow; three entries into a 20-helix × 210-bp source in
+four cylinder instances took 684, 612 and 524 ms. An exploratory Full-detail
+version (6.7 million submitted triangles/frame in headless software rendering)
+exceeded two seconds; the cylinder timings are not a universal Full-detail or
+arbitrary-size guarantee. All browser scratch roots were removed. The compact
+banner screenshot was inspected and removed. `main.js` net delta across stage 1
+and these refinements: −86 lines. ISSUE-23's named-state animation work remains
+open.
+
+## 2026-12-05 — Edit in assembly context, stage 1
+
+Implemented the authorized ISSUE-23 prerequisite. The instance pencil/context
+menu enters ordinary part tools in an isolated document, with a frozen assembly
+backdrop, camera handoff, contextual header, part-specific feature history and
+cadnano. Explicit Save updates every same-source occurrence in the current
+assembly through recorded source-replacement commands in one undo boundary.
+Discard retains the source as of the last Save; conflicts retain the draft.
+Part features preserve upstream history and record assembly-context provenance;
+source and assembly histories independently replay. Source persistence and
+assembly persistence remain separate writes, with explicit partial-save reporting
+and retry. Ended or expired contexts can recover a separate draft without a
+source-write relationship.
+
+Validation: 94 backend context/capture checks pass, following 81 source-version,
+recording and save-revision checks. The 88 focused frontend checks pass; the
+expanded six-test context suite also passes after adding recovery coverage.
+All 29 isolated smoke checks pass.
+The live browser flow passes for a rotated occurrence, actual extrusion input
+editing, a cadnano edit synchronized back to 3D, both shared-instance updates,
+and discard/return. The isolated scratch root was verified removed. Extended
+large-assembly visual and restart checks are tracked in
+`MV-CONTEXT-EDIT-20261205`. Changed Python files pass Ruff; repository-wide lint
+and memory lint retain pre-existing failures in unrelated files. `main.js` LOC
+Δ: **−90** (+17/−107). See `docs/assembly_edit_context.md`.
+
+ISSUE-23 stays open for named part states and internal-state animation; this
+stage does not claim those channels are implemented.
+
 ## 2026-12-05 — ISSUE-23 blocked pending Edit in assembly context
 
 At the user's direction, ISSUE-23 is now **BLOCKED** until **Edit in assembly context** is developed. Completed configuration playback fixes remain included; the remaining internal-state and animation-design scope is deferred. Updated the current ledger queue and dossier, preserving dated validation evidence below. This is a status/documentation change, not implementation of in-context editing.

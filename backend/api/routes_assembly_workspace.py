@@ -967,6 +967,11 @@ def save_assembly(body: SaveAssemblyRequest = None) -> dict:
     assembly, _revision = assembly_state.copy_for_persist()
     if assembly is None:
         assembly_state.get_or_404()
+    return save_assembly_snapshot(assembly, body)
+
+
+def save_assembly_snapshot(assembly, body=None):
+    """Persist an independently captured snapshot without copying it a second time."""
     _asm._WORKSPACE_DIR.mkdir(parents=True, exist_ok=True)
 
     # Determine output path
@@ -988,7 +993,7 @@ def save_assembly(body: SaveAssemblyRequest = None) -> dict:
         out_rel = f"{safe_stem}.nass"
         dest = _asm._WORKSPACE_DIR / out_rel
 
-    dest.write_text(assembly.to_json(), encoding="utf-8")
+    _atomic_write_text(dest, assembly.to_json())
     # A save is an acknowledgement, not a source mutation or renderer refresh.
     return {"path": out_rel}
 

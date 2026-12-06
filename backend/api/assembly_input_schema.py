@@ -14,7 +14,7 @@ from backend.api.assembly_command_replay import COMMANDS
 PART_COMMANDS = frozenset({
     'assembly-instance-history-change', 'assembly-instance-overhang-extrude',
     'assembly-instance-overhang-patch', 'assembly-transform-instance-cluster',
-    'assembly-replace-instance-source',
+    'assembly-replace-instance-source', 'assembly-replace-sources',
 })
 EXCLUDED = {
     'source': 'Open the source part separately; its definition is not an assembly input.',

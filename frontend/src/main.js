@@ -1,3 +1,4 @@
+import { initAssemblyEditContext } from './ui/assembly_edit_context.js'
 import { COLORING_ORDER } from './scene/coloring_modes.js'
 import { createClusterPreview } from './scene/cluster_preview.js'
 import { createFlexibleSegmentActions } from './ui/flexible_segment_actions.js'
@@ -3009,94 +3010,6 @@ async function main() {
     _needsWelcomeOnBoot = false
     document.getElementById('welcome-screen')?.classList.add('hidden')
   }
-  async function _openPartEditorFromAssembly() {
-    // The assembly lives in ITS OWN doc (the assembly tab's). This part-editor
-    // tab runs on its own isolated doc (so multiple open parts never clobber one
-    // another's design slot) but must reach into the assembly's doc to fetch its
-    // source design and to save edits back. That doc id rides in `?assembly-doc=`,
-    // NOT `?doc=` — see onEditPart / assembly_panel.
-    const _assemblyDocParam = new URLSearchParams(window.location.search).get('assembly-doc')
-    if (_partInstanceParam) {
-      _showFileLoad('Opening Part')
-      let partDesign = null
-
-      // Normal path: assembly is live on server (in the assembly's doc)
-      try {
-        _flSetProgress(0, 'Fetching part from assembly…')
-        _flAppendLog(`Instance: ${_partInstanceParam}`)
-        const resp = await fetch(`/api/assembly/instances/${_partInstanceParam}/design`, { headers: docHeadersFor(_assemblyDocParam) })
-        if (resp.ok) {
-          const body = await resp.json()
-          partDesign = body.design
-          if (partDesign && body.instance_name) {
-            partDesign = {
-              ...partDesign,
-              metadata: { ...(partDesign.metadata ?? {}), name: body.instance_name },
-            }
-          }
-          _flAppendLog('Part design received from server')
-        } else {
-          _flAppendLog(`Server returned ${resp.status} — trying local cache…`, 'warn')
-        }
-      } catch (e) {
-        _flAppendLog(`Network error: ${e?.message ?? String(e)} — trying local cache…`, 'warn')
-      }
-
-      // Server-restart fallback: restore the assembly INTO ITS OWN doc from the
-      // assembly tab's recovery cache (keyed by the assembly doc), then retry.
-      if (!partDesign) {
-        const cached = api.getPersistedAssembly(_assemblyDocParam)
-        if (cached) {
-          try {
-            _flAppendLog('Restoring assembly from local cache…')
-            const restoreResult = await api.importAssembly(JSON.stringify(cached), { docId: _assemblyDocParam })
-            if (restoreResult) {
-              const resp2 = await fetch(`/api/assembly/instances/${_partInstanceParam}/design`, { headers: docHeadersFor(_assemblyDocParam) })
-              if (resp2.ok) {
-                const body2 = await resp2.json()
-                partDesign = body2.design
-                if (partDesign && body2.instance_name) {
-                  partDesign = {
-                    ...partDesign,
-                    metadata: { ...(partDesign.metadata ?? {}), name: body2.instance_name },
-                  }
-                }
-                _flAppendLog('Part design received after cache restore')
-              }
-            }
-          } catch { _flAppendLog('Cache restore failed.', 'error') }
-        }
-      }
-
-      if (partDesign) {
-        _flSetProgress(50, 'Importing design…')
-        _flAppendLog('Parsing and validating design…')
-        // Use the same fully-composed part-mode reset as a workspace/welcome
-        // open. Running this import midway through main() used to bypass several
-        // visibility owners, leaving TransformControls helpers from design-only
-        // overlays in an inconsistent state.
-        _resetForNewDesign()
-        // Import into THIS tab's own (isolated) doc — the editable working copy.
-        await api.importDesign(JSON.stringify(partDesign))
-        const partName = partDesign?.metadata?.name ?? 'Part'
-        _partEditContext = { instanceId: _partInstanceParam, name: partName, assemblyDoc: _assemblyDocParam }
-        api.setPersistedMode('part-edit:' + _partInstanceParam)
-        _setFileName(partName)
-        _needsWelcomeOnBoot = false
-        _hideWelcome()
-        _revealWorkspaceForEmptyPart()
-        document.title = `NADOC 3D — ${partName} [part edit]`
-        document.getElementById('mode-indicator').textContent = `PART EDIT — ${partName}`
-        _flAppendLog(`Part "${partName}" loaded successfully.`, 'success')
-        _fitToView()
-        await _flShowSuccess(`"${partName}" loaded`)
-      } else {
-        _flAppendLog('Could not load part: assembly session expired and no local cache available.', 'error')
-        _flShowError('Could not load part.')
-      }
-    }
-  }
-
   // Save state to localStorage on page close as a safety net.
   window.addEventListener('beforeunload', () => {
     api.persistDesign()
@@ -3260,7 +3173,7 @@ async function main() {
     _updateAssemblyTitle()
     document.getElementById('mode-indicator').textContent = 'ASSEMBLY MODE'
     _hideWelcome()
-    rightSidebar?.setAssemblyMode(true)
+    rightSidebar?.setAssemblyMode(true, { contextual: !!store.getState().assemblyEditContext })
 
     // Save current display state of design-only right panel sections, then hide them
     _savedDesignPanelDisplay = {}
@@ -3293,19 +3206,21 @@ async function main() {
     assemblyOverhangConnectionsPanel?.rebuild()
   }
 
-  function _exitAssemblyMode() {
+  function _exitAssemblyMode({ contextual = false } = {}) {
     dimensionsTool?.reset?.()
     selectionController.reload('design')
     _setDesignGeometryVisible(true)
-    _assemblyFileHandle = null
-    _assemblyName       = null
-    _setAssemblyWorkspacePath(null)
-    api.setPersistedMode(null)
-    api.clearPersistedAssembly()
+    if (!contextual) {
+      _assemblyFileHandle = null
+      _assemblyName = null
+      _setAssemblyWorkspacePath(null)
+      api.setPersistedMode(null)
+      api.clearPersistedAssembly()
+    }
     store.setState({ assemblyActive: false })
     document.title = `NADOC 3D — ${_fileName ?? store.getState().currentDesign?.metadata?.name ?? 'Untitled'}`
     document.getElementById('mode-indicator').textContent = 'NADOC · WORKSPACE'
-    rightSidebar?.setAssemblyMode(false)
+    rightSidebar?.setAssemblyMode(false, { contextual })
 
     // Restore design-only right panel sections
     for (const id of _DESIGN_PANEL_IDS) {
@@ -4692,22 +4607,7 @@ async function main() {
     onToggleVisible: async (inst) => {
       await api.patchInstance(inst.id, { visible: !inst.visible })
     },
-    onEditPart: (inst) => {
-      // The part editor reads its source design from (and saves back to) the
-      // assembly's doc, but EDITS on its OWN isolated doc so multiple open parts
-      // don't clobber one another.
-      //
-      // We must pass that doc EXPLICITLY — we cannot let the new tab synthesize
-      // one: window.open() copies the opener's sessionStorage into the child, so
-      // the assembly tab's sticky `nadoc:tab-doc` would leak in and every part
-      // editor would resolve to the SAME doc (re-creating the clobber). An
-      // explicit `?doc=` wins in _resolveDocId and is deterministic per instance
-      // (uuid), so reopening the same part reuses its window + doc without reload.
-      const asmDoc  = getDocId()
-      const partDoc = `pe-${asmDoc ?? 'default'}-${inst.id}`
-      const asm     = asmDoc ? `&assembly-doc=${encodeURIComponent(asmDoc)}` : ''
-      window.open(`/?part-instance=${inst.id}&doc=${encodeURIComponent(partDoc)}${asm}`, `nadoc-part-${inst.id}`)
-    },
+    onEditPart: inst => _assemblyEditContext.enter(inst),
     onDuplicate: async (inst) => {
       const offset = _computeAssemblyDuplicateOffset(inst.id)
       const result = await api.duplicateInstance(inst.id, offset ? { offset } : {})
@@ -5015,7 +4915,7 @@ async function main() {
   let _partFeatureLogPanel = null
 
   const assemblyPanel = initAssemblyPanel(store, {
-    api,
+    api, onEditPart: inst => _assemblyEditContext.enter(inst),
     onInstanceSelect: (id) => store.setState({ activeInstanceId: id }),
     beforePatchDesign: (instanceId) => assemblyRenderer.invalidateInstance(instanceId),
     // Duplicate spawns the new instance JUST OUTSIDE the source's world-
@@ -5786,6 +5686,7 @@ async function main() {
   // because they fire only on user action (post-init). `selfSavedPaths` flows in by
   // reference so the 5s self-save suppression shares the autosave subscribers' Set.
   _fileSave = initFileSave({
+    getPartEditContext: () => _partEditContext,
     store, api,
     fileIo:    _fileIo,
     syncBadge: _syncBadge,
@@ -7110,11 +7011,24 @@ async function main() {
 
   initDesignReadinessHost({ store, api, waitForAssemblyReady: assemblyDisplayDesigns.waitForAssemblyReady, onRestored: _hideWelcome, onSimulate: () => _leftSidebar?.selectTab('dynamics') })
 
+  const _assemblyEditContext = initAssemblyEditContext({ api, store, scene, camera, controls, showToast, assemblyRenderer,
+    exitAssembly: () => _exitAssemblyMode({ contextual: true }), setRepresentation: _setRepresentation,
+    getWorkspacePath: () => _workspacePath, setWorkspacePath: _setWorkspacePath,
+    resetPart: _resetForNewDesign, revealPart: () => { _hideWelcome(); _revealWorkspaceForEmptyPart() },
+    setName: _setFileName, setPartEditContext: value => { _partEditContext = value },
+    enterAssembly: _enterAssemblyMode, setAssemblyPath: _setAssemblyWorkspacePath,
+    rightSidebar,
+    getAssemblyPath: () => _assemblyWorkspacePath, stopPlayback: () => animPlayer.stop(),
+    flushPresentation: () => visibilityController?.flushPersistence?.(),
+  })
+
   // ── Run the boot action for a New/Open-spawned tab (?new / ?open) ────────────
   // This tab owns a fresh ?doc=<id>, so the action targets its own document.
   // Strip the action params afterward (keep ?doc=) so a reload doesn't re-run it.
-  if (_partInstanceParam) {
-    await _openPartEditorFromAssembly()
+  if (await _assemblyEditContext.boot()) {
+    // Context boot owns its explicit part/assembly document handoff.
+  } else if (_partInstanceParam) {
+    showToast('Open the assembly and choose Edit in assembly context.', { severity: 'warning' })
   } else if (_bootDocAction) {
     const { newKind, openPath, openType, openName } = _bootDocAction
     const docId = getDocId()
