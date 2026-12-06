@@ -2120,6 +2120,24 @@ VR gestures and other face/roll combinations remain unqualified. Evidence:
 `.development-artifacts/join-oblique-solve/`. The end-adjacent Autoscaffold defect is fixed by version7 (ISSUE-331);
 additional real UI qualification is recorded with the panel evidence.
 
+## MV-JOIN-HONEYCOMB-20261205 — current HC implementation (PENDING user exploration)
+
+Use Tools → Join → End to side on two honeycomb clusters. Pick the side cluster,
+its hull face, the end cluster, then its end cap. Exercise 0.5 depth increments,
+30° end rotations, the five beam angles and attachment bp. For the native 4×4
+reference, Side1 / Finish end / rotation180° / centered90° is a passing control.
+Apply after Full preview, then use Seamed Autoscaffold if one scaffold is wanted.
+
+Fresh actual-app validation passed cluster snap highlighting, hull selection,
+depth0.5/1 miter counts, the depth2 limit, a 30° width rejection, the accepted180°
+orientation, Full preview, Apply and independent history replay with zero detected
+clashes/piercings. Miter and Full screenshots were visually inspected; temporary
+captures were pruned after review and all owned test state was cleaned. Compact
+evidence: `.development-artifacts/join-honeycomb-manual-handoff.log` and receipt.
+The 46-case and longer-beam reports document the known width/strand-role rejections
+and non-corner clearance failures. Other cross-sections, arbitrary source poses,
+rapid interaction sequences and subjective appearance remain for user review.
+
 ## MV-JOIN-SHARP-MITER-20261205 — cluster role colors
 
 Actual-app60°/depth2 and120°/depth1 pass real cluster/hull clicks, sharp blue/red

@@ -29,3 +29,24 @@ it('recomputes a rectangular end limit after a quarter-turn',()=>{
  expect(joinDepthLimit(catalog,first,second,0)).toBe(3)
  expect(joinDepthLimit(catalog,first,second,1)).toBe(2)
 })
+
+it('counts honeycomb half-planes again after a 30° rotation',()=>{
+ const axes=Array.from({length:16},(_,i)=>{const r=Math.floor(i/4),c=i%4;return {start:[c*Math.sqrt(3)*1.125,-(3*r+(r+c)%2)*1.125,0]}})
+ const catalog=['host','stem'].map(cluster_id=>({cluster_id,depth_step:.5,lattice_type:'HONEYCOMB',
+ faces:[{id:'hc-0',normal:[0,1,0]}],display_frame:{axes,row:[0,-1,0],axis:[0,0,1]}}))
+ const first={cluster_id:'host',face_id:'hc-0'},second={cluster_id:'stem'}
+ expect(joinDepthLimit(catalog,first,second,0,180)).toBe(2)
+ // A rotated finite rectangle has seven distinct planes, including a middle
+ // plane retained for short connections. The limit is a bound, not a solve.
+ expect(joinDepthLimit(catalog,first,second,0,30)).toBe(1.5)
+ expect(joinDepthLimit(catalog,first,second,0,90)).toBe(1)
+})
+
+it('retains field-specific help inside a section with its own guidance',async()=>{
+ const {updateJoinHelp}=await import('./join_solve_display.js')
+ const panel=document.createElement('div')
+ panel.innerHTML='<fieldset><div><input></div><p class="tool-help">Half-layer depth</p></fieldset><p class="tool-help">Select clusters</p><p data-join-status></p>'
+ updateJoinHelp(panel,{arrangementSearch:{},status:'Ready'})
+ expect(panel.querySelector('fieldset').title).toBe('Select clusters')
+ expect(panel.querySelector('input').title).toBe('Half-layer depth')
+})

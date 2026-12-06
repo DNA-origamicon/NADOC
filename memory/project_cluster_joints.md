@@ -1,3 +1,97 @@
+## Honeycomb manual-testing handoff — 2026-12-05
+
+User accepted the current HC scope for manual exploration. It is already wired
+into the ordinary Tools → Join → End to side UI and headless API; no experimental
+placement changes were promoted. Fresh isolated actual-app check passed magnetic
+cluster/hull picks, 0.5/1 depth preview counts, depth2 bound, 30° width rejection,
+180° accepted rotation, sharp miter preview, solved Full preview, Apply and native
+history replay. Both preview screenshots visually checked; all owned app parts,
+revision stores, processes and scratch removed. Compact evidence:
+.development-artifacts/join-honeycomb-manual-handoff.log and its receipt folder.
+Existing width, directed-strand and atomic geometry gates stay active. Known HC
+failures and latency remain as documented below; user manual review is pending.
+
+## Honeycomb length-control correction — 2026-12-05
+
+The original panel's 14 material rejections were finite crossbar-length limits,
+not angle/center-relative-position incompatibilities. Reproduced all 14: the
+first failing corner intersection lies outside the 96 bp Crossbar, never Stem.
+Retried all 20 early rejections with Crossbar222/Stem127 bp, adding 63 bp margin
+per Crossbar end and shifting attachment +63 bp. Original center-relative offsets
+and HC phase are preserved; former terminal stations are now interior stations.
+
+All 14 material barriers disappear: 13 solve/Apply/replay with zero detected
+clashes/contacts/piercings, 10.11–33.17 s (median18.28). The 120°/former bp80→143/
+depth0.5 case now exposes a separate geometry failure: nine offsets, 72.23 s,
+at least two clashes on the same non-corner helices each trial; best has zero
+piercings. Depth2 there passes. No atom-pair inspection in this follow-up.
+The other six still reject: five width, one directed scaffold/staple mismatch.
+F6 was not rerun. Backend source/gates unchanged. All 34 native control/retry
+histories retained, scratch cleaned; no parts published. Details/reproducer:
+docs/performance/join_honeycomb_length.md. Issue333 includes the new failure.
+
+Native summary figure in docs/performance/figures/join_honeycomb_rejections.png
+shows measured widths, hexagonal directed rails and the actual rejected model.
+Four width failures have unequal row counts; roll0 has equal counts but 1.9486 nm
+offset. Hex Side2/roll30 left arm swaps roles (e.g. H0 scaffold→H6 staple), right
+arm matches. New atomic inspection of the long 120°/bp143/.5 offset-zero model:
+H26 bp110 FWD OP1↔H1 bp143 REV O5′ = .0702 nm; H26 O5′↔H1 OP1 = .0762 nm.
+All 14 source/posed/candidate histories replay. No failed Apply or publication.
+
+## Honeycomb angle/orientation/position screen — 2026-12-05
+
+46 native cases: 25 Apply/replays pass, 14 reject insufficient corner material,
+5 reject width, 1 rejects directed-strand matching, 1 fails geometry. Accepted
+Join results have zero detected clashes/contacts/piercings; five selected Seamed
+F6 checks produce one scaffold covering all helices and independently replay.
+F6 was not followed by a second atomic screen. Solve+Apply 2.70–36.16 s, median
+10.24 s; single serial observations, not a paired optimization study.
+
+120°/bp32/depth0.5 retains two native phosphate clashes (0.0719 nm) through all
+nine short-offset trials; best candidate has no ring piercings. The conflicting
+helices are outside the corner pairs. Non-corner stem caps account for their
+selected host plane but miss shallower neighboring HC helices. Depth2 passes.
+120°/bp64/depth0.5 takes eight short-offset trials and 36.16 s. A global 30°
+rotation changes the midpoint .5 search from five/+2 bp to six/−3 bp trials,
+despite identical canonical cuts/counts. Both final results pass; investigate
+coordinate-frame sensitivity separately from canonical selection.
+
+No production geometry changes or A/B geometry tests in this screen. Native
+histories and read-only atom inspection are retained locally; no part published.
+Full scope, timing table, reproducer and next tests:
+docs/performance/join_honeycomb_panel.md. Issues 333–334 remain open.
+
+## Honeycomb half-depth End to side — 2026-12-05
+
+User-defined HC depth advances by 0.5: B is one flat helix-center plane (0.5),
+A is two staggered planes (1). The native 4×4 fixture supports depths .5/1/1.5/2,
+with 4/8/12/16 duplex corners and preserved outer cross-sections. Short connectors
+choose the shallowest continuous side helix at the matching width position.
+
+New HC UI/headless requests use algorithm 6 and immutable HC canonical seeds
+(4,410 cases across 60/75/90/105/120°). Square remains algorithm 5; legacy replay
+is unchanged. Native molecular fitting and gates are unchanged. Reinforcement
+uses HC 21 bp crossover rules. The face picker uses native HC supporting-prism
+facets at 30° intervals; explicit rotation_deg advances in 30° steps. Legacy
+rotate(1)/quarter_turns=1 remains 90°. Depth bounds use rotated center planes.
+
+30° world rotation still solves; exact search behavior can differ (see above).
+Relative odd-30° configurations
+in the rectangular 4×4 and six-helix hexagon probes fail width matching or actual
+directed scaffold/staple compatibility. Return specific early rejection; do not
+swap strand roles, drop outer helices or claim universal geometric impossibility.
+A general noncoplanar/reassigned-rail method is not implemented.
+
+All four 90° depths solve, Apply and independently replay with no detected join
+clashes/piercings. Standard Seamed F6 after .5 yields one scaffold over all 32
+helices and replays. Optional Seamless F6 is rejected on this fixture. Scoped
+verification: 60 backend and 68 frontend tests; real app half-depth/rotation/hull
+selection, miter, Full, Apply/replay and cleanup pass. Camera framing was adjusted
+only for unobstructed visual inspection. No new user-workspace part delivered.
+Further timing/angle samples and exact scope: docs/cluster_join.md; local evidence:
+.development-artifacts/join-honeycomb/. Prior square work was committed/pushed as
+origin/master b83f6addd73f6f6a8e2a6af86c3fa20e984d8979 before this HC extension.
+
 ## Canonical-guided corner count priority — 2026-12-05
 
 After canonical cut alternatives are exhausted, pure corner faults try longer

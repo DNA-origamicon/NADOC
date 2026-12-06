@@ -64,3 +64,16 @@ it('offers depth-controlled T Join without legacy seam-refinement controls', () 
   depth.value = '1'; depth.dispatchEvent(new Event('input'))
   expect(onParameters).toHaveBeenLastCalledWith(expect.objectContaining({ corner_depth: 1 }))
 })
+
+it('keeps honeycomb depth guidance in tooltips and returns to whole steps for square',()=>{
+  panel=createClusterJoinPanel()
+  panel.render({method:'end_to_side',faceCatalog:[{cluster_id:'h',lattice_type:'HONEYCOMB',depth_step:.5,faces:[]}],
+    params:{corner_depth:.5,quarter_turns:0},first:{cluster_id:'h'}})
+  const input=panel.panel.querySelector('#join-corner-depth')
+  expect(input.step).toBe('0.5');expect(input.min).toBe('0.5');expect(input.value).toBe('0.5')
+  expect(input.title).toContain('Each 0.5 layer')
+  expect(panel.panel.querySelector('[data-join-t-help]').hidden).toBe(true)
+  panel.render({method:'end_to_side',faceCatalog:[{cluster_id:'h',depth_step:1,faces:[]}],params:{corner_depth:1,quarter_turns:0}})
+  expect(input.step).toBe('1');expect(input.min).toBe('1')
+  expect(input.title).toContain('Square-lattice')
+})

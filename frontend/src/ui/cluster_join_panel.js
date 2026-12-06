@@ -87,8 +87,12 @@ export function createClusterJoinPanel({ onApply, onReset, onCancel, onParameter
     show: () => popup.show(), hide: () => popup.hide(),
     render({ arrangementSearch = {}, arrangements = [], faceCatalog = [], faceStage = 'side-cluster', method = 'standard', cornerClusters = [], first, second, clusters = [], loading = false, applying = false, previewLoading = false, needsResync = false, status = '', canApply = false, preview = null, params, freeMovement = false, movementMode = 'translate', selectionTarget = 'second', hintCount = 0 }) {
       endSide.render({ arrangementSearch, arrangements, faceCatalog, faceStage, method, first, second, params, applying, loading, needsResync })
-      const limit = joinDepthLimit(faceCatalog, first, second, params?.quarter_turns)
-      panel.querySelector('#join-corner-depth').max = String(limit ?? 32)
+      const limit = joinDepthLimit(faceCatalog, first, second, params?.quarter_turns, params?.rotation_deg)
+      const depth = panel.querySelector('#join-corner-depth')
+      const step = method === 'end_to_side' ? (faceCatalog.find(c=>c.cluster_id===first?.cluster_id) ?? faceCatalog[0])?.depth_step ?? 1 : 1
+      depth.min = depth.step = String(step)
+      depth.max = String(limit ?? 32)
+      panel.querySelector('[data-join-t-help]').textContent = step === .5 ? 'Each 0.5 layer adds one helix-center plane on each side of the end beam. Depth 1 combines two staggered planes. The bound is recalculated for the selected faces and rotation; width and routing checks can reject smaller depths. Unjoined helices receive short routed connections.' : 'Square-lattice rectangular beams with matching face rows. Depth pairs bottom crossbar layers with outer stem layers, moving inward. The maximum is determined by the selected faces and rotation. Local nicks and short connections route the remaining layers; preview checks final atoms.'
       const corner = ['corner', 'corner_t', 'end_to_side'].includes(method)
       const t = ['corner_t', 'end_to_side'].includes(method)
       panel.querySelector('[data-join-t-depth]').hidden = !t

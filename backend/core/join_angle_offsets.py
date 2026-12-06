@@ -13,7 +13,7 @@ from backend.library.join_angle_tables import manifest, table
 
 
 class AngleCornerOffsets(SolvedCornerOffsets):
-    def __init__(self, model, choices, *, rank_cache=None):
+    def __init__(self, model, choices, *, rank_cache=None, family='square'):
         from backend.core.corner_tip_support import FLEXIBLE_PHOSPHATE_ATOMS
         self.residues, self.rigid = defaultdict(list), defaultdict(list)
         for atom in model.atoms:
@@ -21,7 +21,12 @@ class AngleCornerOffsets(SolvedCornerOffsets):
                 self.residues[atom.helix_id, atom.bp_index, atom.direction].append(atom)
                 if atom.name not in FLEXIBLE_PHOSPHATE_ATOMS:
                     self.rigid[atom.helix_id].append(atom)
-        self.choices, self.digest = choices, manifest()[1]
+        self.table = table
+        library_manifest = manifest
+        if family == 'hc':
+            from backend.library import join_honeycomb_tables
+            self.table, library_manifest = join_honeycomb_tables.table, join_honeycomb_tables.manifest
+        self.choices, self.digest = choices, library_manifest()[1]
         self.clouds = {}
         self.rank_cache = rank_cache
 
@@ -38,7 +43,7 @@ class AngleCornerOffsets(SolvedCornerOffsets):
         # selected, routed, replayed and checked on every attempt.
         key = candidate_key(pair)
         h, s = pair['host'], pair['stem']
-        identity = (key, pair['center'].tobytes(), plan['u'].tobytes(), plan['v'].tobytes(),
+        identity = (self.digest, key, pair['center'].tobytes(), plan['u'].tobytes(), plan['v'].tobytes(),
                     plan['spans'][h], plan['spans'][s], bool(plan.get('oblique')), maximum)
         cached = self.rank_cache.get(identity) if self.rank_cache is not None else None
         if cached is None:
@@ -71,7 +76,7 @@ class AngleCornerOffsets(SolvedCornerOffsets):
         hsupport, ssupport = support(h, center, normal, 1), support(s, center, normal, -1)
         rejected, candidates, contours, clouds, clearances = defaultdict(int), {}, {}, {}, {}
         native_minima = {}
-        groups = table(angle)
+        groups = self.table(angle)
         for offsets, counts, keys, rows, source in groups:
             donor_counts = counts
             if max(counts) > maximum:

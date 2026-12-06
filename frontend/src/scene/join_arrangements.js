@@ -1,7 +1,7 @@
 /** Server-owned topology plans; bp/seam edits reuse the same polarity catalog. */
 export function createJoinArrangements(api) {
   const catalogs = new Map(), checks = new Map()
-  const key = b => JSON.stringify(['expected_design_id','expected_revision','fixed_cluster_id','moving_cluster_id','side_face','end_face','quarter_turns','corner_depth','algorithm_version','attachment_bp','intersection_angle_deg'].map(k=>b[k]))
+  const key = b => JSON.stringify(['expected_design_id','expected_revision','fixed_cluster_id','moving_cluster_id','side_face','end_face','quarter_turns','rotation_deg','corner_depth','algorithm_version','attachment_bp','intersection_angle_deg'].map(k=>b[k]))
   const checkKey = b => JSON.stringify([key(b), b.arrangement_id, b.attachment_bp, b.max_bridge_nt])
   return {
     peek: body => catalogs.get(key(body)),

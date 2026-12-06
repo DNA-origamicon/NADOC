@@ -2,7 +2,7 @@
 
 from typing import Literal
 import numpy as np
-from pydantic import BaseModel, ConfigDict, Field, StrictInt, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictFloat, model_validator
 from backend.core.join_t_plan import plan_t_layers, grouped
 from backend.core.join_t_routing import route_t_join
 
@@ -10,12 +10,12 @@ from backend.core.join_t_routing import route_t_join
 class TCornerJoinRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     method: Literal["corner_t"]
-    algorithm_version: Literal[1, 2, 3, 4, 5] = 1
+    algorithm_version: Literal[1, 2, 3, 4, 5, 6] = 1
     corner_library_sha256: str | None = Field(default=None, pattern=r'^[0-9a-f]{64}$')
     arrangement_id: str | None = Field(default=None, max_length=2048)
     fixed_cluster_id: str
     moving_cluster_id: str
-    corner_depth: int = Field(default=1, strict=True, ge=1, le=32)
+    corner_depth: StrictInt | StrictFloat = Field(default=1, ge=0.5, le=32)
     short_connection_offset_bp: int = Field(default=0, strict=True, ge=-4, le=4)
     max_bridge_nt: int = Field(default=8, strict=True, ge=1, le=16)
     corner_candidate_indices: dict[str, StrictInt] = Field(default_factory=dict, max_length=256)
@@ -26,6 +26,10 @@ class TCornerJoinRequest(BaseModel):
 
     @model_validator(mode='after')
     def bind_corner_library(self):
+        if self.algorithm_version < 6 and type(self.corner_depth) is not int:
+            raise ValueError('Square Join corner depth must be a whole number of layers.')
+        if self.corner_depth * 2 != int(self.corner_depth * 2):
+            raise ValueError('Honeycomb Join depth advances in 0.5-layer increments.')
         if any(not 1 <= n <= self.max_bridge_nt for n in self.seam_insert_counts.values()):
             raise ValueError('Selected seam counts must fit the unpaired-base limit.')
         if self.seam_insert_counts and self.algorithm_version < 5:
@@ -35,7 +39,10 @@ class TCornerJoinRequest(BaseModel):
         if self.corner_candidate_indices and self.algorithm_version < 5:
             raise ValueError('Explicit canonical corner candidates require Join algorithm 5.')
         if self.algorithm_version >= 4:
-            if self.algorithm_version == 5:
+            if self.algorithm_version == 6:
+                from backend.library.join_honeycomb_tables import manifest
+                digest = manifest()[1]
+            elif self.algorithm_version == 5:
                 from backend.library.join_angle_tables import manifest
                 digest = manifest()[1]
             else:
@@ -62,7 +69,7 @@ def propose_t_join(design, body, *, identity_seed):
     if not isinstance(body, TCornerJoinRequest):
         body = TCornerJoinRequest.model_validate(body)
     plan = plan_t_layers(design, body)
-    if body.algorithm_version == 5:
+    if body.algorithm_version >= 5:
         from backend.core.join_oblique import candidate_key
         if set(body.corner_candidate_indices) - {candidate_key(p) for p in plan['pairs']}:
             raise ValueError('A selected corner candidate no longer belongs to this arrangement.')
@@ -108,9 +115,9 @@ def propose_t_join(design, body, *, identity_seed):
     offset_library = None
     if body.algorithm_version >= 4:
         from backend.core.join_corner_offsets import SolvedCornerOffsets
-        if body.algorithm_version == 5:
+        if body.algorithm_version >= 5:
             from backend.core.join_angle_offsets import AngleCornerOffsets
-            offset_library = AngleCornerOffsets(model, body.corner_candidate_indices, rank_cache=corner_ranks)
+            offset_library = AngleCornerOffsets(model, body.corner_candidate_indices, rank_cache=corner_ranks, family='hc' if body.algorithm_version == 6 else 'square')
         else:
             offset_library = SolvedCornerOffsets(model)
     atoms = {}
@@ -186,7 +193,7 @@ def propose_t_join(design, body, *, identity_seed):
                 )
             count = None if insert_counts is None else insert_counts[0 if host_from else 1]
             count_key = None
-            if body.algorithm_version == 5:
+            if body.algorithm_version >= 5:
                 from backend.core.join_seam_counts import insert_count_key
                 count_key = insert_count_key(role, h, s, -1 if host_outward @ u < 0 else 1, dr)
                 count = body.seam_insert_counts.get(count_key, count)
@@ -229,7 +236,7 @@ def propose_t_join(design, body, *, identity_seed):
         )
         if receipt is not None:
             corners[-1]['canonical_offsets'] = receipt
-            if body.algorithm_version == 5 and any(b.get('insert_count_key') in body.seam_insert_counts for b in bridges[-2:]):
+            if body.algorithm_version >= 5 and any(b.get('insert_count_key') in body.seam_insert_counts for b in bridges[-2:]):
                 receipt['native_seam_count_overrides'] = {b['insert_count_key']: b['extra_bases'] for b in bridges[-2:]}
     keep.update(host_intervals)
     # Unconsumed stem layers attach to the first continuous crossbar layer.
@@ -259,6 +266,13 @@ def propose_t_join(design, body, *, identity_seed):
                 short_centers[hid] = np.mean([plan["origins"][h] for h in pair], axis=0)
     for s in remaining_order:
         hosts = plan["host_layers"][plan["short_host_layer"]][1]
+        if plan.get('honeycomb'):
+            hosts = [h for _, layer in plan['host_layers'][plan['short_host_layer']:] for h in layer
+                     if abs((plan['origins'][h]-plan['origins'][s]) @ plan['w']) <= .05]
+            if not hosts:
+                raise ValueError('No continuous side helix aligns with an unjoined honeycomb half-layer; reduce depth or change the face/rotation.')
+            nearest_layer = min(float(plan['origins'][h] @ plan['host_normal']) for h in hosts)
+            hosts = [h for h in hosts if abs(float(plan['origins'][h] @ plan['host_normal'])-nearest_layer) <= .05]
         h = min(
             hosts,
             key=lambda h: abs((plan["origins"][h] - plan["origins"][s]) @ plan["w"]),
@@ -346,9 +360,7 @@ def propose_t_join(design, body, *, identity_seed):
         donor_helix_ids=stem.helix_ids,
         corner_depth=body.corner_depth,
         arrangement=plan.get("arrangement"),
-        maximum_corner_depth=min(
-            len(plan["host_layers"]), len(plan["stem_layers"]) // 2
-        ),
+        maximum_corner_depth=plan['maximum_corner_depth'],
         cuts=corners,
         retained_intervals=keep,
         trimmed_ranges=trimmed_ranges,
@@ -358,7 +370,7 @@ def propose_t_join(design, body, *, identity_seed):
         reinforcement_crossover_ids=[
             step["params"]["crossover_id"] for step in reinforcement_steps
         ],
-        local_routing_window_bp=64 if plan.get('oblique') else 32,
+        local_routing_window_bp=(42 if plan.get('honeycomb') else 64) if plan.get('oblique') else 32,
         bridges=bridges,
         added_connector_nt=sum(b["extra_bases"] for b in bridges),
         scaffold_count_before=len(design.scaffolds()),

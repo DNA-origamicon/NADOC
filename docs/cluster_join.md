@@ -3,10 +3,11 @@
 For the native headset workflow, see [VR Join clusters](vr_join.md).
 
 **Current End to side placement (December 5, 2026):** new UI and headless actions
-use algorithm 5, with 60°, 75°, 90°, 105° and 120° beam angles. It uses canonical
+use algorithm 5 for square lattices and algorithm 6 for honeycomb, with 60°, 75°, 90°, 105° and 120° beam angles. It uses canonical
 construction offsets, bounded construction alternatives and native atomic fitting.
 See [the completed oblique panel](#oblique-solve-and-apply-panel--december-5-2026).
-Saved algorithms 1–4 retain their original replay behavior. New construction
+Honeycomb uses [half-layer depths and 30° rolls](#honeycomb-half-layer-depths--december-5-2026).
+Saved algorithms 1–5 retain their original replay behavior. New construction
 does not launch the unsuccessful exact atomic-template lookup worker.
 Identical checked previews are reused within the same source revision and
 document; all source/settings/provider changes invalidate reuse. Earlier lookup
@@ -357,18 +358,19 @@ selection dropdown is a keyboard alternative to the same viewport actions.
 
 The moving end is oriented against the chosen side and centered across its
 width. Attachment bp defaults to the midpoint of the side beam's occupied
-interval; **Center** restores that bp. Rotation selects 0°, 90°, 180°, or 270°
-about the moving beam axis. Corner depth and the maximum unpaired seam length
+interval; **Center** restores that bp. Square rotation selects 0°, 90°, 180°, or 270°
+about the moving beam axis; honeycomb offers 30° steps. Corner depth and the maximum unpaired seam length
 control the existing native corner routing. A quick rigid-placement ghost is
 followed by the actual native Corner preview, including canonical seam placement.
 Apply remains disabled until that exact selection passes the atom checks.
 Changing any setting retires the checked preview. Local scaffold and staple
 nicking/rerouting remains permitted; sequences must be reassigned afterward.
 
-This first face picker requires complete square-lattice rectangles with at least
-two rows and two columns, straight duplexes, and planar ends sharing an occupied
-bp span. Common face widths must match after rotation. Honeycomb, irregular
-faces, and unsupported routing fail with an explanation. A position too close
+The square face picker requires complete rectangles with at least two rows and
+two columns. Honeycomb uses a supporting prism fitted to native lattice positions,
+including nonrectangular cross-sections. Both require straight duplexes and planar
+ends sharing an occupied bp span. Paired helix positions across the face width
+must match after rotation. Unsupported geometry/routing fails with an explanation. A position too close
 to a beam end can lack material for the two opposed corners. A geometric pose
 is not a guarantee of a polarity-compatible, clash-free route.
 
@@ -380,7 +382,7 @@ trimming, nicking, seams and reinforcement replay together in one undoable featu
 Headless HTTP actions share the UI routes:
 
 - `GET /api/design/cluster-join/faces`: revision-pinned cluster eligibility,
-  six face IDs/normals/centers, and occupied bp limits.
+  face IDs/normals/centers, lattice-specific depth/rotation steps, and occupied bp limits.
 - `POST /api/design/cluster-join/placement`: read-only rigid-placement preview.
 - `POST /api/design/cluster-join/preview`: checked routing and native display data.
 - `POST /api/design/cluster-join/apply`: checked-token mutation and feature history.
@@ -504,18 +506,19 @@ servers were removed. `main.js` delta for this follow-up: 0 lines.
 
 ### Immediate End to side miter layout
 
-The face catalog includes native occupied axis endpoints and the square lattice
+The face catalog includes native occupied axis endpoints and the lattice
 frame. End to side uses these cached inputs to draw a provisional cylinder layout
 synchronously, without a placement request for each setting. Paired host arms and
 stem helices form single welded miter paths; their original straight cylinders
 are omitted. Other layers retain cylinders, with inner stem tips stopping below
 the continuous host layer. Short strand connections appear in the checked native
-result. Blue/red follows recorded scaffold direction.
+result. Blue marks the side cluster and red marks the moving end; these are role
+colors, not scaffold-direction colors. Arrows indicate scaffold direction.
 
 Changes to bp, quarter-turn or depth replace this private display in the same
 call, retain the hidden original root, and invalidate Apply. Debounced native
 validation still supplies the exact cuts, seams and Apply token. Invalid inputs
-retain the last display with an error and cannot apply it. Reset/cancel restores
+clear the obsolete display, report an error, and cannot apply it. Reset/cancel restores
 the original. The face catalog is available through the existing headless API;
 placement, checked preview and Apply remain native server operations. No native
 geometry or authoring history is changed by the provisional display.
@@ -1402,3 +1405,117 @@ Portable results: `docs/performance/raw/join-guided-search-2026-12-05.json`.
 Source snapshot, immutable input, full native histories, per-attempt hashes,
 commands and cleanup records: `.development-artifacts/join-guided-search/`.
 `main.js` LOC delta: 0.
+
+### Honeycomb half-layer depths — December 5, 2026
+
+Honeycomb End to side counts **each plane of helix centers as 0.5 depth**.
+Thus the partial staggered layer illustrated as B is 0.5; the complete layer A
+is 1. Depths proceed 0.5, 1, 1.5, 2… . The standard 4×4 honeycomb fixture has
+eight planes in this orientation: depths 0.5/1/1.5/2 create 4/8/12/16 duplex
+corners respectively, preserving both side arms and the far end of the moving
+beam. Unjoined helices connect to the shallowest continuous side helix at their
+own width coordinate, rather than assuming all helices occupy one flat row.
+
+The picker uses the native honeycomb supporting prism, with lateral face normals
+at 30° intervals. The end roll control offers 0° through 330° in 30° steps.
+The selected face and rotated cross-section determine the actual planes, paired
+width positions and depth bound. Rotating the whole design by 30° preserves the
+construction. A relative 30° roll changes the pairing and is not automatically
+valid: unequal width positions and directed scaffold/staple mismatches are
+reported before native fitting. The rule does not swap scaffold and staple roles,
+reassign a retained outer helix, or introduce an out-of-plane corner to make a
+rejected pairing appear valid. These are limits of the current coplanar opposed
+corner construction, not proofs of physical impossibility for a general join.
+
+The immutable `join-honeycomb-v1` package binds all 4,410 existing HC canonical
+seeds (882 for each supported beam angle) to their source receipts and digests.
+It supplies cut offsets, linker count seeds and ranking anchors. Accepted joins
+still use native molecular fitting and unchanged clash/piercing/bond gates.
+Reinforcement uses actual HC lattice crossover sites and the 21 bp period, with
+a local search of up to two periods. Ordinary crossovers are not replaced by
+forced ligations. Full preview, native Apply, undo and independent replay share
+the accepted algorithm-6 parameters.
+
+Headless actions use the same selection and request paths:
+
+```python
+from backend.api.headless_join import EndToSide
+join = EndToSide()  # selects algorithm 6 from the active HC document
+join.select_side_cluster(side_id).select_side('hc-0')
+join.select_end_cluster(end_id).select_end('end')
+join.set_attachment_bp(48).set_corner_depth(0.5).set_rotation_deg(180)
+choices = join.arrangements()
+join.select_arrangement(choices['arrangements'][0]['id'])
+report = join.preview()
+if report['valid']:
+    join.apply()
+```
+
+Direct HTTP requests use `algorithm_version: 6`, the catalog's `side_face`,
+`corner_depth` in 0.5 steps, and `rotation_deg` in 30° steps. An explicit
+`rotation_deg` takes precedence over legacy `quarter_turns`; headless and UI
+controls clear the other representation when changing it. `rotate(1)` retains
+its historical 90° meaning. Square requests remain whole-depth/90° operations.
+
+Native 4×4 midpoint checks at 90° passed solve, Apply and saved-model independent
+replay at all four depths, with zero detected join clashes or ring piercings.
+Standard F6 **Seamed** routing after depth 0.5 produces one scaffold covering all
+32 helices and independently replays. The optional **Seamless** route is rejected
+for this fixture by the existing route solver; no partial route is applied.
+The orientation probes cover 12 side faces × 12 end rolls for both rectangular
+4×4 and six-helix hexagonal cross-sections at depth 0.5. Only 2 and 18 combinations,
+respectively, pass the current geometry/polarity prefilter; these counts are not
+full molecular solves. None of the odd-30° relative configurations in those two
+finite probes passes both width and directed-rail checks.
+
+The nine native midpoint samples below all solved, applied and independently
+replayed with **0 clashes / 0 ring piercings**. Timings include arrangement
+checking, native preview and headless Apply; source construction and replay are
+excluded. These are exploratory serial samples, not a paired optimization
+comparison or browser latency measurement. The two-second target remains unmet.
+
+| Beam angle | Depth | Whole-design rotation | Solve + Apply |
+|---:|---:|---:|---:|
+| 90° | 0.5 | 0° | 22.77 s |
+| 90° | 1 | 0° | 11.74 s |
+| 90° | 1.5 | 0° | 8.76 s |
+| 90° | 2 | 0° | 4.78 s |
+| 60° | 0.5 | 0° | 23.33 s |
+| 75° | 1 | 0° | 8.80 s |
+| 105° | 1.5 | 0° | 14.27 s |
+| 120° | 2 | 0° | 5.74 s |
+| 90° | 1 | 30° | 12.54 s |
+
+[Portable sample results](performance/raw/join-honeycomb-2026-12-05.json) retain
+geometry metrics, attempt counts, fixture construction, exact scope and evidence
+hashes. The finite panel does not qualify every honeycomb angle/position/depth.
+60 focused backend and 68 frontend tests passed. The actual app exercised magnetic
+cluster selection, honeycomb hull faces, 0.5/1 depth previews, the depth-2 limit,
+30° width rejection, Full solved representation, Apply and independent replay.
+The final camera was framed from runtime geometry into the unoccluded viewport;
+no construction or acceptance settings were changed for observation. Useful
+miter/Full screenshots and failure-safe cleanup records remain under
+`.development-artifacts/join-honeycomb/browser-90-d0.5-framed-v3/`.
+
+The initial grouped backend run was interrupted by SIGTERM and was rerun in two
+focused groups (17 and 43 tests), both passing. A visual rerun was interrupted by
+a development-server reload after a tooltip edit; the final unchanged-source run
+passed. All owned browser roots, workspace parts, revision stores and bridge
+files were removed, including after the interrupted run.
+
+The subsequent [46-case honeycomb screen](performance/join_honeycomb_panel.md)
+adds oblique angles, off-center stations, alternate faces, relative rolls and
+initial-placement controls. It found 25 accepted Apply/replays, 20 early
+rejections and one retained-helix clash failure at 120°/bp32/depth0.5. Accepted
+times span 2.70–36.16 s. The report distinguishes non-corner clearance, connector
+retry cost and global-coordinate sensitivity, with per-case timings and exact
+rejection reasons. No production solver changes were made for this screen.
+
+The [beam-length control](performance/join_honeycomb_length.md) clarifies that
+14 of those early rejections came from insufficient Crossbar length. With
+222/127 bp beams and phase-preserving padding, 13 now solve/Apply/replay in
+10.11–33.17 s; one reaches geometry validation and retains two non-corner clashes
+(120°/former bp80→143/depth0.5, 72.23 s). The six width/directed-strand rejections
+persist. Attachment offsets from the center are preserved; the former terminal
+stations become interior stations. No solver or threshold changes were required
+to remove the material rejections.
