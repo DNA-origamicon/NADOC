@@ -1161,8 +1161,12 @@ the existing native fitter. Molecular phase constants and validation thresholds
 are unchanged.
 
 Search first tries ranked canonical constructions, changing only corners that
-participate in detected conflicts, followed by the existing short-link stations.
-If these fail, it returns to the best evaluated construction and increases only
+participate in detected conflicts. When those cut alternatives are exhausted
+and every remaining fault identifies a corner seam, it tries longer inserts on
+only those directed seams before moving successful short connections. A failed
+length branch restores its original cuts, counts and station; mixed or
+unattributed faults retain the broader short-link station search. If these
+fail, it returns to the best evaluated canonical construction and increases only
 failed directed connections' insert counts within `max_bridge_nt`. If every
 library count fails the contour screen, it can use native minimum counts at the
 same admissible canonical cuts. These changes are ordinary recorded Join
@@ -1302,3 +1306,99 @@ The two-second goal is **not met**. The first pass reduces these samples by 9–
 The remaining main cost is native atom construction and seam fitting. At 90°/bp48/depth2, geometry validation consumes 2.85 of 4.67 seconds; at 105°/bp15/depth1, it consumes 34.32 of 44.66 seconds. Routing, native replay and full checks remain in place. Next work should separate initial insert construction, two-pass seam fitting and environment-query costs before choosing another exact optimization.
 
 Portable timing summary: `docs/performance/raw/join-first-optimization-2026-12-05.json`. Local reproducible inputs, native histories, per-attempt hashes, profiler data and UI evidence: `.development-artifacts/join-optimization/`. `main.js` line delta: 0.
+
+
+## Canonical-guided corner count search — 2026-12-05
+
+Once the ranked canonical cut alternatives are exhausted, a failure confined to
+identified corner seams now tries longer inserts at those seams before moving
+already successful short connections. The existing canonical offsets/counts
+remain the seed. Only failing directed seams change, within the existing user
+length bound. A rejected or exhausted branch, or a new non-corner/unattributed
+fault, restores the prior cuts, counts and station and resumes the broader
+search. Failed speculative branches cannot replace its terminal fallback seed.
+The overall 64-attempt limit remains explicit; exhaustion is not proof of
+geometric impossibility. Actual accepted parameters remain native algorithm-5
+Join history, so no new replay algorithm or molecular placement override is needed.
+
+Measured benefit is concentrated in **105° / bp15 / depth1**:
+**44.66 → 20.56 seconds**, or
+**54.0% less time**, with **13 → 6 attempts**.
+It reaches the same 3+6-nt directed corner solution and skips seven unrelated
+short-station retries. This does not add a new presolved 6-nt atomic template;
+native fitting and whole-model acceptance checks still run.
+
+The serial paired panel covers all 24 historically over-30-second cases and ten
+midpoint controls. Only 1 of 34 changes candidate count; the other
+33 follow the same candidates. For the 24 slow cases, total measured
+solve+Apply time falls 3.8%
+(664.10 → 638.68s), while
+the median changes 24.85 → 24.05s.
+Control medians are 5.99 → 6.00s.
+Small differences on unchanged searches are timing variation, not established
+algorithmic speedups. The remaining slow cases mostly retry short connections
+or additional canonical cuts. The two-second target is still unmet.
+
+| Beam angle | Attachment bp | Depth | Before (s) | After (s) | Attempts before → after |
+|---|---:|---:|---:|---:|---:|
+| 60° | 22 | 1 | 43.63 | 42.90 | 13 → 13 |
+| 60° | 29 | 1 | 25.35 | 25.35 | 7 → 7 |
+| 60° | 31 | 1 | 22.78 | 22.77 | 6 → 6 |
+| 60° | 43 | 1 | 23.97 | 23.83 | 6 → 6 |
+| 60° | 48 | 1 | 8.65 | 8.41 | 2 → 2 |
+| 60° | 48 | 2 | 8.35 | 8.27 | 2 → 2 |
+| 60° | 54 | 1 | 25.49 | 25.49 | 8 → 8 |
+| 60° | 55 | 1 | 20.88 | 20.85 | 6 → 6 |
+| 60° | 55 | 2 | 21.25 | 21.22 | 7 → 7 |
+| 60° | 56 | 1 | 19.91 | 19.90 | 6 → 6 |
+| 60° | 61 | 1 | 21.65 | 21.70 | 6 → 6 |
+| 60° | 62 | 1 | 26.33 | 26.17 | 7 → 7 |
+| 60° | 63 | 1 | 26.46 | 26.44 | 7 → 7 |
+| 60° | 74 | 1 | 21.69 | 21.79 | 6 → 6 |
+| 60° | 75 | 1 | 23.82 | 23.80 | 6 → 6 |
+| 75° | 35 | 1 | 22.57 | 22.75 | 6 → 6 |
+| 75° | 48 | 1 | 5.99 | 5.94 | 1 → 1 |
+| 75° | 48 | 2 | 5.84 | 5.93 | 1 → 1 |
+| 75° | 67 | 1 | 26.27 | 26.16 | 7 → 7 |
+| 90° | 22 | 1 | 27.22 | 27.25 | 7 → 7 |
+| 90° | 34 | 1 | 23.55 | 23.52 | 6 → 6 |
+| 90° | 48 | 1 | 5.92 | 5.99 | 1 → 1 |
+| 90° | 48 | 2 | 5.61 | 5.81 | 1 → 1 |
+| 105° | 15 | 1 | 44.66 | 20.56 | 13 → 6 |
+| 105° | 35 | 1 | 43.19 | 43.40 | 12 → 12 |
+| 105° | 45 | 1 | 30.81 | 30.71 | 8 → 8 |
+| 105° | 48 | 1 | 9.65 | 9.81 | 2 → 2 |
+| 105° | 48 | 2 | 6.00 | 6.00 | 1 → 1 |
+| 105° | 78 | 1 | 40.72 | 40.63 | 11 → 11 |
+| 120° | 16 | 2 | 24.35 | 24.27 | 8 → 8 |
+| 120° | 31 | 1 | 34.40 | 34.10 | 9 → 9 |
+| 120° | 48 | 1 | 6.16 | 6.25 | 1 → 1 |
+| 120° | 48 | 2 | 5.71 | 5.87 | 1 → 1 |
+| 120° | 53 | 1 | 23.15 | 23.15 | 6 → 6 |
+
+All 68 native Apply runs pass clash/piercing checks and serialization/reload plus
+independent feature-history replay. All 34 final native parameter sets and atom/
+bond arrays are identical between methods; all 190 candidate
+models evaluated by both methods are bit-identical. Other-contact counts are zero.
+The 35 focused tests pass, including rollback/fallback ownership and four native
+Apply/replay/Autoscaffold cases. The actual 105°/bp15/depth1 app flow passes with a
+visible solved Full preview, Apply and a single scaffold across 32 helices.
+That app run takes 27.980s to show its solved preview and 1.536s from Apply click
+to completion; automation before the click is excluded from that second figure.
+UI timings are distinct from the headless table above.
+
+Measurements use the same shared working-tree Corner runtime as both sides of
+the comparison, including pre-existing local fitter optimizations. Each case
+clears numerical-fit, projection, dependency and prepared-result caches. A/B order
+alternates by case. Each case/strategy uses a fresh subprocess, with native source
+prefix replay before timing. One worker runs under the validation resource guard; suites
+and browser checks do not overlap. This is a focused 34-case rerun, not a fresh
+960-case sweep or a claim about clean-clone performance. The molecular fitter,
+canonical package, phase constants and acceptance thresholds are unchanged.
+No user design was edited or published. Browser scratch roots and temporary
+screenshots were cleaned after inspection. Broader regression debt is unchanged.
+
+Portable results: `docs/performance/raw/join-guided-search-2026-12-05.json`.
+Source snapshot, immutable input, full native histories, per-attempt hashes,
+commands and cleanup records: `.development-artifacts/join-guided-search/`.
+`main.js` LOC delta: 0.

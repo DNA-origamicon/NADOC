@@ -150,7 +150,7 @@ def test_checked_native_oblique_apply_records_and_replays_selected_candidates(mo
         assert len(report['construction_search']['attempts']) > 1
     if angle == 105 and depth == 1:
         assert report['seam_insert_counts']
-        assert report['construction_search']['phase'] == 'native-seam-counts'
+        assert report['construction_search']['phase'] == 'corner-seam-counts'
     if angle == 105 and depth == 2:
         assert any(c['canonical_offsets']['selection'] == 'canonical-offset-native-contour'
                    for c in report['cuts'])
