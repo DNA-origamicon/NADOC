@@ -1,0 +1,971 @@
+{
+  "label": "Read-only A/B diagnostic evidence; no geometry changed or promoted.",
+  "tracks": 2060,
+  "adjacent": {
+    "bp": {
+      "edges": 25500,
+      "topology_transitions": 14163,
+      "comparable": 11337,
+      "fit_rmsd_median_nm": 0.3614883915317015,
+      "fit_rmsd_p95_nm": 0.8255590844083288,
+      "fit_rmsd_max_nm": 1.5434794052623637
+    },
+    "angle": {
+      "edges": 25440,
+      "topology_transitions": 14289,
+      "comparable": 11151,
+      "fit_rmsd_median_nm": 0.24855658157503216,
+      "fit_rmsd_p95_nm": 0.9031667080765711,
+      "fit_rmsd_max_nm": 1.695897538024083
+    }
+  },
+  "comparable_three_point_windows": 12875,
+  "closer_saved_alternatives": 5,
+  "top_alternatives": [
+    {
+      "dimension": "bp",
+      "track": "t224",
+      "left": {
+        "id": "hc-a30-d0-bp91-large-native-4",
+        "family": "hc",
+        "angle": 30,
+        "position": 91,
+        "phase": 7,
+        "phase_offset": 7,
+        "size": "large",
+        "helix_labels": [
+          4,
+          18
+        ],
+        "tip_bps": [
+          89,
+          93
+        ],
+        "insert_counts": [
+          3,
+          3
+        ],
+        "cohort": "/media/jojo/Archive/NADOC_archive/runtime/development-artifacts/corner-template-campaign-5deg"
+      },
+      "center": {
+        "id": "hc-a30-d0-bp92-large-native-4",
+        "family": "hc",
+        "angle": 30,
+        "position": 92,
+        "phase": 8,
+        "phase_offset": 8,
+        "size": "large",
+        "helix_labels": [
+          4,
+          18
+        ],
+        "tip_bps": [
+          90,
+          94
+        ],
+        "insert_counts": [
+          3,
+          3
+        ],
+        "cohort": "/media/jojo/Archive/NADOC_archive/runtime/development-artifacts/corner-template-campaign-5deg"
+      },
+      "right": {
+        "id": "hc-a30-d0-bp93-large-native-4",
+        "family": "hc",
+        "angle": 30,
+        "position": 93,
+        "phase": 9,
+        "phase_offset": 9,
+        "size": "large",
+        "helix_labels": [
+          4,
+          18
+        ],
+        "tip_bps": [
+          91,
+          95
+        ],
+        "insert_counts": [
+          3,
+          3
+        ],
+        "cohort": "/media/jojo/Archive/NADOC_archive/runtime/development-artifacts/corner-template-campaign-5deg"
+      },
+      "left_fit_rmsd_nm": 0.3797820164624868,
+      "right_fit_rmsd_nm": 0.34178142651909765,
+      "neighbor_fit_rmsd_nm": 0.15983266777226615,
+      "mean_anchor_rmsd_nm": 0.049343117211431864,
+      "mean_fit_rmsd_nm": 0.36078172149079224,
+      "excess_over_anchor_nm": 0.3114386042793604,
+      "neighbor_detour_nm": 0.2808653876046592,
+      "same_cohort": true,
+      "alternative_id": "hc-a30-d0-bp92-small-native-2",
+      "alternative_source": {
+        "review": "hc-a30-d0-bp92-small-native",
+        "phase_keys": {
+          "helix_labels": [
+            2,
+            8
+          ],
+          "tip_bps": [
+            90,
+            94
+          ],
+          "tip_phases": [
+            6,
+            10
+          ],
+          "insert_counts": [
+            3,
+            3
+          ]
+        },
+        "name": "hc-a30-d0-bp92",
+        "family": "hc",
+        "angle": 30,
+        "direction": 0,
+        "position": 92,
+        "phase": 8,
+        "phase_offset": 8,
+        "period": 21,
+        "cohort": "/media/jojo/Archive/NADOC_archive/runtime/development-artifacts/corner-template-campaign-5deg"
+      },
+      "alternative_mean_neighbor_rmsd_nm": 0.13365881573900584,
+      "improvement_nm": 0.2271229057517864,
+      "target_context_validated": false
+    },
+    {
+      "dimension": "bp",
+      "track": "t827",
+      "left": {
+        "id": "square-a55-d0-bp105-large-repaired-7",
+        "family": "square",
+        "angle": 55,
+        "position": 105,
+        "phase": 9,
+        "phase_offset": 5,
+        "size": "large",
+        "helix_labels": [
+          7,
+          23
+        ],
+        "tip_bps": [
+          98,
+          113
+        ],
+        "insert_counts": [
+          3,
+          3
+        ],
+        "cohort": "/media/jojo/Archive/NADOC_archive/runtime/development-artifacts/corner-template-campaign-5deg"
+      },
+      "center": {
+        "id": "square-a55-d0-bp106-large-native-7",
+        "family": "square",
+        "angle": 55,
+        "position": 106,
+        "phase": 10,
+        "phase_offset": 6,
+        "size": "large",
+        "helix_labels": [
+          7,
+          23
+        ],
+        "tip_bps": [
+          98,
+          113
+        ],
+        "insert_counts": [
+          3,
+          3
+        ],
+        "cohort": "/media/jojo/Archive/NADOC_archive/runtime/development-artifacts/corner-template-campaign-5deg"
+      },
+      "right": {
+        "id": "square-a55-d0-bp107-large-native-7",
+        "family": "square",
+        "angle": 55,
+        "position": 107,
+        "phase": 11,
+        "phase_offset": 7,
+        "size": "large",
+        "helix_labels": [
+          7,
+          23
+        ],
+        "tip_bps": [
+          99,
+          114
+        ],
+        "insert_counts": [
+          3,
+          3
+        ],
+        "cohort": "/media/jojo/Archive/NADOC_archive/runtime/development-artifacts/corner-template-campaign-5deg"
+      },
+      "left_fit_rmsd_nm": 0.3283727366177008,
+      "right_fit_rmsd_nm": 0.4108730851187418,
+      "neighbor_fit_rmsd_nm": 0.21067825813257263,
+      "mean_anchor_rmsd_nm": 0.1028484097421448,
+      "mean_fit_rmsd_nm": 0.3696229108682213,
+      "excess_over_anchor_nm": 0.2667745011260765,
+      "neighbor_detour_nm": 0.264283781801935,
+      "same_cohort": true,
+      "alternative_id": "square-a55-d0-bp106-large-native-15",
+      "alternative_source": {
+        "review": "square-a55-d0-bp106-large-native",
+        "phase_keys": {
+          "helix_labels": [
+            15,
+            31
+          ],
+          "tip_bps": [
+            98,
+            113
+          ],
+          "tip_phases": [
+            2,
+            17
+          ],
+          "insert_counts": [
+            3,
+            3
+          ]
+        },
+        "name": "square-a55-d0-bp106",
+        "family": "square",
+        "angle": 55,
+        "direction": 0,
+        "position": 106,
+        "phase": 10,
+        "phase_offset": 6,
+        "period": 32,
+        "cohort": "/media/jojo/Archive/NADOC_archive/runtime/development-artifacts/corner-template-campaign-5deg"
+      },
+      "alternative_mean_neighbor_rmsd_nm": 0.17726335498465545,
+      "improvement_nm": 0.19235955588356585,
+      "target_context_validated": false
+    },
+    {
+      "dimension": "bp",
+      "track": "t815",
+      "left": {
+        "id": "square-a50-d0-bp114-large-native-15",
+        "family": "square",
+        "angle": 50,
+        "position": 114,
+        "phase": 18,
+        "phase_offset": 14,
+        "size": "large",
+        "helix_labels": [
+          15,
+          31
+        ],
+        "tip_bps": [
+          107,
+          121
+        ],
+        "insert_counts": [
+          3,
+          3
+        ],
+        "cohort": "/media/jojo/Archive/NADOC_archive/runtime/development-artifacts/corner-template-campaign-5deg"
+      },
+      "center": {
+        "id": "square-a50-d0-bp115-large-native-15",
+        "family": "square",
+        "angle": 50,
+        "position": 115,
+        "phase": 19,
+        "phase_offset": 15,
+        "size": "large",
+        "helix_labels": [
+          15,
+          31
+        ],
+        "tip_bps": [
+          108,
+          122
+        ],
+        "insert_counts": [
+          3,
+          3
+        ],
+        "cohort": "/media/jojo/Archive/NADOC_archive/runtime/development-artifacts/corner-template-campaign-5deg"
+      },
+      "right": {
+        "id": "square-a50-d0-bp116-large-native-15",
+        "family": "square",
+        "angle": 50,
+        "position": 116,
+        "phase": 20,
+        "phase_offset": 16,
+        "size": "large",
+        "helix_labels": [
+          15,
+          31
+        ],
+        "tip_bps": [
+          109,
+          123
+        ],
+        "insert_counts": [
+          3,
+          3
+        ],
+        "cohort": "/media/jojo/Archive/NADOC_archive/runtime/development-artifacts/corner-template-campaign-5deg"
+      },
+      "left_fit_rmsd_nm": 0.40119144271904134,
+      "right_fit_rmsd_nm": 0.31548512951660435,
+      "neighbor_fit_rmsd_nm": 0.2701869063098622,
+      "mean_anchor_rmsd_nm": 0.10188007161803789,
+      "mean_fit_rmsd_nm": 0.3583382861178228,
+      "excess_over_anchor_nm": 0.2564582144997849,
+      "neighbor_detour_nm": 0.22324483296289171,
+      "same_cohort": true,
+      "alternative_id": "square-a50-d0-bp115-mixed-final-15",
+      "alternative_source": {
+        "review": "square-a50-d0-bp115-mixed-final",
+        "phase_keys": {
+          "helix_labels": [
+            15,
+            31
+          ],
+          "tip_bps": [
+            108,
+            122
+          ],
+          "tip_phases": [
+            12,
+            26
+          ],
+          "insert_counts": [
+            3,
+            3
+          ]
+        },
+        "name": "square-a50-d0-bp115",
+        "family": "square",
+        "angle": 50,
+        "direction": 0,
+        "position": 115,
+        "phase": 19,
+        "phase_offset": 15,
+        "period": 32,
+        "cohort": "/media/jojo/Archive/NADOC_archive/runtime/development-artifacts/corner-template-campaign-5deg"
+      },
+      "alternative_mean_neighbor_rmsd_nm": 0.17195406927504492,
+      "improvement_nm": 0.1863842168427779,
+      "target_context_validated": false
+    },
+    {
+      "dimension": "bp",
+      "track": "t251",
+      "left": {
+        "id": "hc-a35-d0-bp101-large-native-11",
+        "family": "hc",
+        "angle": 35,
+        "position": 101,
+        "phase": 17,
+        "phase_offset": 17,
+        "size": "large",
+        "helix_labels": [
+          11,
+          25
+        ],
+        "tip_bps": [
+          99,
+          103
+        ],
+        "insert_counts": [
+          3,
+          3
+        ],
+        "cohort": "/media/jojo/Archive/NADOC_archive/runtime/development-artifacts/corner-template-campaign-5deg"
+      },
+      "center": {
+        "id": "hc-a35-d0-bp102-large-native-11",
+        "family": "hc",
+        "angle": 35,
+        "position": 102,
+        "phase": 18,
+        "phase_offset": 18,
+        "size": "large",
+        "helix_labels": [
+          11,
+          25
+        ],
+        "tip_bps": [
+          100,
+          104
+        ],
+        "insert_counts": [
+          3,
+          3
+        ],
+        "cohort": "/media/jojo/Archive/NADOC_archive/runtime/development-artifacts/corner-template-campaign-5deg"
+      },
+      "right": {
+        "id": "hc-a35-d0-bp103-large-native-11",
+        "family": "hc",
+        "angle": 35,
+        "position": 103,
+        "phase": 19,
+        "phase_offset": 19,
+        "size": "large",
+        "helix_labels": [
+          11,
+          25
+        ],
+        "tip_bps": [
+          101,
+          105
+        ],
+        "insert_counts": [
+          3,
+          3
+        ],
+        "cohort": "/media/jojo/Archive/NADOC_archive/runtime/development-artifacts/corner-template-campaign-5deg"
+      },
+      "left_fit_rmsd_nm": 0.3251273504445255,
+      "right_fit_rmsd_nm": 0.27203660746075137,
+      "neighbor_fit_rmsd_nm": 0.19094486563622112,
+      "mean_anchor_rmsd_nm": 0.05165510423298593,
+      "mean_fit_rmsd_nm": 0.29858197895263844,
+      "excess_over_anchor_nm": 0.24692687471965252,
+      "neighbor_detour_nm": 0.20310954613452786,
+      "same_cohort": true,
+      "alternative_id": "hc-a35-d0-bp102-small-native-5",
+      "alternative_source": {
+        "review": "hc-a35-d0-bp102-small-native",
+        "phase_keys": {
+          "helix_labels": [
+            5,
+            11
+          ],
+          "tip_bps": [
+            100,
+            104
+          ],
+          "tip_phases": [
+            16,
+            20
+          ],
+          "insert_counts": [
+            3,
+            3
+          ]
+        },
+        "name": "hc-a35-d0-bp102",
+        "family": "hc",
+        "angle": 35,
+        "direction": 0,
+        "position": 102,
+        "phase": 18,
+        "phase_offset": 18,
+        "period": 21,
+        "cohort": "/media/jojo/Archive/NADOC_archive/runtime/development-artifacts/corner-template-campaign-5deg"
+      },
+      "alternative_mean_neighbor_rmsd_nm": 0.14113152271396687,
+      "improvement_nm": 0.15745045623867157,
+      "target_context_validated": false
+    },
+    {
+      "dimension": "bp",
+      "track": "t256",
+      "left": {
+        "id": "hc-a35-d0-bp97-small-native-2",
+        "family": "hc",
+        "angle": 35,
+        "position": 97,
+        "phase": 13,
+        "phase_offset": 13,
+        "size": "small",
+        "helix_labels": [
+          2,
+          8
+        ],
+        "tip_bps": [
+          95,
+          99
+        ],
+        "insert_counts": [
+          3,
+          3
+        ],
+        "cohort": "/media/jojo/Archive/NADOC_archive/runtime/development-artifacts/corner-template-campaign-5deg"
+      },
+      "center": {
+        "id": "hc-a35-d0-bp98-small-native-2",
+        "family": "hc",
+        "angle": 35,
+        "position": 98,
+        "phase": 14,
+        "phase_offset": 14,
+        "size": "small",
+        "helix_labels": [
+          2,
+          8
+        ],
+        "tip_bps": [
+          96,
+          100
+        ],
+        "insert_counts": [
+          3,
+          3
+        ],
+        "cohort": "/media/jojo/Archive/NADOC_archive/runtime/development-artifacts/corner-template-campaign-5deg"
+      },
+      "right": {
+        "id": "hc-a35-d0-bp99-small-native-2",
+        "family": "hc",
+        "angle": 35,
+        "position": 99,
+        "phase": 15,
+        "phase_offset": 15,
+        "size": "small",
+        "helix_labels": [
+          2,
+          8
+        ],
+        "tip_bps": [
+          97,
+          101
+        ],
+        "insert_counts": [
+          3,
+          3
+        ],
+        "cohort": "/media/jojo/Archive/NADOC_archive/runtime/development-artifacts/corner-template-campaign-5deg"
+      },
+      "left_fit_rmsd_nm": 0.2192252722440308,
+      "right_fit_rmsd_nm": 0.2774623965409212,
+      "neighbor_fit_rmsd_nm": 0.16875178502302435,
+      "mean_anchor_rmsd_nm": 0.052578214231317075,
+      "mean_fit_rmsd_nm": 0.24834383439247598,
+      "excess_over_anchor_nm": 0.1957656201611589,
+      "neighbor_detour_nm": 0.1639679418809638,
+      "same_cohort": true,
+      "alternative_id": "hc-a35-d0-bp98-large-native-4",
+      "alternative_source": {
+        "review": "hc-a35-d0-bp98-large-native",
+        "phase_keys": {
+          "helix_labels": [
+            4,
+            18
+          ],
+          "tip_bps": [
+            96,
+            100
+          ],
+          "tip_phases": [
+            12,
+            16
+          ],
+          "insert_counts": [
+            3,
+            3
+          ]
+        },
+        "name": "hc-a35-d0-bp98",
+        "family": "hc",
+        "angle": 35,
+        "direction": 0,
+        "position": 98,
+        "phase": 14,
+        "phase_offset": 14,
+        "period": 21,
+        "cohort": "/media/jojo/Archive/NADOC_archive/runtime/development-artifacts/corner-template-campaign-5deg"
+      },
+      "alternative_mean_neighbor_rmsd_nm": 0.11525224923108718,
+      "improvement_nm": 0.1330915851613888,
+      "target_context_validated": false
+    }
+  ],
+  "limits": [
+    "No 155/160-degree data.",
+    "Different inserted-base counts/atom identities are masked, not assigned an arbitrary distance.",
+    "Similarity does not prove an optimizer error or physical transition. Alternatives need target-context clash/piercing/bond checks before adoption.",
+    "Cohort changes are explicitly reported. No solutions were replaced."
+  ],
+  "alternative_validation": [
+    {
+      "case": {
+        "id": "hc-a30-d0-bp92-large-native-4",
+        "family": "hc",
+        "angle": 30,
+        "position": 92,
+        "phase": 8,
+        "phase_offset": 8,
+        "size": "large",
+        "helix_labels": [
+          4,
+          18
+        ],
+        "tip_bps": [
+          90,
+          94
+        ],
+        "insert_counts": [
+          3,
+          3
+        ],
+        "cohort": "/media/jojo/Archive/NADOC_archive/runtime/development-artifacts/corner-template-campaign-5deg"
+      },
+      "baseline_pass": true,
+      "candidate_pass": true,
+      "clashes": 0,
+      "piercings": 0,
+      "neighbor_before_nm": 0.36078172149079224,
+      "neighbor_after_nm": 0.13365881573900584
+    },
+    {
+      "case": {
+        "id": "square-a55-d0-bp106-large-native-7",
+        "family": "square",
+        "angle": 55,
+        "position": 106,
+        "phase": 10,
+        "phase_offset": 6,
+        "size": "large",
+        "helix_labels": [
+          7,
+          23
+        ],
+        "tip_bps": [
+          98,
+          113
+        ],
+        "insert_counts": [
+          3,
+          3
+        ],
+        "cohort": "/media/jojo/Archive/NADOC_archive/runtime/development-artifacts/corner-template-campaign-5deg"
+      },
+      "baseline_pass": true,
+      "candidate_pass": true,
+      "clashes": 0,
+      "piercings": 0,
+      "neighbor_before_nm": 0.3696229108682213,
+      "neighbor_after_nm": 0.17726335498465545
+    },
+    {
+      "case": {
+        "id": "square-a50-d0-bp115-large-native-15",
+        "family": "square",
+        "angle": 50,
+        "position": 115,
+        "phase": 19,
+        "phase_offset": 15,
+        "size": "large",
+        "helix_labels": [
+          15,
+          31
+        ],
+        "tip_bps": [
+          108,
+          122
+        ],
+        "insert_counts": [
+          3,
+          3
+        ],
+        "cohort": "/media/jojo/Archive/NADOC_archive/runtime/development-artifacts/corner-template-campaign-5deg"
+      },
+      "baseline_pass": true,
+      "candidate_pass": true,
+      "clashes": 0,
+      "piercings": 0,
+      "neighbor_before_nm": 0.3583382861178228,
+      "neighbor_after_nm": 0.17195406927504492
+    },
+    {
+      "case": {
+        "id": "hc-a35-d0-bp102-large-native-11",
+        "family": "hc",
+        "angle": 35,
+        "position": 102,
+        "phase": 18,
+        "phase_offset": 18,
+        "size": "large",
+        "helix_labels": [
+          11,
+          25
+        ],
+        "tip_bps": [
+          100,
+          104
+        ],
+        "insert_counts": [
+          3,
+          3
+        ],
+        "cohort": "/media/jojo/Archive/NADOC_archive/runtime/development-artifacts/corner-template-campaign-5deg"
+      },
+      "baseline_pass": true,
+      "candidate_pass": true,
+      "clashes": 0,
+      "piercings": 0,
+      "neighbor_before_nm": 0.29858197895263844,
+      "neighbor_after_nm": 0.14113152271396687
+    },
+    {
+      "case": {
+        "id": "hc-a35-d0-bp98-small-native-2",
+        "family": "hc",
+        "angle": 35,
+        "position": 98,
+        "phase": 14,
+        "phase_offset": 14,
+        "size": "small",
+        "helix_labels": [
+          2,
+          8
+        ],
+        "tip_bps": [
+          96,
+          100
+        ],
+        "insert_counts": [
+          3,
+          3
+        ],
+        "cohort": "/media/jojo/Archive/NADOC_archive/runtime/development-artifacts/corner-template-campaign-5deg"
+      },
+      "baseline_pass": true,
+      "candidate_pass": true,
+      "clashes": 0,
+      "piercings": 0,
+      "neighbor_before_nm": 0.24834383439247598,
+      "neighbor_after_nm": 0.11525224923108718
+    }
+  ],
+  "independent_alternative_replay": true,
+  "matrix_verification": {
+    "all_tracks_structurally_checked": 2060,
+    "independent_scipy_alignment_samples": 80,
+    "max_difference_nm": 1.2212453270876722e-15,
+    "tolerance_nm": 1e-12
+  },
+  "angle_steps": [
+    {
+      "angles": [
+        30,
+        35
+      ],
+      "topology_transition_fraction": 0.4028301886792453,
+      "median_fit_rmsd_nm": 0.1591335518730937,
+      "p95_fit_rmsd_nm": 0.4505457981722162
+    },
+    {
+      "angles": [
+        35,
+        40
+      ],
+      "topology_transition_fraction": 0.38301886792452833,
+      "median_fit_rmsd_nm": 0.20794301839695023,
+      "p95_fit_rmsd_nm": 0.562249377074889
+    },
+    {
+      "angles": [
+        40,
+        45
+      ],
+      "topology_transition_fraction": 0.30754716981132074,
+      "median_fit_rmsd_nm": 0.2302242922426915,
+      "p95_fit_rmsd_nm": 0.5835021604925611
+    },
+    {
+      "angles": [
+        45,
+        50
+      ],
+      "topology_transition_fraction": 0.35566037735849054,
+      "median_fit_rmsd_nm": 0.257311412477556,
+      "p95_fit_rmsd_nm": 0.70847228758588
+    },
+    {
+      "angles": [
+        50,
+        55
+      ],
+      "topology_transition_fraction": 0.3594339622641509,
+      "median_fit_rmsd_nm": 0.24152217545078764,
+      "p95_fit_rmsd_nm": 0.9227034972065439
+    },
+    {
+      "angles": [
+        55,
+        60
+      ],
+      "topology_transition_fraction": 0.38113207547169814,
+      "median_fit_rmsd_nm": 0.28574814263435283,
+      "p95_fit_rmsd_nm": 0.5945296035101579
+    },
+    {
+      "angles": [
+        60,
+        65
+      ],
+      "topology_transition_fraction": 0.42735849056603775,
+      "median_fit_rmsd_nm": 0.23303363507198058,
+      "p95_fit_rmsd_nm": 0.6488419352644795
+    },
+    {
+      "angles": [
+        65,
+        70
+      ],
+      "topology_transition_fraction": 0.5462264150943397,
+      "median_fit_rmsd_nm": 0.16178231275527447,
+      "p95_fit_rmsd_nm": 0.9918933929071527
+    },
+    {
+      "angles": [
+        70,
+        75
+      ],
+      "topology_transition_fraction": 0.5481132075471699,
+      "median_fit_rmsd_nm": 0.17859257397434025,
+      "p95_fit_rmsd_nm": 1.0309626202600424
+    },
+    {
+      "angles": [
+        75,
+        80
+      ],
+      "topology_transition_fraction": 0.5141509433962265,
+      "median_fit_rmsd_nm": 0.27055363952076916,
+      "p95_fit_rmsd_nm": 0.9518613129609182
+    },
+    {
+      "angles": [
+        80,
+        85
+      ],
+      "topology_transition_fraction": 0.4528301886792453,
+      "median_fit_rmsd_nm": 0.2961695390156035,
+      "p95_fit_rmsd_nm": 0.8687334439179064
+    },
+    {
+      "angles": [
+        85,
+        90
+      ],
+      "topology_transition_fraction": 0.5216981132075472,
+      "median_fit_rmsd_nm": 0.2600696038478106,
+      "p95_fit_rmsd_nm": 0.7355022518663772
+    },
+    {
+      "angles": [
+        90,
+        95
+      ],
+      "topology_transition_fraction": 0.5433962264150943,
+      "median_fit_rmsd_nm": 0.30565038498312197,
+      "p95_fit_rmsd_nm": 0.7482848089025746
+    },
+    {
+      "angles": [
+        95,
+        100
+      ],
+      "topology_transition_fraction": 0.589622641509434,
+      "median_fit_rmsd_nm": 0.29195377062912314,
+      "p95_fit_rmsd_nm": 0.801941214345794
+    },
+    {
+      "angles": [
+        100,
+        105
+      ],
+      "topology_transition_fraction": 0.5981132075471698,
+      "median_fit_rmsd_nm": 0.3574968636273046,
+      "p95_fit_rmsd_nm": 0.9584056549747494
+    },
+    {
+      "angles": [
+        105,
+        110
+      ],
+      "topology_transition_fraction": 0.6358490566037736,
+      "median_fit_rmsd_nm": 0.29034019740669714,
+      "p95_fit_rmsd_nm": 0.7768155256359303
+    },
+    {
+      "angles": [
+        110,
+        115
+      ],
+      "topology_transition_fraction": 0.6698113207547169,
+      "median_fit_rmsd_nm": 0.23471995122557499,
+      "p95_fit_rmsd_nm": 1.0724303881671442
+    },
+    {
+      "angles": [
+        115,
+        120
+      ],
+      "topology_transition_fraction": 0.7518867924528302,
+      "median_fit_rmsd_nm": 0.260832981680633,
+      "p95_fit_rmsd_nm": 1.164929694939251
+    },
+    {
+      "angles": [
+        120,
+        125
+      ],
+      "topology_transition_fraction": 0.7707547169811321,
+      "median_fit_rmsd_nm": 0.245081882842158,
+      "p95_fit_rmsd_nm": 1.0428690409662462
+    },
+    {
+      "angles": [
+        125,
+        130
+      ],
+      "topology_transition_fraction": 0.7509433962264151,
+      "median_fit_rmsd_nm": 0.19619835287019124,
+      "p95_fit_rmsd_nm": 0.7915129658392409
+    },
+    {
+      "angles": [
+        130,
+        135
+      ],
+      "topology_transition_fraction": 0.6877358490566038,
+      "median_fit_rmsd_nm": 0.3426155752513732,
+      "p95_fit_rmsd_nm": 1.0294660672211866
+    },
+    {
+      "angles": [
+        135,
+        140
+      ],
+      "topology_transition_fraction": 0.7641509433962265,
+      "median_fit_rmsd_nm": 0.3414563862108475,
+      "p95_fit_rmsd_nm": 1.0740404959027994
+    },
+    {
+      "angles": [
+        140,
+        145
+      ],
+      "topology_transition_fraction": 0.7509433962264151,
+      "median_fit_rmsd_nm": 0.40478415674279666,
+      "p95_fit_rmsd_nm": 1.2788973516710465
+    },
+    {
+      "angles": [
+        145,
+        150
+      ],
+      "topology_transition_fraction": 0.7669811320754717,
+      "median_fit_rmsd_nm": 0.35895610653036525,
+      "p95_fit_rmsd_nm": 1.2916754201060419
+    }
+  ],
+  "library_entries_replaced": 0,
+  "evidence": ".development-artifacts/corner-similarity-20261202"
+}

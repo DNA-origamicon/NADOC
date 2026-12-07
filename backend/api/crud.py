@@ -1753,6 +1753,8 @@ def get_geometry(
             corner = geometry(design.model_copy(update={'deformations': [], 'cluster_transforms': []}))
         if ids is not None:
             corner['nucleotides'] = [n for n in corner['nucleotides'] if n['helix_id'] in ids]
+            corner['partial_geometry'] = True
+            corner['changed_helix_ids'] = list(ids)
         return trace.attach(ORJSONResponse(corner))
     from backend.api.display_result_cache import DisplayResult
     display_cache = DisplayResult(design, route="geometry", deformed=apply_deformations,

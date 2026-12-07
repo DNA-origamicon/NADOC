@@ -2931,15 +2931,15 @@ export async function runOxdna(steps = 10000) {
 // semantics lie to the others.
 const _jobJsonGetInflight = new Map()
 
-async function _oxdnaJSON(method, path, body = undefined, { signal } = {}) {
-  if (method !== 'GET' || signal != null) return _oxdnaJSONRequest(method, path, body, { signal })
-  const key = `${JSON.stringify(docHeaders())}|${path}`
+async function _oxdnaJSON(method, path, body = undefined, { signal, throwOnHttpError = false } = {}) {
+  if (method !== 'GET' || signal != null) return _oxdnaJSONRequest(method, path, body, { signal, throwOnHttpError })
+  const key = `${JSON.stringify(docHeaders())}|${throwOnHttpError ? 'throw|' : ''}${path}`
   const existing = _jobJsonGetInflight.get(key)
   if (existing) {
     _emitRequestDiagnostic({ phase: 'coalesced', method, path, transport: 'job-json' })
     return existing
   }
-  const request = _oxdnaJSONRequest(method, path, body, { signal })
+  const request = _oxdnaJSONRequest(method, path, body, { signal, throwOnHttpError })
   _jobJsonGetInflight.set(key, request)
   try {
     return await request
@@ -2953,7 +2953,7 @@ async function _oxdnaJSONRequest(method, path, body = undefined, options = {}) {
   return withSurfaceProgress(path, docHeaders(), (headers, signal) => _oxdnaJSONTransport(method, path, body, { ...options, headers, signal: signal ?? options.signal }), { signal: options.signal })
 }
 
-async function _oxdnaJSONTransport(method, path, body = undefined, { signal, headers } = {}) {
+async function _oxdnaJSONTransport(method, path, body = undefined, { signal, headers, throwOnHttpError = false } = {}) {
   // Job endpoints intentionally use a lightweight transport, but assembly jobs still
   // need the same flattened Design projection as ordinary simulation requests.  Without
   // this, the first job launched from a newly opened assembly either used the previous
@@ -3007,6 +3007,13 @@ async function _oxdnaJSONTransport(method, path, body = undefined, { signal, hea
       durationMs: performance.now() - diagnosticStarted,
       status: r.status, transport: 'job-json',
     })
+    if (throwOnHttpError) {
+      // Opt-in for callers that must tell "backend unreachable" apart from an HTTP
+      // error the backend reported (e.g. 409 = no live cluster session).
+      const err = new Error(`HTTP ${r.status}: ${errorDetailToMessage(json?.detail, r.statusText)}`)
+      err.status = r.status
+      throw err
+    }
     return null
   }
   const trajectoryResponse = /^\/md\/jobs\/[^/]+\/(?:trajectory|frames-atomistic|frames-surface)(?:\?|$)/.test(path)
@@ -3888,7 +3895,7 @@ export const getClusterAvailability = ({ jobId = null, force = false, historyDay
   if (force) q.set('force', 'true')
   if (historyDays !== 30) q.set('history_days', String(historyDays))
   const qs = q.toString()
-  return _oxdnaJSON('GET', `/cluster/availability${qs ? `?${qs}` : ''}`)
+  return _oxdnaJSON('GET', `/cluster/availability${qs ? `?${qs}` : ''}`, undefined, { throwOnHttpError: true })
 }
 
 // ── Cluster rigid transforms ──────────────────────────────────────────────────
@@ -4393,10 +4400,10 @@ export async function getGeometryBatch(positions, { signal, suppressBusy = false
 }
 
 /**
- * Fetch posed backbone clashes and atomistic display ring piercings.
+ * Fetch atomistic proximity clashes and atomistic display ring piercings.
  * Read-only; never mutates the design.
  * @returns {Promise<{clashes: object[], count: number, threshold_nm: number,
- *                     designed_margin_nm: number, piercing: object} | null>}
+ *                     method: string, truncated: boolean, piercing: object} | null>}
  */
 export async function getClashes({ signal, onProgress } = {}) {
   const docId = getDocId()

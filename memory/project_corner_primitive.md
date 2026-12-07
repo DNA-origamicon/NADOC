@@ -1,3 +1,75 @@
+## Isolated HC2 ring repair — December 6, 2026
+
+Expanded HC Join/Corner A/B grant covers this diagnostic. HC2 file SHA256
+2641c2fc2afff15f7273100b9ecfc57be2ae44d2b9ec07f42507a0f6d1015740:
+replay all104 actual commands, Join before scaffold before staples/manual edits.
+Deterministic multistart of unchanged ComponentClosure objective clears both
+ring hits on trial2 (zero-indexed;800 iterations). Only65 native Corner-owned
+movable atoms change, max displacement.639234nm; all other atoms fixed exactly,
+topology/chemistry/bonds unchanged. Max changed-component bond.160002nm.
+No new atomic contacts: existing118 accepted baseline contacts remain118.
+Raw Clash-toggle markers remain2. Two independent reconstructions produce
+identical baseline and candidate coordinates (0nm delta; declared1e-9 tolerance).
+No ordinary crossover geometry or detector thresholds changed; no production
+promotion. This establishes a local repair, not general library qualification.
+Full phase/angle panel runs separately; ordinary-Corner controls and reuse as a
+canonical starting conformation remain necessary. Evidence/figure:
+docs/performance/hc_join_full_panel.md and
+.development-artifacts/hc-join-full-panel-20261206-v3/hc2-piercing/.
+
+## HC2 after sequence assignment — December 6, 2026
+
+Interpretation correction: the118 ordinary-crossover contact pairs reproduce
+exactly in a fully routed, unjoined HC baseline (all284 staple crossovers match).
+They are accepted native simulation geometry, not a new molecular defect or
+grounds to change ordinary placement. Absolute-zero contact gating is overbroad
+here; retain the separate Corner ring-piercing investigation. See
+feedback_join_validation_preserve_baseline.md and
+docs/performance/hc2_routed_baseline_comparison.md.
+
+Current HC2 (11d3b9d…73e) native replay verifies all104 commands. Join and
+Autoscaffold are0contacts/0piercings; Full Autostaple is84/2 and final manual
+routing118/2. Contacts are ordinary reciprocal staple phosphate linkers, not
+Corner inserts. Both piercing hits are one interpenetration at Helix27bp79→
+Helix10bp59 (third modeled insert sugar vs destination cytosine). Sequence
+assignment invalidates24/28 donor chemistry matches;4still-matching components
+restore260 atoms then roll back because the whole model fails. Prior unsequenced
+HC preservation qualification must not be generalized to post-sequence models.
+No molecular changes were made. See docs/performance/hc2_routing_diagnosis.md.
+
+## Corner status and HC Join angle attribution — December 6, 2026
+
+Pending status is a compact “Calculating corners” spinner inside the canvas
+upper-right. The 20° library angle target is not an established NAMD failure
+criterion and must not become an editing warning. Native angle-only results now
+finish as `complete` / `native-structural-v1`, without a popup or Retry, only when
+all local/whole structural checks explicitly pass. Export/simulation admission
+accepts this scope; engine preparation retains its checks. Strict library
+publication/handoff is unchanged; no alternate model is cached or atoms moved.
+The original HC1/HC2 Join-only inputs each have 20 ordinary crossover angle
+deviations (180° phosphate angles), all Corner/Join angles pass, and
+contacts/piercings/bond lengths pass. The newer HC2 includes Autoscaffold and
+Autostaple and reports 108 contacts / 2 piercings; it remains a structural issue
+(ISSUE-338), not an angle-only advisory. Bind claims to the exact input hash.
+Diagnostics retain their measurements and original strict verdict. Retry changes
+no parameters and repair targets piercings, so it cannot fix this condition;
+offer Retry only for worker/timeout failures. Historical claims of inevitable
+NAMD division by zero for linear angles are too strong: its force code guards
+small sine values. These files have not been physically relaxed in this review.
+See docs/performance/join_corner_status.md and ISSUE-337.
+
+## HC Autoscaffold preservation display — December 6, 2026
+
+New HC End to side Seamed/Seamless commands carrying join_corner_preservation1
+use the separately approved native preservation provider. Persistent display and
+Corner runtime keys include the preservation source. Pending Full already shows
+the preserved landmarks; background validation may cache the same native model
+under hc-autoscaffold-guarded-v1 but must not run compact-library replacement or
+repair on it. Ordinary Corner jobs keep their current pipeline. See
+project_autoscaffold_single_strand.md and docs/performance/join_honeycomb_routing_preserved.md.
+Provider/cache dependency paths are resolved before hashing: relative Uvicorn
+app-dir imports and canonical spawned-worker imports must yield identical keys.
+
 ## Complete selection clusters and encompassing groups — December 4, 2026
 
 Corner v4 recognizes exact-base clusters covering every occupied base of their
@@ -19,7 +91,164 @@ The exact saved `Join Tests/T-shape1.nadoc` independently verifies; both Cluster
 and Cluster 3 pass preflight at 48 bp / 90°. Source file was read only.
 Main.js change for this task: zero lines.
 
+## Adaptive stress admission — December 4, 2026
+
+User authorized replacing the fixed sweep memory thresholds. Resume command:
+`OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 ./scripts/corner_stress_resource_guard.sh uv run python -m scripts.run_corner_stress_campaign --root .development-artifacts/corner-cross-section-stress-v3 --workers 16 --adaptive-memory`.
+
+Up to 16 concurrent cases; 22 GiB admission budget, 4 GiB host reserve,
+24 GiB emergency scope limit, no memory.high throttle, 512 MiB scope swap.
+Reserve 0.75/1/1.5 GiB per active 6/12/24-helix case including children.
+Pause new starts under host/scope memory full PSI avg10 >= 1%; active work drains
+normally. Live scheduling evidence: `memory-admission.json`, `memory-active.json`.
+These reservations are estimates; actual pressure and observed usage also gate
+admission. Ordinary validation scope remains unchanged. Eight-worker results
+are retained; execution-revision-adaptive-memory archives the source transition.
+Scientific geometry, audits, fallback and acceptance gates remain unchanged.
+Full report remains pending; mixed-concurrency timings are not unloaded latency.
+
+
+## Historical fixed-budget comparison — superseded by adaptive admission
+
+User explicitly authorized comparing8/14/16workers and using a run-specific16GiB
+budget. The ordinary validation_guard.sh stays at8GiB. Dedicated
+`scripts/corner_stress_resource_guard.sh` shares the validation lock and now has
+MemoryHigh=MemoryMax=16GiB,512MiBswap. This authorization is for this stress run.
+
+Same32case native Apply benchmark:8workers completed in378.42s, sampled peak
+10.69GiB,29passes/3geometry failures/no execution errors. First14worker attempt
+was killed by systemd-oomd at14GiBsoft pressure. Retrying with16GiBsoft/hard,
+14and16workers exceeded the15GiBearly-stop margin (15.06/15.02GiB) before any
+case completed; no valid throughput comparison is claimed for those aborted
+configurations. Winner8is the only completed configuration within that margin.
+Evidence: `.development-artifacts/corner-stress-worker-comparison-v1/winner.json`
+and `corner-stress-worker-comparison-v2/`. Aborted disposable caches cleaned;
+original results and failed benchmark evidence retained.
+
+Full sweep resumed at8workers in `.development-artifacts/corner-cross-section-stress-v3/`.
+Preserved1,193existing results and adopted28new sealed benchmark cases. No fitting,
+geometry, detector or library changes. Scheduling/source revisions and timing
+concurrency changes recorded in manifest.json/execution-revision-workers/.
+Resume command: `OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+scripts/corner_stress_resource_guard.sh uv run python -m
+scripts.run_corner_stress_campaign --workers 8`.
+Check progress.json/execution.json/campaign-complete.json for current status;
+the full sweep and conditional azimuth stage are not yet complete.
+
+
+
+## Cross-section stress and runtime model cache blocker — December 4, 2026
+
+A real Corner Apply pilot on6/24helix HC/square bundles at30/90/150° exposed
+6/12runtime failures:24helix models passed geometry checks but their atom JSON
+exceeded the96MiB disposable model-cache budget. `corner_model_codec.py` now
+stores lossless atom columns with dictionary ownership strings; budget unchanged.
+Representative276,160atom payload118,206,333 ->30,742,632bytes. Runtime provider
+version includes the codec; legacy cache payload decoding remains supported.
+No molecular geometry, topology, detector threshold or installed library changed.
+16codec/background/handoff tests and2stress-grid/report tests pass. Pilot after
+fix12/12passes; numeric fallback can still take tens ofseconds for24helices.
+
+Full3,975case primary sweep is RUNNING under the8GiBvalidation guard,4isolated
+workers: `.development-artifacts/corner-cross-section-stress-v3/`. Check
+`progress.json`, `execution.json`, and `campaign-complete.json` before claiming
+completion. Command: `OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+scripts/validation_guard.sh uv run python -m scripts.run_corner_stress_campaign`.
+Native Corner route,288bp bundle length,6/12/24helices for each lattice,
+21HC/32square plane BPphases,30..150°by5°,azimuth0. Experimental complete1HBlibrary
+selected only via per-process env override and wire-compatible manifest adapter.
+Apply/validated elapsed times exclude browser/network. Saved inputs independently
+replay native feature histories; audits and all fallback evidence retained.
+
+Runner checkpoints and automatically writes report.html/report.csv/report.json.
+Only if every primary case passes, it runs a second full matrix with one seeded
+random azimuth per condition. No azimuth pass is claimed yet. Pilot/raw metrics:
+`docs/performance/raw/corner-cache-codec-2026-12-04.json`. Full report is incomplete
+until campaign-complete.json exists. Do not confuse the completed1HBcanonical
+coverage with arbitrary cross-section validation.
+
+## Complete isolated 1HB canonical coverage — December 4, 2026
+
+The whole-intersection campaign now has 73,250/73,250 validated diagnostic
+conditions: HC21×21 and square32×32 incoming/outgoing phases,25angles30–150°
+in5°steps, both native polarities, canonical azimuth0. Original sweep72,600;
+neighbor interpolation plus local refitting40; recorded clearance repairs610.
+None of322raw neighbor midpoint seeds passed without local refitting.
+
+`experiments/corner_1hb_clearance_inputs.py` fixes the diagnostic constructor's
+clearance mismatch: all atoms across32retained duplex stations participate,
+except actual movable terminal phosphate atoms.597of610repairs passed with
+this construction;13needed one additional inserted T on each reciprocal join.
+599changed retained tips and591changed insert counts relative to their original
+failed inputs. Native recorded construction and independent history replay are
+preserved; intersections/angles unchanged and32bpduplex remains on each arm.
+All623numerical repair attempts independently reproduced with zero coordinate
+difference.10focused tests passed, including regression checks at120°and150°.
+
+Repair runner: `scripts/repair_corner_1hb_clearance.py`; sealed inputs/attempts:
+`.development-artifacts/corner-1hb-clearance-repairs-v1/`. Combined diagnostic
+shards: `.development-artifacts/corner-1hb-complete-library-v1/`, generated by
+`scripts/export_corner_1hb_repaired_library.py` with provenance to all3sources.
+The constructor/repair path is isolated; runtime preview/provider remains
+unchanged. Complete discrete canonical coverage does not establish arbitrary
+azimuth, fractional interpolation or arbitrary cross-section clash clearance.
+
 ---
+
+
+## Validated preview handoff + compact background solver — December 3, 2026
+
+Supersedes the preview-only limitation below. Completed preview atoms/geometry are
+published to the existing content/version-bound disposable cache. Apply reads that
+exact candidate key, retains its source/revision/session/policy checks and native
+Corner history, and returns `reused_validated_geometry`. No coordinate overrides
+are saved in the part. Background completion now uses the compact library, all
+recorded Corner angle shards, isolated + whole-model gates, bounded local repair,
+and native fallback when needed. Cache schema retains its existing bounded disk
+format; new provider/version hashes invalidate old qualified results once.
+Validated entries cannot be demoted by stale worker status/errors.
+
+Two samples/case: HC6 uncached background 3.38–3.52 -> 2.21–2.29 s; HC14
+10.18–10.19 -> 3.55 s. Square4/16 already hit the old table and regress from
+1.52–1.54/4.34–4.50 to 1.95–1.96/5.41–5.42 s with the additional audits.
+Validated Apply routes: HC6 28–134 ms; square16 162–172 ms, no new worker.
+Fresh-process cached display reads 45–77 ms; atom decoding 106–538 ms. Cache
+publication adds 0.10–0.58 s to completed previews. Browser Apply still takes
+1.66–2.15 s (transport/editor synchronization/polling), so it remains a target.
+Browser saved-file reload/rebuild pass in square4 and HC6 isolated flows.
+
+Metrics/reproduction: `scripts/benchmark_corner_runtime.py`,
+`docs/performance/operations.md`, `raw/corner-runtime-handoff-2026-12-03.json`.
+`main.js` delta this change: zero. 18 multi-solution-class refinement stays deferred.
+
+
+## Compact library preview integration — December 3, 2026
+
+Corner preview now sends the native recorded shape first, then an exact compact
+library placement from a cancellable isolated worker. Portable 50-shard provider:
+`backend/library/corner_tables/representatives-v1` (~104 MiB), override with
+`NADOC_CORNER_PREVIEW_LIBRARY`. Match ordered endpoint/fit atom identities and
+proper rigid endpoint residual <=1e-6 nm; no interpolation or sequence substitution.
+Endpoint-only atom query produces the same seam projection as the full model.
+Full-model and isolated-seam clash/piercing plus bond/angle audits follow. Bounded
+local fallback tries stored alternatives before fitting movable seam atoms against
+fixed surroundings. Cancel/edit reaps workers, stale frames are ignored, Apply
+remains available; no preview coordinates enter saved topology or production cache.
+The unchanged-coordinate validation result updates status without a third scene
+rebuild. `main.js` delta for this integration: 0 LOC.
+
+Measured 90° HC6/14 and square4/16, two serial runs: library preparation 0.28–0.73 s,
+first library update including startup/transport 0.99–1.46 s after native readiness,
+fully checked completion 2.03–5.61 s. All eight pass. Additional HC35° bp87 passes;
+square16 115° bp119 needs alternative stored templates for seams 6 and 14, then
+passes all checks without numerical refitting. Removed repeated baseline audit
+on this fallback path. A forced missing-provider test remains unresolved after
+bounded fitting and publishes no solved frame. Worker startup and whole-model
+construction/auditing dominate; small browser scene builds were 9–24 ms.
+
+See `docs/performance/operations.md` and raw `corner-library-preview-2026-12-03.json`.
+Further fitting of the 18 multi-solution classes remains deferred; runtime local
+fallback does not modify the library. Apply still uses the existing native solver.
 name: project_corner_primitive
 description: Native Corner and Bevel tools, replayable routing/truncation, approved Corner seam geometry, Full preview, validation and limits.
 metadata: 
@@ -29,6 +258,377 @@ metadata:
 ---
 
 # Corner tool — November 23, 2026
+
+## Fixed-configuration representative consolidation — December 3, 2026
+
+Full continuity sweep finished 4,453 case evaluations/replays: refits 2,287/2,348
+accepted; interpolation 294/2,105 (62 direct, 232 projected). Recipe package grows
+274,940 bytes; final package-replay receipt is missing despite all candidate lines
+in its replay log. Do not certify/promote it. Exact original library is retained.
+
+New `scripts/consolidate_corner_library.py` + `consolidate_corner_case.py` search
+for shared same-endpoint/chemistry representatives from originals and refits.
+Joint substitutions across all recorded alias contexts, unchanged whole-model
+and isolated-template gates, exact outside coordinates/bonds, fresh-process
+replay. Try one representative, then bounded (500) assignments with 2 through n−1
+representatives. Defaults to two workers; four whole-context workers caused memory
+pressure in the initial interrupted trial. Configuration-isolated resume and hashes.
+
+Pilot v3: HC35° bp87 24→18, bp96 23→17; square115° bp119 30→16, bp107 33→19.
+110→70 (36.4%); 68 endpoint classes have one representative, one has two. All12
+recorded contexts pass and replay. Eighteen refit candidates were considered but
+none selected: these reductions come from consolidating existing conformations.
+Global table retains untested entries: 34,506→34,466; package saves111,283 bytes.
+Square bp119 labels5/21 and13/29 require two retained shapes under this tested
+assignment; not proof of a global minimum across all possible joint refits.
+
+Full sweep completed December 3: all1,230 redundant configurations independently
+replayed;34,506→22,736 conformers;144,782,536→110,543,106 bytes (34,239,430 saved).
+All3,512 changed recorded whole-model contexts pass. Independent package audit
+preserves46,650 aliases and22,718 endpoint/chemistry classes. Native original-auditor
+spot checks pass8 configurations/23 contexts.22,700 classes retain one representative,
+18 retain two; only10 selected replacements are prior refits. No minimum proof.
+Evidence: `.development-artifacts/corner-representative-full-20261203/`.
+Exact diagnostic incremental contact/piercing audit and per-case metadata partitions
+are frozen in `acceleration-v6/`; receipts preserve previous adapter versions.
+
+### Deferred: joint refinement of 18 remaining classes
+
+User explicitly deferred this work. All18 are square lattice; singleton trials
+encountered clashes in18 classes and piercing in12, without bond/angle failures.
+None had refitted candidates in this consolidation pass. Potential future work:
+optimize one shared conformation jointly against all recorded contexts, starting
+from both retained solutions and constrained intermediate seeds. Jointly refine
+interacting classes where necessary; retain endpoints, topology, duplex support,
+unchanged geometry outside selection, all existing validation gates and replay.
+Two retained representatives are a bounded-search result, not proof that two are
+necessary. Do not start another refitting sweep merely to support visualization.
+
+### Experimental Help phase viewer
+
+Bundle-context follow-up: defaultHC6HB and square2×3 window of the recorded4×4
+model; no standalone2×3 validation claim. `export_corner_bundle_context.py`
+extracts savedC1′ arm coordinates, checks contacts with seam endpoint positions,
+and records source/output hashes.50 additional packets support full/8/16/32bp
+arms and fractional bp scrubbing. The camera stays fixed during scrub/play;
+topology-incompatible seam/arm transitions switch to saved coordinates. Original
+visible labels retained; no new molecular candidate or refitting sweep.
+Validation:6 frontend tests,2 context-extraction tests and real-menu browser
+check pass; HC6HB90° and square2×3-window115° visually inspected. Test scratch
+and Playwright output removed and independently checked absent. Follow-up
+main.js delta0. Receipt: `bundle-context-ui-verification.json` in full-run root.
+
+
+Help → Experimental → Corner solutions · bp transitions. Read-only isolated
+Three.js viewer of verified representative endpoints/inserts in original donor
+world coordinates. Four cross-sections,25 angles (30–150°), available bend directions,
+21/32 bp cases, pair selection, playback/step/scrub, previous ghost and C1′ motion.
+Only identical ordered seam atom topology at adjacent bp positions is morphed;
+changed topology is displayed as saved geometry. Animation is an unsolved visual
+aid, never a validated interpolation trajectory or production geometry. Terminal
+and insert correspondence denotes seam roles rather than persistent nucleotides.
+
+Export: `.venv/bin/python -m scripts.export_corner_phase_viewer --root
+.development-artifacts/corner-representative-full-20261203`.100 hash-checked gzip
+packets and catalog under `viewer/`. Backend accepts only catalog-listed packets;
+`NADOC_CORNER_PHASE_VIEWER` can locate a copied packet directory on other machines.
+Missing local evidence produces an explicit unavailable state. No source designs
+or application document state are modified by the viewer.
+Validation:4 frontend unit tests,1 backend API test and real-menu Playwright
+flow pass; screenshot visually inspected. Scoped Ruff/JS syntax/diff checks pass.
+Required smoke:26 passed,2 skipped,1 assembly add-instance HTTP400 (existing
+ISSUE-303 observation); no full-smoke pass claim. Actual linked-workspace cleanup
+verified via `help-test-cleanup.json`. main.js wiring delta+5 lines.
+
+## Continuity workflow — December 2, 2026
+
+Implemented `scripts/run_corner_continuity.py` (init/run/status, four bounded
+workers, interrupt/resume, immutable code/input receipts and independent replay),
+`qualify_corner_continuity.py` (all-alias gates and portable SLERP recipes), and
+`report_corner_continuity.py` (saved A/B images and per-junction deltas).
+Initial panel: 24/24 independent neighbor-seeded refits pass; median donor distance
+1.188→0.146 nm. Withheld reconstruction: 5/24 direct, 2/24 projected, 17 retained.
+All five direct successes are smooth angle intervals with one recorded alias
+apiece; no new-context generalization claim. Package/replay qualifies five omitted
+conformers but recipe/decoder overhead increases total bytes by 26,300. Keep the
+existing exact library. No production change, no fractional-interval certification.
+Directional refits are alternatives, not simultaneous replacements; next-stage
+selection prevents reciprocal replacement and freezes donors for resume.
+Evidence: `.development-artifacts/corner-continuity-workflow-20261202/`.
+Full queue supports 4,453 trials (2,348 directional refits, 2,105 holdouts); it has
+not been executed. See `docs/performance/corner_template_campaign.md` and raw
+`corner-continuity-workflow-2026-12-02.json` for commands, results and limits.
+
+## Transition re-evaluation ranking — December 2, 2026
+
+Read-only rankings now separate observed total fit RMSD from positive excess
+over fixed-endpoint RMSD, independently for1 bp and5° steps.22,488 compatible
+transitions;28,452 topology boundaries excluded from ordinary interpolation.
+Within each lattice/step family, excess>=95th percentile or total>=99th percentile
+flags1,174 review candidates;350 cohort changes get a separate provenance flag.
+Excess is a heuristic, not a physical decomposition or minimum required movement.
+Strongest bp excess: HC14 100° bp91→92, viewer labels5/19, fit1.214 nm vs endpoints
+0.078 nm. Strongest angle excess: square4×4 bp127 65→70°, labels10/26, fit1.202 nm
+vs endpoints0.179 nm. No geometry or library changes. Future compression needs
+piecewise topology-compatible branches, constrained interpolation and withheld
+whole-target checks; no155/160° qualification. Rankings/CSV/review:
+`.development-artifacts/corner-transition-ranking-20261202/review.html`;
+portable metrics: `docs/performance/raw/corner-transition-ranking-2026-12-02.json`.
+
+## Continuity/similarity analysis — December 2, 2026
+
+Built 2,060 fixed-endpoint-aligned distance tracks across bp phase and5° angle
+steps, using the native/repaired final small/large donor placements. Matrices
+separate endpoint RMSD from flexible-atom RMSD; mismatched ordered atom/insert
+topology is masked. Of25,500 adjacent-bp comparisons,14,163 change topology;
+of25,440 adjacent-angle comparisons,14,289 change topology. Different topology
+is not proof of a physical bifurcation. No155/160° data exist in this corpus.
+
+12,875 comparable three-point windows ranked for excursions beyond endpoint
+movement. Five existing same-endpoint alternatives reduce mean bp-neighbor fit
+RMSD by52–63%: HC30° phase8 labels4/18; HC35° phase18 labels11/25 and phase14
+labels2/8; square55° phase10 labels7/23; square50° phase19 labels15/31. All five
+substitutions independently pass isolated/whole-model clash, piercing and
+chemical gates, preserving all outside atoms/bonds; exact fresh-process replay.
+All2060 matrices structurally checked;80 independent scipy alignment samples
+agree within1.23e-15 nm. Existing libraries unchanged. Similarity candidates
+are not proof of lower energy or approval to replace production solutions.
+Evidence: `.development-artifacts/corner-similarity-20261202/review.html`;
+portable metrics: `docs/performance/raw/corner-continuity-2026-12-02.json`.
+
+## Compact library qualification — December 2, 2026
+
+Isolated full-library normalization/deduplication: 46,650 placements → 34,506
+conformations across 22,718 endpoint classes. Numeric NPZ bytes 226,183,302 →
+142,639,766 (36.94% less); raw coordinate bytes 210,342,720 → 135,327,840.
+All original anchor/fit coordinates round-trip under proper rigid transforms
+within 6.62e-14 nm. Fresh process reopens original source tables and independently
+regenerates exact and capped-three tables. Capped-three saves only three more
+conformations, so exact retains all alternatives (11,817 singleton classes,
+10,017 with2, 882 with3, one with4, one with5). Both reciprocal strands stay coupled.
+
+52 before/exact/capped-three cases independently replay: 12 known contexts all
+pass lookup-only; 40 leave-one-cross-section-out cases give14 lookup-only passes
+and26 explicit misses in every variant (188/400 interfaces matched). No repair
+trials needed for complete hits; incomplete hits not silently filled by native
+fitting. Held-out targets excluded from donor training, including mixed entries
+and conservatively tainted repaired donors. Five angles30/60/90/120/150,
+first/last phases, both HC6↔14 and square4↔16 directions. No new cross-section
+families or all1325 whole-model revalidation claimed. Selected exact preserves
+sample outcomes; all fully constructed models pass unchanged defect gates.
+Evidence/library/loader: `.development-artifacts/corner-compact-20261202/`;
+portable before/after results: `docs/performance/raw/corner-library-compaction-2026-12-02.json`.
+No production provider/table changed. Compaction does not fix missing endpoint classes.
+
+## Remaining campaign gaps resolved — December 2, 2026
+
+All remaining 85 cases now pass and replay exactly: 14 HC extraction errors,
+67 HC large-input rejections and 4 square residual geometry failures. The 81 HC
+cases reuse the recorded longer donors (378/350 bp), retaining at least 86 bp
+on either side after clearance; angles/cut positions/phases remain unchanged.
+Unchanged frozen fitter and original budget suffice for HC (70 cases repaired,
+92 small + 212 large trials). Square inputs remain unchanged; expanded search
+uses 24 starts, 6 rounds, maxiter1600 (10 small + 20 large + 8 mixed trials).
+All small/large/mixed final checks pass with zero clashes/piercings. Four workers,
+one numerical thread each; square and HC runs serialized, both exit0. Exact
+fresh-process replay and completion hashes independently verified. Final
+combined coverage is 1325/1325 across explicit donor/runtime cohorts: original
+1226, prior support14, current85. This is not universal transfer or production
+promotion; arbitrary azimuths, sequences and cross-sections remain unqualified.
+Evidence: `.development-artifacts/corner-remaining-85-20261202/` with executable
+preparation/runner/collector and combined-coverage.json/.csv. Portable metrics:
+`docs/performance/raw/corner-coverage-resolution-2026-12-02.json`.
+
+## Duplex-support follow-up — December 2, 2026
+
+Resolved all 14 HC preparation errors in a separate diagnostic cohort. Native
+recorded strand-end-resize adds 84 bp below and 126 bp above the original span:
+378 bp small / 350 bp large donors, with original histories preserved. Same
+corner angles, positions and phases; original axis/phase agreement within 1e-12.
+Saved histories independently replay. Minimum retained duplex on either cleared
+side: 115 bp. All 14 pass small/large/mixed coverage and exact replay with zero
+final clashes/piercings. Ten cases needed local repair (15 small / 31 large
+trials). Unchanged frozen fitter/checks, 2 workers / 1 numeric thread.
+Original campaign remains unchanged; the other 85 gaps were subsequently
+resolved in the separate cohort documented above. Evidence and executable recipe:
+`.development-artifacts/corner-duplex-support-14-20261202/resolution.json`.
+Coordinator completed normally; wrapper returned 143 after final summary;
+all completion hashes and exact replay receipts independently checked.
+Diagnostic qualification only; no production-table promotion.
+
+## Other-PC Join integration — December 2, 2026
+
+Fast-forwarded master63c9dc2a→ba9bdda4; preserved local fitter/campaign changes and
+merged client/test fixtures. Imported whole-face Corner-style Join with0–8nt seam
+bounds, bounded trim/extend, Bevel faces and replay tests.57 backend/31 frontend
+tests pass, including local compiled-fitter compatibility; isolated point-picked
+Corner-style Join app preview/Apply pass after fixing test selector ambiguity
+(ISSUE-301). Temporary browser artifacts removed. No compiled/template provider
+promotion from the experimental campaign.
+Free-move classification gap remains ISSUE-302: method=corner + fixed_cluster_id
+also matches free records, causing incorrect replay dispatch/provider admission.
+Do not infer free-move history/Full-geometry qualification from point-picked tests.
+Whole-face seams also lack seam-preserving downstream autoscaffold integration.
+Local native-piercing and mixed-template issues renumbered299/300 to avoid the
+other PC's already-published295/296. Evidence and pre-pull local backup under
+`.development-artifacts/git-corner-join-integration-20261202/`.
+
+## Parallel campaign continuation — December 1, 2026
+
+`scripts/run_corner_campaign_parallel.py` coordinates four independent cases
+under one campaign lock and the existing8GiB validation scope. Prepared frozen
+`run-sweep.sh` uses4 workers/1 numerical thread each, retries failed cases and
+archives unfinished evaluated states from a different numerical configuration.
+Numerical thread changes DO alter fit trajectories:3/4 historical exact replays
+failed with one thread. Fresh evaluation + same-configuration replay qualified
+all4 cases;117.77s batch vs340.76s historical serial totals (~2.89×). Four focused
+coordination/cancellation tests pass. Original-thread parallel replay reproduced
+all4 historical fits, but oversubscription cost172.25s for replay alone.
+New case `execution-context.json` is sealed into completion and points to a source-
+archived orchestration receipt; old completed cases stay unchanged. Use per-case
+recorded thread environment for future replay. Details in
+`docs/performance/corner_template_campaign.md`. Serial sweep was interrupted to
+qualify this change; the updated launcher is ready for the user to resume.
+
+## Unattended template campaign — November 30, 2026
+
+CLI `scripts.run_corner_template_campaign` (`init/run/status/replay`), case worker
+`scripts.corner_template_case`, and `experiments.corner_campaign_{io,repair}` now
+implement serial, bounded, checkpointed enumeration/repair with exact fresh-process
+replay before catalog admission. Defaults:30–150° every5°,21HC/32square phases,
+direction0°, existing small/large families, both reciprocal seams (1325 cases).
+Native failures and mixed failures both receive compatible selection then joint
+local refitting; failed trials and unchanged surroundings are recorded. Known
+plane-intersection rejections are per-input results (HC platform150° cut98 is one),
+not automatic fitting success or permission to shift/extend the source. Other
+usable donors continue. No production tables or geometry gates changed.
+Commands and limits: `docs/performance/corner_template_campaign.md`.
+Validation:9 focused tests; four final smoke cases replayed exactly (both60°
+cases pass, both150° cases have explicit gaps under reduced budgets). Full1325-case
+manifest initialized at `.development-artifacts/corner-template-campaign-5deg/`;
+full sweep not launched. Final evidence `.development-artifacts/corner-campaign-final-smoke/`.
+
+
+## One-case repair pilot — November 30, 2026
+
+Square 4×4, 60°, direction0°, cut114: stored-donor replacement and independent
+paired-strand joint refitting each remove all6 clashes/2 piercings on trial1.
+Only H2–H18 and H10–H26 move (220 allowed atoms);14/16 paired templates and
+all other coordinates remain exact. Same large-donor variant serves both sites.
+All isolated and whole-model screens pass; native/baseline/trials and verdicts
+independently replay exactly. Focused selection test:1 pass. Joint refit3.094s,
+both groups hit800 iterations (not optimizer convergence); stored application
+0.215ms. Timings exclude validation/search/copy/rendering. One case only;
+ISSUE-300 remains open. No production promotion. Diagnostic process, views and
+per-site deltas: `.development-artifacts/corner-repair-pilot-20261130/`.
+Master metrics: `docs/performance/operations.md`.
+
+## 15° angle expansion — November 30, 2026
+
+Complete and independently replayed. Same expanded session A/B
+grant, direction0°, angles45/60/75/90°, all21HC and32square phases:212 cases,
+424 native models and156 mixed candidates. Both reciprocal seams are isolated
+as full templates; all native/mixed models also receive full-geometry clash and
+piercing checks with exact atom/bond/ring and strand/template membership records.
+Four focused audit/parity tests pass.
+
+Small/large/mixed passing counts by angle:
+HC:20/17/17,21/17/17,17/10/10,11/5/5 (each out of21).
+Square:32/31/19,32/29/20,32/30/23,29/18/13 (each out of32).
+There are32 mixing-induced failures despite clean native donors AND every
+isolated template passing:111 severe contacts and32 piercing events, including
+inter-template and template-to-rest interactions. Whole-target checks are
+mandatory.73 native models fail,70 with ring piercings (categories overlap).
+No repairs, production table updates, geometry locks or source edits.
+
+Full-model native/lookup median timings are about2.2–3.4s /0.65–1.27s; validation
+and rendering excluded, one sample per phase, unequal admission subsets, not a
+paired speedup or interactive-frame benchmark. Scope remains the existing donor
+chemistry, HC6HB/platform14HB and square2×2/4×4; arbitrary directions/designs
+are unqualified. Evidence `.development-artifacts/corner-angle-library-20261130/`;
+master coverage/timing table `docs/performance/operations.md`. All212 cases
+replay exact coordinates/verdicts. Eight diagnostic tables retain3328 screened
+placements (1100HC,2228square), with donor grouping and helix polarity; extraction
+and reopening replay exactly. All2398 selected placement transforms reproduce
+copied coordinates exactly.25 review figures/241 links load without browser errors;
+chemical-defect details replay too. All6638 local-template audits cross-check
+against580 full models; the focused serial-remapping control passes. Native failures extend ISSUE-299; mixing
+failures are ISSUE-300. These counts are placements, not unique endpoint classes.
+The new angles qualify tested phase cases/composition, not new exhaustive +period
+transfers (the latter remain the60° pilot). Runner:
+`scripts.run_corner_angle_campaign_fast`; table export:
+`scripts.export_corner_angle_tables`. Both support independent `--replay`.
+
+## Complete phase library pilot — November 30, 2026
+
+User explicitly expanded the A/B grant to HC6HB/platform and square donor families,
+21/32 cut phases, stored angles/directions and isolated transfer/repair. Completed
+pilot:60° angle, bend direction0°, native HC6HB cuts84–104 and square2×2 cuts100–131.
+All21+32 native whole-bundle screens pass without repair. Both reciprocal strand
+seams and both helix polarities are included. Independent and coherent lookup
+transfers by+21/+32bp all pass with minimizers disabled. Numeric diagnostic tables
+contain126 HC and128 square paired placements (not production tables).
+
+Pooling all phases still matches6/14 platform pairs and8/16 square4×4 pairs at
+every phase. At HCcut84 and squarecut100, adding a clean larger donor supplies
+eight missing endpoint classes each; old/new mixed placements and coherent donor
+placements both pass. Mixed geometry differs from native by up to0.376/0.490nm,
+fixed atoms exact. This does not qualify every larger-bundle phase or all designs.
+
+Explicit helix-polarity census:3 distinct configurations per plane-phase/polarity
+in6HB,2 in square2×2. Actual tip-phase/polarity/chemistry keys also have3 HC and1
+square ambiguities when the plane moves without changing trimmed tip indices.
+Periodic indexing is valid; reusable templates still require endpoint geometry
+and insert topology. All53 phase cases,53 pooled cases and2 extensions independently
+replay exactly. Seven focused endpoint tests pass; seven review figures load with
+zero browser errors. No physics qualification or production promotion.
+Evidence/review: `.development-artifacts/corner-phase-library-20261130/review.html`;
+tables, source archive,159 recorded inputs and per-junction metrics accompany it.
+Master coverage index: `docs/performance/operations.md`. The earlier square/HC
+production and archived-table inventories below remain unchanged.
+
+## Fused warm callbacks — November 30, 2026
+
+`corner_closure_math.objective_local/objective_finish` fuse existing arithmetic;
+single-entry native argument containers are prepared lazily on the first
+objective call. No changes to rotations, seeds, stopping rules or objective
+reference coordinates. `scripts.benchmark_corner_fusion` compares the original
+split callback against current production on recorded/replayed 6HB candidates.
+24 balanced warm pairs (plane bp84–87) saved median13.3ms/1.15% per pair;
+posed-display medians1147.9→1135.5ms. Exact display hashes in every pair.
+This modest result does not achieve interactive solved previews.
+14 math/trajectory/full-model checks passed, plus4 cache/dependency and2
+placement-isolation checks. All4 historical frozen atom comparisons still fail
+with both callbacks (existing ISSUE-292); fixtures were not changed.
+Master metrics/raw evidence: `docs/performance/operations.md`.
+The user subsequently granted “A/B testing authorized for corner plane movement
+testing.” Direct donor84→85/86/87 tests of isolated aligned initial guesses failed:
+fresh/warm ring piercings0/1,0/2,1/2; no useful speedup (909/906,1120/1156,
+1076/1082ms whole-model medians). First-pass compatible transfers11/12,10/12,
+10/12; incompatible atom/connectivity signatures fall back. Objective reference,
+tolerances and second pass unchanged. New piercings in all three cases; native
++3bp has its own piercing (ISSUE-299). Only9/24 native component solves report
+convergence per case; warm9/24,7/24,8/24. Do not promote this method.
+Independent process exactly regenerated all coordinates/diagnostics, native
+baseline and input feature histories; fixed atoms exact. Evidence/review:
+`.development-artifacts/corner-plane-warm-start-20261130-v2/review.html`.
+Experimental code lives in `experiments/corner_warm_start.py`; production does
+not import it. Full recipes, source archive and numeric deltas accompany review.
+
+## Compiled-code preparation measurements — November 30, 2026
+
+Production Corner already uses Numba machine code. Read-only profiling of the
+saved HC platform part `a60-d0-bp70.nadoc` found first-use compilation dominating
+posed display: 13.7 s within 18.2 s profiled. Three unprofiled fresh-process pairs
+using private empty/prepared code caches measured median 12.598 s versus 2.905 s,
+with exact display hashes and unchanged source files. These are code-readiness
+measurements, not warm solver or full Apply/preview latency.
+`scripts.prepare_corner_kernels.py` exercises the existing production path before
+interaction; use the same runtime/cache location as the backend. It writes no
+structures, changes no molecular equations and does not promote experimental
+providers. `scripts.benchmark_corner_compilation.py` reproduces the isolated
+cache comparison with failure-safe temporary cleanup. Master table/evidence:
+`docs/performance/operations.md`. Desktop packaging/startup integration unchanged.
 
 ## Full square-wheel first draft — November 30, 2026
 
@@ -2092,3 +2692,233 @@ constructions remains separate work; do not clear forced bonds to force admissio
 Per-seam before/after report and reproducible native-command script:
 `.development-artifacts/wheel-routing-review-20261130/`. Two history-scan tests
 and five existing native/legacy Corner routing/replay checks passed.
+
+## Per-helix coverage pilot — December 3, 2026
+
+Isolated80°/direction0/BP96 square extension closes `corner_sq_testing` six
+misses:12/18→18/18 with five added conformations. Canonical paired-strand endpoint
+clouds retain ordered chemistry; phase metadata never substitutes for exact
+geometry. Transfers to2×6 and4×6 pass isolated/whole clash, piercing and strict
+bond/angle checks without fitting;3×8 retains six misses and must fall back.
+Backend target24.06s withrepair→4.70s build+audit; independent replay exact.
+Reusable `experiments/corner_per_helix_package.py`; stage-resumable pilot command
+`python -m scripts.run_corner_per_helix --root NEW_ROOT`. See
+`docs/performance/corner_per_helix_consolidation.md`. Default runtime package
+unchanged; extension remains diagnostic pending geometry promotion.
+Finalization must disable persisted full-model reuse and account for every seam:
+an initial cached target bypass was detected by zero lookup events; superseded
+attempts retained, corrected finalization independently verifies all18 pairs.
+
+## Angle qualification — December 3, 2026
+
+Completed square30–150° by5°, direction0/BP phase0 (plane160,320bp material).
+17 angles qualify,76 added conformations, target3×6 + transfers2×6/4×6 +
+controls2×2/4×4 pass; all donor/placement replays exact. Eight bounded donor
+solves fail and remain excluded:40,85,90,110,120,125,135,145°. No regressions.
+All qualified3×8 cases retain six outer misses (18/24); every residual clash or
+piercing touches an uncovered join; covered joins pass isolated checks. This
+is missing two-sided endpoint coverage, not exhaustive per-helix phase pairs.
+User explicitly wants to review before normal-preview promotion; nothing enabled.
+See `docs/performance/corner_per_helix_angles.md` and local all-angles evidence.
+`python -m scripts.run_corner_per_helix_angle_workers --root NEW_ROOT --workers 4`
+now prepares, runs, resumes and generates review output without agent intervention.
+
+## 1HB canonical library coverage index — December 3, 2026
+
+Superseded indexing decision: the initial census below used retained duplex tips.
+The user subsequently selected **whole-base local plane intersections** as the
+canonical sampling grid, with an interpolated continuum between solved samples
+and fallback where interpolation fails validation. Clearance/tip offsets and
+insert counts are outputs of each solved sample. Preserve fractional positions
+when evaluating interpolation; never round a live query to a whole-base sample
+and call it exact. Name is **1HB canonical library** (not 1bp).
+Experimental `experiments/corner_1hb_library.py` and
+`scripts/build_corner_1hb_library.py` enumerate both native helix polarities,
+HC21×21 and square32×32 tip phases, angles30–150° by5°:73,250 keys.
+Recorded Corner output identities establish arm order independently of stored
+pair ordering or strand traversal. Locked phase constants remain unchanged.
+
+Initial runtime-seeded index `.development-artifacts/corner-1hb-canonical-v2/`:
+22,736 conformers,10,622 seeded keys,62,628 missing. HC5,291/22,050;
+square5,331/51,200. Every retained runtime conformer has a source identity;
+source endpoint coordinates and chemistry match, numeric runtime files copied
+unchanged. Consolidated fit coordinates can differ from original source aliases;
+per-entry `source_fit_delta_nm` records that, rather than misidentifying it as a
+new solve. Six focused key/ownership tests pass. No production integration.
+
+This is a **retained-tip coverage baseline, not a comprehensive solved library**;
+its counts must not be reported as coverage of the new intersection grid. A phase key
+selects exact-geometry variants; it cannot fix tip separation/insert chemistry.
+Existing explicit azimuth coverage remains0°, with implicit rigid-equivalent
+reuse. Do not generate unspecified endpoint poses or claim that all integer-key
+slots are realizable native contexts.
+
+User also requests investigating bounded spatial envelopes to suppress neighbor
+clashes. Treat envelope feasibility as unmeasured. Candidate envelope constraints
+must account for atom radii and both reciprocal strands, preserve fixed endpoints
+and existing bond/angle/ring gates, and be checked throughout interpolation.
+Nonoverlapping envelopes can exclude inter-template clashes only with a consistent
+spacing-aware allocation; independently chosen overlapping tubes cannot certify
+that result. Cross-section validation remains required, including piercing.
+Changing inserted-base count or atom correspondence is a branch transition, not
+an interval eligible for ordinary coordinate/rigid-pose interpolation.
+
+### 1HB compact-envelope benchmark — December 3, 2026
+
+`experiments/corner_envelope.py` adds an isolated analytic atom-sphere box penalty
+to the native geometric fitter, without production changes. Four pre-existing
+single-helix HC/SQ cases, both reciprocal strands, angles60/80 and polarities
+represented. `scripts/benchmark_corner_envelope.py` compares ordinary-refit
+control, direct target and25/50/75% progressive contraction toward fixed-atom box.
+200 and2,000 iteration ceilings each replay exactly. At2,000, staged volume falls
+18.0–30.8%, adding1.51–1.82s; direct adds0.56–0.60s and differs by<=0.025nm³.
+200-iteration direct already gives18.1–31.0% reduction for0.28–0.29s extra.
+Most fits hit the iteration ceiling; neither convergence nor global optimality.
+Soft final HC60° target exceeded by0.0036nm; actual resulting volume is reported.
+All accepted candidates pass existing geometry gates, fixed atoms exact, two
+unit tests plus actual-problem gradient finite differences pass. No neighboring
+bundle/interpolation validation or runtime promotion. First objective init costs
+0.42–0.48s/process. Evidence `.development-artifacts/corner-envelope-benchmark-2000/`,
+raw metrics and reproduction in `docs/performance/operations.md`.
+
+### Whole-intersection 1HB campaign running — December 3, 2026
+
+User authorizes full BP-pair×angle sweep with piercing checked during direct
+compact fits. Active root `.development-artifacts/corner-1hb-intersection-v2/`;
+controller script `scripts/run_corner_1hb_campaign.py`, two numerical workers,
+checkpointed SQLite queue,73,250 conditions:HC21² + square32²,25 angles30–150° by5,
+both native polarities, canonical azimuth0. This is the **intersection** grid,
+not the superseded retained-tip census. No runtime promotion.
+
+`experiments/corner_1hb_inputs.py` constructs independent incoming/outgoing arms
+using actual native Extrude, Make Cluster, Move/Rotate, terminal resizing,
+explicit directed ligation and extra-base edit commands. No fake Corner feature.
+Axes intersect at the requested whole BP addresses; actual final frames/angle
+are independently checked. Native rigid-atom miter clearance sets the retained
+tips;32bp duplex is kept on each arm after clearance. Both native helix
+polarities stay paired with their complementary strand; phase constants locked.
+Shortest native contour-screened1..8 inserted T bases are recorded. Explicit
+reciprocal ligations are intentional corner seams, not substitutes for ordinary
+lattice crossovers. Saved/reopened histories independently replay before solving.
+
+`experiments/corner_1hb_solver.py`: direct200iteration compact fits, whole-model
+and isolated-seam piercing/contact/bond/angle gates every50iterations and final.
+Keep best passing checkpoint, never a low-cost pierced result. Up to3 deterministic
+starts with400iteration geometry repair. Source topology/sequence/fixed atoms
+remain exact. Every condition independently reopens/replays its source, repeats
+all numerical trials and compares coordinates within1e-8nm before sealing.
+Canonical anchor/fit arrays retain actual ordered chemistry. Source code archive,
+input recipes, per-trial arrays and exact defect identities retained locally.
+
+v2 pilot8/8 solved/replayed with0nm discrepancy;13 pierced intermediate
+checkpoints rejected (HC30° and square30°). Four condition/construction/admission
+tests plus three export-gate tests pass. Original v1 pilot is superseded by v2
+(execution safeguards and explicit canonical arrays added); do not resume v1
+against current sources. Initial off-diagonal construction check was exploratory,
+not library admission; v2 pilot supplies complete recipes and replay evidence.
+
+Full sweep launched in-session, log `.development-artifacts/corner-1hb-intersection-v2-run.log`.
+Use `uv run python -m scripts.run_corner_1hb_campaign --status` for live counts;
+repeat `uv run python -m scripts.run_corner_1hb_campaign` after interruption to
+resume. `execution.json` identifies the controller PID; SIGINT drains active
+cases. One controller per root. Stops new work below4GiB free space or if a
+worker detects changed implementation. Worker processes recycle every32cases.
+On completion, `scripts/export_corner_1hb_campaign.py` atomically exports sealed,
+passing/replayed entries to the campaign's `library/`, recording unresolved/error
+counts explicitly. Export rechecks isolated/whole piercing even if a positive
+aggregate flag is present. No automatic production installation. Interpolation,
+arbitrary azimuths, whole-bundle transfer and alternative connector topology
+coverage remain separate qualification work.
+
+### 1HB sweep acceleration and eight-worker resume — December 3, 2026
+
+Supersedes two-worker execution note above. Paused after114 solved checkpoints
+for cache isolation and throughput work, then resumed with8workers:
+`uv run python -m scripts.run_corner_1hb_campaign --workers 8`.
+Log `.development-artifacts/corner-1hb-intersection-v2-fast-run.log`;
+`--status` remains the authoritative read-only queue count. Source/manifest
+revisions are preserved under `execution-revision-1/` and `acceleration-v1/`;
+initial full implementation archive remains unchanged. Do not discard those
+revision records or try to resume v1 with current code.
+
+Same32 inputs, two complete regenerations each: original2workers20.64s;
+original8workers8.04s; optimized2workers11.11s; optimized8workers5.10s(4.05× overall).
+Worker peak RSS sum2.26GiB at8workers, within existing8GiB validation scope.
+Source authoring excluded from replay benchmark; do not treat throughput as a
+full-sweep ETA. Every candidate array and non-timing audit verdict matches its
+original qualification, including rejected pierced states. Nine focused tests
+(condition/native construction/copy isolation/export gate/existing clash oracle)
+pass. Ordinary preview/production unchanged.
+
+Optimizations: copy selected candidate atoms only, retain read-only fixed atoms;
+use existing native-order accelerated clash query inside isolated strict audit;
+per-worker disposable display cache with multiprocessing finalizer avoids shared
+SQLite contention. Full piercing checks every50iterations and at completion,
+fixed-atom/topology invariance, independent source/numeric replay all retained.
+The temporary cache-isolation comparison initially compared JSON lists against
+Python tuples; normalized comparison and every saved coordinate then matched
+exactly. No scientific mismatch was found.
+
+Higher-throughput execution also exposed starvation of read-only queue status
+queries behind frequent SQLite checkpoint writes. The controller was drained
+safely, then queue journaling changed to WAL with a single-snapshot status read.
+`execution-revision-3/` preserves before/after controller sources and prior
+manifest; numerical code and accepted entries are unchanged. Live status now
+works concurrently with eight workers. Latest active log:
+`.development-artifacts/corner-1hb-intersection-v2-fast-run-wal.log`.
+At the last in-session check537 conditions were solved/replayed, no unresolved
+or errors yet; use live status rather than treating this count as final.
+
+## End to side Full preview handoff — December 5, 2026
+
+Join now tries the runtime-qualified compact Corner provider with exact endpoint
+matching and no diagnostic repair. Recognize recorded End to side/Corner T
+commands as 90° shard consumers. Validated native preview replaces provisional
+miter cylinders with Full DNA. Preview executes/replays the native command;
+Apply checks source/inputs and the prepared native-result/provider fingerprint,
+then records that result through ordinary feature recording and reuses the
+checked display packet. The prepared cache is bounded and document/revision/
+provider-owned; derived coordinates are not authored geometry/history.
+
+The fresh 4×4 Crossbar/Stem fixture at bp48 depth1 matches **0/16** runtime seam
+pairs. Native fitting/checks are retained, with explicit fallback metadata;
+this integration does not establish new library coverage or promote the
+experimental complete 1HB corpus. Same-document updates remain immediate in
+the provisional miter view. Headless replay, visible Full inventory, exact Apply
+geometry reuse and browser cleanup pass. See `docs/cluster_join.md` and
+`.development-artifacts/join-full-preview-20261205/` for evidence.
+
+Join guidance now lives in hover tooltips, with coarse indeterminate solve-stage
+progress. Provisional miter cylinders use the uniform Extrude ghost material.
+Depth admission uses oriented face-frame layer counts (4→2, 6→3), reserving a
+continuous side layer if short connections remain. T-shape3 benchmarks: actual
+native-prefix headless totals16.382s/14.720s at depths1/2; equivalent browser
+active totals27.297s/26.573s including Apply/render, excluding review pauses.
+Both replay; no source part changed. See `docs/cluster_join.md` and local
+`.development-artifacts/join-tooltip-depth/` evidence.
+
+T Join connectivity traversal optimized December5: replace per-node subtraction
+of the complete visited dict-key view with neighbor membership checks. Actual
+T-shape3 reinforcement including replay0.503s/0.252s (depth1/2); total headless
+8.504s/7.681s. Runtime square90 (526 variants) and read-only diagnostic full1HB
+square90 (2,047 variants) both remain0/16 exact pairs, even after diagnostic
+side/direction-label permutations. Closest anchor residuals exceed1e-6nm;
+layout/insert counts also differ. No lookup tolerance, authored pose, routing,
+phase constants or molecular placements changed. See docs/cluster_join.md and
+`.development-artifacts/join-traversal-optimization/` for reproduction evidence.
+
+## End to side uses canonical solved offsets — December 5, 2026
+
+User clarified that Join should replace its independent corner trimming pass
+with the library's solved offsets (not preserve every duplex base). Algorithm 4
+now selects corner cuts/insert lengths from immutable packaged square 90°
+`join-offsets-v1` (2,048 constructions from completed 1HB source). Continuous
+local intersections are retained; fractional queries use outward adjacent
+reference stations and are explicitly candidate selections, not exact phase
+matches. Library offsets/counts are never independently adjusted. Native plane
+clearance/contour checks reject candidates and whole-join validation remains.
+Non-corner short connections unchanged. No fitted archive atom poses installed.
+Feature params bind table SHA256; old 1–3 construction/replay retained. UI/headless
+End to side default 4. T-shape3 depth 1/2 native preview+Apply8.488s/7.095s with
+independent replay; Full still uses native fitting for non-exact endpoints.
+See docs/cluster_join.md and `.development-artifacts/join-library-offsets/`.

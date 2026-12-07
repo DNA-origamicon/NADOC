@@ -98,6 +98,13 @@ describe('refresh', () => {
     api.dispose()
   })
 
+  it('treats a status-carrying 409 error as "not connected"', async () => {
+    const err = Object.assign(new Error('HTTP 409: not connected to a cluster'), { status: 409 })
+    const { api } = setup({ fetchAvailability: vi.fn(async () => { throw err }) })
+    await expect(api.refresh()).resolves.toBe(null)
+    api.dispose()
+  })
+
   it('survives a rejected fetch without throwing', async () => {
     const fetchAvailability = vi.fn(async () => { throw new Error('network down') })
     const { api } = setup({ fetchAvailability })

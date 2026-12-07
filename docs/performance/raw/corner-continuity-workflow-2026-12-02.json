@@ -1,0 +1,57 @@
+{
+  "operation": "corner.continuity_workflow",
+  "date": "2026-12-02",
+  "scope": "Isolated A/B HC6/14 and square4/16, 30\u2013150 degrees; not production or UI latency",
+  "evidence_root": ".development-artifacts/corner-continuity-workflow-20261202",
+  "panel": {
+    "refit": {
+      "completed": 24,
+      "accepted": 24,
+      "raw_accepted": 0,
+      "projected_accepted": 24
+    },
+    "interpolate": {
+      "completed": 24,
+      "accepted": 7,
+      "raw_accepted": 5,
+      "projected_accepted": 2
+    }
+  },
+  "independent_case_replay": 48,
+  "independent_package_replay": true,
+  "before_conformers": 34506,
+  "after_conformers": 34501,
+  "storage": {
+    "before_bytes": 144782536,
+    "after_bytes": 144808836,
+    "saved_bytes": -26300
+  },
+  "recommended_package": "existing exact",
+  "all_context_checks": 5,
+  "neighbor_rmsd_nm": {
+    "before_median": 1.1877860600016574,
+    "after_median": 0.14619238116540054,
+    "median_fraction_reduction": 0.8797657634700138
+  },
+  "full_queue": {
+    "trials": 4453,
+    "refits": 2348,
+    "withheld": 2105,
+    "executed": false
+  },
+  "limitations": [
+    "Independent directional refits, not simultaneous whole-library updates.",
+    "Five direct interpolants each have only one recorded alias.",
+    "All direct successes were smooth angle intervals; no direct bp success in this panel.",
+    "Intermediate fractions, new cross-sections, and preview latency remain unqualified.",
+    "Package grows after recipe and decoder overhead; no promotion."
+  ],
+  "validation": {
+    "focused_tests_passed": 6,
+    "end_to_end_runner_check_cases": 16,
+    "runner_check_scope": "Additional overlapping panel; automatic packaging and exact replay succeeded.",
+    "lint": "ruff passed",
+    "review": "seven shared-frame comparisons plus seam close-ups and per-junction deltas"
+  },
+  "prepared_full_root": ".development-artifacts/corner-continuity-full-20261202-v2"
+}

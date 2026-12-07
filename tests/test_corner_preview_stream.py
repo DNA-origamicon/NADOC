@@ -27,7 +27,9 @@ def test_stream_delivers_guide_progress_and_complete_native_candidate_without_mu
         ready = next(row for row in events if row['type'] == 'ready')
         assert ready['candidate']['provisional'] is True
         assert events.index(ready) < len(events) - 1
-        assert events[-1]['score']['geometry_pending'] is True
+        assert events[-1]['score']['geometry_pending'] is False
+        if events[-1]['score'].get('geometry_valid'):
+            assert any(row['type'] == 'placement' for row in events)
         progress = [row['percent'] for row in events if row['type'] == 'progress']
         assert progress == sorted(progress) and progress[-1] == 100
         assert all(row['remaining_seconds'] is None for row in events

@@ -68,7 +68,7 @@ def evaluate_corner_preview(source, inputs, *, on_progress=None, check_cancel=No
         after = {**geometry(candidate), 'display_topology':display_topology(candidate),
                  'component_kind':'corner-preview-dna','component_version':1,
                  'provisional':True,'representation':'native-full-v1','units':'nm','seam_inserts':[]}
-        detail = 'Corner shape ready. Molecular placement will be checked in the background after Apply.'
+        detail = 'Corner shape ready. Library placement and molecular checks run in the background.'
         progress(100, 100, 'Corner preview ready')
         return {'candidate': after, 'feature_id': entry.id,
                 'junction_review_required': True, '_validation': validation}, candidate

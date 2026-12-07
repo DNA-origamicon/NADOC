@@ -92,6 +92,8 @@ def commit(body, feature_id=None):
                 or owner.revision != body.expected_revision):
             raise HTTPException(409, detail='The Corner preview does not match these inputs. Calculate it again.')
         candidate, packet = pickle.loads(payload)
+        from backend.library.corner_validated_result import geometry_for_apply
+        validated_geometry = geometry_for_apply(candidate)
         with state._lock:
             require_current()
         revision = state.set_design(candidate, expected_source=owner.source,
@@ -105,11 +107,11 @@ def commit(body, feature_id=None):
     response = _design_response(candidate, packet['_validation'], normalize_legacy=False,
         preserve_feature_log_id=packet['feature_id'], full_feature_log=feature_id is not None,
         revision=revision)
-    geometry = packet['candidate']
+    geometry = validated_geometry or packet['candidate']
     response.update({key: geometry[key] for key in ('nucleotides', 'helix_axes',
         'straight_positions_by_helix', 'straight_helix_axes')})
     response['corner'] = {'feature_id': packet['feature_id'], 'junction_review_required': True,
-                          'reused_preview': True}
+                          'reused_preview': True, 'reused_validated_geometry': validated_geometry is not None}
     from backend.api.corner_background import inspect
     response['corner_background'] = inspect(candidate)['corner_background']
     removed = getattr(packet['_validation'], 'auto_removed_features', [])

@@ -7,6 +7,15 @@ use algorithm 5 for square lattices and algorithm 6 for honeycomb, with 60°, 75
 construction offsets, bounded construction alternatives and native atomic fitting.
 See [the completed oblique panel](#oblique-solve-and-apply-panel--december-5-2026).
 Honeycomb uses [half-layer depths and 30° rolls](#honeycomb-half-layer-depths--december-5-2026).
+For downstream routing, see the [approved preservation validation](performance/join_honeycomb_routing_preserved.md):
+all 41 applied HC cases pass Seamed routing with one covering scaffold, zero screened
+clashes/piercings and independently replayed history. All eight earlier piercing
+failures recover. New commands preserve solved Corner atoms only at matching rigid
+anchors and pass whole-model checks before commit; historical commands retain their
+original geometry. Route from Latest; requests from a historical cursor are refused.
+All 41 Seamless inputs remain infeasible under the existing retained-bond, end-only
+routing rules and extension bounds. The [A/B comparison](performance/join_honeycomb_routing_ab.md)
+records the demonstrated method and subsequent explicit approval.
 Saved algorithms 1–5 retain their original replay behavior. New construction
 does not launch the unsuccessful exact atomic-template lookup worker.
 Identical checked previews are reused within the same source revision and

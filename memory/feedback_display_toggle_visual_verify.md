@@ -34,3 +34,33 @@ Two e2e gotchas that made this hard (both cost multiple runs):
 For a real fixture the FEM solver handles, use `workspace/6hb_curved.nadoc` (tiny synthetic
 scaffolded parts have no duplex core → `predict_shape` now raises a clear "needs a duplex core
 of at least 2 base pairs" ValueError, surfaced as the job's "Failed: …"). See [[project_cando_fem]].
+
+## December 6 correction: empty versus out-of-view versus unrendered
+
+The atomistic Clash check produced blank full-window screenshots and incorrectly
+substituted forced canvas readbacks and mocked detector markers as visual proof.
+Do not repeat this. `frontend/e2e/helpers/viewport_validation.js` is the reusable
+browser-screenshot gate; `src/app/viewport_evidence.js` classifies its evidence.
+
+Required sequence:
+1. Verify the active document and recorded construction operations (e.g. Extrude)
+   and count finite model landmarks. Zero landmarks means **empty-model**.
+2. Verify actual visible model meshes/instances, independently of diagnostic
+   overlays. A populated document with no model meshes is **missing-render-geometry**.
+3. Project model landmarks through the active camera and check near/far clipping
+   and the actual viewport. Populated geometry outside it is **out-of-view**.
+   In-frame points covered by DOM panels are **occluded**. Never call either empty.
+4. Capture the browser-composited canvas and full window without forcing a direct
+   render or substituting render-target/canvas readback. Require model pixels near
+   unobscured projected landmarks. In-frame geometry with no such pixels is
+   **not-visibly-rendered**, a failure to investigate, not a framing success.
+5. Exercise negative controls: genuinely empty document, deliberately offscreen
+   camera, then restore the camera and establish visible structure. Keep the same
+   camera for the feature's OFF/ON/OFF comparison and inspect the full-window PNGs.
+6. Require the real backend response for feature acceptance. Mocked responses
+   establish only renderer contracts. An overlay pixel count cannot establish
+   that the underlying model is visible. Check feature history in the screenshot
+   as well as the API. Record saved/reopened history and replay for authored fixtures.
+
+An offscreen render may help diagnosis but must never replace missing visible
+browser evidence. If screenshot delivery remains blank, report NOT VERIFIED IN APP.

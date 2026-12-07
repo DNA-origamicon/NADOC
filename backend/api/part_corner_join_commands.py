@@ -54,14 +54,15 @@ def recorded_candidate(source, candidate, params):
     return history.design
 
 
-def geometry_report(design, seam_ids, moving_ids, fixed_ids, *, added_crossover_ids=(), details=False):
+def geometry_report(design, seam_ids, moving_ids, fixed_ids, *, added_crossover_ids=(), details=False, model=None):
     import numpy as np
     from backend.core.atomistic import build_atomistic_model
     from backend.core.atomistic_validation import CLASH_NM
     from backend.core.corner_seam_clashes import find_clashes
     from backend.core.ring_piercing import piercing_report
 
-    model = build_atomistic_model(design)
+    if model is None:
+        model = build_atomistic_model(design)
     points = np.array([[a.x, a.y, a.z] for a in model.atoms])
     clashes = find_clashes(
         points, np.isfinite(points).all(1), model.bonds, CLASH_NM, 100000

@@ -1,0 +1,140 @@
+{
+  "date": "2026-12-03",
+  "operation": "corner.representative_consolidation",
+  "scope": "Isolated A/B existing HC6/14 and square4/16; no production changes",
+  "sweep_metrics": {
+    "refit": {
+      "completed": 2348,
+      "accepted": 2287,
+      "raw_accepted": 37,
+      "projected_accepted": 2250
+    },
+    "interpolate": {
+      "completed": 2105,
+      "accepted": 294,
+      "raw_accepted": 62,
+      "projected_accepted": 232
+    }
+  },
+  "sweep_package_replay_receipt_present": false,
+  "sweep_recipe_storage_growth_bytes": 274940,
+  "pilot": {
+    "label": "A/B diagnostic; not authored or approved production geometry",
+    "configurations": [
+      {
+        "configuration": "hc-a35-d0-bp87",
+        "before": 24,
+        "after": 18,
+        "endpoint_classes": 18,
+        "merged_classes": 6,
+        "removed_conformers": 6,
+        "refitted_representatives": 0,
+        "contexts": 3,
+        "baseline_invalid_contexts": 0
+      },
+      {
+        "configuration": "hc-a35-d0-bp96",
+        "before": 23,
+        "after": 17,
+        "endpoint_classes": 17,
+        "merged_classes": 6,
+        "removed_conformers": 6,
+        "refitted_representatives": 0,
+        "contexts": 3,
+        "baseline_invalid_contexts": 0
+      },
+      {
+        "configuration": "square-a115-d0-bp119",
+        "before": 30,
+        "after": 16,
+        "endpoint_classes": 15,
+        "merged_classes": 10,
+        "removed_conformers": 14,
+        "refitted_representatives": 0,
+        "contexts": 3,
+        "baseline_invalid_contexts": 0
+      },
+      {
+        "configuration": "square-a115-d0-bp107",
+        "before": 33,
+        "after": 19,
+        "endpoint_classes": 19,
+        "merged_classes": 13,
+        "removed_conformers": 14,
+        "refitted_representatives": 0,
+        "contexts": 3,
+        "baseline_invalid_contexts": 0
+      }
+    ],
+    "removed_conformers": 40,
+    "before_conformers": 34506,
+    "after_conformers": 34466,
+    "before_bytes": 144782536,
+    "after_bytes": 144671253,
+    "saved_bytes": 111283,
+    "replayed": true
+  },
+  "panel_before": 110,
+  "panel_after": 70,
+  "recorded_contexts": 12,
+  "refit_candidates_considered": 18,
+  "refit_representatives_selected": 0,
+  "endpoint_class_distribution_after": {
+    "one_representative": 68,
+    "two_representatives": 1
+  },
+  "evidence_root": ".development-artifacts/corner-representative-pilot-20261203-v3",
+  "full_queue_configurations": 1230,
+  "full_queue_executed": true,
+  "limits": [
+    "All 1,230 redundant configurations evaluated/replayed; previously single-representative classes retained unchanged.",
+    "Joint alias-context checks cover recorded models only, not unseen cross-sections.",
+    "Class order is greedy and assignment search bounded at 500; no global minimum claim.",
+    "Different ordered endpoint or chemistry classes remain separate.",
+    "The interpolation package lacks a final package-replay receipt; it is not used as the consolidation source."
+  ],
+  "validation": {
+    "focused_tests_passed": 3,
+    "lint": "ruff passed",
+    "saved_package_readback": "all numeric arrays exact",
+    "review": "whole-model and seam A/B images; all per-junction comparisons retained"
+  },
+  "full_result": {
+    "verified": true,
+    "cases": 1230,
+    "before_conformers": 34506,
+    "after_conformers": 22736,
+    "aliases_preserved": 46650,
+    "endpoint_classes": 22718,
+    "representatives_per_class": {
+      "1": 22700,
+      "2": 18
+    },
+    "representative_sources": {
+      "original": 10885,
+      "refit": 10
+    },
+    "retained_multi_variant_classes": 12,
+    "contexts": {
+      "total": 3512,
+      "changed_passing": 3512
+    },
+    "saved_bytes": 34239430,
+    "checked_input_files": 13315,
+    "files": {
+      "manifest.json": "a2d91856caef4e3fef9cca73d956f999f0a629c755e19f64ced40ff09b290fcc",
+      "summary.json": "45e9a718c8822b611e7749beaa7e2d9bdabc13b394479aeebc16526d3db4f8fd",
+      "representatives.npz": "7cd95da4628185bd7c5070fa32bbb551aaf84ccf466876ca184f8162b844c09d",
+      "representatives.json.gz": "0839112eddd3bed85c5fccf4b6eb913fbcd0531676044ca3c8d9cdcc6e4551ed"
+    },
+    "verifier_sha256": "f5b7103f2377e7ee3f0d2cf7ff38b846c545b4f856e360c981cee00cf29646c9"
+  },
+  "full_evidence_root": ".development-artifacts/corner-representative-full-20261203",
+  "future_development": {
+    "status": "deferred_by_user",
+    "task": "Joint multi-context refits for 18 retained two-representative classes",
+    "clash_classes": 18,
+    "piercing_classes": 12,
+    "dedicated_refit_candidates_available": 0
+  }
+}

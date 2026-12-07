@@ -80,6 +80,22 @@ class ComponentClosure:
         self.all_branch_offsets = np.asarray([b[2] for b in self.branch_offsets]).reshape(-1, 3)
         self.all_branch_owners = np.asarray([
             b[3] if b[3] is not None else -1 for b in self.branch_offsets], dtype=np.int64)
+        self.coordinate_args = None
+
+    def _prepare_native_arguments(self):
+        # Single-entry native containers avoid recursively unboxing nested
+        # tuples/typed lists on every optimizer callback.
+        self.coordinate_args = List([(
+            self.original, self.variable_start, self.compiled_bodies,
+            self.compiled_body_offsets, self.compiled_pivots, self.free,
+            self.branch_array, self.all_branch_offsets, self.all_branch_owners)])
+        self.pose_args = List([(
+            self.x0, self.variable_start, self.compiled_rigid, self.compiled_offsets,
+            self.compiled_branches, self.compiled_branch_offsets, self.branch_array, self.free)])
+        self.empty_environment = np.empty((0, 3))
+        self.empty_candidates = np.empty(0, dtype=np.int64)
+        self.empty_offsets = np.zeros(len(self.movable) + 1, dtype=np.int64)
+        self.objective_bounds = np.array([[np.inf] * 3, [-np.inf] * 3])
 
     def coordinates(self, x):
         poses = x[:self.variable_start].reshape(-1, 6)
@@ -91,18 +107,22 @@ class ComponentClosure:
         return xyz, rotations
 
     def objective(self, x):
-        xyz, rotations = self.coordinates(x)
-        cost, gradient = compiled.local_gradient(xyz, self.bridges, self.pairs, 2.)
+        if self.coordinate_args is None:
+            self._prepare_native_arguments()
+        rotations = Rotation.from_rotvec(x[:self.variable_start].reshape(-1, 6)[:, 3:]).as_matrix()
+        xyz, cost, gradient = compiled.objective_local(
+            x, rotations, self.coordinate_args, self.bridges, self.pairs,
+            self.movable, self.objective_bounds, 2.)
+        data, candidates, offsets = self.empty_environment, self.empty_candidates, self.empty_offsets
         if self.environment is not None:
-            if self.query_bounds is None:
-                self.query_bounds = np.array([[np.inf] * 3, [-np.inf] * 3])
-            compiled.extend_query_bounds(xyz, self.movable, self.query_bounds)
-            cost += self.environment.accumulate(xyz, self.movable, gradient)
-        penalty, gradient = compiled.pose_gradient(
-            x, self.x0, self.variable_start, self.compiled_rigid, self.compiled_offsets,
-            rotations, self.compiled_branches, self.compiled_branch_offsets,
-            self.branch_array, self.free, gradient, 2.)
-        return cost+penalty, gradient
+            self.query_bounds = self.objective_bounds
+            if self.environment.n and len(self.movable):
+                self.environment.prepare(xyz, self.movable)
+                data, candidates, offsets = (self.environment.data,
+                    self.environment.candidates, self.environment.offsets)
+        return compiled.objective_finish(
+            x, rotations, xyz, cost, gradient, self.pose_args,
+            self.movable, data, candidates, offsets, 2.)
 
 
 def close_component(model, *, max_iterations=400, environment=None):

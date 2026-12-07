@@ -55,10 +55,11 @@ def test_corner_edit_previews_its_prefix_and_replays_later_corners_without_publi
         async def collect():
             return [json.loads(chunk) async for chunk in response.body_iterator]
         events = asyncio.run(collect())
-        assert events[-1]['type'] == 'ready', events[-1]
-        assert events[-1]['feature_id'] == selected.id
+        ready = next(row for row in events if row['type'] == 'ready')
+        assert events[-1]['type'] == 'score'
+        assert ready['feature_id'] == selected.id
         assert [e for e in events if e['type'] == 'guide']
-        body = body.model_copy(update={'preview_token': events[-1]['preview_token']})
+        body = body.model_copy(update={'preview_token': ready['preview_token']})
         def forbidden(*args, **kwargs):
             raise AssertionError('Apply must reuse the evaluated recipe and geometry')
         with monkeypatch.context() as patch:
@@ -66,8 +67,10 @@ def test_corner_edit_previews_its_prefix_and_replays_later_corners_without_publi
             patch.setattr('backend.api.crud._design_response_with_geometry', forbidden)
             result = edit_corner(selected.id, body)
         assert result['corner']['reused_preview'] is True
-        assert result['nucleotides'] == events[-1]['candidate']['nucleotides']
-        assert result['helix_axes'] == events[-1]['candidate']['helix_axes']
+        from backend.library.corner_validated_result import geometry_for_apply
+        expected = geometry_for_apply(state.get_or_404()) or ready['candidate']
+        assert result['nucleotides'] == expected['nucleotides']
+        assert result['helix_axes'] == expected['helix_axes']
         updated = state.get_or_404()
         assert updated.helices == candidate.helices
         assert updated.strands == candidate.strands

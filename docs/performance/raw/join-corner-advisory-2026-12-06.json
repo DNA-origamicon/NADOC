@@ -1,0 +1,837 @@
+{
+  "date": "2026-12-06",
+  "scope": "Native angle-only status policy; no atom placement or library qualification changes",
+  "browser": {
+    "HC1": {
+      "result": {
+        "key": "39b5fbbc174f4f799be2ab4114691d997814aa1f314b1e89a735dfbd9766033a",
+        "version": "39b5fbbc174f4f799be2ab4114691d997814aa1f314b1e89a735dfbd9766033a:complete",
+        "status": "complete",
+        "validation_scope": "native-structural-v1",
+        "screen": {
+          "passed": false,
+          "severe_contact_found": false,
+          "ring_piercing_found": false,
+          "backbone_bonds_pass": true,
+          "min_backbone_bond_nm": 0.13571688243994376,
+          "max_backbone_bond_nm": 0.18638995071381825,
+          "bridge_angles_pass": false,
+          "max_bridge_angle_deviation_deg": 76.4
+        },
+        "diagnostics": {
+          "bridge_angles": {
+            "count_over_20deg": 20,
+            "by_connection": {
+              "lattice_crossover": 20
+            },
+            "checked_by_connection": {
+              "lattice_crossover": 20,
+              "corner_join": 97
+            },
+            "examples": [
+              {
+                "connection": "lattice_crossover",
+                "helix_labels": [
+                  5,
+                  4
+                ],
+                "bp": [
+                  70,
+                  70
+                ],
+                "angle": "O3\u2032\u2013P\u2013O5\u2032",
+                "angle_deg": 180,
+                "target_deg": 103.6,
+                "deviation_deg": 76.4
+              },
+              {
+                "connection": "lattice_crossover",
+                "helix_labels": [
+                  9,
+                  8
+                ],
+                "bp": [
+                  70,
+                  70
+                ],
+                "angle": "O3\u2032\u2013P\u2013O5\u2032",
+                "angle_deg": 180,
+                "target_deg": 103.6,
+                "deviation_deg": 76.4
+              },
+              {
+                "connection": "lattice_crossover",
+                "helix_labels": [
+                  9,
+                  4
+                ],
+                "bp": [
+                  63,
+                  63
+                ],
+                "angle": "O3\u2032\u2013P\u2013O5\u2032",
+                "angle_deg": 180,
+                "target_deg": 103.6,
+                "deviation_deg": 76.4
+              },
+              {
+                "connection": "lattice_crossover",
+                "helix_labels": [
+                  13,
+                  12
+                ],
+                "bp": [
+                  70,
+                  70
+                ],
+                "angle": "O3\u2032\u2013P\u2013O5\u2032",
+                "angle_deg": 180,
+                "target_deg": 103.6,
+                "deviation_deg": 76.4
+              },
+              {
+                "connection": "lattice_crossover",
+                "helix_labels": [
+                  15,
+                  16
+                ],
+                "bp": [
+                  70,
+                  70
+                ],
+                "angle": "O3\u2032\u2013P\u2013O5\u2032",
+                "angle_deg": 180,
+                "target_deg": 103.6,
+                "deviation_deg": 76.4
+              },
+              {
+                "connection": "lattice_crossover",
+                "helix_labels": [
+                  17,
+                  18
+                ],
+                "bp": [
+                  77,
+                  77
+                ],
+                "angle": "O3\u2032\u2013P\u2013O5\u2032",
+                "angle_deg": 180,
+                "target_deg": 103.6,
+                "deviation_deg": 76.4
+              }
+            ]
+          }
+        },
+        "retryable": false,
+        "detail": "Native structural checks complete. Bond-angle deviations retained as diagnostics.",
+        "elapsed_seconds": 23.349587055970915
+      },
+      "observations": [
+        {
+          "condition": "sidebars open",
+          "boxes": {
+            "status": {
+              "x": 1093,
+              "y": 90,
+              "width": 171,
+              "height": 37.59375,
+              "top": 90,
+              "right": 1264,
+              "bottom": 127.59375,
+              "left": 1093
+            },
+            "canvas": {
+              "x": 324,
+              "y": 78,
+              "width": 952,
+              "height": 1014,
+              "top": 78,
+              "right": 1276,
+              "bottom": 1092,
+              "left": 324
+            },
+            "excluded": [
+              {
+                "x": 0,
+                "y": 0,
+                "width": 1600,
+                "height": 40,
+                "top": 0,
+                "right": 1600,
+                "bottom": 40,
+                "left": 0
+              },
+              {
+                "x": 324,
+                "y": 40,
+                "width": 952,
+                "height": 38,
+                "top": 40,
+                "right": 1276,
+                "bottom": 78,
+                "left": 324
+              },
+              {
+                "x": 1320,
+                "y": 40,
+                "width": 280,
+                "height": 1052,
+                "top": 40,
+                "right": 1600,
+                "bottom": 1092,
+                "left": 1320
+              },
+              {
+                "x": 1276,
+                "y": 40,
+                "width": 44,
+                "height": 1052,
+                "top": 40,
+                "right": 1320,
+                "bottom": 1092,
+                "left": 1276
+              },
+              {
+                "x": 0,
+                "y": 40,
+                "width": 280,
+                "height": 1052,
+                "top": 40,
+                "right": 280,
+                "bottom": 1092,
+                "left": 0
+              },
+              {
+                "x": 280,
+                "y": 40,
+                "width": 44,
+                "height": 1052,
+                "top": 40,
+                "right": 324,
+                "bottom": 1092,
+                "left": 280
+              }
+            ]
+          }
+        },
+        {
+          "condition": "right sidebar collapsed",
+          "boxes": {
+            "status": {
+              "x": 1373,
+              "y": 90,
+              "width": 171,
+              "height": 37.59375,
+              "top": 90,
+              "right": 1544,
+              "bottom": 127.59375,
+              "left": 1373
+            },
+            "canvas": {
+              "x": 604,
+              "y": 78,
+              "width": 952,
+              "height": 1014,
+              "top": 78,
+              "right": 1556,
+              "bottom": 1092,
+              "left": 604
+            },
+            "excluded": [
+              {
+                "x": 0,
+                "y": 0,
+                "width": 1600,
+                "height": 40,
+                "top": 0,
+                "right": 1600,
+                "bottom": 40,
+                "left": 0
+              },
+              {
+                "x": 604,
+                "y": 40,
+                "width": 952,
+                "height": 38,
+                "top": 40,
+                "right": 1556,
+                "bottom": 78,
+                "left": 604
+              },
+              {
+                "x": 1556,
+                "y": 40,
+                "width": 44,
+                "height": 1052,
+                "top": 40,
+                "right": 1600,
+                "bottom": 1092,
+                "left": 1556
+              },
+              {
+                "x": 0,
+                "y": 40,
+                "width": 560,
+                "height": 1052,
+                "top": 40,
+                "right": 560,
+                "bottom": 1092,
+                "left": 0
+              },
+              {
+                "x": 560,
+                "y": 40,
+                "width": 44,
+                "height": 1052,
+                "top": 40,
+                "right": 604,
+                "bottom": 1092,
+                "left": 560
+              }
+            ]
+          }
+        },
+        {
+          "condition": "1280px viewport",
+          "boxes": {
+            "status": {
+              "x": 773,
+              "y": 90,
+              "width": 171,
+              "height": 37.59375,
+              "top": 90,
+              "right": 944,
+              "bottom": 127.59375,
+              "left": 773
+            },
+            "canvas": {
+              "x": 604,
+              "y": 78,
+              "width": 352,
+              "height": 814,
+              "top": 78,
+              "right": 956,
+              "bottom": 892,
+              "left": 604
+            },
+            "excluded": [
+              {
+                "x": 0,
+                "y": 0,
+                "width": 1280,
+                "height": 40,
+                "top": 0,
+                "right": 1280,
+                "bottom": 40,
+                "left": 0
+              },
+              {
+                "x": 604,
+                "y": 40,
+                "width": 352,
+                "height": 38,
+                "top": 40,
+                "right": 956,
+                "bottom": 78,
+                "left": 604
+              },
+              {
+                "x": 1000,
+                "y": 40,
+                "width": 280,
+                "height": 852,
+                "top": 40,
+                "right": 1280,
+                "bottom": 892,
+                "left": 1000
+              },
+              {
+                "x": 956,
+                "y": 40,
+                "width": 44,
+                "height": 852,
+                "top": 40,
+                "right": 1000,
+                "bottom": 892,
+                "left": 956
+              },
+              {
+                "x": 0,
+                "y": 40,
+                "width": 560,
+                "height": 852,
+                "top": 40,
+                "right": 560,
+                "bottom": 892,
+                "left": 0
+              },
+              {
+                "x": 560,
+                "y": 40,
+                "width": 44,
+                "height": 852,
+                "top": 40,
+                "right": 604,
+                "bottom": 892,
+                "left": 560
+              }
+            ]
+          }
+        }
+      ],
+      "errors": []
+    },
+    "HC2": {
+      "result": {
+        "key": "93b2d83e4c50dce23298da5b4c96d5cbcc76ba5db54f3faad634807a265ef139",
+        "version": "93b2d83e4c50dce23298da5b4c96d5cbcc76ba5db54f3faad634807a265ef139:issues",
+        "status": "issues",
+        "retryable": false,
+        "detail": "Autoscaffold would leave invalid HC Join geometry: 108 atom clashes, 2 ring piercings. The existing corner atoms must be revalidated after routing; original design retained.",
+        "elapsed_seconds": 11.463814312999602
+      },
+      "observations": [
+        {
+          "condition": "sidebars open",
+          "boxes": {
+            "status": {
+              "x": 1093,
+              "y": 90,
+              "width": 171,
+              "height": 37.59375,
+              "top": 90,
+              "right": 1264,
+              "bottom": 127.59375,
+              "left": 1093
+            },
+            "canvas": {
+              "x": 324,
+              "y": 78,
+              "width": 952,
+              "height": 1014,
+              "top": 78,
+              "right": 1276,
+              "bottom": 1092,
+              "left": 324
+            },
+            "excluded": [
+              {
+                "x": 0,
+                "y": 0,
+                "width": 1600,
+                "height": 40,
+                "top": 0,
+                "right": 1600,
+                "bottom": 40,
+                "left": 0
+              },
+              {
+                "x": 324,
+                "y": 40,
+                "width": 952,
+                "height": 38,
+                "top": 40,
+                "right": 1276,
+                "bottom": 78,
+                "left": 324
+              },
+              {
+                "x": 1320,
+                "y": 40,
+                "width": 280,
+                "height": 1052,
+                "top": 40,
+                "right": 1600,
+                "bottom": 1092,
+                "left": 1320
+              },
+              {
+                "x": 1276,
+                "y": 40,
+                "width": 44,
+                "height": 1052,
+                "top": 40,
+                "right": 1320,
+                "bottom": 1092,
+                "left": 1276
+              },
+              {
+                "x": 0,
+                "y": 40,
+                "width": 280,
+                "height": 1052,
+                "top": 40,
+                "right": 280,
+                "bottom": 1092,
+                "left": 0
+              },
+              {
+                "x": 280,
+                "y": 40,
+                "width": 44,
+                "height": 1052,
+                "top": 40,
+                "right": 324,
+                "bottom": 1092,
+                "left": 280
+              }
+            ]
+          }
+        },
+        {
+          "condition": "right sidebar collapsed",
+          "boxes": {
+            "status": {
+              "x": 1373,
+              "y": 90,
+              "width": 171,
+              "height": 37.59375,
+              "top": 90,
+              "right": 1544,
+              "bottom": 127.59375,
+              "left": 1373
+            },
+            "canvas": {
+              "x": 604,
+              "y": 78,
+              "width": 952,
+              "height": 1014,
+              "top": 78,
+              "right": 1556,
+              "bottom": 1092,
+              "left": 604
+            },
+            "excluded": [
+              {
+                "x": 0,
+                "y": 0,
+                "width": 1600,
+                "height": 40,
+                "top": 0,
+                "right": 1600,
+                "bottom": 40,
+                "left": 0
+              },
+              {
+                "x": 604,
+                "y": 40,
+                "width": 952,
+                "height": 38,
+                "top": 40,
+                "right": 1556,
+                "bottom": 78,
+                "left": 604
+              },
+              {
+                "x": 1556,
+                "y": 40,
+                "width": 44,
+                "height": 1052,
+                "top": 40,
+                "right": 1600,
+                "bottom": 1092,
+                "left": 1556
+              },
+              {
+                "x": 0,
+                "y": 40,
+                "width": 560,
+                "height": 1052,
+                "top": 40,
+                "right": 560,
+                "bottom": 1092,
+                "left": 0
+              },
+              {
+                "x": 560,
+                "y": 40,
+                "width": 44,
+                "height": 1052,
+                "top": 40,
+                "right": 604,
+                "bottom": 1092,
+                "left": 560
+              }
+            ]
+          }
+        },
+        {
+          "condition": "1280px viewport",
+          "boxes": {
+            "status": {
+              "x": 773,
+              "y": 90,
+              "width": 171,
+              "height": 37.59375,
+              "top": 90,
+              "right": 944,
+              "bottom": 127.59375,
+              "left": 773
+            },
+            "canvas": {
+              "x": 604,
+              "y": 78,
+              "width": 352,
+              "height": 814,
+              "top": 78,
+              "right": 956,
+              "bottom": 892,
+              "left": 604
+            },
+            "excluded": [
+              {
+                "x": 0,
+                "y": 0,
+                "width": 1280,
+                "height": 40,
+                "top": 0,
+                "right": 1280,
+                "bottom": 40,
+                "left": 0
+              },
+              {
+                "x": 604,
+                "y": 40,
+                "width": 352,
+                "height": 38,
+                "top": 40,
+                "right": 956,
+                "bottom": 78,
+                "left": 604
+              },
+              {
+                "x": 1000,
+                "y": 40,
+                "width": 280,
+                "height": 852,
+                "top": 40,
+                "right": 1280,
+                "bottom": 892,
+                "left": 1000
+              },
+              {
+                "x": 956,
+                "y": 40,
+                "width": 44,
+                "height": 852,
+                "top": 40,
+                "right": 1000,
+                "bottom": 892,
+                "left": 956
+              },
+              {
+                "x": 0,
+                "y": 40,
+                "width": 560,
+                "height": 852,
+                "top": 40,
+                "right": 560,
+                "bottom": 892,
+                "left": 0
+              },
+              {
+                "x": 560,
+                "y": 40,
+                "width": 44,
+                "height": 852,
+                "top": 40,
+                "right": 604,
+                "bottom": 892,
+                "left": 560
+              }
+            ]
+          }
+        },
+        {
+          "condition": "actual geometry failure",
+          "boxes": {
+            "status": {
+              "x": 918,
+              "y": 90,
+              "width": 346,
+              "height": 82,
+              "top": 90,
+              "right": 1264,
+              "bottom": 172,
+              "left": 918
+            },
+            "canvas": {
+              "x": 604,
+              "y": 78,
+              "width": 672,
+              "height": 1014,
+              "top": 78,
+              "right": 1276,
+              "bottom": 1092,
+              "left": 604
+            },
+            "excluded": [
+              {
+                "x": 0,
+                "y": 0,
+                "width": 1600,
+                "height": 40,
+                "top": 0,
+                "right": 1600,
+                "bottom": 40,
+                "left": 0
+              },
+              {
+                "x": 604,
+                "y": 40,
+                "width": 672,
+                "height": 38,
+                "top": 40,
+                "right": 1276,
+                "bottom": 78,
+                "left": 604
+              },
+              {
+                "x": 1320,
+                "y": 40,
+                "width": 280,
+                "height": 1052,
+                "top": 40,
+                "right": 1600,
+                "bottom": 1092,
+                "left": 1320
+              },
+              {
+                "x": 1276,
+                "y": 40,
+                "width": 44,
+                "height": 1052,
+                "top": 40,
+                "right": 1320,
+                "bottom": 1092,
+                "left": 1276
+              },
+              {
+                "x": 0,
+                "y": 40,
+                "width": 560,
+                "height": 1052,
+                "top": 40,
+                "right": 560,
+                "bottom": 1092,
+                "left": 0
+              },
+              {
+                "x": 560,
+                "y": 40,
+                "width": 44,
+                "height": 1052,
+                "top": 40,
+                "right": 604,
+                "bottom": 1092,
+                "left": 560
+              }
+            ]
+          }
+        }
+      ],
+      "errors": []
+    }
+  },
+  "cleanup": [
+    {
+      "scratch": "/tmp/nadoc-corner-status-ui-qo7d4isc",
+      "scratch_removed": true,
+      "sources": [
+        {
+          "path": ".nadoc-workspace/Join Tests/T-shape_HC1.nadoc",
+          "sha256": "93b6de108e58d07860b824500d87f78389a449081521fa4dcaac568a47d69f41"
+        },
+        {
+          "path": ".nadoc-workspace/Join Tests/T-shape_HC2.nadoc",
+          "sha256": "ca1e1fa58c59676a13c35eac6d836c4be1eff15b15fb654e6a9257d8513a7aa5"
+        }
+      ],
+      "sources_unchanged": true
+    },
+    {
+      "scratch": "/tmp/nadoc-corner-status-ui-ngncnir5",
+      "scratch_removed": true,
+      "sources": [
+        {
+          "path": ".nadoc-workspace/Join Tests/T-shape_HC1.nadoc",
+          "sha256": "93b6de108e58d07860b824500d87f78389a449081521fa4dcaac568a47d69f41"
+        },
+        {
+          "path": ".nadoc-workspace/Join Tests/T-shape_HC2.nadoc",
+          "sha256": "ca1e1fa58c59676a13c35eac6d836c4be1eff15b15fb654e6a9257d8513a7aa5"
+        }
+      ],
+      "sources_unchanged": true
+    }
+  ],
+  "hc1_strict_screen_unchanged": true,
+  "initial_attempt": {
+    "passed": [
+      "HC1"
+    ],
+    "failed": [
+      "HC2"
+    ],
+    "reason": "Expected the older Join-only input. Current HC2 has later routing/stapling and correctly retains its structural warning."
+  },
+  "validation": {
+    "completion_policy": 14,
+    "background": 9,
+    "frontend": 7,
+    "handoff": 5,
+    "worker_retry_failure_rerun": 1,
+    "browser": 2,
+    "ruff": "passed",
+    "smoke": 3
+  },
+  "limits": [
+    "No NAMD or oxDNA relaxation run",
+    "HC2 structural defects remain unresolved",
+    "App flow reopens saved results, not a new Join Apply"
+  ],
+  "visual_review": "Actual visible viewer: upper-right pending spinner, no HC1 completion warning, HC2 contact/piercing disclosure without Retry; sidebars and menus remain uncovered.",
+  "captures_removed": [
+    {
+      "path": ".development-artifacts/corner-advisory-20261206/browser/corner-status-HC1-complete.png",
+      "bytes": 405081,
+      "sha256": "38e321d52b21e995501e5034aa01bea0091fa84464f080beecc804e7854b40f3"
+    },
+    {
+      "path": ".development-artifacts/corner-advisory-20261206/browser/corner-status-HC1-pending.png",
+      "bytes": 409351,
+      "sha256": "beef4b29c4b6a6176a713daba1e44bd42f6b5f7995cd007d6626af1e73076e9d"
+    },
+    {
+      "path": ".development-artifacts/corner-advisory-20261206/browser/corner-status-HC2-pending.png",
+      "bytes": 416038,
+      "sha256": "d7d8c452d5a4d3148a38caffff435576de192c0c21ff7edf6f80ddc4e78c1896"
+    },
+    {
+      "path": ".development-artifacts/corner-advisory-20261206/browser-current/corner-status-HC1-complete.png",
+      "bytes": 405081,
+      "sha256": "38e321d52b21e995501e5034aa01bea0091fa84464f080beecc804e7854b40f3"
+    },
+    {
+      "path": ".development-artifacts/corner-advisory-20261206/browser-current/corner-status-HC1-pending.png",
+      "bytes": 409339,
+      "sha256": "cfcd4390e559099a9f4de979c21d63c0f754cc4212138bed4558e16a1447ce9f"
+    },
+    {
+      "path": ".development-artifacts/corner-advisory-20261206/browser-current/corner-status-HC2-issues.png",
+      "bytes": 422096,
+      "sha256": "8471fe1a612fbc9d337454c50811992c8864c70a3d61e73c8c0168bcc8aec7dc"
+    },
+    {
+      "path": ".development-artifacts/corner-advisory-20261206/browser-current/corner-status-HC2-pending.png",
+      "bytes": 415952,
+      "sha256": "8e1ce50cc7edeb1ac3d938dc0be69f1762873b08024bdbca28e89956c624e097"
+    }
+  ],
+  "capture_bytes_removed": 2882938,
+  "smoke_cleanup": {
+    "scratch": "/tmp/nadoc-join-t-nawijlfl",
+    "removed": true,
+    "warning": "Disposable display SQLite cache-lock fallbacks; native geometry and all console/teardown assertions passed."
+  }
+}

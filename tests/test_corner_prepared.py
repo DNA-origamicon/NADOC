@@ -17,7 +17,8 @@ from backend.core.part_history_contract import assess_part_history
 
 @pytest.mark.slow
 def test_preview_commits_exact_candidate_once_without_rebuilding_and_preserves_replay(monkeypatch):
-    monkeypatch.setattr("backend.api.corner_background.ensure", lambda design, **kw: "queued-test")
+    from backend.library.corner_runtime_store import key_for
+    monkeypatch.setattr("backend.api.corner_background.ensure", lambda design, **kw: key_for(design))
     with hb.scratch_session(LatticeType.HONEYCOMB):
         hb.create_bundle([[0, 0], [0, 1]], 84, lattice=LatticeType.HONEYCOMB, separate_fresh_extrusions=False)
         source, revision = state.copy_for_persist()
@@ -27,8 +28,8 @@ def test_preview_commits_exact_candidate_once_without_rebuilding_and_preserves_r
         async def collect():
             return [json.loads(row) async for row in response.body_iterator]
         events = asyncio.run(collect())
-        ready = events[-1]
-        assert ready['type'] == 'ready', ready
+        ready = next(row for row in events if row['type'] == 'ready')
+        assert events[-1]['type'] == 'score'
         body = body.model_copy(update={'preview_token': ready['preview_token']})
         before = state.get_or_404().model_dump()
         for changes in [{'angle_deg': 75}, {'position_bp': 43}, {'direction_deg': 30},
@@ -57,8 +58,10 @@ def test_preview_commits_exact_candidate_once_without_rebuilding_and_preserves_r
             elapsed = monotonic() - started
         assert elapsed < 2, elapsed
         assert result['corner']['reused_preview']
+        from backend.library.corner_validated_result import geometry_for_apply
+        expected = geometry_for_apply(state.get_or_404()) or ready['candidate']
         for field in ('nucleotides', 'helix_axes', 'straight_positions_by_helix', 'straight_helix_axes'):
-            assert result[field] == ready['candidate'][field]
+            assert result[field] == expected[field]
         candidate = state.get_or_404()
         assert candidate.feature_log[-1].id == ready['feature_id']
         assert candidate.feature_log[-1].post_state_gz_b64

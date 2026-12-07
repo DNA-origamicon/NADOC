@@ -58,6 +58,12 @@ User-authorized clarification: bounded sequence searches for scaffold shift and 
 
 Helical phase constants (`_PHASE_FORWARD`, `_PHASE_REVERSE`, `_SQ_PHASE_FORWARD`, `_SQ_PHASE_REVERSE`) are locked. Never change them without explicit approval.
 
+Solved Join, Corner, and other placement geometry must remain fixed across later
+unrelated operations, including routing and sequence assignment. Fit with
+accommodation for single-stranded base identities and double-stranded base pairs;
+only explicit edits may change an existing solution. Read
+[solved geometry stability](memory/feedback_solved_geometry_stability.md).
+
 ### Molecular-geometry authorization gate
 
 Do not ask the user to choose between molecular placements from prose or aggregate metrics.
@@ -97,7 +103,13 @@ The app is at `http://localhost:5173` when both servers run. See [START.md](STAR
   swap), outside VS Code's scope. Auto pytest workers default to four, Vitest to
   two, native builds under the wrapper to one. Keep existing test-session gates
   and timing thresholds. October 6 overlapping checks exhausted RAM and killed
-  VS Code's process scope; do not raise parallelism to chase the time budget.
+  VS Code's process scope; do not raise ordinary test parallelism to chase the time budget.
+  Dedicated, user-authorized checkpointed batches may use a documented run-specific
+  budget and adaptive worker admission based on host headroom, memory pressure,
+  and reserved worker peaks. Retain the shared serialization lock and an emergency
+  scope backstop; do not treat the ordinary 8 GiB default as a machine-wide limit.
+  Pause new admissions under pressure rather than kill active work for temporary
+  peaks. Record resource revisions and distinguish mixed-concurrency timings.
 
 - All CPD/photoproduct work is experimental and excluded from broader development tests (user clarification, 2026-10-17). Only explicitly requested CPD sessions may select it through the scientific opt-in; other machines need not acquire CPD campaign evidence.
 - Normal test commands validate software only. Physical sampling/convergence and production simulations require a specific user request and `just test-scientific TARGET`; never launch them from change-based selection. See [scientific inventory](docs/scientific_validation.md).
@@ -111,6 +123,7 @@ The app is at `http://localhost:5173` when both servers run. See [START.md](STAR
 - Broaden only when shared infrastructure, dependency changes, unresolved failures or an uncertain impact justify the additional coverage. Keep full sweeps in CI or deliberate regression sessions (`test-regression`, `test-fast`, `test-frontend-all`). Focused passes never advance the full-suite watermark or clear regression debt. Do not repeat broad runs after focused checks pass without new evidence.
 - Geometry/topology change → also load a representative `.nadoc` design and inspect it visually.
 - Never claim a test or app check passed unless it was actually run.
+- Visual validation must distinguish an empty model, missing render geometry, an offscreen/occluded model, and a model present in browser-composited screenshot pixels. Forced canvas readbacks and mocked detector responses cannot substitute for visible app evidence. Run empty/offscreen/restored controls and inspect OFF/ON screenshots with the expected recorded construction visible; see [viewport validation protocol](memory/feedback_display_toggle_visual_verify.md).
 - **Playwright artifact-cleanup gate (binding for every agent):** before invoking Playwright,
   explicitly inventory every file/directory the test can persist outside Playwright's own
   configured report/output directories and identify its cleanup mechanism. Workspace parts and

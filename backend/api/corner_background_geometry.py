@@ -1,7 +1,7 @@
 """Fast canonical base-level display, optionally with exact derived seam poses."""
 
 
-def geometry(design, model=None):
+def geometry(design, model=None, *, native_corners=False):
     from backend.core.design_geometry import (
         _geometry_for_design,
         _positions_by_helix,
@@ -11,7 +11,7 @@ def geometry(design, model=None):
     from backend.core.corner_seam_projection import _project_model
     from backend.core.corner_seam_placement import corner_insert_links
 
-    records = _geometry_for_design(design, _corner_seams=False)
+    records = _geometry_for_design(design, _corner_seams=native_corners)
     if model is not None:
         links = corner_insert_links(design)
         endpoints, inserts = _project_model(model, links)

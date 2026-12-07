@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 
 import numpy as np
+import pytest
 from scipy.spatial import cKDTree
 
 from backend.core.corner_local_environment import LocalEnvironment
@@ -101,10 +102,8 @@ def test_seed_batch_retains_optimizer_steps_and_final_coordinates(monkeypatch):
         )
 
 
-def test_closure_coordinates_cost_and_gradient_match_independent_numpy_oracle():
+def _closure_fixture():
     from backend.core.atomistic import Atom, AtomisticModel
-    from backend.core.corner_seam_closure import ComponentClosure
-    from experiments.corner_seam_closure import ComponentClosure as Oracle
 
     # Read the existing approved fixture; no new construction or saved snapshot.
     path = (
@@ -142,6 +141,14 @@ def test_closure_coordinates_cost_and_gradient_match_independent_numpy_oracle():
         ],
     )
     environment = np.array([[a.x, a.y, a.z] for a in atoms if a.serial not in mapping])
+    return model, environment
+
+
+def test_closure_coordinates_cost_and_gradient_match_independent_numpy_oracle():
+    from backend.core.corner_seam_closure import ComponentClosure
+    from experiments.corner_seam_closure import ComponentClosure as Oracle
+
+    model, environment = _closure_fixture()
     old, new = (
         Oracle(model, environment=environment),
         ComponentClosure(model, environment=environment),
@@ -155,6 +162,65 @@ def test_closure_coordinates_cost_and_gradient_match_independent_numpy_oracle():
             expected, actual = old.objective(x), new.objective(x)
             assert actual[0] == expected[0]
             np.testing.assert_array_equal(actual[1], expected[1])
+
+
+@pytest.mark.parametrize('environment_kind', ['full', 'empty', 'none'])
+def test_fused_objective_retains_optimizer_trajectory_and_dependency_bounds(environment_kind):
+    from scipy.optimize import minimize
+    from backend.core.corner_seam_closure import ComponentClosure
+    from scripts.benchmark_corner_fusion import split_objective
+
+    model, environment = _closure_fixture()
+    if environment_kind == 'empty':
+        environment = np.empty((0, 3))
+    elif environment_kind == 'none':
+        environment = None
+    old, new = [ComponentClosure(model, environment=environment) for _ in range(2)]
+    trajectories = [[], []]
+
+    def measured(callback, trajectory):
+        def evaluate(x):
+            result = callback(x)
+            trajectory.append((x.copy(), result[0], result[1].copy()))
+            return result
+        return evaluate
+
+    results = [minimize(measured(callback, trajectory), problem.x0, jac=True,
+                        method='L-BFGS-B', options={'maxiter': 400, 'ftol': 1e-12, 'gtol': 1e-7})
+               for callback, problem, trajectory in zip(
+                   [lambda x: split_objective(old, x), new.objective], [old, new], trajectories)]
+    assert len(trajectories[0]) == len(trajectories[1])
+    for reference, actual in zip(*trajectories):
+        for a, b in zip(reference, actual):
+            np.testing.assert_array_equal(a, b)
+    for field in ('nit', 'nfev', 'njev', 'fun', 'message', 'success', 'x', 'jac'):
+        np.testing.assert_array_equal(results[0][field], results[1][field])
+    np.testing.assert_array_equal(old.query_bounds, new.query_bounds)
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize('case', ['hc2', 'sq2', 'six', 'square'])
+def test_fusion_preserves_current_full_model_exactly(case, monkeypatch):
+    from backend.core.atomistic import build_atomistic_model
+    from backend.core.models import Design
+    from backend.core.corner_seam_closure import ComponentClosure
+    from backend.core.corner_seam_cache import clear_fit_cache
+    from scripts.benchmark_corner_fusion import split_objective
+
+    path = Path(__file__).parents[1] / 'frontend/src/ui/geometry_review_data/corner-closure.json.gz'
+    with gzip.open(path, 'rt') as stream:
+        primary = json.load(stream)
+    fixture = primary if case == 'six' else primary['controls'][case]
+    source = Design.model_validate(fixture['candidate_design'])
+    before = source.model_dump_json()
+    clear_fit_cache()
+    with monkeypatch.context() as patch:
+        patch.setattr(ComponentClosure, 'objective', split_objective)
+        reference = build_atomistic_model(source)
+    clear_fit_cache()
+    actual = build_atomistic_model(source)
+    assert actual == reference
+    assert source.model_dump_json() == before
 
 
 def test_compiled_stamp_preserves_each_original_matrix_vector_product():

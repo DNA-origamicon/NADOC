@@ -213,3 +213,28 @@ it('discards stale scores and applies without waiting for lookup advice to finis
   expect(d.commit).toHaveBeenCalledOnce()
   expect(request.signal.aborted).toBe(true)
 })
+
+it('displays async library placement but ignores geometry from superseded or closed previews', async () => {
+  const d = setup(); await selected(d)
+  const request = d.requests[0]
+  request.onEvent({ type: 'ready', preview_token: 'first', candidate: { phase: 'native' } })
+  request.onEvent({ type: 'placement', candidate: { phase: 'library' }, score: { value: 100 } })
+  expect(d.preview.full).toHaveBeenLastCalledWith({ phase: 'library' })
+  const field = document.getElementById('corner-positionBp')
+  field.value = '85'; field.dispatchEvent(new Event('input'))
+  request.onEvent({ type: 'placement', candidate: { phase: 'stale' } })
+  expect(d.preview.full).toHaveBeenCalledTimes(2)
+  await vi.advanceTimersByTimeAsync(100)
+  tool.cancel()
+  d.requests[1].onEvent({ type: 'placement', candidate: { phase: 'closed' } })
+  expect(d.preview.full).toHaveBeenCalledTimes(2)
+})
+
+it('shows unresolved validation even when lookup coverage is 100 percent', async () => {
+  const d = setup(); await selected(d)
+  const request = d.requests[0]
+  request.onEvent({ type: 'ready', preview_token: 'pending', candidate: {} })
+  request.onEvent({ type: 'score', score: { value: 100, geometry_pending: false, geometry_valid: false } })
+  expect(document.querySelector('[role=status]').textContent).toContain('geometry unresolved')
+  expect(document.querySelector('.def-btn.primary').disabled).toBe(false)
+})

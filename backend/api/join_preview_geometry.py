@@ -11,14 +11,44 @@ from time import monotonic
 import orjson
 from fastapi import HTTPException
 
+from backend.api import state
 from backend.api.doc_context import get_current_doc
 from backend.library import corner_runtime_store as cache
 
 _entries = OrderedDict()
 _lock = Lock()
+_lookup_slot = Lock()
 MAX_BYTES = 96 * 1024**2
 MAX_ENTRIES = 4
 TTL_SECONDS = 300
+
+
+def lookup(design, body):
+    """Use the Corner worker's exact library and its complete validation gates."""
+    from backend.api.corner_library_worker import evaluate
+    from backend.library.corner_validated_result import geometry_for_apply
+
+    def current():
+        if state.get_or_404().id != body.expected_design_id or state.revision() != body.expected_revision:
+            raise HTTPException(409, detail='Join source changed while solving; preview again.')
+
+    current()
+    if geometry_for_apply(design) is not None:
+        value = cache.load(cache.key_for(design)) or {}
+        return dict(status='verified', reused_cache=True, **value.get('provenance', {}))
+    # Join's native routing already chose its cuts/inserts. A table miss must
+    # retain those choices, not silently run diagnostic topology repairs.
+    if not _lookup_slot.acquire(blocking=False):
+        return dict(status='unverified', fallback_reason='library-worker-busy')
+    try:
+        result = evaluate(design, 90., current, lambda event: None, timeout=30, allow_repair=False)
+    except (OSError, ValueError) as error:
+        result = dict(status='unverified', fallback_reason='library-worker-unavailable',
+                      issues=[{'detail': str(error)[:300]}])
+    finally:
+        _lookup_slot.release()
+    current()
+    return {key: result[key] for key in ('status', 'fallback_reason', 'provider', 'matched', 'total', 'timings', 'issues') if key in result}
 
 
 def component(design, library):

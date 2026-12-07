@@ -24,6 +24,28 @@ def test_cache_key_tracks_geometry_but_not_names_or_history():
     )
 
 
+def test_provider_identity_matches_relative_app_dir_and_spawned_import():
+    import json
+    from pathlib import Path
+    import subprocess
+    import sys
+
+    root = Path(__file__).resolve().parents[1]
+    code = """
+import json
+from backend.api.display_result_cache import provider_version
+from backend.library.corner_runtime_store import runtime_version, key_for
+from backend.core.part_history_contract import create_empty_part
+print(json.dumps([provider_version(), runtime_version(),
+                  key_for(create_empty_part('provider-key', 'SQUARE'))]))
+"""
+    canonical = subprocess.check_output([sys.executable, '-c', code], cwd=root, text=True)
+    relative = subprocess.check_output(
+        [sys.executable, '-c', 'import sys; sys.path.insert(0, "..");' + code],
+        cwd=root / 'frontend', text=True)
+    assert json.loads(relative) == json.loads(canonical)
+
+
 def test_persisted_result_and_pending_export(monkeypatch):
     design = create_empty_part("cache", "SQUARE")
     monkeypatch.setattr(jobs, "applies", lambda _: True)
@@ -75,7 +97,8 @@ def test_real_worker_validates_lookup_and_reuses_identical_model(monkeypatch):
         worker.close()
     result = cache.load(key)
     assert result["status"] == "validated", result
-    assert result["provenance"]["method"] == "exact-lookup"
+    assert result["provenance"]["method"] == "compact-library"
+    assert result['validation_scope'] == 'seams-and-whole-v1'
     records = result["geometry"]["nucleotides"]
     assert any(record.get("corner_inserts") for record in records)
     assert all(
@@ -137,6 +160,8 @@ def test_failed_worker_cleanup_releases_queue_and_preserves_preview(monkeypatch)
     assert not jobs._jobs
     value = cache.load(cache.key_for(design))
     assert value["status"] == "issues"
+    assert value['retryable'] is True
+    assert jobs.summary(cache.key_for(design), value)['retryable'] is True
     assert value["geometry"]["nucleotides"] == ["preview"]
     assert doc_context.get_current_doc() not in jobs._jobs
 

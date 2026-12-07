@@ -73,7 +73,7 @@ export function initCornerTool({ store, selectionManager, scene, designRenderer,
   function change(next) {
     invalidate(); values = next
     if (!source || !cluster) return
-    popup.score?.({ pending: true, coverage: 'Checking exact lookup coverage…', routing: 'Checking native routing…', geometry: 'Pending — full geometry validation starts after Apply.', geometry_pending: true })
+    popup.score?.({ pending: true, coverage: 'Checking exact lookup coverage…', routing: 'Checking native routing…', geometry: 'Library placement and geometry checks pending…', geometry_pending: true })
     popup.calculating(null, 'Preparing cylinder preview…')
     const epoch = generation
     timer = setTimeout(async () => {
@@ -81,7 +81,18 @@ export function initCornerTool({ store, selectionManager, scene, designRenderer,
       try {
         await calculate(source, parameters(), { signal: controller.signal, onEvent: event => {
           if (epoch !== generation || !opened) return
-          if (event.type === 'score') popup.score?.(event.score)
+          if (event.type === 'score') {
+            popup.score?.(event.score)
+            if (ready && !applying && event.score.geometry_pending === false) {
+              popup.ready(event.score.geometry_valid === true ? 'Corner geometry checks passed.'
+                : event.score.geometry_valid === false ? 'Corner geometry unresolved. See score details; Apply uses the normal solver.'
+                  : 'Corner shape ready. Preview checks unavailable; Apply uses the normal solver.')
+            }
+          }
+          if (event.type === 'placement' && !applying) {
+            preview.full(event.candidate)
+            popup.score?.(event.score)
+          }
           if (event.type === 'guide') preview.guide(event.guide)
           if (event.type === 'progress') {
             const eta = event.remaining_seconds
@@ -95,9 +106,9 @@ export function initCornerTool({ store, selectionManager, scene, designRenderer,
             previewToken = event.preview_token; ready = true
             popup.score?.({ pending: true, coverage: 'Checking exact lookup coverage…',
               routing: 'Passed native preview routing checks.', motif: 'Checking donor consistency…',
-              geometry: 'Pending — full geometry validation starts after Apply.', geometry_pending: true })
-            popup.ready('Corner shape ready. Placement will be checked after Apply.')
-            // Lookup advice must never hold up an already requested Apply.
+              geometry: 'Checking library placement and whole-model geometry…', geometry_pending: true })
+            popup.ready('Corner shape ready. Geometry checks are running in the background.')
+            // Async validation must never hold up an already requested Apply.
             if (applying) void finishApply()
           }
         } })

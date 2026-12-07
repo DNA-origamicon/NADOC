@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-01",
+  "case_names": [
+    "square-a125-d0-bp124",
+    "hc-a110-d0-bp97",
+    "square-a125-d0-bp125",
+    "hc-a125-d0-bp98"
+  ],
+  "earlier_serial_worker_seconds_sum": 340.75701073382515,
+  "parallel_batch_seconds": 117.76879462902434,
+  "observed_batch_throughput_ratio": 2.893440591009029,
+  "workers": 4,
+  "numerical_threads_per_worker": 1,
+  "all_four_geometry_pass": true,
+  "all_four_independent_exact_replay": true,
+  "focused_tests": 4,
+  "observed_cgroup_memory_peak_bytes_at_sampling": 1803481088,
+  "cgroup_memory_limit_bytes": 8589934592,
+  "limitations": [
+    "Small comparison; serial measurements were historical, not interleaved.",
+    "Numerical thread settings change optimizer trajectories; speed ratio is not pure scheduling speedup.",
+    "Existing completed campaign cases are preserved; new cohort context is recorded and sealed per case.",
+    "Original numerical thread settings reproduced historical cases exactly in parallel but their replay-only batch took 172.25s due oversubscription."
+  ]
+}

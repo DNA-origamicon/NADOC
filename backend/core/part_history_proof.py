@@ -177,6 +177,12 @@ def _assess_recipe(design, *, max_entries, execute, dependencies, checkpoint):
             from backend.core.part_structure import assess_structure
             before_structure = assess_structure(rebuilt, checkpoint=check)
         try:
+            if params.get('join_corner_preservation') == 1 and kind in {
+                    'auto-scaffold-seamed', 'auto-scaffold-seamless'}:
+                from backend.core.scaffold_corner_preservation import prefix_before
+                prefix = prefix_before(design, feature_id)
+                rebuilt = rebuilt.copy_with(feature_log=prefix.feature_log, feature_log_cursor=-1,
+                                            feature_log_sub_cursor=None)
             rebuilt = execute(kind, rebuilt, params)
         except ProofBudgetExceeded as exc:
             issues.append({"code": "command_limit", "feature_id": feature_id, "detail": str(exc)})

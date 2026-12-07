@@ -1,0 +1,56 @@
+{
+  "operation_id": "corner.repair.square60.cut114",
+  "date": "2026-11-30",
+  "label": "A/B diagnostic \u2014 not an authored design or approved production geometry.",
+  "scope": {
+    "lattice": "square",
+    "cross_section": "4x4",
+    "angle_deg": 60,
+    "direction_deg": 0,
+    "cut_bp": 114
+  },
+  "sample_count_per_route": 1,
+  "initial": {
+    "clashes": 6,
+    "piercings": 2
+  },
+  "routes": {
+    "stored-01": {
+      "clashes": 0,
+      "piercings": 0,
+      "selected_paired_templates": 2,
+      "allowed_atoms": 220,
+      "outside_selected_exact": true,
+      "max_displacement_nm": 0.7262051197079374,
+      "seconds": [
+        0.00021468102931976318
+      ]
+    },
+    "joint-0-0": {
+      "clashes": 0,
+      "piercings": 0,
+      "selected_paired_templates": 2,
+      "allowed_atoms": 220,
+      "outside_selected_exact": true,
+      "max_displacement_nm": 0.401516596835447,
+      "seconds": [
+        3.0938684449065477
+      ]
+    }
+  },
+  "independent_replay": {
+    "label": "A/B diagnostic \u2014 not an authored design or approved production geometry.",
+    "exact": true,
+    "trial_count": 2,
+    "native_and_baseline_rebuilt": true,
+    "all_trials_and_verdicts_exact": true
+  },
+  "evidence_root": ".development-artifacts/corner-repair-pilot-20261130",
+  "implementation_manifest_sha256": "f4a054033d6f09a6c2e8d161b415286552f155638d53bab6e102f89a612dbb54",
+  "timing_boundary": "Stored: coordinate application only. Joint: optimization only. Excludes search, copying, screening and rendering; not end-to-end latency or a speedup benchmark.",
+  "limitations": [
+    "Joint optimization groups each hit maxiter=800; geometry passes but optimizer convergence is not established.",
+    "One case only; other cuts, angles and contexts not qualified.",
+    "No production promotion or authored design output."
+  ]
+}

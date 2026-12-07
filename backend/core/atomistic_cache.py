@@ -91,7 +91,9 @@ def build_atomistic_model_cached(
 
     from backend.core.strand_loop_atoms import VERSION as LOOP_ATOMS_VERSION
     from backend.library.corner_runtime_store import validated_model
-    checked_corner = validated_model(design) if not strand_loop_display else None
+    from backend.core.scaffold_corner_preservation import source_key
+    preservation = source_key(design)
+    checked_corner = validated_model(design) if not strand_loop_display and preservation is None else None
     if checked_corner is not None:
         return checked_corner
 
@@ -103,6 +105,7 @@ def build_atomistic_model_cached(
         f"{base_key}:native_seed=shared-v1:fast_bridges={int(fast_bridges)}"
         f":placement={SOURCE}:terminal_t={TERMINAL_T_VERSION}:forced_tt={FORCED_TT_VERSION}"
         f":extension_plane={EXTENSION_PLANE_VERSION}:loop_display={int(strand_loop_display)}:{LOOP_ATOMS_VERSION}"
+        f":scaffold_corners={preservation}"
     )
 
     # Fast path: already built.

@@ -1,22 +1,30 @@
-// Read-only design diagnostics: red backbone clashes and cyan ring piercings.
+// Read-only diagnostics: red atom-proximity markers and cyan ring piercings.
 
 import { getClashes } from '../api/client.js'
 import { Matrix4, Vector3 } from 'three'
 import { atomBaseKey, baseKey, xbKey } from './base_ref.js'
 
 /**
- * PURE: given the clash report's pair list + the renderer's backbone entries,
- * return the subset of entries that sit on a clashing nucleotide.
- *
- * Each clash pair carries two sides { helix_id, bp_index, direction }; a backbone
- * entry is highlighted when its nucleotide matches either side of any pair.
+ * PURE: resolve atomistic pair sides to their exact atom positions. Legacy
+ * bead reports fall back to matching backbone entries by nucleotide identity.
  *
  * @param {Array<{a:object, b:object}>} clashes  report.clashes
  * @param {Array} backboneEntries  designRenderer.getBackboneEntries()
  * @returns {Array} de-duplicated entries to highlight (possibly empty)
  */
 export function clashEntriesFor(clashes, backboneEntries) {
-  if (!clashes?.length || !backboneEntries?.length) return []
+  if (!clashes?.length) return []
+  // Atomistic reports point at the actual offending atoms, including inserts
+  // and extensions. Never substitute their shared helix/bp anchor bead.
+  const atoms = new Map()
+  for (const pair of clashes) for (const side of [pair?.a, pair?.b]) {
+    if (side?.name && side.position?.length === 3 && side.position.every(Number.isFinite)) {
+      const key = side.serial ?? JSON.stringify(side)
+      atoms.set(key, { pos: new Vector3(...side.position) })
+    }
+  }
+  if (atoms.size) return [...atoms.values()]
+  if (!backboneEntries?.length) return []
   const keys = new Set()
   for (const c of clashes ?? []) {
     for (const side of [c?.a, c?.b]) {
@@ -92,6 +100,9 @@ export function initClashOverlay({ store, designRenderer, api = { getClashes } }
     }
     const count = report.count, piercing = report.piercing
     if (_legendText) _legendText.textContent = count === 1 ? '1 clash' : `${count} clashes`
+    if (_legendText) _legendText.title = report.method === 'atomistic-proximity-v1'
+      ? `Nonbonded atoms closer than ${report.threshold_nm} nm. Bonded and 1–3 pairs excluded. Severe proximity is not a prediction of simulation failure.${report.truncated ? ` Showing the nearest ${report.limit} pairs.` : ''}`
+      : ''
     if (_piercingText) _piercingText.textContent = `${piercing.count}${piercing.truncated ? '+' : ''} ${piercing.count === 1 && !piercing.truncated ? 'piercing' : 'piercings'}`
   }
 

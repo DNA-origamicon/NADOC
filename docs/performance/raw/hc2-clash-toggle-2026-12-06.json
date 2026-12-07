@@ -1,0 +1,26 @@
+{
+  "source": ".nadoc-workspace/Join Tests/T-shape_HC2.nadoc",
+  "source_sha256": "2641c2fc2afff15f7273100b9ecfc57be2ae44d2b9ec07f42507a0f6d1015740",
+  "toggle": {
+    "count": 2,
+    "threshold_nm": 0.65,
+    "designed_margin_nm": 2.0,
+    "piercings": 2,
+    "piercings_truncated": false
+  },
+  "same_display_model": {
+    "heavy_atom_contacts": 118,
+    "ring_piercings": 2,
+    "threshold_nm": 0.08
+  },
+  "native_diagnostic": {
+    "heavy_atom_contacts": 118,
+    "ring_piercings": 2,
+    "threshold_nm": 0.08
+  },
+  "elapsed_seconds": 18.049506990995724,
+  "source_unchanged": true,
+  "scratch_removed": true,
+  "method": "Read-only isolated document: call routes_display_geometry.get_clashes(include_piercings=True); capture its unchanged _display_atomistic_model return; run the 0.08 nm heavy-atom screen on that same model; independently check native build.",
+  "scope": "Exact endpoint handler behind the toggle on the saved file; no live-user browser screenshot, coordinate change, threshold change or simulation."
+}

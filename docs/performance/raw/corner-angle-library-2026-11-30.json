@@ -1,0 +1,7239 @@
+{
+  "label": "A/B diagnostic \u2014 not an authored design or approved production geometry.",
+  "rows": [
+    {
+      "angle_deg": 45,
+      "family": "hc",
+      "cases": 21,
+      "small_pass": 20,
+      "large_pass": 17,
+      "mixed_pass": 17,
+      "mixed_rejected": 0,
+      "donor_rejected": 4,
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "mixed_between_template_clashes": 0,
+      "mixed_between_template_piercings": 0,
+      "native_large_median_s": 2.277294808998704,
+      "native_small_median_s": 0.9494174550054595,
+      "native_large_phase_p95_s": 2.362352767959237,
+      "native_large_max_s": 2.36578264599666,
+      "lookup_median_s": 0.7014888559933752,
+      "local_piercings": {
+        "small": 2,
+        "large": 8
+      },
+      "whole_piercings": {
+        "small": 2,
+        "large": 9
+      },
+      "whole_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "cross_strand_piercings": {
+        "small": 2,
+        "large": 9
+      },
+      "between_template_piercings": {
+        "small": 0,
+        "large": 1
+      }
+    },
+    {
+      "angle_deg": 45,
+      "family": "square",
+      "cases": 32,
+      "small_pass": 32,
+      "large_pass": 31,
+      "mixed_pass": 19,
+      "mixed_rejected": 12,
+      "donor_rejected": 1,
+      "mixed_clashes": 30,
+      "mixed_piercings": 12,
+      "mixed_between_template_clashes": 22,
+      "mixed_between_template_piercings": 12,
+      "native_large_median_s": 3.2442130459239706,
+      "native_small_median_s": 0.6870614510262385,
+      "native_large_phase_p95_s": 3.434971072868211,
+      "native_large_max_s": 3.704058605944738,
+      "lookup_median_s": 1.2042187920305878,
+      "local_piercings": {
+        "small": 0,
+        "large": 1
+      },
+      "whole_piercings": {
+        "small": 0,
+        "large": 1
+      },
+      "whole_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "cross_strand_piercings": {
+        "small": 0,
+        "large": 1
+      },
+      "between_template_piercings": {
+        "small": 0,
+        "large": 0
+      }
+    },
+    {
+      "angle_deg": 60,
+      "family": "hc",
+      "cases": 21,
+      "small_pass": 21,
+      "large_pass": 17,
+      "mixed_pass": 17,
+      "mixed_rejected": 0,
+      "donor_rejected": 4,
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "mixed_between_template_clashes": 0,
+      "mixed_between_template_piercings": 0,
+      "native_large_median_s": 2.3229188210098073,
+      "native_small_median_s": 0.9628320010378957,
+      "native_large_phase_p95_s": 2.4298811940243468,
+      "native_large_max_s": 2.49687355698552,
+      "lookup_median_s": 0.6708899930818006,
+      "local_piercings": {
+        "small": 0,
+        "large": 6
+      },
+      "whole_piercings": {
+        "small": 0,
+        "large": 7
+      },
+      "whole_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "cross_strand_piercings": {
+        "small": 0,
+        "large": 7
+      },
+      "between_template_piercings": {
+        "small": 0,
+        "large": 1
+      }
+    },
+    {
+      "angle_deg": 60,
+      "family": "square",
+      "cases": 32,
+      "small_pass": 32,
+      "large_pass": 29,
+      "mixed_pass": 20,
+      "mixed_rejected": 9,
+      "donor_rejected": 3,
+      "mixed_clashes": 22,
+      "mixed_piercings": 2,
+      "mixed_between_template_clashes": 12,
+      "mixed_between_template_piercings": 0,
+      "native_large_median_s": 3.2679283629986458,
+      "native_small_median_s": 0.6378644900396466,
+      "native_large_phase_p95_s": 3.4399117096734697,
+      "native_large_max_s": 3.4523743860190734,
+      "lookup_median_s": 1.1796336149564013,
+      "local_piercings": {
+        "small": 0,
+        "large": 2
+      },
+      "whole_piercings": {
+        "small": 0,
+        "large": 8
+      },
+      "whole_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "cross_strand_piercings": {
+        "small": 0,
+        "large": 2
+      },
+      "between_template_piercings": {
+        "small": 0,
+        "large": 0
+      }
+    },
+    {
+      "angle_deg": 75,
+      "family": "hc",
+      "cases": 21,
+      "small_pass": 17,
+      "large_pass": 10,
+      "mixed_pass": 10,
+      "mixed_rejected": 0,
+      "donor_rejected": 11,
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "mixed_between_template_clashes": 0,
+      "mixed_between_template_piercings": 0,
+      "native_large_median_s": 2.2461713270749897,
+      "native_small_median_s": 1.0251156199956313,
+      "native_large_phase_p95_s": 2.4830598880071193,
+      "native_large_max_s": 2.575009964988567,
+      "lookup_median_s": 0.6504290360026062,
+      "local_piercings": {
+        "small": 8,
+        "large": 12
+      },
+      "whole_piercings": {
+        "small": 9,
+        "large": 14
+      },
+      "whole_clashes": {
+        "small": 0,
+        "large": 2
+      },
+      "cross_strand_piercings": {
+        "small": 8,
+        "large": 13
+      },
+      "between_template_piercings": {
+        "small": 0,
+        "large": 1
+      }
+    },
+    {
+      "angle_deg": 75,
+      "family": "square",
+      "cases": 32,
+      "small_pass": 32,
+      "large_pass": 30,
+      "mixed_pass": 23,
+      "mixed_rejected": 7,
+      "donor_rejected": 2,
+      "mixed_clashes": 37,
+      "mixed_piercings": 12,
+      "mixed_between_template_clashes": 34,
+      "mixed_between_template_piercings": 10,
+      "native_large_median_s": 2.939278202422429,
+      "native_small_median_s": 0.6009881334612146,
+      "native_large_phase_p95_s": 3.1431685395829847,
+      "native_large_max_s": 3.1740815279772505,
+      "lookup_median_s": 1.1692691534990445,
+      "local_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "whole_piercings": {
+        "small": 0,
+        "large": 5
+      },
+      "whole_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "cross_strand_piercings": {
+        "small": 0,
+        "large": 5
+      },
+      "between_template_piercings": {
+        "small": 0,
+        "large": 5
+      }
+    },
+    {
+      "angle_deg": 90,
+      "family": "hc",
+      "cases": 21,
+      "small_pass": 11,
+      "large_pass": 5,
+      "mixed_pass": 5,
+      "mixed_rejected": 0,
+      "donor_rejected": 16,
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "mixed_between_template_clashes": 0,
+      "mixed_between_template_piercings": 0,
+      "native_large_median_s": 2.4477101559750736,
+      "native_small_median_s": 1.0407774769701064,
+      "native_large_phase_p95_s": 2.661745435092598,
+      "native_large_max_s": 2.661779637914151,
+      "lookup_median_s": 0.7739333109930158,
+      "local_piercings": {
+        "small": 7,
+        "large": 16
+      },
+      "whole_piercings": {
+        "small": 12,
+        "large": 25
+      },
+      "whole_clashes": {
+        "small": 0,
+        "large": 6
+      },
+      "cross_strand_piercings": {
+        "small": 3,
+        "large": 11
+      },
+      "between_template_piercings": {
+        "small": 0,
+        "large": 0
+      }
+    },
+    {
+      "angle_deg": 90,
+      "family": "square",
+      "cases": 32,
+      "small_pass": 29,
+      "large_pass": 18,
+      "mixed_pass": 13,
+      "mixed_rejected": 4,
+      "donor_rejected": 15,
+      "mixed_clashes": 22,
+      "mixed_piercings": 6,
+      "mixed_between_template_clashes": 21,
+      "mixed_between_template_piercings": 6,
+      "native_large_median_s": 3.367525083536748,
+      "native_small_median_s": 0.6409370994661003,
+      "native_large_phase_p95_s": 3.5763960163807496,
+      "native_large_max_s": 3.5986562150064856,
+      "lookup_median_s": 1.270617333939299,
+      "local_piercings": {
+        "small": 3,
+        "large": 22
+      },
+      "whole_piercings": {
+        "small": 5,
+        "large": 43
+      },
+      "whole_clashes": {
+        "small": 1,
+        "large": 0
+      },
+      "cross_strand_piercings": {
+        "small": 0,
+        "large": 9
+      },
+      "between_template_piercings": {
+        "small": 0,
+        "large": 0
+      }
+    }
+  ],
+  "scope": {
+    "angles_deg": [
+      45,
+      60,
+      75,
+      90
+    ],
+    "bend_direction_deg": 0,
+    "helix_polarities": "Both; two reciprocal seam strands per paired-duplex template",
+    "periods_bp": {
+      "hc": 21,
+      "square": 32
+    },
+    "cross_sections": {
+      "hc": [
+        6,
+        14
+      ],
+      "square": [
+        4,
+        16
+      ]
+    },
+    "chemistry": "Unchanged donor chemistry; no other sequence/twist/roll/loop/skip qualification"
+  },
+  "methodology": "Single warm-code rebuild per phase with cleared result caches. Timing excludes validation, rendering and I/O. Lookup timed only for passing donors; aggregate columns are not paired speedup estimates. Phase p95 is not repeated-operation p95.",
+  "screening": {
+    "severe_contact_nm": 0.08,
+    "excluded_bond_distance_steps": [
+      1,
+      2
+    ],
+    "ring_piercings_allowed": 0,
+    "backbone_nm": [
+      0.1,
+      0.2
+    ],
+    "maximum_bridge_angle_deviation_deg": 20,
+    "isolated_templates": true,
+    "whole_models": true,
+    "truncated": false
+  },
+  "validation": {
+    "cases": 212,
+    "native_models": 424,
+    "mixed_candidates": 156,
+    "table_entries": 3328,
+    "placement_transforms": 2398,
+    "focused_tests_passed": 4,
+    "figures": 25,
+    "review_links": 241,
+    "local_templates_cross_checked": 6638
+  },
+  "tables": [
+    {
+      "family": "hc",
+      "angle_deg": 45,
+      "entries": 358,
+      "small_entries": 120,
+      "large_entries": 238
+    },
+    {
+      "family": "hc",
+      "angle_deg": 60,
+      "entries": 364,
+      "small_entries": 126,
+      "large_entries": 238
+    },
+    {
+      "family": "hc",
+      "angle_deg": 75,
+      "entries": 242,
+      "small_entries": 102,
+      "large_entries": 140
+    },
+    {
+      "family": "hc",
+      "angle_deg": 90,
+      "entries": 136,
+      "small_entries": 66,
+      "large_entries": 70
+    },
+    {
+      "family": "square",
+      "angle_deg": 45,
+      "entries": 624,
+      "small_entries": 128,
+      "large_entries": 496
+    },
+    {
+      "family": "square",
+      "angle_deg": 60,
+      "entries": 592,
+      "small_entries": 128,
+      "large_entries": 464
+    },
+    {
+      "family": "square",
+      "angle_deg": 75,
+      "entries": 608,
+      "small_entries": 128,
+      "large_entries": 480
+    },
+    {
+      "family": "square",
+      "angle_deg": 90,
+      "entries": 404,
+      "small_entries": 116,
+      "large_entries": 288
+    }
+  ],
+  "cases": [
+    {
+      "name": "hc-45-84",
+      "family": "hc",
+      "angle_deg": 45,
+      "plane_bp": 84,
+      "phase_bp": 0,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 1.7401370860170573,
+        "large": 2.277294808998704
+      },
+      "lookup_build_seconds": 0.6627795289969072,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "c98fb5fe6d7ab3fa95b916b58cbb3d1074441bf11b230340345691cf05dd32be",
+        "large": "e48fc00cce077cebd5d9038ce0eab2884fd7037fe6bea6253d46a2902c7b292f"
+      }
+    },
+    {
+      "name": "hc-45-85",
+      "family": "hc",
+      "angle_deg": 45,
+      "plane_bp": 85,
+      "phase_bp": 1,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 0.9189410699764267,
+        "large": 2.287343280040659
+      },
+      "lookup_build_seconds": 0.6861613190267235,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "aeab2153452a0927634cab7b3b8bb7b2002cd08fac4f39bd627eefe9e0f3fc04",
+        "large": "2154680515800a71678c7caf79bcf1bff77516718d45d8273cae0950d9e63745"
+      }
+    },
+    {
+      "name": "hc-45-86",
+      "family": "hc",
+      "angle_deg": 45,
+      "plane_bp": 86,
+      "phase_bp": 2,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 0.908446834073402,
+        "large": 2.3457061930093914
+      },
+      "lookup_build_seconds": 0.8097364589339122,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "53c69c804ec42923eed62e05cbde294b1a252bbfb225ee028ac33fd0f5cdcd0f",
+        "large": "497fe5a605da820b8e8b2e979fbf4c17df6ea42c8633025669c51de3d8c5fd03"
+      }
+    },
+    {
+      "name": "hc-45-87",
+      "family": "hc",
+      "angle_deg": 45,
+      "plane_bp": 87,
+      "phase_bp": 3,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 1.7403149619931355,
+        "large": 2.147154981037602
+      },
+      "lookup_build_seconds": 0.6553592520067468,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "b98464816542f52bb74e2acd9d73448d3803fe6967fdcb7910a4c476d47c1f95",
+        "large": "1a215bd63a23dbb41c7d8fed12876829444aaf0640f0252a3f2b980757d563d5"
+      }
+    },
+    {
+      "name": "hc-45-88",
+      "family": "hc",
+      "angle_deg": 45,
+      "plane_bp": 88,
+      "phase_bp": 4,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 1.7891540699638426,
+        "large": 2.1447490209247917
+      },
+      "lookup_build_seconds": 0.7777490590233356,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "386de97089bb84ce491364c58a9be9e1ae2819462a0aa2c2edd803f5312e40e7",
+        "large": "ebe9bbe6b9441d3feba6c2ca1dd131e871d18aebe88e7afc7bac4be08f993c92"
+      }
+    },
+    {
+      "name": "hc-45-89",
+      "family": "hc",
+      "angle_deg": 45,
+      "plane_bp": 89,
+      "phase_bp": 5,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 1.0213984559522942,
+        "large": 2.2890674429945648
+      },
+      "lookup_build_seconds": 0.6530922109959647,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "489856f3d70d52a38d07917e6289724ea57d5df84ad766c39eeff0de68cb0cbf",
+        "large": "c3024a4646aa2fb671d735bc68a0716bacd68063df43ff24fdf3f1cdc0e3237d"
+      }
+    },
+    {
+      "name": "hc-45-90",
+      "family": "hc",
+      "angle_deg": 45,
+      "plane_bp": 90,
+      "phase_bp": 6,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 0.8018650260055438,
+        "large": 2.3514191519934684
+      },
+      "lookup_build_seconds": 0.8108712589601055,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "024bb778e2cd49db4cf11b085c11e4fc7b07fbb64f0b855d328ef6680ad8feb0",
+        "large": "6adabbbb76a6631a4fbbb7d6ae635f6ac46b3dfbfc0296a7ce82ffea6a29661d"
+      }
+    },
+    {
+      "name": "hc-45-91",
+      "family": "hc",
+      "angle_deg": 45,
+      "plane_bp": 91,
+      "phase_bp": 7,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 1.0235595629783347,
+        "large": 2.321952200960368
+      },
+      "lookup_build_seconds": 0.6504871720680967,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "b90ebe348a14911780b04074abc1baf0948e9d6a951f53de8b58f316f4428e85",
+        "large": "0779e5c711c14c253c3cbf1f80bb87c755fe62a844ab02ea9746cfa8974cad69"
+      }
+    },
+    {
+      "name": "hc-45-92",
+      "family": "hc",
+      "angle_deg": 45,
+      "plane_bp": 92,
+      "phase_bp": 8,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 1.0239420069847256,
+        "large": 2.214107707957737
+      },
+      "lookup_build_seconds": null,
+      "native_pass": {
+        "small": true,
+        "large": false
+      },
+      "mixed_status": "rejected-donor",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 2
+      },
+      "mixed_clashes": null,
+      "mixed_piercings": null,
+      "input_sha256": {
+        "small": "7d8b9b95307e6d88fd8efc484fc707f844901c6060d4d5d5cc64803093a47fd6",
+        "large": "2b30e93dd5d81898ea935229a6687d94fab29a9ec087cffe9c589ff5bf2eac9e"
+      }
+    },
+    {
+      "name": "hc-45-93",
+      "family": "hc",
+      "angle_deg": 45,
+      "plane_bp": 93,
+      "phase_bp": 9,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 0.9184615770354867,
+        "large": 2.1897053370485082
+      },
+      "lookup_build_seconds": null,
+      "native_pass": {
+        "small": true,
+        "large": false
+      },
+      "mixed_status": "rejected-donor",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 2
+      },
+      "mixed_clashes": null,
+      "mixed_piercings": null,
+      "input_sha256": {
+        "small": "9d05816ac148f6eceeb687692b0b58dca00d90c7e1a88d54eb40da91045fac02",
+        "large": "12fb31dd518cb4c19b91122fe539ce012909896e00b7b20c6be1935bb290049b"
+      }
+    },
+    {
+      "name": "hc-45-94",
+      "family": "hc",
+      "angle_deg": 45,
+      "plane_bp": 94,
+      "phase_bp": 10,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 0.9957618491025642,
+        "large": 2.288825074909255
+      },
+      "lookup_build_seconds": 0.7771901050582528,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "86a2f94497d55ed920b1f487f4dc46395ebc3b2fc1a27cb26bda25b27cd2814d",
+        "large": "1262e83eddabbd63954ec6a2a06212baf2392ea06aee5502079bb19c9c2d728e"
+      }
+    },
+    {
+      "name": "hc-45-95",
+      "family": "hc",
+      "angle_deg": 45,
+      "plane_bp": 95,
+      "phase_bp": 11,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 0.9488509469665587,
+        "large": 2.36578264599666
+      },
+      "lookup_build_seconds": 0.7982587669976056,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "3f4e9169c277eac231f7ca1652cf2f395aaf46724a0bc5d6d61d54d7ca8f940a",
+        "large": "9cd63e6de775c9ac0e2ac1768d8e3bcdb86f76cbc235ad8cadf434e292d72fa3"
+      }
+    },
+    {
+      "name": "hc-45-96",
+      "family": "hc",
+      "angle_deg": 45,
+      "plane_bp": 96,
+      "phase_bp": 12,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 0.9813895430415869,
+        "large": 2.2863012040033937
+      },
+      "lookup_build_seconds": 0.6768348870100453,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "8a9c9ed181f09500e99c383fae9b57b64062e8e1bbb88f2904a4b3599453bafc",
+        "large": "7c4c01d547ff9f56196869e44c3ea5bcb7dab660c75971aa53c5bab8baea5db7"
+      }
+    },
+    {
+      "name": "hc-45-97",
+      "family": "hc",
+      "angle_deg": 45,
+      "plane_bp": 97,
+      "phase_bp": 13,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 0.9438466259744018,
+        "large": 2.2149199959822
+      },
+      "lookup_build_seconds": null,
+      "native_pass": {
+        "small": true,
+        "large": false
+      },
+      "mixed_status": "rejected-donor",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 3
+      },
+      "mixed_clashes": null,
+      "mixed_piercings": null,
+      "input_sha256": {
+        "small": "26e04b8ffcda7c287a158f0ceaf26028711629d4922da761e0b8dcc831567718",
+        "large": "f44d0e76a401837f6257489b32d6b48e698783a49a2489afd50e053b9feca4d3"
+      }
+    },
+    {
+      "name": "hc-45-98",
+      "family": "hc",
+      "angle_deg": 45,
+      "plane_bp": 98,
+      "phase_bp": 14,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 0.8941607399610803,
+        "large": 2.192889094003476
+      },
+      "lookup_build_seconds": 0.793089906917885,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "57800d3a46b6b603b34b82544cca5c9aa5dc485276a37fc107767ed2a2adcfbd",
+        "large": "246277b93c44ab5087151faacab54eca3fa272321b57a0f163a922187abfe9d8"
+      }
+    },
+    {
+      "name": "hc-45-99",
+      "family": "hc",
+      "angle_deg": 45,
+      "plane_bp": 99,
+      "phase_bp": 15,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 0.8844956120010465,
+        "large": 2.150096105062403
+      },
+      "lookup_build_seconds": 0.7888307829853147,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "e4106ccadf5f4f2ac197ebb600afa10d5526bab97cc223c913ce138724169c28",
+        "large": "75cabc96909714910a82ade4502108900b5e98f01856539a0cf34bb25ceea64c"
+      }
+    },
+    {
+      "name": "hc-45-100",
+      "family": "hc",
+      "angle_deg": 45,
+      "plane_bp": 100,
+      "phase_bp": 16,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 0.8663205960765481,
+        "large": 2.362352767959237
+      },
+      "lookup_build_seconds": 0.6569572010776028,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "68c48e7bd227965e6de08eed0e57153fd64c3ef2047e9392349d70f010d70e13",
+        "large": "404c72a4f1bdbe4d57bebbbef09f4b226598c4f1ab7fb77b3078529e2c8db09b"
+      }
+    },
+    {
+      "name": "hc-45-101",
+      "family": "hc",
+      "angle_deg": 45,
+      "plane_bp": 101,
+      "phase_bp": 17,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 1.005262191989459,
+        "large": 2.2923634379403666
+      },
+      "lookup_build_seconds": 0.7991693549556658,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "aacd12195a2159cdd761a7e7d466e2c2cc5f5fd1e65ae64cda873441f3d984ed",
+        "large": "9c12eb27900ca173778dbdd7a603f731c310f70445ca6038dad09d47fabec052"
+      }
+    },
+    {
+      "name": "hc-45-102",
+      "family": "hc",
+      "angle_deg": 45,
+      "plane_bp": 102,
+      "phase_bp": 18,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 0.9722431300906464,
+        "large": 2.2122252270346507
+      },
+      "lookup_build_seconds": 0.6654340150998905,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "7d38d77debf82fee9adbaae6d6fe1ce4cd6ee2757184991650586c9507de1e18",
+        "large": "edb12bbfbca5e9222e3581bb2ff4054e7ca98121219ae52e1e6c0a0a0f907bc3"
+      }
+    },
+    {
+      "name": "hc-45-103",
+      "family": "hc",
+      "angle_deg": 45,
+      "plane_bp": 103,
+      "phase_bp": 19,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 0.9494174550054595,
+        "large": 2.1391094839200377
+      },
+      "lookup_build_seconds": null,
+      "native_pass": {
+        "small": false,
+        "large": false
+      },
+      "mixed_status": "rejected-donor",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 2,
+        "large": 2
+      },
+      "mixed_clashes": null,
+      "mixed_piercings": null,
+      "input_sha256": {
+        "small": "ecb053f165b6c54618aef47254bf01053c2c277ba6f6b88749139d1e2bd109ca",
+        "large": "db711791072f6d8a727953f7907d093595f89d89feae8be2ebd59ba7d566225c"
+      }
+    },
+    {
+      "name": "hc-45-104",
+      "family": "hc",
+      "angle_deg": 45,
+      "plane_bp": 104,
+      "phase_bp": 20,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 0.8889499250799417,
+        "large": 2.1686116479104385
+      },
+      "lookup_build_seconds": 0.7014888559933752,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "941808f648a2364ea69246596e5f5b21bb3730cd81b7f68225315d62ab287879",
+        "large": "57410d306fadf6ab8a2374273d197db8ce4c8363c81d36cc92d13edc8ee016ac"
+      }
+    },
+    {
+      "name": "square-45-100",
+      "family": "square",
+      "angle_deg": 45,
+      "plane_bp": 100,
+      "phase_bp": 4,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.6965461270883679,
+        "large": 3.256191390915774
+      },
+      "lookup_build_seconds": 1.1497132979566231,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "66d7ccb0ae11f31d8b2c188ee19496160f5e572c6ac4abbc8e41570f28a5c114",
+        "large": "476f09ed20128f6f658faecf4b76b5a53715f9643b2e3755d790091e3a897131"
+      }
+    },
+    {
+      "name": "square-45-101",
+      "family": "square",
+      "angle_deg": 45,
+      "plane_bp": 101,
+      "phase_bp": 5,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.6790630170144141,
+        "large": 3.340951111051254
+      },
+      "lookup_build_seconds": 1.1771817029220983,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "invalid",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 2,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "49f808f705e865cb55a3f73516c8b47b25ef14ead55f6a067d44e314f8cb4db1",
+        "large": "f7dc09414bc26bf81967d85fe2c1a428d6ea45d37da130359a833f986a56c840"
+      }
+    },
+    {
+      "name": "square-45-102",
+      "family": "square",
+      "angle_deg": 45,
+      "plane_bp": 102,
+      "phase_bp": 6,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.6340100590605289,
+        "large": 3.2717816829681396
+      },
+      "lookup_build_seconds": 1.2042187920305878,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "3ecd1d192a718bf8117dcbe1444e6aae2822d99325845cf464aa686f60658a24",
+        "large": "9488c5617db7888aa2223a58914c47534f8eccebd6236cfb3494bc94cf7b56b4"
+      }
+    },
+    {
+      "name": "square-45-103",
+      "family": "square",
+      "angle_deg": 45,
+      "plane_bp": 103,
+      "phase_bp": 7,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.6446999260224402,
+        "large": 3.044132206006907
+      },
+      "lookup_build_seconds": 1.3095171130262315,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "4071797a333ac99c4686d68c63d71a1e9c7569a5d0ac47a51a973c99a7f1845d",
+        "large": "1a1cde06256bc281c2d299205922e7f33723627403520b8369a0b44352123784"
+      }
+    },
+    {
+      "name": "square-45-104",
+      "family": "square",
+      "angle_deg": 45,
+      "plane_bp": 104,
+      "phase_bp": 8,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.44366189697757363,
+        "large": 3.1496934610186145
+      },
+      "lookup_build_seconds": 1.1748867309652269,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "invalid",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 2,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "cd59420d9217629692786f1609bbced15f2cecd5f8f13ee82cf4f4f882d26b2c",
+        "large": "326bc3746ad422dd576555407f74104deb7dadeca5b857d21ea28522a87d99fd"
+      }
+    },
+    {
+      "name": "square-45-105",
+      "family": "square",
+      "angle_deg": 45,
+      "plane_bp": 105,
+      "phase_bp": 9,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.7030558539554477,
+        "large": 3.244104257901199
+      },
+      "lookup_build_seconds": 1.246660807984881,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "12693e3d41f1a842b615bd7e8e1626ba997e383d6918324f758519ba7880f87f",
+        "large": "b17094d4145a4af63a88e8c4e267ae0db46ef63030afa221cb22651960e7fc52"
+      }
+    },
+    {
+      "name": "square-45-106",
+      "family": "square",
+      "angle_deg": 45,
+      "plane_bp": 106,
+      "phase_bp": 10,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.7113112569786608,
+        "large": 3.2952893920009956
+      },
+      "lookup_build_seconds": 1.3240966419689357,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "invalid",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 2,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "0eeeda492278fa8ce9919cfd2ebcd5adb03294f490a8c9c2b23e778d06dae268",
+        "large": "7e0d09a1784b30685e50309d52c7a560859a61457289f0a8d6db996b15d284a0"
+      }
+    },
+    {
+      "name": "square-45-107",
+      "family": "square",
+      "angle_deg": 45,
+      "plane_bp": 107,
+      "phase_bp": 11,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.6200217410223559,
+        "large": 3.3282562410458922
+      },
+      "lookup_build_seconds": 1.1394327019806951,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "18f20ca2fd2ce728a434592459469b28432f5c7a0289eeb1af2a769b7ae3f066",
+        "large": "cc90c5c889b1d0da201c5bcd0a0795bf8a6c4fbcdba282e0f84f1114316e8d0e"
+      }
+    },
+    {
+      "name": "square-45-108",
+      "family": "square",
+      "angle_deg": 45,
+      "plane_bp": 108,
+      "phase_bp": 12,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.6122958139749244,
+        "large": 3.242213253979571
+      },
+      "lookup_build_seconds": 1.2287297430448234,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "90a1233298bbe26ceae67c4b4125764d807a56d5818d406f1648474a21beeb14",
+        "large": "1b7019d229c9bab3492b7e355c2aa37a9dae6e16f1a4fd5d7d8bb4c28d596498"
+      }
+    },
+    {
+      "name": "square-45-109",
+      "family": "square",
+      "angle_deg": 45,
+      "plane_bp": 109,
+      "phase_bp": 13,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.5858306679874659,
+        "large": 3.23979481193237
+      },
+      "lookup_build_seconds": 1.1502060119528323,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "c8829ec58b89ff902638f42f2c2c6fbbdfc8011cfd1e484b40f7794ead8eabde",
+        "large": "809d5aaeec8cb8fc91b77fd5e570d71ea192df02da75755700850ee56be0ba19"
+      }
+    },
+    {
+      "name": "square-45-110",
+      "family": "square",
+      "angle_deg": 45,
+      "plane_bp": 110,
+      "phase_bp": 14,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.699989696033299,
+        "large": 3.244321833946742
+      },
+      "lookup_build_seconds": 1.3397867149906233,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "35f20628ea06fde5f052b9642b1261a2434d549daae63eb017d2a2fd7848824a",
+        "large": "2846fde9e557948b7504e40db5b9dfefae6dbb4e13747dde50035f05f48be8f7"
+      }
+    },
+    {
+      "name": "square-45-111",
+      "family": "square",
+      "angle_deg": 45,
+      "plane_bp": 111,
+      "phase_bp": 15,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.7889991119736806,
+        "large": 3.3580033889738843
+      },
+      "lookup_build_seconds": 1.1726309059886262,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "e10497761d7b6b719685fa8c478ed56dd723eb85ecebf7e3b31b8d6fcd92fb67",
+        "large": "93f4788e086b08eab9ee61b9846292a62849a0d8d49ebeec46aedd06ccc2631c"
+      }
+    },
+    {
+      "name": "square-45-112",
+      "family": "square",
+      "angle_deg": 45,
+      "plane_bp": 112,
+      "phase_bp": 16,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.8165130680426955,
+        "large": 3.4241832490079105
+      },
+      "lookup_build_seconds": 1.3009084839140996,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "invalid",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 2,
+      "mixed_piercings": 2,
+      "input_sha256": {
+        "small": "ca29bbdd7464138dccd81b4ed5c099fcb99fb5a554c4ebf0c17270f5ca07250c",
+        "large": "63b6cd1d3092f3283482399e308c30955c287486dc2e19e0e0089a81c674e4b9"
+      }
+    },
+    {
+      "name": "square-45-113",
+      "family": "square",
+      "angle_deg": 45,
+      "plane_bp": 113,
+      "phase_bp": 17,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.6987564479932189,
+        "large": 3.221028620027937
+      },
+      "lookup_build_seconds": null,
+      "native_pass": {
+        "small": true,
+        "large": false
+      },
+      "mixed_status": "rejected-donor",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 1
+      },
+      "mixed_clashes": null,
+      "mixed_piercings": null,
+      "input_sha256": {
+        "small": "8636ec561a2afdd71e10e5deb1d90275d9746df08acc86cdc9962eb09df46f95",
+        "large": "f63f143f65a47ae74cb6f02d560841db4bc7a7dcf257ceb0251f38c24b553450"
+      }
+    },
+    {
+      "name": "square-45-114",
+      "family": "square",
+      "angle_deg": 45,
+      "plane_bp": 114,
+      "phase_bp": 18,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.6292644609929994,
+        "large": 3.08130706299562
+      },
+      "lookup_build_seconds": 1.3019855780294165,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "invalid",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 2,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "46b978639851ed02d60f23ad12fedd0181fcb60974133a9e1f68efe8b0f2c245",
+        "large": "4cde0eac22562626a09e4f126d446e7bfdca8f498cfce5c3a352964f4b6899ec"
+      }
+    },
+    {
+      "name": "square-45-115",
+      "family": "square",
+      "angle_deg": 45,
+      "plane_bp": 115,
+      "phase_bp": 19,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.5842808838933706,
+        "large": 2.97608306305483
+      },
+      "lookup_build_seconds": 1.193642633035779,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "6bbc26068279aa84c7072ebcf9f5bb16678269fcfb904291f5cfe9ecb0271e0a",
+        "large": "3f8e080061202356e0073b328f54033324224de517685fb5776dba3b14b69728"
+      }
+    },
+    {
+      "name": "square-45-116",
+      "family": "square",
+      "angle_deg": 45,
+      "plane_bp": 116,
+      "phase_bp": 20,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.7024298190372065,
+        "large": 3.0902920860098675
+      },
+      "lookup_build_seconds": 1.1817609039135277,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "invalid",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 2,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "cd6207fca0149a76b4c9f5882df2ce86dabd99275922a2b2d429b8619ec039b1",
+        "large": "d3e8e5a99ec1e463a6d1feacf39c6d357f91d768bd07a2f9c2ae38b78f0f7518"
+      }
+    },
+    {
+      "name": "square-45-117",
+      "family": "square",
+      "angle_deg": 45,
+      "plane_bp": 117,
+      "phase_bp": 21,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.64163957699202,
+        "large": 3.704058605944738
+      },
+      "lookup_build_seconds": 1.2613209820119664,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "invalid",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 2,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "a980c7ded3c99fccacc8a8912d46c74416ded7883c0e13c32ea414f219ba1065",
+        "large": "b1e19a9790fd0429297028776681c3d94bcdf322bb9d4400c0065f08ccd70e5b"
+      }
+    },
+    {
+      "name": "square-45-118",
+      "family": "square",
+      "angle_deg": 45,
+      "plane_bp": 118,
+      "phase_bp": 22,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.6338556660339236,
+        "large": 3.3061938220635056
+      },
+      "lookup_build_seconds": 1.3256676850141957,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "4321a5f6f2a9d8624fd9d06431d79ddcec8c0c8cac872eba0b1d53960bca484f",
+        "large": "9ddf0bb53b5326d9ffe5e0c7e4b4c2cbeb588ad036cbc4c3124a8c73edbba396"
+      }
+    },
+    {
+      "name": "square-45-119",
+      "family": "square",
+      "angle_deg": 45,
+      "plane_bp": 119,
+      "phase_bp": 23,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.733259700005874,
+        "large": 3.0626082540256903
+      },
+      "lookup_build_seconds": 1.1989999499637634,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "5727acb3960f718d9aaa5c59c46bc1de776caa968400e87fa017ab19cc829949",
+        "large": "6c8a50f50452f4cffca50938029b52f44e75c5c6665d82d9d10752b2d769139e"
+      }
+    },
+    {
+      "name": "square-45-120",
+      "family": "square",
+      "angle_deg": 45,
+      "plane_bp": 120,
+      "phase_bp": 24,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.663674650946632,
+        "large": 3.258755607996136
+      },
+      "lookup_build_seconds": 1.3121521749999374,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "33cf5095edb0e9955740a29ac464ba8dcc6b67b283d6164e6e136ba34e35723b",
+        "large": "2f9204c6830e5561a0b2c37fa4787bed5a0e773ca4d17a20d8374cbdd3ad7c84"
+      }
+    },
+    {
+      "name": "square-45-121",
+      "family": "square",
+      "angle_deg": 45,
+      "plane_bp": 121,
+      "phase_bp": 25,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.7957568119745702,
+        "large": 3.3135336349951103
+      },
+      "lookup_build_seconds": 1.278219355037436,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "8b2c8fe9c8ca9f2505f47421c23238fa1958f8b41ea5c6dd8d48ca355d6cb385",
+        "large": "78dee50dded96d5a18416498a6dfd61f9fc9721174776bc33c674b7af6480db7"
+      }
+    },
+    {
+      "name": "square-45-122",
+      "family": "square",
+      "angle_deg": 45,
+      "plane_bp": 122,
+      "phase_bp": 26,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.7264535109279677,
+        "large": 3.3499573749722913
+      },
+      "lookup_build_seconds": 1.141880564042367,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "invalid",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 8,
+      "mixed_piercings": 10,
+      "input_sha256": {
+        "small": "b75f92874d238c2a83b806036094e32b684c2d625be5216930b35d126f3458b6",
+        "large": "3e9026e30199240b8b8109e8a32d1afefbc92b8d26985aa665735b4dd9fd7f5b"
+      }
+    },
+    {
+      "name": "square-45-123",
+      "family": "square",
+      "angle_deg": 45,
+      "plane_bp": 123,
+      "phase_bp": 27,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.7760980579769239,
+        "large": 3.2380902360891923
+      },
+      "lookup_build_seconds": 1.2573215389857069,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "9f916bcc5bc37f9fac4f5859411cf3fe4922e7d7564963367e77021294b28a96",
+        "large": "9d104e1735ae614820f4226e0417bfa68150e9fe59669d93b75b7851776a1d95"
+      }
+    },
+    {
+      "name": "square-45-124",
+      "family": "square",
+      "angle_deg": 45,
+      "plane_bp": 124,
+      "phase_bp": 28,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.7194951110286638,
+        "large": 3.0806901489850134
+      },
+      "lookup_build_seconds": 1.207442365004681,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "invalid",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 2,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "7941bfd3f4cf180e7f0890e0afd7292bf1158cdff516dad74de7411275f68075",
+        "large": "a597be4fdc91aaaa40d2d69b3e8e28e1c6c62ef34f436dc37a1dbec5efbf0cdd"
+      }
+    },
+    {
+      "name": "square-45-125",
+      "family": "square",
+      "angle_deg": 45,
+      "plane_bp": 125,
+      "phase_bp": 29,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.6241986349923536,
+        "large": 3.1275388590293005
+      },
+      "lookup_build_seconds": 1.1723551779286936,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "invalid",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 2,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "cc3cf4f24126c916998a710b44c67ce3b8c4b64104ba0d8217246f7a05ced9c1",
+        "large": "c988d5380e5b4fb5d7391f8155123cb8a98252894c8762988e83b807957687b6"
+      }
+    },
+    {
+      "name": "square-45-126",
+      "family": "square",
+      "angle_deg": 45,
+      "plane_bp": 126,
+      "phase_bp": 30,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.6689448619727045,
+        "large": 3.163351127062924
+      },
+      "lookup_build_seconds": 1.1703783459961414,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "60b982dad017422e7a5db65ce56185c25a2707e5163b043bbfda45b7aadd26fa",
+        "large": "b0aedd3a8daed5eba0763e201bb8373bf6e388fe0600dc43230c5141220bd436"
+      }
+    },
+    {
+      "name": "square-45-127",
+      "family": "square",
+      "angle_deg": 45,
+      "plane_bp": 127,
+      "phase_bp": 31,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.6329376759240404,
+        "large": 3.276805258006789
+      },
+      "lookup_build_seconds": 1.3150415640557185,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "invalid",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 2,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "4fc50e25e8cc0a2b1621e697bcbe616f226a9cd6dbbbdaae71e20d39cc625795",
+        "large": "6a7023ae6764ca72e00e3d2b5e214731c6842e124234523469929cf7606a794d"
+      }
+    },
+    {
+      "name": "square-45-128",
+      "family": "square",
+      "angle_deg": 45,
+      "plane_bp": 128,
+      "phase_bp": 0,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.7296447328990325,
+        "large": 3.44815619091969
+      },
+      "lookup_build_seconds": 1.2074241440277547,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "dbf670723f16f915a4a30780e09b78ea462e3dcf71579e6b589f448c4fe85764",
+        "large": "3a3c1fd9301d64f9783e7f0a2ad78b97f75c5acd2b65bc4748170da82102d128"
+      }
+    },
+    {
+      "name": "square-45-129",
+      "family": "square",
+      "angle_deg": 45,
+      "plane_bp": 129,
+      "phase_bp": 1,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.7062357099493966,
+        "large": 3.2502788320416585
+      },
+      "lookup_build_seconds": 1.1746026040054858,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "45ea2a65b0f51c89d068c8faf404a07e831662148e83637c78497bb84ffa91af",
+        "large": "49f9497331acf4cad986c34f9b8029ad9270ced414e5846b710ca2871385e6a1"
+      }
+    },
+    {
+      "name": "square-45-130",
+      "family": "square",
+      "angle_deg": 45,
+      "plane_bp": 130,
+      "phase_bp": 2,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.6950598850380629,
+        "large": 3.1823850219370797
+      },
+      "lookup_build_seconds": 1.203967531095259,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "795a3d6f371d39fd87081eba9cac324cefc2f49fead8933d2233794d35894e58",
+        "large": "363ecd7d11d83d32a04ccb1bcf48d675fbce8713506b274a2861ac44e310a65e"
+      }
+    },
+    {
+      "name": "square-45-131",
+      "family": "square",
+      "angle_deg": 45,
+      "plane_bp": 131,
+      "phase_bp": 3,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.6330463010817766,
+        "large": 3.220896029029973
+      },
+      "lookup_build_seconds": 1.1987471339525655,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "invalid",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 2,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "783bc4019b8e9983c3610b716663d0b1047a5e1277df81f07fc0175ffbac7f08",
+        "large": "fa9fd14679e63dd0b2e0f7a31c96f3e0a0a1d8aee4a4863ec69ade82fd0d9430"
+      }
+    },
+    {
+      "name": "hc-60-84",
+      "family": "hc",
+      "angle_deg": 60,
+      "plane_bp": 84,
+      "phase_bp": 0,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 0.9345684970030561,
+        "large": 2.3274181130109355
+      },
+      "lookup_build_seconds": 0.6620456440141425,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "4573417bb9f6ee87246d36ab8af13a2845ec97a2b1d46e62cc4872a8c688138c",
+        "large": "589cda21b3c29261682a50efb6f71abb56f1f1ae7a7be10043f1e9122368f5f4"
+      }
+    },
+    {
+      "name": "hc-60-85",
+      "family": "hc",
+      "angle_deg": 60,
+      "plane_bp": 85,
+      "phase_bp": 1,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 0.9411180249880999,
+        "large": 2.4002527290722355
+      },
+      "lookup_build_seconds": 0.7900481619872153,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "afedc3c2dd4683bb006ec96ec6a488f3d4babc251c6e1ace66bc17e2fc4bf8d6",
+        "large": "32416009a0ccfd2030d7c7f439699d137f02443d383425a936cd849b5a4e5a34"
+      }
+    },
+    {
+      "name": "hc-60-86",
+      "family": "hc",
+      "angle_deg": 60,
+      "plane_bp": 86,
+      "phase_bp": 2,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 0.9664110970916227,
+        "large": 2.2620544170495123
+      },
+      "lookup_build_seconds": 0.655675919027999,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "7128f384ba6a4937aba1e8f0ddcf6724f58f729eed41d8384ab3652fb781621f",
+        "large": "79a51c57a383f8fccadda7fe3041364c72106127d742fa19fd785bd57b80b659"
+      }
+    },
+    {
+      "name": "hc-60-87",
+      "family": "hc",
+      "angle_deg": 60,
+      "plane_bp": 87,
+      "phase_bp": 3,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 0.8452726340619847,
+        "large": 2.1193553579505533
+      },
+      "lookup_build_seconds": 0.6853820269461721,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "fcd00140f0ad5daf368a86f1778413cdbcbc1eb06d3166e05f0dac79b3837449",
+        "large": "51933449f8961f58501958148d30693478f8587917e702a2c2d93611cc2726af"
+      }
+    },
+    {
+      "name": "hc-60-88",
+      "family": "hc",
+      "angle_deg": 60,
+      "plane_bp": 88,
+      "phase_bp": 4,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 0.9628320010378957,
+        "large": 2.2381435489514843
+      },
+      "lookup_build_seconds": 0.6639679849613458,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "84cc6c95db7cbdbd70bdb32d77a7672e10318c1a684824e858b163f2a36a05f9",
+        "large": "f09dffad23ea9385b1bf519224fbca89cab64aecba90700fb7c1910603e48d37"
+      }
+    },
+    {
+      "name": "hc-60-89",
+      "family": "hc",
+      "angle_deg": 60,
+      "plane_bp": 89,
+      "phase_bp": 5,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 1.0333896400406957,
+        "large": 2.3523855881066993
+      },
+      "lookup_build_seconds": 0.6586703050415963,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "6d5eb70654bd29eb7dd5c72887b3d403336a0e0c30229c507c1e45017da6c765",
+        "large": "2cdd48e5ed106bb2c7cca31285e2fd4db379dcf3cd64d24baa858d77aa6c99aa"
+      }
+    },
+    {
+      "name": "hc-60-90",
+      "family": "hc",
+      "angle_deg": 60,
+      "plane_bp": 90,
+      "phase_bp": 6,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 1.0556897649075836,
+        "large": 2.409301400068216
+      },
+      "lookup_build_seconds": null,
+      "native_pass": {
+        "small": true,
+        "large": false
+      },
+      "mixed_status": "rejected-donor",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 2
+      },
+      "mixed_clashes": null,
+      "mixed_piercings": null,
+      "input_sha256": {
+        "small": "cb092d2bc168f6c08963bcee46e0c4c1e5526c43c516f530470fc67b3fbe85fa",
+        "large": "fc83bd14641b142d687dd2678639d8b503066e73949c9d6206b4074c8abc2445"
+      }
+    },
+    {
+      "name": "hc-60-91",
+      "family": "hc",
+      "angle_deg": 60,
+      "plane_bp": 91,
+      "phase_bp": 7,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 0.9393739429069683,
+        "large": 2.306471599964425
+      },
+      "lookup_build_seconds": 0.6618669989984483,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "ae2afe35051c52f69caf93d0419e4d8d1a934846f436e7d0bc3d277070247940",
+        "large": "9dde728dc17d7757f18bf658516e769165e65ddc9fb0ccab1208e1b4372fd5dc"
+      }
+    },
+    {
+      "name": "hc-60-92",
+      "family": "hc",
+      "angle_deg": 60,
+      "plane_bp": 92,
+      "phase_bp": 8,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 0.8810324249789119,
+        "large": 2.2499356219777837
+      },
+      "lookup_build_seconds": 0.6791344130178913,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "67895f244ba6728ffda24db4141ceafefc92def182eda41c0f179fa821fcf7e2",
+        "large": "80852f9ed134d1baeb87aa3191f8dc3a6941042807519e1191b2dadd73788b3b"
+      }
+    },
+    {
+      "name": "hc-60-93",
+      "family": "hc",
+      "angle_deg": 60,
+      "plane_bp": 93,
+      "phase_bp": 9,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 0.9234502379549667,
+        "large": 2.2678561119828373
+      },
+      "lookup_build_seconds": 0.7898816070519388,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "460596149b9bc3aab929561c89bebd69ac18b8c8a9a2fb0508721f485e375f9a",
+        "large": "dea4c6b5f4035bc2e5f1f3a1b2b0a146c49bd3814873dfc106798739df45308d"
+      }
+    },
+    {
+      "name": "hc-60-94",
+      "family": "hc",
+      "angle_deg": 60,
+      "plane_bp": 94,
+      "phase_bp": 10,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 0.971300482051447,
+        "large": 2.3523051530355588
+      },
+      "lookup_build_seconds": null,
+      "native_pass": {
+        "small": true,
+        "large": false
+      },
+      "mixed_status": "rejected-donor",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 1
+      },
+      "mixed_clashes": null,
+      "mixed_piercings": null,
+      "input_sha256": {
+        "small": "df1b62b3f051ac797939997db7366c9db70a3c9dcbd12dca7374ec464b3fc667",
+        "large": "5207e4abb629cae45f8f9ca5325c6ef507a3fb105965ff7f29214334b71eb12f"
+      }
+    },
+    {
+      "name": "hc-60-95",
+      "family": "hc",
+      "angle_deg": 60,
+      "plane_bp": 95,
+      "phase_bp": 11,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 1.0264122480293736,
+        "large": 2.3728488120250404
+      },
+      "lookup_build_seconds": 0.6599536419380456,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "aa6c198206489946374c5288d25691db9a923bdc08a1032889ee0ec50db6af25",
+        "large": "28338d276d5300af11709280bc6a33b79b4db5eac1300399c6681e8437691fa2"
+      }
+    },
+    {
+      "name": "hc-60-96",
+      "family": "hc",
+      "angle_deg": 60,
+      "plane_bp": 96,
+      "phase_bp": 12,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 0.9890111209824681,
+        "large": 2.4298811940243468
+      },
+      "lookup_build_seconds": 0.6663748190039769,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "8e592c2665a2feaedeb3d56dac67856bd613bac6d4fa20aff27c09ecf1e3afd5",
+        "large": "31efa906e498a4977aa63876251e73f7f327c98a61bed5d269bb272740503542"
+      }
+    },
+    {
+      "name": "hc-60-97",
+      "family": "hc",
+      "angle_deg": 60,
+      "plane_bp": 97,
+      "phase_bp": 13,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 0.9547149629797786,
+        "large": 2.2989055070793256
+      },
+      "lookup_build_seconds": 0.6754749580286443,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "4229a2ae6802f49ce36bed60c20adf6009b327f72830330ad454f84763a9dfdd",
+        "large": "d705c600ae84202cad881e603a16216b33e8bd61570765415d855b79c0cb9130"
+      }
+    },
+    {
+      "name": "hc-60-98",
+      "family": "hc",
+      "angle_deg": 60,
+      "plane_bp": 98,
+      "phase_bp": 14,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 0.9783052320126444,
+        "large": 2.2801527259871364
+      },
+      "lookup_build_seconds": 0.7956065220059827,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "0fe9e7951c44afc329f08cf0d3068f4e1a44a4deec6c61d15a92ee7435ce40de",
+        "large": "6130c1ac028548c074c6245923cd99fecaa100ebfed02e572f8ce93ef23fb93b"
+      }
+    },
+    {
+      "name": "hc-60-99",
+      "family": "hc",
+      "angle_deg": 60,
+      "plane_bp": 99,
+      "phase_bp": 15,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 0.9096499400911853,
+        "large": 2.2650260060327128
+      },
+      "lookup_build_seconds": null,
+      "native_pass": {
+        "small": true,
+        "large": false
+      },
+      "mixed_status": "rejected-donor",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 2
+      },
+      "mixed_clashes": null,
+      "mixed_piercings": null,
+      "input_sha256": {
+        "small": "eff63c1b9cfe40bf37a2ea85671d89a95f7f4960aa99970b0b833f0aa2907c9f",
+        "large": "3a55b3e012b3d17a0af68d83a481f06a1bc17f66062567bfdc0a91c55a76d2cf"
+      }
+    },
+    {
+      "name": "hc-60-100",
+      "family": "hc",
+      "angle_deg": 60,
+      "plane_bp": 100,
+      "phase_bp": 16,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 1.0433507330017164,
+        "large": 2.3229188210098073
+      },
+      "lookup_build_seconds": 0.7946963449940085,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "1eb32b3b4a72ac934fa857640e005b7504fdd3d185889a83cee347841c768fa1",
+        "large": "f4521266693d71acca62a2b9575a550355e0f4a60e8ace4804f86f102876f517"
+      }
+    },
+    {
+      "name": "hc-60-101",
+      "family": "hc",
+      "angle_deg": 60,
+      "plane_bp": 101,
+      "phase_bp": 17,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 1.1258782850345597,
+        "large": 2.49687355698552
+      },
+      "lookup_build_seconds": 0.6712724500102922,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "0f0bf6a3e3c1c4d9ae0efcd3991301e5fd143c83431e206896d6ad52db8859c7",
+        "large": "7b3ed084ec7604d1ba2039eb2978bf887ad9d6d2c0a144dbe0c1a1bb895323c6"
+      }
+    },
+    {
+      "name": "hc-60-102",
+      "family": "hc",
+      "angle_deg": 60,
+      "plane_bp": 102,
+      "phase_bp": 18,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 1.050249129999429,
+        "large": 2.347387101035565
+      },
+      "lookup_build_seconds": 0.6708899930818006,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "7364cb0cfbe0ed70368f4d1917c2087a472b296857143c6a6e1665c707444555",
+        "large": "76198d71bc5deca3f5fda7c4bfa69c0a65778910b8d2d602565a71b6814433e0"
+      }
+    },
+    {
+      "name": "hc-60-103",
+      "family": "hc",
+      "angle_deg": 60,
+      "plane_bp": 103,
+      "phase_bp": 19,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 0.8619654349749908,
+        "large": 2.18979296204634
+      },
+      "lookup_build_seconds": 0.6703852470964193,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "e395af9fec48e211726f745b24a942f94e403867a6d128130ed6e18e43e79bab",
+        "large": "400c98ba09edaf1dafc3ba33b2afe4763f61996c98ca51a09156e522f1366fd9"
+      }
+    },
+    {
+      "name": "hc-60-104",
+      "family": "hc",
+      "angle_deg": 60,
+      "plane_bp": 104,
+      "phase_bp": 20,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 0.9308440880849957,
+        "large": 2.325139758992009
+      },
+      "lookup_build_seconds": null,
+      "native_pass": {
+        "small": true,
+        "large": false
+      },
+      "mixed_status": "rejected-donor",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 2
+      },
+      "mixed_clashes": null,
+      "mixed_piercings": null,
+      "input_sha256": {
+        "small": "7c11ccecbf3b7372935c904d233d1623f33d76c74399c0e1d497e2c0cf97d8a9",
+        "large": "070d491ef89cf8117c873ffd97f515b2d5bc2fa6632a6fb92714ebd15f8d5197"
+      }
+    },
+    {
+      "name": "square-60-100",
+      "family": "square",
+      "angle_deg": 60,
+      "plane_bp": 100,
+      "phase_bp": 4,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.6203498130198568,
+        "large": 3.392469431972131
+      },
+      "lookup_build_seconds": 1.1637241239659488,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "42210a151da32ea9c3d401b3eed5e0fc25f5167d268cc8746a2e517e9fbdc61b",
+        "large": "04dfba431c2fd177584da625a23126ee074a0872f0f3e2fa2fefa0ebeb0b047c"
+      }
+    },
+    {
+      "name": "square-60-101",
+      "family": "square",
+      "angle_deg": 60,
+      "plane_bp": 101,
+      "phase_bp": 5,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.7278000769438222,
+        "large": 3.4033633740618825
+      },
+      "lookup_build_seconds": 1.1767529570497572,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "b904f6f7989f8b1573c06d7f477ad2427050ed780a8d648298883b2b2d302e05",
+        "large": "ca501771de3dd7b570e71ccae56e5220c66b4c31264ec2a808d251f171d63ecd"
+      }
+    },
+    {
+      "name": "square-60-102",
+      "family": "square",
+      "angle_deg": 60,
+      "plane_bp": 102,
+      "phase_bp": 6,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.5765204129274935,
+        "large": 3.250792947015725
+      },
+      "lookup_build_seconds": 1.2008734459523112,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "bcc498cd97e0ff134a914b9cd7491909ab1824a3840fbe028f7eddce277a5ebc",
+        "large": "49a63b64045692a1633409483e243a11361d941aad57097acad63fc6c244c181"
+      }
+    },
+    {
+      "name": "square-60-103",
+      "family": "square",
+      "angle_deg": 60,
+      "plane_bp": 103,
+      "phase_bp": 7,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.5867941660108045,
+        "large": 3.262436963035725
+      },
+      "lookup_build_seconds": 1.1863076499430463,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "invalid",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 2,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "188aeb3a1365348719e19843a9c0c986cd129d31580a940f4947b77aba484628",
+        "large": "4d33da697cbaf5f6195a85e6b76e9194e09c8a48ff01ce37bca25e2e4ef47078"
+      }
+    },
+    {
+      "name": "square-60-104",
+      "family": "square",
+      "angle_deg": 60,
+      "plane_bp": 104,
+      "phase_bp": 8,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.6401864940999076,
+        "large": 3.2734197629615664
+      },
+      "lookup_build_seconds": 1.2800105079077184,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "383ff5d70db2626e1d3efeb8e4124fc214f7d05d3240146c032a4791f5ab1de9",
+        "large": "75e471f2777fc587010f77fe6e0a720ab0f61c11091c381c96b5a00d81a06c52"
+      }
+    },
+    {
+      "name": "square-60-105",
+      "family": "square",
+      "angle_deg": 60,
+      "plane_bp": 105,
+      "phase_bp": 9,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.6349833509884775,
+        "large": 3.326167225954123
+      },
+      "lookup_build_seconds": 1.296648522024043,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "78f104b1a17f7971802a6faffe1c8ebd6ed5575c35d3b2d7da2916451f472e10",
+        "large": "86c78b6411985c231ad8d8abcfd63c2e220e089be800fe5f7d4ddd72b100a642"
+      }
+    },
+    {
+      "name": "square-60-106",
+      "family": "square",
+      "angle_deg": 60,
+      "plane_bp": 106,
+      "phase_bp": 10,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.6414271710673347,
+        "large": 3.4388491440331563
+      },
+      "lookup_build_seconds": 1.1584519390016794,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "invalid",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 2,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "a08a421c0ab87d69b9418296a112bc6f7d35e25ddc85ec60643fecc04d263b70",
+        "large": "565537d391b9d203d83f21fd4fc98d474fd9d8f58734e2f5bfe14281da5a3f4a"
+      }
+    },
+    {
+      "name": "square-60-107",
+      "family": "square",
+      "angle_deg": 60,
+      "plane_bp": 107,
+      "phase_bp": 11,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.5763928249944001,
+        "large": 3.3818897820310667
+      },
+      "lookup_build_seconds": null,
+      "native_pass": {
+        "small": true,
+        "large": false
+      },
+      "mixed_status": "rejected-donor",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 2
+      },
+      "mixed_clashes": null,
+      "mixed_piercings": null,
+      "input_sha256": {
+        "small": "da13043f6788ae69ddbd8d6a9f59cd7cfac2c3249cf86fe7fd5b411d298c58d6",
+        "large": "22c6a0a1a7ef5419e8658e5a377277fa3044d922101ba970e278472b1cc533b9"
+      }
+    },
+    {
+      "name": "square-60-108",
+      "family": "square",
+      "angle_deg": 60,
+      "plane_bp": 108,
+      "phase_bp": 12,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.6225700789364055,
+        "large": 3.19656680803746
+      },
+      "lookup_build_seconds": 1.2698491390328854,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "5164826edf8549dac6279db255cfa8532b61c58790b0e0272ecbae9a941485aa",
+        "large": "95bcc9b2aeee0a162e68e159b03cd20dbaa1091f31bfb3ae0625982df684ded1"
+      }
+    },
+    {
+      "name": "square-60-109",
+      "family": "square",
+      "angle_deg": 60,
+      "plane_bp": 109,
+      "phase_bp": 13,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.6186179859796539,
+        "large": 3.0746449900325388
+      },
+      "lookup_build_seconds": 1.2074807590106502,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "5f691cbd89e0f8017d537959276e2b85709b8dea64c6bba2efc8176b78aa397d",
+        "large": "02c686d00c0ed7ca7917cb20c6ddc94f62c532a706c8bdc1553ebf25c04d2782"
+      }
+    },
+    {
+      "name": "square-60-110",
+      "family": "square",
+      "angle_deg": 60,
+      "plane_bp": 110,
+      "phase_bp": 14,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.7480437770718709,
+        "large": 3.3488718339940533
+      },
+      "lookup_build_seconds": 1.16541908797808,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "invalid",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 1,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "a7b7ba2ed57fe60d39410c666106325c8b5b26fc9a22ee5bb5f128e19a3eddc7",
+        "large": "c400864c8d1041a86a9fb8730cc195ad776d7b68a3d87d34934e1b14d3256418"
+      }
+    },
+    {
+      "name": "square-60-111",
+      "family": "square",
+      "angle_deg": 60,
+      "plane_bp": 111,
+      "phase_bp": 15,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.6355424859793857,
+        "large": 3.2550009599654004
+      },
+      "lookup_build_seconds": 1.1510780530516058,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "81eeeb0d1ed715186f679a4a17ff98edf9aa3ed97cd407c855777a4ca303fc3e",
+        "large": "8219b5cf7bf1bacb2b88e574a2eda04786e7706f128a38e9a181ab1dc431e9b2"
+      }
+    },
+    {
+      "name": "square-60-112",
+      "family": "square",
+      "angle_deg": 60,
+      "plane_bp": 112,
+      "phase_bp": 16,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.7039150699274614,
+        "large": 3.294471982982941
+      },
+      "lookup_build_seconds": 1.2830687499372289,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "17e15db8a142c82e84f46585a0352140d1ce83f8d0ef631b10b9f4c92e59be50",
+        "large": "f7a11f8fb170851de490401e72791407b7c62cb18feaf2e7211b53109c5d2f34"
+      }
+    },
+    {
+      "name": "square-60-113",
+      "family": "square",
+      "angle_deg": 60,
+      "plane_bp": 113,
+      "phase_bp": 17,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.6339569570263848,
+        "large": 3.304097137064673
+      },
+      "lookup_build_seconds": 1.1677496070042253,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "f1467c35ec8c8430480667dd6cc953f8599470f6852eff054445ad7abb4af27f",
+        "large": "9ac4bea0f908b9be0891eb61354b3758ed8850cd9f9cb62d03b4571eeacc34d1"
+      }
+    },
+    {
+      "name": "square-60-114",
+      "family": "square",
+      "angle_deg": 60,
+      "plane_bp": 114,
+      "phase_bp": 18,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.5678872769931331,
+        "large": 3.1248372619738802
+      },
+      "lookup_build_seconds": 1.1696600869763643,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "invalid",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 6,
+      "mixed_piercings": 2,
+      "input_sha256": {
+        "small": "1383d210a9aae9200f230c22f6b705935dc5fdf0fe8534fbf452b43bebb322a8",
+        "large": "b3f403e8f465ff6970b00a81b77ece98da79405fb827513cb5e8172d089335b1"
+      }
+    },
+    {
+      "name": "square-60-115",
+      "family": "square",
+      "angle_deg": 60,
+      "plane_bp": 115,
+      "phase_bp": 19,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.6304811529116705,
+        "large": 3.247558307950385
+      },
+      "lookup_build_seconds": 1.1415536981076002,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "17d699c2571c4bc1c6b5cf85175d1099b0a2ce3e51f233d436f5c1c9346f3eae",
+        "large": "7c59a03c9d8af3961b5676dacb2bf41f806ea6eef3fe3aec6b719039ca28a5d9"
+      }
+    },
+    {
+      "name": "square-60-116",
+      "family": "square",
+      "angle_deg": 60,
+      "plane_bp": 116,
+      "phase_bp": 20,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.5668686489807442,
+        "large": 3.1660711569711566
+      },
+      "lookup_build_seconds": 1.1796336149564013,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "081fe1de833466533894851fc1a3e40ebf1484138840b02f8a640fd2f36d98e6",
+        "large": "6569bc5406e905f01c2ae656740388ac214ee652a7a90992df33085492721733"
+      }
+    },
+    {
+      "name": "square-60-117",
+      "family": "square",
+      "angle_deg": 60,
+      "plane_bp": 117,
+      "phase_bp": 21,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.575484481989406,
+        "large": 3.3381514459615573
+      },
+      "lookup_build_seconds": 1.2726251219864935,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "invalid",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 2,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "8b06fd1cacb5d8294cc2a01085ac9ef75772723dff13b3f035e5ca6a1e23f48b",
+        "large": "53aada6f0ac4a1f7915b434753faf1ec93248b371fd7e3ebb3c1fb405387da52"
+      }
+    },
+    {
+      "name": "square-60-118",
+      "family": "square",
+      "angle_deg": 60,
+      "plane_bp": 118,
+      "phase_bp": 22,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.6537864860147238,
+        "large": 3.377585240988992
+      },
+      "lookup_build_seconds": 1.15408387593925,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "fd32074a64845d7ac291ca40e6844a932d8d1c5e434151c43888e0ffb22b4811",
+        "large": "4c52d58eb4f8d9ccd4f1fa2846f62ce9ef1d3ab3b9343c991e0796857b071bac"
+      }
+    },
+    {
+      "name": "square-60-119",
+      "family": "square",
+      "angle_deg": 60,
+      "plane_bp": 119,
+      "phase_bp": 23,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.6543967060279101,
+        "large": 3.3702557960059494
+      },
+      "lookup_build_seconds": 1.177174348034896,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "546c2872ca8f6f235010bb2fecd94cf687b5d3cfd63fef578beb9c08160f66fa",
+        "large": "6f78f0de383981e7e8d49a0d9d79cbb1a6ae52a9f5258472ee9b5ea09b468a41"
+      }
+    },
+    {
+      "name": "square-60-120",
+      "family": "square",
+      "angle_deg": 60,
+      "plane_bp": 120,
+      "phase_bp": 24,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.6796196589712054,
+        "large": 3.239139106008224
+      },
+      "lookup_build_seconds": 1.2914449319941923,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "fb973ef9781aa43eb8bc920b32af744b264b6b0ce70831c57d0d9da05b04ff5c",
+        "large": "8abeb61f337722799d4c3d18c2cf4e2e64d4aff46f954e6422879eeb88318796"
+      }
+    },
+    {
+      "name": "square-60-121",
+      "family": "square",
+      "angle_deg": 60,
+      "plane_bp": 121,
+      "phase_bp": 25,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.6866403879830614,
+        "large": 3.4523743860190734
+      },
+      "lookup_build_seconds": 1.2715557320043445,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "225c3031e0a88dd6b1fbb0145502072e3dfad1ef3929f8c260da3fdf25d8ac9e",
+        "large": "61d96c4e6f42d3c6bfdda4fd54d48ef82d1b258ccbc140be388ea742774003dc"
+      }
+    },
+    {
+      "name": "square-60-122",
+      "family": "square",
+      "angle_deg": 60,
+      "plane_bp": 122,
+      "phase_bp": 26,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.7156928719487041,
+        "large": 3.3763764230534434
+      },
+      "lookup_build_seconds": 1.167669604998082,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "7152c2787690ed9101f756506676cabf3178fa6c7f19e6582db0f1f6a5d6be21",
+        "large": "3038eceb8f14e390b9e7893371f3b0e7e0f8605a0db8e28958adc68dc8c81be9"
+      }
+    },
+    {
+      "name": "square-60-123",
+      "family": "square",
+      "angle_deg": 60,
+      "plane_bp": 123,
+      "phase_bp": 27,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.6994408250320703,
+        "large": 3.238362504984252
+      },
+      "lookup_build_seconds": 1.3184270579367876,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "cdf3b1c1ba1f85b993e99e2db04115895a34cf4f8b42365254ae3bad44c71d36",
+        "large": "c972887274352e11b271e214a52167f25aa8f4db31f9517d9389afc6f4bfaa56"
+      }
+    },
+    {
+      "name": "square-60-124",
+      "family": "square",
+      "angle_deg": 60,
+      "plane_bp": 124,
+      "phase_bp": 28,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.5745130769209936,
+        "large": 3.190105566987768
+      },
+      "lookup_build_seconds": 1.302016092929989,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "invalid",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 2,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "51de386253fde133f55e41e3d105f7013445dc2897dd0a0bff5104be2988646a",
+        "large": "d75e41cec6b7f4ec02fd778f6207098e5f221f77f1b3e6c4ac19f734e31f0a79"
+      }
+    },
+    {
+      "name": "square-60-125",
+      "family": "square",
+      "angle_deg": 60,
+      "plane_bp": 125,
+      "phase_bp": 29,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.546992365969345,
+        "large": 3.0511659589828923
+      },
+      "lookup_build_seconds": 1.2681418180000037,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "invalid",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 4,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "84e18dc5223a14b4b53afdd9e7241575dc83de4530586be90c2ecffdbe21e655",
+        "large": "9b4bb0b2f10f49fbf9df7a98d4f0a2623ee4c16be8c884f88a5e4a5b92c83cb5"
+      }
+    },
+    {
+      "name": "square-60-126",
+      "family": "square",
+      "angle_deg": 60,
+      "plane_bp": 126,
+      "phase_bp": 30,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.6108842180110514,
+        "large": 3.222759207012132
+      },
+      "lookup_build_seconds": 1.331626137951389,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "ba73e121ef1aee834cffda3439225b0c1ab45a2dcea3de0f1127a236314ad9dd",
+        "large": "40839f5092b052aac2eb7031f674c597e9400a8fdea7ba9de0de092b3227aa7d"
+      }
+    },
+    {
+      "name": "square-60-127",
+      "family": "square",
+      "angle_deg": 60,
+      "plane_bp": 127,
+      "phase_bp": 31,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.6605421908898279,
+        "large": 3.441210401011631
+      },
+      "lookup_build_seconds": 1.1612177890492603,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "invalid",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 2,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "a2ecb9c80ee61f465750e4c661e0ff5b9fa1c03304a52698beba6748e47fb99c",
+        "large": "bb122a2d8444b6776b666ac0d99fa85254abbe9330c85001a0ffbd0e8d75c68b"
+      }
+    },
+    {
+      "name": "square-60-128",
+      "family": "square",
+      "angle_deg": 60,
+      "plane_bp": 128,
+      "phase_bp": 0,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.6540827989811078,
+        "large": 3.396825014031492
+      },
+      "lookup_build_seconds": null,
+      "native_pass": {
+        "small": true,
+        "large": false
+      },
+      "mixed_status": "rejected-donor",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 4
+      },
+      "mixed_clashes": null,
+      "mixed_piercings": null,
+      "input_sha256": {
+        "small": "599e02d0e2e1f320246e75efec7334bc10b5ca049e21f37dff69d8bdd0238c3a",
+        "large": "b7a4124220b99bb91c874ea73458f845f0d48c7f99f7fe93db22fdd78bb567b3"
+      }
+    },
+    {
+      "name": "square-60-129",
+      "family": "square",
+      "angle_deg": 60,
+      "plane_bp": 129,
+      "phase_bp": 1,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.645663451985456,
+        "large": 3.1533894250169396
+      },
+      "lookup_build_seconds": null,
+      "native_pass": {
+        "small": true,
+        "large": false
+      },
+      "mixed_status": "rejected-donor",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 2
+      },
+      "mixed_clashes": null,
+      "mixed_piercings": null,
+      "input_sha256": {
+        "small": "bc05b2c2119475f730c5a359f485c42cd3052869e98b0ab27c170164291759a4",
+        "large": "3594e49f2e24656593a95aca4b1ca0af23c0bed5209e0b5c579a51cf8c25dda7"
+      }
+    },
+    {
+      "name": "square-60-130",
+      "family": "square",
+      "angle_deg": 60,
+      "plane_bp": 130,
+      "phase_bp": 2,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.6464692989829928,
+        "large": 3.1163843140238896
+      },
+      "lookup_build_seconds": 1.1534200519090518,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "79563d6c1ab38784f990d4905d7ba5b97abe9ade61fa5e3303fc05eac5d46016",
+        "large": "d6cc01f939c68c5276ef671690ec146e0fe0439122afdd8dd29c16217b5fe8bd"
+      }
+    },
+    {
+      "name": "square-60-131",
+      "family": "square",
+      "angle_deg": 60,
+      "plane_bp": 131,
+      "phase_bp": 3,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.6616213860688731,
+        "large": 3.1551288820337504
+      },
+      "lookup_build_seconds": 1.14913258200977,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "invalid",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 1,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "e91b5c28027b6bae84911c52c9c648bdcbf95624b46c37aed968f521ada2b1d4",
+        "large": "c5e5283568bcde6867227b08e6850bc8bb1458d6de82cce18237f71dd29841c7"
+      }
+    },
+    {
+      "name": "hc-75-84",
+      "family": "hc",
+      "angle_deg": 75,
+      "plane_bp": 84,
+      "phase_bp": 0,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 1.0670626100618392,
+        "large": 2.4499697770224884
+      },
+      "lookup_build_seconds": 0.6548334000399336,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "1ddc5963d9b710bc5c565cbae39dfad7a4f7d196c9ed0ad6715e2d24b28056e3",
+        "large": "2e2c668368e20f1aed9e44553554afeafe366e43a77148d20d9a686fbcebb38b"
+      }
+    },
+    {
+      "name": "hc-75-85",
+      "family": "hc",
+      "angle_deg": 75,
+      "plane_bp": 85,
+      "phase_bp": 1,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 1.0963008319959044,
+        "large": 2.369638263946399
+      },
+      "lookup_build_seconds": null,
+      "native_pass": {
+        "small": false,
+        "large": false
+      },
+      "mixed_status": "rejected-donor",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 2,
+        "large": 2
+      },
+      "mixed_clashes": null,
+      "mixed_piercings": null,
+      "input_sha256": {
+        "small": "c1e4b38b638f68e81899a4b948acb2c9457b985c0c2cc0dd19675e6523f193cb",
+        "large": "b86230a13f074f8d6e064b9ced1791331d438040fe3d27c11f6740e076f45d0c"
+      }
+    },
+    {
+      "name": "hc-75-86",
+      "family": "hc",
+      "angle_deg": 75,
+      "plane_bp": 86,
+      "phase_bp": 2,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 0.9852522130822763,
+        "large": 2.2005493559408933
+      },
+      "lookup_build_seconds": null,
+      "native_pass": {
+        "small": false,
+        "large": false
+      },
+      "mixed_status": "rejected-donor",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 2,
+        "large": 2
+      },
+      "mixed_clashes": null,
+      "mixed_piercings": null,
+      "input_sha256": {
+        "small": "5de70131b8c7fad38460cf9276bea8926caae531f94c813956d47a5761a226f1",
+        "large": "e78d8eb73043043facdda2a4221ae931cf016bfc71b9569df45715eee8edbb80"
+      }
+    },
+    {
+      "name": "hc-75-87",
+      "family": "hc",
+      "angle_deg": 75,
+      "plane_bp": 87,
+      "phase_bp": 3,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 1.0101680509978905,
+        "large": 2.1871012840420008
+      },
+      "lookup_build_seconds": null,
+      "native_pass": {
+        "small": true,
+        "large": false
+      },
+      "mixed_status": "rejected-donor",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 1
+      },
+      "mixed_clashes": null,
+      "mixed_piercings": null,
+      "input_sha256": {
+        "small": "39505d3fecaa2ad6a5fe810d6b5120931cc945b613baa1134039d45c0a33b860",
+        "large": "41b69f99928a90f7cf41eada9c888ee30285dc097a0c9481cfc5457ec726289d"
+      }
+    },
+    {
+      "name": "hc-75-88",
+      "family": "hc",
+      "angle_deg": 75,
+      "plane_bp": 88,
+      "phase_bp": 4,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 1.011544605018571,
+        "large": 2.249037908972241
+      },
+      "lookup_build_seconds": null,
+      "native_pass": {
+        "small": false,
+        "large": false
+      },
+      "mixed_status": "rejected-donor",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 2,
+        "large": 2
+      },
+      "mixed_clashes": null,
+      "mixed_piercings": null,
+      "input_sha256": {
+        "small": "73a103920ab5cd1da26999fe2a293c2479ef78ffb4f2d61808b201fb4ed12ab6",
+        "large": "21ba91a86c83444ea03fcf41ad0e38399039c45fb879631b20022ee2f98edbc7"
+      }
+    },
+    {
+      "name": "hc-75-89",
+      "family": "hc",
+      "angle_deg": 75,
+      "plane_bp": 89,
+      "phase_bp": 5,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 1.0808036759262905,
+        "large": 2.575009964988567
+      },
+      "lookup_build_seconds": null,
+      "native_pass": {
+        "small": true,
+        "large": false
+      },
+      "mixed_status": "rejected-donor",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 1
+      },
+      "mixed_clashes": null,
+      "mixed_piercings": null,
+      "input_sha256": {
+        "small": "4eeaaf635c1c5ce3438105991ccb30699554375934915f49653916d309762626",
+        "large": "41aefbeeaee127d9e073e4d08c2f703d0176be98ac705aa0f85bb1f735546a3d"
+      }
+    },
+    {
+      "name": "hc-75-90",
+      "family": "hc",
+      "angle_deg": 75,
+      "plane_bp": 90,
+      "phase_bp": 6,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 0.975408360012807,
+        "large": 2.444531125947833
+      },
+      "lookup_build_seconds": null,
+      "native_pass": {
+        "small": true,
+        "large": false
+      },
+      "mixed_status": "rejected-donor",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 1
+      },
+      "mixed_clashes": null,
+      "mixed_piercings": null,
+      "input_sha256": {
+        "small": "c31c4f02b3140c49fe12a734883c5805ca5f100ae1a2b28d447207efd2d15176",
+        "large": "8ce1aa094931e90f78891b42da0946a3d10b6b02ca0ec8712bb0ab4c09d32ec2"
+      }
+    },
+    {
+      "name": "hc-75-91",
+      "family": "hc",
+      "angle_deg": 75,
+      "plane_bp": 91,
+      "phase_bp": 7,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 1.0543715900275856,
+        "large": 2.2363224249565974
+      },
+      "lookup_build_seconds": 0.6381548440549523,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "277c4f32125730b035a13f7b8f81231ae20c1f99fa75a403f3e39a5ee3c35448",
+        "large": "8d593514637b0f462153a6d8f85e80946d2fdf10bc2321aae075ca85c7daf0b6"
+      }
+    },
+    {
+      "name": "hc-75-92",
+      "family": "hc",
+      "angle_deg": 75,
+      "plane_bp": 92,
+      "phase_bp": 8,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 1.0180834920611233,
+        "large": 2.11335327103734
+      },
+      "lookup_build_seconds": 0.6436303840018809,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "8835119e63fdb8fb5396f5bcf1bfb827b7f6ca138e7c64563c3bf5f052937096",
+        "large": "ca5fe2dcf4e63f1aa9c9cb4fe5d3b917345b7b646d9965e6671244ae704977b4"
+      }
+    },
+    {
+      "name": "hc-75-93",
+      "family": "hc",
+      "angle_deg": 75,
+      "plane_bp": 93,
+      "phase_bp": 9,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 0.9789176419144496,
+        "large": 2.252724596997723
+      },
+      "lookup_build_seconds": null,
+      "native_pass": {
+        "small": true,
+        "large": false
+      },
+      "mixed_status": "rejected-donor",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 1
+      },
+      "mixed_clashes": null,
+      "mixed_piercings": null,
+      "input_sha256": {
+        "small": "3c2c7a6cc631ab979e480ee90fca80e3d83cd07fc54bf4926d3e0d9bad89a9e8",
+        "large": "8f42c0456084446417bad640349b218911a3bc7a8d457bd59fcac65e1e5f5551"
+      }
+    },
+    {
+      "name": "hc-75-94",
+      "family": "hc",
+      "angle_deg": 75,
+      "plane_bp": 94,
+      "phase_bp": 10,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 0.9083415870554745,
+        "large": 2.4830598880071193
+      },
+      "lookup_build_seconds": null,
+      "native_pass": {
+        "small": true,
+        "large": false
+      },
+      "mixed_status": "rejected-donor",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 1
+      },
+      "mixed_clashes": null,
+      "mixed_piercings": null,
+      "input_sha256": {
+        "small": "c0afec6c1c30a68003379887634dfad639b72282066b4e34b4735ed0e02e9284",
+        "large": "8b3748f265ba87bfed888256a92f033ea929d567066308c945fa59dddf7cff51"
+      }
+    },
+    {
+      "name": "hc-75-95",
+      "family": "hc",
+      "angle_deg": 75,
+      "plane_bp": 95,
+      "phase_bp": 11,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 1.0299652820685878,
+        "large": 2.331897057010792
+      },
+      "lookup_build_seconds": null,
+      "native_pass": {
+        "small": true,
+        "large": false
+      },
+      "mixed_status": "rejected-donor",
+      "native_clashes": {
+        "small": 0,
+        "large": 1
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": null,
+      "mixed_piercings": null,
+      "input_sha256": {
+        "small": "fbe04c7294fb4505a29714727c2f6e30254afc1a85d963bcdab4c5d3d507bb70",
+        "large": "4c3995dfa404e82a557820719dfe984d55dca30a03bcefd9a19089f5af61e154"
+      }
+    },
+    {
+      "name": "hc-75-96",
+      "family": "hc",
+      "angle_deg": 75,
+      "plane_bp": 96,
+      "phase_bp": 12,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 1.1467413210775703,
+        "large": 2.2461713270749897
+      },
+      "lookup_build_seconds": null,
+      "native_pass": {
+        "small": true,
+        "large": false
+      },
+      "mixed_status": "rejected-donor",
+      "native_clashes": {
+        "small": 0,
+        "large": 1
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": null,
+      "mixed_piercings": null,
+      "input_sha256": {
+        "small": "3f438eb191e116ebb401fefddf552be312dcbf7cabbdc6db1b2f0b907630227c",
+        "large": "ba684b0dc23506d18b1b25d4295f326d8d4611e19840d6628e3c031fc08da686"
+      }
+    },
+    {
+      "name": "hc-75-97",
+      "family": "hc",
+      "angle_deg": 75,
+      "plane_bp": 97,
+      "phase_bp": 13,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 0.9600692590465769,
+        "large": 2.1993367249378935
+      },
+      "lookup_build_seconds": 0.6574104439932853,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "1a428ced45def4a361b607a60e7d0c3e271e1652c4c9339354b3c7cf5ec39983",
+        "large": "0aabb53ee538da68021390481cd331e694586ea8a4b1deb1429d7d7db50f6d0e"
+      }
+    },
+    {
+      "name": "hc-75-98",
+      "family": "hc",
+      "angle_deg": 75,
+      "plane_bp": 98,
+      "phase_bp": 14,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 1.0135223780525848,
+        "large": 2.174421275034547
+      },
+      "lookup_build_seconds": 0.6505278019467369,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "955350a890abbae54ff805dcef805fc7992b1a7e36c771ae99a6454f4f39e004",
+        "large": "d2262ce6688e32e10c152a1e4e0978c45c989b2563091ed41eb7fbd46c98a64f"
+      }
+    },
+    {
+      "name": "hc-75-99",
+      "family": "hc",
+      "angle_deg": 75,
+      "plane_bp": 99,
+      "phase_bp": 15,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 1.0251156199956313,
+        "large": 2.1946169540751725
+      },
+      "lookup_build_seconds": 0.6492986419470981,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "dd5818d06bd2cdc2740ebc3d3f7ab0b48b04725ba3137a3c40ad933de3a00e95",
+        "large": "b62425d4bea79b66f927c40f6cf4a364d33b78cff8a4c040ff655d5e354695d5"
+      }
+    },
+    {
+      "name": "hc-75-100",
+      "family": "hc",
+      "angle_deg": 75,
+      "plane_bp": 100,
+      "phase_bp": 16,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 1.0958772299345583,
+        "large": 2.3235846840543672
+      },
+      "lookup_build_seconds": null,
+      "native_pass": {
+        "small": false,
+        "large": false
+      },
+      "mixed_status": "rejected-donor",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 3,
+        "large": 3
+      },
+      "mixed_clashes": null,
+      "mixed_piercings": null,
+      "input_sha256": {
+        "small": "6aed408625f3b9f74f9482ac076bd471495bc3350dbe82682f1116ebb0d08387",
+        "large": "3ad80cb99017a9682861f2b582239e12b38f361bcd3e77f1f4f5d597c5ce263a"
+      }
+    },
+    {
+      "name": "hc-75-101",
+      "family": "hc",
+      "angle_deg": 75,
+      "plane_bp": 101,
+      "phase_bp": 17,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 1.208159142988734,
+        "large": 2.3738072710111737
+      },
+      "lookup_build_seconds": 0.6779341170331463,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "e498bd2f57afcf6291de396a3b08c693a587100281ed37e85994e3bbd052115f",
+        "large": "6d010042ade0f6ffe62fce68c1e9911891616309feef32dab6a0e6bfefaf7804"
+      }
+    },
+    {
+      "name": "hc-75-102",
+      "family": "hc",
+      "angle_deg": 75,
+      "plane_bp": 102,
+      "phase_bp": 18,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 1.0511497979750857,
+        "large": 2.2098681339994073
+      },
+      "lookup_build_seconds": 0.778166624950245,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "b80c40e077fd534ceccdbb79a7328fe365a560011baf6b5a1afe2b3f703dbd6c",
+        "large": "d2060cb8a4d3d3d8fd423df2be2c220f94046415b84af6c5c6c32adc62512a7a"
+      }
+    },
+    {
+      "name": "hc-75-103",
+      "family": "hc",
+      "angle_deg": 75,
+      "plane_bp": 103,
+      "phase_bp": 19,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 0.9440645430004224,
+        "large": 2.118976394063793
+      },
+      "lookup_build_seconds": 0.6503302700584754,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "49df6c9b55918200964876be953fb509a73860934aea06a621c0b4ad2e81cffb",
+        "large": "787d9b880716d1a8f8b83760295000b320c60f9ebef707fb1a8c4d6062dfbe27"
+      }
+    },
+    {
+      "name": "hc-75-104",
+      "family": "hc",
+      "angle_deg": 75,
+      "plane_bp": 104,
+      "phase_bp": 20,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 1.1162855960428715,
+        "large": 2.182952072005719
+      },
+      "lookup_build_seconds": 0.6452838910045102,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "24fece1f326cd2bda455f95291a07482b79f1802a38f2001dc0dfedd16021773",
+        "large": "eca8d04d962e61d5abed7c45da2a295ab5ba45d1108b353e4ec8b3aa1252de41"
+      }
+    },
+    {
+      "name": "square-75-100",
+      "family": "square",
+      "angle_deg": 75,
+      "plane_bp": 100,
+      "phase_bp": 4,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.6133865569718182,
+        "large": 3.0808892030036077
+      },
+      "lookup_build_seconds": 1.2944123930064961,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "1912cefcf4f6facdb11d578b570ca444e25ef55ba90dbaee3f76d917b920c680",
+        "large": "32c50cac785a58ce8b4010204768effbfff608c1e2dc673c6123c24cac71467f"
+      }
+    },
+    {
+      "name": "square-75-101",
+      "family": "square",
+      "angle_deg": 75,
+      "plane_bp": 101,
+      "phase_bp": 5,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.6973482239991426,
+        "large": 3.138823952060193
+      },
+      "lookup_build_seconds": 1.163179577095434,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "c20596fc541034661986ea1205eb8ef62938074d723731585458f179f0722f07",
+        "large": "5bc4e908f1d3ce05461c17e69d5a28196cf977edb835cbcc18e4a8954e055360"
+      }
+    },
+    {
+      "name": "square-75-102",
+      "family": "square",
+      "angle_deg": 75,
+      "plane_bp": 102,
+      "phase_bp": 6,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.6572021710453555,
+        "large": 2.841569092939608
+      },
+      "lookup_build_seconds": 1.1631652979413047,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "7af4001dee30397981ae331054feecb4a595d6338af71b09cf7439ba00bc07a7",
+        "large": "6624a261eb62c4ee9276845b7c4b8cb9f262d663b6dcda8b658544607cbfb523"
+      }
+    },
+    {
+      "name": "square-75-103",
+      "family": "square",
+      "angle_deg": 75,
+      "plane_bp": 103,
+      "phase_bp": 7,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.5012695000041276,
+        "large": 2.967217762954533
+      },
+      "lookup_build_seconds": 1.1550424660090357,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "invalid",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 12,
+      "mixed_piercings": 6,
+      "input_sha256": {
+        "small": "38d35e71811f29239ce638f8bdef436d35b1507d52d29f8d5cdb0e9902dcc6e1",
+        "large": "abbad54baa77374960ce1b73a7f9a7b57c947972a38d29039e9f6491cf94d2c2"
+      }
+    },
+    {
+      "name": "square-75-104",
+      "family": "square",
+      "angle_deg": 75,
+      "plane_bp": 104,
+      "phase_bp": 8,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.4709284349810332,
+        "large": 2.664121711975895
+      },
+      "lookup_build_seconds": 1.199064887012355,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "invalid",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 4,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "03952188118f983de78b71596639ac987f0e42cf66282e66c079c0b58a9fd3b1",
+        "large": "1c66aad843c1be1219a75a07233b1ceaceccb3b8d2df084a25fdf64fb9daeaa5"
+      }
+    },
+    {
+      "name": "square-75-105",
+      "family": "square",
+      "angle_deg": 75,
+      "plane_bp": 105,
+      "phase_bp": 9,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.5539711329620332,
+        "large": 2.9573027949081734
+      },
+      "lookup_build_seconds": 1.1721876199590042,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "06531794fcfa6a828234c8797a6bb71bf5596c42a3f99953654120960af9d4ad",
+        "large": "cdedddef7b7e84dda0085d835307840ded289cbd07dcc87d4e25fca059d0455e"
+      }
+    },
+    {
+      "name": "square-75-106",
+      "family": "square",
+      "angle_deg": 75,
+      "plane_bp": 106,
+      "phase_bp": 10,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.5939442609669641,
+        "large": 3.0488786009373143
+      },
+      "lookup_build_seconds": 1.2676378430332989,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "aec5f034d3259f9c653370ada311dda8db9a3f411b6510bb501115eb1e3270d2",
+        "large": "ad6ea86eb5e1720f66fc26432f6eb95a0850aab257c943f6a3c282295fb63098"
+      }
+    },
+    {
+      "name": "square-75-107",
+      "family": "square",
+      "angle_deg": 75,
+      "plane_bp": 107,
+      "phase_bp": 11,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.5677516550058499,
+        "large": 2.973034032038413
+      },
+      "lookup_build_seconds": 1.1426218829583377,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "8ac00b4bb6812efe63e92cb26f9b0b8fbff83b7a93826174d61bb9c556b5619a",
+        "large": "e5a6a01186a6ec451ba164bd0a0012a352634571425f6a057d272c6866de6a7c"
+      }
+    },
+    {
+      "name": "square-75-108",
+      "family": "square",
+      "angle_deg": 75,
+      "plane_bp": 108,
+      "phase_bp": 12,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.5896304330090061,
+        "large": 2.9200567710213363
+      },
+      "lookup_build_seconds": 1.201120047015138,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "invalid",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 4,
+      "mixed_piercings": 1,
+      "input_sha256": {
+        "small": "3de2f16b218025aaf219c29ebd30933774282c15a584108a77df6d8f068b74fc",
+        "large": "8b65b605d3efd108028b813cb0a883a76d118b10b8bbab9ea06bd34be5c51a2d"
+      }
+    },
+    {
+      "name": "square-75-109",
+      "family": "square",
+      "angle_deg": 75,
+      "plane_bp": 109,
+      "phase_bp": 13,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.5928871739888564,
+        "large": 2.762918884982355
+      },
+      "lookup_build_seconds": 1.2256349539384246,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "invalid",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 5,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "febd2ded97eba46e67754fc9da05de76beed1e909e3a8663de42ba590afce821",
+        "large": "0d7d36dca1fefeaf3394f9ad3941fece721ca0466c5ef0f19177a4ba8ee23c41"
+      }
+    },
+    {
+      "name": "square-75-110",
+      "family": "square",
+      "angle_deg": 75,
+      "plane_bp": 110,
+      "phase_bp": 14,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.5598498560721055,
+        "large": 2.6860856579151005
+      },
+      "lookup_build_seconds": 1.2646076319506392,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "5305ec14678c995f69af1c435fa4ea981bc538b7e4f9e3351bcc00d49c5f3472",
+        "large": "b0011c6a1e07ae9f0eb70bc1136ba9b0070d5eeb86315853cf05da8e37d99019"
+      }
+    },
+    {
+      "name": "square-75-111",
+      "family": "square",
+      "angle_deg": 75,
+      "plane_bp": 111,
+      "phase_bp": 15,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.635023137088865,
+        "large": 3.1740815279772505
+      },
+      "lookup_build_seconds": 1.180753545020707,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "5a03b5fb42d181774aecab80aa94d1134003e7d8b865a20636e14081e06501b2",
+        "large": "5121ea40b8ea813f1f149a80237dcdb272245587d850737b7b978e9d071340a4"
+      }
+    },
+    {
+      "name": "square-75-112",
+      "family": "square",
+      "angle_deg": 75,
+      "plane_bp": 112,
+      "phase_bp": 16,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.6929188740905374,
+        "large": 3.0287757619516924
+      },
+      "lookup_build_seconds": 1.1442202890757471,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "0dac3f5fcfe3c162f9543087a4a4d3ca7ccde3e1ff5ed189c4949c0db70e851a",
+        "large": "c3391092832f3432ab589948b15f302fe8fa0f55656f07cd6a24e0164749512d"
+      }
+    },
+    {
+      "name": "square-75-113",
+      "family": "square",
+      "angle_deg": 75,
+      "plane_bp": 113,
+      "phase_bp": 17,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.6157046349253505,
+        "large": 2.8290778099326417
+      },
+      "lookup_build_seconds": 1.155560608021915,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "b058459baaeb8a3e8a1395ab97aa5cdcea4a9a1fe7a3683d5ac685eb32d5479e",
+        "large": "64cb597ed02181bf778529dbb1198eac97d3d609bfd99a3522abab41f23ee6e8"
+      }
+    },
+    {
+      "name": "square-75-114",
+      "family": "square",
+      "angle_deg": 75,
+      "plane_bp": 114,
+      "phase_bp": 18,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.5238312719156966,
+        "large": 2.748867357033305
+      },
+      "lookup_build_seconds": 1.1663506870390847,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "invalid",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 6,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "646b98bf4212e8be7f37b1efeeb258ebee1da5f0cc0456b49b9ec60fbd042b45",
+        "large": "d29dda02bff28e904460542219ad5fd19fdd1fb1edf8941ee9dd6153cf2bd971"
+      }
+    },
+    {
+      "name": "square-75-115",
+      "family": "square",
+      "angle_deg": 75,
+      "plane_bp": 115,
+      "phase_bp": 19,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.6080320059554651,
+        "large": 2.95840996701736
+      },
+      "lookup_build_seconds": 1.272208072943613,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "d027705eae66b71d883fa0b68e97341b6d612e0aaeeeaae7ad940ed3682dab87",
+        "large": "94387d5d95a2f324c7f28722c163ec87274102b4517cbf52df94f6380ccff954"
+      }
+    },
+    {
+      "name": "square-75-116",
+      "family": "square",
+      "angle_deg": 75,
+      "plane_bp": 116,
+      "phase_bp": 20,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.5106755569577217,
+        "large": 3.0135515320580453
+      },
+      "lookup_build_seconds": 1.2810134900500998,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "f5196b7db8d3317d97aa30395c2b280d453a5ca8153eea132f2e15ce87eb10d3",
+        "large": "02b19617931f43b5e77cc4699985bd3684569ed39ae97ca3544e6e4d3f0e77c6"
+      }
+    },
+    {
+      "name": "square-75-117",
+      "family": "square",
+      "angle_deg": 75,
+      "plane_bp": 117,
+      "phase_bp": 21,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.6766467599663883,
+        "large": 2.971212318050675
+      },
+      "lookup_build_seconds": 1.1348111280240119,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "91f9f3aec86a906c4fcdfbe788efe0d257857a0b042ebcc051618dfeb1227a52",
+        "large": "d9432267738db42af826d58b43cbfab9d17cad04244e8e1fc127788f74649666"
+      }
+    },
+    {
+      "name": "square-75-118",
+      "family": "square",
+      "angle_deg": 75,
+      "plane_bp": 118,
+      "phase_bp": 22,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.7264344840077683,
+        "large": 3.0156993760028854
+      },
+      "lookup_build_seconds": 1.3192848151084036,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "8b09f5ae42a3597d52f7eac2fa645209f450d997e724a215ab000819aec2dacf",
+        "large": "4712c05e8c2705c5de69abbaf9ec7c131aa07208ee605c4df67e2f12a40aaad1"
+      }
+    },
+    {
+      "name": "square-75-119",
+      "family": "square",
+      "angle_deg": 75,
+      "plane_bp": 119,
+      "phase_bp": 23,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.6153059180360287,
+        "large": 2.8621946369530633
+      },
+      "lookup_build_seconds": null,
+      "native_pass": {
+        "small": true,
+        "large": false
+      },
+      "mixed_status": "rejected-donor",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 1
+      },
+      "mixed_clashes": null,
+      "mixed_piercings": null,
+      "input_sha256": {
+        "small": "740db76f6170afb8924db0a1054734d5264c96cfd364191181a74a67ee969ac5",
+        "large": "5298d4ee241768fd2ea96c3d8e4e8e35406f8358c7731d83a3cdae7cd2327e06"
+      }
+    },
+    {
+      "name": "square-75-120",
+      "family": "square",
+      "angle_deg": 75,
+      "plane_bp": 120,
+      "phase_bp": 24,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.501140272943303,
+        "large": 2.8088320870883763
+      },
+      "lookup_build_seconds": null,
+      "native_pass": {
+        "small": true,
+        "large": false
+      },
+      "mixed_status": "rejected-donor",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 4
+      },
+      "mixed_clashes": null,
+      "mixed_piercings": null,
+      "input_sha256": {
+        "small": "6d0314ccec68dd376c8333032954112d98f5d6423f41813909263c31249d0b15",
+        "large": "99e4cfbfafb100a88ee1dbbb1667c96378598f67fa1c2208236a9b676e7ffc78"
+      }
+    },
+    {
+      "name": "square-75-121",
+      "family": "square",
+      "angle_deg": 75,
+      "plane_bp": 121,
+      "phase_bp": 25,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.7360099209472537,
+        "large": 2.8749314869055524
+      },
+      "lookup_build_seconds": 1.1342221449594945,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "639b09511260d152af836a02bc21fea03060db77ae6422792646a2ba42612508",
+        "large": "eed96ca6d8be4984c77b4673206c2ab1360d76a7a254696e6b68cc75f858847b"
+      }
+    },
+    {
+      "name": "square-75-122",
+      "family": "square",
+      "angle_deg": 75,
+      "plane_bp": 122,
+      "phase_bp": 26,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.6177071079146117,
+        "large": 3.046868795994669
+      },
+      "lookup_build_seconds": 1.2779779500560835,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "58ff671f1fcc03381c0dc6739119d596de75545ddfb59115709fb3733170623a",
+        "large": "9391781195f872a2e22abb157e77c579387ebc98630fc3effaf5462f0bd109c9"
+      }
+    },
+    {
+      "name": "square-75-123",
+      "family": "square",
+      "angle_deg": 75,
+      "plane_bp": 123,
+      "phase_bp": 27,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.6711139610270038,
+        "large": 2.988217943930067
+      },
+      "lookup_build_seconds": 1.271204852964729,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "dab8d77d49f309e6527dcdd5b8bc64974c81bf9df143d87e67e57011c556a8d1",
+        "large": "fae843106362a274b4e2f69288684a872d1bfe4b57796ba79706fb3b1234195d"
+      }
+    },
+    {
+      "name": "square-75-124",
+      "family": "square",
+      "angle_deg": 75,
+      "plane_bp": 124,
+      "phase_bp": 28,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.616867596982047,
+        "large": 2.854148653917946
+      },
+      "lookup_build_seconds": 1.1352997890207916,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "invalid",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 2,
+      "mixed_piercings": 4,
+      "input_sha256": {
+        "small": "95471777ea1fc7d7387696b40ba94b7c7f33a4f6142e56ac92e84d04971589f1",
+        "large": "474373426af545153da5804234cb6e0ac9c856efcf0f3eb01fc0ac47be93da20"
+      }
+    },
+    {
+      "name": "square-75-125",
+      "family": "square",
+      "angle_deg": 75,
+      "plane_bp": 125,
+      "phase_bp": 29,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.4678575260331854,
+        "large": 2.901504720095545
+      },
+      "lookup_build_seconds": 1.2841356539865956,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "a5d07b7597d8c79440722dcaf5195b781ab6cb2b8802ea4d9d13aeb704feaeb5",
+        "large": "8e7b8bac61352d05d4532dade7251473456a75ef7b9469d2ebb7124451b34374"
+      }
+    },
+    {
+      "name": "square-75-126",
+      "family": "square",
+      "angle_deg": 75,
+      "plane_bp": 126,
+      "phase_bp": 30,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.6584760949481279,
+        "large": 2.968659373000264
+      },
+      "lookup_build_seconds": 1.164547287975438,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "bb383f8e24fc5d02ef5b9ac113ec9581efce20d99c3ebe6a2dbdbfec7bb09571",
+        "large": "14d615fa227cd41acee81de4a94b960fe1b49be8a3792345b6727e3a7bc06a2a"
+      }
+    },
+    {
+      "name": "square-75-127",
+      "family": "square",
+      "angle_deg": 75,
+      "plane_bp": 127,
+      "phase_bp": 31,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.54671057802625,
+        "large": 2.5969139259541407
+      },
+      "lookup_build_seconds": 1.1520392949460074,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "012b3630481a2994f2f707f3c91c347749cfced38399cc5fde9085442943b4d1",
+        "large": "7991ccf1506259b8c7f09e986d856bde67d877f485f7a533b9f09f62c89c0bfd"
+      }
+    },
+    {
+      "name": "square-75-128",
+      "family": "square",
+      "angle_deg": 75,
+      "plane_bp": 128,
+      "phase_bp": 0,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.6703872999642044,
+        "large": 3.14847859099973
+      },
+      "lookup_build_seconds": 1.1408977169776335,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "de3e691e538e761c81e7032f7fd90400fc9802a3612537dd06b499e3d9178e6b",
+        "large": "6e428a752f5e687853bfee03d56f3158e21e39fc69a1b9dd4676ad0723c2c8d9"
+      }
+    },
+    {
+      "name": "square-75-129",
+      "family": "square",
+      "angle_deg": 75,
+      "plane_bp": 129,
+      "phase_bp": 1,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.5594416470266879,
+        "large": 2.9212536099366844
+      },
+      "lookup_build_seconds": 1.1737840110436082,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "b5ad440c6d67cd0fea8fe39291bf1fdada23693d9276143d7b7827b07ed8612c",
+        "large": "7c8bf3c8e020992aacf83c4a45766d5b06d72436fa5ffa3df236ca216c9b81ef"
+      }
+    },
+    {
+      "name": "square-75-130",
+      "family": "square",
+      "angle_deg": 75,
+      "plane_bp": 130,
+      "phase_bp": 2,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.42894579202402383,
+        "large": 2.687809156952426
+      },
+      "lookup_build_seconds": 1.1306443499634042,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "invalid",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 4,
+      "mixed_piercings": 1,
+      "input_sha256": {
+        "small": "04ca9b5530e16a97ce9bb3c1f9f853fade03acb2fa25603c76e2053f98ae7394",
+        "large": "2d0e4035043b0d0ea5b14f0b4ede8aeadd7c9a7fc2d2c462a5580f3e1772b439"
+      }
+    },
+    {
+      "name": "square-75-131",
+      "family": "square",
+      "angle_deg": 75,
+      "plane_bp": 131,
+      "phase_bp": 3,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.5580252180807292,
+        "large": 2.8071693659294397
+      },
+      "lookup_build_seconds": 1.1423730049282312,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "aee83338a9de674ce5e518d3514b12e994674ec8c5f0d9ac8921f915de12e7a7",
+        "large": "d212eb57d40ec7fe0df264c7902ddbf9dab5979038fd90b63346ebbb53e7fbe8"
+      }
+    },
+    {
+      "name": "hc-90-84",
+      "family": "hc",
+      "angle_deg": 90,
+      "plane_bp": 84,
+      "phase_bp": 0,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 1.0626833479618654,
+        "large": 2.469563678954728
+      },
+      "lookup_build_seconds": null,
+      "native_pass": {
+        "small": true,
+        "large": false
+      },
+      "mixed_status": "rejected-donor",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 1
+      },
+      "mixed_clashes": null,
+      "mixed_piercings": null,
+      "input_sha256": {
+        "small": "2030596c05f5de23b2c29a35481e403240c2c41eb757dba7367a0b9fb869e4dc",
+        "large": "aa1115fc73a224a2fe22f70e7eb82a955de6681c735a6e69d81b5055b98fcd74"
+      }
+    },
+    {
+      "name": "hc-90-85",
+      "family": "hc",
+      "angle_deg": 90,
+      "plane_bp": 85,
+      "phase_bp": 1,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 0.8999241539277136,
+        "large": 2.48624184995424
+      },
+      "lookup_build_seconds": 0.7938913980033249,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "ef5792b04e55f27b4e6c24bee678c1f60ef2ea7e8645707343cb177ff99f8fae",
+        "large": "e9c0cb0c37b29b7442e1f61396f4a0b7095e2372e007e63f2cf6bfcad3dfa00e"
+      }
+    },
+    {
+      "name": "hc-90-86",
+      "family": "hc",
+      "angle_deg": 90,
+      "plane_bp": 86,
+      "phase_bp": 2,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 1.0655944229802117,
+        "large": 2.4149726909818128
+      },
+      "lookup_build_seconds": null,
+      "native_pass": {
+        "small": true,
+        "large": false
+      },
+      "mixed_status": "rejected-donor",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 2
+      },
+      "mixed_clashes": null,
+      "mixed_piercings": null,
+      "input_sha256": {
+        "small": "c40cbe8605a0b882526bacad0071242a3677b793a482d1aa0d1d369a85e154ae",
+        "large": "36f0437022cf354fdb412f1db048b989a071b9815b7fcd1a1e9d67d8d63037aa"
+      }
+    },
+    {
+      "name": "hc-90-87",
+      "family": "hc",
+      "angle_deg": 90,
+      "plane_bp": 87,
+      "phase_bp": 3,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 1.034802665002644,
+        "large": 2.3155087321065366
+      },
+      "lookup_build_seconds": null,
+      "native_pass": {
+        "small": false,
+        "large": false
+      },
+      "mixed_status": "rejected-donor",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 1,
+        "large": 3
+      },
+      "mixed_clashes": null,
+      "mixed_piercings": null,
+      "input_sha256": {
+        "small": "f08655c6b32c25cac55764cd6737ed77c742c777a6e34eb584ae0e28aeaf1148",
+        "large": "15c7b6e3e82061e4902ce67033a5ec59105df087cfdf37769983267336348dda"
+      }
+    },
+    {
+      "name": "hc-90-88",
+      "family": "hc",
+      "angle_deg": 90,
+      "plane_bp": 88,
+      "phase_bp": 4,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 1.1802557440241799,
+        "large": 2.5472850939258933
+      },
+      "lookup_build_seconds": null,
+      "native_pass": {
+        "small": false,
+        "large": false
+      },
+      "mixed_status": "rejected-donor",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 1,
+        "large": 1
+      },
+      "mixed_clashes": null,
+      "mixed_piercings": null,
+      "input_sha256": {
+        "small": "1047f501752528d2194d0d60a7f6282cdc0a5e696bd830998cb117cd24857850",
+        "large": "33a5055e3fb818bf277352134c2f8f7dad7605affe19278b7997aaffa7f4a098"
+      }
+    },
+    {
+      "name": "hc-90-89",
+      "family": "hc",
+      "angle_deg": 90,
+      "plane_bp": 89,
+      "phase_bp": 5,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 1.1320777889341116,
+        "large": 2.5860434899805114
+      },
+      "lookup_build_seconds": null,
+      "native_pass": {
+        "small": true,
+        "large": false
+      },
+      "mixed_status": "rejected-donor",
+      "native_clashes": {
+        "small": 0,
+        "large": 5
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 2
+      },
+      "mixed_clashes": null,
+      "mixed_piercings": null,
+      "input_sha256": {
+        "small": "2467fcefd253d884dc0765086025151c864ecd722db5fb98f399d636515ff72e",
+        "large": "6e39f74bb375663942a08d9aa278b8249b56c52f85ebf49513c68ba8446ed69f"
+      }
+    },
+    {
+      "name": "hc-90-90",
+      "family": "hc",
+      "angle_deg": 90,
+      "plane_bp": 90,
+      "phase_bp": 6,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 1.1997114100959152,
+        "large": 2.4477101559750736
+      },
+      "lookup_build_seconds": 0.6600009539397433,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "22b2446576cfde88f0687ee4d9855aabe7081fc682ddb8ce0b1b4f2c94757e86",
+        "large": "70c1c15605021821ad4b88725f30ef9afe09aba79937342e321081bbebe9a9d5"
+      }
+    },
+    {
+      "name": "hc-90-91",
+      "family": "hc",
+      "angle_deg": 90,
+      "plane_bp": 91,
+      "phase_bp": 7,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 1.0118801840581,
+        "large": 2.306308042956516
+      },
+      "lookup_build_seconds": null,
+      "native_pass": {
+        "small": false,
+        "large": false
+      },
+      "mixed_status": "rejected-donor",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 1,
+        "large": 1
+      },
+      "mixed_clashes": null,
+      "mixed_piercings": null,
+      "input_sha256": {
+        "small": "c40d1391ec6706c61efd0a320c07ba97eb5b9c63ba553edca116eb29221276ad",
+        "large": "3d9b374004bd94be8df911b3cabcff9211951f5bec05fdb8e12a05d9365c0549"
+      }
+    },
+    {
+      "name": "hc-90-92",
+      "family": "hc",
+      "angle_deg": 90,
+      "plane_bp": 92,
+      "phase_bp": 8,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 1.0034134200541303,
+        "large": 2.249343686969951
+      },
+      "lookup_build_seconds": null,
+      "native_pass": {
+        "small": false,
+        "large": false
+      },
+      "mixed_status": "rejected-donor",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 1,
+        "large": 1
+      },
+      "mixed_clashes": null,
+      "mixed_piercings": null,
+      "input_sha256": {
+        "small": "b914999c9fabb533394415a494c6865eda6752b5b9e85fc8f14c4ef591e939e9",
+        "large": "0e3ae871f3a3202916f6426e1c892540c7eaf05964e8b3247d851076a3e6a823"
+      }
+    },
+    {
+      "name": "hc-90-93",
+      "family": "hc",
+      "angle_deg": 90,
+      "plane_bp": 93,
+      "phase_bp": 9,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 1.1367086000973359,
+        "large": 2.336577964015305
+      },
+      "lookup_build_seconds": null,
+      "native_pass": {
+        "small": true,
+        "large": false
+      },
+      "mixed_status": "rejected-donor",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 4
+      },
+      "mixed_clashes": null,
+      "mixed_piercings": null,
+      "input_sha256": {
+        "small": "e4ac2cd29df0bdfe9a827d1cad6ebbe518a128d9f8716ec127bf7b80217537ff",
+        "large": "428044fc0432c07e1ac7394098f45f6c06d42301cb3b7928fc62471aa14862b4"
+      }
+    },
+    {
+      "name": "hc-90-94",
+      "family": "hc",
+      "angle_deg": 90,
+      "plane_bp": 94,
+      "phase_bp": 10,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 1.1380981189431623,
+        "large": 2.4486921610077843
+      },
+      "lookup_build_seconds": 0.6712611729744822,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "5ce792bd9e8a764c46c4cea84c8e5558bf022cd7f891dd8867bcc48e9b0fc9cd",
+        "large": "f8d4652785b5a331007d740756c34e73c71af8c3606147d8614ff7b04cd04f83"
+      }
+    },
+    {
+      "name": "hc-90-95",
+      "family": "hc",
+      "angle_deg": 90,
+      "plane_bp": 95,
+      "phase_bp": 11,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 0.9332776999799535,
+        "large": 2.539782179053873
+      },
+      "lookup_build_seconds": 0.7739333109930158,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "c5027ff7757fa488596320dd4a71a2a6ab56fc70d9212312422cfe6138357155",
+        "large": "a5581eaa24a262d25a4c7ca006072b50623ca4fdd2ecc84022adc4c52e9d910f"
+      }
+    },
+    {
+      "name": "hc-90-96",
+      "family": "hc",
+      "angle_deg": 90,
+      "plane_bp": 96,
+      "phase_bp": 12,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 0.9870413399767131,
+        "large": 2.4133801199495792
+      },
+      "lookup_build_seconds": null,
+      "native_pass": {
+        "small": true,
+        "large": false
+      },
+      "mixed_status": "rejected-donor",
+      "native_clashes": {
+        "small": 0,
+        "large": 1
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": null,
+      "mixed_piercings": null,
+      "input_sha256": {
+        "small": "fa3c0d92269fe7e1e471d030e06e570904cfd5555fc09f1004f4a1fd41a3891f",
+        "large": "2e672b4fd379b2e5cdbf0f5bcfc58a4e0d4ba819ddf06d6947c5a5c19d232bfb"
+      }
+    },
+    {
+      "name": "hc-90-97",
+      "family": "hc",
+      "angle_deg": 90,
+      "plane_bp": 97,
+      "phase_bp": 13,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 1.0407774769701064,
+        "large": 2.3650390109978616
+      },
+      "lookup_build_seconds": 0.7845985379535705,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "4dd68086899a8bb8bbd4a32a44ae1a8f718ad71934df1f28a41d4bc535ac69b1",
+        "large": "c55177ece0227643a535b678ae6f2513db08301b4af79c028efc8925f1aa0642"
+      }
+    },
+    {
+      "name": "hc-90-98",
+      "family": "hc",
+      "angle_deg": 90,
+      "plane_bp": 98,
+      "phase_bp": 14,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 0.9578100399812683,
+        "large": 2.414304838050157
+      },
+      "lookup_build_seconds": null,
+      "native_pass": {
+        "small": false,
+        "large": false
+      },
+      "mixed_status": "rejected-donor",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 1,
+        "large": 2
+      },
+      "mixed_clashes": null,
+      "mixed_piercings": null,
+      "input_sha256": {
+        "small": "ad83d7c5ca659d5b28fc03375d78201ef55f453fdedcacab0c7f1bd3b8956f7d",
+        "large": "d7fe2c5065dbed8ca1a5d3c80f81d1fdc6640d98f144a77da953287047d9a43f"
+      }
+    },
+    {
+      "name": "hc-90-99",
+      "family": "hc",
+      "angle_deg": 90,
+      "plane_bp": 99,
+      "phase_bp": 15,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 1.0892882529878989,
+        "large": 2.661745435092598
+      },
+      "lookup_build_seconds": null,
+      "native_pass": {
+        "small": true,
+        "large": false
+      },
+      "mixed_status": "rejected-donor",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 1
+      },
+      "mixed_clashes": null,
+      "mixed_piercings": null,
+      "input_sha256": {
+        "small": "22256360530f5b70eafcd5664ecb7b472973ea43e608786b24b617314631214b",
+        "large": "d82bbf21fde63ab148938f47f86a0e306794db03f822f7af06083e29f1b592da"
+      }
+    },
+    {
+      "name": "hc-90-100",
+      "family": "hc",
+      "angle_deg": 90,
+      "plane_bp": 100,
+      "phase_bp": 16,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 1.0404876050306484,
+        "large": 2.661779637914151
+      },
+      "lookup_build_seconds": null,
+      "native_pass": {
+        "small": false,
+        "large": false
+      },
+      "mixed_status": "rejected-donor",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 1,
+        "large": 1
+      },
+      "mixed_clashes": null,
+      "mixed_piercings": null,
+      "input_sha256": {
+        "small": "257a42632c9c3f30bc7ce46184ea876595898070c74e5656fce423fe3454b1fb",
+        "large": "6afc25067331716c38236ac4295e4b07f01041fe8259edd4df19dcb2c971e47a"
+      }
+    },
+    {
+      "name": "hc-90-101",
+      "family": "hc",
+      "angle_deg": 90,
+      "plane_bp": 101,
+      "phase_bp": 17,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 1.1668639059644192,
+        "large": 2.473030927008949
+      },
+      "lookup_build_seconds": null,
+      "native_pass": {
+        "small": false,
+        "large": false
+      },
+      "mixed_status": "rejected-donor",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 1,
+        "large": 1
+      },
+      "mixed_clashes": null,
+      "mixed_piercings": null,
+      "input_sha256": {
+        "small": "2c17558ad52a40c783676c03ae727d3d896432a0b6d7638c826033a7ab29c8a4",
+        "large": "b20055d7fc8875d6777492416c5de66918fc77742093ebaf6fe8c587ca9a000a"
+      }
+    },
+    {
+      "name": "hc-90-102",
+      "family": "hc",
+      "angle_deg": 90,
+      "plane_bp": 102,
+      "phase_bp": 18,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 1.0396844629431143,
+        "large": 2.488833772018552
+      },
+      "lookup_build_seconds": null,
+      "native_pass": {
+        "small": false,
+        "large": false
+      },
+      "mixed_status": "rejected-donor",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 1,
+        "large": 1
+      },
+      "mixed_clashes": null,
+      "mixed_piercings": null,
+      "input_sha256": {
+        "small": "b6b290e741a7c84bd864cc0828812505d5946773b3a777107a6f0c07573e3ddf",
+        "large": "7142ddb10424ae0e6214662be13a5519602e71c5b783f9420cc189eb6fe9046a"
+      }
+    },
+    {
+      "name": "hc-90-103",
+      "family": "hc",
+      "angle_deg": 90,
+      "plane_bp": 103,
+      "phase_bp": 19,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 1.0286997080547735,
+        "large": 2.344368490972556
+      },
+      "lookup_build_seconds": null,
+      "native_pass": {
+        "small": false,
+        "large": false
+      },
+      "mixed_status": "rejected-donor",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 2,
+        "large": 2
+      },
+      "mixed_clashes": null,
+      "mixed_piercings": null,
+      "input_sha256": {
+        "small": "ae30962ddef21c611a777fabc0afa8df2dcca49b1a9536befd4712a6cf6de418",
+        "large": "1cdcbd9713cbcfc20aedff0ef99c09737aab93ca002845f5150f61140d2a77f4"
+      }
+    },
+    {
+      "name": "hc-90-104",
+      "family": "hc",
+      "angle_deg": 90,
+      "plane_bp": 104,
+      "phase_bp": 20,
+      "period_bp": 21,
+      "native_build_seconds": {
+        "small": 1.0541905120480806,
+        "large": 2.38112573500257
+      },
+      "lookup_build_seconds": null,
+      "native_pass": {
+        "small": false,
+        "large": false
+      },
+      "mixed_status": "rejected-donor",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 2,
+        "large": 2
+      },
+      "mixed_clashes": null,
+      "mixed_piercings": null,
+      "input_sha256": {
+        "small": "1786b28ab84241cf3b176050e60f3dfc7df0c6eabcc2ffae9b4229795475d669",
+        "large": "5e7f67d0c450837c5bb14a6c69fd3a126505a1483f1b4a37c392f8fe0bf35a42"
+      }
+    },
+    {
+      "name": "square-90-100",
+      "family": "square",
+      "angle_deg": 90,
+      "plane_bp": 100,
+      "phase_bp": 4,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.6464073699899018,
+        "large": 3.327204453991726
+      },
+      "lookup_build_seconds": 1.140165252960287,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "da6612027c5a56cafc481629bbdc68990dbadf27fc46fd7edd4525c078105ed0",
+        "large": "5583c05948fe1b703e38d5b5f0724d9e0e53d7f7b6f1f071c5ccc90c9489db4a"
+      }
+    },
+    {
+      "name": "square-90-101",
+      "family": "square",
+      "angle_deg": 90,
+      "plane_bp": 101,
+      "phase_bp": 5,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.6143567078979686,
+        "large": 3.482048956095241
+      },
+      "lookup_build_seconds": 1.275712074013427,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "7c57c0d798a037bd4c65cac7b6df677139b15c8d7df69803e486457fb90c9708",
+        "large": "bbdcb6a1c831e7806d4a56ae7d3a4ec11ceb62b89adf83d4f4fe81a6cd9d5070"
+      }
+    },
+    {
+      "name": "square-90-102",
+      "family": "square",
+      "angle_deg": 90,
+      "plane_bp": 102,
+      "phase_bp": 6,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.7256621030392125,
+        "large": 3.3198105639312416
+      },
+      "lookup_build_seconds": null,
+      "native_pass": {
+        "small": true,
+        "large": false
+      },
+      "mixed_status": "rejected-donor",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 3
+      },
+      "mixed_clashes": null,
+      "mixed_piercings": null,
+      "input_sha256": {
+        "small": "200c20e032e66a9d23a4ecf9f9f7fa9a4bb68022d26703297243aaa62993a415",
+        "large": "5dcbfeec29ffd845d670fc07bbac560221b8b848de4e48eeaf8891c1f7a4c10c"
+      }
+    },
+    {
+      "name": "square-90-103",
+      "family": "square",
+      "angle_deg": 90,
+      "plane_bp": 103,
+      "phase_bp": 7,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.6077028340660036,
+        "large": 3.312562990002334
+      },
+      "lookup_build_seconds": null,
+      "native_pass": {
+        "small": true,
+        "large": false
+      },
+      "mixed_status": "rejected-donor",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 6
+      },
+      "mixed_clashes": null,
+      "mixed_piercings": null,
+      "input_sha256": {
+        "small": "16caff607126ac3733b89ce9d6706147c594ed4639b43cf6912b436da2211d9c",
+        "large": "9149f1f3fbc24577cae31601db7f5105c5d9620187cc293ade0e089acc4d5fc2"
+      }
+    },
+    {
+      "name": "square-90-104",
+      "family": "square",
+      "angle_deg": 90,
+      "plane_bp": 104,
+      "phase_bp": 8,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.6354668289422989,
+        "large": 3.3581596839940175
+      },
+      "lookup_build_seconds": null,
+      "native_pass": {
+        "small": true,
+        "large": false
+      },
+      "mixed_status": "rejected-donor",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 4
+      },
+      "mixed_clashes": null,
+      "mixed_piercings": null,
+      "input_sha256": {
+        "small": "2bda7681500450350116aa011e5ebcd715e31cf6d4ba5c69dc6cd4c3460552d5",
+        "large": "95995fb437a6971dc0a3536af4ad26c520ec56bb9e43fd196c0438eaa156d02e"
+      }
+    },
+    {
+      "name": "square-90-105",
+      "family": "square",
+      "angle_deg": 90,
+      "plane_bp": 105,
+      "phase_bp": 9,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.8034225009614602,
+        "large": 3.4393724189139903
+      },
+      "lookup_build_seconds": null,
+      "native_pass": {
+        "small": true,
+        "large": false
+      },
+      "mixed_status": "rejected-donor",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 1
+      },
+      "mixed_clashes": null,
+      "mixed_piercings": null,
+      "input_sha256": {
+        "small": "9fdfdd85566f48dd6df7bc320d9cf4666b8c462a821e43c72c05abc78fd85a78",
+        "large": "1fb35b4164cfb1f65a8e905c85ddbe12a079b4f709736d60e88741c001524941"
+      }
+    },
+    {
+      "name": "square-90-106",
+      "family": "square",
+      "angle_deg": 90,
+      "plane_bp": 106,
+      "phase_bp": 10,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.5867900130106136,
+        "large": 3.1011799270054325
+      },
+      "lookup_build_seconds": null,
+      "native_pass": {
+        "small": false,
+        "large": true
+      },
+      "mixed_status": "rejected-donor",
+      "native_clashes": {
+        "small": 1,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 2,
+        "large": 0
+      },
+      "mixed_clashes": null,
+      "mixed_piercings": null,
+      "input_sha256": {
+        "small": "ef1d77f485a92598b78dbb8753ea1c3c0769d3372fbd906ab890ebdbc5cdf17b",
+        "large": "a57f6dabc2098919525bc592c5dd624131e66ed7b24f1d9daaeff568bddb5f03"
+      }
+    },
+    {
+      "name": "square-90-107",
+      "family": "square",
+      "angle_deg": 90,
+      "plane_bp": 107,
+      "phase_bp": 11,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.5475423909956589,
+        "large": 2.8335207470227033
+      },
+      "lookup_build_seconds": 1.1617783929686993,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "19ca26b3ed5ba648f72484280486919f7b66517e5672225c7ca8027ec08e22bf",
+        "large": "f34552422401166658db0e240b2426b80be3dcb0f47b191ad29c2c793a067528"
+      }
+    },
+    {
+      "name": "square-90-108",
+      "family": "square",
+      "angle_deg": 90,
+      "plane_bp": 108,
+      "phase_bp": 12,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.6285414460580796,
+        "large": 3.103358390973881
+      },
+      "lookup_build_seconds": 1.2819827209459618,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "3dae04cba7f7b2d3177cb165549cae79249e58d411917a280ff3c689fccf6b37",
+        "large": "dcc79ad1187e3e81a43a9540c06db5470223a24c3ab245d659e51dbbbe396865"
+      }
+    },
+    {
+      "name": "square-90-109",
+      "family": "square",
+      "angle_deg": 90,
+      "plane_bp": 109,
+      "phase_bp": 13,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.5937746049603447,
+        "large": 3.240428149001673
+      },
+      "lookup_build_seconds": null,
+      "native_pass": {
+        "small": true,
+        "large": false
+      },
+      "mixed_status": "rejected-donor",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 2
+      },
+      "mixed_clashes": null,
+      "mixed_piercings": null,
+      "input_sha256": {
+        "small": "39b4419f3d310d4e8fe1facd3375110938580db57622a4f55f375ab4ab86962c",
+        "large": "a0041cf4b918e409fcd97bdf3f643b2ea490a6ab75ef0527965d7e600a082ab2"
+      }
+    },
+    {
+      "name": "square-90-110",
+      "family": "square",
+      "angle_deg": 90,
+      "plane_bp": 110,
+      "phase_bp": 14,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.571458067977801,
+        "large": 3.2989572510123253
+      },
+      "lookup_build_seconds": null,
+      "native_pass": {
+        "small": true,
+        "large": false
+      },
+      "mixed_status": "rejected-donor",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 2
+      },
+      "mixed_clashes": null,
+      "mixed_piercings": null,
+      "input_sha256": {
+        "small": "313ec15a7e8f32d0521cd6036ae3c6be72434f6c97b14837f2b2e1657cac8d53",
+        "large": "cfd3972356ae8e8a5200f9a91170587b6b8f0c5daef2bcd08e6570d0ca82a0dd"
+      }
+    },
+    {
+      "name": "square-90-111",
+      "family": "square",
+      "angle_deg": 90,
+      "plane_bp": 111,
+      "phase_bp": 15,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.6300565599231049,
+        "large": 3.538970055989921
+      },
+      "lookup_build_seconds": 1.1962844260269776,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "invalid",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 1,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "aafb2464476d3043d948ef7f3754751fc1bbcb3dac0e2121c75952c7282fc18e",
+        "large": "11e5a7d00e19e2e2c9f8dfd459a0eac69d2c0e8eb0a410a8db16752201fd1ed0"
+      }
+    },
+    {
+      "name": "square-90-112",
+      "family": "square",
+      "angle_deg": 90,
+      "plane_bp": 112,
+      "phase_bp": 16,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.7091805980307981,
+        "large": 3.4552809390006587
+      },
+      "lookup_build_seconds": 1.1509590779896826,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "74e8721e27515d06aeae8693f2d4508e4b570e7c592bf419e4b94d2477a25e2e",
+        "large": "7c418f4bc42880967da07165412ec0f8cdde35bf32881e5b135ce1387c4067af"
+      }
+    },
+    {
+      "name": "square-90-113",
+      "family": "square",
+      "angle_deg": 90,
+      "plane_bp": 113,
+      "phase_bp": 17,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.590521501027979,
+        "large": 3.251119391992688
+      },
+      "lookup_build_seconds": null,
+      "native_pass": {
+        "small": true,
+        "large": false
+      },
+      "mixed_status": "rejected-donor",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 2
+      },
+      "mixed_clashes": null,
+      "mixed_piercings": null,
+      "input_sha256": {
+        "small": "98a73d6f03b72ce697f00c2848825abd79940eb35df720ac873dd9ff63931ff4",
+        "large": "d59f4ef47aab072518529e978d8e8751ec1d14c4b652ffcafa32bdad24cd222e"
+      }
+    },
+    {
+      "name": "square-90-114",
+      "family": "square",
+      "angle_deg": 90,
+      "plane_bp": 114,
+      "phase_bp": 18,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.6552855030167848,
+        "large": 3.304720557993278
+      },
+      "lookup_build_seconds": null,
+      "native_pass": {
+        "small": false,
+        "large": false
+      },
+      "mixed_status": "rejected-donor",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 1,
+        "large": 3
+      },
+      "mixed_clashes": null,
+      "mixed_piercings": null,
+      "input_sha256": {
+        "small": "73684319694bb4b19fadcd8b824cd71c1b5429153e15746ffa441301ad829694",
+        "large": "21f90b7e8f8b5f0fc3a00f08a5cf006ce1a22b83abc8a1135088e9c203ef6dce"
+      }
+    },
+    {
+      "name": "square-90-115",
+      "family": "square",
+      "angle_deg": 90,
+      "plane_bp": 115,
+      "phase_bp": 19,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.8181224419968203,
+        "large": 3.39393432601355
+      },
+      "lookup_build_seconds": 1.2718103548977524,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "invalid",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 6,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "f6be06bb031081d296cbeb5ac17e4c80bbded8c50179293d27f70189596c3f46",
+        "large": "753aae4e533b34183ad6364b140a64a5d2c09184e7df5c49980bb6a045c1a7ba"
+      }
+    },
+    {
+      "name": "square-90-116",
+      "family": "square",
+      "angle_deg": 90,
+      "plane_bp": 116,
+      "phase_bp": 20,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.7954070300329477,
+        "large": 3.4023291459307075
+      },
+      "lookup_build_seconds": 1.2004104119259864,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "21c2cb329c01a99547feffdb24b3d6ad058601b7ea14edf9f56735c8d77269f8",
+        "large": "6c42d006e8ff4ea9eb3d98f50114067b332543cfffb55d168ba70b4f8a36c468"
+      }
+    },
+    {
+      "name": "square-90-117",
+      "family": "square",
+      "angle_deg": 90,
+      "plane_bp": 117,
+      "phase_bp": 21,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.7610044989269227,
+        "large": 3.382640674011782
+      },
+      "lookup_build_seconds": 1.270617333939299,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "0810d000a8c253a58bc8d849e6b9a579b75f94ed905e3ac5abbf53d8486b2500",
+        "large": "d94008600558dcbd3b9a2c267296c187b527de0d7d74db2df3d06c4256d8b512"
+      }
+    },
+    {
+      "name": "square-90-118",
+      "family": "square",
+      "angle_deg": 90,
+      "plane_bp": 118,
+      "phase_bp": 22,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.6212020890088752,
+        "large": 3.3120317090069875
+      },
+      "lookup_build_seconds": 1.192877042107284,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "4ccd9d9f7d1d03fd23f6631edc5d504b84ece4dc140bc608b9c969a3f910c0f4",
+        "large": "b5bfca724a877e27e4c1913b757c874a16c188dc488a91e032755490bda10b76"
+      }
+    },
+    {
+      "name": "square-90-119",
+      "family": "square",
+      "angle_deg": 90,
+      "plane_bp": 119,
+      "phase_bp": 23,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.5045214220881462,
+        "large": 3.047273053904064
+      },
+      "lookup_build_seconds": 1.1333157899789512,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "b49ea5078fa625b85fc09b5da484993a782257c45bba97aa8740c1df608faeef",
+        "large": "5d514367bbcdf20da13d048c80e8e7fa68a8d888ebc9a2a93833af29697d8238"
+      }
+    },
+    {
+      "name": "square-90-120",
+      "family": "square",
+      "angle_deg": 90,
+      "plane_bp": 120,
+      "phase_bp": 24,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.5608401199569926,
+        "large": 3.4880958950379863
+      },
+      "lookup_build_seconds": 1.3705105939880013,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "invalid",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 7,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "b9500d882f044c07194f076a96e3658e8a6c99d96e877bf8cde2185392872dc0",
+        "large": "11f9c3aa3450fb177e5d37c66246aab0c6d92d4143be7ab6a3efd4ee803d533f"
+      }
+    },
+    {
+      "name": "square-90-121",
+      "family": "square",
+      "angle_deg": 90,
+      "plane_bp": 121,
+      "phase_bp": 25,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.5528403780190274,
+        "large": 3.4085409609833732
+      },
+      "lookup_build_seconds": null,
+      "native_pass": {
+        "small": true,
+        "large": false
+      },
+      "mixed_status": "rejected-donor",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 2
+      },
+      "mixed_clashes": null,
+      "mixed_piercings": null,
+      "input_sha256": {
+        "small": "b82632d71e5f8ff8c86be55438d89aed7eb07a7b6cf50c1daf0349e4eed3b15f",
+        "large": "c0db66013450743bbe815e177f0664ce64254e631e52dc723ce8cdf2d713efe3"
+      }
+    },
+    {
+      "name": "square-90-122",
+      "family": "square",
+      "angle_deg": 90,
+      "plane_bp": 122,
+      "phase_bp": 26,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.65842980297748,
+        "large": 3.597196626942605
+      },
+      "lookup_build_seconds": null,
+      "native_pass": {
+        "small": true,
+        "large": false
+      },
+      "mixed_status": "rejected-donor",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 2
+      },
+      "mixed_clashes": null,
+      "mixed_piercings": null,
+      "input_sha256": {
+        "small": "5686d9dc9950a30b6a4d0df2eec98344009a8459e9dbd6eaf0162b7d9adc0b5d",
+        "large": "a3348a9e1b08bb64143a91a75b4680e00b614a2f14c978959b2263149d646514"
+      }
+    },
+    {
+      "name": "square-90-123",
+      "family": "square",
+      "angle_deg": 90,
+      "plane_bp": 123,
+      "phase_bp": 27,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.6815344030037522,
+        "large": 3.397212745039724
+      },
+      "lookup_build_seconds": null,
+      "native_pass": {
+        "small": true,
+        "large": false
+      },
+      "mixed_status": "rejected-donor",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 2
+      },
+      "mixed_clashes": null,
+      "mixed_piercings": null,
+      "input_sha256": {
+        "small": "e8c829a9e30571850784098cb6a3ed7b1666581423ef476c9ff59fac92329675",
+        "large": "fa0305d2b143e76ab42c194b80ffbf367e3bea35a7a86eb81ff6d356c45bdb68"
+      }
+    },
+    {
+      "name": "square-90-124",
+      "family": "square",
+      "angle_deg": 90,
+      "plane_bp": 124,
+      "phase_bp": 28,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.622370533994399,
+        "large": 3.3082368009490892
+      },
+      "lookup_build_seconds": null,
+      "native_pass": {
+        "small": false,
+        "large": false
+      },
+      "mixed_status": "rejected-donor",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 2,
+        "large": 6
+      },
+      "mixed_clashes": null,
+      "mixed_piercings": null,
+      "input_sha256": {
+        "small": "147630f57388b1686e01ca2115654827026e39c40924c5b344b9ec4be39d3982",
+        "large": "f522964fb4eedaca9dba5b6b84a9d629045f05c8c8b05f2d1dd59ce0dacff541"
+      }
+    },
+    {
+      "name": "square-90-125",
+      "family": "square",
+      "angle_deg": 90,
+      "plane_bp": 125,
+      "phase_bp": 29,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.569412351003848,
+        "large": 3.265226391959004
+      },
+      "lookup_build_seconds": null,
+      "native_pass": {
+        "small": true,
+        "large": false
+      },
+      "mixed_status": "rejected-donor",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 4
+      },
+      "mixed_clashes": null,
+      "mixed_piercings": null,
+      "input_sha256": {
+        "small": "a79ce3e113a301f030b0a46a3b24b88bdcb2ff90674557ccb9c35087232aef83",
+        "large": "4d17cee62bc8c9919b0b79ef1e43877ff3fd7731c15bdb471d92e8de3ef296ae"
+      }
+    },
+    {
+      "name": "square-90-126",
+      "family": "square",
+      "angle_deg": 90,
+      "plane_bp": 126,
+      "phase_bp": 30,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.8199127599364147,
+        "large": 3.384893503971398
+      },
+      "lookup_build_seconds": null,
+      "native_pass": {
+        "small": true,
+        "large": false
+      },
+      "mixed_status": "rejected-donor",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 4
+      },
+      "mixed_clashes": null,
+      "mixed_piercings": null,
+      "input_sha256": {
+        "small": "975137c86606055d46f3896daa1dcb1a2817e3a9036a72285058fc4c60936113",
+        "large": "d577e0fbcfa960e211e28e809388695f733edacd180ebd6d79469f28a5b90a27"
+      }
+    },
+    {
+      "name": "square-90-127",
+      "family": "square",
+      "angle_deg": 90,
+      "plane_bp": 127,
+      "phase_bp": 31,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.665195295936428,
+        "large": 3.5412695000413805
+      },
+      "lookup_build_seconds": 1.3003834810806438,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "33bff11a89a83ff78e378c2e1647ee0aa95dbb0f1888d955e1a6bfaf68ad6c01",
+        "large": "330cb7244ec9541cf420e5e3aeb47daf3043230653ef1808fcca385e21dc3653"
+      }
+    },
+    {
+      "name": "square-90-128",
+      "family": "square",
+      "angle_deg": 90,
+      "plane_bp": 128,
+      "phase_bp": 0,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.6848536710022017,
+        "large": 3.5986562150064856
+      },
+      "lookup_build_seconds": 1.2737012390280142,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "352fd3bd15dc5ec69148f2690a9351053ec85e798e97987513c2648e00339113",
+        "large": "8fd2539d4a87d97b0d4b11fc558ed557fbad2dc4ab1083b1b819d87d3f20784d"
+      }
+    },
+    {
+      "name": "square-90-129",
+      "family": "square",
+      "angle_deg": 90,
+      "plane_bp": 129,
+      "phase_bp": 1,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.6654148660600185,
+        "large": 3.559377335011959
+      },
+      "lookup_build_seconds": 1.2903702940093353,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "5b9c91eec345dcc90db0c603e6951a9dc0d5063c5709c63f7f6ebbba399794d6",
+        "large": "cd6df7561ef99f334d96a655ddb10f87c1ae2d5086cd292b7758172e9942410a"
+      }
+    },
+    {
+      "name": "square-90-130",
+      "family": "square",
+      "angle_deg": 90,
+      "plane_bp": 130,
+      "phase_bp": 2,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.6467620310140774,
+        "large": 3.3707617630716413
+      },
+      "lookup_build_seconds": 1.2480470429873094,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "pass",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 0,
+      "mixed_piercings": 0,
+      "input_sha256": {
+        "small": "bf650c93d3dc3c14cf5d5479cdc7a55b494c45c268b97195ccf36922040c3ba9",
+        "large": "b7bf54bcc3287c60f3185c2b0b00c76224795e781b9f74145f7dd753b73b2e54"
+      }
+    },
+    {
+      "name": "square-90-131",
+      "family": "square",
+      "angle_deg": 90,
+      "plane_bp": 131,
+      "phase_bp": 3,
+      "period_bp": 32,
+      "native_build_seconds": {
+        "small": 0.6593149349791929,
+        "large": 3.3642884040018544
+      },
+      "lookup_build_seconds": 1.3781537920003757,
+      "native_pass": {
+        "small": true,
+        "large": true
+      },
+      "mixed_status": "invalid",
+      "native_clashes": {
+        "small": 0,
+        "large": 0
+      },
+      "native_piercings": {
+        "small": 0,
+        "large": 0
+      },
+      "mixed_clashes": 8,
+      "mixed_piercings": 6,
+      "input_sha256": {
+        "small": "698959659db779ae16c71898383f319449401bdbe96ca3ab7ff4e3e5e12411f4",
+        "large": "4e226116a7a005d1e5847b9261ac087ca252453708a4bcbe3b5641e2bc89445e"
+      }
+    }
+  ],
+  "provenance": {
+    "artifact_root": ".development-artifacts/corner-angle-library-20261130",
+    "manifest_sha256": "75fd5fd9bbb6a71838c23696c6ab72c1ef8fb734c2330f77c4b230680e847c44",
+    "implementation_archive_sha256": "c5c67283c24bfce4b75b836a6e45c3200c1efabc68bb398d8001ac5c04730e98",
+    "runtime_data_archive_sha256": "d2eef865efd31b6a2d683b25e6c2b554ccca1fc28589b33d387a43a55c8b53ec",
+    "proof_sha256": {
+      "replay.json": "70a21c40448ee28471e4dc48b825a7b78c5d26a8d4590110f8d620d5f27a079f",
+      "table-export.json": "b0f0f9925d83ddb1201772e6361d43a1502468f13656932b9796eb212577bf69",
+      "table-replay.json": "d53b85dca3f309b080933328be89a814358d4bf5502d2d9f07e99466aa06bc30",
+      "placement-transforms.json": "aaf0a43e4d866591c17e2eca14b0d2dbd3c639c546723ecfa65731dd5a7bb77f",
+      "render-receipt.json": "c4ab1ce73db8dff50c25aabf88218eae9ed7267df304dedbac8c44fd59abadd1",
+      "chemistry-defects.json": "155938b2994a508e11ef1c58e499fd398acfed8cc9b7ad12990fe9458838da7c",
+      "chemistry-replay.json": "f386c256eb27a65cc027af41e0439005363e222aeb81271eb656415306f70cff",
+      "browser-review.json": "a505e16c2ab51fc83f3454d2c62f166af72c16df35e5ab29571a3e7fb920ebec",
+      "runtime-data.json": "8dcc3e4906cd769076d6ccf64ee8853451f6aae11bfd1afbdce55b570bafd3c5",
+      "upstream-source.json.gz": "b9b8b1ac2053d690aee647de2bb4cbb940b1fa0c289d4fbfe543645e5c59b2e8",
+      "audit-consistency.json": "5a607a4e332b84b367a751f1d0ba8b5f79c9226787af8dd42ca56f50eb8a2468",
+      "focused-tests.json": "d33f94f43d37633855b59c1a5d02a06affa5bfd1fbeb2240edcfff912184f066",
+      "review-page.png": "3d3b0760cefd4551e045119c43c81426417608ebf1955f07a6c34b3c7e618738",
+      "review-check-inventory.json": "3f44f906d1ed00a8337be240193bdc34051eb2db0e591ea6c8759b540cbfef7a",
+      "check_review.cjs": "2cf8dd32715c8ae15c6882be40e5a74ae03241aa13e0d89dc0dcaa58ae874b5e"
+    }
+  },
+  "production_promoted": false,
+  "physical_simulations_run": false
+}

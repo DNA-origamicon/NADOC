@@ -66,7 +66,7 @@ function _applyDesignResponse(json, { emit = false, source = '', crossTabMetadat
   if (emit) {
     nadocBroadcast.emit('design-changed', {
       geometry_unchanged: json.geometry_unchanged === true,
-      changed_helix_ids: json.partial_geometry ? (json.changed_helix_ids ?? null) : null,
+      changed_helix_ids: json.partial_geometry ? (json.changed_helix_ids ?? null) : (json.deferred_geometry_helix_ids ?? null),
       metadata_only: crossTabMetadataOnly,
     })
   }
@@ -214,8 +214,12 @@ export async function extendHelixBounds(helixId, loBp, hiBp) {
 }
 
 /** Route a seamed scaffold (matched ends when feasible). */
-export async function autoScaffoldSeamed() {
-  return mutate(req => req('POST', '/design/auto-scaffold-seamed'))
+export async function previewAutoScaffold(mode = 'seamed') {
+  return _request('POST', `/design/auto-scaffold-preview?mode=${encodeURIComponent(mode)}`)
+}
+
+export async function autoScaffoldSeamed(opts = {}) {
+  return mutate(req => req('POST', '/design/auto-scaffold-seamed', opts))
 }
 
 /**
@@ -689,8 +693,8 @@ export async function addFullAutostaple(opts = {}) {
 }
 
 /** Fill bare scaffold ends with connector staples + periodic-seam bridges (polymerization). */
-export async function routeForPolymerization() {
-  return mutate(req => req('POST', '/design/route-for-polymerization'))
+export async function routeForPolymerization(opts = {}) {
+  return mutate(req => req('POST', '/design/route-for-polymerization', opts))
 }
 
 /** Merge short staple fragments across nicks. */
@@ -702,7 +706,7 @@ export async function addAutoMerge() {
 export async function autoScaffoldSeamless(opts = {}) {
   const { nickHelixId = null, nickOffset = 7, minEndMargin = 9 } = opts
   return mutate(req => req('POST', '/design/auto-scaffold-seamless', {
-    nick_helix_id: nickHelixId, nick_offset: nickOffset, min_end_margin: minEndMargin,
+    ...opts, nick_helix_id: nickHelixId, nick_offset: nickOffset, min_end_margin: minEndMargin,
   }))
 }
 

@@ -1,0 +1,282 @@
+{
+  "schema": 1,
+  "operation": "corner.warm_changed_angle",
+  "cells": [
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      1,
+      3
+    ],
+    [
+      0,
+      3
+    ],
+    [
+      0,
+      2
+    ]
+  ],
+  "length_bp": 168,
+  "position_bp": 84,
+  "direction_deg": 0,
+  "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.39",
+  "python": "3.12.3",
+  "git_head": "836216834b4b1c6f91bbd9e95f11905b029926b4",
+  "script_sha256": "9d14b7a9b159293548736b0e348484a43c2415bde347652534651545f6957ce4",
+  "scope": "Warm code, empty fit/geometry caches each angle. Foreground preview and posed molecular solve timed separately. No HTTP, rendering or full validation. Warmup and profile rows excluded from latency samples.",
+  "rows": [
+    {
+      "condition": "warmup",
+      "angle_deg": 90,
+      "provisional_preview_ms": 126.15611997898668,
+      "posed_solve_ms": 1705.9818039415404,
+      "process_proof": "verified",
+      "source_unchanged": true
+    },
+    {
+      "condition": "angle89",
+      "angle_deg": 89,
+      "provisional_preview_ms": 75.46572294086218,
+      "posed_solve_ms": 1224.179137032479,
+      "process_proof": "verified",
+      "source_unchanged": true
+    },
+    {
+      "condition": "angle90",
+      "angle_deg": 90,
+      "provisional_preview_ms": 72.14258494786918,
+      "posed_solve_ms": 1213.2877990370616,
+      "process_proof": "verified",
+      "source_unchanged": true
+    },
+    {
+      "condition": "angle91",
+      "angle_deg": 91,
+      "provisional_preview_ms": 146.4763800613582,
+      "posed_solve_ms": 1252.8904849896207,
+      "process_proof": "verified",
+      "source_unchanged": true
+    },
+    {
+      "condition": "profile92",
+      "angle_deg": 92,
+      "provisional_preview_ms": 74.14002506993711,
+      "posed_solve_ms": 1768.2828089455143,
+      "process_proof": "verified",
+      "source_unchanged": true
+    }
+  ],
+  "profile": [
+    {
+      "file": "/home/jojo/Work/NADOC/backend/core/design_geometry.py",
+      "line": 1102,
+      "function": "_positions_for_design",
+      "calls": 1,
+      "self_seconds": 0.000208592,
+      "cumulative_seconds": 1.7672211070000001
+    },
+    {
+      "file": "/home/jojo/Work/NADOC/backend/core/design_geometry.py",
+      "line": 893,
+      "function": "_geometry_for_design",
+      "calls": 3,
+      "self_seconds": 0.00042692600000000005,
+      "cumulative_seconds": 1.758889976
+    },
+    {
+      "file": "/home/jojo/Work/NADOC/backend/core/design_geometry.py",
+      "line": 502,
+      "function": "_geometry_for_helices",
+      "calls": 3,
+      "self_seconds": 0.001724803,
+      "cumulative_seconds": 1.758615574
+    },
+    {
+      "file": "/home/jojo/Work/NADOC/backend/core/corner_seam_projection.py",
+      "line": 114,
+      "function": "attach_corner_projection",
+      "calls": 1,
+      "self_seconds": 0.004335475,
+      "cumulative_seconds": 1.71638017
+    },
+    {
+      "file": "/home/jojo/Work/NADOC/backend/core/corner_seam_projection.py",
+      "line": 91,
+      "function": "_projection",
+      "calls": 1,
+      "self_seconds": 0.0012508360000000002,
+      "cumulative_seconds": 1.7117148020000001
+    },
+    {
+      "file": "/home/jojo/Work/NADOC/backend/core/atomistic_cache.py",
+      "line": 71,
+      "function": "build_atomistic_model_cached",
+      "calls": 1,
+      "self_seconds": 0.003260597,
+      "cumulative_seconds": 1.6638529960000001
+    },
+    {
+      "file": "/home/jojo/Work/NADOC/backend/core/atomistic.py",
+      "line": 1908,
+      "function": "build_atomistic_model",
+      "calls": 1,
+      "self_seconds": 0.149205774,
+      "cumulative_seconds": 1.6555145020000002
+    },
+    {
+      "file": "/home/jojo/Work/NADOC/backend/core/corner_seam_placement.py",
+      "line": 66,
+      "function": "place_corner_seams",
+      "calls": 1,
+      "self_seconds": 0.00044925700000000005,
+      "cumulative_seconds": 1.3504620820000002
+    },
+    {
+      "file": "/home/jojo/Work/NADOC/backend/core/corner_seam_placement.py",
+      "line": 82,
+      "function": "_place_corner_seams",
+      "calls": 1,
+      "self_seconds": 0.116919195,
+      "cumulative_seconds": 1.349079952
+    },
+    {
+      "file": "/home/jojo/Work/NADOC/.venv/lib/python3.12/site-packages/scipy/optimize/_minimize.py",
+      "line": 54,
+      "function": "minimize",
+      "calls": 68,
+      "self_seconds": 0.000726318,
+      "cumulative_seconds": 0.8989641110000001
+    },
+    {
+      "file": "/home/jojo/Work/NADOC/.venv/lib/python3.12/site-packages/scipy/optimize/_lbfgsb_py.py",
+      "line": 294,
+      "function": "_minimize_lbfgsb",
+      "calls": 68,
+      "self_seconds": 0.017034437,
+      "cumulative_seconds": 0.8976757070000001
+    },
+    {
+      "file": "/home/jojo/Work/NADOC/.venv/lib/python3.12/site-packages/scipy/optimize/_differentiable_functions.py",
+      "line": 409,
+      "function": "fun_and_grad",
+      "calls": 10885,
+      "self_seconds": 0.009774361,
+      "cumulative_seconds": 0.80899118
+    },
+    {
+      "file": "/home/jojo/Work/NADOC/backend/core/corner_seam_closure.py",
+      "line": 108,
+      "function": "close_component",
+      "calls": 24,
+      "self_seconds": 0.001813352,
+      "cumulative_seconds": 0.7167735190000001
+    },
+    {
+      "file": "/home/jojo/Work/NADOC/.venv/lib/python3.12/site-packages/scipy/optimize/_differentiable_functions.py",
+      "line": 360,
+      "function": "_update_fun",
+      "calls": 13899,
+      "self_seconds": 0.004149127,
+      "cumulative_seconds": 0.534008272
+    },
+    {
+      "file": "/home/jojo/Work/NADOC/.venv/lib/python3.12/site-packages/scipy/_lib/_util.py",
+      "line": 600,
+      "function": "__call__",
+      "calls": 10807,
+      "self_seconds": 0.009379081000000001,
+      "cumulative_seconds": 0.5298591450000001
+    },
+    {
+      "file": "/home/jojo/Work/NADOC/.venv/lib/python3.12/site-packages/scipy/optimize/_optimize.py",
+      "line": 71,
+      "function": "_compute_if_needed",
+      "calls": 15722,
+      "self_seconds": 0.017532697,
+      "cumulative_seconds": 0.523597902
+    },
+    {
+      "file": "/home/jojo/Work/NADOC/.venv/lib/python3.12/site-packages/scipy/optimize/_optimize.py",
+      "line": 78,
+      "function": "__call__",
+      "calls": 7861,
+      "self_seconds": 0.002442477,
+      "cumulative_seconds": 0.505945793
+    },
+    {
+      "file": "/home/jojo/Work/NADOC/backend/core/corner_seam_closure.py",
+      "line": 93,
+      "function": "objective",
+      "calls": 7861,
+      "self_seconds": 0.269872302,
+      "cumulative_seconds": 0.47771625
+    },
+    {
+      "file": "/home/jojo/Work/NADOC/backend/core/atomistic.py",
+      "line": 3912,
+      "function": "_build_extra_base_atoms",
+      "calls": 2,
+      "self_seconds": 0.0074703750000000005,
+      "cumulative_seconds": 0.24380646400000003
+    },
+    {
+      "file": "/home/jojo/Work/NADOC/backend/core/corner_seam_bridge_math.py",
+      "line": 169,
+      "function": "minimize_bridge",
+      "calls": 44,
+      "self_seconds": 0.0007830690000000001,
+      "cumulative_seconds": 0.229107951
+    },
+    {
+      "file": "/home/jojo/Work/NADOC/backend/core/atomistic_minimisers.py",
+      "line": 154,
+      "function": "_minimize_backbone_bridge",
+      "calls": 44,
+      "self_seconds": 0.00036682200000000005,
+      "cumulative_seconds": 0.226976545
+    },
+    {
+      "file": "/home/jojo/Work/NADOC/.venv/lib/python3.12/site-packages/scipy/optimize/_differentiable_functions.py",
+      "line": 371,
+      "function": "_update_grad",
+      "calls": 10953,
+      "self_seconds": 0.004952914,
+      "cumulative_seconds": 0.22060164100000001
+    },
+    {
+      "file": "/home/jojo/Work/NADOC/.venv/lib/python3.12/site-packages/scipy/optimize/_differentiable_functions.py",
+      "line": 35,
+      "function": "__call__",
+      "calls": 10807,
+      "self_seconds": 0.011894100000000001,
+      "cumulative_seconds": 0.215475575
+    },
+    {
+      "file": "/home/jojo/Work/NADOC/backend/core/atomistic.py",
+      "line": 1786,
+      "function": "_apply_reciprocal_phosphate_clearance",
+      "calls": 1,
+      "self_seconds": 0.020566143000000002,
+      "cumulative_seconds": 0.19668111200000002
+    },
+    {
+      "file": "/home/jojo/Work/NADOC/.venv/lib/python3.12/site-packages/scipy/optimize/_numdiff.py",
+      "line": 278,
+      "function": "approx_derivative",
+      "calls": 2946,
+      "self_seconds": 0.031169091000000003,
+      "cumulative_seconds": 0.173402037
+    }
+  ]
+}

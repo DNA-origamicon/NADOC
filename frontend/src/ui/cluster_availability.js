@@ -62,12 +62,14 @@ export function initClusterAvailability({
     _renderBody()
     try {
       _resp = await fetchAvailability({ jobId: getJobId(), force })
-      _error = _resp ? '' : 'Could not reach the backend.'
+      // getClusterAvailability throws on HTTP errors, so a falsy result here only
+      // means the request was cancelled before the backend answered.
+      _error = _resp ? '' : 'The availability request was cancelled before the backend answered — try Re-check.'
     } catch (err) {
       _resp = null
       // 409 = no live SSH session. That is a normal state, not a failure — say so
       // in the words the user can act on rather than surfacing a status code.
-      _error = /409/.test(String(err?.message || err))
+      _error = err?.status === 409 || /409/.test(String(err?.message || err))
         ? 'Not connected to Alpine — connect in the Clusters card first.'
         : `Could not query Alpine: ${err?.message || err}`
     } finally {

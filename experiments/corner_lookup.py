@@ -171,13 +171,14 @@ class Lookup:
             plans.append((ids,entry['xyz']@match['rotation']+match['translation']))
             self.events.append({'helix_labels':[index.labels[h] for h in pair],
                                 'template':entry['id'],'alternatives':len(matches),'residual_nm':match['max_nm']})
-        if misses:
+        self.misses = misses
+        if misses and not getattr(self, 'allow_misses', False):
             raise ValueError(f'LOOKUP_MISS: {misses}')
         for ids,xyz in plans:
             for i,point in zip(ids,xyz):
                 model.atoms[i].x,model.atoms[i].y,model.atoms[i].z=map(float,point)
 
-    def build(self,design):
+    def build(self,design, *, sites=None):
         from backend.core import atomistic,corner_seam_placement as placement
         from backend.core import atomistic_minimisers,corner_seam_closure
         from backend.core.corner_seam_cache import clear_fit_cache
@@ -193,7 +194,7 @@ class Lookup:
                 stack.enter_context(patch('scipy.optimize.minimize',side_effect=LookupNeedsNativeFit('LOOKUP_NATIVE_REQUIRED: non-lookup geometry needs native fitting')))
                 stack.enter_context(patch.object(atomistic_minimisers,'_scipy_minimize',side_effect=LookupNeedsNativeFit('LOOKUP_NATIVE_REQUIRED: non-lookup geometry needs native fitting')))
                 stack.enter_context(patch.object(corner_seam_closure,'minimize',side_effect=LookupNeedsNativeFit('LOOKUP_NATIVE_REQUIRED: non-lookup geometry needs native fitting')))
-                model=atomistic.build_atomistic_model(design)
+                model=atomistic.build_atomistic_model(design, _loop_fit_sites=sites)
             assert design.model_dump_json()==before
             return model
         finally:

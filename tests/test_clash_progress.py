@@ -65,13 +65,11 @@ def test_failure_and_duplicate_id_do_not_claim_complete():
 
 def test_endpoint_reports_scanned_bonds_without_mutation(monkeypatch):
     from backend.api import routes_display_geometry as routes
-    from backend.core import clash
     from backend.core.models import Design
     from tests.test_piercing_display import specimen
     design = Design()
     before = design.model_dump()
     monkeypatch.setattr(routes.design_state, 'get_or_404', lambda: design)
-    monkeypatch.setattr(clash, 'clash_report', lambda *a, **kw: clash.ClashReport())
     monkeypatch.setattr(routes, '_display_atomistic_model', lambda d: specimen())
     result = routes.get_clashes(include_piercings=True, progress_id='test-check')
     assert result['piercing']['count'] == 1

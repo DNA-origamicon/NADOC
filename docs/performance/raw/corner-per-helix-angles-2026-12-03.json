@@ -1,0 +1,2547 @@
+{
+  "scope": "Square per-helix extension; 30\u2013150 by5 degrees, direction0, BP160 modulo32=0, 320bp duplexes. Target3x6; transfer2x6,4x6,3x8; old-size controls2x2,4x4. Native recorded inputs, isolated numeric templates, no production promotion.",
+  "completed": 25,
+  "planned": 25,
+  "qualified": [
+    30,
+    35,
+    45,
+    50,
+    55,
+    60,
+    65,
+    70,
+    75,
+    80,
+    95,
+    100,
+    105,
+    115,
+    130,
+    140,
+    150
+  ],
+  "excluded": [
+    {
+      "angle": 40,
+      "clashes": 0,
+      "piercings": 1
+    },
+    {
+      "angle": 85,
+      "clashes": 1,
+      "piercings": 1
+    },
+    {
+      "angle": 90,
+      "clashes": 0,
+      "piercings": 2
+    },
+    {
+      "angle": 110,
+      "clashes": 0,
+      "piercings": 4
+    },
+    {
+      "angle": 120,
+      "clashes": 0,
+      "piercings": 4
+    },
+    {
+      "angle": 125,
+      "clashes": 0,
+      "piercings": 4
+    },
+    {
+      "angle": 135,
+      "clashes": 0,
+      "piercings": 12
+    },
+    {
+      "angle": 145,
+      "clashes": 2,
+      "piercings": 7
+    }
+  ],
+  "added_conformers": 76,
+  "passing_expanded_contexts": 85,
+  "regressions": [],
+  "wider_bundle_classification": [
+    {
+      "angle": 30,
+      "case": "square-3x8",
+      "matched": 18,
+      "total": 24,
+      "passed": false,
+      "covered_isolated_failures": 0,
+      "clashes": {
+        "total": 25,
+        "touch_uncovered": 25
+      },
+      "piercings": {
+        "total": 4,
+        "touch_uncovered": 4
+      }
+    },
+    {
+      "angle": 35,
+      "case": "square-3x8",
+      "matched": 18,
+      "total": 24,
+      "passed": false,
+      "covered_isolated_failures": 0,
+      "clashes": {
+        "total": 8,
+        "touch_uncovered": 8
+      },
+      "piercings": {
+        "total": 4,
+        "touch_uncovered": 4
+      }
+    },
+    {
+      "angle": 45,
+      "case": "square-3x8",
+      "matched": 18,
+      "total": 24,
+      "passed": false,
+      "covered_isolated_failures": 0,
+      "clashes": {
+        "total": 28,
+        "touch_uncovered": 28
+      },
+      "piercings": {
+        "total": 13,
+        "touch_uncovered": 13
+      }
+    },
+    {
+      "angle": 50,
+      "case": "square-3x8",
+      "matched": 18,
+      "total": 24,
+      "passed": false,
+      "covered_isolated_failures": 0,
+      "clashes": {
+        "total": 22,
+        "touch_uncovered": 22
+      },
+      "piercings": {
+        "total": 4,
+        "touch_uncovered": 4
+      }
+    },
+    {
+      "angle": 55,
+      "case": "square-3x8",
+      "matched": 18,
+      "total": 24,
+      "passed": false,
+      "covered_isolated_failures": 0,
+      "clashes": {
+        "total": 10,
+        "touch_uncovered": 10
+      },
+      "piercings": {
+        "total": 0,
+        "touch_uncovered": 0
+      }
+    },
+    {
+      "angle": 60,
+      "case": "square-3x8",
+      "matched": 18,
+      "total": 24,
+      "passed": false,
+      "covered_isolated_failures": 0,
+      "clashes": {
+        "total": 3,
+        "touch_uncovered": 3
+      },
+      "piercings": {
+        "total": 3,
+        "touch_uncovered": 3
+      }
+    },
+    {
+      "angle": 65,
+      "case": "square-3x8",
+      "matched": 18,
+      "total": 24,
+      "passed": false,
+      "covered_isolated_failures": 0,
+      "clashes": {
+        "total": 21,
+        "touch_uncovered": 21
+      },
+      "piercings": {
+        "total": 18,
+        "touch_uncovered": 18
+      }
+    },
+    {
+      "angle": 70,
+      "case": "square-3x8",
+      "matched": 18,
+      "total": 24,
+      "passed": false,
+      "covered_isolated_failures": 0,
+      "clashes": {
+        "total": 40,
+        "touch_uncovered": 40
+      },
+      "piercings": {
+        "total": 20,
+        "touch_uncovered": 20
+      }
+    },
+    {
+      "angle": 75,
+      "case": "square-3x8",
+      "matched": 18,
+      "total": 24,
+      "passed": false,
+      "covered_isolated_failures": 0,
+      "clashes": {
+        "total": 18,
+        "touch_uncovered": 18
+      },
+      "piercings": {
+        "total": 10,
+        "touch_uncovered": 10
+      }
+    },
+    {
+      "angle": 80,
+      "case": "square-3x8",
+      "matched": 18,
+      "total": 24,
+      "passed": false,
+      "covered_isolated_failures": 0,
+      "clashes": {
+        "total": 6,
+        "touch_uncovered": 6
+      },
+      "piercings": {
+        "total": 1,
+        "touch_uncovered": 1
+      }
+    },
+    {
+      "angle": 95,
+      "case": "square-3x8",
+      "matched": 18,
+      "total": 24,
+      "passed": false,
+      "covered_isolated_failures": 0,
+      "clashes": {
+        "total": 23,
+        "touch_uncovered": 23
+      },
+      "piercings": {
+        "total": 10,
+        "touch_uncovered": 10
+      }
+    },
+    {
+      "angle": 100,
+      "case": "square-3x8",
+      "matched": 18,
+      "total": 24,
+      "passed": false,
+      "covered_isolated_failures": 0,
+      "clashes": {
+        "total": 24,
+        "touch_uncovered": 24
+      },
+      "piercings": {
+        "total": 7,
+        "touch_uncovered": 7
+      }
+    },
+    {
+      "angle": 105,
+      "case": "square-3x8",
+      "matched": 18,
+      "total": 24,
+      "passed": false,
+      "covered_isolated_failures": 0,
+      "clashes": {
+        "total": 16,
+        "touch_uncovered": 16
+      },
+      "piercings": {
+        "total": 6,
+        "touch_uncovered": 6
+      }
+    },
+    {
+      "angle": 115,
+      "case": "square-3x8",
+      "matched": 18,
+      "total": 24,
+      "passed": false,
+      "covered_isolated_failures": 0,
+      "clashes": {
+        "total": 29,
+        "touch_uncovered": 29
+      },
+      "piercings": {
+        "total": 6,
+        "touch_uncovered": 6
+      }
+    },
+    {
+      "angle": 130,
+      "case": "square-3x8",
+      "matched": 18,
+      "total": 24,
+      "passed": false,
+      "covered_isolated_failures": 0,
+      "clashes": {
+        "total": 31,
+        "touch_uncovered": 31
+      },
+      "piercings": {
+        "total": 22,
+        "touch_uncovered": 22
+      }
+    },
+    {
+      "angle": 140,
+      "case": "square-3x8",
+      "matched": 18,
+      "total": 24,
+      "passed": false,
+      "covered_isolated_failures": 0,
+      "clashes": {
+        "total": 57,
+        "touch_uncovered": 57
+      },
+      "piercings": {
+        "total": 32,
+        "touch_uncovered": 32
+      }
+    },
+    {
+      "angle": 150,
+      "case": "square-3x8",
+      "matched": 18,
+      "total": 24,
+      "passed": false,
+      "covered_isolated_failures": 0,
+      "clashes": {
+        "total": 40,
+        "touch_uncovered": 40
+      },
+      "piercings": {
+        "total": 25,
+        "touch_uncovered": 25
+      }
+    }
+  ],
+  "rows": [
+    {
+      "angle": 30,
+      "status": "validated-with-fallbacks",
+      "added": 4,
+      "solve_ms": 33500.84676800179,
+      "donor_replayed": true,
+      "contexts": [
+        {
+          "case": "square-2x2",
+          "before": 4,
+          "total": 4,
+          "after": 4,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": true,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 1535.6688409956405
+        },
+        {
+          "case": "square-2x6",
+          "before": 8,
+          "total": 12,
+          "after": 12,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 5043.383045995142
+        },
+        {
+          "case": "square-3x6",
+          "before": 12,
+          "total": 18,
+          "after": 18,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 8250.297245991533
+        },
+        {
+          "case": "square-3x8",
+          "before": 12,
+          "total": 24,
+          "after": 18,
+          "passed": false,
+          "clashes": 25,
+          "piercings": 4,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 10200.652836996596
+        },
+        {
+          "case": "square-4x4",
+          "before": 16,
+          "total": 16,
+          "after": 16,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": true,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 7864.69970800681
+        },
+        {
+          "case": "square-4x6",
+          "before": 16,
+          "total": 24,
+          "after": 24,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 11453.138352007954
+        }
+      ],
+      "preparation_failures": {}
+    },
+    {
+      "angle": 35,
+      "status": "validated-with-fallbacks",
+      "added": 4,
+      "solve_ms": 31418.859312994755,
+      "donor_replayed": true,
+      "contexts": [
+        {
+          "case": "square-2x2",
+          "before": 4,
+          "total": 4,
+          "after": 4,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": true,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 1559.4109140220098
+        },
+        {
+          "case": "square-2x6",
+          "before": 8,
+          "total": 12,
+          "after": 12,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 5046.861745009664
+        },
+        {
+          "case": "square-3x6",
+          "before": 12,
+          "total": 18,
+          "after": 18,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 7964.382928985287
+        },
+        {
+          "case": "square-3x8",
+          "before": 12,
+          "total": 24,
+          "after": 18,
+          "passed": false,
+          "clashes": 8,
+          "piercings": 4,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 10689.107628000784
+        },
+        {
+          "case": "square-4x4",
+          "before": 16,
+          "total": 16,
+          "after": 16,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": true,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 7619.583679013886
+        },
+        {
+          "case": "square-4x6",
+          "before": 16,
+          "total": 24,
+          "after": 24,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 11504.696862015408
+        }
+      ],
+      "preparation_failures": {}
+    },
+    {
+      "angle": 40,
+      "status": "donor-solve-failed",
+      "added": 0,
+      "solve_ms": 38323.15708399983,
+      "donor_replayed": false,
+      "contexts": [
+        {
+          "case": "square-2x2",
+          "before": 4,
+          "total": 4,
+          "after": null,
+          "passed": false,
+          "clashes": null,
+          "piercings": null,
+          "baseline_passed": true,
+          "regression": false,
+          "replay_max_nm": null,
+          "build_and_audit_ms": null
+        },
+        {
+          "case": "square-2x6",
+          "before": 8,
+          "total": 12,
+          "after": null,
+          "passed": false,
+          "clashes": null,
+          "piercings": null,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": null,
+          "build_and_audit_ms": null
+        },
+        {
+          "case": "square-3x6",
+          "before": 12,
+          "total": 18,
+          "after": null,
+          "passed": false,
+          "clashes": null,
+          "piercings": null,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": null,
+          "build_and_audit_ms": null
+        },
+        {
+          "case": "square-3x8",
+          "before": 12,
+          "total": 24,
+          "after": null,
+          "passed": false,
+          "clashes": null,
+          "piercings": null,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": null,
+          "build_and_audit_ms": null
+        },
+        {
+          "case": "square-4x4",
+          "before": 16,
+          "total": 16,
+          "after": null,
+          "passed": false,
+          "clashes": null,
+          "piercings": null,
+          "baseline_passed": true,
+          "regression": false,
+          "replay_max_nm": null,
+          "build_and_audit_ms": null
+        },
+        {
+          "case": "square-4x6",
+          "before": 16,
+          "total": 24,
+          "after": null,
+          "passed": false,
+          "clashes": null,
+          "piercings": null,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": null,
+          "build_and_audit_ms": null
+        }
+      ],
+      "preparation_failures": {}
+    },
+    {
+      "angle": 45,
+      "status": "validated-with-fallbacks",
+      "added": 4,
+      "solve_ms": 37773.27931999753,
+      "donor_replayed": true,
+      "contexts": [
+        {
+          "case": "square-2x2",
+          "before": 4,
+          "total": 4,
+          "after": 4,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": true,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 2015.8820550132077
+        },
+        {
+          "case": "square-2x6",
+          "before": 8,
+          "total": 12,
+          "after": 12,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 5998.520510009257
+        },
+        {
+          "case": "square-3x6",
+          "before": 12,
+          "total": 18,
+          "after": 18,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 8845.447872983641
+        },
+        {
+          "case": "square-3x8",
+          "before": 12,
+          "total": 24,
+          "after": 18,
+          "passed": false,
+          "clashes": 28,
+          "piercings": 13,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 11447.96423499065
+        },
+        {
+          "case": "square-4x4",
+          "before": 16,
+          "total": 16,
+          "after": 16,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": true,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 8923.510452004848
+        },
+        {
+          "case": "square-4x6",
+          "before": 16,
+          "total": 24,
+          "after": 24,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 12412.141673004953
+        }
+      ],
+      "preparation_failures": {}
+    },
+    {
+      "angle": 50,
+      "status": "validated-with-fallbacks",
+      "added": 4,
+      "solve_ms": 37811.470812011976,
+      "donor_replayed": true,
+      "contexts": [
+        {
+          "case": "square-2x2",
+          "before": 4,
+          "total": 4,
+          "after": 4,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": true,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 1765.2042840054492
+        },
+        {
+          "case": "square-2x6",
+          "before": 8,
+          "total": 12,
+          "after": 12,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 5685.035458009224
+        },
+        {
+          "case": "square-3x6",
+          "before": 12,
+          "total": 18,
+          "after": 18,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 9534.742810006719
+        },
+        {
+          "case": "square-3x8",
+          "before": 12,
+          "total": 24,
+          "after": 18,
+          "passed": false,
+          "clashes": 22,
+          "piercings": 4,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 11460.466183998506
+        },
+        {
+          "case": "square-4x4",
+          "before": 16,
+          "total": 16,
+          "after": 16,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": true,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 8706.624307000311
+        },
+        {
+          "case": "square-4x6",
+          "before": 16,
+          "total": 24,
+          "after": 24,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 13000.979731994448
+        }
+      ],
+      "preparation_failures": {}
+    },
+    {
+      "angle": 55,
+      "status": "validated-with-fallbacks",
+      "added": 4,
+      "solve_ms": 37658.16205700685,
+      "donor_replayed": true,
+      "contexts": [
+        {
+          "case": "square-2x2",
+          "before": 4,
+          "total": 4,
+          "after": 4,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": true,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 1780.8302459889092
+        },
+        {
+          "case": "square-2x6",
+          "before": 8,
+          "total": 12,
+          "after": 12,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 5627.6155859959545
+        },
+        {
+          "case": "square-3x6",
+          "before": 12,
+          "total": 18,
+          "after": 18,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 9120.215914983419
+        },
+        {
+          "case": "square-3x8",
+          "before": 12,
+          "total": 24,
+          "after": 18,
+          "passed": false,
+          "clashes": 10,
+          "piercings": 0,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 11357.464264001464
+        },
+        {
+          "case": "square-4x4",
+          "before": 16,
+          "total": 16,
+          "after": 16,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": true,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 8298.930056000245
+        },
+        {
+          "case": "square-4x6",
+          "before": 16,
+          "total": 24,
+          "after": 24,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 13768.004336990998
+        }
+      ],
+      "preparation_failures": {}
+    },
+    {
+      "angle": 60,
+      "status": "validated-with-fallbacks",
+      "added": 4,
+      "solve_ms": 37655.79188801348,
+      "donor_replayed": true,
+      "contexts": [
+        {
+          "case": "square-2x2",
+          "before": 4,
+          "total": 4,
+          "after": 4,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": true,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 1734.4961530034197
+        },
+        {
+          "case": "square-2x6",
+          "before": 8,
+          "total": 12,
+          "after": 12,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 5529.799409996485
+        },
+        {
+          "case": "square-3x6",
+          "before": 12,
+          "total": 18,
+          "after": 18,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 9103.56257201056
+        },
+        {
+          "case": "square-3x8",
+          "before": 12,
+          "total": 24,
+          "after": 18,
+          "passed": false,
+          "clashes": 3,
+          "piercings": 3,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 11209.119135004585
+        },
+        {
+          "case": "square-4x4",
+          "before": 16,
+          "total": 16,
+          "after": 16,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": true,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 9226.291785002104
+        },
+        {
+          "case": "square-4x6",
+          "before": 16,
+          "total": 24,
+          "after": 24,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 13305.746965008439
+        }
+      ],
+      "preparation_failures": {}
+    },
+    {
+      "angle": 65,
+      "status": "validated-with-fallbacks",
+      "added": 5,
+      "solve_ms": 37580.069984003785,
+      "donor_replayed": true,
+      "contexts": [
+        {
+          "case": "square-2x2",
+          "before": 4,
+          "total": 4,
+          "after": 4,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": true,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 1833.0069769872352
+        },
+        {
+          "case": "square-2x6",
+          "before": 8,
+          "total": 12,
+          "after": 12,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 5609.871434004162
+        },
+        {
+          "case": "square-3x6",
+          "before": 12,
+          "total": 18,
+          "after": 18,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 8874.634448002325
+        },
+        {
+          "case": "square-3x8",
+          "before": 12,
+          "total": 24,
+          "after": 18,
+          "passed": false,
+          "clashes": 21,
+          "piercings": 18,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 10421.504552999977
+        },
+        {
+          "case": "square-4x4",
+          "before": 16,
+          "total": 16,
+          "after": 16,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": true,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 9134.972062005545
+        },
+        {
+          "case": "square-4x6",
+          "before": 16,
+          "total": 24,
+          "after": 24,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 13003.046576995985
+        }
+      ],
+      "preparation_failures": {}
+    },
+    {
+      "angle": 70,
+      "status": "validated-with-fallbacks",
+      "added": 4,
+      "solve_ms": 38031.925823001075,
+      "donor_replayed": true,
+      "contexts": [
+        {
+          "case": "square-2x2",
+          "before": 4,
+          "total": 4,
+          "after": 4,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": true,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 1825.0955850089667
+        },
+        {
+          "case": "square-2x6",
+          "before": 8,
+          "total": 12,
+          "after": 12,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 5737.606851995224
+        },
+        {
+          "case": "square-3x6",
+          "before": 12,
+          "total": 18,
+          "after": 18,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 9100.95266099961
+        },
+        {
+          "case": "square-3x8",
+          "before": 12,
+          "total": 24,
+          "after": 18,
+          "passed": false,
+          "clashes": 40,
+          "piercings": 20,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 11288.084699001047
+        },
+        {
+          "case": "square-4x4",
+          "before": 16,
+          "total": 16,
+          "after": 16,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": true,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 8614.245372984442
+        },
+        {
+          "case": "square-4x6",
+          "before": 16,
+          "total": 24,
+          "after": 24,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 13470.399496000027
+        }
+      ],
+      "preparation_failures": {}
+    },
+    {
+      "angle": 75,
+      "status": "validated-with-fallbacks",
+      "added": 5,
+      "solve_ms": 35878.277045005234,
+      "donor_replayed": true,
+      "contexts": [
+        {
+          "case": "square-2x2",
+          "before": 4,
+          "total": 4,
+          "after": 4,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": true,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 1827.0228519977536
+        },
+        {
+          "case": "square-2x6",
+          "before": 8,
+          "total": 12,
+          "after": 12,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 5823.453882985632
+        },
+        {
+          "case": "square-3x6",
+          "before": 12,
+          "total": 18,
+          "after": 18,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 9399.995398998726
+        },
+        {
+          "case": "square-3x8",
+          "before": 12,
+          "total": 24,
+          "after": 18,
+          "passed": false,
+          "clashes": 18,
+          "piercings": 10,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 10912.858252006117
+        },
+        {
+          "case": "square-4x4",
+          "before": 16,
+          "total": 16,
+          "after": 16,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": true,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 8278.160689005745
+        },
+        {
+          "case": "square-4x6",
+          "before": 16,
+          "total": 24,
+          "after": 24,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 13621.051226989948
+        }
+      ],
+      "preparation_failures": {}
+    },
+    {
+      "angle": 80,
+      "status": "validated-with-fallbacks",
+      "added": 5,
+      "solve_ms": 34768.586389007396,
+      "donor_replayed": true,
+      "contexts": [
+        {
+          "case": "square-2x2",
+          "before": 4,
+          "total": 4,
+          "after": 4,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": true,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 1760.7162360072834
+        },
+        {
+          "case": "square-2x6",
+          "before": 8,
+          "total": 12,
+          "after": 12,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 5757.797852988006
+        },
+        {
+          "case": "square-3x6",
+          "before": 12,
+          "total": 18,
+          "after": 18,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 8969.90746499796
+        },
+        {
+          "case": "square-3x8",
+          "before": 12,
+          "total": 24,
+          "after": 18,
+          "passed": false,
+          "clashes": 6,
+          "piercings": 1,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 11575.494323988096
+        },
+        {
+          "case": "square-4x4",
+          "before": 16,
+          "total": 16,
+          "after": 16,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": true,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 8942.881181981647
+        },
+        {
+          "case": "square-4x6",
+          "before": 16,
+          "total": 24,
+          "after": 24,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 12988.19628698402
+        }
+      ],
+      "preparation_failures": {}
+    },
+    {
+      "angle": 85,
+      "status": "donor-solve-failed",
+      "added": 0,
+      "solve_ms": 36982.98419000639,
+      "donor_replayed": false,
+      "contexts": [
+        {
+          "case": "square-2x2",
+          "before": 4,
+          "total": 4,
+          "after": null,
+          "passed": false,
+          "clashes": null,
+          "piercings": null,
+          "baseline_passed": true,
+          "regression": false,
+          "replay_max_nm": null,
+          "build_and_audit_ms": null
+        },
+        {
+          "case": "square-2x6",
+          "before": 8,
+          "total": 12,
+          "after": null,
+          "passed": false,
+          "clashes": null,
+          "piercings": null,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": null,
+          "build_and_audit_ms": null
+        },
+        {
+          "case": "square-3x6",
+          "before": 12,
+          "total": 18,
+          "after": null,
+          "passed": false,
+          "clashes": null,
+          "piercings": null,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": null,
+          "build_and_audit_ms": null
+        },
+        {
+          "case": "square-3x8",
+          "before": 12,
+          "total": 24,
+          "after": null,
+          "passed": false,
+          "clashes": null,
+          "piercings": null,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": null,
+          "build_and_audit_ms": null
+        },
+        {
+          "case": "square-4x4",
+          "before": 16,
+          "total": 16,
+          "after": null,
+          "passed": false,
+          "clashes": null,
+          "piercings": null,
+          "baseline_passed": true,
+          "regression": false,
+          "replay_max_nm": null,
+          "build_and_audit_ms": null
+        },
+        {
+          "case": "square-4x6",
+          "before": 16,
+          "total": 24,
+          "after": null,
+          "passed": false,
+          "clashes": null,
+          "piercings": null,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": null,
+          "build_and_audit_ms": null
+        }
+      ],
+      "preparation_failures": {}
+    },
+    {
+      "angle": 90,
+      "status": "donor-solve-failed",
+      "added": 0,
+      "solve_ms": 38505.29718201142,
+      "donor_replayed": false,
+      "contexts": [
+        {
+          "case": "square-2x2",
+          "before": 4,
+          "total": 4,
+          "after": null,
+          "passed": false,
+          "clashes": null,
+          "piercings": null,
+          "baseline_passed": true,
+          "regression": false,
+          "replay_max_nm": null,
+          "build_and_audit_ms": null
+        },
+        {
+          "case": "square-2x6",
+          "before": 8,
+          "total": 12,
+          "after": null,
+          "passed": false,
+          "clashes": null,
+          "piercings": null,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": null,
+          "build_and_audit_ms": null
+        },
+        {
+          "case": "square-3x6",
+          "before": 12,
+          "total": 18,
+          "after": null,
+          "passed": false,
+          "clashes": null,
+          "piercings": null,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": null,
+          "build_and_audit_ms": null
+        },
+        {
+          "case": "square-3x8",
+          "before": 12,
+          "total": 24,
+          "after": null,
+          "passed": false,
+          "clashes": null,
+          "piercings": null,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": null,
+          "build_and_audit_ms": null
+        },
+        {
+          "case": "square-4x4",
+          "before": 16,
+          "total": 16,
+          "after": null,
+          "passed": false,
+          "clashes": null,
+          "piercings": null,
+          "baseline_passed": true,
+          "regression": false,
+          "replay_max_nm": null,
+          "build_and_audit_ms": null
+        },
+        {
+          "case": "square-4x6",
+          "before": 16,
+          "total": 24,
+          "after": null,
+          "passed": false,
+          "clashes": null,
+          "piercings": null,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": null,
+          "build_and_audit_ms": null
+        }
+      ],
+      "preparation_failures": {}
+    },
+    {
+      "angle": 95,
+      "status": "validated-with-fallbacks",
+      "added": 4,
+      "solve_ms": 37336.58310800092,
+      "donor_replayed": true,
+      "contexts": [
+        {
+          "case": "square-2x2",
+          "before": 4,
+          "total": 4,
+          "after": 4,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": true,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 1894.3071980029345
+        },
+        {
+          "case": "square-2x6",
+          "before": 8,
+          "total": 12,
+          "after": 12,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 5561.506060010288
+        },
+        {
+          "case": "square-3x6",
+          "before": 12,
+          "total": 18,
+          "after": 18,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 8822.92148200213
+        },
+        {
+          "case": "square-3x8",
+          "before": 12,
+          "total": 24,
+          "after": 18,
+          "passed": false,
+          "clashes": 23,
+          "piercings": 10,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 11526.593620990752
+        },
+        {
+          "case": "square-4x4",
+          "before": 16,
+          "total": 16,
+          "after": 16,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": true,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 8704.25659698958
+        },
+        {
+          "case": "square-4x6",
+          "before": 16,
+          "total": 24,
+          "after": 24,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 12925.86119400221
+        }
+      ],
+      "preparation_failures": {}
+    },
+    {
+      "angle": 100,
+      "status": "validated-with-fallbacks",
+      "added": 5,
+      "solve_ms": 37436.03285799327,
+      "donor_replayed": true,
+      "contexts": [
+        {
+          "case": "square-2x2",
+          "before": 4,
+          "total": 4,
+          "after": 4,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": true,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 1758.771794004133
+        },
+        {
+          "case": "square-2x6",
+          "before": 8,
+          "total": 12,
+          "after": 12,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 5744.589181995252
+        },
+        {
+          "case": "square-3x6",
+          "before": 12,
+          "total": 18,
+          "after": 18,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 8933.478923994699
+        },
+        {
+          "case": "square-3x8",
+          "before": 12,
+          "total": 24,
+          "after": 18,
+          "passed": false,
+          "clashes": 24,
+          "piercings": 7,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 10497.81065400748
+        },
+        {
+          "case": "square-4x4",
+          "before": 16,
+          "total": 16,
+          "after": 16,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": true,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 8830.878280015895
+        },
+        {
+          "case": "square-4x6",
+          "before": 16,
+          "total": 24,
+          "after": 24,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 13082.666407994111
+        }
+      ],
+      "preparation_failures": {}
+    },
+    {
+      "angle": 105,
+      "status": "validated-with-fallbacks",
+      "added": 4,
+      "solve_ms": 38270.05501301028,
+      "donor_replayed": true,
+      "contexts": [
+        {
+          "case": "square-2x2",
+          "before": 4,
+          "total": 4,
+          "after": 4,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": true,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 1808.7263660127064
+        },
+        {
+          "case": "square-2x6",
+          "before": 8,
+          "total": 12,
+          "after": 12,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 5457.084766996559
+        },
+        {
+          "case": "square-3x6",
+          "before": 12,
+          "total": 18,
+          "after": 18,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 9138.83466598054
+        },
+        {
+          "case": "square-3x8",
+          "before": 12,
+          "total": 24,
+          "after": 18,
+          "passed": false,
+          "clashes": 16,
+          "piercings": 6,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 11417.921614003717
+        },
+        {
+          "case": "square-4x4",
+          "before": 16,
+          "total": 16,
+          "after": 16,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": true,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 8711.472725990461
+        },
+        {
+          "case": "square-4x6",
+          "before": 16,
+          "total": 24,
+          "after": 24,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 13700.689945006161
+        }
+      ],
+      "preparation_failures": {}
+    },
+    {
+      "angle": 110,
+      "status": "donor-solve-failed",
+      "added": 0,
+      "solve_ms": 36714.11880099913,
+      "donor_replayed": false,
+      "contexts": [
+        {
+          "case": "square-2x2",
+          "before": 4,
+          "total": 4,
+          "after": null,
+          "passed": false,
+          "clashes": null,
+          "piercings": null,
+          "baseline_passed": true,
+          "regression": false,
+          "replay_max_nm": null,
+          "build_and_audit_ms": null
+        },
+        {
+          "case": "square-2x6",
+          "before": 8,
+          "total": 12,
+          "after": null,
+          "passed": false,
+          "clashes": null,
+          "piercings": null,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": null,
+          "build_and_audit_ms": null
+        },
+        {
+          "case": "square-3x6",
+          "before": 12,
+          "total": 18,
+          "after": null,
+          "passed": false,
+          "clashes": null,
+          "piercings": null,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": null,
+          "build_and_audit_ms": null
+        },
+        {
+          "case": "square-3x8",
+          "before": 12,
+          "total": 24,
+          "after": null,
+          "passed": false,
+          "clashes": null,
+          "piercings": null,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": null,
+          "build_and_audit_ms": null
+        },
+        {
+          "case": "square-4x4",
+          "before": 16,
+          "total": 16,
+          "after": null,
+          "passed": false,
+          "clashes": null,
+          "piercings": null,
+          "baseline_passed": true,
+          "regression": false,
+          "replay_max_nm": null,
+          "build_and_audit_ms": null
+        },
+        {
+          "case": "square-4x6",
+          "before": 16,
+          "total": 24,
+          "after": null,
+          "passed": false,
+          "clashes": null,
+          "piercings": null,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": null,
+          "build_and_audit_ms": null
+        }
+      ],
+      "preparation_failures": {}
+    },
+    {
+      "angle": 115,
+      "status": "validated-with-fallbacks",
+      "added": 6,
+      "solve_ms": 34304.37594100658,
+      "donor_replayed": true,
+      "contexts": [
+        {
+          "case": "square-2x2",
+          "before": 4,
+          "total": 4,
+          "after": 4,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": true,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 1759.883231992717
+        },
+        {
+          "case": "square-2x6",
+          "before": 8,
+          "total": 12,
+          "after": 12,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 5548.096047015861
+        },
+        {
+          "case": "square-3x6",
+          "before": 12,
+          "total": 18,
+          "after": 18,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 8803.752268009703
+        },
+        {
+          "case": "square-3x8",
+          "before": 12,
+          "total": 24,
+          "after": 18,
+          "passed": false,
+          "clashes": 29,
+          "piercings": 6,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 11264.425871995627
+        },
+        {
+          "case": "square-4x4",
+          "before": 16,
+          "total": 16,
+          "after": 16,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": true,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 9554.31679400499
+        },
+        {
+          "case": "square-4x6",
+          "before": 16,
+          "total": 24,
+          "after": 24,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 12376.838652984588
+        }
+      ],
+      "preparation_failures": {}
+    },
+    {
+      "angle": 120,
+      "status": "donor-solve-failed",
+      "added": 0,
+      "solve_ms": 35980.1891620009,
+      "donor_replayed": false,
+      "contexts": [
+        {
+          "case": "square-2x2",
+          "before": 4,
+          "total": 4,
+          "after": null,
+          "passed": false,
+          "clashes": null,
+          "piercings": null,
+          "baseline_passed": true,
+          "regression": false,
+          "replay_max_nm": null,
+          "build_and_audit_ms": null
+        },
+        {
+          "case": "square-2x6",
+          "before": 8,
+          "total": 12,
+          "after": null,
+          "passed": false,
+          "clashes": null,
+          "piercings": null,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": null,
+          "build_and_audit_ms": null
+        },
+        {
+          "case": "square-3x6",
+          "before": 12,
+          "total": 18,
+          "after": null,
+          "passed": false,
+          "clashes": null,
+          "piercings": null,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": null,
+          "build_and_audit_ms": null
+        },
+        {
+          "case": "square-3x8",
+          "before": 12,
+          "total": 24,
+          "after": null,
+          "passed": false,
+          "clashes": null,
+          "piercings": null,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": null,
+          "build_and_audit_ms": null
+        },
+        {
+          "case": "square-4x4",
+          "before": 16,
+          "total": 16,
+          "after": null,
+          "passed": false,
+          "clashes": null,
+          "piercings": null,
+          "baseline_passed": true,
+          "regression": false,
+          "replay_max_nm": null,
+          "build_and_audit_ms": null
+        },
+        {
+          "case": "square-4x6",
+          "before": 16,
+          "total": 24,
+          "after": null,
+          "passed": false,
+          "clashes": null,
+          "piercings": null,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": null,
+          "build_and_audit_ms": null
+        }
+      ],
+      "preparation_failures": {}
+    },
+    {
+      "angle": 125,
+      "status": "donor-solve-failed",
+      "added": 0,
+      "solve_ms": 35933.912007996696,
+      "donor_replayed": false,
+      "contexts": [
+        {
+          "case": "square-2x2",
+          "before": 4,
+          "total": 4,
+          "after": null,
+          "passed": false,
+          "clashes": null,
+          "piercings": null,
+          "baseline_passed": true,
+          "regression": false,
+          "replay_max_nm": null,
+          "build_and_audit_ms": null
+        },
+        {
+          "case": "square-2x6",
+          "before": 8,
+          "total": 12,
+          "after": null,
+          "passed": false,
+          "clashes": null,
+          "piercings": null,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": null,
+          "build_and_audit_ms": null
+        },
+        {
+          "case": "square-3x6",
+          "before": 12,
+          "total": 18,
+          "after": null,
+          "passed": false,
+          "clashes": null,
+          "piercings": null,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": null,
+          "build_and_audit_ms": null
+        },
+        {
+          "case": "square-3x8",
+          "before": 12,
+          "total": 24,
+          "after": null,
+          "passed": false,
+          "clashes": null,
+          "piercings": null,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": null,
+          "build_and_audit_ms": null
+        },
+        {
+          "case": "square-4x4",
+          "before": 16,
+          "total": 16,
+          "after": null,
+          "passed": false,
+          "clashes": null,
+          "piercings": null,
+          "baseline_passed": true,
+          "regression": false,
+          "replay_max_nm": null,
+          "build_and_audit_ms": null
+        },
+        {
+          "case": "square-4x6",
+          "before": 16,
+          "total": 24,
+          "after": null,
+          "passed": false,
+          "clashes": null,
+          "piercings": null,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": null,
+          "build_and_audit_ms": null
+        }
+      ],
+      "preparation_failures": {}
+    },
+    {
+      "angle": 130,
+      "status": "validated-with-fallbacks",
+      "added": 5,
+      "solve_ms": 36503.8320379972,
+      "donor_replayed": true,
+      "contexts": [
+        {
+          "case": "square-2x2",
+          "before": 4,
+          "total": 4,
+          "after": 4,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": true,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 2006.918573009898
+        },
+        {
+          "case": "square-2x6",
+          "before": 8,
+          "total": 12,
+          "after": 12,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 5784.6533239935525
+        },
+        {
+          "case": "square-3x6",
+          "before": 12,
+          "total": 18,
+          "after": 18,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 8892.839598003775
+        },
+        {
+          "case": "square-3x8",
+          "before": 12,
+          "total": 24,
+          "after": 18,
+          "passed": false,
+          "clashes": 31,
+          "piercings": 22,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 10932.541866000975
+        },
+        {
+          "case": "square-4x4",
+          "before": 16,
+          "total": 16,
+          "after": 16,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": true,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 8300.317550994805
+        },
+        {
+          "case": "square-4x6",
+          "before": 16,
+          "total": 24,
+          "after": 24,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 14065.853211999638
+        }
+      ],
+      "preparation_failures": {}
+    },
+    {
+      "angle": 135,
+      "status": "donor-solve-failed",
+      "added": 0,
+      "solve_ms": 34831.33128800546,
+      "donor_replayed": false,
+      "contexts": [
+        {
+          "case": "square-2x2",
+          "before": 4,
+          "total": 4,
+          "after": null,
+          "passed": false,
+          "clashes": null,
+          "piercings": null,
+          "baseline_passed": true,
+          "regression": false,
+          "replay_max_nm": null,
+          "build_and_audit_ms": null
+        },
+        {
+          "case": "square-2x6",
+          "before": 8,
+          "total": 12,
+          "after": null,
+          "passed": false,
+          "clashes": null,
+          "piercings": null,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": null,
+          "build_and_audit_ms": null
+        },
+        {
+          "case": "square-3x6",
+          "before": 12,
+          "total": 18,
+          "after": null,
+          "passed": false,
+          "clashes": null,
+          "piercings": null,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": null,
+          "build_and_audit_ms": null
+        },
+        {
+          "case": "square-3x8",
+          "before": 12,
+          "total": 24,
+          "after": null,
+          "passed": false,
+          "clashes": null,
+          "piercings": null,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": null,
+          "build_and_audit_ms": null
+        },
+        {
+          "case": "square-4x4",
+          "before": 16,
+          "total": 16,
+          "after": null,
+          "passed": false,
+          "clashes": null,
+          "piercings": null,
+          "baseline_passed": true,
+          "regression": false,
+          "replay_max_nm": null,
+          "build_and_audit_ms": null
+        },
+        {
+          "case": "square-4x6",
+          "before": 16,
+          "total": 24,
+          "after": null,
+          "passed": false,
+          "clashes": null,
+          "piercings": null,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": null,
+          "build_and_audit_ms": null
+        }
+      ],
+      "preparation_failures": {}
+    },
+    {
+      "angle": 140,
+      "status": "validated-with-fallbacks",
+      "added": 4,
+      "solve_ms": 37012.29921198683,
+      "donor_replayed": true,
+      "contexts": [
+        {
+          "case": "square-2x2",
+          "before": 4,
+          "total": 4,
+          "after": 4,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": true,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 1776.0387480084319
+        },
+        {
+          "case": "square-2x6",
+          "before": 8,
+          "total": 12,
+          "after": 12,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 5406.958677995135
+        },
+        {
+          "case": "square-3x6",
+          "before": 12,
+          "total": 18,
+          "after": 18,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 8727.918242992018
+        },
+        {
+          "case": "square-3x8",
+          "before": 12,
+          "total": 24,
+          "after": 18,
+          "passed": false,
+          "clashes": 57,
+          "piercings": 32,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 10891.702565000742
+        },
+        {
+          "case": "square-4x4",
+          "before": 16,
+          "total": 16,
+          "after": 16,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": true,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 7889.008279002155
+        },
+        {
+          "case": "square-4x6",
+          "before": 16,
+          "total": 24,
+          "after": 24,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 11660.535947987228
+        }
+      ],
+      "preparation_failures": {}
+    },
+    {
+      "angle": 145,
+      "status": "donor-solve-failed",
+      "added": 0,
+      "solve_ms": 36445.56531800481,
+      "donor_replayed": false,
+      "contexts": [
+        {
+          "case": "square-2x2",
+          "before": 4,
+          "total": 4,
+          "after": null,
+          "passed": false,
+          "clashes": null,
+          "piercings": null,
+          "baseline_passed": true,
+          "regression": false,
+          "replay_max_nm": null,
+          "build_and_audit_ms": null
+        },
+        {
+          "case": "square-2x6",
+          "before": 8,
+          "total": 12,
+          "after": null,
+          "passed": false,
+          "clashes": null,
+          "piercings": null,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": null,
+          "build_and_audit_ms": null
+        },
+        {
+          "case": "square-3x6",
+          "before": 12,
+          "total": 18,
+          "after": null,
+          "passed": false,
+          "clashes": null,
+          "piercings": null,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": null,
+          "build_and_audit_ms": null
+        },
+        {
+          "case": "square-3x8",
+          "before": 12,
+          "total": 24,
+          "after": null,
+          "passed": false,
+          "clashes": null,
+          "piercings": null,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": null,
+          "build_and_audit_ms": null
+        },
+        {
+          "case": "square-4x4",
+          "before": 16,
+          "total": 16,
+          "after": null,
+          "passed": false,
+          "clashes": null,
+          "piercings": null,
+          "baseline_passed": true,
+          "regression": false,
+          "replay_max_nm": null,
+          "build_and_audit_ms": null
+        },
+        {
+          "case": "square-4x6",
+          "before": 16,
+          "total": 24,
+          "after": null,
+          "passed": false,
+          "clashes": null,
+          "piercings": null,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": null,
+          "build_and_audit_ms": null
+        }
+      ],
+      "preparation_failures": {}
+    },
+    {
+      "angle": 150,
+      "status": "validated-with-fallbacks",
+      "added": 5,
+      "solve_ms": 37139.1057340079,
+      "donor_replayed": true,
+      "contexts": [
+        {
+          "case": "square-2x2",
+          "before": 4,
+          "total": 4,
+          "after": 4,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": true,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 1787.9198570008157
+        },
+        {
+          "case": "square-2x6",
+          "before": 8,
+          "total": 12,
+          "after": 12,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 5418.101696981466
+        },
+        {
+          "case": "square-3x6",
+          "before": 12,
+          "total": 18,
+          "after": 18,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 8448.281438002596
+        },
+        {
+          "case": "square-3x8",
+          "before": 12,
+          "total": 24,
+          "after": 18,
+          "passed": false,
+          "clashes": 40,
+          "piercings": 25,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 9795.583633997012
+        },
+        {
+          "case": "square-4x4",
+          "before": 16,
+          "total": 16,
+          "after": 16,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": true,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 7492.918604999431
+        },
+        {
+          "case": "square-4x6",
+          "before": 16,
+          "total": 24,
+          "after": 24,
+          "passed": true,
+          "clashes": 0,
+          "piercings": 0,
+          "baseline_passed": false,
+          "regression": false,
+          "replay_max_nm": 0.0,
+          "build_and_audit_ms": 11805.370218018652
+        }
+      ],
+      "preparation_failures": {}
+    }
+  ],
+  "production_manifest_unchanged": true,
+  "evidence": ".development-artifacts/corner-per-helix-all-angles"
+}

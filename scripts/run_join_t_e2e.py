@@ -66,7 +66,7 @@ def main():
         )
         evidence = repo / ".development-artifacts/corner-t-join-20261204"
         evidence.mkdir(exist_ok=True)
-        for name in ("corner-t-preview.png", "corner-t-applied.png", "join-picking.png", "join-side-cluster.png", "join-side-face.png", "join-default-coloring.png", "join-placement-default.png", "join-arrangements.png"):
+        for name in ("corner-t-preview.png", "corner-t-applied.png", "join-picking.png", "join-side-cluster.png", "join-side-face.png", "join-default-coloring.png", "join-placement-default.png", "join-arrangements.png", "honeycomb-routed.png", "honeycomb-saved-control.png"):
             for image in (root / "artifacts").rglob(name):
                 shutil.copy2(image, evidence / name)
         return result.returncode

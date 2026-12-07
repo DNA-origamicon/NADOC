@@ -1,0 +1,1403 @@
+{
+  "date": "2026-12-06",
+  "scope": "Read-only native inspection of two current saved HC Join models; UI layout and failure reporting only. No new authored parts or molecular changes.",
+  "baseline": {
+    "cases": [
+      {
+        "source": ".nadoc-workspace/Join Tests/T-shape_HC1.nadoc",
+        "sha256": "93b6de108e58d07860b824500d87f78389a449081521fa4dcaac568a47d69f41",
+        "native_build_seconds": 3.477242472989019,
+        "native_join_checks": {
+          "join_clashes": 0,
+          "other_contacts": 0,
+          "ring_piercings": 0,
+          "max_seam_bond_nm": 0.16514837407309557,
+          "clash_threshold_nm": 0.08
+        },
+        "native_corner_strict_screen": {
+          "passed": false,
+          "severe_contact_found": false,
+          "ring_piercing_found": false,
+          "backbone_bonds_pass": true,
+          "min_backbone_bond_nm": 0.13571688243994376,
+          "max_backbone_bond_nm": 0.18638995071381825,
+          "bridge_angles_pass": false,
+          "max_bridge_angle_deviation_deg": 76.4
+        },
+        "native_template_failures": 0,
+        "native_whole_clashes": 0,
+        "native_whole_piercings": 0,
+        "backbone_bonds_outside_corner_envelope": 0,
+        "longest_bonds": [],
+        "background_seconds": 24.935487609007396,
+        "worker_result": {
+          "status": "verified",
+          "issues": [],
+          "corner_status": "issues",
+          "timings": {
+            "total_ms": 23652.496469963808
+          }
+        },
+        "background": {
+          "status": "issues",
+          "screen": {
+            "passed": false,
+            "severe_contact_found": false,
+            "ring_piercing_found": false,
+            "backbone_bonds_pass": true,
+            "min_backbone_bond_nm": 0.13571688243994376,
+            "max_backbone_bond_nm": 0.18638995071381825,
+            "bridge_angles_pass": false,
+            "max_bridge_angle_deviation_deg": 76.4
+          },
+          "provenance": {
+            "method": "native-fallback",
+            "reason": "Unresolved after bounded local fitting. Geometry is not validated; Apply uses the normal solver.",
+            "repair_events": [],
+            "timings": {
+              "total_ms": 23652.496469963808
+            }
+          },
+          "detail": "Corner geometry needs review; automatic refinement did not clear every issue.",
+          "elapsed_seconds": 23.86374793300638
+        },
+        "source_unchanged": true
+      },
+      {
+        "source": ".nadoc-workspace/Join Tests/T-shape_HC2.nadoc",
+        "sha256": "63d24f25da7f850736aafeb3a471da547583c710bc4a77b7185359e6a949e7be",
+        "native_build_seconds": 3.111482278967742,
+        "native_join_checks": {
+          "join_clashes": 0,
+          "other_contacts": 0,
+          "ring_piercings": 0,
+          "max_seam_bond_nm": 0.1629102556587957,
+          "clash_threshold_nm": 0.08
+        },
+        "native_corner_strict_screen": {
+          "passed": false,
+          "severe_contact_found": false,
+          "ring_piercing_found": false,
+          "backbone_bonds_pass": true,
+          "min_backbone_bond_nm": 0.13571688243994537,
+          "max_backbone_bond_nm": 0.18638995071381906,
+          "bridge_angles_pass": false,
+          "max_bridge_angle_deviation_deg": 76.4
+        },
+        "native_template_failures": 0,
+        "native_whole_clashes": 0,
+        "native_whole_piercings": 0,
+        "backbone_bonds_outside_corner_envelope": 0,
+        "longest_bonds": [],
+        "background_seconds": 24.35095949197421,
+        "worker_result": {
+          "status": "verified",
+          "issues": [],
+          "corner_status": "issues",
+          "timings": {
+            "total_ms": 22992.689388047438
+          }
+        },
+        "background": {
+          "status": "issues",
+          "screen": {
+            "passed": false,
+            "severe_contact_found": false,
+            "ring_piercing_found": false,
+            "backbone_bonds_pass": true,
+            "min_backbone_bond_nm": 0.13571688243994537,
+            "max_backbone_bond_nm": 0.18638995071381906,
+            "bridge_angles_pass": false,
+            "max_bridge_angle_deviation_deg": 76.4
+          },
+          "provenance": {
+            "method": "native-fallback",
+            "reason": "Unresolved after bounded local fitting. Geometry is not validated; Apply uses the normal solver.",
+            "repair_events": [],
+            "timings": {
+              "total_ms": 22992.689388047438
+            }
+          },
+          "detail": "Corner geometry needs review; automatic refinement did not clear every issue.",
+          "elapsed_seconds": 23.302073613042012
+        },
+        "source_unchanged": true
+      }
+    ],
+    "scratch_removed": true
+  },
+  "native_angle_attribution": {
+    "cases": [
+      {
+        "source": ".nadoc-workspace/Join Tests/T-shape_HC1.nadoc",
+        "sha256": "93b6de108e58d07860b824500d87f78389a449081521fa4dcaac568a47d69f41",
+        "native_build_seconds": 3.555297273036558,
+        "native_join_checks": {
+          "join_clashes": 0,
+          "other_contacts": 0,
+          "ring_piercings": 0,
+          "max_seam_bond_nm": 0.16514837407309557,
+          "clash_threshold_nm": 0.08
+        },
+        "native_corner_strict_screen": {
+          "passed": false,
+          "severe_contact_found": false,
+          "ring_piercing_found": false,
+          "backbone_bonds_pass": true,
+          "min_backbone_bond_nm": 0.13571688243994376,
+          "max_backbone_bond_nm": 0.18638995071381825,
+          "bridge_angles_pass": false,
+          "max_bridge_angle_deviation_deg": 76.4
+        },
+        "native_bridge_angles": {
+          "count_over_20deg": 20,
+          "by_connection": {
+            "lattice_crossover": 20
+          },
+          "examples": [
+            {
+              "connection": "lattice_crossover",
+              "helix_labels": [
+                5,
+                4
+              ],
+              "bp": [
+                70,
+                70
+              ],
+              "angle": "O3\u2032\u2013P\u2013O5\u2032",
+              "angle_deg": 180.0,
+              "target_deg": 103.6,
+              "deviation_deg": 76.4
+            },
+            {
+              "connection": "lattice_crossover",
+              "helix_labels": [
+                9,
+                8
+              ],
+              "bp": [
+                70,
+                70
+              ],
+              "angle": "O3\u2032\u2013P\u2013O5\u2032",
+              "angle_deg": 180.0,
+              "target_deg": 103.6,
+              "deviation_deg": 76.4
+            },
+            {
+              "connection": "lattice_crossover",
+              "helix_labels": [
+                9,
+                4
+              ],
+              "bp": [
+                63,
+                63
+              ],
+              "angle": "O3\u2032\u2013P\u2013O5\u2032",
+              "angle_deg": 180.0,
+              "target_deg": 103.6,
+              "deviation_deg": 76.4
+            },
+            {
+              "connection": "lattice_crossover",
+              "helix_labels": [
+                13,
+                12
+              ],
+              "bp": [
+                70,
+                70
+              ],
+              "angle": "O3\u2032\u2013P\u2013O5\u2032",
+              "angle_deg": 180.0,
+              "target_deg": 103.6,
+              "deviation_deg": 76.4
+            },
+            {
+              "connection": "lattice_crossover",
+              "helix_labels": [
+                15,
+                16
+              ],
+              "bp": [
+                70,
+                70
+              ],
+              "angle": "O3\u2032\u2013P\u2013O5\u2032",
+              "angle_deg": 180.0,
+              "target_deg": 103.6,
+              "deviation_deg": 76.4
+            },
+            {
+              "connection": "lattice_crossover",
+              "helix_labels": [
+                17,
+                18
+              ],
+              "bp": [
+                77,
+                77
+              ],
+              "angle": "O3\u2032\u2013P\u2013O5\u2032",
+              "angle_deg": 180.0,
+              "target_deg": 103.6,
+              "deviation_deg": 76.4
+            }
+          ]
+        },
+        "native_template_failures": 0,
+        "native_whole_clashes": 0,
+        "native_whole_piercings": 0,
+        "backbone_bonds_outside_corner_envelope": 0,
+        "longest_bonds": [],
+        "background_seconds": 0.059977981029078364,
+        "worker_result": {
+          "skipped": "native-only inspection"
+        },
+        "background": {},
+        "source_unchanged": true
+      },
+      {
+        "source": ".nadoc-workspace/Join Tests/T-shape_HC2.nadoc",
+        "sha256": "63d24f25da7f850736aafeb3a471da547583c710bc4a77b7185359e6a949e7be",
+        "native_build_seconds": 3.013818536011968,
+        "native_join_checks": {
+          "join_clashes": 0,
+          "other_contacts": 0,
+          "ring_piercings": 0,
+          "max_seam_bond_nm": 0.1629102556587957,
+          "clash_threshold_nm": 0.08
+        },
+        "native_corner_strict_screen": {
+          "passed": false,
+          "severe_contact_found": false,
+          "ring_piercing_found": false,
+          "backbone_bonds_pass": true,
+          "min_backbone_bond_nm": 0.13571688243994537,
+          "max_backbone_bond_nm": 0.18638995071381906,
+          "bridge_angles_pass": false,
+          "max_bridge_angle_deviation_deg": 76.4
+        },
+        "native_bridge_angles": {
+          "count_over_20deg": 20,
+          "by_connection": {
+            "lattice_crossover": 20
+          },
+          "examples": [
+            {
+              "connection": "lattice_crossover",
+              "helix_labels": [
+                0,
+                5
+              ],
+              "bp": [
+                83,
+                83
+              ],
+              "angle": "O3\u2032\u2013P\u2013O5\u2032",
+              "angle_deg": 180.0,
+              "target_deg": 103.6,
+              "deviation_deg": 76.4
+            },
+            {
+              "connection": "lattice_crossover",
+              "helix_labels": [
+                5,
+                4
+              ],
+              "bp": [
+                70,
+                70
+              ],
+              "angle": "O3\u2032\u2013P\u2013O5\u2032",
+              "angle_deg": 180.0,
+              "target_deg": 103.6,
+              "deviation_deg": 76.4
+            },
+            {
+              "connection": "lattice_crossover",
+              "helix_labels": [
+                4,
+                9
+              ],
+              "bp": [
+                83,
+                83
+              ],
+              "angle": "O3\u2032\u2013P\u2013O5\u2032",
+              "angle_deg": 180.0,
+              "target_deg": 103.6,
+              "deviation_deg": 76.4
+            },
+            {
+              "connection": "lattice_crossover",
+              "helix_labels": [
+                9,
+                8
+              ],
+              "bp": [
+                70,
+                70
+              ],
+              "angle": "O3\u2032\u2013P\u2013O5\u2032",
+              "angle_deg": 180.0,
+              "target_deg": 103.6,
+              "deviation_deg": 76.4
+            },
+            {
+              "connection": "lattice_crossover",
+              "helix_labels": [
+                8,
+                13
+              ],
+              "bp": [
+                83,
+                83
+              ],
+              "angle": "O3\u2032\u2013P\u2013O5\u2032",
+              "angle_deg": 180.0,
+              "target_deg": 103.6,
+              "deviation_deg": 76.4
+            },
+            {
+              "connection": "lattice_crossover",
+              "helix_labels": [
+                13,
+                12
+              ],
+              "bp": [
+                70,
+                70
+              ],
+              "angle": "O3\u2032\u2013P\u2013O5\u2032",
+              "angle_deg": 180.0,
+              "target_deg": 103.6,
+              "deviation_deg": 76.4
+            }
+          ]
+        },
+        "native_template_failures": 0,
+        "native_whole_clashes": 0,
+        "native_whole_piercings": 0,
+        "backbone_bonds_outside_corner_envelope": 0,
+        "longest_bonds": [],
+        "background_seconds": 0.05132048897212371,
+        "worker_result": {
+          "skipped": "native-only inspection"
+        },
+        "background": {},
+        "source_unchanged": true
+      }
+    ],
+    "scratch_removed": true
+  },
+  "browser": {
+    "HC1": {
+      "result": {
+        "key": "fcc9dbe70eac91b066190772806cb06da45ae360a688cb93e1cea7d21bda2d33",
+        "version": "fcc9dbe70eac91b066190772806cb06da45ae360a688cb93e1cea7d21bda2d33:issues",
+        "status": "issues",
+        "screen": {
+          "passed": false,
+          "severe_contact_found": false,
+          "ring_piercing_found": false,
+          "backbone_bonds_pass": true,
+          "min_backbone_bond_nm": 0.13571688243994376,
+          "max_backbone_bond_nm": 0.18638995071381825,
+          "bridge_angles_pass": false,
+          "max_bridge_angle_deviation_deg": 76.4
+        },
+        "diagnostics": {
+          "bridge_angles": {
+            "count_over_20deg": 20,
+            "by_connection": {
+              "lattice_crossover": 20
+            },
+            "checked_by_connection": {
+              "lattice_crossover": 20,
+              "corner_join": 97
+            },
+            "examples": [
+              {
+                "connection": "lattice_crossover",
+                "helix_labels": [
+                  5,
+                  4
+                ],
+                "bp": [
+                  70,
+                  70
+                ],
+                "angle": "O3\u2032\u2013P\u2013O5\u2032",
+                "angle_deg": 180,
+                "target_deg": 103.6,
+                "deviation_deg": 76.4
+              },
+              {
+                "connection": "lattice_crossover",
+                "helix_labels": [
+                  9,
+                  8
+                ],
+                "bp": [
+                  70,
+                  70
+                ],
+                "angle": "O3\u2032\u2013P\u2013O5\u2032",
+                "angle_deg": 180,
+                "target_deg": 103.6,
+                "deviation_deg": 76.4
+              },
+              {
+                "connection": "lattice_crossover",
+                "helix_labels": [
+                  9,
+                  4
+                ],
+                "bp": [
+                  63,
+                  63
+                ],
+                "angle": "O3\u2032\u2013P\u2013O5\u2032",
+                "angle_deg": 180,
+                "target_deg": 103.6,
+                "deviation_deg": 76.4
+              },
+              {
+                "connection": "lattice_crossover",
+                "helix_labels": [
+                  13,
+                  12
+                ],
+                "bp": [
+                  70,
+                  70
+                ],
+                "angle": "O3\u2032\u2013P\u2013O5\u2032",
+                "angle_deg": 180,
+                "target_deg": 103.6,
+                "deviation_deg": 76.4
+              },
+              {
+                "connection": "lattice_crossover",
+                "helix_labels": [
+                  15,
+                  16
+                ],
+                "bp": [
+                  70,
+                  70
+                ],
+                "angle": "O3\u2032\u2013P\u2013O5\u2032",
+                "angle_deg": 180,
+                "target_deg": 103.6,
+                "deviation_deg": 76.4
+              },
+              {
+                "connection": "lattice_crossover",
+                "helix_labels": [
+                  17,
+                  18
+                ],
+                "bp": [
+                  77,
+                  77
+                ],
+                "angle": "O3\u2032\u2013P\u2013O5\u2032",
+                "angle_deg": 180,
+                "target_deg": 103.6,
+                "deviation_deg": 76.4
+              }
+            ]
+          }
+        },
+        "detail": "Backbone bond angles deviate by up to 76.4\u00b0 (limit 20\u00b0). 20 lattice crossover connections exceed the angle limit. The Corner/Join connection angles pass. Example: lattice crossover, Helix 5 bp 70 \u2192 Helix 4 bp 70, O3\u2032\u2013P\u2013O5\u2032 180.0\u00b0 versus 103.6\u00b0. No severe atom contacts, ring piercings or out-of-range backbone bond lengths were found.",
+        "elapsed_seconds": 30.03014363895636
+      },
+      "observations": [
+        {
+          "condition": "sidebars open",
+          "boxes": {
+            "status": {
+              "x": 1093,
+              "y": 90,
+              "width": 171,
+              "height": 37.59375,
+              "top": 90,
+              "right": 1264,
+              "bottom": 127.59375,
+              "left": 1093
+            },
+            "canvas": {
+              "x": 324,
+              "y": 78,
+              "width": 952,
+              "height": 1014,
+              "top": 78,
+              "right": 1276,
+              "bottom": 1092,
+              "left": 324
+            },
+            "excluded": [
+              {
+                "x": 0,
+                "y": 0,
+                "width": 1600,
+                "height": 40,
+                "top": 0,
+                "right": 1600,
+                "bottom": 40,
+                "left": 0
+              },
+              {
+                "x": 324,
+                "y": 40,
+                "width": 952,
+                "height": 38,
+                "top": 40,
+                "right": 1276,
+                "bottom": 78,
+                "left": 324
+              },
+              {
+                "x": 1320,
+                "y": 40,
+                "width": 280,
+                "height": 1052,
+                "top": 40,
+                "right": 1600,
+                "bottom": 1092,
+                "left": 1320
+              },
+              {
+                "x": 1276,
+                "y": 40,
+                "width": 44,
+                "height": 1052,
+                "top": 40,
+                "right": 1320,
+                "bottom": 1092,
+                "left": 1276
+              },
+              {
+                "x": 0,
+                "y": 40,
+                "width": 280,
+                "height": 1052,
+                "top": 40,
+                "right": 280,
+                "bottom": 1092,
+                "left": 0
+              },
+              {
+                "x": 280,
+                "y": 40,
+                "width": 44,
+                "height": 1052,
+                "top": 40,
+                "right": 324,
+                "bottom": 1092,
+                "left": 280
+              }
+            ]
+          }
+        },
+        {
+          "condition": "right sidebar collapsed",
+          "boxes": {
+            "status": {
+              "x": 1373,
+              "y": 90,
+              "width": 171,
+              "height": 37.59375,
+              "top": 90,
+              "right": 1544,
+              "bottom": 127.59375,
+              "left": 1373
+            },
+            "canvas": {
+              "x": 604,
+              "y": 78,
+              "width": 952,
+              "height": 1014,
+              "top": 78,
+              "right": 1556,
+              "bottom": 1092,
+              "left": 604
+            },
+            "excluded": [
+              {
+                "x": 0,
+                "y": 0,
+                "width": 1600,
+                "height": 40,
+                "top": 0,
+                "right": 1600,
+                "bottom": 40,
+                "left": 0
+              },
+              {
+                "x": 604,
+                "y": 40,
+                "width": 952,
+                "height": 38,
+                "top": 40,
+                "right": 1556,
+                "bottom": 78,
+                "left": 604
+              },
+              {
+                "x": 1556,
+                "y": 40,
+                "width": 44,
+                "height": 1052,
+                "top": 40,
+                "right": 1600,
+                "bottom": 1092,
+                "left": 1556
+              },
+              {
+                "x": 0,
+                "y": 40,
+                "width": 560,
+                "height": 1052,
+                "top": 40,
+                "right": 560,
+                "bottom": 1092,
+                "left": 0
+              },
+              {
+                "x": 560,
+                "y": 40,
+                "width": 44,
+                "height": 1052,
+                "top": 40,
+                "right": 604,
+                "bottom": 1092,
+                "left": 560
+              }
+            ]
+          }
+        },
+        {
+          "condition": "1280px viewport",
+          "boxes": {
+            "status": {
+              "x": 773,
+              "y": 90,
+              "width": 171,
+              "height": 37.59375,
+              "top": 90,
+              "right": 944,
+              "bottom": 127.59375,
+              "left": 773
+            },
+            "canvas": {
+              "x": 604,
+              "y": 78,
+              "width": 352,
+              "height": 814,
+              "top": 78,
+              "right": 956,
+              "bottom": 892,
+              "left": 604
+            },
+            "excluded": [
+              {
+                "x": 0,
+                "y": 0,
+                "width": 1280,
+                "height": 40,
+                "top": 0,
+                "right": 1280,
+                "bottom": 40,
+                "left": 0
+              },
+              {
+                "x": 604,
+                "y": 40,
+                "width": 352,
+                "height": 38,
+                "top": 40,
+                "right": 956,
+                "bottom": 78,
+                "left": 604
+              },
+              {
+                "x": 1000,
+                "y": 40,
+                "width": 280,
+                "height": 852,
+                "top": 40,
+                "right": 1280,
+                "bottom": 892,
+                "left": 1000
+              },
+              {
+                "x": 956,
+                "y": 40,
+                "width": 44,
+                "height": 852,
+                "top": 40,
+                "right": 1000,
+                "bottom": 892,
+                "left": 956
+              },
+              {
+                "x": 0,
+                "y": 40,
+                "width": 560,
+                "height": 852,
+                "top": 40,
+                "right": 560,
+                "bottom": 892,
+                "left": 0
+              },
+              {
+                "x": 560,
+                "y": 40,
+                "width": 44,
+                "height": 852,
+                "top": 40,
+                "right": 604,
+                "bottom": 892,
+                "left": 560
+              }
+            ]
+          }
+        },
+        {
+          "condition": "review expanded",
+          "boxes": {
+            "status": {
+              "x": 845,
+              "y": 90,
+              "width": 419,
+              "height": 124,
+              "top": 90,
+              "right": 1264,
+              "bottom": 214,
+              "left": 845
+            },
+            "canvas": {
+              "x": 604,
+              "y": 78,
+              "width": 672,
+              "height": 1014,
+              "top": 78,
+              "right": 1276,
+              "bottom": 1092,
+              "left": 604
+            },
+            "excluded": [
+              {
+                "x": 0,
+                "y": 0,
+                "width": 1600,
+                "height": 40,
+                "top": 0,
+                "right": 1600,
+                "bottom": 40,
+                "left": 0
+              },
+              {
+                "x": 604,
+                "y": 40,
+                "width": 672,
+                "height": 38,
+                "top": 40,
+                "right": 1276,
+                "bottom": 78,
+                "left": 604
+              },
+              {
+                "x": 1320,
+                "y": 40,
+                "width": 280,
+                "height": 1052,
+                "top": 40,
+                "right": 1600,
+                "bottom": 1092,
+                "left": 1320
+              },
+              {
+                "x": 1276,
+                "y": 40,
+                "width": 44,
+                "height": 1052,
+                "top": 40,
+                "right": 1320,
+                "bottom": 1092,
+                "left": 1276
+              },
+              {
+                "x": 0,
+                "y": 40,
+                "width": 560,
+                "height": 1052,
+                "top": 40,
+                "right": 560,
+                "bottom": 1092,
+                "left": 0
+              },
+              {
+                "x": 560,
+                "y": 40,
+                "width": 44,
+                "height": 1052,
+                "top": 40,
+                "right": 604,
+                "bottom": 1092,
+                "left": 560
+              }
+            ]
+          }
+        }
+      ],
+      "errors": []
+    },
+    "HC2": {
+      "result": {
+        "key": "d3c601225a42ce52b4d38ccc4f688c2329e0ecdd03056da9241c5d5a3b13fd87",
+        "version": "d3c601225a42ce52b4d38ccc4f688c2329e0ecdd03056da9241c5d5a3b13fd87:issues",
+        "status": "issues",
+        "screen": {
+          "passed": false,
+          "severe_contact_found": false,
+          "ring_piercing_found": false,
+          "backbone_bonds_pass": true,
+          "min_backbone_bond_nm": 0.13571688243994537,
+          "max_backbone_bond_nm": 0.18638995071381906,
+          "bridge_angles_pass": false,
+          "max_bridge_angle_deviation_deg": 76.4
+        },
+        "diagnostics": {
+          "bridge_angles": {
+            "count_over_20deg": 20,
+            "by_connection": {
+              "lattice_crossover": 20
+            },
+            "checked_by_connection": {
+              "lattice_crossover": 20,
+              "corner_join": 109
+            },
+            "examples": [
+              {
+                "connection": "lattice_crossover",
+                "helix_labels": [
+                  0,
+                  5
+                ],
+                "bp": [
+                  83,
+                  83
+                ],
+                "angle": "O3\u2032\u2013P\u2013O5\u2032",
+                "angle_deg": 180,
+                "target_deg": 103.6,
+                "deviation_deg": 76.4
+              },
+              {
+                "connection": "lattice_crossover",
+                "helix_labels": [
+                  5,
+                  4
+                ],
+                "bp": [
+                  70,
+                  70
+                ],
+                "angle": "O3\u2032\u2013P\u2013O5\u2032",
+                "angle_deg": 180,
+                "target_deg": 103.6,
+                "deviation_deg": 76.4
+              },
+              {
+                "connection": "lattice_crossover",
+                "helix_labels": [
+                  4,
+                  9
+                ],
+                "bp": [
+                  83,
+                  83
+                ],
+                "angle": "O3\u2032\u2013P\u2013O5\u2032",
+                "angle_deg": 180,
+                "target_deg": 103.6,
+                "deviation_deg": 76.4
+              },
+              {
+                "connection": "lattice_crossover",
+                "helix_labels": [
+                  9,
+                  8
+                ],
+                "bp": [
+                  70,
+                  70
+                ],
+                "angle": "O3\u2032\u2013P\u2013O5\u2032",
+                "angle_deg": 180,
+                "target_deg": 103.6,
+                "deviation_deg": 76.4
+              },
+              {
+                "connection": "lattice_crossover",
+                "helix_labels": [
+                  8,
+                  13
+                ],
+                "bp": [
+                  83,
+                  83
+                ],
+                "angle": "O3\u2032\u2013P\u2013O5\u2032",
+                "angle_deg": 180,
+                "target_deg": 103.6,
+                "deviation_deg": 76.4
+              },
+              {
+                "connection": "lattice_crossover",
+                "helix_labels": [
+                  13,
+                  12
+                ],
+                "bp": [
+                  70,
+                  70
+                ],
+                "angle": "O3\u2032\u2013P\u2013O5\u2032",
+                "angle_deg": 180,
+                "target_deg": 103.6,
+                "deviation_deg": 76.4
+              }
+            ]
+          }
+        },
+        "detail": "Backbone bond angles deviate by up to 76.4\u00b0 (limit 20\u00b0). 20 lattice crossover connections exceed the angle limit. The Corner/Join connection angles pass. Example: lattice crossover, Helix 0 bp 83 \u2192 Helix 5 bp 83, O3\u2032\u2013P\u2013O5\u2032 180.0\u00b0 versus 103.6\u00b0. No severe atom contacts, ring piercings or out-of-range backbone bond lengths were found.",
+        "elapsed_seconds": 27.77832517697243
+      },
+      "observations": [
+        {
+          "condition": "sidebars open",
+          "boxes": {
+            "status": {
+              "x": 1093,
+              "y": 90,
+              "width": 171,
+              "height": 37.59375,
+              "top": 90,
+              "right": 1264,
+              "bottom": 127.59375,
+              "left": 1093
+            },
+            "canvas": {
+              "x": 324,
+              "y": 78,
+              "width": 952,
+              "height": 1014,
+              "top": 78,
+              "right": 1276,
+              "bottom": 1092,
+              "left": 324
+            },
+            "excluded": [
+              {
+                "x": 0,
+                "y": 0,
+                "width": 1600,
+                "height": 40,
+                "top": 0,
+                "right": 1600,
+                "bottom": 40,
+                "left": 0
+              },
+              {
+                "x": 324,
+                "y": 40,
+                "width": 952,
+                "height": 38,
+                "top": 40,
+                "right": 1276,
+                "bottom": 78,
+                "left": 324
+              },
+              {
+                "x": 1320,
+                "y": 40,
+                "width": 280,
+                "height": 1052,
+                "top": 40,
+                "right": 1600,
+                "bottom": 1092,
+                "left": 1320
+              },
+              {
+                "x": 1276,
+                "y": 40,
+                "width": 44,
+                "height": 1052,
+                "top": 40,
+                "right": 1320,
+                "bottom": 1092,
+                "left": 1276
+              },
+              {
+                "x": 0,
+                "y": 40,
+                "width": 280,
+                "height": 1052,
+                "top": 40,
+                "right": 280,
+                "bottom": 1092,
+                "left": 0
+              },
+              {
+                "x": 280,
+                "y": 40,
+                "width": 44,
+                "height": 1052,
+                "top": 40,
+                "right": 324,
+                "bottom": 1092,
+                "left": 280
+              }
+            ]
+          }
+        },
+        {
+          "condition": "right sidebar collapsed",
+          "boxes": {
+            "status": {
+              "x": 1373,
+              "y": 90,
+              "width": 171,
+              "height": 37.59375,
+              "top": 90,
+              "right": 1544,
+              "bottom": 127.59375,
+              "left": 1373
+            },
+            "canvas": {
+              "x": 604,
+              "y": 78,
+              "width": 952,
+              "height": 1014,
+              "top": 78,
+              "right": 1556,
+              "bottom": 1092,
+              "left": 604
+            },
+            "excluded": [
+              {
+                "x": 0,
+                "y": 0,
+                "width": 1600,
+                "height": 40,
+                "top": 0,
+                "right": 1600,
+                "bottom": 40,
+                "left": 0
+              },
+              {
+                "x": 604,
+                "y": 40,
+                "width": 952,
+                "height": 38,
+                "top": 40,
+                "right": 1556,
+                "bottom": 78,
+                "left": 604
+              },
+              {
+                "x": 1556,
+                "y": 40,
+                "width": 44,
+                "height": 1052,
+                "top": 40,
+                "right": 1600,
+                "bottom": 1092,
+                "left": 1556
+              },
+              {
+                "x": 0,
+                "y": 40,
+                "width": 560,
+                "height": 1052,
+                "top": 40,
+                "right": 560,
+                "bottom": 1092,
+                "left": 0
+              },
+              {
+                "x": 560,
+                "y": 40,
+                "width": 44,
+                "height": 1052,
+                "top": 40,
+                "right": 604,
+                "bottom": 1092,
+                "left": 560
+              }
+            ]
+          }
+        },
+        {
+          "condition": "1280px viewport",
+          "boxes": {
+            "status": {
+              "x": 773,
+              "y": 90,
+              "width": 171,
+              "height": 37.59375,
+              "top": 90,
+              "right": 944,
+              "bottom": 127.59375,
+              "left": 773
+            },
+            "canvas": {
+              "x": 604,
+              "y": 78,
+              "width": 352,
+              "height": 814,
+              "top": 78,
+              "right": 956,
+              "bottom": 892,
+              "left": 604
+            },
+            "excluded": [
+              {
+                "x": 0,
+                "y": 0,
+                "width": 1280,
+                "height": 40,
+                "top": 0,
+                "right": 1280,
+                "bottom": 40,
+                "left": 0
+              },
+              {
+                "x": 604,
+                "y": 40,
+                "width": 352,
+                "height": 38,
+                "top": 40,
+                "right": 956,
+                "bottom": 78,
+                "left": 604
+              },
+              {
+                "x": 1000,
+                "y": 40,
+                "width": 280,
+                "height": 852,
+                "top": 40,
+                "right": 1280,
+                "bottom": 892,
+                "left": 1000
+              },
+              {
+                "x": 956,
+                "y": 40,
+                "width": 44,
+                "height": 852,
+                "top": 40,
+                "right": 1000,
+                "bottom": 892,
+                "left": 956
+              },
+              {
+                "x": 0,
+                "y": 40,
+                "width": 560,
+                "height": 852,
+                "top": 40,
+                "right": 560,
+                "bottom": 892,
+                "left": 0
+              },
+              {
+                "x": 560,
+                "y": 40,
+                "width": 44,
+                "height": 852,
+                "top": 40,
+                "right": 604,
+                "bottom": 892,
+                "left": 560
+              }
+            ]
+          }
+        },
+        {
+          "condition": "review expanded",
+          "boxes": {
+            "status": {
+              "x": 845,
+              "y": 90,
+              "width": 419,
+              "height": 124,
+              "top": 90,
+              "right": 1264,
+              "bottom": 214,
+              "left": 845
+            },
+            "canvas": {
+              "x": 604,
+              "y": 78,
+              "width": 672,
+              "height": 1014,
+              "top": 78,
+              "right": 1276,
+              "bottom": 1092,
+              "left": 604
+            },
+            "excluded": [
+              {
+                "x": 0,
+                "y": 0,
+                "width": 1600,
+                "height": 40,
+                "top": 0,
+                "right": 1600,
+                "bottom": 40,
+                "left": 0
+              },
+              {
+                "x": 604,
+                "y": 40,
+                "width": 672,
+                "height": 38,
+                "top": 40,
+                "right": 1276,
+                "bottom": 78,
+                "left": 604
+              },
+              {
+                "x": 1320,
+                "y": 40,
+                "width": 280,
+                "height": 1052,
+                "top": 40,
+                "right": 1600,
+                "bottom": 1092,
+                "left": 1320
+              },
+              {
+                "x": 1276,
+                "y": 40,
+                "width": 44,
+                "height": 1052,
+                "top": 40,
+                "right": 1320,
+                "bottom": 1092,
+                "left": 1276
+              },
+              {
+                "x": 0,
+                "y": 40,
+                "width": 560,
+                "height": 1052,
+                "top": 40,
+                "right": 560,
+                "bottom": 1092,
+                "left": 0
+              },
+              {
+                "x": 560,
+                "y": 40,
+                "width": 44,
+                "height": 1052,
+                "top": 40,
+                "right": 604,
+                "bottom": 1092,
+                "left": 560
+              }
+            ]
+          }
+        }
+      ],
+      "errors": []
+    }
+  },
+  "cleanup": {
+    "scratch": "/tmp/nadoc-corner-status-ui-n0h0c4t7",
+    "scratch_removed": true,
+    "sources": [
+      {
+        "path": ".nadoc-workspace/Join Tests/T-shape_HC1.nadoc",
+        "sha256": "93b6de108e58d07860b824500d87f78389a449081521fa4dcaac568a47d69f41"
+      },
+      {
+        "path": ".nadoc-workspace/Join Tests/T-shape_HC2.nadoc",
+        "sha256": "63d24f25da7f850736aafeb3a471da547583c710bc4a77b7185359e6a949e7be"
+      }
+    ],
+    "sources_unchanged": true
+  },
+  "validation": {
+    "frontend": {
+      "command": "just test-frontend src/ui/corner_background.test.js",
+      "passed": 6
+    },
+    "backend": [
+      {
+        "target": "tests/test_corner_validation_diagnostics.py",
+        "passed": 4
+      },
+      {
+        "target": "tests/test_corner_background.py",
+        "passed": 9
+      },
+      {
+        "target": "tests/test_corner_handoff.py",
+        "passed": 5
+      }
+    ],
+    "app": {
+      "passed": 2,
+      "seconds": 100.2,
+      "source_open": "Native library API then same-document viewer restore",
+      "mouse_join_apply_repeated": false
+    },
+    "smoke": {
+      "passed": 3,
+      "seconds": 42.0,
+      "selection": "zero console errors|Close Session|tears down cleanly",
+      "scratch_removed": true,
+      "backend_warning": "One disposable display-cache write reported SQLite database locked; save fallback retained geometry. All smoke assertions passed."
+    },
+    "scoped_ruff": "passed",
+    "main_js_task_loc_delta": 0
+  },
+  "visual_review": "Four native pending/review screenshots inspected, both complete models visible. Indicator is below toolstrip and outside sidebars. Captures pruned after review.",
+  "capture_cleanup": {
+    "reviewed_captures": [
+      {
+        "path": "browser/corner-status-HC1-pending.png",
+        "bytes": 409351,
+        "sha256": "add3adc27c00d0fe84c0355b2e89ff838da015fd9e63be6a04c9dbefde5913ce"
+      },
+      {
+        "path": "browser/corner-status-HC2-pending.png",
+        "bytes": 460490,
+        "sha256": "06446ffc2aa555aca24b408b1fb75cf22ff33a1846f4352c5a15d128923257ef"
+      },
+      {
+        "path": "browser/corner-status-HC2-review.png",
+        "bytes": 475010,
+        "sha256": "b20b85067cb5d24f20d7c806dd4e12eb37b3274ee12709bbf35db611b34526ad"
+      },
+      {
+        "path": "browser/corner-status-HC1-review.png",
+        "bytes": 423846,
+        "sha256": "710ddc41aaa3eff483b33b82e72d7779fbb5497b4588f47328aa40b23ec79408"
+      }
+    ],
+    "active_readers": [],
+    "bytes_removed": 1768697
+  }
+}

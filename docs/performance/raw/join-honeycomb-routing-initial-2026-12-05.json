@@ -1,0 +1,389 @@
+[
+  {
+    "case": {
+      "id": "initial-a90-d1-world0",
+      "domain": "initial-sample",
+      "shape": "rect",
+      "angle": 90,
+      "bp": 48,
+      "depth": 1.0,
+      "face": 0,
+      "roll": 180,
+      "world_rotation": 0,
+      "initial_stem_rotation": 0,
+      "process_input": "/media/jojo/Archive/NADOC_archive/runtime/development-artifacts/join-honeycomb-routing-initial/inputs/initial-a90-d1-world0/process.json.gz",
+      "process_sha256": "b1ab32a8c3ab2c58eabc10ab9e89e87066e6ebf636e361b6ccb7977a6676493c",
+      "expected_authoring_sha256": "7f92cac022f1d86e696ae85e40c2b2348a1b110e5c44f9627d87c5cf472316b0",
+      "original_native_log": "/home/jojo/Work/NADOC/.development-artifacts/join-honeycomb/solve-rect-v1.jsonl",
+      "original_native_log_sha256": "7ac810813e363ed3bc3867773280e7912e8c4a98a95b0e59622ca6a6d9fa9383",
+      "original_row_index": 1
+    },
+    "status": "routing-failure",
+    "timings": {
+      "input_replay_seconds": 1.1651674499735236,
+      "worker_total_seconds": 11.660255799011793
+    },
+    "code_unchanged": true,
+    "modes": {
+      "seamed": {
+        "solver_calls": [
+          {
+            "seconds": 0.055745791003573686,
+            "status": 2,
+            "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+            "variables": 5455,
+            "constraints": 14452,
+            "incumbent": false,
+            "nodes": null,
+            "gap": null
+          },
+          {
+            "seconds": 1.510729801026173,
+            "status": 4,
+            "message": "The HiGHS status code was not recognized. (HiGHS Status 16: Solution limit reached)",
+            "variables": 5455,
+            "constraints": 14452,
+            "incumbent": true,
+            "nodes": 4,
+            "gap": 0.2962962962962955
+          },
+          {
+            "seconds": 0.055707659979816526,
+            "status": 2,
+            "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+            "variables": 5455,
+            "constraints": 14452,
+            "incumbent": false,
+            "nodes": null,
+            "gap": null
+          },
+          {
+            "seconds": 1.523337583988905,
+            "status": 4,
+            "message": "The HiGHS status code was not recognized. (HiGHS Status 16: Solution limit reached)",
+            "variables": 5455,
+            "constraints": 14452,
+            "incumbent": true,
+            "nodes": 4,
+            "gap": 0.2962962962962955
+          }
+        ],
+        "routing_seconds": 5.917527696990874,
+        "checks": {
+          "scaffold_count": 1,
+          "covered_helices": 32,
+          "total_helices": 32,
+          "missing_occupied_sites": 0,
+          "added_occupied_sites": 488,
+          "coverage_complete": true,
+          "forced_records_preserved": true,
+          "forced_edges_preserved": true,
+          "staples_preserved": true,
+          "poses_preserved": true,
+          "domain_errors": [],
+          "occupancy_errors": [],
+          "junction_errors": [],
+          "invariant_errors": [],
+          "end_clearance_errors": [],
+          "unpaired_interior_crossovers": [],
+          "seam_mode_correct": true,
+          "seam_sites": 60
+        },
+        "status": "passed",
+        "geometry": {
+          "join_clashes": 0,
+          "other_contacts": 0,
+          "ring_piercings": 0,
+          "max_seam_bond_nm": 0.16533679021282005,
+          "clash_threshold_nm": 0.08
+        },
+        "geometry_seconds": 1.8098026550142094,
+        "audit": {
+          "status": "verified",
+          "checked_commands": 6,
+          "recipe_fingerprint": "1e102b22e1ef5f7b23c641787ae60199ddf92be709fa27e44a2680c0a4f08beb",
+          "authoring_fingerprint": "9c105ad6f7c793af9aa13a8c7623282bf4a54eca06e80ff30d5d8dc3d4456940",
+          "issues": []
+        },
+        "replay_seconds": 2.7061841189861298
+      },
+      "seamless": {
+        "solver_calls": [
+          {
+            "seconds": 0.02320906997192651,
+            "status": 2,
+            "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+            "variables": 4083,
+            "constraints": 12610,
+            "incumbent": false,
+            "nodes": null,
+            "gap": null
+          }
+        ],
+        "status": "rejected",
+        "error": "Routing rejected; original design retained: No complete scaffold route preserving every Corner bond was found. Seamless end-only routing is infeasible with the retained bonds and current one-period end-extension bounds. End turns force a separate scaffold loop through helices 0, 1, 28, 29; it cannot reach the remaining tracks without an interior seam. Use Seamed or change the cross-section/Join arrangement.",
+        "exception_type": "HTTPException",
+        "original_retained": true,
+        "routing_seconds": 0.05022895598085597
+      }
+    }
+  },
+  {
+    "case": {
+      "id": "initial-a90-d1.5-world0",
+      "domain": "initial-sample",
+      "shape": "rect",
+      "angle": 90,
+      "bp": 48,
+      "depth": 1.5,
+      "face": 0,
+      "roll": 180,
+      "world_rotation": 0,
+      "initial_stem_rotation": 0,
+      "process_input": "/media/jojo/Archive/NADOC_archive/runtime/development-artifacts/join-honeycomb-routing-initial/inputs/initial-a90-d1.5-world0/process.json.gz",
+      "process_sha256": "f54969de603559318c17b3060696f6aa76152c8d42c1255e16961be829e17c63",
+      "expected_authoring_sha256": "36c96955e58333cca45e6ac55e939cdc663d4cd31dd3446fafec872ec10d00ee",
+      "original_native_log": "/home/jojo/Work/NADOC/.development-artifacts/join-honeycomb/solve-deep-v1.jsonl",
+      "original_native_log_sha256": "927a1e76f0b94a1913dea26b7bce1b3f2f7ef0f234025d9f16f50aac8cd03447",
+      "original_row_index": 0
+    },
+    "status": "routing-failure",
+    "timings": {
+      "input_replay_seconds": 1.2326101929647848,
+      "worker_total_seconds": 10.907346138963476
+    },
+    "code_unchanged": true,
+    "modes": {
+      "seamed": {
+        "solver_calls": [
+          {
+            "seconds": 0.056130801036488265,
+            "status": 2,
+            "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+            "variables": 5233,
+            "constraints": 14060,
+            "incumbent": false,
+            "nodes": null,
+            "gap": null
+          },
+          {
+            "seconds": 1.2447714749723673,
+            "status": 4,
+            "message": "The HiGHS status code was not recognized. (HiGHS Status 16: Solution limit reached)",
+            "variables": 5233,
+            "constraints": 14060,
+            "incumbent": true,
+            "nodes": 4,
+            "gap": 0.3448275862068963
+          },
+          {
+            "seconds": 0.053405164973810315,
+            "status": 2,
+            "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+            "variables": 5233,
+            "constraints": 14060,
+            "incumbent": false,
+            "nodes": null,
+            "gap": null
+          },
+          {
+            "seconds": 1.2455493439920247,
+            "status": 4,
+            "message": "The HiGHS status code was not recognized. (HiGHS Status 16: Solution limit reached)",
+            "variables": 5233,
+            "constraints": 14060,
+            "incumbent": true,
+            "nodes": 4,
+            "gap": 0.3448275862068963
+          }
+        ],
+        "routing_seconds": 5.443208826996852,
+        "checks": {
+          "scaffold_count": 1,
+          "covered_helices": 32,
+          "total_helices": 32,
+          "missing_occupied_sites": 0,
+          "added_occupied_sites": 450,
+          "coverage_complete": true,
+          "forced_records_preserved": true,
+          "forced_edges_preserved": true,
+          "staples_preserved": true,
+          "poses_preserved": true,
+          "domain_errors": [],
+          "occupancy_errors": [],
+          "junction_errors": [],
+          "invariant_errors": [],
+          "end_clearance_errors": [],
+          "unpaired_interior_crossovers": [],
+          "seam_mode_correct": true,
+          "seam_sites": 68
+        },
+        "status": "passed",
+        "geometry": {
+          "join_clashes": 0,
+          "other_contacts": 0,
+          "ring_piercings": 0,
+          "max_seam_bond_nm": 0.16266406916255952,
+          "clash_threshold_nm": 0.08
+        },
+        "geometry_seconds": 1.7493332420126535,
+        "audit": {
+          "status": "verified",
+          "checked_commands": 6,
+          "recipe_fingerprint": "9977dac26836384776f9bcf262afe843b0c4d87c67e80b38aa1fcde44f99a3c1",
+          "authoring_fingerprint": "c14454ee0823cae0eb712574647759416f86e4a4cfcc73794dc3fb51fe31ccbf",
+          "issues": []
+        },
+        "replay_seconds": 2.4232190970215015
+      },
+      "seamless": {
+        "solver_calls": [
+          {
+            "seconds": 0.021428108972031623,
+            "status": 2,
+            "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+            "variables": 3935,
+            "constraints": 12314,
+            "incumbent": false,
+            "nodes": null,
+            "gap": null
+          }
+        ],
+        "status": "rejected",
+        "error": "Routing rejected; original design retained: No complete scaffold route preserving every Corner bond was found. Seamless end-only routing is infeasible with the retained bonds and current one-period end-extension bounds. End turns force a separate scaffold loop through helices 0, 1, 28, 29; it cannot reach the remaining tracks without an interior seam. Use Seamed or change the cross-section/Join arrangement.",
+        "exception_type": "HTTPException",
+        "original_retained": true,
+        "routing_seconds": 0.04767577099846676
+      }
+    }
+  },
+  {
+    "case": {
+      "id": "initial-a90-d1-world30",
+      "domain": "initial-sample",
+      "shape": "rect",
+      "angle": 90,
+      "bp": 48,
+      "depth": 1.0,
+      "face": 0,
+      "roll": 180,
+      "world_rotation": 30.0,
+      "initial_stem_rotation": 0,
+      "process_input": "/media/jojo/Archive/NADOC_archive/runtime/development-artifacts/join-honeycomb-routing-initial/inputs/initial-a90-d1-world30/process.json.gz",
+      "process_sha256": "da5a14cfa1ff5bc32c18ab92529378421f5e7ce24a3d71bcf3a6e518494e6450",
+      "expected_authoring_sha256": "1def52727ea93d223192405b02ff95715e0734f6a8f355605da6a5a9dd6eba45",
+      "original_native_log": "/home/jojo/Work/NADOC/.development-artifacts/join-honeycomb/solve-world-30-v1.jsonl",
+      "original_native_log_sha256": "04fec33c70f1f6cb9d8c67f663efae98ed77aa9d87eb2e9568b856cafe773857",
+      "original_row_index": 0
+    },
+    "status": "routing-failure",
+    "timings": {
+      "input_replay_seconds": 1.1991647189715877,
+      "worker_total_seconds": 12.002170201973058
+    },
+    "code_unchanged": true,
+    "modes": {
+      "seamed": {
+        "solver_calls": [
+          {
+            "seconds": 0.056986692012287676,
+            "status": 2,
+            "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+            "variables": 5455,
+            "constraints": 14452,
+            "incumbent": false,
+            "nodes": null,
+            "gap": null
+          },
+          {
+            "seconds": 1.5168213320430368,
+            "status": 4,
+            "message": "The HiGHS status code was not recognized. (HiGHS Status 16: Solution limit reached)",
+            "variables": 5455,
+            "constraints": 14452,
+            "incumbent": true,
+            "nodes": 4,
+            "gap": 0.2962962962962955
+          },
+          {
+            "seconds": 0.05484820395940915,
+            "status": 2,
+            "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+            "variables": 5455,
+            "constraints": 14452,
+            "incumbent": false,
+            "nodes": null,
+            "gap": null
+          },
+          {
+            "seconds": 1.5284108420019038,
+            "status": 4,
+            "message": "The HiGHS status code was not recognized. (HiGHS Status 16: Solution limit reached)",
+            "variables": 5455,
+            "constraints": 14452,
+            "incumbent": true,
+            "nodes": 4,
+            "gap": 0.2962962962962955
+          }
+        ],
+        "routing_seconds": 6.112093225994613,
+        "checks": {
+          "scaffold_count": 1,
+          "covered_helices": 32,
+          "total_helices": 32,
+          "missing_occupied_sites": 0,
+          "added_occupied_sites": 488,
+          "coverage_complete": true,
+          "forced_records_preserved": true,
+          "forced_edges_preserved": true,
+          "staples_preserved": true,
+          "poses_preserved": true,
+          "domain_errors": [],
+          "occupancy_errors": [],
+          "junction_errors": [],
+          "invariant_errors": [],
+          "end_clearance_errors": [],
+          "unpaired_interior_crossovers": [],
+          "seam_mode_correct": true,
+          "seam_sites": 60
+        },
+        "status": "passed",
+        "geometry": {
+          "join_clashes": 0,
+          "other_contacts": 0,
+          "ring_piercings": 0,
+          "max_seam_bond_nm": 0.1653479012688316,
+          "clash_threshold_nm": 0.08
+        },
+        "geometry_seconds": 1.9056204949738458,
+        "audit": {
+          "status": "verified",
+          "checked_commands": 8,
+          "recipe_fingerprint": "4cd503f21dddac0e68003cac64857c054a4aee59996162ae5cdda8ab60fe44d0",
+          "authoring_fingerprint": "34240c42025ea47b877ee93127dfda71fd74b957a522d6a01b3d169186ce6786",
+          "issues": []
+        },
+        "replay_seconds": 2.6413292700308375
+      },
+      "seamless": {
+        "solver_calls": [
+          {
+            "seconds": 0.023756765003781766,
+            "status": 2,
+            "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+            "variables": 4083,
+            "constraints": 12610,
+            "incumbent": false,
+            "nodes": null,
+            "gap": null
+          }
+        ],
+        "status": "rejected",
+        "error": "Routing rejected; original design retained: No complete scaffold route preserving every Corner bond was found. Seamless end-only routing is infeasible with the retained bonds and current one-period end-extension bounds. End turns force a separate scaffold loop through helices 0, 1, 28, 29; it cannot reach the remaining tracks without an interior seam. Use Seamed or change the cross-section/Join arrangement.",
+        "exception_type": "HTTPException",
+        "original_retained": true,
+        "routing_seconds": 0.13242741400608793
+      }
+    }
+  }
+]

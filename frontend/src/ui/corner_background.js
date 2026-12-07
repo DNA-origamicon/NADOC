@@ -1,34 +1,47 @@
 /** Independent nonmodal status; completion replaces display only, never topology. */
+import './corner_background.css'
+
 export function initCornerBackground({ store, getDocId, revision, sync, headers,
   fetchImpl = (...args) => fetch(...args), intervalMs = 500 }) {
   let timer = null, controller = null, epoch = 0, known = null, disposed = false
   let current = null, assembly = false, toast = null
-  const hasCorner = design => design?.feature_log?.some(f => f.op_kind === 'corner')
+  const hasCorner = design => design?.feature_log?.some(f => f.op_kind === 'corner'
+    || (f.op_kind === 'cluster-join' && ['corner', 'corner_t', 'end_to_side'].includes(f.params?.method)))
   function hide() { toast?.remove(); toast = null }
-  function show(status, detail) {
-    if (status === 'validated') { hide(); return }
-    if (toast?.dataset.stage === status && (!detail || toast.dataset.detail === detail)) return
+  function show(status, detail, retryable = false) {
+    if (['validated', 'complete'].includes(status)) { hide(); return }
+    if (toast?.dataset.stage === status && toast.dataset.retryable === String(retryable)
+        && (!detail || toast.dataset.detail === detail)) return
     if (!toast) {
+      const canvas = document.getElementById('canvas-area')
+      if (!canvas) return
       toast = document.createElement('div')
-      toast.className = 'toast toast--visible corner-background-toast'
+      toast.className = 'corner-background-toast'
       toast.dataset.testid = 'corner-background-status'
       toast.setAttribute('role', 'status'); toast.setAttribute('aria-live', 'polite')
-      Object.assign(toast.style, { top: 'auto', bottom: '16px', display: 'flex', gap: '8px', alignItems: 'center' })
-      document.body.append(toast)
+      canvas.append(toast)
     }
     toast.dataset.stage = status; toast.dataset.detail = detail || ''
+    toast.dataset.retryable = String(retryable)
+    toast.setAttribute('aria-busy', String(status !== 'issues'))
     toast.replaceChildren()
     if (status !== 'issues') {
       const spinner = document.createElement('span'); spinner.className = 'nadoc-spinner'
       spinner.setAttribute('aria-hidden', 'true'); toast.append(spinner)
-    }
-    const label = document.createElement('span')
-    label.textContent = status === 'issues' ? (detail || 'Corner geometry needs review.')
-      : `${detail || (status === 'refining' ? 'Refining corner geometry…' : 'Checking corner geometry…')} You can keep editing; placement may change.`
-    toast.append(label)
-    if (status === 'issues') {
-      const retry = document.createElement('button'); retry.textContent = 'Retry'
-      retry.onclick = () => { known = null; poll(true) }; toast.append(retry)
+      const label = document.createElement('span'); label.textContent = 'Calculating corners'
+      toast.append(label)
+    } else {
+      const review = document.createElement('details'), heading = document.createElement('summary')
+      heading.textContent = retryable ? 'Corner calculation failed' : 'Geometry review required'
+      const explanation = document.createElement('p')
+      explanation.textContent = detail || 'Corner validation did not complete.'
+      heading.title = explanation.textContent
+      review.append(heading, explanation); toast.append(review)
+      if (retryable) {
+        const retry = document.createElement('button'); retry.textContent = 'Retry'
+        retry.className = 'btn'; retry.type = 'button'
+        retry.onclick = () => { known = null; show('queued'); poll(true) }; toast.append(retry)
+      }
     }
   }
   function previewActive() {
@@ -59,9 +72,9 @@ export function initCornerBackground({ store, getDocId, revision, sync, headers,
       known = status.version
       if (packet.nucleotides) await sync(packet, { transient: true })
       if (local !== epoch || disposed) return
-      show(status.status, status.detail)
+      show(status.status, status.detail, status.retryable)
       window.dispatchEvent(new CustomEvent('nadoc:corner-validation', { detail: { ...status, atMs: performance.now() } }))
-      if (!['validated', 'issues'].includes(status.status)) schedule()
+      if (!['validated', 'complete', 'issues'].includes(status.status)) schedule()
     } catch (error) {
       if (error.name !== 'AbortError' && local === epoch && !disposed) schedule()
     }
@@ -72,7 +85,7 @@ export function initCornerBackground({ store, getDocId, revision, sync, headers,
     current = next.currentDesign; epoch++; known = null
     clearTimeout(timer); controller?.abort()
     if (!hasCorner(current) || next.assemblyActive) { hide(); return }
-    show(next.cornerBackground?.status || 'queued', next.cornerBackground?.detail)
+    show(next.cornerBackground?.status || 'queued', next.cornerBackground?.detail, next.cornerBackground?.retryable)
     schedule()
   }
   const unsubscribe = store.subscribe(changed)
