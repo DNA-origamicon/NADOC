@@ -1988,7 +1988,7 @@ class OverhangRotationLogEntry(FeatureLogProvenance):
 SnapshotOpKind = Literal[
     "corner",
     "bevel",
-    "annotations-state", "view-volumes-state", "staple-groups-set",
+    "annotations-state", "view-volumes-state", "staple-groups-set", "dimensions-change",
     "diagnostic-process",
     "duplex-relax",
     "duplex-sync-bindings",

@@ -214,7 +214,7 @@ export function initSidebarStack({ side, labels, panePrefix, defaultTab, default
     return selectTab(type)
   }
   // Reuse the live controls and move the selected panel toward the canvas.
-  function selectTab(type) {
+  function selectTab(type, { replaceIfFull = false } = {}) {
     if (!allowed(type) || locked()) return false
     const item = instances.find(item => item.type === type)
     if (item) {
@@ -222,6 +222,10 @@ export function initSidebarStack({ side, labels, panePrefix, defaultTab, default
       if (side === 'left') { instances.push(item); panel.append(item.el) }
       else { panel.insertBefore(item.el, instances[0]?.el || null); instances.unshift(item) }
       activeTab = type; collapsed = false; item.view.activate(); changed(); return true
+    }
+    if (replaceIfFull && !detached && budget() - total() < MIN_SIDEBAR_WIDTH && instances.length) {
+      if (!replace(instances[0].id, type)) return false
+      return selectTab(type)
     }
     return add(type)
   }

@@ -1,5 +1,15 @@
 # Manual Validation Debt — shift register
 
+- **MV-OVERHANG-LOCATION-PICK-20261206 — NOT VERIFIED IN APP:** Nearest location
+  arrow within 18 CSS pixels highlights yellow and owns right-click priority in
+  part/assembly views. 73 focused tests pass (projection, material reset,
+  capture priority, pan suppression, tool toggles, assembly/part routing).
+  The isolated browser gesture check timed out waiting for its web server;
+  launcher cleanup was verified. Run `overhang_locations_bend.spec.js` through
+  the history launcher with `NADOC_HISTORY_E2E_GREP="overhang location arrows"`.
+  Review the radius/highlight on dense designs and rotated assemblies; verify
+  misses and toggle-off preserve ordinary menus, and right-drag still pans.
+
 - **MV-CONTEXT-EDIT-20261205 — PENDING EXTENDED REVIEW:** Stage 1 browser coverage
   verifies rotated-context entry, part extrusion, cadnano synchronization, shared
   source updates and discard/return. Review Assembly opacity and screen continuity

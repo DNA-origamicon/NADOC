@@ -48,6 +48,17 @@ describe('right sidebar tabs', () => {
     globalThis.cancelAnimationFrame = clearTimeout
   })
 
+  it('reveals requested properties in the current column when there is no room for another', () => {
+    const tabs = initRightSidebarTabs({ document, storage: null, getAvailableWidth: () => 280 })
+    expect(tabs.getOpenPanels()).toEqual(['visualization'])
+    tabs.toggleCollapsed()
+    expect(tabs.open('properties', { replaceIfFull: true })).toBe(true)
+    expect(tabs.getOpenPanels()).toEqual(['properties'])
+    expect(tabs.isCollapsed()).toBe(false)
+    expect(document.getElementById('right-tab-content-properties').hidden).toBe(false)
+    tabs.dispose()
+  })
+
   it.each([false, true])('keeps EM contextual in assembly mode %s', assembly => {
     const storage = { getItem: () => JSON.stringify({ activeTab: 'em', instances: [
       { type: 'properties', width: 280 }, { type: 'em', width: 280 },

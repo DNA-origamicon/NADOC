@@ -1,3 +1,4 @@
+import { initOverhangLocationPicker } from './scene/overhang_location_picker.js'
 import { initAssemblyPartUpdates } from './ui/assembly_part_updates.js'
 import { openAssemblyPartTab, bootAssemblyPartTab } from './ui/assembly_part_tab.js'
 import { initAssemblyEditContext } from './ui/assembly_edit_context.js'
@@ -817,9 +818,6 @@ async function main() {
         console.error('Loop/skip insert failed:', err?.message)
       }
     },
-    onOverhangArrow: (entry, clientX, clientY) => {
-      _showOverhangLengthDialog(entry, clientX, clientY)
-    },
     onScaffoldAssignSequence: (strandId) => {
       // "Edit sequence…" on a scaffold → the preset/custom modal (selection_manager).
       _scaffoldModal.openModal(strandId)
@@ -939,7 +937,6 @@ async function main() {
     },
     // Lazy getters — defined later in this init sequence.
     getUnfoldView:          () => unfoldView,
-    getOverhangLocations:   () => overhangLocations,
     getOverhangLinkArcs:    () => overhangLinkArcs,
     getFlexibleArcs:        () => flexibleArcs,
     getLoopSkipHighlight:   () => loopSkipHighlight,
@@ -1166,6 +1163,8 @@ async function main() {
     scene, store, designRenderer, assemblyRenderer,
   })
   const overhangLocations = overhangSceneSync.locations
+  initOverhangLocationPicker({ canvas, getCamera: () => sceneCtx.getRenderCamera(),
+    locations: overhangLocations, controls, onPick: _showOverhangLengthDialog })
   const overhangLinkArcs = overhangSceneSync.linkArcs
   const flexibleArcs = overhangSceneSync.flexibleArcs
   const unligatedCrossoverMarkers = overhangSceneSync.unligatedMarkers
@@ -5399,7 +5398,7 @@ async function main() {
     store, camera, canvas, controls, api,
     assemblyRenderer, assemblyJointRenderer, instanceGizmo,
     clusterGlowLayer, overhangHoverPicker,
-    assemblyContextMenu, overhangLocations,
+    assemblyContextMenu,
     attachPartToBelt:            _attachPartToBelt,
     getClusterPanel:             () => clusterPanel,
     canvasNdc:                   _canvasNdc,

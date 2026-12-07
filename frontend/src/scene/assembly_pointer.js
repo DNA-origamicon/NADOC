@@ -40,7 +40,6 @@ export function initAssemblyPointer({
   overhangHoverPicker,
   // contextmenu router deps (right-click on a part / linker / belt path)
   assemblyContextMenu,
-  overhangLocations,
   attachPartToBelt,
   getClusterPanel,
   canvasNdc,
@@ -597,14 +596,7 @@ export function initAssemblyPointer({
       const rdx = e.clientX - rightDown.x, rdy = e.clientY - rightDown.y
       if (rdx * rdx + rdy * rdy > 25) return   // pan-drag, not a right-click
     }
-    // If the right-click hit an overhang arrow, selection_manager's
-    // contextmenu listener already routes it to the overhang length dialog.
-    // Skip the part context menu so it doesn't appear on top.
-    if (overhangLocations?.isVisible?.()) {
-      const rc = new THREE.Raycaster()
-      rc.setFromCamera(canvasNdc(e), camera)
-      if (overhangLocations.hitTest(rc)) return
-    }
+    // Location-arrow proximity clicks are consumed by the shared capture picker.
     // Right-click on any part of a linker (complement/bridge beads or connector
     // arc) → a Relax menu, mirroring the per-design linker right-click.
     const linkerConnId = assemblyRenderer.pickLinker?.(canvasNdc(e), camera)

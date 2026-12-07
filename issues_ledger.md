@@ -1,5 +1,41 @@
 # Issues & bugs ledger — "fix next issue" loop
 
+## ISSUE-337 — [x] Dimensions could remain parked when the right sidebar was full (2026-12-06)
+
+D opened the Dimensions card's body but the sidebar manager could reject a new
+Properties column for lack of space, leaving the card in hidden parking. The new
+dimension-selection workflow exposed this. Dimensions now explicitly requests
+`replaceIfFull` when revealing Properties; the stack reuses its nearest existing
+right column without changing ordinary tab-opening behavior. Selection does not
+create assembly endpoint gizmos. Focused sidebar tests and real viewport clicks
+verify reveal from collapsed/hidden state alongside linked highlights and sizing.
+
+
+## ISSUE-336 — [x] Dimension guides drift during middle-button panning (2026-12-06)
+
+Viewport clamps pinned labels/rails while the model moved. Near-plane guide
+vertices also updated in an object callback after Three.js geometry upload,
+amplifying any frame delay into visible relative motion. Layout now translates
+with projected anchors without clamps; leaders retain their true world positions
+and rails use model depth. A shared scene-before-render hook updates geometry
+before upload, using the actual render camera. Strand motion retains its existing
+hook behavior and cleanup. Regression coverage checks pan translation, subscriber
+lifecycle, and real middle-button dragging through five intermediate poses.
+
+
+## ISSUE-335 — [x] Saved dimensions were absent from authoring history (2026-12-06)
+
+Dimensions are authoring state in both document contracts, but the PATCH route
+previously updated display metadata without a recorded command. Adding a
+measurement therefore made independent replay disagree with saved state.
+The shared measurement route now records versioned per-record upserts/deletes,
+preserves geometry, supports undo/redo and ignores identical retries. Part and
+assembly replay use the actual command inputs; clients retain the returned log.
+D records its nearest/farthest pair in one operation. Seven persistence tests
+include save/reopen and snapshot-free proof; the two browser regressions pass,
+including assembly independent replay. No molecular files were changed.
+
+
 ## December 6, 2026 — Collapsible assembly part entries and independent appearance
 
 Part entries now collapse to a single name/action line with consistent typography,

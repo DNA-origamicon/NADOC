@@ -20,6 +20,7 @@ from backend.api import assembly_state
 
 # module, operation, request model, path parameter, generated output slot
 COMMANDS = {
+    "dimensions-change": ("routes_dimensions", "record_assembly_dimensions", "DimensionChanges", None, None),
     "assembly-replace-sources": ("assembly_source_update_command", "replace_shared_sources", "ReplaceSourcesRequest", None, None),
     "assembly-linear-pattern": ("routes_assembly_patterns", "record_linear_pattern", "RecordedPatternRequest", None, "id_seed"),
     "assembly-circular-pattern": ("routes_assembly_patterns", "record_circular_pattern", "RecordedPatternRequest", None, "id_seed"),

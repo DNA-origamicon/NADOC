@@ -1552,7 +1552,12 @@ body:has(#right-panel.locked-inactive) .toast {
 
 .dimensions-row:last-child { border-bottom: none; }
 .dimensions-row--live { box-shadow: inset 2px 0 0 #00e5ff; }
-.dimensions-row__main { min-width: 0; }
+.dimensions-text-size { display: flex; align-items: center; gap: 8px; font-size: 11px; margin: 8px 0; }
+.dimensions-text-size input { min-width: 0; flex: 1; }
+.dimensions-text-size output { min-width: 34px; text-align: right; }
+.dimensions-row--selected { background: rgba(255, 209, 102, .14); box-shadow: inset 2px 0 0 #ffd166; }
+.dimensions-row__main { min-width: 0; padding: 0; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
+.dimensions-row__main:focus-visible { outline: 1px solid #ffd166; outline-offset: 2px; }
 .dimensions-row__name { color: var(--color-text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dimensions-row__value { color: #00e5ff; font-variant-numeric: tabular-nums; margin-top: 1px; }
 .dimensions-row__button {

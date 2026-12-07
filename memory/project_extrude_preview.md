@@ -9,6 +9,39 @@ metadata:
 
 # Extrude and Sweep previews
 
+## Overhang location proximity picking (2026-12-06)
+
+While the locations toggle is active, the closest visible arrow within 18 CSS
+pixels of its projected shaft/tip highlights yellow. A shared capture-phase
+picker routes right-clicks to that arrow's length dialog before strand/protein/
+assembly menus. It uses the rendered world transform and current camera; misses
+and inactive tools retain normal routing. The existing right-click gesture gate
+still suppresses pans and defers Linux press-time context menus until release.
+Highlight state clears on pointer leave, toggle-off and overlay rebuild.
+`overhang_location_picker.js` owns projection and interaction; `main.js` only
+wires it (net −1 line). Focused overlay, pointer, tool and selection tests cover
+this behavior; see manual-validation debt for in-app status.
+
+## Overhang addition response cost (2026-12-06)
+
+Partial compact mutation responses can emit native array columns directly,
+including ordinary overhangs, while unsupported chemistry/bridges/extensions
+retain the complete record pipeline. Axis generation accepts a helix filter
+without removing the full design's placement context. A 3′ domain append or
+truncation refreshes the suffix and both terminal helices; 5′ insertions retain
+the conservative update because existing domain ordinals shift. Extension
+anchors remain included in the partial feed.
+
+Recorded replay of `workspace/Plamonic_strain_gauge.nadoc` measured mean backend
+addition time 214 → 99 ms across two unprofiled runs of its 14 additions; final
+response size 2.56 → 0.83 MB. These are local route/serialization measurements,
+not browser latency guarantees. Undo snapshots, full validation, design response
+serialization and browser rebuilds still scale; GC spikes remain. The source
+file was unchanged. A 64-addition stress check reduced the late-run median
+29 → 21 ms, but still grew from 13 ms early to 21 ms late. Evidence is local in
+`.development-artifacts/overhang-add-scaling/`. Exact geometry/axes comparisons,
+partial merge checks, undo/redo and independent recorded replay cover correctness.
+
 ## Topic navigation and current boundaries
 
 Reorganized October 17, 2026. Read the retained contracts here, then only the

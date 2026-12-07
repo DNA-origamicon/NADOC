@@ -518,21 +518,21 @@ def _design_response_with_geometry(
             for hid in changed_helix_ids
             if hid.startswith("__ext_")
         )
-        nucs = (
-            _geometry_for_helices(
-                design, real_ids,
-                extension_ids=extension_ids,
-                measured_positioning=measured_positioning,
-                junction_balance=True,
+        from backend.core.native_compact_geometry import native_compact_geometry, geometry_arrays_to_lists
+        columns = (native_compact_geometry(design, helix_ids=real_ids, allow_overhangs=True)
+                   if compact_deformed and real_ids else None)
+        nucs = []
+        if columns is not None:
+            geometry_payload = {"nucleotides_compact": geometry_arrays_to_lists(columns)}
+        else:
+            nucs = (_geometry_for_helices(
+                design, real_ids, extension_ids=extension_ids,
+                measured_positioning=measured_positioning, junction_balance=True,
+            ) if real_ids else [])
+            geometry_payload = (
+                {"nucleotides_compact": _compact_geometry_from_nucleotides(nucs)}
+                if compact_deformed else {"nucleotides": nucs}
             )
-            if real_ids
-            else []
-        )
-        geometry_payload = (
-            {"nucleotides_compact": _compact_geometry_from_nucleotides(nucs)}
-            if compact_deformed
-            else {"nucleotides": nucs}
-        )
         resp = {
             **_design_response(
                 design, report,
@@ -549,12 +549,15 @@ def _design_response_with_geometry(
         if partial_axes and real_ids:
             # Resize-style ops GROW/SHRINK the changed helix's axis, so the
             # frontend can't keep its stale axis. Ship axes for just the changed
-            # helices. Cheap: deformed_helix_axes is axis-only (~all helices but
-            # no per-nuc work); ovhg rotations reuse the partial nucs we just
-            # computed (junction nuc present for the changed helix → precise;
-            # absent elsewhere → ovhg.pivot fallback, but those are filtered out).
-            all_axes = deformed_helix_axes(design)
-            _apply_ovhg_rotations_to_axes(design, all_axes, nucs)
+            # helices, retaining the complete design as placement context.
+            # Overhang rotations reuse the same partial backbone positions;
+            # compact columns avoid materializing nucleotide records for lookup.
+            all_axes = deformed_helix_axes(design, helix_ids=real_ids)
+            lookup = ({(hid, int(bp), direction): position
+                       for hid, buckets in columns.items() for direction, bucket in buckets.items()
+                       for bp, position in zip(bucket["bp"], bucket["bb"])}
+                      if columns is not None else None)
+            _apply_ovhg_rotations_to_axes(design, all_axes, nucs, nuc_lookup=lookup)
             resp["helix_axes"] = [ax for ax in all_axes if ax["helix_id"] in real_ids]
         return resp
     from backend.api.display_result_cache import DisplayResult

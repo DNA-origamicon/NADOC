@@ -1382,14 +1382,15 @@ async function _dimensionsRequest(method, kind, id, changes, context = {}) {
   const field = kind === 'assembly' ? 'currentAssembly' : 'currentDesign'
   const current = store.getState()[field]
   if (current?.id !== id || json.document_id !== id) return json
-  if (JSON.stringify(current.dimensions ?? []) === JSON.stringify(json.dimensions)) return json
+  if (!json.feature_log && JSON.stringify(current.dimensions ?? []) === JSON.stringify(json.dimensions)) return json
+  const history = json.feature_log ? { feature_log: json.feature_log, feature_log_cursor: json.feature_log_cursor } : {}
   if (kind === 'design') {
-    if (!_designRevisions.acceptMetadata(json, ['dimensions'], id)) return json
-    store.setState({ currentDesign: { ...current, dimensions: json.dimensions } })
+    if (!_designRevisions.acceptMetadata(json, ['dimensions', ...Object.keys(history)], id)) return json
+    store.setState({ currentDesign: { ...current, ...history, dimensions: json.dimensions } })
     _signalDesignChanged({ geometryUnchanged: true, metadataOnly: true })
     persistDesign()
   } else {
-    store.setState({ currentAssembly: { ...current, dimensions: json.dimensions } })
+    store.setState({ currentAssembly: { ...current, ...history, dimensions: json.dimensions } })
     persistAssembly()
   }
   return json

@@ -104,9 +104,9 @@ export function initRightSidebarTabs({ document, storage = globalThis.localStora
       for (const listener of changeListeners) listener(detail)
     },
   })
-  function open(type) {
+  function open(type, options) {
     if (type === 'em' && emButton) emButton.hidden = false
-    const opened = stack.selectTab(type)
+    const opened = stack.selectTab(type, options)
     if (emButton) emButton.hidden = !emAvailable && !stack.getOpenPanels().includes('em')
     return opened
   }

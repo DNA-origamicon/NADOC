@@ -1,5 +1,29 @@
 # Issues fix log
 
+## 2026-12-06 — ISSUE-337: Reveal Dimensions from viewport selection
+
+Added an opt-in existing-column fallback when Properties cannot fit beside the
+current right sidebar. Dimension selection opens the card without restarting
+assembly gizmos. Size/picking/layout/sidebar behavior passes 38 focused tests
+and all three selection-dimension browser workflows. All 29 smoke checks passed;
+owned scratch roots were verified removed. main.js LOC delta: 0.
+
+## 2026-12-06 — ISSUE-336: Keep dimensions attached while panning
+
+Removed viewport clamps, retained true world-space guide anchors and moved
+layout updates ahead of geometry upload through a shared scene callback.
+Twenty focused unit tests, both part/assembly browser regressions and 29 smoke
+checks passed. Browser coverage exercises actual middle-button movement;
+owned scratch roots were verified removed. main.js LOC delta: 0.
+
+## 2026-12-06 — ISSUE-335: Replayable dimension edits
+
+Recorded measurement upserts/deletes for both hosts; D batches both extrema into
+one undoable operation and frontend persistence retains history. Seven backend
+tests and both isolated selection-dimension browser regressions pass, including
+independent assembly proof. Owned scratch roots were removed. Lint has the same
+five unrelated findings; current-feature main.js LOC delta: 0.
+
 ## December 6, 2026 — Collapsible assembly part entries and independent appearance
 
 Part entries now collapse to a single name/action line with consistent typography,

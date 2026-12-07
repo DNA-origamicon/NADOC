@@ -8,6 +8,7 @@ vi.mock('../ui/primitives/context_menu.js', () => ({
   createContextMenu: (opts) => { ctxMenuCalls.push(opts) },
 }))
 
+import { initOverhangLocationPicker } from './overhang_location_picker.js'
 import { initAssemblyPointer } from './assembly_pointer.js'
 import { createMockStore } from '../test-helpers/mock_store.js'
 
@@ -64,7 +65,6 @@ function setup(stateOverrides = {}, depOverrides = {}) {
       pickBeltAt: vi.fn(() => null),
     },
     assemblyContextMenu,
-    overhangLocations: { isVisible: () => false, hitTest: vi.fn(() => false) },
     attachPartToBelt,
     instanceGizmo: { getActiveAxis: () => null, isDragging: () => false, detach: vi.fn() },
     clusterGlowLayer: { setEntries: vi.fn() },
@@ -349,10 +349,16 @@ describe('initAssemblyPointer · onAssemblyContextMenu (sub-part c)', () => {
   })
 
   it('a right-click hitting an overhang arrow bails (overhang dialog owns it)', async () => {
-    const t = setup({}, { overhangLocations: { isVisible: () => true, hitTest: () => true } })
-    await t.onAssemblyContextMenu(rc())
+    const t = setup()
+    const canvas = document.createElement('canvas'), onPick = vi.fn()
+    canvas.addEventListener('contextmenu', t.onAssemblyContextMenu)
+    const picker = initOverhangLocationPicker({ canvas, getCamera: () => null, onPick,
+      locations: { nearestAt: () => ({ instanceId: 'inst-A' }), setHovered: vi.fn() } })
+    canvas.dispatchEvent(new MouseEvent('contextmenu', { button: 2, clientX: 100, clientY: 120 }))
+    expect(onPick).toHaveBeenCalledWith({ instanceId: 'inst-A' }, 100, 120)
     expect(t.deps.assemblyRenderer.pickLinker).not.toHaveBeenCalled()
     expect(t.assemblyContextMenu.show).not.toHaveBeenCalled()
+    picker.dispose()
   })
 
   it('a linker hit opens the Relax menu, and Relax calls the backend', async () => {
