@@ -31,7 +31,7 @@ const representation = id => row(id).nextElementSibling.querySelector('select')
 const mates = () => document.getElementById('_assembly-mates-section')
 
 describe('assembly panel representation updates', () => {
-  let panel, store, api, onPartContextChange
+  let panel, store, api, onPartContextChange, onEditPart, onContextMenu
   beforeEach(() => {
     vi.clearAllMocks()
     localStorage.clear()
@@ -48,8 +48,9 @@ describe('assembly panel representation updates', () => {
       getJointConnectorFrames: vi.fn(async () => ({ frames: [] })),
       getJointDebugFrames: vi.fn(async () => ({})),
     }
+    onEditPart = vi.fn(); onContextMenu = vi.fn()
     onPartContextChange = vi.fn()
-    panel = initAssemblyPanel(store, { api, onInstanceSelect: vi.fn(), onPartContextChange })
+    panel = initAssemblyPanel(store, { api, onInstanceSelect: vi.fn(), onPartContextChange, onEditPart, onContextMenu })
     panel.rebuild(store.getState())
   })
   afterEach(() => {
@@ -59,10 +60,41 @@ describe('assembly panel representation updates', () => {
     delete HTMLElement.prototype.scrollIntoView
   })
 
+  it('collapses each row independently and exposes all display options without selecting the part', async () => {
+    const details = row('a').nextElementSibling
+    expect(details.hidden).toBe(true)
+    expect(row('a').querySelectorAll('button')).toHaveLength(5)
+    row('a').querySelector('[aria-expanded]').click()
+    expect(details.hidden).toBe(false)
+    expect(row('b').nextElementSibling.hidden).toBe(true)
+    const options = [...representation('a').options]
+    expect(options.map(o => o.value)).toContain('surface-detail')
+    expect(options.map(o => o.value)).toContain('surface')
+    expect(options.find(o => o.value === 'oxdna').disabled).toBe(true)
+    const colors = details.querySelector('[aria-label="Coloring: Part a"]')
+    colors.value = 'cluster'
+    colors.dispatchEvent(new Event('change'))
+    await Promise.resolve()
+    expect(api.patchInstance).toHaveBeenCalledWith('a', { coloring_mode: 'cluster' })
+    const next = copy(store.getState().currentAssembly)
+    next.instances[0].coloring_mode = 'cluster'
+    store.setState({ currentAssembly: next })
+    expect(row('a').nextElementSibling.hidden).toBe(false)
+    expect(row('b').nextElementSibling.hidden).toBe(true)
+  })
+
+  it('opens the pencil in a separate tab and exposes right-click actions on the row', () => {
+    const instance = store.getState().currentAssembly.instances[0]
+    row('a').querySelector('[title="Edit in separate tab"]').click()
+    expect(onEditPart).toHaveBeenCalledWith(instance)
+    row('a').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 10, clientY: 20 }))
+    expect(onContextMenu).toHaveBeenCalledWith(instance, 10, 20)
+  })
+
   it('retains rows, connector expansion, mate drafts/status and source context through display snapshots', async () => {
     await Promise.resolve()
     const originalRow = row('a'), originalSelect = representation('a')
-    const connectors = originalRow.nextElementSibling.nextElementSibling
+    const connectors = originalRow.nextElementSibling.lastElementChild
     connectors.firstElementChild.click()
     panel.applySolveStatus({ joint: { satisfied: true } })
     mates().querySelector('[title="Mate"]').click()
@@ -79,6 +111,7 @@ describe('assembly panel representation updates', () => {
     store.setState({ currentAssembly: optimistic })
     const acknowledged = copy(optimistic)
     acknowledged.instances[0].representation = 'beads'
+    acknowledged.instances[0].coloring_mode = 'cluster'
     store.setState({ currentAssembly: acknowledged })
 
     expect(row('a')).toBe(originalRow)

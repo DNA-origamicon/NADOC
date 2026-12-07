@@ -1006,6 +1006,7 @@ const _PART_INSTANCE_DEFAULTS = Object.freeze({
   mode:                        'flexible',
   visible:                     true,
   representation:              'full',
+  coloring_mode:               'inherit',
   fixed:                       false,
   allow_part_joints:           false,
   base_transform:              null,

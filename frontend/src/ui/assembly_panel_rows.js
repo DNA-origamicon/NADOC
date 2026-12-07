@@ -12,7 +12,7 @@ export function initAssemblyPanelRows({ eventTarget = globalThis.window, documen
   eventTarget?.addEventListener('nadoc:document-reset', invalidate)
 
   return {
-    register(instanceId, control) { controls.set(instanceId, control) },
+    register(instanceId, control, syncColors) { controls.set(instanceId, { control, syncColors }) },
     /** Returns true when the caller must rebuild the complete panel. */
     update(assembly) {
       const docId = documentId()
@@ -29,7 +29,8 @@ export function initAssemblyPanelRows({ eventTarget = globalThis.window, documen
         return true
       }
       for (const instance of assembly?.instances ?? []) {
-        const control = controls.get(instance.id)
+        const { control, syncColors } = controls.get(instance.id) ?? {}
+        syncColors?.(instance)
         const representation = instance.representation ?? 'full'
         if (control && control.value !== representation) {
           control.value = representation

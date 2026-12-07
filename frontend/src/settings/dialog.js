@@ -65,13 +65,13 @@ export function initSettingsDialog({ api, menuButton = document.getElementById('
     note('appearance', 'This browser. Text size previews immediately; Cancel restores the saved appearance.')
     note('storage', `Folders are on the NADOC server (${location.host}), not the browser computer. These browser defaults apply to new jobs. Existing files and running jobs retain their locations. Empty means the workspace default.`)
     note('saving', 'Autosave writes the complete part or assembly to its existing workspace file after editing pauses. Session recovery remains active independently. Save File is always available.')
-    note('layout', 'Layout persistence changes take effect on the next reload. Current documents remain open.')
+    note('layout', 'Parts open with Feature Log on the left and Visualization on the right. Additional sidebars can be opened during the session.')
     note('viewport', 'Display preferences only. Molecular geometry and topology are unchanged.')
     note('navigation', 'Sensitivity applies to the current navigation controls. Existing simulation workflow settings are unchanged.')
     note('editor', 'Selection defaults apply in both part and assembly editors. Construction parameters and feature history remain document-owned.')
     note('notifications', 'These preferences affect application messages. Explicitly timed messages retain their own duration.')
     for (const [key, field] of Object.entries(FIELDS)) {
-      if (field.type === 'bindings') continue
+      if (field.hidden || field.type === 'bindings') continue
       const row = node('div', null, 'settings-row'); row.dataset.search = field.label.toLowerCase()
       const label = node('label', field.label); label.htmlFor = `setting-${key}`
       const input = node(field.type === 'select' ? 'select' : 'input'); input.id = label.htmlFor
@@ -196,7 +196,7 @@ export function initSettingsDialog({ api, menuButton = document.getElementById('
     }
     const applyButton = createButton({ label: 'Apply', variant: 'primary', onClick: apply })
     modal = createModal({ title: 'Settings', size: 'xl', className: 'nadoc-settings', body, dismissOnBackdrop: false,
-      actions: [createButton({ label: 'Reset this tab', onClick: () => { for (const [key, field] of Object.entries(FIELDS)) if (field.category === active) { draft[key] = DEFAULTS[key]; controls.get(key)() }; if (active === 'storage') for (const [engine, input] of pathInputs) { paths[engine] = ''; input.value = '' }; applyAppearance(draft) } }), createButton({ label: 'Cancel', onClick: () => modal.close() }), applyButton],
+      actions: [createButton({ label: 'Reset this tab', onClick: () => { for (const [key, field] of Object.entries(FIELDS)) if (!field.hidden && field.category === active) { draft[key] = DEFAULTS[key]; controls.get(key)() }; if (active === 'storage') for (const [engine, input] of pathInputs) { paths[engine] = ''; input.value = '' }; applyAppearance(draft) } }), createButton({ label: 'Cancel', onClick: () => modal.close() }), applyButton],
       onClose: () => { if (busy || document.querySelectorAll('.modal__overlay').length > 1) return false; applyAppearance(readPreferences()); focusBefore?.focus(); modal = null },
     })
     modal.root.setAttribute('aria-label', 'Settings')

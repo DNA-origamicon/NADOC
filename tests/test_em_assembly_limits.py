@@ -20,13 +20,15 @@ def particles(count):
 def test_assembly_admission_and_complete_geometry():
     snapshot = particles(64)
     assert len(EMRequest(particles=snapshot).particles) == 64
+    assert len(EMRequest(particles=particles(100)).particles) == 100
+    assert len(analysis_geometry(particles(100))[0]) == 100
     geometry = analysis_geometry(snapshot)
     assert len(geometry[0]) == 64
     assert len(geometry[-1]) == 64 * 63 // 2
     with pytest.raises(ValidationError):
-        EMRequest(particles=particles(65))
-    with pytest.raises(ValueError, match='1–64'):
-        analysis_geometry(particles(65))
+        EMRequest(particles=particles(1025))
+    with pytest.raises(ValueError, match='1–1024'):
+        analysis_geometry(particles(1025))
 
 
 def test_memory_admission_keeps_convergence_honest():

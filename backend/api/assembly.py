@@ -48,7 +48,7 @@ import math
 import os
 import uuid as _uuid
 from pathlib import Path
-from typing import Optional
+from typing import Literal, Optional
 
 import numpy as np
 from fastapi import APIRouter, HTTPException
@@ -430,6 +430,7 @@ _VALID_REPRESENTATIONS = (
     "stick",
     "hull-prism",
     "surface",
+    "surface-detail",
 )
 
 
@@ -440,6 +441,7 @@ class PatchInstanceRequest(BaseModel):
     visible: Optional[bool] = None
     fixed: Optional[bool] = None
     representation: Optional[str] = None
+    coloring_mode: Optional[Literal["inherit", "strand", "base", "cluster", "overhang-only", "cpk", "source"]] = None
     allow_part_joints: Optional[bool] = None
     joint_states: Optional[dict] = None
     cluster_transform_overrides: Optional[list[dict]] = None
@@ -1255,7 +1257,7 @@ def patch_instance(instance_id: str, body: PatchInstanceRequest) -> dict:
     from backend.api.assembly_recorded_mutation import apply_recorded_change
     from backend.api.assembly_history_transaction import apply_history_change
     authored = any(value is not None for key, value in body.model_dump().items()
-                   if key not in {"visible", "representation"})
+                   if key not in {"visible", "representation", "coloring_mode"})
     if authored:
         candidate = apply_recorded_change(
             lambda: _patch_instance(instance_id, body),
@@ -1265,7 +1267,7 @@ def patch_instance(instance_id: str, body: PatchInstanceRequest) -> dict:
         )
     else:
         candidate = apply_history_change(lambda: _patch_instance(instance_id, body))
-    assembly_state.remember_instance_display(instance_id, representation=body.representation, visible=body.visible)
+    assembly_state.remember_instance_display(instance_id, representation=body.representation, visible=body.visible, coloring_mode=body.coloring_mode)
     return _assembly_response(candidate)
 
 
@@ -1296,6 +1298,8 @@ def _patch_instance(instance_id: str, body: PatchInstanceRequest) -> dict:
                 400, detail=f"representation must be one of {_VALID_REPRESENTATIONS}"
             )
         meta_updates["representation"] = body.representation
+    if body.coloring_mode is not None:
+        meta_updates["coloring_mode"] = body.coloring_mode
     if body.allow_part_joints is not None:
         meta_updates["allow_part_joints"] = body.allow_part_joints
     if body.joint_states is not None:
@@ -1833,7 +1837,7 @@ def seek_assembly_features(body: SeekAssemblyFeaturesRequest) -> dict:
     # honour any rep/visible on the current displayed state.
     persistent_overrides = assembly_state.get_display_overrides()
     fallback_overrides = {
-        i.id: {"representation": i.representation, "visible": i.visible}
+        i.id: {"representation": i.representation, "visible": i.visible, "coloring_mode": i.coloring_mode}
         for i in current.instances
     }
     if new_state is current:

@@ -46,7 +46,8 @@ export function createVRSimulations({ jobs, engineSelector, doc = document, requ
         const meta = simulationJobMetadata(row), status = meta?.status || ''
         const summary = simulationJobSummary(jobs.getJobDetails?.(row.dataset.jobId), status === 'running' && Number.isFinite(meta?.progress) ? `${Math.round(meta.progress * 100)}%` : /ns/i.test(meta?.summary || '') ? meta.summary : /done|completed|ready/.test(status) ? 'DONE' : status)
         const result = { id:`j:${i}`, label:clean(meta?.name || row.textContent), detail:clean([meta?.time, summary].filter(Boolean).join(' / ') || row.title), enabled:!list.inert && !actionBusy, active:row.dataset.jobId === selected, element:row, jobId:row.dataset.jobId }
-        const tree = [...row.children].find(child => ['▸','▾'].includes(child.textContent))
+        // Desktop disclosure styling must not remove the existing VR tree action.
+        const tree = [...row.children].find(child => child.hasAttribute('data-disclosure-open') || ['▸','▾'].includes(child.textContent))
         return tree ? [result, { ...result, id:`j:${i}:tree`, label:tree.title, active:false, element:tree, jobId:'' }] : [result]
       }),
       controls, trajectory: ts, progress, scale: scale()?.snapshot?.() ?? null }

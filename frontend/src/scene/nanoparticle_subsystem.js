@@ -12,7 +12,7 @@ import { addStreptavidinCoating, addBiotinMarkers, applyCoatingTransforms } from
 import { nanoparticleRenderInputsChanged } from './nanoparticle_render_dependencies.js'
 import { createStreptavidinAtomicRenderer } from './streptavidin_atomic_renderer.js'
 import { openStreptavidinDialog } from '../ui/streptavidin_dialog.js'
-import { createNanoparticleMaterial, createNanoparticleMesh, nanoparticlePoseMatrix as poseMatrix } from './nanoparticle_display.js'
+import { createNanoparticleMaterial, createNanoparticleMesh, nanoparticleSurfaceConnector, nanoparticlePoseMatrix as poseMatrix } from './nanoparticle_display.js'
 
 export function initNanoparticleSubsystem({ scene, store, controls, camera, canvas, selectionController, designRenderer = null, rightSidebar = null, openConjugateManager = null, attachToOverhang = null }) {
   const root = new THREE.Group()
@@ -164,17 +164,7 @@ export function initNanoparticleSubsystem({ scene, store, controls, camera, canv
       const particle = particlesById.get(conjugation.nanoparticle_id); if (!particle?.visible) continue
       const matrix = poseMatrix(particle), radius = particle.diameter_nm / 2
       for (const record of conjugation.surface_strands ?? []) {
-        const dir = new THREE.Vector3(...record.site_local)
-        const sulfur = dir.clone().multiplyScalar(radius).applyMatrix4(matrix)
-        const strandNucs = geometry.filter(n => n.strand_id === record.strand_id)
-        const rootNuc = strandNucs.find(n => conjugation.attach_end === '3p' ? n.is_three_prime : n.is_five_prime)
-          ?? strandNucs[0]
-        // Terminate the visible surface tether on the ACTUAL emitted backbone
-        // bead. Applied handles may be far from their radial preview position;
-        // using the nominal spacer endpoint left a visibly detached line.
-        const dna = rootNuc?.backbone_position
-          ? new THREE.Vector3(...rootNuc.backbone_position)
-          : dir.clone().multiplyScalar(radius + conjugation.spacer_nm).applyMatrix4(matrix)
+        const { sulfur, dna, dir } = nanoparticleSurfaceConnector(particle, conjugation, record, geometry)
         const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([sulfur, dna]), new THREE.LineBasicMaterial({ color: 0x66c7ff }))
         line.userData = { nanoparticleId: particle.id, strandId: record.strand_id,
           sulfurPosition: sulfur.toArray(), backbonePosition: dna.toArray(),

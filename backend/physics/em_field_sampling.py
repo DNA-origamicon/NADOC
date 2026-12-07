@@ -8,10 +8,14 @@ import itertools
 import numpy as np
 from scipy.spatial import cKDTree
 
+from backend.physics.em_sampling_policy import MAX_SAMPLES
 
-def refine_field(points, sizes, values, outside, sample, resolution):
+
+def refine_field(points, sizes, values, outside, sample, resolution, *, centers=None, sample_budget=None):
     seed_count = len(points)
-    extra_budget = resolution**3
+    regions = cKDTree(centers) if centers is not None else None
+    region_count = len(centers) if centers is not None else 1
+    extra_budget = min(resolution**3 * region_count, max(0, (MAX_SAMPLES if sample_budget is None else sample_budget) - seed_count))
     limit = seed_count + extra_budget
     minimum = .125 * 33 / resolution
     offsets = np.array(list(itertools.product((-1, 1), repeat=3)))
@@ -20,6 +24,7 @@ def refine_field(points, sizes, values, outside, sample, resolution):
     for iteration in range(4):
         active = np.flatnonzero(outside)
         scores = np.zeros(len(points))
+        owners = regions.query(points)[1] if regions is not None else np.zeros(len(points), dtype=int)
         if len(active) > 1:
             positions, intensity = points[active], values[active]
             distance, neighbors = cKDTree(positions).query(positions, k=min(9, len(active)))
@@ -28,7 +33,10 @@ def refine_field(points, sizes, values, outside, sample, resolution):
             gradient = np.max(contrast / np.maximum(distance[:, 1:], 1e-12), axis=1)
             variation = gradient * np.max(sizes[active], axis=1)
             # Bright uniform volumes are not localized hotspots.
-            hot_threshold = max(10., .25 * float(intensity.max()), 2 * float(np.median(intensity)))
+            hot_threshold = np.empty(len(active))
+            for owner in np.unique(owners[active]):
+                local = owners[active] == owner
+                hot_threshold[local] = max(10., .25 * float(intensity[local].max()), 2 * float(np.median(intensity[local])))
             hotspot = np.where(intensity > hot_threshold, intensity / hot_threshold, 0.)
             scores[active] = np.maximum(variation / .1, hotspot)
         width_limited = int(np.sum((scores > 1) & (np.max(sizes, axis=1) <= minimum)))
@@ -41,7 +49,14 @@ def refine_field(points, sizes, values, outside, sample, resolution):
         count = min(remaining, (limit - len(points)) // 7, max(1, extra_budget // 21))
         if count <= 0:
             break
-        chosen = candidates[np.argsort(-scores[candidates], kind='stable')[:count]]
+        ranked = candidates[np.argsort(-scores[candidates], kind='stable')]
+        # Round-robin local ranks prevent one bright particle consuming every
+        # refinement slot; each region still orders its candidates by field score.
+        ranks = np.empty(len(ranked), dtype=int)
+        for owner in np.unique(owners[ranked]):
+            local = np.flatnonzero(owners[ranked] == owner)
+            ranks[local] = np.arange(len(local))
+        chosen = ranked[np.argsort(ranks, kind='stable')[:count]]
         children = (points[chosen, None, :] + offsets * sizes[chosen, None, :] / 4).reshape(-1, 3)
         child_sizes = np.repeat(sizes[chosen] / 2, 8, axis=0)
         child_values, child_outside = sample(children)
@@ -59,7 +74,7 @@ def refine_field(points, sizes, values, outside, sample, resolution):
     order = np.lexsort(points.T[::-1])
     return points[order], sizes[order], values[order], outside[order], {
         'criterion': 'calculated log-intensity variation and hotspots, with surface/gap seed',
-        'field_refinement': {'algorithm': 'log-intensity-neighbors-v1', 'rounds': rounds, 'refined_cells': refined_count,
+        'field_refinement': {'algorithm': 'particle-local-log-intensity-v2', 'particle_regions': region_count, 'rounds': rounds, 'refined_cells': refined_count,
             'additional_field_evaluations': evaluations, 'seed_sample_count': seed_count,
             'log_variation_target': .1, 'remaining_candidates': remaining,
             'limit_reached': bool(remaining or width_limited),

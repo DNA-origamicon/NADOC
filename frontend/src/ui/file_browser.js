@@ -1,3 +1,4 @@
+import { setDisclosureLabel } from './primitives/disclosure.js'
 /**
  * File browser modal — navigate workspace folders, manage files, open or save.
  *
@@ -266,7 +267,7 @@ export function openFileBrowser({ title, mode, fileType = 'all', suggestedName =
           labelEl.textContent = `${label}  (${count})`
 
           const toggleBtn = document.createElement('button')
-          toggleBtn.textContent = '▸ show'
+          setDisclosureLabel(toggleBtn, false, 'show')
           toggleBtn.style.cssText = `background:none;border:none;color:${S.muted};font-size:var(--text-xs);cursor:pointer;padding:0;flex-shrink:0`
 
           headerRow.append(checkbox, labelEl, toggleBtn)
@@ -292,7 +293,7 @@ export function openFileBrowser({ title, mode, fileType = 'all', suggestedName =
             expanded = !expanded
             descEl.style.display  = expanded ? '' : 'none'
             listBox.style.display = expanded ? '' : 'none'
-            toggleBtn.textContent = expanded ? '▾ hide' : '▸ show'
+            setDisclosureLabel(toggleBtn, expanded, expanded ? 'hide' : 'show')
           })
 
           checkbox.addEventListener('change', () => {

@@ -35,6 +35,7 @@ export function applyAssemblyRepresentation(source, instances) {
   for (const instance of instances) {
     const rep = instance.representation ?? 'full'
     source.representationById.set(instance.id, rep)
+    source.nanoparticles?.setRepresentation(instance.id, rep)
     const row = source.instanceIndex.get(instance.id)
     if (row == null) continue
     let cap = rep === 'full' || rep === 'beads' ? 0 : rep === 'cylinders' ? 1 : 3

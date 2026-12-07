@@ -8,6 +8,20 @@ authority: canonical
 
 # Review every new UI against NADOC style
 
+## Chevron-only standard — December 6, 2026
+
+The user rejected the applied Option A styling and requested restoring everything
+except the chevrons. Preserve existing card borders, gradients, colors, spacing,
+typography, fieldsets, nested panels and selection treatments. Only shared SVG
+chevrons and native disclosure markers remain standardized. See
+[the chevron reference](../docs/ui_style.md). Native VR controls remain unchanged.
+Do not reapply the broader Option A proposal.
+
+Subsequent explicit authorization: unify card title fonts with right-sidebar
+white 13px bold titles and apply the left-sidebar gray header tint. Shared card
+header tokens/styles implement this narrow change; preserve other card styling.
+See `docs/ui_style.md` for the adopted header values.
+
 User instruction, November 25, 2026: every new UI must be reviewed for proper
 coloring, font, spacing, visibility, and overall match with existing NADOC style.
 Apply this to buttons, number/text boxes, dialogs, and all other new surfaces;

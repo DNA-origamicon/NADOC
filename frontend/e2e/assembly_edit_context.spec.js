@@ -1,3 +1,4 @@
+import { enterAssemblyContext } from './helpers/assembly_context.js'
 import { test, expect } from '@playwright/test'
 
 // Isolated launcher owns all persistence: workspace, revision stores, profiles,
@@ -24,7 +25,7 @@ test('edit a rotated source in context, resize, share cadnano, save and discard'
       transform: { values: [1,0,0,20, 0,1,0,20, 0,0,1,0, 0,0,0,1] } })
     await window.__nadocTest.enterAssemblyMode()
   })
-  await expect(page.locator('[title="Edit in assembly context"]:visible').first()).toBeVisible({ timeout: 5000 })
+  await expect(page.locator('[title="Edit in separate tab"]:visible').first()).toBeVisible({ timeout: 5000 })
   await page.waitForFunction(() => window.__NADOC_DBG__.assemblyRenderer.getInstanceBackboneEntries(window.__NADOC_DBG__.store.getState().currentAssembly.instances[0].id).nucleotides?.length > 0)
   await page.evaluate(() => {
     const { scene, camera, THREE, store } = window.__NADOC_DBG__
@@ -38,7 +39,7 @@ test('edit a rotated source in context, resize, share cadnano, save and discard'
     window.addEventListener('nadoc:document-reset', () => { window.__contextReset = true })
   })
   await page.evaluate(() => { window.__contextStart = performance.now(); window.__contextPage = 'resident'; window.__contextWelcome = false; window.__contextWatch = setInterval(() => { if (document.getElementById('welcome-screen')?.offsetParent) window.__contextWelcome = true }, 10) })
-  await page.locator('[title="Edit in assembly context"]:visible').first().click()
+  await enterAssemblyContext(page)
   const banner = page.locator('#assembly-edit-context-banner')
   await expect(banner).toBeVisible({ timeout: 30000 }).catch(async error => { throw new Error(`${error.message}\nErrors: ${errors}\n${(await page.locator('body').innerText()).slice(-5000)}`) })
   const elapsed = await page.evaluate(() => performance.now() - window.__contextStart)
@@ -113,8 +114,8 @@ test('edit a rotated source in context, resize, share cadnano, save and discard'
   releaseListing()
   await page.evaluate(() => window.__heldLibrary)
   await page.unroute('**/api/library/files')
-  await expect(page.locator('[title="Edit in assembly context"]:visible').first()).toBeVisible({ timeout: 5000 })
-  await page.locator('[title="Edit in assembly context"]:visible').first().click()
+  await expect(page.locator('[title="Edit in separate tab"]:visible').first()).toBeVisible({ timeout: 5000 })
+  await enterAssemblyContext(page)
   await expect(banner).toBeVisible({ timeout: 30000 })
   await banner.getByRole('button', { name: 'Discard' }).click()
   await page.waitForURL(url => url.searchParams.get('doc') === '__e2e__context-assembly' && !url.searchParams.has('context-return'))
@@ -157,7 +158,7 @@ test('context entry remains below two seconds for a 20-helix part in four shared
   const timings = []
   for (let i = 0; i < 3; i++) {
     await page.evaluate(() => { window.__contextStart = performance.now() })
-    await page.locator('[title="Edit in assembly context"]:visible').first().evaluate(button => { window.__contextStart = performance.now(); button.click() })
+    await enterAssemblyContext(page, { measure: true })
     await expect(page.locator('#assembly-edit-context-banner')).toBeVisible({ timeout: 30000 })
     const elapsed = await page.evaluate(() => performance.now() - window.__contextStart)
     console.log(`Scale entry ${i + 1}: ${elapsed.toFixed(1)} ms`)
@@ -203,4 +204,141 @@ test('expired context URL returns to normal startup and cleans restart flags', a
   await expect(page.locator('#welcome-screen')).toBeVisible()
   await expect(page).toHaveURL(/\?doc=__e2e__expired-parent$/)
   await expect(page.locator('#assembly-context-recovery')).toHaveCount(0)
+})
+
+test('pencil and context menu retain drafts, update all parts, and apply autosave on close', async ({ page }) => {
+  const errors = []
+  page.on('pageerror', error => errors.push(error.message))
+  await page.goto('/?doc=__e2e__separate-parent')
+  await page.waitForFunction(() => !!window.__nadocTest)
+  const original = await page.evaluate(async () => {
+    const api = await import('/src/api/client.js')
+    const { store } = window.__NADOC_DBG__
+    await api.createBundle({ cells: [[0, 0]], lengthBp: 21, name: '__e2e__separate-part' })
+    const design = store.getState().currentDesign
+    await api.createAssembly('__e2e__separate-assembly')
+    for (const name of ['Primary', 'Neighbor']) await api.addInstance({ name, source: { type: 'inline', design } })
+    await window.__nadocTest.enterAssemblyMode()
+    return { id: design.id, features: design.feature_log.map(f => f.id) }
+  })
+  await expect(page.locator('#assembly-update-all-parts')).toBeHidden()
+  const pencil = page.getByTitle('Edit in separate tab', { exact: true }).first()
+  await expect(pencil).toBeVisible()
+  for (const viaMenu of [false, true]) {
+    if (viaMenu) {
+      await page.locator('[data-instance-id]:visible').first().click({ button: 'right' })
+      const context = page.getByText('Edit in assembly context…', { exact: true })
+      await expect(context).toBeVisible()
+      expect(await context.evaluate(el => el.nextElementSibling.textContent)).toBe('Edit in separate tab')
+    }
+    const popup = page.waitForEvent('popup')
+    if (viaMenu) await page.getByText('Edit in separate tab', { exact: true }).click()
+    else await pencil.click()
+    const part = await popup
+    part.on('pageerror', error => errors.push(error.message))
+    await part.waitForFunction(() => document.getElementById('mode-indicator')?.textContent.startsWith('PART EDIT —'))
+    await part.waitForFunction(() => window.__NADOC_DBG__?.store.getState().currentGeometry?.length === 42)
+    expect(new URL(part.url()).searchParams.get('doc')).not.toBe('__e2e__separate-parent')
+    await expect(part.locator('#assembly-edit-context-banner')).toHaveCount(0)
+    await expect(part.locator('#assembly-update-all-parts')).toBeHidden()
+    const loaded = await part.evaluate(async () => {
+      const api = await import('/src/api/client.js')
+      const full = await api._request('GET', '/design/feature-log/full')
+      const state = window.__NADOC_DBG__.store.getState()
+      return { id: state.currentDesign.id, features: full.design?.feature_log?.map(f => f.id) ?? full.feature_log.map(f => f.id), assemblyActive: state.assemblyActive }
+    })
+    expect(loaded.id).toBe(original.id)
+    expect(loaded.features.slice(0, original.features.length)).toEqual(original.features)
+    expect(loaded.assemblyActive).toBe(false)
+    if (!viaMenu) {
+      await part.evaluate(async () => {
+        const api = await import('/src/api/client.js')
+        await api.patchStrand(window.__NADOC_DBG__.store.getState().currentDesign.strands[0].id, { name: '__e2e__separate-edited' })
+      })
+      await part.keyboard.press('Control+s')
+      await expect.poll(() => part.evaluate(async () => {
+        const { partDraftStorage } = await import('/src/ui/assembly_part_drafts.js')
+        return (await partDraftStorage.list()).some(d => JSON.parse(d.content).strands[0].name === '__e2e__separate-edited')
+      })).toBe(true)
+      expect(await page.evaluate(() => window.__NADOC_DBG__.store.getState().currentAssembly.instances[0].source.design.strands[0].name)).not.toBe('__e2e__separate-edited')
+      await expect(page.locator('#assembly-update-all-parts')).toBeVisible()
+      await page.getByRole('button', { name: 'Update all parts', exact: true }).click()
+      await expect.poll(() => page.evaluate(() => window.__NADOC_DBG__.store.getState().currentAssembly.instances[0].source.design.strands[0].name)).toBe('__e2e__separate-edited')
+      await expect(page.locator('#assembly-update-all-parts')).toBeHidden()
+      expect(await page.evaluate(() => window.__NADOC_DBG__.store.getState().currentAssembly.instances[1].source.design.strands[0].name)).not.toBe('__e2e__separate-edited')
+    }
+    if (viaMenu) {
+      await part.evaluate(async () => {
+        const api = await import('/src/api/client.js')
+        await api.patchStrand(window.__NADOC_DBG__.store.getState().currentDesign.strands[0].id, { name: '__e2e__closed-edit' })
+      })
+      await expect.poll(() => part.evaluate(async () => {
+        const { partDraftStorage } = await import('/src/ui/assembly_part_drafts.js')
+        return (await partDraftStorage.list()).some(d => JSON.parse(d.content).strands[0].name === '__e2e__closed-edit')
+      })).toBe(true)
+      await part.reload()
+      await part.waitForFunction(() => document.getElementById('mode-indicator')?.textContent.startsWith('PART EDIT —'))
+      expect(await part.evaluate(() => window.__NADOC_DBG__.store.getState().currentDesign.strands[0].name)).toBe('__e2e__closed-edit')
+      expect(await page.evaluate(() => window.__NADOC_DBG__.store.getState().currentAssembly.instances[0].source.design.strands[0].name)).toBe('__e2e__separate-edited')
+    }
+    await expect(page.locator('#assembly-edit-context-banner')).toHaveCount(0)
+    expect(await page.evaluate(() => window.__NADOC_DBG__.store.getState().assemblyActive)).toBe(true)
+    await part.close()
+    await page.bringToFront()
+    if (viaMenu) await expect.poll(() => page.evaluate(() => window.__NADOC_DBG__.store.getState().currentAssembly.instances[0].source.design.strands[0].name)).toBe('__e2e__closed-edit')
+  }
+  expect(errors).toEqual([])
+})
+
+test('collapsible part entries retain independent representation and coloring', async ({ page }) => {
+  const errors = []
+  page.on('pageerror', error => errors.push(error.message))
+  await page.goto('/?doc=__e2e__part-display', { waitUntil: 'domcontentloaded' })
+  await page.waitForFunction(() => !!window.__nadocTest)
+  await page.evaluate(async () => {
+    const api = await import('/src/api/client.js')
+    const { store } = await import('/src/state/store.js')
+    await api.createBundle({ cells: [[0, 0]], lengthBp: 21, name: '__e2e__display-part' })
+    const design = store.getState().currentDesign
+    await api.createAssembly('__e2e__display-assembly')
+    for (const name of ['Primary', 'Neighbor']) await api.addInstance({ name, source: { type: 'inline', design } })
+    await window.__nadocTest.enterAssemblyMode()
+  })
+  const rows = page.locator('#assembly-instance-list [data-instance-id]')
+  await expect(rows).toHaveCount(2)
+  const details = page.locator('.assembly-part-details')
+  await expect(details.nth(0)).toBeHidden()
+  await expect(details.nth(1)).toBeHidden()
+  await rows.nth(0).getByRole('button', { name: 'Expand part details: Primary', exact: true }).click()
+  await expect(details.nth(0)).toBeVisible()
+  await expect(details.nth(1)).toBeHidden()
+  await page.getByLabel('Representation: Primary', { exact: true }).selectOption('beads')
+  await expect(page.getByLabel('Representation: Primary', { exact: true })).toBeEnabled()
+  await page.getByLabel('Coloring: Primary', { exact: true }).selectOption('base')
+  await expect(page.getByLabel('Coloring: Primary', { exact: true })).toHaveValue('base')
+  await expect.poll(() => page.evaluate(async () => {
+    const { store, assemblyRenderer } = window.__NADOC_DBG__
+    const assembly = store.getState().currentAssembly
+    if (assembly.instances[0].coloring_mode !== 'base') return false
+    await assemblyRenderer.whenReady(assembly)
+    return assembly.instances.every(i => assemblyRenderer.getInstanceDesign(i.id))
+  })).toBe(true)
+  await rows.nth(1).getByRole('button', { name: 'Expand part details: Neighbor', exact: true }).click()
+  await page.getByLabel('Representation: Neighbor', { exact: true }).selectOption('cylinders')
+  await expect(page.getByLabel('Representation: Neighbor', { exact: true })).toBeEnabled()
+  await page.getByLabel('Coloring: Neighbor', { exact: true }).selectOption('cluster')
+  await expect.poll(() => page.evaluate(() => window.__NADOC_DBG__.store.getState().currentAssembly.instances.map(i => [i.representation, i.coloring_mode]))).toEqual([['beads', 'base'], ['cylinders', 'cluster']])
+  await page.evaluate(async () => {
+    const api = await import('/src/api/client.js')
+    const raw = await api.getAssemblyContent()
+    await api.importAssembly(raw)
+  })
+  await expect(page.getByLabel('Representation: Primary', { exact: true })).toHaveValue('beads')
+  await expect(page.getByLabel('Coloring: Primary', { exact: true })).toHaveValue('base')
+  await expect(page.getByLabel('Representation: Neighbor', { exact: true })).toHaveValue('cylinders')
+  await expect(page.getByLabel('Coloring: Neighbor', { exact: true })).toHaveValue('cluster')
+  await rows.nth(0).getByRole('button', { name: 'Collapse part details: Primary', exact: true }).click()
+  await expect(details.nth(0)).toBeHidden()
+  await expect(details.nth(1)).toBeVisible()
+  expect(errors).toEqual([])
 })

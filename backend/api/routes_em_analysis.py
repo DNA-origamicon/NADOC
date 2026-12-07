@@ -109,3 +109,6 @@ async def analyze(payload: EMRequest, request: Request):
 
 from backend.api.em_trajectory_jobs import mount_trajectory_routes
 mount_trajectory_routes(router, EMRequest, solver_python, ROOT, _lock)
+
+from backend.api.em_snapshot_jobs import mount_snapshot_routes
+mount_snapshot_routes(router, EMRequest, solver_python, ROOT, _lock)

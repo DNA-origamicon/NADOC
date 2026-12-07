@@ -3,6 +3,24 @@ import { describe, it, expect, vi } from 'vitest'
 import indexHtml from '../../index.html?raw'
 import { simulationControls, simulationViewActive, createVRSimulations } from './vr_simulations.js'
 import { simulationJobSummary, simulationProgress } from './vr_simulation_controls.js'
+import { setDisclosureIcon } from '../ui/primitives/disclosure.js'
+
+it('preserves the same VR tree action when desktop disclosures use SVG', async () => {
+  mount()
+  const arrow = document.createElement('span'), clicked = vi.fn()
+  arrow.title = 'Expand child jobs'
+  setDisclosureIcon(arrow, false)
+  arrow.addEventListener('click', clicked)
+  document.querySelector('[data-job-id]').prepend(arrow)
+  let state
+  const bridge = createVRSimulations({ jobs: { getSelected: () => ({ id: 'complete' }) },
+    engineSelector: { getSelected: () => 'cando' },
+    request: async (_, init) => { state = JSON.parse(init.body); return { ok: true } } })
+  await bridge.publish()
+  expect(state.jobs.find(job => job.id === 'j:0:tree')).toMatchObject({ label: 'Expand child jobs', enabled: true })
+  await bridge.activate({ sequence: 1, version: state.version, id: 'j:0:tree' })
+  expect(clicked).toHaveBeenCalledOnce()
+})
 it('shows observed completion time, running progress, and finished relaxation state', () => {
   expect(simulationJobSummary({status:'running',progress_fraction:.723})).toBe('72%')
   expect(simulationJobSummary({status:'completed',segments:[{stage:'production',completed_ns:24.5},{stage:'production',completed_ns:1.25}]})).toBe('25.75 ns')

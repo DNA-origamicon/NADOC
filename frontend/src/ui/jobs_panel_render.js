@@ -1,3 +1,4 @@
+import { setDisclosureIcon } from './primitives/disclosure.js'
 import { thermalJobGroup } from './oxdna_thermal_job_render.js'
 import { disconnectedStorageIcon } from './job_storage.js'
 const rowMetadata = new WeakMap()
@@ -81,9 +82,9 @@ export function renderJobRow(m, { doc = document, onClick, onAction, onWarning, 
   // (empty spacer for leaves) so indentation lines up; parents get the ▸/▾ toggle.
   if (m.chevron) {
     const chev = doc.createElement('span')
-    chev.style.cssText = `flex-shrink:0;width:10px;font-size:9px;color:${m.colors.dim};cursor:pointer;user-select:none`
+    chev.style.cssText = `flex-shrink:0;width:16px;font-size:9px;color:${m.colors.dim};cursor:pointer;user-select:none`
     if (m.chevron.childCount > 0) {
-      chev.textContent = m.chevron.collapsed ? '▸' : '▾'
+      setDisclosureIcon(chev, !(m.chevron.collapsed))
       chev.title = m.chevron.title
       chev.addEventListener('click', (e) => { e.stopPropagation(); onChevron?.(m.jobId) })
     }

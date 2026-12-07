@@ -1,5 +1,119 @@
 # Issues & bugs ledger — "fix next issue" loop
 
+## December 6, 2026 — Collapsible assembly part entries and independent appearance
+
+Part entries now collapse to a single name/action line with consistent typography,
+bordered SVG buttons and per-instance expansion preferences. Expanded controls
+expose independent representation and coloring alongside connectors. The full
+nine native representations include both surface modes; the three simulation
+input representations are visibly restricted to the part editor, as before.
+Color preferences travel through compact/native persistence and history display
+overlays without becoming molecular authoring commands. Opening an assembly now
+retains saved representations. Shared rendering partitions incompatible display
+buffers and preserves instance lookup when a copy leaves/rejoins its source group.
+Color changes preserve connector expansion, mate drafts and selected-part context.
+The row/display UI is extracted from assembly_panel.js; main.js LOC delta: 0.
+
+Validation: 83 focused frontend tests, 13 native history-verification tests, the
+saved/reopened display-preference proof/seek test, and the isolated browser
+export/reimport and single-copy scene-lookup exercise passed. The smoke
+run passed 28 checks before its unchanged six-minute cap; its one unrun check
+passed separately. Scratch roots were removed; lint retains the five unrelated
+existing findings. The pre-existing
+`test_editing_instance_history_command_replays_later_assembly_operations` fails
+because assembly_input_schema rejects editing assembly-instance-history-change
+inputs (followed by a double-release in its synchronous test fixture).
+
+## December 6, 2026 — Reuse smooth EM geometry for palette edits — FIXED
+
+The tiled assembly display was clearing and fetching every tile even when only
+the color transfer changed. Smooth glow now retains scalar cells, mesh identity,
+GPU attributes and materials, updating only the 256-entry palette texture and
+color-bound uniforms. The existing palette-version cache key requests a fresh
+GPU integration. Palette/bound edits during loading use the same pending load
+and its final mesh receives the latest settings. Visibility-cutoff and
+scene-illumination changes retain the full preparation path.
+
+Validation: 18 focused display, volume and legend tests passed. The assembly
+browser workflow verified retained mesh identity, no tile requests on palette
+change, and a subsequent GPU integration. Both console-error and teardown smoke
+gates passed; both owned browser roots were verified removed. main.js task LOC
+delta: 0.
+
+## December 6, 2026 — EM legend commits bounds on drag release — FIXED
+
+The EM legend previously published color settings on every pointer movement,
+rebuilding the smooth field repeatedly. It now previews handles, readouts and
+the ramp locally and commits the field color bounds once on pointer release.
+Pointer cancellation, focus loss and disposal discard unfinished drags.
+Numeric bounds still commit on change; palette choices commit on click.
+The shared scale retains live recoloring by default for other visualizations.
+
+Validation: 23 focused frontend tests passed, including both bounds and canceled
+drags. The real assembly browser workflow passed with smooth-field dragging and
+palette selection. Console-error and teardown smoke gates passed; both isolated
+browser roots were verified removed. No molecular documents changed; main.js
+task LOC delta: 0.
+
+## December 5, 2026 — Fine assembly smooth-glow calculation speed — FIXED
+
+The ten-mer optical snapshot benchmark improved from 646.4 s to 91.6 s for Fine
+field-adaptive sampling plus smooth connectivity (162 tiles, ~5.66 million
+samples, bare 30 nm spheres at 520 nm). Baseline profiling was enabled; browser,
+transfer and archive costs are excluded. No molecular document or optical model
+was changed, and the ≤1 nm base-spacing floor remains. Native angular/prefactor
+reuse, bounded completion-based tile scheduling, and pinned MeshPy/TetGen
+connectivity remove the main costs. Mesh acceptance requires exact original
+vertices, complete node coverage and hull volume; Qhull remains the fallback.
+Smooth connectivity is retained per tile, exact cutoff culling reduces response
+work, and glow skips unused point-cloud buffers. All subprocesses are retired on
+Cancel; final archive ordinals remain stable despite completion order.
+
+All 72 focused tests, both assembly browser flows, and both smoke gates passed.
+The dense Fine headless browser flow required an extended interaction allowance;
+its software-GL display/interaction time is not part of the 7.1× numerical claim.
+Independent field error was ≤4.1e-14 across qualified orders/polarizations. See
+`docs/em_analysis.md` and the compact local benchmark evidence for scope/settings.
+
+## December 5, 2026 — Assembly EM maps exceed the global sample budget — FIXED
+
+Snapshot maps now use cancellable disk-backed jobs and bounded spatial tiles.
+Fine retains ≤1 nm base spacing across the full assembly rather than spending a
+fixed global sample allowance. The particles remain in one coupled full-wave
+solution; larger interaction matrices are constructed/read in blocks with an
+independently checked linear residual and the existing 1% field-probe check.
+The sidebar shows real stage/sample/tile progress beneath Clear field and Cancel;
+verbose results are inside a collapsed Details disclosure. Download preserves
+lossless float64 tile data. Smooth rendering shares boundary samples and a single
+combined display volume. Source molecular documents are untouched.
+
+Validation covers >10 million Fine-grid evaluations with an analytic field oracle,
+a real 100-particle/4.2 µm coupled Preview map, native bare/coated solver parity,
+real job cancellation/download/cleanup, and the reopened 20-particle assembly in
+uniform and Fine adaptive browser workflows. The 100-particle Fine full-wave map
+was not run as a production simulation. Display memory still scales with visible
+samples/cells; the job has finite particle, tile and scratch-space limits.
+
+
+## December 5, 2026 — Sparse EM sampling on repeated assemblies — FIXED
+
+The old quality setting spread one fixed cubic sample count over the entire
+assembly; its adaptive octree also inherited the aspect ratio of that global box.
+Quality now guarantees maximum base spacing of 4/2/1 nm for Preview/Standard/Fine.
+Adaptive seeds tile physical space, surface budgets scale with particle count,
+and equal-priority surface work is balanced across particles. Field hotspots use
+local particle-region thresholds and balanced refinement candidates. Oversized
+density requests fail explicitly instead of silently coarsening the field.
+
+## December 5, 2026 — Source-part nanoparticles missing in assemblies — FIXED
+
+The saved `NP_poly_test_10mer` session retained a gold nanoparticle and its
+conjugation in the pinned `NP_poly_test.nadoc` revision, but neither assembly
+renderer created the particle display tree. Both paths now render inherited
+particles with the occurrence transform, visibility and representation lifecycle.
+Source-local particle bounds also contribute to selection/camera framing. Source
+and assembly documents are not rewritten by this display correction.
+
 ## ISSUE-333 — [ ] Honeycomb End to side misses neighboring retained helices when capping non-corner stems (2026-12-05)
 
 The subsequent [length control](docs/performance/join_honeycomb_length.md)
@@ -47,6 +161,28 @@ Generation now uses the selected target's domain length and retains an empty
 sequence target. Apply records its complementary sequence, then creates and
 attaches the handle using native commands. Errors keep the manager open.
 The source file was inspected read-only and remains unchanged.
+
+## December 5, 2026 — Deferred standalone part updates and close-tab application — FIXED
+
+Standalone autosave previously rebuilt its assembly on every save. Part tabs now
+retain complete native drafts in IndexedDB, scoped to parent document, assembly
+identity and occurrence. The canvas-top **Update all parts** control applies
+pending drafts, while closing an editor applies its latest completed autosave.
+Reloads do not count as closes. Native source replacement checks the original
+source and assembly identity, records the update, and retains conflicting drafts.
+Multiple updated occurrences refresh together; other editors cannot silently
+replace a pending draft. See `docs/assembly_edit_context.md` for recovery scope.
+
+
+## December 5, 2026 — Restore separate-tab part editing — FIXED
+
+The assembly pencil again opens **Edit in separate tab**. The right-click menu
+keeps **Edit in assembly context** and places **Edit in separate tab** immediately
+below it; part-list rows now expose that same menu. Standalone boot uses an
+isolated document, preserves native source history, and retains the existing
+selected-occurrence save-back behavior. Browser checks cover both entry points,
+part geometry, history, saving, parent assembly continuity and context mode.
+
 
 ## December 5, 2026 — BigO context Save & Return — revised target met
 

@@ -14,7 +14,7 @@ export function initZoomVolume(deps) {
   if (!pane) return null
   const section = document.createElement('div')
   section.id = 'zoom-volume-section'; section.className = 'panel-section ox-card'
-  section.innerHTML = `<h2 class="volume-panel-heading"><button id="zoom-volume-heading" type="button" style="all:unset;cursor:pointer"><span class="section-arrow">▼</span> Zoom Volumes</button><span class="volume-panel-actions">
+  section.innerHTML = `<h2 class="volume-panel-heading"><button id="zoom-volume-heading" type="button" style="all:unset;cursor:pointer"><span class="section-arrow icon icon--rotates" data-icon="chevron-down"></span> Zoom Volumes</button><span class="volume-panel-actions">
     <button id="zoom-volume-enable-all" type="button">${powerIcon}</button>
     <button id="zoom-volume-toggle-all" type="button">${eyeIcon}</button>
     <button id="zoom-volume-add" type="button" title="Add zoom volume from current selection" aria-label="Add zoom volume from current selection">${boxIcon}</button>

@@ -1,3 +1,4 @@
+import { setDisclosureIcon } from './primitives/disclosure.js'
 import { initSolverClusterCard, remoteSolverStatus } from './solver_cluster_card.js'
 /**
  * SNUPI FEM jobs panel — launch + monitor a native SNUPI shape prediction on the
@@ -374,7 +375,7 @@ export function initSnupiJobsPanel({ snupiDisplay = null, getWorkspacePath = nul
     displayToggle.addEventListener('click', () => {
       const hidden = displayCard.style.display === 'none'
       displayCard.style.display = hidden ? '' : 'none'
-      if (displayArrow) displayArrow.textContent = hidden ? '▾' : '▸'
+      if (displayArrow) setDisclosureIcon(displayArrow, hidden)
     })
   }
 

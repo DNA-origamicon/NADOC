@@ -143,3 +143,21 @@ it('only closes matching document tabs when a context session ends', async () =>
     close.mockRestore()
   }
 })
+
+it('refreshes applied drafts only in the matching assembly document', async () => {
+  const { deps, state, message } = harness()
+  state.currentAssembly = { id: 'a' }
+  await message({ type: 'part-draft-applied', assemblyId: 'other', instanceId: 'i' })
+  deps.broadcast.isSameDoc.mockReturnValue(false)
+  await message({ type: 'part-draft-applied', assemblyId: 'a', instanceId: 'i' })
+  expect(deps.assemblyRefresh.requestRefresh).not.toHaveBeenCalled()
+  deps.broadcast.isSameDoc.mockReturnValue(true)
+  await message({ type: 'part-draft-applied', assemblyId: 'a', instanceId: 'i' })
+  expect(deps.assemblyRefresh.requestRefresh).toHaveBeenCalledOnce()
+})
+
+it('does not overwrite a standalone draft after another source editor saves', async () => {
+  const { deps, message } = harness({ getPartEditContext: () => ({ instanceId: 'i', saveDraft() {} }) })
+  await message({ type: 'part-design-updated', instanceId: 'i' })
+  expect(deps.api.importDesign).not.toHaveBeenCalled()
+})

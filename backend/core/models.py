@@ -3956,6 +3956,7 @@ class PartInstance(BaseModel):
         "surface",
         "surface-detail",
     ] = "full"
+    coloring_mode: Literal["inherit", "strand", "base", "cluster", "overhang-only", "cpk", "source"] = "inherit"
     fixed: bool = False  # anchored in assembly; not moved by joint constraint solving
     allow_part_joints: bool = (
         False  # enable interactive internal ClusterJoints in assembly mode
@@ -4007,6 +4008,8 @@ class PartInstance(BaseModel):
             out["visible"] = self.visible
         if self.representation != "full":
             out["representation"] = self.representation
+        if self.coloring_mode != "inherit":
+            out["coloring_mode"] = self.coloring_mode
         if self.fixed:
             out["fixed"] = True
         if self.allow_part_joints:
@@ -4093,6 +4096,7 @@ class PartInstance(BaseModel):
             "mode",
             "visible",
             "representation",
+            "coloring_mode",
             "fixed",
             "allow_part_joints",
             "joint_states",

@@ -62,7 +62,7 @@ export function fractionToValue(frac, dataMin, dataMax) {
   return dataMin + f * (dataMax - dataMin)
 }
 
-export function initFlexScale({prefix='flex-scale',logarithmic=false,help=true,resetBounds=null}={}) {
+export function initFlexScale({prefix='flex-scale',logarithmic=false,help=true,resetBounds=null,recolorOnRelease=false}={}) {
   const root     = document.getElementById(`${prefix}`)
   const track    = document.getElementById(`${prefix}-track`)
   const titleEl  = document.getElementById(`${prefix}-title`)
@@ -163,7 +163,7 @@ export function initFlexScale({prefix='flex-scale',logarithmic=false,help=true,r
   minInput?.addEventListener('change', () => _setBounds(parseFloat(minInput.value), _hi))
   resetBtn?.addEventListener('click', () => _setBounds(...(resetBounds??[_dataMin,_dataMax])))
 
-  // ── Handle dragging (real-time recolour) ────────────────────────────────────
+  // ── Handle dragging (optionally commit recolour on release) ────────────────────────────────────
   function _valueAt(clientY) {
     const rect = track?.getBoundingClientRect?.()
     if (!rect || !rect.height) return null
@@ -173,19 +173,33 @@ export function initFlexScale({prefix='flex-scale',logarithmic=false,help=true,r
 
   function _startDrag(which, ev) {
     endDrag(); ev.preventDefault?.()
+    const initial = {lo:_lo, hi:_hi}
     const move = (e) => {
       const v = _valueAt(e.clientY)
       if (v == null) return
-      if (which === 'hi') _setBounds(_lo, Math.max(v, logarithmic?_lo*1.01:_lo+_gap()))
-      else                _setBounds(Math.min(v, logarithmic?_hi/1.01:_hi-_gap()), _hi)
+      if (which === 'hi') _setBounds(_lo, Math.max(v, logarithmic?_lo*1.01:_lo+_gap()), {emit:!recolorOnRelease})
+      else                _setBounds(Math.min(v, logarithmic?_hi/1.01:_hi-_gap()), _hi, {emit:!recolorOnRelease})
     }
-    const up = () => {
+    const cleanup = () => {
       window.removeEventListener('pointermove', move)
       window.removeEventListener('pointerup', up)
+      window.removeEventListener('pointercancel', cancel)
+      window.removeEventListener('blur', cancel)
+      endDrag=()=>{}
     }
-    endDrag=up
+    const up = () => {
+      cleanup()
+      if(recolorOnRelease && (_lo!==initial.lo || _hi!==initial.hi))_emit()
+    }
+    const cancel = () => {
+      cleanup()
+      if(recolorOnRelease)_setBounds(initial.lo,initial.hi,{emit:false})
+    }
+    endDrag=cancel
     window.addEventListener('pointermove', move)
     window.addEventListener('pointerup', up)
+    window.addEventListener('pointercancel', cancel)
+    window.addEventListener('blur', cancel)
   }
   handleHi?.addEventListener('pointerdown', (e) => _startDrag('hi', e))
   handleLo?.addEventListener('pointerdown', (e) => _startDrag('lo', e))

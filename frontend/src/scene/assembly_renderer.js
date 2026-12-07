@@ -1,3 +1,5 @@
+import { assemblyDisplayColor } from './assembly_display.js'
+import { createAssemblyNanoparticles } from './assembly_nanoparticles.js'
 import { retainAssemblyContext } from './assembly_context_scene.js'
 import { assemblyRenderSourceKey } from '../api/assembly_instance_design_cache.js'
 import { geometryLoads } from './geometry_loads.js'
@@ -67,7 +69,7 @@ import * as THREE from 'three'
 import { buildHelixObjects, buildStapleColorMap, CG_LOD } from './helix_renderer.js'
 import { buildCrossoverConnections, updateExtraBaseInstances, setExtraBaseSlabConnectors } from './crossover_connections.js'
 import { crossoverControlPoint as arcControlPoint } from './crossover_extra_placement.js'
-import { applyInstanceAtomColors } from './assembly_atom_colors.js'
+import { assemblyAtomColorContext, applyInstanceAtomColors } from './assembly_atom_colors.js'
 import { initAtomisticRenderer } from './atomistic_renderer.js'
 import { initSurfaceRenderer } from './surface_renderer.js'
 import { initProteinTraceRenderer } from './protein_trace_renderer.js'
@@ -449,6 +451,7 @@ export function initAssemblyRenderer(scene, store, api) {
   }
 
   function _disposeGroup(entry) {
+    entry.nanoparticles?.dispose()
     geometryLoads.cancel(entry)
     if (_boxHelperGroup === entry.group) {
       scene.remove(_boxHelper)
@@ -641,6 +644,7 @@ export function initAssemblyRenderer(scene, store, api) {
 
   async function _applyRepresentationLoaded(entry, instId, repr) {
     const ticket = entry.representationGeneration = (entry.representationGeneration ?? 0) + 1
+    entry.nanoparticles?.setRepresentation(instId, repr)
     const lod = CG_LOD[repr]
 
     // Always dispose previous non-CG renderers when switching away from them.
@@ -708,6 +712,7 @@ export function initAssemblyRenderer(scene, store, api) {
       const sr = initSurfaceRenderer(entry.group)
       sr.update(surfaceData, 'strand')
       entry.surfaceRenderer = sr
+      _applyColoringToEntry(entry, { force: true })
     } else {
       // Atomistic repr ('vdw' | 'ballstick' | 'stick') — fetch geometry and build renderer.
       let atomData
@@ -733,7 +738,7 @@ export function initAssemblyRenderer(scene, store, api) {
       ar.update(atomData)
       ar.setMode(repr)
       entry.atomisticRenderer = ar
-      applyInstanceAtomColors(entry, store.getState().coloringMode)
+      applyInstanceAtomColors(entry, assemblyDisplayColor(entry, store.getState().coloringMode))
     }
   }
 
@@ -762,9 +767,16 @@ export function initAssemblyRenderer(scene, store, api) {
    */
   function _applyColoringToEntry(entry, { force = false } = {}) {
     if (!entry) return
-    applyInstanceAtomColors(entry, store.getState().coloringMode)
+    applyInstanceAtomColors(entry, assemblyDisplayColor(entry, store.getState().coloringMode))
+    if (entry.surfaceRenderer) {
+      const mode = assemblyDisplayColor(entry, store.getState().coloringMode)
+      const ctx = assemblyAtomColorContext(entry, mode)
+      if (ctx.sourceColor != null) for (const strand of entry.design?.strands ?? []) ctx.strandColors.set(strand.id, ctx.sourceColor)
+      entry.surfaceRenderer.applyClusterDisplay({ nucColors: mode === 'cluster' ? ctx.clusterColors : null })
+      entry.surfaceRenderer.applyStrandColors(ctx.strandColors)
+    }
     if (!entry.helixCtrl?.applyColoring) return
-    const mode = store.getState().coloringMode || 'strand'
+    const mode = assemblyDisplayColor(entry, store.getState().coloringMode)
     if (!force && mode === 'strand') return
     const customColors = _buildCustomColors(entry.design)
     entry.helixCtrl.applyColoring(mode, entry.design, customColors, new Set())
@@ -1151,6 +1163,10 @@ export function initAssemblyRenderer(scene, store, api) {
             _instTransformCache.set(inst.id, inst.transform?.values ?? null)
             if (_boxHelperGroup === existing.group) _attachBoxHelper(existing.group)
           }
+          if (existing.coloringMode !== inst.coloring_mode) {
+            existing.coloringMode = inst.coloring_mode
+            _applyColoringToEntry(existing, { force: true })
+          }
           // Fast path: only representation changed
           if (existing.reprKey !== reprKey) {
             existing.reprKey = reprKey
@@ -1293,11 +1309,12 @@ export function initAssemblyRenderer(scene, store, api) {
 
       const reprKey = inst.representation ?? 'full'
       const entry   = {
-        group: instanceGroup, transformKey, sourceKey, reprKey,
+        group: instanceGroup, transformKey, sourceKey, reprKey, coloringMode: inst.coloring_mode,
         helixCtrl, atomisticRenderer: null, surfaceRenderer: null,
         proteinTraceRenderer: null, hullGroups: [],
         design, helixAxes, nucleotides, labelGroup, overhangNameGroup, arcGroup, xoverResult,
       }
+      entry.nanoparticles = createAssemblyNanoparticles(instanceGroup, design, nucleotides, [inst], () => new THREE.Matrix4())
       _cache.set(inst.id, entry)
 
       // Carry photo-mode annotation hides onto newly built instances so a

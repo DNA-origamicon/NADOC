@@ -415,7 +415,7 @@ function _renderSideList(side, assembly) {
     header.dataset.instanceId = inst.id
     header.setAttribute('aria-expanded', expanded ? 'true' : 'false')
     header.innerHTML =
-      `<span class="aohc-chevron" aria-hidden="true">▶</span>` +
+      `<span class="aohc-chevron icon disclosure-icon" aria-hidden="true" data-icon="chevron-right"></span>` +
       `<span>${_escape(inst.name || inst.id)}</span>` +
       `<span class="aohc-part-count">${ovhgs.length}</span>`
     // Click handler lives on the parent list (event delegation, see init()).

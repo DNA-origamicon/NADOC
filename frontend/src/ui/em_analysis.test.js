@@ -4,10 +4,22 @@ import * as THREE from 'three'
 import { captureEMParticles, initEMAnalysis } from './em_analysis.js'
 import { createMockStore } from '../test-helpers/mock_store.js'
 
+// Isolate panel lifecycle from the independently tested job transport/display.
+vi.mock('./em_map_job.js',()=>({createEMMapJob:(api)=>{
+ const controller=new AbortController()
+ return {solve:async payload=>{
+  let failure
+  const result=await api._request('POST','/em-analysis/maps',payload,{signal:controller.signal,onError:(_s,d)=>{failure=d}})
+  if(!result)throw new Error(failure || 'The EM request ended without a result.')
+  return result
+ },dispose:async()=>controller.abort()}
+}}))
+
 const sphere = { id: 'a', kind: 'gold_nanosphere', diameter_nm: 20, visible: false, pos: new THREE.Vector3(1, 2, 3) }
 const np = { getQuenchingParticles: () => [sphere] }
 let feature
 const result = { origin_nm:[0,0,0], basis:[[1,0,0],[0,1,0],[0,0,1]], shape: [25, 25, 25], gap_nm: null, peak_intensity: 3, elapsed_seconds: .5,
+  sampling:{layout:'uniform',maximum_base_spacing_nm:2,particle_count:1},
   multipole_order: 6, probe_relative_error: .001, upper_nm: [20,20,20], lower_nm: [-20,-20,-20],
   polarization_world: [1,0,0], propagation_world: [0,0,1] }
 afterEach(() => { feature?.dispose(); document.body.innerHTML = ''; localStorage.clear(); vi.restoreAllMocks() })
@@ -76,6 +88,7 @@ it('uses full optical coverage independent of conjugate count and invalidates sh
     api:{_request:request}, overlayFactory:()=>({show:vi.fn(),clear:vi.fn(),dispose:vi.fn()}) })
   feature.open(); document.querySelector('[data-run]').click()
   await vi.waitFor(()=>expect(request).toHaveBeenCalled())
+  expect(document.querySelector('[data-resolution]').textContent).toContain('Standard · ≤2 nm spacing')
   expect(request.mock.calls[0][2]).toMatchObject({ sampling:'field_adaptive', solver:'multipole', shell:{model:'ssdna_wlc',oligo_length_nt:20,refractive_index:1.7} })
   await vi.waitFor(()=>expect(document.querySelector('[data-download]').disabled).toBe(false))
   const sampling = document.querySelector('[data-sampling]')
@@ -159,10 +172,10 @@ it('restores standalone actions on a rail open after simulation settings',()=>{
  feature=initEMAnalysis({scene:{},store:createMockStore({}),nanoparticleSubsystem:np,api:{},overlayFactory:()=>({clear:vi.fn(),dispose:vi.fn()})})
  feature.open(true)
  expect(document.querySelector('[data-run]').parentElement.hidden).toBe(true)
- expect(document.querySelector('[data-clear]').hidden).toBe(true)
+ expect(document.querySelector('[data-clear]').parentElement.hidden).toBe(true)
  document.querySelector('[data-tab="em"]').click()
  expect(document.querySelector('[data-run]').parentElement.hidden).toBe(false)
- expect(document.querySelector('[data-clear]').hidden).toBe(false)
+ expect(document.querySelector('[data-clear]').parentElement.hidden).toBe(false)
 })
 
 it('puts calculation and wavelength first, hides irrelevant controls, and carries wavelength to the solver',async()=>{
@@ -223,5 +236,18 @@ it('captures every repeated AuNP with its own rotated assembly pose above sixtee
 it('refuses incomplete assembly captures and oversized snapshots without silently dropping particles', () => {
   expect(()=>captureEMParticles({state:{assemblyActive:true,currentAssembly:{instances:[{id:'loading'}]}},
     assemblyRenderer:{getInstanceDesign:()=>null,getLiveTransform:()=>null}})).toThrow(/loading/)
-  expect(()=>captureEMParticles({state:{},nanoparticleSubsystem:{getQuenchingParticles:()=>Array(65).fill(sphere)}})).toThrow(/1–64/)
+  expect(()=>captureEMParticles({state:{},nanoparticleSubsystem:{getQuenchingParticles:()=>Array(1025).fill(sphere)}})).toThrow(/1–1024/)
 })
+
+ it('places cancel and clear above real progress, and collapses diagnostics',()=>{
+  feature=initEMAnalysis({scene:{},store:createMockStore({}),nanoparticleSubsystem:np,api:{},overlayFactory:()=>({clear:vi.fn(),dispose:vi.fn()})})
+  feature.open()
+  const panel=document.querySelector('#em-analysis-panel')
+  expect(panel.querySelector('[data-details]').open).toBe(false)
+  expect(panel.querySelector('[data-details] summary').textContent).toBe('Details')
+  const run=panel.querySelector('.em-run'),secondary=panel.querySelector('.em-secondary')
+  expect(run.nextElementSibling).toBe(secondary)
+  expect(secondary.querySelector('[data-clear]')).not.toBeNull()
+  expect(secondary.querySelector('[data-cancel]')).not.toBeNull()
+  expect(secondary.nextElementSibling).toBe(panel.querySelector('[data-progress-region]'))
+ })

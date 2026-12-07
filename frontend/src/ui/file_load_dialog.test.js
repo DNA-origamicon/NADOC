@@ -28,7 +28,8 @@ describe('initFileLoadDialog', () => {
     expect(els['flp-header'].textContent).toBe('Opening Part')
     expect(els['flp-log'].innerHTML).toBe('')
     expect(els['flp-log-wrap'].style.display).toBe('none')
-    expect(els['flp-details-toggle'].textContent).toBe('▸ Details')
+    expect(els['flp-details-toggle'].textContent.trim()).toBe('Details')
+    expect(els['flp-details-toggle'].getAttribute('aria-expanded')).toBe('false')
     expect(els['flp-actions'].style.display).toBe('none')
     expect(els['flp-fill'].style.width).toBe('0%')
   })
@@ -66,7 +67,8 @@ describe('initFileLoadDialog', () => {
     const dlg = initFileLoadDialog()
     dlg.expandDetails()
     expect(els['flp-log-wrap'].style.display).toBe('block')
-    expect(els['flp-details-toggle'].textContent).toBe('▾ Details')
+    expect(els['flp-details-toggle'].textContent.trim()).toBe('Details')
+    expect(els['flp-details-toggle'].getAttribute('aria-expanded')).toBe('true')
   })
 
   it('showError() paints red, expands details, shows actions', () => {
@@ -98,10 +100,12 @@ describe('initFileLoadDialog', () => {
     initFileLoadDialog()
     els['flp-details-toggle'].click()
     expect(els['flp-log-wrap'].style.display).toBe('block')
-    expect(els['flp-details-toggle'].textContent).toBe('▾ Details')
+    expect(els['flp-details-toggle'].textContent.trim()).toBe('Details')
+    expect(els['flp-details-toggle'].getAttribute('aria-expanded')).toBe('true')
     els['flp-details-toggle'].click()
     expect(els['flp-log-wrap'].style.display).toBe('none')
-    expect(els['flp-details-toggle'].textContent).toBe('▸ Details')
+    expect(els['flp-details-toggle'].textContent.trim()).toBe('Details')
+    expect(els['flp-details-toggle'].getAttribute('aria-expanded')).toBe('false')
   })
 
   it('shows elapsed time, freezes it on success, and copies a report', async () => {

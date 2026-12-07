@@ -66,7 +66,7 @@ describe('initAssemblyModeSync', () => {
       { assemblyActive: false, currentAssembly: null, activeInstanceId: null })
     expect(panel.setAssemblyMode).toHaveBeenCalledWith(true)
   })
-  it('normalizes assembly load representation in one batched persistence call', async () => {
+  it('preserves mixed per-instance representations on load', async () => {
     const api = { batchPatchInstances: vi.fn(() => Promise.resolve()) }
     const setColoringMode = stub()
     const updateReprRadio = stub()
@@ -77,14 +77,9 @@ describe('initAssemblyModeSync', () => {
     ] }
     applyDefaults(assembly)
     expect(setColoringMode).toHaveBeenCalledWith('overhang-only')
-    expect(updateReprRadio).toHaveBeenCalledWith('cylinders')
-    expect(assembly.instances.map(item => item.representation)).toEqual([
-      'cylinders', 'cylinders',
-    ])
-    expect(api.batchPatchInstances).toHaveBeenCalledWith([
-      { id: 'a', representation: 'cylinders' },
-      { id: 'b', representation: 'cylinders' },
-    ], { skipSync: true })
+    expect(updateReprRadio).not.toHaveBeenCalled()
+    expect(assembly.instances.map(item => item.representation)).toEqual(['full', 'cylinders'])
+    expect(api.batchPatchInstances).not.toHaveBeenCalled()
   })
 
   it('enters assembly mode through one canonical build path', () => {

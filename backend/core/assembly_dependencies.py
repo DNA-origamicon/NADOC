@@ -41,7 +41,7 @@ def dependencies(kind, params, *, suppressed=False):
         return Dependencies(barrier=True)
     inputs = params['inputs']
     if kind == 'assembly-patch-instance' and any(value is not None for key, value in inputs.items()
-                                               if key not in {'name', 'visible', 'representation'}):
+                                               if key not in {'name', 'visible', 'representation', 'coloring_mode'}):
         return Dependencies(barrier=True)
     reads, writes = set(), set()
     def resource(key, collection):

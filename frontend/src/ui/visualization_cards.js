@@ -1,5 +1,6 @@
 import './visualization_cards.css'
 import { getSectionCollapsed, setSectionCollapsed } from './section_collapse_state.js'
+import { setDisclosureLabel } from './primitives/disclosure.js'
 
 /** Keep live controls in place so shared sidebar copies retain their handlers. */
 export function initVisualizationCards({ document, getCollapsed = getSectionCollapsed, setCollapsed = setSectionCollapsed }) {
@@ -15,13 +16,13 @@ export function initVisualizationCards({ document, getCollapsed = getSectionColl
     body.id ||= `${id}-body`
     const button = document.createElement('button')
     button.type = 'button'; button.className = 'visualization-card-toggle'
-    button.textContent = heading.textContent
-    button.setAttribute('aria-label', heading.textContent)
+    const title = heading.textContent
+    button.setAttribute('aria-label', title)
     button.setAttribute('aria-controls', body.id)
     heading.replaceChildren(button)
     function render(collapsed) {
       body.hidden = collapsed
-      button.setAttribute('aria-expanded', String(!collapsed))
+      setDisclosureLabel(button, !collapsed, title)
     }
     render(getCollapsed('visualization', id, false))
     const toggle = () => { render(!body.hidden); setCollapsed('visualization', id, body.hidden) }

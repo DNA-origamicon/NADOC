@@ -1,5 +1,64 @@
 # EM analysis
 
+Smooth 3D glow reuses its existing scalar cells and GPU geometry when only the
+palette or legend color bounds change. It updates a 256-entry palette texture
+and color-bound uniforms, then invalidates the camera integration cache so the
+new colors render. This avoids tile downloads, decoding and mesh preparation;
+the GPU still integrates the volume with the new transfer function. Changes
+during initial loading apply to the completed mesh without restarting the load.
+The visibility cutoff still requires rebuilding retained cells. Scene-illuminating
+mode retains its full update path to recompute colored light contributions.
+
+## Smooth assembly map acceleration (December 5, 2026)
+
+Fine sampling and smooth-mesh preparation for the pinned particle poses in
+`NP_poly_test_10mer.nass` measured **646.4 s → 91.6 s (7.1×)** with 4 tile workers:
+10 × 30 nm spheres, 520 nm parallel polarization, bare spheres, field-adaptive
+Fine (≤1 nm base spacing), 162 tiles and about 5.66 million samples. The baseline
+used cProfile to locate bottlenecks; the optimized run did not. These are numerical
+sampling + in-memory connectivity timings, excluding archive I/O, HTTP transfer,
+browser preparation and GPU drawing. They are not an end-to-end viewport latency
+claim. Both benchmark runs used NumPy 2.4.3/SciPy 1.17.1; the installed isolated
+engine is separately exercised by the app/API tests. Timing depends on available
+CPU/memory. Compact local evidence is in
+`.development-artifacts/em-assembly-optimization.json`; reproduce using
+`scripts/benchmark_em_assembly.py` with the isolated EM interpreter.
+
+- Native float64 fields reuse normalized coefficients and azimuthal phases across
+  multipole degrees. All modes remain; the independent MiePy vector oracle covers
+  orders 4–12, complex polarizations, near poles, and synthetic coefficients.
+- The map worker admits at most four combined sampling/meshing tasks using the
+  existing desktop resource observations. Completed tiles release slots immediately;
+  archive filenames and descriptors are finalized in stable spatial order. Set
+  `NADOC_EM_MAP_WORKERS=1..4` to lower the cap. Numerical-library threads remain 1.
+- Optional **MeshPy 2026.1.1** supplies TetGen Delaunay connectivity without quality
+  refinement, smoothing, coarsening, or added vertices. Every original point must
+  match exactly, appear in a nondegenerate tetrahedron, and the mesh must cover the
+  convex hull. Unavailable/unqualified/rejected acceleration uses Qhull. Different
+  valid diagonals can occur at cospherical lattice ties; field samples are unchanged.
+- Smooth-mode requests precompute full connectivity in isolated meshing processes
+  and retain bounded per-tile sidecars. Cancel, timeout and shutdown retire the
+  complete worker process group on POSIX. Other platforms retain in-process meshing.
+  A change of display cutoff reuses connectivity and removes only tetrahedra whose
+  masked vertex maximum cannot exceed the cutoff. Lossless downloads retain all
+  scientific values. Smooth glow skips unused point-cloud lighting buffers.
+
+The deployed isolated EM environment includes the accelerator. On another machine:
+`uv pip install --python "$EM_ENV/bin/python" meshpy==2026.1.1`, and rebuild the native
+kernel with `just validate-safe uv run python scripts/build_smooth_em.py`.
+`uv sync --extra em-acceleration` optionally accelerates backend on-demand
+connectivity too. The Fine **reflection voxel** setting still controls native
+reflection rendering; it does not change the scientific sampling density.
+
+Validation: 72 focused backend/frontend tests passed, including the independent
+field oracle, serial/concurrent parity, mesher rejection checks, lossless ordered
+archives and live mesher cancellation. Uniform and Fine smooth assembly app flows
+passed, as did the console-error and teardown smoke gates. The headless Fine flow
+used two admitted workers: solve-ready at 73.4 s, display-ready at 159.4 s, and
+invalidation complete at 291.3 s. Its overall allowance was extended after a
+300-second interaction timeout; viewport software rendering is not included in
+the numerical speedup claim. All browser roots were removed by the harness.
+
 ## Molecular optical response research tools (December 3, 2026)
 
 An isolated, read-only reference implementation now supports supplied anisotropic
@@ -179,12 +238,13 @@ sample-retention checks; reuse does not approximate geometry or change connectiv
 
 When a design contains nanoparticles, open **EM Analysis** on the right sidebar
 rail (or **Tools → Nanoparticles → EM Analysis…**), then use **Calculate 520 nm map**
-at the top. Simulation visualization gear buttons open the same panel's settings. The wavelength input directly below
+at the top. Simulation visualization gear buttons open the same panel's settings. The wavelength input in Optical field
 changes both the calculation and button label; the default remains 520 nm.
 The analysis reads the current scene's gold sphere positions (including hidden
 particles and live particle poses); it never edits the design, DNA, history or
-simulation. Assembly inputs use each instance's world transform. One to 64
-spheres, 5–100 nm diameters, gaps ≥2 nm and a volume ≤500 nm per axis are supported.
+simulation. Assembly inputs use each instance's world transform. Snapshot maps admit
+1–1024 spheres, 5–100 nm diameters and gaps ≥2 nm. Field extents can reach 100 µm
+per axis, subject to a 16,384-tile job limit and available scratch storage.
 Other nanoparticle materials reject rather than silently disappearing.
 
 The backend runs MiePy 1.1.0 generalized multiparticle Mie theory in an isolated
@@ -231,14 +291,16 @@ instance at its live world transform, with unique instance-qualified IDs.
 Moving an instance invalidates the previous field. An incomplete renderer
 snapshot refuses calculation rather than omitting unloaded instances.
 
-Assembly snapshots admit up to 64 gold spheres. The existing 500 nm field-volume,
-metal-gap, shell-overlap and 1% multipole-probe convergence checks still apply.
-Each order is admitted against a conservative 4 GiB interaction-matrix estimate
-(six complex matrices); if a required order exceeds it, no field is published.
-Trajectory batches containing more than four spheres per frame serialize their
-dense solves. This is a bounded dense solver, not support for arbitrarily large polymers.
-Software regression checks cover bare 20/64-sphere arrays and a coated 20-sphere
-array; successful calculation is not general physical validation of these arrays.
+Snapshot maps use one coupled optical solution for all particles and evaluate the
+field in bounded spatial tiles. Larger coupled systems use MiePy's interaction
+blocks stored on disk, read in 32 MiB batches by an iterative linear solver. No
+particle pairs are omitted. An independently recomputed relative linear residual
+must be ≤1e-7, and the existing 1% multipole field-probe check must also pass.
+The conservative 4 GiB dense-matrix estimate selects this disk-backed path when
+needed; it no longer rejects an otherwise supported map. Shell-overlap and
+metal-gap restrictions remain. These are finite resource limits, not a promise of
+arbitrary-size or interactive-speed solves. Trajectory frames and legacy `/solve`
+clients retain their existing single-volume sampling contract.
 The isolated `em_assembly.spec.js` browser check authors a nanoparticle part and
 20 assembly instances through public commands, exports/reopens the assembly,
 independently verifies its recorded process, calculates the actual field, and
@@ -536,8 +598,9 @@ cycle animation, SERS factor, or fluorescence enhancement prediction.
 
 The sampling volume spans the outer sphere/shell envelope plus 10 nm on each side.
 The UI defaults to field-driven adaptive sampling; a uniform grid remains
-available. Quality levels use budgets of 25³, 33³ and 49³ samples. These control
-output sampling, not the Maxwell solver or multipole order. Metal
+available. Preview, Standard and Fine enforce maximum base spacings of 4, 2 and
+1 nm respectively, independently of assembly extent. These control output sampling,
+not the Maxwell solver or multipole order. Metal
 interiors and points within 0.05 nm of their surfaces are masked. Multipole orders
 4, 6, 8, 10, 12 are tried until the maximum relative vector-field change is below
 1% at exterior volume and gap probes; normalization uses max(|E|, 1). Failure to
@@ -556,9 +619,13 @@ Download saves the scalar field, exterior mask, grid/world transform, exact
 optical input snapshot and SHA-256, solver version, optical table hash,
 illumination, convergence diagnostics, field evaluator version, stage timings
 and model assumptions. This is derived
-analysis data, not an authored NADOC structure. Closing removes the overlay.
-Only one solve runs per backend process; cancellation kills its worker and a
-180 s timeout bounds each calculation. Worker numerical libraries use one thread.
+analysis data, not an authored NADOC structure. Closing the sidebar retains the
+overlay; Clear field removes it.
+Only one solve runs per backend process. Snapshot maps use cancellable jobs with
+no fixed calculation timeout; disconnected clients stop active work after 120 s
+without a poll. Clear field deletes the job and its scratch files. Worker numerical
+libraries use one thread. The legacy synchronous `/solve` endpoint retains its
+180 s timeout.
 
 ## Field evaluation performance
 
@@ -858,15 +925,28 @@ artifacts were verified removed. Focused lint and whitespace checks pass.
 
 Choose **Adaptive · field variation and hotspots**, **Adaptive · near particle
 surfaces**, or **Uniform grid** in the Sampling menu. Existing API/CLI requests remain uniform unless `"sampling":"adaptive"`
-is supplied. Adaptive quality selects a base leaf/sample budget of 15,625,
-35,937 or 117,649, plus the close-gap refinement below. All particle pairs and both metal/coating boundaries participate;
+is supplied. As of December 5, Quality guarantees maximum base sample spacing
+of 4 nm (Preview), 2 nm (Standard), or 1 nm (Fine) in every direction. Uniform grids
+use independent axis counts, so long assemblies do not stretch a fixed cubic
+sample array. Adaptive grids start from rectangular tiles meeting the same
+physical density floor; recursive subdivision only makes them finer.
+
+The adaptive surface budget scales with particle count (15,625, 35,937 or 117,649
+per particle), bounded by the shared resource policy and never below the required
+seed count. Equal-priority surface refinement is balanced across particles rather
+than assigned in spatial insertion order. Field refinement uses particle-local
+hotspot thresholds and balances candidate selection across particle regions.
+Legacy single-volume clients are capped at 588,245 samples. Density or mandatory gap refinement
+that cannot fit is rejected explicitly, without a sparse fallback; field-refinement
+budget exhaustion is reported in the result. This bounds resources rather than
+certifying numerical convergence. All particle pairs and both metal/coating boundaries participate;
 refinement is independent of the illumination and computed field strength.
 
 The octree partitions the bounding box into nonoverlapping rectangular cells.
 It prioritizes cells using cell width divided by a target spacing that grows with
 conservative distance to the nearest spherical interface. Cells wholly inside
 masked metal are not refined. The nominal surface target is `0.25 * 33 / resolution`
-nm; distant cells target at most the longest box dimension divided by eight.
+nm; distant cells never exceed the quality-dependent 4/2/1 nm spacing ceiling.
 The budget can prevent reaching the nominal target. Actual minimum/maximum cell
 widths and budget exhaustion are reported; these are not accuracy guarantees.
 
@@ -1215,3 +1295,45 @@ with four cached jobs maximum and 30-minute idle expiry checked on access; the
 server also cleans caches/workers on shutdown. Storage is preflighted using a
 conservative uncompressed-volume allowance. Simulation jobs and part histories
 are not written by this analysis.
+
+
+## Tiled assembly maps and progress (December 5, 2026)
+
+The Calculate button starts a disk-backed map job. Clear field and Cancel are
+immediately below it, followed by a progress bar and a description of the current
+stage: multipole convergence, interaction blocks, coefficient solve, field batches,
+tile storage, or display preparation. Percentages apply to the named stage; stages
+without a known work count use an indeterminate bar. Numerical diagnostics live in
+a collapsed Details disclosure. Closing the sidebar retains the map.
+
+Each spatial tile spans at most 24 base cells per axis. Uniform tiles share exact
+face nodes; adaptive tiles preserve the density floor and allocate bounded surface,
+gap and particle-local field refinement. Adaptive face samples are evaluated from
+the same optical solution and close smooth interpolation hulls without assigning
+fictitious cell volumes. Refinement indicators remain tile-local and are not a
+certified error bound. A refinement-limit diagnostic does not coarsen the base grid.
+
+The worker writes unrounded float64 tiles to a lossless archive. The browser loads
+one tile at a time and retains display buffers; slices skip nonintersecting tiles.
+Smooth display combines prepared cells into one volume so every tile does not
+allocate a separate screen-sized render target. Display memory still scales with
+visible samples/cells. This removes the single JSON/global triangulation bottleneck,
+not the cost of evaluating or displaying millions of samples. Raster illumination
+remains bounded to eight lights for the complete map.
+
+Download field saves `em-field-tiles.zip`: the volume manifest (including the map
+summary), per-tile NPZ fields, masks, coordinates, exact input snapshot, optical-table
+hash and convergence diagnostics. These are derived numerical artifacts, never
+molecular authoring files. A job publishes no map if convergence or tile evaluation
+fails. Jobs share the existing EM execution lock, keep at most four maps, and expire
+a completed map after 30 idle minutes when a new map is requested.
+
+Software validation: the bounded tile path evaluates more than ten million Fine
+samples over a hundred-repeat-sized volume using an analytic field oracle. A
+separate real 100-particle map (30 nm gold spheres, 42.084 nm repeat spacing,
+Preview uniform sampling, about 4.2 µm extent) passes the coupled solve and probe
+convergence checks. Native dense-vs-blocked comparisons cover both bare and coated
+particles. Live browser checks cover reopened twenty-particle assemblies, Fine
+adaptive sampling, smooth display, stale-map invalidation, progress/details, and
+console/teardown gates and immediate Cancel → Calculate recovery. This is software validation, not a full Fine-resolution
+physical convergence study for the hundred-repeat assembly.
