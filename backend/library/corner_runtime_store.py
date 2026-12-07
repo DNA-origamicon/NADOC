@@ -18,9 +18,15 @@ LIMIT = 96 * 1024**2
 def runtime_version():
     root = Path(__file__).resolve().parents[2]
     paths = [
-        Path(__file__),
+        Path(__file__).resolve(),
+        Path(__file__).resolve().with_name("corner_model_codec.py"),
         root / "backend/api/corner_background_geometry.py",
         root / "backend/api/corner_background_worker.py",
+        root / "backend/api/corner_validation_diagnostics.py",
+        root / "backend/api/corner_completion.py",
+        root / "backend/api/scaffold_corner_display.py",
+        root / "backend/api/part_scaffold_join_geometry.py",
+        root / "backend/api/part_corner_join_commands.py",
     ]
     paths += [
         root / "experiments" / name
@@ -33,10 +39,21 @@ def runtime_version():
             "square_corner_units.py",
         )
     ]
-    paths += list((Path(__file__).parent / "corner_tables/square-v1").glob("*"))
+    paths += list((Path(__file__).resolve().parent / "corner_tables/square-v1").glob("*"))
+    from backend.library.corner_preview_library import library_root
+    paths += [library_root() / 'manifest.json',
+        root / 'backend/library/corner_preview_library.py',
+        root / 'backend/library/corner_validated_result.py',
+        root / 'backend/api/corner_library_preview.py',
+        root / 'experiments/corner_campaign_repair.py',
+        root / 'scripts/study_corner_angle_library.py',
+        root / 'scripts/benchmark_corner_warm_start.py']
     # Include runtime code as well as the immutable numeric table.
     digest = sha256()
-    for path in sorted(paths):
+    # Uvicorn's relative --app-dir and spawned workers can import identical
+    # files through different path spellings. Identity must bind file contents,
+    # not that launch-dependent ordering.
+    for path in sorted(path.resolve() for path in paths):
         if path.is_file():
             digest.update(path.read_bytes())
     return digest.hexdigest()
@@ -71,6 +88,8 @@ def key_for(design):
         },
     )
     data["corner_links"] = [link.id for link in corner_insert_links(design)]
+    from backend.core.scaffold_corner_preservation import source_key
+    data["scaffold_corner_source"] = source_key(design)
     return sha256(
         orjson.dumps(
             [provider_version(), runtime_version(), data], option=orjson.OPT_SORT_KEYS
@@ -101,8 +120,15 @@ def save(key, value):
     if len(raw) > LIMIT:
         raise ValueError("Corner derived result exceeds its memory budget")
     with closing(_connect()) as db, db:
+        # A cancelled/older worker must not demote a validated immutable key.
+        db.execute('BEGIN IMMEDIATE')
+        old = db.execute('SELECT status FROM results WHERE key=?', (key,)).fetchone()
+        if old and old[0] == 'validated' and value['status'] != 'validated':
+            return
         if model is not None:
-            model_raw = orjson.dumps(model)
+            from backend.library.corner_model_codec import encode
+
+            model_raw = orjson.dumps(encode(model))
             if len(model_raw) > LIMIT:
                 raise ValueError("Corner model exceeds its memory budget")
             db.execute(
@@ -169,7 +195,7 @@ def validated_model(design):
     key = key_for(design)
     if load(key, status_only=True) != "validated":
         return None
-    from backend.core.atomistic import Atom, AtomisticModel
+    from backend.library.corner_model_codec import decode
 
     with closing(_connect()) as db:
         row = db.execute(
@@ -186,9 +212,4 @@ def validated_model(design):
         or sha256(raw).hexdigest() != row[1]
     ):
         raise ValueError("Invalid cached Corner model")
-    model = orjson.loads(raw)
-    return AtomisticModel(
-        [Atom(**a) for a in model["atoms"]],
-        [tuple(edge) for edge in model["bonds"]],
-        model["warnings"],
-    )
+    return decode(orjson.loads(raw))

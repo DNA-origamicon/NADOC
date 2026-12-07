@@ -4,8 +4,6 @@ import os
 import pickle
 import struct
 from multiprocessing.shared_memory import SharedMemory
-from pathlib import Path
-from dataclasses import asdict
 from time import monotonic
 
 import orjson
@@ -13,88 +11,70 @@ from backend.api.part_verification_worker import VerificationWorker, _BoundedInp
 
 
 def evaluate(design, key):
-    from backend.library.corner_runtime_store import save, load
+    from backend.library.corner_runtime_store import save, load, key_for
+    from backend.library.corner_validated_result import publish
+    from backend.api.corner_library_preview import run
     from backend.api.corner_background_geometry import geometry
-    from experiments.corner_lookup_fast import FastLookup
-    from experiments.corner_lookup import lookup_screen, LookupNeedsNativeFit
-    from experiments.corner_lookup_repair import repair
     from backend.core.atomistic import build_atomistic_model
+    from scripts.study_corner_angle_library import audit
+    from experiments.corner_lookup_repair import repair
+    from backend.api.corner_completion import COMPLETE_STATUSES, NATIVE_SCOPE, native_angle_advisory
 
+    if key != key_for(design):
+        raise ValueError('Corner worker provider changed')
+    existing = load(key)
+    if existing and existing['status'] in COMPLETE_STATUSES:
+        return {'status': 'verified', 'issues': [], 'corner_status': existing['status'], 'reused_cache': True}
+    from backend.core.scaffold_corner_preservation import source_key
+    if source_key(design) is not None:
+        from backend.api.scaffold_corner_display import evaluate_preserved
+        return evaluate_preserved(design, key)
     start = monotonic()
-    table = Path(__file__).resolve().parents[1] / "library/corner_tables/square-v1"
-    provenance = {"method": "native", "table": None}
+    def validated(model, verdict, provenance):
+        publish(design, model, verdict, provenance, key=key)
     try:
-        lookup = FastLookup(root=table, donors=table / "no-donors")
-        model = lookup.build(design)
-        provenance = {
-            "method": "exact-lookup",
-            "table": lookup.input_hashes,
-            "matches": lookup.events,
-        }
-    except ValueError as error:
-        if not isinstance(error, LookupNeedsNativeFit) and not str(error).startswith("LOOKUP_MISS:"):
-            raise
-        save(
-            key,
-            {
-                "status": "refining",
-                "geometry": (load(key) or {}).get("geometry"),
-                "detail": ("Additional strand geometry requires native fitting."
-                           if isinstance(error, LookupNeedsNativeFit)
-                           else "No exact compatible lookup; fitting corner geometry."),
-                "elapsed_seconds": monotonic() - start,
-            },
-        )
-        model = build_atomistic_model(design)
-    preview = geometry(design, model)
-    save(
-        key,
-        {
-            "status": "checking",
-            "geometry": preview,
-            "provenance": provenance,
-            "detail": (
-                "Lookup placement found. "
-                if provenance["method"] == "exact-lookup"
-                else "Placement fitted. "
-            )
-            + "Checking contacts, rings, bonds and angles.",
-            "elapsed_seconds": monotonic() - start,
-        },
-    )
-    screen = lookup_screen(design, model)
-    if not screen["passed"]:
-        save(
-            key,
-            {
-                "status": "refining",
-                "geometry": preview,
-                "provenance": provenance,
-                "detail": "Refining corner geometry after a failed check.",
-                "elapsed_seconds": monotonic() - start,
-            },
-        )
-        # A native fit is an alternative to incompatible assembled lookup seams.
-        if provenance["method"] == "exact-lookup":
-            model = build_atomistic_model(design)
-            provenance["fallback"] = "native"
+        result = run(design, None, lambda event: None, on_validated=validated, preview=False)
+        if result['status'] == 'verified':
+            return {**result, 'corner_status': 'validated'}
+        reason = result['score']['geometry']
+    except Exception as error:
+        # Other junction types may need native construction; corrupt/missing
+        # tables are explicit misses, never justification to weaken the audit.
+        reason = str(error)[:500]
+    save(key, dict(status='refining', geometry=(load(key) or {}).get('geometry'),
+        detail='Compact lookup needs native fallback. ' + reason,
+        elapsed_seconds=monotonic()-start))
+    model = build_atomistic_model(design)
+    verdict = audit(design, model)
+    if native_angle_advisory(verdict):
+        from backend.api.corner_validation_diagnostics import bridge_angles
+        # This is the unchanged native reconstruction, not a failed library or
+        # repair candidate. Keep the strict verdict and don't publish a model.
+        save(key, dict(status='complete', validation_scope=NATIVE_SCOPE,
+            geometry=geometry(design, model), screen=verdict['strict'],
+            diagnostics={'bridge_angles': bridge_angles(design, model)}, retryable=False,
+            provenance=dict(method='native-fallback', reason=reason, repair_events=[]),
+            detail='Native structural checks complete. Bond-angle deviations retained as diagnostics.',
+            elapsed_seconds=monotonic()-start))
+        return {'status': 'verified', 'issues': [], 'corner_status': 'complete'}
+    events = []
+    if not verdict['passed']:
         model, events = repair(design, model)
-        provenance["repair_events"] = events
-        screen = lookup_screen(design, model)
-    value = {
-        "status": "validated" if screen["passed"] else "issues",
-        "geometry": geometry(design, model),
-        "screen": screen,
-        "provenance": provenance,
-        "elapsed_seconds": monotonic() - start,
-        "detail": "Corner geometry checked."
-        if screen["passed"]
-        else "Corner geometry needs review; automatic refinement did not clear every issue.",
-    }
-    if screen["passed"]:
-        value["model"] = asdict(model)
-    save(key, value)
-    return {"status": "verified", "issues": [], "corner_status": value["status"]}
+        verdict = audit(design, model)
+    provenance = dict(method='native-fallback', reason=reason, repair_events=events,
+                      timings={'total_ms': 1000*(monotonic()-start)})
+    if verdict['passed']:
+        validated(model, verdict, provenance)
+    else:
+        from backend.api.corner_validation_diagnostics import bridge_angles, failure_detail
+        angles = bridge_angles(design, model) if verdict['strict'].get('bridge_angles_pass') is False else None
+        save(key, dict(status='issues', retryable=False, geometry=geometry(design, model),
+            screen=verdict['strict'], provenance=provenance,
+            diagnostics={'bridge_angles': angles}, detail=failure_detail(verdict, angles),
+            elapsed_seconds=monotonic()-start))
+    return {'status': 'verified', 'issues': [],
+            'corner_status': 'validated' if verdict['passed'] else 'issues',
+            'timings': provenance['timings']}
 
 
 def _run(input_name, input_size, output_name):
@@ -122,6 +102,7 @@ def _run(input_name, input_size, output_name):
                     {
                         **(load(key) or {}),
                         "status": "issues",
+                        "retryable": True,
                         "detail": str(error)[:2048],
                     },
                 )

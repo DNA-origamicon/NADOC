@@ -8,6 +8,7 @@
 import { selectedStrandIds } from '../scene/selection_model.js'
 import { countCoeditingSiblings } from '../ui/sync_badge.js'
 import { docHeadersFor, getDocId } from '../shared/doc_id.js'
+import { createDesignRefreshQueue } from './design_refresh_queue.js'
 
 export function initCrossTabSync({
   api,
@@ -26,6 +27,11 @@ export function initCrossTabSync({
   let syncingSelection = false
   let lastAnnouncedDesignId = null
   let docClobberWarned = false
+  const refreshQueue = createDesignRefreshQueue({
+    getDesign: options => api.getDesign(options),
+    getGeometry: ids => api.getGeometry(ids),
+    setReloading: value => lifecycleSync.setReloadingFromSSE(value),
+  })
 
   function renderEditorDropdown() {
     const dropdown = document.getElementById('editor-tab-dropdown')
@@ -139,19 +145,15 @@ export function initCrossTabSync({
       const changedHelixIds = Array.isArray(data.changed_helix_ids)
         ? data.changed_helix_ids.filter(Boolean)
         : []
-      const metadataOnly = geometryUnchanged || data.metadata_only === true
       const startedAt = performance.now()
       const mode = geometryUnchanged
         ? 'design-only'
         : changedHelixIds.length ? `design+partial-geometry(${changedHelixIds.length})` : 'design+geometry'
       syncBadge.syncLog('info', 'BC-SYNC-START', `${mode} source=${source?.slice(0, 8) ?? '?'}`)
       console.info(`[cross-tab-sync] start ${mode}`, { source })
-      lifecycleSync.setReloadingFromSSE(true)
       try {
-        await api.getDesign({ metadataOnly })
-        if (!geometryUnchanged) await api.getGeometry(changedHelixIds.length ? changedHelixIds : null)
+        await refreshQueue.request(data)
       } finally {
-        lifecycleSync.setReloadingFromSSE(false)
         const elapsedMs = Math.round(performance.now() - startedAt)
         syncBadge.syncLog('info', 'BC-SYNC-END', `${mode} ${elapsedMs}ms`)
         console.info(`[cross-tab-sync] end ${mode} ${elapsedMs}ms`, { source })
@@ -206,6 +208,7 @@ export function initCrossTabSync({
     announceDocumentPresence,
     refreshCoediting,
     dispose() {
+      refreshQueue.dispose()
       unsubscribeStore?.()
       unsubscribeBroadcast?.()
     },

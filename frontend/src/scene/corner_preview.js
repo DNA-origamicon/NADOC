@@ -64,6 +64,7 @@ export function createCornerPreview({ scene, getLiveRoot, onFullBuilt, helixDisp
     } catch (error) { disposeRoot(next); throw error }
   }
   function full(component) {
+    const started = performance.now()
     if (component?.component_kind !== 'corner-preview-dna' || component.component_version !== 1)
       throw new Error('Unsupported Corner preview display.')
     const next = new THREE.Group(); next.name = 'corner-full-preview'
@@ -97,6 +98,9 @@ export function createCornerPreview({ scene, getLiveRoot, onFullBuilt, helixDisp
       if (guide) addPlane(next, guide)
       install(next, true); palette = token; lastGuide = guide
       onFullBuilt?.({ root: next, native, extras, connections, lines })
+      performance.clearMeasures('nadoc.corner.preview.full')
+      performance.measure('nadoc.corner.preview.full', { start: started, end: performance.now(),
+        detail: { source: component.placement_source ?? 'native', nucleotides: component.nucleotides.length } })
     } catch (error) { disposeRoot(next); _resetStapleColorPins(token); throw error }
   }
   return { guide, full, installDisplay: next => install(next, true), clear, dispose: clear }

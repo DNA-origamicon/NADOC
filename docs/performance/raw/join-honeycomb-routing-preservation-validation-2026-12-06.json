@@ -1,0 +1,132 @@
+{
+  "approval": "Approve guarded corner preservation",
+  "approval_reply": "call_1ada32bb4cdb4fc688af3a60007e15d3 item 0",
+  "production_report": "docs/performance/join_honeycomb_routing_preserved.md",
+  "focused_backend": {
+    "passed": 82,
+    "commands": [
+      {
+        "command": "just test-focused tests/test_join_honeycomb_routing.py",
+        "passed": 5
+      },
+      {
+        "command": "just test-focused tests/test_scaffold_corner_preservation.py",
+        "passed": 5
+      },
+      {
+        "command": "just test-focused tests/test_atomistic_cache.py",
+        "passed": 10
+      },
+      {
+        "command": "just test-focused tests/test_part_history_verification.py",
+        "passed": 29
+      },
+      {
+        "command": "just test-focused tests/test_join_after_extrusion.py",
+        "passed": 2
+      },
+      {
+        "command": "just test-focused tests/test_corner_scaffold_router.py -k native_corner_routes_and_replays",
+        "passed": 4
+      },
+      {
+        "command": "just test-focused tests/test_display_result_cache.py",
+        "passed": 13
+      },
+      {
+        "command": "just test-focused tests/test_corner_background.py",
+        "passed": 9
+      },
+      {
+        "command": "just test-focused tests/test_corner_handoff.py",
+        "passed": 5
+      }
+    ],
+    "scope": "Current-task native integration, replay, geometry, cache, background worker and shared square/Corner consumers. Broad suite not run."
+  },
+  "browser": {
+    "command": "NADOC_T_JOIN_HONEYCOMB=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 bash scripts/validation_guard.sh .venv/bin/python -m scripts.run_join_t_e2e",
+    "result": "1 passed (3.6m)",
+    "scratch": "/tmp/nadoc-join-t-1smthh9q",
+    "checks": [
+      "magnetic cluster and hull face selection",
+      "HC half-depth and maximum depth",
+      "30-degree roll width rejection; 180-degree roll accepted",
+      "native Full preview and Apply; zero preview clashes/piercings",
+      "Seamless specific atomic rejection",
+      "Seamed one scaffold; retained Join bonds; recorded preservation version",
+      "120-degree prior failure recovered with independent replay",
+      "120-degree background status validated before screenshot",
+      "read-only saved HC control loaded and visually inspected"
+    ],
+    "images_reviewed_and_pruned": [
+      {
+        "path": ".development-artifacts/corner-t-join-20261204/honeycomb-routed.png",
+        "sha256": "7211bee501414d0c700baed2ab9a1db0bb997857a407bdba9a4a3426392df7a8",
+        "bytes": 429591,
+        "inspection": "120-degree Full T Join and F1-F6 history visible; both beams and corner junction rendered. Background status was explicitly validated before capture."
+      },
+      {
+        "path": ".development-artifacts/corner-t-join-20261204/honeycomb-saved-control.png",
+        "sha256": "ec74a1365fe6432fb4ae4dc7dbedefefb5efac35a79a95d67f74b682a455a842",
+        "bytes": 220088,
+        "inspection": "Existing 12-helix HC Corner file and F1-F5 history visible. Normal checking toast (queued) at capture, without provider-change error. This is a display/control load check, not completed geometry qualification of that legacy control."
+      }
+    ],
+    "source_control": "workspace/Shared Designs/Corner Studies/Scaffold Routing/HC 6HB - 60deg - scaffold routed.nadoc",
+    "source_control_sha256": "b2d0b2ab143c786dd6e3cf8c36dac42fc7dad8c8715ba8c40d6b87d5d385028e",
+    "original_source_unchanged": true,
+    "owned_scratch_removed": true,
+    "owned_ports_closed": true
+  },
+  "failed_attempts": [
+    {
+      "stage": "Initial integration",
+      "failure": "Virtual helix Design copy lost pending source context",
+      "fix": "Retain original Design identity for preservation and verify exact approved oracle"
+    },
+    {
+      "stage": "Historical-cursor regression",
+      "failure": "Existing recorder leaves historical edit unverified",
+      "fix": "Atomic rejection until Latest; regression covers unchanged state and undo"
+    },
+    {
+      "stage": "Display cache checks",
+      "evidence": ".development-artifacts/join-honeycomb-routing-diagnosis/cache-baseline-comparison.json",
+      "fix": "Exercise fallback cache explicitly; bound concurrent WAL startup retry to existing 100 ms budget"
+    },
+    {
+      "stage": "First browser",
+      "result": "Automation passed but visual review found provider-change warning",
+      "evidence": ".development-artifacts/join-honeycomb-routing-diagnosis/preservation-browser-first-review.json"
+    },
+    {
+      "stage": "Second browser",
+      "result": "Explicit background-status assertion failed: provider changed",
+      "evidence": ".development-artifacts/join-honeycomb-routing-diagnosis/preservation-browser-second-attempt.json",
+      "cause": "Identical files imported via frontend/../backend hash differently from canonical worker imports",
+      "fix": "Resolve dependency paths before hashing; retain content checks and verify two interpreter launch locations"
+    }
+  ],
+  "static_checks": {
+    "ruff": "Passed for explicitly selected current-task Python source/test/harness paths",
+    "diff_check": "passed for current-task tracked changes"
+  },
+  "implementation": {
+    "sha256": "8ee76bd91a05504a0906776d6002ee941f2dab8c851cfb7992dcc725676c2f8a",
+    "archive": ".development-artifacts/join-honeycomb-routing-diagnosis/preservation-final-implementation.tar.gz",
+    "archive_sha256": "c6d32409c3f86ac486fb4c69475545c725a4e7b73132d0d61969b6d01280b5f0",
+    "bytes": 6517266,
+    "scope": "Final post-integration display/cache provider and focused test source. Benchmark source archives and frozen native process inputs remain separately retained."
+  },
+  "implementation_manifest": ".development-artifacts/join-honeycomb-routing-diagnosis/preservation-final-implementation.json",
+  "implementation_unchanged_during_final_app_check": true,
+  "main_js_task_loc_delta": 0,
+  "benchmark_revision_limit": "41-case routing times predate final display/background-cache wiring; final native120 exact-oracle and app regressions cover that wiring. See production report for intermediate guard revisions.",
+  "remaining_limits": [
+    "41 Seamless inputs remain infeasible under existing retained-bond/end-only/one-period constraints",
+    "28 other Join configurations have no valid applied Join to route",
+    "Ordinary crossover interpolation still contains pre-existing bonds above 0.200 nm; geometry screens are not equilibrium validation",
+    "Finite sampled cross-sections, angles, positions and phase pairs; arbitrary later edits remain unqualified"
+  ]
+}

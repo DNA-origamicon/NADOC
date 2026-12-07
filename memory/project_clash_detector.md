@@ -9,6 +9,36 @@ metadata:
 
 # Design-layer steric-clash detector (shipped 2026-07-08)
 
+## December 6 — straight HC comparison rules out distant Join distortion
+
+Saved HC2 2641c2fc…5740: 64 ordinary OP1–O5′ contacts in side beam, 54 in end.
+Recorded F2→F3 replay: 122,680 shared atoms outside new linkers unchanged after
+removing cluster rigid poses; all 240 changed atoms are five linker atoms at
+each of 48 new connections. Pre-Join crossover records=0. Native straight
+14hb controls (140/105bp input, seamed Autoscaffold→Autostaple) give83/59 contacts.
+Exact local control reproduces worst H22bp49 O5′–H23bp48 OP1 separation0.05963nm
+and all79 junction atoms to numerical precision with matching chemistry.
+Do not blame these widespread contacts on Join moving ordinary helix geometry.
+The former "general paired-staple placement defect" interpretation is withdrawn:
+the user identifies this as accepted simulation geometry. Fully routed controls
+now reproduce all284 staple crossovers and all118 contact pairs exactly; see
+docs/performance/hc2_routed_baseline_comparison.md and
+feedback_join_validation_preserve_baseline.md. Separate Corner piercing remains open.
+Figure/process/evidence: docs/performance/hc2_extrusion_comparison.md.
+
+## December 6 — distinguish toggle counts from atom-contact audits
+
+HC2 exposes a terminology mismatch: the exact Clash endpoint on saved source
+2641c2fc…5740 returns2 backbone clashes/2piercings, while an atom audit of that
+same display model returns118 heavy-atom contacts/2piercings. The red overlay
+uses posed O5′ beads<0.65nm with straight separation>2.0nm; the separate heavy-
+atom screen uses<0.08nm and excludes1-/2-bond neighbors. It includes phosphate
+contacts inside otherwise designed lattice proximity. Do not promise that
+heavy-atom contact counts appear in the Clash legend, including in atomistic
+representation. User challenged the earlier118 “clashes” report; terminology
+is corrected without changing either detector. See
+docs/performance/hc2_routing_diagnosis.md and its endpoint comparison receipt.
+
 ## November 2 performance follow-up (ISSUE-166)
 
 `ring_piercing_scan.py` precomputes centroid-fan triangles and tests candidates in
@@ -118,3 +148,23 @@ side `{helix_id, bp_index, direction, position:[x,y,z]}`, nearest-first.
   the current native bead pairs without changing either distance threshold.
 
 Related: [[project_cando_fem]], feedback [[feedback_display_toggle_visual_verify]].
+
+## December 6, 2026 — user-authorized atomistic toggle
+
+The toggle and `/design/clashes` now use `atomistic_clash_display.py` on the actual
+display atom model, with a strict distance <0.037 nm and bond-graph 1–2/1–3
+exclusions. No straight reference is generated. The earlier coarse core function
+remains for legacy callers; the straight-vs-posed rule above no longer describes
+the toggle. Red markers use actual offending atom coordinates, including inserts.
+Ring piercing remains a separate report on the same atom model.
+
+Literature: MolProbity serious clashes use >0.4 Å van der Waals overlap, not an
+absolute center distance or a guaranteed simulation-failure criterion
+(https://pmc.ncbi.nlm.nih.gov/articles/PMC2803126/). The user explicitly chose a
+25%-of-bond-length fallback. Premilat & Albiser (1983), Figure 1 p1902
+(https://pmc.ncbi.nlm.nih.gov/articles/PMC325843/?page=6), lists B-DNA backbone/
+glycosidic reference lengths. The median computed over its 13 listed bond types
+is 1.48 Å; one quarter is 0.37 Å = 0.037 nm. This is a computed reference median,
+not a published population median across all DNA bonds. The transcribed table
+is in the detector module. This intentionally detects severe near-coincidence;
+it is not comprehensive steric validation or a NAMD/oxDNA viability prediction.

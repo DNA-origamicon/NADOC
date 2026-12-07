@@ -380,9 +380,11 @@ def _route_component_impl(design, result_type, *, seams=True, centered=False, bo
             solution = connected_incumbent
             extension_refined = False
         if solution.x is None:
-            raise RoutingIntegrityError(
-                f"No complete scaffold route preserving every {bond_label} bond was found."
-            )
+            from backend.core.scaffold_route_failures import routing_failure
+            raise RoutingIntegrityError(routing_failure(
+                solution, bond_label=bond_label, seams=seams, design=design,
+                edges=edges, junctions=junctions, originals=originals,
+            ))
         if optimized and solution.status != 0 and not bounded:
             raise RoutingIntegrityError(
                 f"Corner routing optimization stopped: {solution.message}; design unchanged."

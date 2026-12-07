@@ -4354,6 +4354,7 @@
               <button class="dropdown-item" id="menu-help-nanobase-inventory">Nanobase publication inventory…</button>
               <button class="dropdown-item" id="menu-help-image-evaluation">Reconstruct from Article…</button>
               <button class="dropdown-item" id="menu-help-generate-design">Generate design…</button>
+              <button class="dropdown-item" id="menu-help-corner-phases">Corner solutions · bp transitions…</button>
               <button class="dropdown-item" id="menu-help-t-junctions">T-junction routing previews…</button>
               <button class="dropdown-item dropdown-item--toggleable" id="menu-help-connectivity" aria-pressed="false" title="Preview nanoparticle connectivity using shared-section bundle splits.">Connectivity<span class="menu-toggle-pill"></span></button>
               <button class="dropdown-item" id="menu-help-cpd-progress">CPD progress…</button>
@@ -7633,7 +7634,7 @@
               <svg width="16" height="10" viewBox="0 0 16 10" fill="none"><rect x="1" y="2" width="9" height="6" rx="1" fill="none" stroke="currentColor" stroke-width="1.2"/><text x="5.5" y="7.5" font-size="5.5" font-weight="bold" font-family="sans-serif" fill="currentColor" text-anchor="middle">A</text><line x1="10" y1="5" x2="15" y2="5" stroke="currentColor" stroke-width="1.2"/><line x1="13" y1="3" x2="15" y2="5" stroke="currentColor" stroke-width="1.2"/><line x1="13" y1="7" x2="15" y2="5" stroke="currentColor" stroke-width="1.2"/></svg>
               <span class="sf-label-text">ovhg</span>
             </button>
-            <button class="sf-btn vt-btn" data-vt="clashes" title="Highlight backbone clashes and bonds piercing nucleotide rings">
+            <button class="sf-btn vt-btn" data-vt="clashes" title="Highlight nonbonded atom proximity below 0.037 nm and bonds piercing nucleotide rings">
               <svg width="16" height="10" viewBox="0 0 16 10" fill="none"><line x1="3" y1="2" x2="8" y2="5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><line x1="13" y1="2" x2="8" y2="5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><circle cx="8" cy="5.5" r="2.2" fill="none" stroke="currentColor" stroke-width="1.2"/><line x1="6.6" y1="4.1" x2="9.4" y2="6.9" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><line x1="9.4" y1="4.1" x2="6.6" y2="6.9" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
               <span class="sf-label-text">clash</span>
             </button>
@@ -7743,10 +7744,10 @@
 
           <div id="clash-legend" role="status" aria-label="Clashes and piercings">
             <div class="cl-row cl-clash"><span class="cl-dot" aria-hidden="true"></span><span id="clash-legend-text">Clashes —</span></div>
-            <small>Clash: backbone overlap caused by a fold or deformation</small>
+            <small>Clash: nonbonded atoms closer than 0.037 nm</small>
             <div class="cl-row cl-piercing"><span class="cl-diamond" aria-hidden="true"></span><span id="piercing-legend-text">Piercings —</span><span id="piercing-check-progress" hidden aria-label="Piercing check progress"><span class="piercing-check-spinner" aria-hidden="true"></span><span id="piercing-check-percent">0%</span></span></div>
             <small>Piercing: a bond passes through a nucleotide ring</small>
-            <small>Design geometry · markers show involved bases</small>
+            <small>Design geometry · red atoms, cyan pierced bases</small>
             <small id="clash-legend-status"></small>
           </div>
 

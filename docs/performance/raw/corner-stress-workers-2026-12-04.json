@@ -1,0 +1,49 @@
+{
+  "workers": 8,
+  "evidence_root": ".development-artifacts/corner-stress-worker-comparison-v1/workers-8",
+  "reason": "Lowest identical32case batch time among stable configurations with matching scientific outcomes",
+  "results": [
+    {
+      "workers": 8,
+      "completed": 32,
+      "total": 32,
+      "elapsed_seconds": 378.42132622000645,
+      "cases_per_hour": 304.4225893680872,
+      "peak_gib": 10.693401336669922,
+      "minimum_host_available_gib": 12.922962188720703,
+      "abort": null,
+      "stable": true,
+      "counts": {
+        "passed": 29,
+        "failed": 3
+      },
+      "scientific_matches_reference": true
+    },
+    {
+      "workers": 14,
+      "completed": 0,
+      "total": 32,
+      "elapsed_seconds": 25.673330344987335,
+      "cases_per_hour": null,
+      "peak_gib": 15.058975219726562,
+      "minimum_host_available_gib": 9.31960678100586,
+      "abort": "Stopped before16GiB hard limit: sampled usage exceeded15GiB",
+      "stable": false,
+      "counts": {},
+      "evidence_root": ".development-artifacts/corner-stress-worker-comparison-v2/workers-14"
+    },
+    {
+      "workers": 16,
+      "completed": 0,
+      "total": 32,
+      "elapsed_seconds": 25.31699278499582,
+      "cases_per_hour": null,
+      "peak_gib": 15.018852233886719,
+      "minimum_host_available_gib": 9.040241241455078,
+      "abort": "Stopped before16GiB hard limit: sampled usage exceeded15GiB",
+      "stable": false,
+      "counts": {},
+      "evidence_root": ".development-artifacts/corner-stress-worker-comparison-v2/workers-16"
+    }
+  ]
+}

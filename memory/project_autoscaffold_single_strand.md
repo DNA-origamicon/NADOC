@@ -9,6 +9,26 @@ metadata:
 
 # Single-scaffold routing
 
+## HC Join guarded preservation — 2026-12-06
+
+Explicit approval after the A/B review promoted matching-anchor Corner reuse.
+New native Seamed/Seamless HC Join commands record join_corner_preservation1 and
+join_geometry_validation1. Sources rebuild from actual upstream commands; only
+Corner-owned movable atoms can copy, with unchanged identities/links and rigid
+anchors <=1e-9nm. Whole-model clashes/piercings and restored-atom bonds <=0.2nm
+are checked before commit. Physical-reference donors are refused. Older commands
+retain their original placement. Full/partial views use the same guarded atoms.
+Historical-cursor routing is refused until Latest; unsafe requests retain exact
+history and undo state. No geometry lock or phase constant changed.
+
+All41 applied HC cases pass Seamed with one covering scaffold and independently
+replayed histories; all8 former piercing failures recover. Seamless41/41 proves
+infeasible under retained bonds/end-only turns/one-period bounds; errors identify
+forced loops when possible. Unjoined HC6 beams remain positive controls for both
+modes. Median Seamed command9.540s,max18.422s. Ordinary crossover long bonds and
+legacy fitter roundoff sensitivity remain; no equilibrated-geometry claim.
+See docs/performance/join_honeycomb_routing_preserved.md and its A/B review link.
+
 ## End-turn boundaries after oblique Join — 2026-12-05
 
 New native Autoscaffold commands record corner_routing7. An end turn classified
@@ -32,6 +52,21 @@ scaffold across the connected beams. Old commands keep their explicit recorded
 connection selection. T-shape3 was rebuilt with two automatic named extrusion
 clusters, Join-owned placement, then one seamless scaffold through all 32
 helices. See `tests/test_join_after_extrusion.py` and `docs/cluster_join.md`.
+
+## Full Revolute spans — 2026-12-02
+
+Revolute creates unrouted precursors and geometry only. Recorded Autoscaffold
+commands carry `revolute_periodic: 1`: after the existing seamed/matched router,
+`revolute_scaffold.bind_scaffold_caps` checks equal lattice-periodic scaffold
+spans on each full Revolute and binds its scoped Bend window/curvature to those
+caps. The radius adjustment is previewed before mutation in the shared NADOC Cancel/Proceed dialog (3D and cadnano). Proceed is pinned to the preview revision and routing seed; Cancel leaves history unchanged. Autostaple separately offers Yes/No seam staples, recording an independent `route-for-polymerization` row scoped with `revolute_only: true`.
+Staple strands and loop/skip marks remain unchanged. Full rings require an
+independent routing group and matched ends; seamless routing is refused for
+that intent. Partial arcs and ordinary designs retain existing behavior.
+Full Autostaple, Route for Polymerization and Add Loops/Skips remain separate
+recorded operations with unchanged algorithms. Older scaffold commands without
+the flag retain their original deformation behavior. See `docs/revolute.md`
+and `tests/test_revolute_routing.py`, including independent replay and history seek.
 
 ## Topic navigation and current boundaries
 

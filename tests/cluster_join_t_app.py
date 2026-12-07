@@ -9,7 +9,7 @@ router = APIRouter()
 
 
 @router.post('/api/test/corner-t/source')
-def source():
+def source(joined_angle: float | None = None):
     import os
     from backend.api import headless_build as hb
     from backend.api.doc_context import _skip_geometry
@@ -19,7 +19,11 @@ def source():
         if os.environ.get('NADOC_T_JOIN_HONEYCOMB') == '1':
             from tests.test_join_honeycomb import native_source
             with hb.scratch_session(LatticeType.HONEYCOMB):
-                design, _, _ = native_source()
+                if joined_angle is None:
+                    design, _, _ = native_source()
+                else:
+                    from tests.test_join_honeycomb_routing import joined
+                    design = joined(joined_angle)
             state.load_design(design)
             return _design_response_with_geometry(design, validate_design(design))
         with hb.scratch_session(LatticeType.SQUARE):
@@ -43,6 +47,17 @@ def audit():
     from backend.core.models import Design
     design = Design.model_validate_json(state.get_or_404().model_dump_json())
     return assess_part_history(design, execute=execute, dependencies=dependencies)
+
+
+@router.post('/api/test/corner-t/saved-hc-control')
+def saved_hc_control():
+    """Read an existing native .nadoc for display regression; never overwrite it."""
+    from pathlib import Path
+    from backend.core.models import Design
+    path = Path(__file__).resolve().parents[1] / 'workspace/Shared Designs/Corner Studies/Scaffold Routing/HC 6HB - 60deg - scaffold routed.nadoc'
+    design = Design.model_validate_json(path.read_text())
+    state.load_design(design)
+    return _design_response_with_geometry(design, validate_design(design))
 
 
 app.router.routes[:0] = router.routes

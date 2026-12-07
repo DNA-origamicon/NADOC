@@ -1,3 +1,139 @@
+## Full HC angle/phase campaign — 2026-12-06 (running)
+
+User grant: “A/B testing authorized for this expanded HC Join/Corner panel”.
+1,050 combinations: angle30..150 by5, bp105..125, depth.5/1, HC2 fourteen-helix
+cross-section, facehc-6/roll0; Crossbar224bp/Stem189bp preserve HC phase and avoid
+short material. Every applied case uses Join -> Seamed Autoscaffold -> Full
+Autostaple, exact Clash-toggle/ring reports at each stage and independent native
+history replay. Separate replay observes skipped staple sites; never instrument
+timed routing. Canonical1HB data already cover every angle; isolated provider
+expands Join's five-angle guard, unchanged fitting/thresholds. Existing five
+seed shards byte-identical. Native controls:210 supported plus840 explicit
+unsupported-angle records; unsupported is not geometrically impossible.
+
+Frozen runtime/inputs/results:
+.development-artifacts/hc-join-full-panel-20261206-v3. Initially four workers;
+user subsequently requested maximum useful concurrency. Active execution is
+acceleration-v2: ceiling32, staged ramp, at least1,152MiB reserved per worker,
+4GiB host reserve,22GiB admission/24GiB emergency scope, shared validation lock.
+Initial ramp reached16 workers but triggered14 native atomistic-memory admission
+rejections. Those complete attempts are archived in acceleration-v1/resource-retries;
+v2 reruns them and waits for the unchanged native allocation guard instead of
+failing on contention. Solver, thresholds and geometry remain frozen. All1,446
+pre-acceleration results byte-identical; mixed concurrency/waits explicitly recorded.
+Seven scheduler checks passed. Current watcher/receipts live in acceleration-v2,
+not the superseded root or v1 watcher. Qualification requeued in launch-process-v4.json.
+V2 startup verified16/16 routed, including all14 resource retries;16 active workers,
+about14 CPU cores sampled,19.46GiB host RAM used/11.05GiB available, no OOM/limit hits.
+V2 first timed checkpoint acknowledged token63c4e7802353484d9927dad345ba1c57:
+sealed721/1050 expanded decisions,704routed/16Join rejects/1old routing timeout.
+All83completed v2 cases routed;16workers active. Post-staple244cases/707ring hits,
+none afterJoin/SC; rawtoggle4432poststaple markers need queued reference audit.
+Qualification waiter1405636 confirmed onflock; no heavy follow-up overlap.
+Checkpoint docs/performance/raw/hc-join-full-panel-checkpoint-acceleration-v2-10pct.*.
+V2 25%-time wake acknowledged same token; sealed851/1050,834routed/16Join rejects/
+1old timeout. All213v2cases routed,16active/max17,zero memory PSI;~6.9cases/min.
+Post-staple299cases/879ring hits;noneafterJoin/SC.115/120/125all42routed.
+Read-only rejection detail:5geometry rejects have ONLY short-connector conflict
+links (30°bp112/116/117/122,35°bp111;all depth.5),1–4rings,zero native atom
+contacts,maxbond.164–.192nm.11other30°.5cases fail all9short offsets;nativecatch
+conflatescoverage/polarity/contour, so diagnostic exception tracing remains needed.
+Search stops after9–11trials on configured offset/insert exhaustion, not64cap;
+no impossibility proved. Exact saved evidence acceleration-v2/rejection-detail-25pct.json.
+Keep short-connector diagnosis pending alongside queued Corner/canonical fitting.
+V2 50%-time wake acknowledged:expanded1050/1050finished,1033routed/16short-Join
+rejects/1old80°timeout;1034appliedhistoriesverified.388poststaplecases/1242rings,
+zeroafterJoin/SC.36/210nativecontrolsfinished;allroutedandstagecounts matchexpanded.
+Mainnowrunningnativecontrols,17active/max18. Completephasefigure inperformancefigures.
+Worst22rings at140°/.5/bp117 added to queuedqualification (22unique contexts).
+Frozenqualifier_v3 changes ONLYplan;nonselectionASTidenticalv2. Newwaiter1463529,
+qualification/context-v1/launch-process-v5.json;originalrecipe/adapterretained.
+Currentmainwatcher remainsacceleration-v2,token63c4e7802353484d9927dad345ba1c57.
+Main terminalcomplete acknowledged:2100records;1033expanded+210native routed,
+16Joinrejected/1oldroutingtimeout/840nativeunsupported. All210controlstagecounts
+match expanded. Accelerated622cases85.55min,peak18workers. Publication ofrequested
+native120°depth1bp111example queuedaheadqualification; orchestration in
+.development-artifacts/hc120-piercing-example/run_and_resume.py automatically
+requeues qualifier aslaunch-process-v6.json afterpublication. Keep original22case
+repairqualification and11shortconnector exceptiondiagnoses pending.
+Requestedexample published .nadoc-workspace/Join Tests/T-shape_HC_120deg_pierce.nadoc;
+7commands independently verified and saved/reopened, welcome/library lists it.
+Known1poststaplepierce retained;exact28Cornerseam bondreview explains20.3358%forced
+junction fraction;0edges>1.2nm. Evidence .development-artifacts/hc120-piercing-example.
+Qualification HC2verified:baseline2rings,canonical0,multistart0;118contacts/2rawmarkers
+unchanged;independent coordinate deltas0. Qualification nowresumesv4 via
+launch-process-v7.json,verifiedHC2retained,currentHC1;22cases. No productionpromotion.
+Qualification10%wake token e05c707c5736437b896e3f7d0d4d3a26 acknowledged:4/22
+verified comparisons,HC2canonical/native2→0;HC1afterbothrouters0;80°bp108d1serial
+retry STILLtimesout38.089s,notfullyrouted;30°bp123d.5native multistart5→0.
+Canonical30case hasNO donor:target8insertbases,30shardlengths1–3,150lengths1–5.
+HC2referenceaudit ONLYstraightCornerrefitdisabled:rawmarkers2→0 withposedcoords
+unchanged;straight2.924nm becomes.601nm forH24/H16bp90–91. Productionunchanged.
+All4independentregenerationdeltas0;qualifiedpartialroutingmustnotcountassuccess.
+Do not overlap heavy follow-up tests. Expected milestone timers10/25/50/75/100%
+and terminal events use codex queue to originating thread. Wake delivery was
+verified and acknowledged (wake-test-ack.json); no periodic model polling.
+Full run initially estimated13h. Solo30/90/120/150 pilots all applied/routed;
+120/150 develop ring hits after Autostaple. Raw Clash markers sometimes name
+same-helix adjacent bases: audit straight reference before interpreting defects.
+Four early30°/.5 rejections hit short-connector insert bounds; another has4rings.
+These observations are not whole-grid conclusions. Report:
+docs/performance/hc_join_full_panel.md. General Corner qualification/promotion
+remain pending; source documents and production providers unchanged.
+
+First timed checkpoint:195/1050 expanded decisions,179 routed/replayed,16 Join
+rejections (all depth.5). All routed cases have0rings after Join and F6;
+81/179 develop245Corner-associated hits after Full Autostaple.11 failures report
+short-connector incompatibility within8inserts/±4bp; trace nested caught errors
+before claiming exact contour/polarity cause.5 reach failing geometry.947/1368
+post-staple raw Clash markers are adjacent same-direction bp on one helix.
+HC2's two markers are H24/H16 bp90–91 reverse; no local deformations/nt poses,
+but the straight reference re-runs Corner projection. Audit before detector edits.
+Draft experiments/hc_canonical_seam_seeds.py aligns canonical sugar frames only
+as initial guesses, retaining target chemistry; syntax-only, not yet qualified.
+Frozen next-study plan in campaign qualification/next-study.json. Snapshot CSV
+and JSON linked in docs/performance/hc_join_full_panel.md.
+
+Second timed checkpoint:474/1050 expanded decisions,457 routed,16 Join rejects,
+one native F6 time limit at80°/depth1/bp108. Join remained applied; failed F6
+retained input, subsequent staple attempt leaves21scaffolds. Not infeasibility.
+171/457 fully routed cases have494 post-staple ring hits; none after Join/F6.
+Every42-case angle40..75 applies/routes. CSV and phase map in same report.
+Serialized follow-up is queued behind main validation lock at campaign
+qualification/context-v1 (launch-process-v2.json). It retries routing failures,
+audits HC2 reference fitting, compares canonical starts/native multistart on
+HC1/HC2 and worst per-depth cases at30/35/60/90/120/150°, plus6 ordinary-Corner
+controls at30/90/150° planes84/90 with both routing commands afterward.
+Frozen new modules hc_canonical_seam_seeds.py/hc_corner_context_repair.py and
+qualify_hc_corner_context_v2.py; recipe pins extension hashes. Clear source and
+donor caches before independent reconstruction. Syntax-checked only so far;
+first runtime qualification failure stops admission and wakes this session.
+
+## HC Join Autoscaffold preservation — 2026-12-06
+
+User explicitly approved guarded corner preservation after the 38-case A/B review
+(reply call_1ada32bb4cdb4fc688af3a60007e15d3 item0). Implemented native version
+join_corner_preservation1 with join_geometry_validation1 for new Seamed/Seamless
+HC End to side routing. Copy only Corner-owned movable atoms, unchanged link/atom
+identity, matching rigid anchors <=1e-9nm; whole-model clashes/piercings and bonds
+on restored atoms <=0.2nm must pass. No physical-reference donors; old commands
+remain unchanged. Actual upstream commands regenerate donors after reopen; no
+atomistic-reference or recovery-snapshot construction shortcut. Full/partial
+geometry and caches follow the version. Historical-cursor routing is atomically
+refused until Latest because the existing recorder leaves it unverified.
+
+All41 distinct applied HC inputs now pass Seamed: one covering scaffold, unchanged
+Join bonds/staples/poses,0clashes/0piercings,independent native replay. All8 original
+piercing failures recover. Seamless41/41 remains proven infeasible under retained
+bonds/end-only turns/current one-period bounds, not general HC impossibility.
+Median Seamed command9.540s,max18.422s,including final acceptance; not a2s result.
+The38-case matrix plus3 earlier samples, exact A/B-oracle regression, unsafe-donor
+and anchor guards are in docs/performance/join_honeycomb_routing_preserved.md.
+The legacy seed fitter still amplifies roundoff; sorting was rejected by the A/B
+review. Ordinary crossover long bonds are unchanged; no chemical-equilibration
+claim. Arbitrary phase-pair/sequence/cross-section and later edits remain finite-
+panel limitations. Original comparison: join_honeycomb_routing_ab.md.
+
 ## Honeycomb manual-testing handoff — 2026-12-05
 
 User accepted the current HC scope for manual exploration. It is already wired

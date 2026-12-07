@@ -92,6 +92,25 @@ or authorization; current user instructions and `CLAUDE.md` take precedence.
 
 All CPD/photoproduct experiments are excluded from general tests under the October 17 user clarification. Use current [scientific-selection policy](../docs/scientific_validation.md). Keep resource serialization and test-session guards; historical flags and timing results below do not override the current scope rule.
 
+## Dedicated checkpointed batches — December 4, 2026
+
+User authorized replacing conservative fixed sweep limits with memory-aware
+admission. The ordinary 6/8 GiB validation defaults and shared serialization lock
+remain. Dedicated resumable campaigns can use an explicitly documented larger
+budget: reserve expected future peaks of active workers, leave host headroom,
+and pause admissions during memory pressure. A hard scope limit is an emergency
+backstop, not an early-stop benchmark criterion. Do not conclude a worker count
+is slower or infeasible from a benchmark stopped by an arbitrary threshold.
+
+Corner stress uses up to 16 workers, a 22 GiB admission budget, 4 GiB host reserve,
+and a 24 GiB emergency maximum with no memory.high throttling threshold; swap
+remains capped at 512 MiB. Reservations for 6/12/24 helices are 0.75/1/1.5 GiB
+per active case (including its child), refined if telemetry demonstrates a need.
+These are estimates, not guarantees against simultaneous unusually large peaks.
+Admission pauses at memory full PSI avg10 >= 1%, then resumes automatically.
+Keep completed records and archive source revisions when resuming. No numerical
+solver or acceptance changes are implied by this resource policy.
+
 ## Desktop memory isolation (2026-10-06)
 
 A global OOM during overlapping pytest, Vitest, Playwright and C++ compilation

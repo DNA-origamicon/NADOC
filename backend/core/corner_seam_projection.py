@@ -34,6 +34,8 @@ def _projection_key(design):
         'presentation', 'history', 'physical', 'input_source', 'repair_draft'}}
     data = design.model_dump(mode='json', exclude=excluded | {'metadata', 'id'})
     data['corner_links'] = [link.id for link in corner_insert_links(design)]
+    from backend.core.scaffold_corner_preservation import source_key
+    data['scaffold_corner_source'] = source_key(design)
     return hashlib.sha256(orjson.dumps(data, option=orjson.OPT_SORT_KEYS)).hexdigest()
 
 

@@ -1,0 +1,132 @@
+{
+  "label": "A/B diagnostic \u2014 not an authored design or approved production geometry.",
+  "rows": [
+    {
+      "station": 85,
+      "timings_ms": {
+        "current": [
+          885.3331670397893,
+          909.1192099731416,
+          932.7787739457563
+        ],
+        "candidate": [
+          895.726793911308,
+          920.1510589336976,
+          906.1144730076194
+        ]
+      },
+      "transferred": 11,
+      "fallbacks": 1,
+      "current_clashes": 0,
+      "candidate_clashes": 0,
+      "current_piercings": 0,
+      "candidate_piercings": 1,
+      "max_displacement_nm": 1.6201421768053095,
+      "current_iterations": 7063,
+      "current_converged": 9,
+      "current_closure_solves": 24,
+      "current_max_local_bond_nm": 0.19357122588751008,
+      "candidate_iterations": 6861,
+      "candidate_converged": 9,
+      "candidate_closure_solves": 24,
+      "candidate_max_local_bond_nm": 0.17898692176118952,
+      "new_piercings": 1,
+      "resolved_piercings": 0,
+      "fixed_atoms_exact": true
+    },
+    {
+      "station": 86,
+      "timings_ms": {
+        "current": [
+          1078.3798330230638,
+          1126.797148026526,
+          1119.8060859460384
+        ],
+        "candidate": [
+          1142.3048550495878,
+          1155.8731090044603,
+          1180.762597010471
+        ]
+      },
+      "transferred": 10,
+      "fallbacks": 2,
+      "current_clashes": 0,
+      "candidate_clashes": 0,
+      "current_piercings": 0,
+      "candidate_piercings": 2,
+      "max_displacement_nm": 1.6795353173308025,
+      "current_iterations": 7330,
+      "current_converged": 9,
+      "current_closure_solves": 24,
+      "current_max_local_bond_nm": 0.16562327689917533,
+      "candidate_iterations": 8174,
+      "candidate_converged": 7,
+      "candidate_closure_solves": 24,
+      "candidate_max_local_bond_nm": 0.17303369919526684,
+      "new_piercings": 2,
+      "resolved_piercings": 0,
+      "fixed_atoms_exact": true
+    },
+    {
+      "station": 87,
+      "timings_ms": {
+        "current": [
+          1055.3424709942192,
+          1076.282171998173,
+          1095.7025599200279
+        ],
+        "candidate": [
+          1081.8389520281926,
+          1077.3661880521104,
+          1095.185533980839
+        ]
+      },
+      "transferred": 10,
+      "fallbacks": 2,
+      "current_clashes": 0,
+      "candidate_clashes": 0,
+      "current_piercings": 1,
+      "candidate_piercings": 2,
+      "max_displacement_nm": 1.6339627974589461,
+      "current_iterations": 6549,
+      "current_converged": 9,
+      "current_closure_solves": 24,
+      "current_max_local_bond_nm": 0.16123090279781704,
+      "candidate_iterations": 6868,
+      "candidate_converged": 8,
+      "candidate_closure_solves": 24,
+      "candidate_max_local_bond_nm": 0.1700084512729167,
+      "new_piercings": 2,
+      "resolved_piercings": 1,
+      "fixed_atoms_exact": true
+    }
+  ],
+  "schema": 1,
+  "operation": "corner.plane_warm_start",
+  "grant": "A/B testing authorized for corner plane movement testing.",
+  "scope": "Recorded six-helix honeycomb bundle, 168 bp, 90 degree Corner, direction 0; donor plane 84, destination planes 85,86,87. Initial guess only; no production promotion.",
+  "python": "3.12.3",
+  "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.39",
+  "git_head": "836216834b4b1c6f91bbd9e95f11905b029926b4",
+  "input_sha256": {
+    "input-84.json": "d76aeddd0cd9a5daaaa823638767319c2c1d8a963271388a36ffe21986ec3325",
+    "input-85.json": "d42043c7f0a9be490669c2b9bc3067dafb6b55cca03cfef04dd0c52fbb8951db",
+    "input-86.json": "4a770f4ce144350e4b746a59dd7a89313110cfa6c0fb4aa9c9e5d4584d9eec2b",
+    "input-87.json": "d8ca1322478d07ea0be5ac05a526ba567ff06514d7ff64d45ab939ce1de694c4"
+  },
+  "code_sha256": {
+    "experiments/corner_warm_start.py": "e7f8c83bbd4cdddbd195edc701307a973b5279b0c58e77610c9a9e9740c8a1bb",
+    "scripts/benchmark_corner_warm_start.py": "368b86fd2f813c14733fd47d75d8edb9f30b956588220aea15a2c1d8414990d7",
+    "scripts/verify_corner_warm_start.py": "babc0064ae4a200f4ad8105b6780454cc81b17570056962a010684671715c47b",
+    "scripts/render_corner_warm_start.py": "fd786c7f3edd6f886631a8b448972f494cbe7f71ccb2809ec9b05ee66e71eeb6"
+  },
+  "timing_boundary": "Whole atomistic model build; compiled code warm, empty result caches, three samples per variant. Includes donor transfer in candidate; excludes donor solve, validation, preview/HTTP/rendering.",
+  "evidence": ".development-artifacts/corner-plane-warm-start-20261130-v2",
+  "independent_replay": "Exact coordinates, diagnostics, native baseline and feature history verified at all three destination planes.",
+  "outcome": "Rejected; no production warm-start enabled",
+  "limitations": [
+    "One six-helix corner, one donor station, positive direct offsets only; not a phase sweep.",
+    "Many component fits reach their existing iteration limit in both variants; zero defects alone would not establish convergence.",
+    "No physical simulation or production geometry approval."
+  ]
+}

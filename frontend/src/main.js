@@ -6715,6 +6715,11 @@ async function main() {
     showYggDNAsil()
   })
 
+  document.getElementById('menu-help-corner-phases')?.addEventListener('click', async () => {
+    const { showCornerPhaseHelp } = await import('./ui/corner_phase_help.js')
+    showCornerPhaseHelp()
+  })
+
   let tJunctionPreview = null
   let tJunctionLoading = false
   document.getElementById('menu-help-t-junctions')?.addEventListener('click', async () => {

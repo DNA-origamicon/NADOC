@@ -1,0 +1,221 @@
+{
+  "a030-bp110-d1": {
+    "stages": {
+      "joined": {
+        "clashes": 0,
+        "piercings": 0,
+        "assigned_strands": 0
+      },
+      "scaffold": {
+        "clashes": 0,
+        "piercings": 0,
+        "assigned_strands": 0
+      },
+      "sequence_only": {
+        "clashes": 1,
+        "piercings": 5,
+        "assigned_strands": 42
+      },
+      "staple": {
+        "clashes": 1,
+        "piercings": 5,
+        "assigned_strands": 115
+      }
+    },
+    "fixed_sequence": {
+      "all": {
+        "matched_atoms": 226868,
+        "moved_atoms": 1950,
+        "max_nm": 0.2552731677823157
+      },
+      "corner": {
+        "matched_atoms": 2888,
+        "moved_atoms": 0,
+        "max_nm": 0.0
+      },
+      "corner_backbone": {
+        "matched_atoms": 1573,
+        "moved_atoms": 0,
+        "max_nm": 0.0
+      },
+      "corner_same_chemistry": {
+        "matched_atoms": 2888,
+        "moved_atoms": 0,
+        "max_nm": 0.0
+      },
+      "scaffold_backbone": {
+        "matched_atoms": 64119,
+        "moved_atoms": 0,
+        "max_nm": 0.0
+      },
+      "scaffold": {
+        "matched_atoms": 119247,
+        "moved_atoms": 0,
+        "max_nm": 0.0
+      },
+      "staple": {
+        "matched_atoms": 107621,
+        "moved_atoms": 1950,
+        "max_nm": 0.2552731677823157
+      }
+    },
+    "corner_backbone_after_sequence": {
+      "matched_atoms": 1573,
+      "moved_atoms": 0,
+      "max_nm": 0.0
+    },
+    "corner_same_chemistry_after_sequence": {
+      "matched_atoms": 1980,
+      "moved_atoms": 0,
+      "max_nm": 0.0
+    },
+    "changed_sites": 7777,
+    "defect_atom_max_routing_delta_nm": 0
+  },
+  "a030-bp107-d0.5": {
+    "stages": {
+      "joined": {
+        "clashes": 0,
+        "piercings": 0,
+        "assigned_strands": 0
+      },
+      "scaffold": {
+        "clashes": 0,
+        "piercings": 0,
+        "assigned_strands": 0
+      },
+      "sequence_only": {
+        "clashes": 2,
+        "piercings": 0,
+        "assigned_strands": 42
+      },
+      "staple": {
+        "clashes": 2,
+        "piercings": 0,
+        "assigned_strands": 103
+      }
+    },
+    "fixed_sequence": {
+      "all": {
+        "matched_atoms": 230183,
+        "moved_atoms": 1330,
+        "max_nm": 0.25527316778231873
+      },
+      "corner": {
+        "matched_atoms": 3848,
+        "moved_atoms": 0,
+        "max_nm": 0.0
+      },
+      "corner_backbone": {
+        "matched_atoms": 2101,
+        "moved_atoms": 0,
+        "max_nm": 0.0
+      },
+      "corner_same_chemistry": {
+        "matched_atoms": 3848,
+        "moved_atoms": 0,
+        "max_nm": 0.0
+      },
+      "scaffold_backbone": {
+        "matched_atoms": 64680,
+        "moved_atoms": 0,
+        "max_nm": 0.0
+      },
+      "scaffold": {
+        "matched_atoms": 120283,
+        "moved_atoms": 0,
+        "max_nm": 0.0
+      },
+      "staple": {
+        "matched_atoms": 109900,
+        "moved_atoms": 1330,
+        "max_nm": 0.25527316778231873
+      }
+    },
+    "corner_backbone_after_sequence": {
+      "matched_atoms": 2101,
+      "moved_atoms": 0,
+      "max_nm": 0.0
+    },
+    "corner_same_chemistry_after_sequence": {
+      "matched_atoms": 2940,
+      "moved_atoms": 0,
+      "max_nm": 0.0
+    },
+    "changed_sites": 7857,
+    "defect_atom_max_routing_delta_nm": 0
+  },
+  "a035-bp105-d0.5": {
+    "stages": {
+      "joined": {
+        "clashes": 0,
+        "piercings": 0,
+        "assigned_strands": 0
+      },
+      "scaffold": {
+        "clashes": 0,
+        "piercings": 0,
+        "assigned_strands": 0
+      },
+      "sequence_only": {
+        "clashes": 0,
+        "piercings": 1,
+        "assigned_strands": 42
+      },
+      "staple": {
+        "clashes": 0,
+        "piercings": 1,
+        "assigned_strands": 98
+      }
+    },
+    "fixed_sequence": {
+      "all": {
+        "matched_atoms": 232625,
+        "moved_atoms": 1515,
+        "max_nm": 0.2552731677823202
+      },
+      "corner": {
+        "matched_atoms": 3568,
+        "moved_atoms": 0,
+        "max_nm": 0.0
+      },
+      "corner_backbone": {
+        "matched_atoms": 1947,
+        "moved_atoms": 0,
+        "max_nm": 0.0
+      },
+      "corner_same_chemistry": {
+        "matched_atoms": 3568,
+        "moved_atoms": 0,
+        "max_nm": 0.0
+      },
+      "scaffold_backbone": {
+        "matched_atoms": 65285,
+        "moved_atoms": 0,
+        "max_nm": 0.0
+      },
+      "scaffold": {
+        "matched_atoms": 121409,
+        "moved_atoms": 0,
+        "max_nm": 0.0
+      },
+      "staple": {
+        "matched_atoms": 111216,
+        "moved_atoms": 1515,
+        "max_nm": 0.2552731677823202
+      }
+    },
+    "corner_backbone_after_sequence": {
+      "matched_atoms": 1947,
+      "moved_atoms": 0,
+      "max_nm": 0.0
+    },
+    "corner_same_chemistry_after_sequence": {
+      "matched_atoms": 2620,
+      "moved_atoms": 0,
+      "max_nm": 0.0
+    },
+    "changed_sites": 7947,
+    "defect_atom_max_routing_delta_nm": 0
+  }
+}

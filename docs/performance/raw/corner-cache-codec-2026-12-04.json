@@ -1,0 +1,260 @@
+{
+  "problem": "24helix288bp Corner geometry validates but model JSON exceeds96MiB disposable cache budget",
+  "fix": "Lossless columnar atom serialization, backward-compatible read and provider-version invalidation; budget unchanged",
+  "representative_size": {
+    "atoms": 276160,
+    "legacy_bytes": 118206333,
+    "encoded_bytes": 30742632,
+    "cache_limit_bytes": 100663296
+  },
+  "pilot": {
+    "1": {
+      "hc-n6-a30-bp0": {
+        "status": "passed",
+        "apply_ms": 191.51868700282648,
+        "total_resolve_ms": 7932.762374985032,
+        "fallback": false,
+        "matched": 2,
+        "total_pairs": 6,
+        "clashes": 0,
+        "piercings": 0
+      },
+      "hc-n6-a90-bp0": {
+        "status": "passed",
+        "apply_ms": 202.29169999947771,
+        "total_resolve_ms": 8083.265009016031,
+        "fallback": false,
+        "matched": 2,
+        "total_pairs": 6,
+        "clashes": 0,
+        "piercings": 0
+      },
+      "hc-n6-a150-bp0": {
+        "status": "passed",
+        "apply_ms": 203.39307299582288,
+        "total_resolve_ms": 10654.293226980371,
+        "fallback": true,
+        "matched": 2,
+        "total_pairs": 6,
+        "clashes": 0,
+        "piercings": 0
+      },
+      "hc-n24-a30-bp0": {
+        "status": "failed",
+        "apply_ms": 797.5924650090747,
+        "total_resolve_ms": 53606.26999801025,
+        "fallback": false,
+        "matched": null,
+        "total_pairs": null,
+        "clashes": 0,
+        "piercings": 0
+      },
+      "hc-n24-a90-bp0": {
+        "status": "failed",
+        "apply_ms": 721.2758249952458,
+        "total_resolve_ms": 53954.124426003546,
+        "fallback": false,
+        "matched": 0,
+        "total_pairs": 24,
+        "clashes": 0,
+        "piercings": 0
+      },
+      "square-n6-a30-bp0": {
+        "status": "passed",
+        "apply_ms": 183.90451499726623,
+        "total_resolve_ms": 8131.092166993767,
+        "fallback": false,
+        "matched": 2,
+        "total_pairs": 6,
+        "clashes": 0,
+        "piercings": 0
+      },
+      "square-n6-a90-bp0": {
+        "status": "passed",
+        "apply_ms": 196.2026589899324,
+        "total_resolve_ms": 8262.098240986234,
+        "fallback": false,
+        "matched": 2,
+        "total_pairs": 6,
+        "clashes": 0,
+        "piercings": 0
+      },
+      "square-n6-a150-bp0": {
+        "status": "passed",
+        "apply_ms": 196.05229501030408,
+        "total_resolve_ms": 8469.101009017322,
+        "fallback": false,
+        "matched": 1,
+        "total_pairs": 6,
+        "clashes": 0,
+        "piercings": 0
+      },
+      "square-n24-a30-bp0": {
+        "status": "failed",
+        "apply_ms": 1391.3373670075089,
+        "total_resolve_ms": 52878.5511199967,
+        "fallback": false,
+        "matched": null,
+        "total_pairs": null,
+        "clashes": 0,
+        "piercings": 0
+      },
+      "hc-n24-a150-bp0": {
+        "status": "failed",
+        "apply_ms": 835.7328919810243,
+        "total_resolve_ms": 98344.39915599069,
+        "fallback": false,
+        "matched": 0,
+        "total_pairs": 24,
+        "clashes": 0,
+        "piercings": 0
+      },
+      "square-n24-a90-bp0": {
+        "status": "failed",
+        "apply_ms": 646.6119429969694,
+        "total_resolve_ms": 54743.29341299017,
+        "fallback": false,
+        "matched": 0,
+        "total_pairs": 24,
+        "clashes": 0,
+        "piercings": 0
+      },
+      "square-n24-a150-bp0": {
+        "status": "failed",
+        "apply_ms": 672.31395401177,
+        "total_resolve_ms": 84709.95774699259,
+        "fallback": false,
+        "matched": 0,
+        "total_pairs": 24,
+        "clashes": 0,
+        "piercings": 0
+      }
+    },
+    "2": {
+      "hc-n6-a30-bp0": {
+        "status": "passed",
+        "apply_ms": 197.43995397584513,
+        "total_resolve_ms": 7674.451158993179,
+        "fallback": false,
+        "matched": 2,
+        "total_pairs": 6,
+        "clashes": 0,
+        "piercings": 0
+      },
+      "hc-n6-a90-bp0": {
+        "status": "passed",
+        "apply_ms": 196.41818397212774,
+        "total_resolve_ms": 7795.117567991838,
+        "fallback": false,
+        "matched": 2,
+        "total_pairs": 6,
+        "clashes": 0,
+        "piercings": 0
+      },
+      "hc-n6-a150-bp0": {
+        "status": "passed",
+        "apply_ms": 178.29888898995705,
+        "total_resolve_ms": 10304.627752979286,
+        "fallback": true,
+        "matched": 2,
+        "total_pairs": 6,
+        "clashes": 0,
+        "piercings": 0
+      },
+      "hc-n24-a30-bp0": {
+        "status": "passed",
+        "apply_ms": 687.4147659982555,
+        "total_resolve_ms": 37390.702753007645,
+        "fallback": false,
+        "matched": 0,
+        "total_pairs": 24,
+        "clashes": 0,
+        "piercings": 0
+      },
+      "hc-n24-a90-bp0": {
+        "status": "passed",
+        "apply_ms": 670.0670410064049,
+        "total_resolve_ms": 53261.84135800577,
+        "fallback": true,
+        "matched": 0,
+        "total_pairs": 24,
+        "clashes": 0,
+        "piercings": 0
+      },
+      "square-n6-a30-bp0": {
+        "status": "passed",
+        "apply_ms": 189.6237460023258,
+        "total_resolve_ms": 8503.15441499697,
+        "fallback": false,
+        "matched": 2,
+        "total_pairs": 6,
+        "clashes": 0,
+        "piercings": 0
+      },
+      "square-n6-a90-bp0": {
+        "status": "passed",
+        "apply_ms": 181.05532199842855,
+        "total_resolve_ms": 7826.295350998407,
+        "fallback": false,
+        "matched": 2,
+        "total_pairs": 6,
+        "clashes": 0,
+        "piercings": 0
+      },
+      "square-n6-a150-bp0": {
+        "status": "passed",
+        "apply_ms": 182.3249089939054,
+        "total_resolve_ms": 7490.820628008805,
+        "fallback": false,
+        "matched": 1,
+        "total_pairs": 6,
+        "clashes": 0,
+        "piercings": 0
+      },
+      "square-n24-a30-bp0": {
+        "status": "passed",
+        "apply_ms": 724.1573380015325,
+        "total_resolve_ms": 38751.2359849934,
+        "fallback": false,
+        "matched": 0,
+        "total_pairs": 24,
+        "clashes": 0,
+        "piercings": 0
+      },
+      "hc-n24-a150-bp0": {
+        "status": "passed",
+        "apply_ms": 753.9266489911824,
+        "total_resolve_ms": 97485.76485799276,
+        "fallback": true,
+        "matched": 0,
+        "total_pairs": 24,
+        "clashes": 0,
+        "piercings": 0
+      },
+      "square-n24-a90-bp0": {
+        "status": "passed",
+        "apply_ms": 693.0171120038722,
+        "total_resolve_ms": 56432.098772987956,
+        "fallback": true,
+        "matched": 0,
+        "total_pairs": 24,
+        "clashes": 0,
+        "piercings": 0
+      },
+      "square-n24-a150-bp0": {
+        "status": "passed",
+        "apply_ms": 678.27913898509,
+        "total_resolve_ms": 85831.28000999568,
+        "fallback": true,
+        "matched": 0,
+        "total_pairs": 24,
+        "clashes": 0,
+        "piercings": 0
+      }
+    }
+  },
+  "tests": "16 codec/background/handoff tests plus2 stress coverage/report tests passed",
+  "timing_limit": "Post-fix pilot additionally measures model serialization sizes; use full-v3 timings with size telemetry disabled for the stress report.",
+  "full_sweep": ".development-artifacts/corner-cross-section-stress-v3",
+  "full_sweep_status": "running; consult progress.json and campaign-complete.json"
+}

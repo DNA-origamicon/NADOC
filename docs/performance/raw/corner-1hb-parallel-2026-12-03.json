@@ -1,0 +1,1420 @@
+{
+  "date": "2026-12-03",
+  "scope": "32 identical saved native inputs; two complete solve/audit/history replays per condition; worker startup included, native input construction excluded.",
+  "before": {
+    "runs": [
+      {
+        "workers": 2,
+        "cases": 32,
+        "seconds": 20.63643070300168,
+        "cases_per_second": 1.5506557534363454,
+        "summed_worker_peak_rss_gib": 0.5710639953613281,
+        "rows": [
+          {
+            "case": "hc-a60-FORWARD-in0-out0",
+            "seconds": 1.8906695609912276,
+            "exact": true,
+            "pid": 1118969,
+            "peak_rss_kib": 299108
+          },
+          {
+            "case": "hc-a80-REVERSE-in1-out7",
+            "seconds": 1.8657628490036586,
+            "exact": true,
+            "pid": 1118992,
+            "peak_rss_kib": 298956
+          },
+          {
+            "case": "square-a80-FORWARD-in0-out1",
+            "seconds": 0.9900443859951338,
+            "exact": true,
+            "pid": 1118992,
+            "peak_rss_kib": 299048
+          },
+          {
+            "case": "square-a60-REVERSE-in31-out0",
+            "seconds": 1.013624882005388,
+            "exact": true,
+            "pid": 1118969,
+            "peak_rss_kib": 299108
+          },
+          {
+            "case": "hc-a30-FORWARD-in20-out1",
+            "seconds": 2.1660001629934413,
+            "exact": true,
+            "pid": 1118992,
+            "peak_rss_kib": 299696
+          },
+          {
+            "case": "hc-a150-REVERSE-in7-out19",
+            "seconds": 1.0877069089910947,
+            "exact": true,
+            "pid": 1118969,
+            "peak_rss_kib": 299108
+          },
+          {
+            "case": "square-a30-FORWARD-in4-out25",
+            "seconds": 2.126801018996048,
+            "exact": true,
+            "pid": 1118969,
+            "peak_rss_kib": 299108
+          },
+          {
+            "case": "square-a150-REVERSE-in15-out16",
+            "seconds": 1.0118329919932876,
+            "exact": true,
+            "pid": 1118992,
+            "peak_rss_kib": 299696
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out0",
+            "seconds": 1.0742398189904634,
+            "exact": true,
+            "pid": 1118992,
+            "peak_rss_kib": 299696
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out1",
+            "seconds": 1.004442278004717,
+            "exact": true,
+            "pid": 1118969,
+            "peak_rss_kib": 299108
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out10",
+            "seconds": 1.0038689399953,
+            "exact": true,
+            "pid": 1118992,
+            "peak_rss_kib": 299696
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out11",
+            "seconds": 2.14588669501245,
+            "exact": true,
+            "pid": 1118969,
+            "peak_rss_kib": 299108
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out12",
+            "seconds": 1.052959763997933,
+            "exact": true,
+            "pid": 1118992,
+            "peak_rss_kib": 299696
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out13",
+            "seconds": 1.0502894259989262,
+            "exact": true,
+            "pid": 1118992,
+            "peak_rss_kib": 299696
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out14",
+            "seconds": 1.0705133019946516,
+            "exact": true,
+            "pid": 1118969,
+            "peak_rss_kib": 299108
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out15",
+            "seconds": 0.9817976880003698,
+            "exact": true,
+            "pid": 1118992,
+            "peak_rss_kib": 299696
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out16",
+            "seconds": 1.0399143599934177,
+            "exact": true,
+            "pid": 1118969,
+            "peak_rss_kib": 299108
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out17",
+            "seconds": 1.054285815989715,
+            "exact": true,
+            "pid": 1118992,
+            "peak_rss_kib": 299696
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out18",
+            "seconds": 0.9731180389935616,
+            "exact": true,
+            "pid": 1118969,
+            "peak_rss_kib": 299108
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out19",
+            "seconds": 1.0896129189932253,
+            "exact": true,
+            "pid": 1118992,
+            "peak_rss_kib": 299696
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out2",
+            "seconds": 1.0716147619968979,
+            "exact": true,
+            "pid": 1118969,
+            "peak_rss_kib": 299108
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out20",
+            "seconds": 0.9824707670049975,
+            "exact": true,
+            "pid": 1118992,
+            "peak_rss_kib": 299696
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out3",
+            "seconds": 1.0010227210004814,
+            "exact": true,
+            "pid": 1118969,
+            "peak_rss_kib": 299108
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out4",
+            "seconds": 1.0987782640004298,
+            "exact": true,
+            "pid": 1118992,
+            "peak_rss_kib": 299696
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out5",
+            "seconds": 1.0618406489957124,
+            "exact": true,
+            "pid": 1118969,
+            "peak_rss_kib": 299108
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out6",
+            "seconds": 1.0355223789956653,
+            "exact": true,
+            "pid": 1118992,
+            "peak_rss_kib": 299696
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out7",
+            "seconds": 1.034256336002727,
+            "exact": true,
+            "pid": 1118969,
+            "peak_rss_kib": 299108
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out8",
+            "seconds": 0.9694360399880679,
+            "exact": true,
+            "pid": 1118992,
+            "peak_rss_kib": 299696
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out9",
+            "seconds": 2.066470912992372,
+            "exact": true,
+            "pid": 1118969,
+            "peak_rss_kib": 299108
+          },
+          {
+            "case": "hc-a30-FORWARD-in1-out0",
+            "seconds": 1.0399230959883425,
+            "exact": true,
+            "pid": 1118992,
+            "peak_rss_kib": 299696
+          },
+          {
+            "case": "hc-a30-FORWARD-in1-out1",
+            "seconds": 0.9843258330074605,
+            "exact": true,
+            "pid": 1118992,
+            "peak_rss_kib": 299696
+          },
+          {
+            "case": "hc-a30-FORWARD-in1-out10",
+            "seconds": 0.9951925849891268,
+            "exact": true,
+            "pid": 1118969,
+            "peak_rss_kib": 299108
+          }
+        ]
+      },
+      {
+        "workers": 4,
+        "cases": 32,
+        "seconds": 11.856180389004294,
+        "cases_per_second": 2.6990142651403626,
+        "summed_worker_peak_rss_gib": 1.1348609924316406,
+        "rows": [
+          {
+            "case": "hc-a60-FORWARD-in0-out0",
+            "seconds": 1.9065432670031441,
+            "exact": true,
+            "pid": 1119360,
+            "peak_rss_kib": 296488
+          },
+          {
+            "case": "hc-a80-REVERSE-in1-out7",
+            "seconds": 1.8674691799969878,
+            "exact": true,
+            "pid": 1119357,
+            "peak_rss_kib": 297244
+          },
+          {
+            "case": "square-a80-FORWARD-in0-out1",
+            "seconds": 1.9036290459916927,
+            "exact": true,
+            "pid": 1119361,
+            "peak_rss_kib": 297876
+          },
+          {
+            "case": "square-a60-REVERSE-in31-out0",
+            "seconds": 1.9157289889990352,
+            "exact": true,
+            "pid": 1119362,
+            "peak_rss_kib": 297776
+          },
+          {
+            "case": "hc-a30-FORWARD-in20-out1",
+            "seconds": 2.176511276004021,
+            "exact": true,
+            "pid": 1119357,
+            "peak_rss_kib": 297244
+          },
+          {
+            "case": "hc-a150-REVERSE-in7-out19",
+            "seconds": 1.056098443994415,
+            "exact": true,
+            "pid": 1119361,
+            "peak_rss_kib": 298116
+          },
+          {
+            "case": "square-a30-FORWARD-in4-out25",
+            "seconds": 2.240027472988004,
+            "exact": true,
+            "pid": 1119360,
+            "peak_rss_kib": 296488
+          },
+          {
+            "case": "square-a150-REVERSE-in15-out16",
+            "seconds": 1.0594656030007172,
+            "exact": true,
+            "pid": 1119362,
+            "peak_rss_kib": 297776
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out0",
+            "seconds": 1.112954266005545,
+            "exact": true,
+            "pid": 1119361,
+            "peak_rss_kib": 298116
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out1",
+            "seconds": 1.1082348019990604,
+            "exact": true,
+            "pid": 1119362,
+            "peak_rss_kib": 297776
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out10",
+            "seconds": 1.144788631994743,
+            "exact": true,
+            "pid": 1119357,
+            "peak_rss_kib": 297244
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out11",
+            "seconds": 2.2501587470032973,
+            "exact": true,
+            "pid": 1119361,
+            "peak_rss_kib": 298444
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out12",
+            "seconds": 1.0382174400001531,
+            "exact": true,
+            "pid": 1119362,
+            "peak_rss_kib": 297776
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out13",
+            "seconds": 1.0519566540024243,
+            "exact": true,
+            "pid": 1119360,
+            "peak_rss_kib": 296488
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out14",
+            "seconds": 1.1330097769969143,
+            "exact": true,
+            "pid": 1119362,
+            "peak_rss_kib": 297812
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out15",
+            "seconds": 1.1267046010034392,
+            "exact": true,
+            "pid": 1119357,
+            "peak_rss_kib": 297244
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out16",
+            "seconds": 1.1249886659934418,
+            "exact": true,
+            "pid": 1119360,
+            "peak_rss_kib": 296488
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out17",
+            "seconds": 1.0778242960077478,
+            "exact": true,
+            "pid": 1119362,
+            "peak_rss_kib": 297812
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out18",
+            "seconds": 1.0372549470048398,
+            "exact": true,
+            "pid": 1119357,
+            "peak_rss_kib": 297244
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out19",
+            "seconds": 1.0701547850039788,
+            "exact": true,
+            "pid": 1119360,
+            "peak_rss_kib": 296488
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out2",
+            "seconds": 1.0478451810049592,
+            "exact": true,
+            "pid": 1119361,
+            "peak_rss_kib": 298444
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out20",
+            "seconds": 1.0336571310035652,
+            "exact": true,
+            "pid": 1119362,
+            "peak_rss_kib": 297812
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out3",
+            "seconds": 1.14989786100341,
+            "exact": true,
+            "pid": 1119357,
+            "peak_rss_kib": 297244
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out4",
+            "seconds": 1.158305985009065,
+            "exact": true,
+            "pid": 1119361,
+            "peak_rss_kib": 298444
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out5",
+            "seconds": 1.1117686850047903,
+            "exact": true,
+            "pid": 1119360,
+            "peak_rss_kib": 296488
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out6",
+            "seconds": 1.0971229279966792,
+            "exact": true,
+            "pid": 1119362,
+            "peak_rss_kib": 297812
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out7",
+            "seconds": 1.1194755809992785,
+            "exact": true,
+            "pid": 1119357,
+            "peak_rss_kib": 297244
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out8",
+            "seconds": 1.1045187449926743,
+            "exact": true,
+            "pid": 1119360,
+            "peak_rss_kib": 296488
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out9",
+            "seconds": 2.2042081659892574,
+            "exact": true,
+            "pid": 1119361,
+            "peak_rss_kib": 298444
+          },
+          {
+            "case": "hc-a30-FORWARD-in1-out0",
+            "seconds": 1.0525084859982599,
+            "exact": true,
+            "pid": 1119362,
+            "peak_rss_kib": 297812
+          },
+          {
+            "case": "hc-a30-FORWARD-in1-out1",
+            "seconds": 1.1180626380082686,
+            "exact": true,
+            "pid": 1119360,
+            "peak_rss_kib": 296488
+          },
+          {
+            "case": "hc-a30-FORWARD-in1-out10",
+            "seconds": 1.0738987760123564,
+            "exact": true,
+            "pid": 1119357,
+            "peak_rss_kib": 297244
+          }
+        ]
+      },
+      {
+        "workers": 8,
+        "cases": 32,
+        "seconds": 8.036849586002063,
+        "cases_per_second": 3.981659686120669,
+        "summed_worker_peak_rss_gib": 2.2746849060058594,
+        "rows": [
+          {
+            "case": "hc-a60-FORWARD-in0-out0",
+            "seconds": 2.038207291989238,
+            "exact": true,
+            "pid": 1119435,
+            "peak_rss_kib": 296524
+          },
+          {
+            "case": "hc-a80-REVERSE-in1-out7",
+            "seconds": 1.9782425640005386,
+            "exact": true,
+            "pid": 1119441,
+            "peak_rss_kib": 297724
+          },
+          {
+            "case": "square-a80-FORWARD-in0-out1",
+            "seconds": 2.0133492550085066,
+            "exact": true,
+            "pid": 1119442,
+            "peak_rss_kib": 299832
+          },
+          {
+            "case": "square-a60-REVERSE-in31-out0",
+            "seconds": 2.0210944980062777,
+            "exact": true,
+            "pid": 1119439,
+            "peak_rss_kib": 296816
+          },
+          {
+            "case": "hc-a30-FORWARD-in20-out1",
+            "seconds": 3.1835462210001424,
+            "exact": true,
+            "pid": 1119438,
+            "peak_rss_kib": 298936
+          },
+          {
+            "case": "hc-a150-REVERSE-in7-out19",
+            "seconds": 2.073665884003276,
+            "exact": true,
+            "pid": 1119443,
+            "peak_rss_kib": 295128
+          },
+          {
+            "case": "square-a30-FORWARD-in4-out25",
+            "seconds": 3.21165949900751,
+            "exact": true,
+            "pid": 1119444,
+            "peak_rss_kib": 300056
+          },
+          {
+            "case": "square-a150-REVERSE-in15-out16",
+            "seconds": 2.061010941004497,
+            "exact": true,
+            "pid": 1119440,
+            "peak_rss_kib": 299444
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out0",
+            "seconds": 1.107832801004406,
+            "exact": true,
+            "pid": 1119441,
+            "peak_rss_kib": 297908
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out1",
+            "seconds": 1.115745507995598,
+            "exact": true,
+            "pid": 1119442,
+            "peak_rss_kib": 299832
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out10",
+            "seconds": 1.1226392450043932,
+            "exact": true,
+            "pid": 1119439,
+            "peak_rss_kib": 296816
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out11",
+            "seconds": 2.394452818989521,
+            "exact": true,
+            "pid": 1119435,
+            "peak_rss_kib": 296524
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out12",
+            "seconds": 1.1225810359901516,
+            "exact": true,
+            "pid": 1119440,
+            "peak_rss_kib": 299496
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out13",
+            "seconds": 1.2098290760040982,
+            "exact": true,
+            "pid": 1119443,
+            "peak_rss_kib": 295436
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out14",
+            "seconds": 1.2285602789925179,
+            "exact": true,
+            "pid": 1119441,
+            "peak_rss_kib": 298084
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out15",
+            "seconds": 1.2027722890052246,
+            "exact": true,
+            "pid": 1119442,
+            "peak_rss_kib": 299832
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out16",
+            "seconds": 1.2091539170069154,
+            "exact": true,
+            "pid": 1119439,
+            "peak_rss_kib": 296816
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out17",
+            "seconds": 1.2012340360088274,
+            "exact": true,
+            "pid": 1119438,
+            "peak_rss_kib": 298936
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out18",
+            "seconds": 1.2025328199961223,
+            "exact": true,
+            "pid": 1119440,
+            "peak_rss_kib": 299496
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out19",
+            "seconds": 1.2527063620073022,
+            "exact": true,
+            "pid": 1119444,
+            "peak_rss_kib": 300056
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out2",
+            "seconds": 1.1429138899984537,
+            "exact": true,
+            "pid": 1119443,
+            "peak_rss_kib": 295436
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out20",
+            "seconds": 1.1254166189901298,
+            "exact": true,
+            "pid": 1119441,
+            "peak_rss_kib": 298084
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out3",
+            "seconds": 1.1431590839929413,
+            "exact": true,
+            "pid": 1119442,
+            "peak_rss_kib": 299832
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out4",
+            "seconds": 1.2586145359964576,
+            "exact": true,
+            "pid": 1119439,
+            "peak_rss_kib": 296816
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out5",
+            "seconds": 1.1164538149896543,
+            "exact": true,
+            "pid": 1119438,
+            "peak_rss_kib": 298936
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out6",
+            "seconds": 1.2069976399943698,
+            "exact": true,
+            "pid": 1119440,
+            "peak_rss_kib": 299496
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out7",
+            "seconds": 1.1081300179939717,
+            "exact": true,
+            "pid": 1119435,
+            "peak_rss_kib": 296524
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out8",
+            "seconds": 1.226486034996924,
+            "exact": true,
+            "pid": 1119443,
+            "peak_rss_kib": 295436
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out9",
+            "seconds": 2.300528217005194,
+            "exact": true,
+            "pid": 1119444,
+            "peak_rss_kib": 300056
+          },
+          {
+            "case": "hc-a30-FORWARD-in1-out0",
+            "seconds": 1.1591418359894305,
+            "exact": true,
+            "pid": 1119441,
+            "peak_rss_kib": 298084
+          },
+          {
+            "case": "hc-a30-FORWARD-in1-out1",
+            "seconds": 1.1677688000054331,
+            "exact": true,
+            "pid": 1119442,
+            "peak_rss_kib": 299832
+          },
+          {
+            "case": "hc-a30-FORWARD-in1-out10",
+            "seconds": 1.165295264989254,
+            "exact": true,
+            "pid": 1119438,
+            "peak_rss_kib": 298936
+          }
+        ]
+      }
+    ]
+  },
+  "after": {
+    "runs": [
+      {
+        "workers": 2,
+        "cases": 32,
+        "seconds": 11.114709924004273,
+        "cases_per_second": 2.8790674897317903,
+        "summed_worker_peak_rss_gib": 0.5678253173828125,
+        "rows": [
+          {
+            "case": "hc-a60-FORWARD-in0-out0",
+            "seconds": 1.265552212993498,
+            "exact": true,
+            "pid": 1122281,
+            "peak_rss_kib": 297260
+          },
+          {
+            "case": "hc-a80-REVERSE-in1-out7",
+            "seconds": 1.23992152599385,
+            "exact": true,
+            "pid": 1122284,
+            "peak_rss_kib": 296824
+          },
+          {
+            "case": "square-a80-FORWARD-in0-out1",
+            "seconds": 0.5155110890045762,
+            "exact": true,
+            "pid": 1122284,
+            "peak_rss_kib": 296976
+          },
+          {
+            "case": "square-a60-REVERSE-in31-out0",
+            "seconds": 0.4719157619983889,
+            "exact": true,
+            "pid": 1122281,
+            "peak_rss_kib": 297508
+          },
+          {
+            "case": "hc-a30-FORWARD-in20-out1",
+            "seconds": 1.094066589997965,
+            "exact": true,
+            "pid": 1122281,
+            "peak_rss_kib": 297924
+          },
+          {
+            "case": "hc-a150-REVERSE-in7-out19",
+            "seconds": 0.5475328360043932,
+            "exact": true,
+            "pid": 1122284,
+            "peak_rss_kib": 297012
+          },
+          {
+            "case": "square-a30-FORWARD-in4-out25",
+            "seconds": 1.0199460379953962,
+            "exact": true,
+            "pid": 1122284,
+            "peak_rss_kib": 297484
+          },
+          {
+            "case": "square-a150-REVERSE-in15-out16",
+            "seconds": 0.5277809390099719,
+            "exact": true,
+            "pid": 1122281,
+            "peak_rss_kib": 297924
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out0",
+            "seconds": 0.5188047749979887,
+            "exact": true,
+            "pid": 1122284,
+            "peak_rss_kib": 297484
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out1",
+            "seconds": 0.46236676500120666,
+            "exact": true,
+            "pid": 1122281,
+            "peak_rss_kib": 297924
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out10",
+            "seconds": 0.5206212670018431,
+            "exact": true,
+            "pid": 1122281,
+            "peak_rss_kib": 297924
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out11",
+            "seconds": 1.0284482990100514,
+            "exact": true,
+            "pid": 1122284,
+            "peak_rss_kib": 297484
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out12",
+            "seconds": 0.529599221990793,
+            "exact": true,
+            "pid": 1122281,
+            "peak_rss_kib": 297924
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out13",
+            "seconds": 0.5228607400058536,
+            "exact": true,
+            "pid": 1122284,
+            "peak_rss_kib": 297484
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out14",
+            "seconds": 0.537157478989684,
+            "exact": true,
+            "pid": 1122281,
+            "peak_rss_kib": 297924
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out15",
+            "seconds": 0.5290736659953836,
+            "exact": true,
+            "pid": 1122284,
+            "peak_rss_kib": 297484
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out16",
+            "seconds": 0.5303705950063886,
+            "exact": true,
+            "pid": 1122281,
+            "peak_rss_kib": 297924
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out17",
+            "seconds": 0.507908501997008,
+            "exact": true,
+            "pid": 1122284,
+            "peak_rss_kib": 297484
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out18",
+            "seconds": 0.5003500860038912,
+            "exact": true,
+            "pid": 1122281,
+            "peak_rss_kib": 297924
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out19",
+            "seconds": 0.5388701239862712,
+            "exact": true,
+            "pid": 1122284,
+            "peak_rss_kib": 297484
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out2",
+            "seconds": 0.46591730100044515,
+            "exact": true,
+            "pid": 1122281,
+            "peak_rss_kib": 297924
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out20",
+            "seconds": 0.5357344700023532,
+            "exact": true,
+            "pid": 1122281,
+            "peak_rss_kib": 297924
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out3",
+            "seconds": 0.5274467970011756,
+            "exact": true,
+            "pid": 1122284,
+            "peak_rss_kib": 297484
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out4",
+            "seconds": 0.5446951930061914,
+            "exact": true,
+            "pid": 1122281,
+            "peak_rss_kib": 297924
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out5",
+            "seconds": 0.5318106599879684,
+            "exact": true,
+            "pid": 1122284,
+            "peak_rss_kib": 297484
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out6",
+            "seconds": 0.5080643920082366,
+            "exact": true,
+            "pid": 1122281,
+            "peak_rss_kib": 297924
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out7",
+            "seconds": 0.5129257480002707,
+            "exact": true,
+            "pid": 1122284,
+            "peak_rss_kib": 297484
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out8",
+            "seconds": 0.5209823659970425,
+            "exact": true,
+            "pid": 1122281,
+            "peak_rss_kib": 297924
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out9",
+            "seconds": 1.0250198959984118,
+            "exact": true,
+            "pid": 1122284,
+            "peak_rss_kib": 297484
+          },
+          {
+            "case": "hc-a30-FORWARD-in1-out0",
+            "seconds": 0.5415706789935939,
+            "exact": true,
+            "pid": 1122281,
+            "peak_rss_kib": 297924
+          },
+          {
+            "case": "hc-a30-FORWARD-in1-out1",
+            "seconds": 0.549033135001082,
+            "exact": true,
+            "pid": 1122281,
+            "peak_rss_kib": 297924
+          },
+          {
+            "case": "hc-a30-FORWARD-in1-out10",
+            "seconds": 0.5497651160112582,
+            "exact": true,
+            "pid": 1122284,
+            "peak_rss_kib": 297484
+          }
+        ]
+      },
+      {
+        "workers": 4,
+        "cases": 32,
+        "seconds": 6.967541444988456,
+        "cases_per_second": 4.592724744108504,
+        "summed_worker_peak_rss_gib": 1.1314506530761719,
+        "rows": [
+          {
+            "case": "hc-a60-FORWARD-in0-out0",
+            "seconds": 1.3492840670078294,
+            "exact": true,
+            "pid": 1122381,
+            "peak_rss_kib": 296176
+          },
+          {
+            "case": "hc-a80-REVERSE-in1-out7",
+            "seconds": 1.3077799409948057,
+            "exact": true,
+            "pid": 1122382,
+            "peak_rss_kib": 295348
+          },
+          {
+            "case": "square-a80-FORWARD-in0-out1",
+            "seconds": 1.3425963620102266,
+            "exact": true,
+            "pid": 1122383,
+            "peak_rss_kib": 295652
+          },
+          {
+            "case": "square-a60-REVERSE-in31-out0",
+            "seconds": 1.358887094000238,
+            "exact": true,
+            "pid": 1122378,
+            "peak_rss_kib": 297132
+          },
+          {
+            "case": "hc-a30-FORWARD-in20-out1",
+            "seconds": 1.0992818480008282,
+            "exact": true,
+            "pid": 1122382,
+            "peak_rss_kib": 296412
+          },
+          {
+            "case": "hc-a150-REVERSE-in7-out19",
+            "seconds": 0.5784461820003344,
+            "exact": true,
+            "pid": 1122383,
+            "peak_rss_kib": 295652
+          },
+          {
+            "case": "square-a30-FORWARD-in4-out25",
+            "seconds": 1.0943927510088542,
+            "exact": true,
+            "pid": 1122381,
+            "peak_rss_kib": 296876
+          },
+          {
+            "case": "square-a150-REVERSE-in15-out16",
+            "seconds": 0.4917721009987872,
+            "exact": true,
+            "pid": 1122378,
+            "peak_rss_kib": 297132
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out0",
+            "seconds": 0.5745418389997212,
+            "exact": true,
+            "pid": 1122378,
+            "peak_rss_kib": 297328
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out1",
+            "seconds": 0.49105295399203897,
+            "exact": true,
+            "pid": 1122383,
+            "peak_rss_kib": 295652
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out10",
+            "seconds": 0.5728373860038118,
+            "exact": true,
+            "pid": 1122382,
+            "peak_rss_kib": 296412
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out11",
+            "seconds": 1.1850187710078899,
+            "exact": true,
+            "pid": 1122383,
+            "peak_rss_kib": 295796
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out12",
+            "seconds": 0.5864838749985211,
+            "exact": true,
+            "pid": 1122378,
+            "peak_rss_kib": 297328
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out13",
+            "seconds": 0.5768304139928659,
+            "exact": true,
+            "pid": 1122381,
+            "peak_rss_kib": 296876
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out14",
+            "seconds": 0.5966570090095047,
+            "exact": true,
+            "pid": 1122382,
+            "peak_rss_kib": 296412
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out15",
+            "seconds": 0.5799878769903444,
+            "exact": true,
+            "pid": 1122378,
+            "peak_rss_kib": 297328
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out16",
+            "seconds": 0.5744954100082396,
+            "exact": true,
+            "pid": 1122381,
+            "peak_rss_kib": 296876
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out17",
+            "seconds": 0.5634328190062661,
+            "exact": true,
+            "pid": 1122382,
+            "peak_rss_kib": 296412
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out18",
+            "seconds": 0.5620098439976573,
+            "exact": true,
+            "pid": 1122381,
+            "peak_rss_kib": 296876
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out19",
+            "seconds": 0.5955783980025444,
+            "exact": true,
+            "pid": 1122378,
+            "peak_rss_kib": 297328
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out2",
+            "seconds": 0.5788386749918573,
+            "exact": true,
+            "pid": 1122383,
+            "peak_rss_kib": 295796
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out20",
+            "seconds": 0.5034763899893733,
+            "exact": true,
+            "pid": 1122382,
+            "peak_rss_kib": 296412
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out3",
+            "seconds": 0.5820953430084046,
+            "exact": true,
+            "pid": 1122381,
+            "peak_rss_kib": 296876
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out4",
+            "seconds": 0.5864558300090721,
+            "exact": true,
+            "pid": 1122383,
+            "peak_rss_kib": 295796
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out5",
+            "seconds": 0.5773847200034652,
+            "exact": true,
+            "pid": 1122378,
+            "peak_rss_kib": 297328
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out6",
+            "seconds": 0.5598986179975327,
+            "exact": true,
+            "pid": 1122382,
+            "peak_rss_kib": 296412
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out7",
+            "seconds": 0.5522075830085669,
+            "exact": true,
+            "pid": 1122381,
+            "peak_rss_kib": 296876
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out8",
+            "seconds": 0.47513709000486415,
+            "exact": true,
+            "pid": 1122383,
+            "peak_rss_kib": 295796
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out9",
+            "seconds": 1.0669982630060986,
+            "exact": true,
+            "pid": 1122378,
+            "peak_rss_kib": 297328
+          },
+          {
+            "case": "hc-a30-FORWARD-in1-out0",
+            "seconds": 0.5684126839914825,
+            "exact": true,
+            "pid": 1122382,
+            "peak_rss_kib": 296412
+          },
+          {
+            "case": "hc-a30-FORWARD-in1-out1",
+            "seconds": 0.5808756860060384,
+            "exact": true,
+            "pid": 1122383,
+            "peak_rss_kib": 295796
+          },
+          {
+            "case": "hc-a30-FORWARD-in1-out10",
+            "seconds": 0.5715486580011202,
+            "exact": true,
+            "pid": 1122381,
+            "peak_rss_kib": 296876
+          }
+        ]
+      },
+      {
+        "workers": 8,
+        "cases": 32,
+        "seconds": 5.096118873989326,
+        "cases_per_second": 6.2792883743996875,
+        "summed_worker_peak_rss_gib": 2.257465362548828,
+        "rows": [
+          {
+            "case": "hc-a60-FORWARD-in0-out0",
+            "seconds": 1.4334360210050363,
+            "exact": true,
+            "pid": 1122441,
+            "peak_rss_kib": 292472
+          },
+          {
+            "case": "hc-a80-REVERSE-in1-out7",
+            "seconds": 1.3975980359973619,
+            "exact": true,
+            "pid": 1122444,
+            "peak_rss_kib": 291764
+          },
+          {
+            "case": "square-a80-FORWARD-in0-out1",
+            "seconds": 1.4329646679980215,
+            "exact": true,
+            "pid": 1122437,
+            "peak_rss_kib": 298308
+          },
+          {
+            "case": "square-a60-REVERSE-in31-out0",
+            "seconds": 1.4407087419967866,
+            "exact": true,
+            "pid": 1122445,
+            "peak_rss_kib": 297928
+          },
+          {
+            "case": "hc-a30-FORWARD-in20-out1",
+            "seconds": 1.9960164570074994,
+            "exact": true,
+            "pid": 1122440,
+            "peak_rss_kib": 298876
+          },
+          {
+            "case": "hc-a150-REVERSE-in7-out19",
+            "seconds": 1.4721966790093575,
+            "exact": true,
+            "pid": 1122442,
+            "peak_rss_kib": 293572
+          },
+          {
+            "case": "square-a30-FORWARD-in4-out25",
+            "seconds": 1.9932479510025587,
+            "exact": true,
+            "pid": 1122446,
+            "peak_rss_kib": 295796
+          },
+          {
+            "case": "square-a150-REVERSE-in15-out16",
+            "seconds": 1.4349222440068843,
+            "exact": true,
+            "pid": 1122443,
+            "peak_rss_kib": 297288
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out0",
+            "seconds": 0.6186028149968479,
+            "exact": true,
+            "pid": 1122444,
+            "peak_rss_kib": 291828
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out1",
+            "seconds": 0.5326970239984803,
+            "exact": true,
+            "pid": 1122441,
+            "peak_rss_kib": 292472
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out10",
+            "seconds": 0.540325051988475,
+            "exact": true,
+            "pid": 1122437,
+            "peak_rss_kib": 298308
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out11",
+            "seconds": 1.191039711004123,
+            "exact": true,
+            "pid": 1122443,
+            "peak_rss_kib": 297460
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out12",
+            "seconds": 0.5388946220045909,
+            "exact": true,
+            "pid": 1122445,
+            "peak_rss_kib": 297928
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out13",
+            "seconds": 0.6232642859977204,
+            "exact": true,
+            "pid": 1122442,
+            "peak_rss_kib": 293980
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out14",
+            "seconds": 0.653964947006898,
+            "exact": true,
+            "pid": 1122441,
+            "peak_rss_kib": 292472
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out15",
+            "seconds": 0.6433758139901329,
+            "exact": true,
+            "pid": 1122437,
+            "peak_rss_kib": 298512
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out16",
+            "seconds": 0.6359421000088332,
+            "exact": true,
+            "pid": 1122445,
+            "peak_rss_kib": 297928
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out17",
+            "seconds": 0.6127171010011807,
+            "exact": true,
+            "pid": 1122446,
+            "peak_rss_kib": 295796
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out18",
+            "seconds": 0.6161310039897216,
+            "exact": true,
+            "pid": 1122440,
+            "peak_rss_kib": 298876
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out19",
+            "seconds": 0.6538000779983122,
+            "exact": true,
+            "pid": 1122444,
+            "peak_rss_kib": 291828
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out2",
+            "seconds": 0.6345314380014315,
+            "exact": true,
+            "pid": 1122442,
+            "peak_rss_kib": 293980
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out20",
+            "seconds": 0.6341590809897752,
+            "exact": true,
+            "pid": 1122446,
+            "peak_rss_kib": 295796
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out3",
+            "seconds": 0.6360992440022528,
+            "exact": true,
+            "pid": 1122440,
+            "peak_rss_kib": 298876
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out4",
+            "seconds": 0.6508182219986338,
+            "exact": true,
+            "pid": 1122441,
+            "peak_rss_kib": 292472
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out5",
+            "seconds": 0.6392455169989262,
+            "exact": true,
+            "pid": 1122445,
+            "peak_rss_kib": 297928
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out6",
+            "seconds": 0.622127515001921,
+            "exact": true,
+            "pid": 1122437,
+            "peak_rss_kib": 298512
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out7",
+            "seconds": 0.6095244600001024,
+            "exact": true,
+            "pid": 1122443,
+            "peak_rss_kib": 297460
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out8",
+            "seconds": 0.6148842290131142,
+            "exact": true,
+            "pid": 1122444,
+            "peak_rss_kib": 291828
+          },
+          {
+            "case": "hc-a30-FORWARD-in0-out9",
+            "seconds": 1.108800945992698,
+            "exact": true,
+            "pid": 1122442,
+            "peak_rss_kib": 294252
+          },
+          {
+            "case": "hc-a30-FORWARD-in1-out0",
+            "seconds": 0.5695585130015388,
+            "exact": true,
+            "pid": 1122446,
+            "peak_rss_kib": 295796
+          },
+          {
+            "case": "hc-a30-FORWARD-in1-out1",
+            "seconds": 0.5884080980031285,
+            "exact": true,
+            "pid": 1122443,
+            "peak_rss_kib": 297460
+          },
+          {
+            "case": "hc-a30-FORWARD-in1-out10",
+            "seconds": 0.594033473986201,
+            "exact": true,
+            "pid": 1122437,
+            "peak_rss_kib": 298512
+          }
+        ]
+      }
+    ]
+  },
+  "speedup_old_2_to_new_8": 4.049440606326975,
+  "qualification": "Every candidate coordinate array and every non-timing trial verdict exactly matches original qualified receipts; same objective, iterations, seeds, gates and replay count.",
+  "changes": [
+    "Two to eight independent numerical workers; one numerical thread per worker.",
+    "Copy only local candidate atoms; fixed outside atoms are read-only shared references.",
+    "Use existing native-order accelerated clash finder in the isolated strict audit.",
+    "Per-worker disposable display caches avoid SQLite contention."
+  ],
+  "hardware": "AMD Ryzen9 9950X,16 physical cores/32 threads,30GiB RAM; existing8GiB validation scope retained.",
+  "runtime": "Full73,250-condition sweep resumed with8workers; no normal preview integration."
+}

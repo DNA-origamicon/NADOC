@@ -1931,6 +1931,7 @@ def build_atomistic_model(
     _forced_tt_motifs: bool = True,
     _extension_plane_motifs: bool = True,
     _corner_seam_placement: bool = True,
+    _corner_runtime_cache: bool = True,
     strand_loop_display: bool = False,
     _loop_fit_sites: set[tuple[str, int, str]] | None = None,
     _loop_fit_records: list[dict] | None = None,
@@ -2008,11 +2009,17 @@ def build_atomistic_model(
     if fast_bridges is None:
         fast_bridges = native_geometry
 
+    from backend.core.scaffold_corner_preservation import source_key, preserve
+    preservation_design = design
+    preserve_corners = (native_geometry and fast_bridges and _corner_seam_placement
+                        and not close_backbone and not relaxed_oxdna_phase
+                        and source_key(design) is not None)
+
     # Background Corner results are disposable derived coordinates, never part
     # topology or atomistic references. Only the identical canonical request may
     # reuse the checked model; custom trajectory/export overrides retain their
     # explicit positioning paths.
-    if (_corner_seam_placement and apply_design_geometry and not close_backbone
+    if (_corner_runtime_cache and not preserve_corners and _corner_seam_placement and apply_design_geometry and not close_backbone
             and not relaxed_oxdna_phase and measured_positioning
             and _two_base_default and _two_base_phosphate_clearance
             # The stored corner model is built with every motif enabled.
@@ -2873,6 +2880,10 @@ def build_atomistic_model(
         if corner_links:
             from backend.core.corner_seam_placement import place_corner_seams
             place_corner_seams(design, AtomisticModel(atoms=atoms, bonds=bonds), corner_links)
+        if preserve_corners:
+            preserve(preservation_design, AtomisticModel(atoms=atoms, bonds=bonds),
+                     partial=exclude_helix_ids is not None or _emit_strand_ids is not None,
+                     include_proteins=include_proteins, strand_loop_display=strand_loop_display)
         # Saved residue poses are part of the authored design geometry too. A relaxed
         # CG frame already contains the final physical pose, so applying these deltas
         # after a simulation override would move the rendered/seeded residue away from

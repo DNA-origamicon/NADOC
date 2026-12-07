@@ -10,6 +10,7 @@ import logging
 import os
 from pathlib import Path
 import sqlite3
+from time import monotonic, sleep
 import zlib
 
 from appdirs import user_cache_dir
@@ -33,7 +34,7 @@ code changes, as it does for the geometry providers themselves.
     root = Path(__file__).resolve().parents[2]
     files = list((root / 'backend/core').rglob('*.py'))
     files += [p for p in (root / 'backend/data').rglob('*') if p.is_file()]
-    files += [root / 'uv.lock', Path(__file__), root / 'backend/api/crud.py',
+    files += [root / 'uv.lock', Path(__file__).resolve(), root / 'backend/api/crud.py',
               root / 'backend/api/corner_projection_worker.py']
     digest = sha256(b'nadoc-display-result-v1')
     for path in sorted(files):
@@ -57,8 +58,19 @@ def _connect(path):
         # WAL keeps verified readers available while a cache writer commits.
         # Do not request a journal-mode transition on an already configured DB:
         # that operation itself needs a writer lock during concurrent startup.
-        if db.execute('PRAGMA journal_mode').fetchone()[0] != 'wal':
-            db.execute('PRAGMA journal_mode=WAL')
+        deadline = monotonic() + .1
+        while True:
+            try:
+                if db.execute('PRAGMA journal_mode').fetchone()[0] != 'wal':
+                    db.execute('PRAGMA journal_mode=WAL')
+                break
+            except sqlite3.OperationalError as error:
+                # WAL conversion may return BUSY immediately instead of using
+                # SQLite's busy timeout when several fresh processes arrive.
+                code = getattr(error, 'sqlite_errorcode', 0) & 0xff
+                if code not in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED) or monotonic() >= deadline:
+                    raise
+                sleep(.005)
         db.execute('CREATE TABLE IF NOT EXISTS results '
                    '(key TEXT PRIMARY KEY, digest TEXT, payload BLOB, touched REAL)')
     except BaseException:
@@ -88,6 +100,8 @@ class DisplayResult:
                 'active_loadout_id', 'last_editable_loadout_id', 'input_sources',
                 'repair_draft'})
             data['corner_links'] = [link.id for link in corner_insert_links(design)]
+            from backend.core.scaffold_corner_preservation import source_key
+            data['scaffold_corner_source'] = source_key(design)
             self.key = sha256(orjson.dumps([provider_version(), options, data],
                                           option=orjson.OPT_SORT_KEYS)).hexdigest()
             self.status = 'miss'

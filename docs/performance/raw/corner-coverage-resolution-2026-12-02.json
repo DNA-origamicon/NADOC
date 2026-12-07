@@ -1,0 +1,51 @@
+{
+  "date": "2026-12-02",
+  "label": "A/B diagnostic \u2014 not an authored design or approved production geometry.",
+  "scope": "Angles 30\u2013150 degrees in 5-degree increments, HC 21 and square 32 cut phases, bend direction 0; reciprocal strands, small/large/mixed checks. Qualified across explicitly distinct donor-length/runtime cohorts, not proof of universal transfer or physical stability.",
+  "case_count": 1325,
+  "coverage_pass": 1325,
+  "remaining": 0,
+  "original_coverage_pass": 1226,
+  "first_support_followup": 14,
+  "remaining_honeycomb_resolved": 81,
+  "remaining_square_resolved": 4,
+  "hc_minimum_retained_duplex_bp": 86,
+  "hc_donor_lengths_bp": {
+    "small": 378,
+    "large": 350
+  },
+  "square_budget": {
+    "stored_trials": 32,
+    "starts": 24,
+    "rounds": 6,
+    "maxiter": 1600
+  },
+  "followup_trials": {
+    "hc": {
+      "small": 92,
+      "large": 212,
+      "mixed": 0
+    },
+    "square": {
+      "small": 10,
+      "large": 20,
+      "mixed": 8
+    }
+  },
+  "validation": {
+    "all_85_exact_replay": true,
+    "all_followup_completion_hashes_rechecked": true,
+    "hc_exit_code": 0,
+    "square_exit_code": 0,
+    "final_clashes": 0,
+    "final_piercings": 0,
+    "unchanged_acceptance_gates": true
+  },
+  "elapsed_seconds": {
+    "hc_81_cases": 2626.17389788304,
+    "square_4_cases": 177.69840884790756
+  },
+  "combined_index": ".development-artifacts/corner-remaining-85-20261202/combined-coverage.json",
+  "combined_index_sha256": "301e7f5b4dab2bc8db09afb01ae6f9230f285ede77e26ffc61052942b20036d3",
+  "production_promoted": false
+}

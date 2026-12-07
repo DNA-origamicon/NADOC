@@ -418,3 +418,6 @@ experiments/exp60_extra_vs_native_photoproducts/results/jobs/*/summary.json
 /docs/benchmarks/desktop/*.png
 # Optional CPython display-transport accelerator; rebuild for the local runtime.
 /backend/core/_geometry_columns_native*.so
+
+# Verified, portable Corner preview coordinate shards are runtime assets.
+!/backend/library/corner_tables/representatives-v1/*.npz

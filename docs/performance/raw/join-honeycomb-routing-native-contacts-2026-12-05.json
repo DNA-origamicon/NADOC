@@ -1,0 +1,540 @@
+[
+  {
+    "case": "grid-a120-bp48-d0.5",
+    "piercings": [
+      {
+        "bond": [
+          {
+            "serial": 5498,
+            "helix": "3",
+            "bp": 40,
+            "direction": "FORWARD",
+            "name": "C6",
+            "link": null,
+            "new_link": false,
+            "k": null,
+            "position": [
+              5.804169262285553,
+              0.6523019248033997,
+              13.423879999999999
+            ]
+          },
+          {
+            "serial": 5491,
+            "helix": "3",
+            "bp": 40,
+            "direction": "FORWARD",
+            "name": "N1",
+            "link": null,
+            "new_link": false,
+            "k": null,
+            "position": [
+              5.9328571049199805,
+              0.6929528246470282,
+              13.39731
+            ]
+          }
+        ],
+        "ring": [
+          {
+            "serial": 97050,
+            "helix": "3",
+            "bp": 41,
+            "direction": "FORWARD",
+            "name": "C1'",
+            "link": "8bb64361a770b1:seam:9de613e892cca2ddb3a0e18d",
+            "new_link": false,
+            "k": 0,
+            "position": [
+              5.842836383169977,
+              0.7254056208797879,
+              13.352217251744353
+            ]
+          },
+          {
+            "serial": 97049,
+            "helix": "3",
+            "bp": 41,
+            "direction": "FORWARD",
+            "name": "C2'",
+            "link": "8bb64361a770b1:seam:9de613e892cca2ddb3a0e18d",
+            "new_link": false,
+            "k": 0,
+            "position": [
+              5.859611485807896,
+              0.5771626098017064,
+              13.32872990200048
+            ]
+          },
+          {
+            "serial": 97047,
+            "helix": "3",
+            "bp": 41,
+            "direction": "FORWARD",
+            "name": "C3'",
+            "link": "8bb64361a770b1:seam:9de613e892cca2ddb3a0e18d",
+            "new_link": false,
+            "k": 0,
+            "position": [
+              5.820840121140055,
+              0.5242123215586413,
+              13.465357345278797
+            ]
+          },
+          {
+            "serial": 97045,
+            "helix": "3",
+            "bp": 41,
+            "direction": "FORWARD",
+            "name": "C4'",
+            "link": "8bb64361a770b1:seam:9de613e892cca2ddb3a0e18d",
+            "new_link": false,
+            "k": 0,
+            "position": [
+              5.875583980698889,
+              0.6295828460879778,
+              13.561784998993977
+            ]
+          },
+          {
+            "serial": 97046,
+            "helix": "3",
+            "bp": 41,
+            "direction": "FORWARD",
+            "name": "O4'",
+            "link": "8bb64361a770b1:seam:9de613e892cca2ddb3a0e18d",
+            "new_link": false,
+            "k": 0,
+            "position": [
+              5.893739505644962,
+              0.7496935157969494,
+              13.482623809412248
+            ]
+          }
+        ],
+        "before_bond": [
+          [
+            5.804169262285553,
+            0.6523019248033997,
+            13.42388
+          ],
+          [
+            5.9328571049199805,
+            0.6929528246470282,
+            13.397310000000001
+          ]
+        ],
+        "before_ring": [
+          [
+            6.144575338325729,
+            0.7064794596339237,
+            13.586772192586926
+          ],
+          [
+            6.023502257774381,
+            0.6237011374200635,
+            13.550742919248915
+          ],
+          [
+            5.984889212543156,
+            0.5722411690512298,
+            13.687983271891461
+          ],
+          [
+            6.119381521301266,
+            0.5502597028701068,
+            13.757458188440106
+          ],
+          [
+            6.215064490784615,
+            0.6310691520287407,
+            13.684401414096268
+          ]
+        ]
+      },
+      {
+        "bond": [
+          {
+            "serial": 97046,
+            "helix": "3",
+            "bp": 41,
+            "direction": "FORWARD",
+            "name": "O4'",
+            "link": "8bb64361a770b1:seam:9de613e892cca2ddb3a0e18d",
+            "new_link": false,
+            "k": 0,
+            "position": [
+              5.893739505644962,
+              0.7496935157969494,
+              13.482623809412248
+            ]
+          },
+          {
+            "serial": 97050,
+            "helix": "3",
+            "bp": 41,
+            "direction": "FORWARD",
+            "name": "C1'",
+            "link": "8bb64361a770b1:seam:9de613e892cca2ddb3a0e18d",
+            "new_link": false,
+            "k": 0,
+            "position": [
+              5.842836383169977,
+              0.7254056208797879,
+              13.352217251744353
+            ]
+          }
+        ],
+        "ring": [
+          {
+            "serial": 5491,
+            "helix": "3",
+            "bp": 40,
+            "direction": "FORWARD",
+            "name": "N1",
+            "link": null,
+            "new_link": false,
+            "k": null,
+            "position": [
+              5.9328571049199805,
+              0.6929528246470282,
+              13.39731
+            ]
+          },
+          {
+            "serial": 5492,
+            "helix": "3",
+            "bp": 40,
+            "direction": "FORWARD",
+            "name": "C2",
+            "link": null,
+            "new_link": false,
+            "k": null,
+            "position": [
+              5.9628364916469465,
+              0.8256029165108298,
+              13.37744
+            ]
+          },
+          {
+            "serial": 5494,
+            "helix": "3",
+            "bp": 40,
+            "direction": "FORWARD",
+            "name": "N3",
+            "link": null,
+            "new_link": false,
+            "k": null,
+            "position": [
+              5.855520666364051,
+              0.9101070640057959,
+              13.384509999999999
+            ]
+          },
+          {
+            "serial": 5495,
+            "helix": "3",
+            "bp": 40,
+            "direction": "FORWARD",
+            "name": "C4",
+            "link": null,
+            "new_link": false,
+            "k": null,
+            "position": [
+              5.724547075905036,
+              0.8767374385617759,
+              13.40993
+            ]
+          },
+          {
+            "serial": 5497,
+            "helix": "3",
+            "bp": 40,
+            "direction": "FORWARD",
+            "name": "C5",
+            "link": null,
+            "new_link": false,
+            "k": null,
+            "position": [
+              5.70038461643702,
+              0.7362510301357059,
+              13.43109
+            ]
+          },
+          {
+            "serial": 5498,
+            "helix": "3",
+            "bp": 40,
+            "direction": "FORWARD",
+            "name": "C6",
+            "link": null,
+            "new_link": false,
+            "k": null,
+            "position": [
+              5.804169262285553,
+              0.6523019248033997,
+              13.423879999999999
+            ]
+          }
+        ],
+        "before_bond": [
+          [
+            6.215064490784615,
+            0.6310691520287407,
+            13.684401414096268
+          ],
+          [
+            6.144575338325729,
+            0.7064794596339237,
+            13.586772192586926
+          ]
+        ],
+        "before_ring": [
+          [
+            5.9328571049199805,
+            0.6929528246470282,
+            13.397310000000001
+          ],
+          [
+            5.9628364916469465,
+            0.8256029165108298,
+            13.377440000000002
+          ],
+          [
+            5.855520666364051,
+            0.9101070640057959,
+            13.38451
+          ],
+          [
+            5.724547075905036,
+            0.8767374385617759,
+            13.409930000000001
+          ],
+          [
+            5.70038461643702,
+            0.7362510301357059,
+            13.431090000000001
+          ],
+          [
+            5.804169262285553,
+            0.6523019248033997,
+            13.42388
+          ]
+        ]
+      }
+    ],
+    "before_piercings": 0,
+    "native_process_sha256": "235e0ab1baae939372e0cec9d76cb6ce20acf00e93ce06264b6b3eb8ed37158e",
+    "join_input": {
+      "id": "grid-a120-bp48-d0.5",
+      "domain": "angle-position",
+      "shape": "rect",
+      "angle": 120,
+      "bp": 48,
+      "depth": 0.5,
+      "face": 0,
+      "roll": 180,
+      "world_rotation": 0,
+      "initial_stem_rotation": 0,
+      "scaffold": false,
+      "process_input": "/home/jojo/Work/NADOC/.development-artifacts/join-honeycomb-panel/grid-a120-bp48-d0.5/process.json.gz",
+      "process_sha256": "39afa4d0cb84e9053c89adb98c51e84f8ddf36fc10922374d9066dc19eed2860",
+      "expected_authoring_sha256": "99861640f2a81137190dfbdc8142c997bb581ada53d3994f9b35ec0a2d281d88"
+    },
+    "label": "Unchanged native atoms before/after recorded Autoscaffold; not an experimental placement"
+  },
+  {
+    "case": "intermediate-a75-d1",
+    "piercings": [
+      {
+        "bond": [
+          {
+            "serial": 97483,
+            "helix": "2",
+            "bp": 27,
+            "direction": "FORWARD",
+            "name": "O5'",
+            "link": "1f1ea00ba4a8d0:seam:a6ac8ae30772d368801a2135",
+            "new_link": false,
+            "k": 2,
+            "position": [
+              4.21007828171792,
+              -0.7930328494745047,
+              9.9296441902952
+            ]
+          },
+          {
+            "serial": 97484,
+            "helix": "2",
+            "bp": 27,
+            "direction": "FORWARD",
+            "name": "C5'",
+            "link": "1f1ea00ba4a8d0:seam:a6ac8ae30772d368801a2135",
+            "new_link": false,
+            "k": 2,
+            "position": [
+              4.199378552310231,
+              -0.9356444811317726,
+              9.997246990253512
+            ]
+          }
+        ],
+        "ring": [
+          {
+            "serial": 68531,
+            "helix": "30",
+            "bp": 49,
+            "direction": "REVERSE",
+            "name": "N1",
+            "link": null,
+            "new_link": false,
+            "k": null,
+            "position": [
+              4.323115387104235,
+              -0.8494521703792399,
+              10.021607657203276
+            ]
+          },
+          {
+            "serial": 68532,
+            "helix": "30",
+            "bp": 49,
+            "direction": "REVERSE",
+            "name": "C2",
+            "link": null,
+            "new_link": false,
+            "k": null,
+            "position": [
+              4.216819970335261,
+              -0.8082427239541445,
+              10.09832252407567
+            ]
+          },
+          {
+            "serial": 68534,
+            "helix": "30",
+            "bp": 49,
+            "direction": "REVERSE",
+            "name": "N3",
+            "link": null,
+            "new_link": false,
+            "k": null,
+            "position": [
+              4.093993370780399,
+              -0.8304620620046244,
+              10.042367474630701
+            ]
+          },
+          {
+            "serial": 68535,
+            "helix": "30",
+            "bp": 49,
+            "direction": "REVERSE",
+            "name": "C4",
+            "link": null,
+            "new_link": false,
+            "k": null,
+            "position": [
+              4.066970637703342,
+              -0.8888618791392089,
+              9.920777150362305
+            ]
+          },
+          {
+            "serial": 68537,
+            "helix": "30",
+            "bp": 49,
+            "direction": "REVERSE",
+            "name": "C5",
+            "link": null,
+            "new_link": false,
+            "k": null,
+            "position": [
+              4.1829461222993665,
+              -0.9306757282031306,
+              9.846133969835371
+            ]
+          },
+          {
+            "serial": 68538,
+            "helix": "30",
+            "bp": 49,
+            "direction": "REVERSE",
+            "name": "C6",
+            "link": null,
+            "new_link": false,
+            "k": null,
+            "position": [
+              4.303671542160978,
+              -0.9091791054877589,
+              9.899237260798088
+            ]
+          }
+        ],
+        "before_bond": [
+          [
+            4.184608878933654,
+            -0.7367594606814876,
+            9.579351270864306
+          ],
+          [
+            4.326297670047578,
+            -0.7114735201517384,
+            9.583924491040275
+          ]
+        ],
+        "before_ring": [
+          [
+            4.323115387104235,
+            -0.8494521703792399,
+            10.021607657203276
+          ],
+          [
+            4.216819970335261,
+            -0.8082427239541463,
+            10.098322524075662
+          ],
+          [
+            4.093993370780399,
+            -0.8304620620046261,
+            10.042367474630694
+          ],
+          [
+            4.066970637703341,
+            -0.8888618791392089,
+            9.920777150362305
+          ],
+          [
+            4.182946122299365,
+            -0.9306757282031324,
+            9.846133969835364
+          ],
+          [
+            4.303671542160977,
+            -0.9091791054877625,
+            9.899237260798081
+          ]
+        ]
+      }
+    ],
+    "before_piercings": 0,
+    "native_process_sha256": "0a6c1aea1483a3dc007042fe0cd84ba44ab22a5b4a5210f7ff54dbeec38d3174",
+    "join_input": {
+      "id": "intermediate-a75-d1",
+      "domain": "intermediate",
+      "shape": "rect",
+      "angle": 75,
+      "bp": 48,
+      "depth": 1,
+      "face": 0,
+      "roll": 180,
+      "world_rotation": 0,
+      "initial_stem_rotation": 0,
+      "scaffold": false,
+      "process_input": "/home/jojo/Work/NADOC/.development-artifacts/join-honeycomb-panel/intermediate-a75-d1/process.json.gz",
+      "process_sha256": "d0bcfba172d98ee3910fe6d9b7c939890510238f1d12d4c49ec699b2119409bf",
+      "expected_authoring_sha256": "a205d31cd5fa82db390761b80c6ad94c2284086f1cf4928bcd07030e5b64ff19"
+    },
+    "label": "Unchanged native atoms before/after recorded Autoscaffold; not an experimental placement"
+  }
+]

@@ -29,6 +29,15 @@ const REPORT = {
 }
 
 describe('clashEntriesFor', () => {
+  it('places atomistic markers at actual insert atoms without highlighting anchor beads', () => {
+    const a = { name: 'N1', serial: 12, helix_id: 'h1', bp_index: 5,
+      direction: 'FORWARD', crossover_id: 'corner', extra_base_k: 2, position: [8, 9, 10] }
+    const b = { ...a, serial: 13, name: 'C2', position: [8.01, 9, 10] }
+    const out = clashEntriesFor([{ a, b }, { a, b }], ENTRIES)
+    expect(out).toHaveLength(2)
+    expect(out.map(e => e.pos.toArray())).toEqual([a.position, b.position])
+    expect(clashEntriesFor([{ a, b }], [])).toHaveLength(2)
+  })
   it('returns the backbone entries on either side of a clash pair', () => {
     const out = clashEntriesFor(REPORT.clashes, ENTRIES)
     expect(out).toHaveLength(2)

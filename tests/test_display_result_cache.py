@@ -116,6 +116,10 @@ def test_bounded_storage_and_decompression(source, monkeypatch):
 
 @pytest.mark.slow
 def test_real_corner_cache_matches_cold_display_and_bypasses_fits(monkeypatch):
+    # Exercise the persistent-display fallback itself. The newer asynchronous
+    # Corner dispatcher owns a separate cache and is covered by its worker and
+    # handoff tests; it deliberately returns no generic display-cache header.
+    monkeypatch.setattr('backend.api.corner_background.display', lambda _: None)
     # Read existing evidence only: no generated or published part snapshot.
     path = Path('frontend/src/ui/geometry_review_data/corner-closure.json.gz')
     with gzip.open(path, 'rt') as stream:

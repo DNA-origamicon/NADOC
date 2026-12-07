@@ -1,3 +1,4 @@
+import { initAutoscaffoldPicker } from '../ui/autoscaffold_picker.js'
 import { openStrandLoopDialog, loopAt } from '../ui/strand_loop_dialog.js'
 import { setStrandLoop } from './api.js'
 import { mountScaffoldSequenceTarget, confirmedScaffoldOptions } from '../ui/scaffold_sequence_target.js'
@@ -41,7 +42,7 @@ import {
   // menu bar operations
   createDesign, importDesign,
   exportDesign, exportCadnano, exportScadnano, exportSequenceCsv,
-  addFullAutostaple, routeForPolymerization,
+  addFullAutostaple, routeForPolymerization, previewAutoScaffold,
   autoScaffoldSeamed, autoScaffoldSeamless,
   assignScaffoldSequence, syncScaffoldSequenceResponse, assignStapleSequences,
   applyAllDeformations,
@@ -716,8 +717,8 @@ function _syncPaletteSwatches(idx, customColor) {
 // Seed initial active swatch
 _syncPaletteSwatches(0, null)
 
-document.getElementById('btn-autoscaffold').addEventListener('click', async () => {
-  await autoScaffoldSeamed()
+document.getElementById('btn-autoscaffold').addEventListener('click', () => {
+  document.getElementById('menu-routing-scaffold-ends')?.click()
 })
 
 // ── Selectable filter strip ──────────────────────────────────────────────────
@@ -964,46 +965,18 @@ document.getElementById('menu-edit-redo')?.addEventListener('click', () => redoD
 
 // ── Menu bar — Routing ────────────────────────────────────────────────────────
 
-// Autoscaffold — seamed / seamless picker
-;(() => {
-  const modal = document.getElementById('autoscaffold-modal')
-  const btnRun = document.getElementById('as-run')
-  const btnCancel = document.getElementById('as-cancel')
-
-  async function _runAutoscaffold() {
-    if (!editorStore.getState().design) { showToast('No design loaded.', { severity: 'error' }); return }
-    const mode = modal.querySelector('input[name="as-mode"]:checked')?.value || 'seamed'
-    modal.classList.remove('visible')
-    if (mode === 'seamless') {
-      _showProgress('Seamless Scaffold — routing…')
-      const ok = await autoScaffoldSeamless()
-      _hideProgress()
-      if (!ok) { showToast('Seamless scaffold failed: ' + (editorStore.getState().lastError?.message ?? 'unknown'), { severity: 'error' }) }
-      else { _setRoutingCheck('scaffoldEnds', true) }
-    } else {
-      _showProgress('Autoscaffold — routing…')
-      const ok = await autoScaffoldSeamed()
-      _hideProgress()
-      if (!ok) { showToast('Autoscaffold failed: ' + (editorStore.getState().lastError?.message ?? 'unknown'), { severity: 'error' }) }
-      else { _setRoutingCheck('scaffoldEnds', true) }
-    }
-  }
-
-  document.getElementById('menu-routing-scaffold-ends')?.addEventListener('click', () => {
-    if (!editorStore.getState().design) { showToast('No design loaded.', { severity: 'error' }); return }
-    modal.classList.add('visible')
-  })
-  btnRun?.addEventListener('click', _runAutoscaffold)
-  btnCancel?.addEventListener('click', () => modal.classList.remove('visible'))
-  modal?.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('visible') })
-})()
+// Share the same confirmation workflow as the 3D editor.
+initAutoscaffoldPicker({
+  store: { getState: () => ({ ...editorStore.getState(), currentDesign: editorStore.getState().design }) },
+  api: { autoScaffoldSeamed, autoScaffoldSeamless, previewAutoScaffold }, setRoutingCheck: _setRoutingCheck,
+})
 
 // Auto Crossover + Autobreak retired from the Routing menu in favour of one-click
 // Full Autostaple ('2'). The backend endpoints + autobreak modal markup remain for revival.
 
 document.getElementById('menu-routing-full-autostaple')?.addEventListener('click', () => runAutostapleCommand({
   design: editorStore.getState().design, region: strandRegion(editorStore.getState().design, _lastSelectedStrandIds),
-  autostaple: addFullAutostaple, lastError: () => editorStore.getState().lastError,
+  autostaple: addFullAutostaple, routeForPolymerization, lastError: () => editorStore.getState().lastError,
   toast: showToast, showProgress: _showProgress, hideProgress: _hideProgress,
 }))
 

@@ -915,6 +915,8 @@ _SLOW_TESTS = {
     "test_deform_backbones_wind_around_the_curved_axis",
     "test_deform_slabs_carry_the_wound_frame_not_the_straight_orientation",
     "test_prestress_produces_damped_bundle_twist",
+    # Native corner replay and post-Autostaple geometry comparison (14.5 s).
+    "test_native_corner_stays_fixed_after_autostaple_and_explicit_move",
     # test_headless_corner_build.py (real fold/oracle optimizer passes)
     "test_fold_optimizer_reduces_clashes_and_beats_reference",
     "test_corner_passes_the_full_oracle",
@@ -1156,6 +1158,7 @@ def _slow_area_for(module: str) -> str:
     # reconstruction stack as the atomistic tests, so its slow tests belong there.
     if (
         "atomistic" in module
+        or module == "test_scaffold_corner_preservation"
         or module == "test_nucleotide_selection_locality"
         or module == "test_native_placement_review_gate"
         or module == "test_cpd_design"

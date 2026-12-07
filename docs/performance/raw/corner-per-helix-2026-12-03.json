@@ -1,0 +1,122 @@
+{
+  "previously_missing": 6,
+  "added_conformers": 5,
+  "verified": true,
+  "package_bytes": 2360969,
+  "base_bytes": 2336605,
+  "cases": [
+    {
+      "case": "old-large",
+      "matched": 16,
+      "total": 16,
+      "passed": true,
+      "build_ms": 1283.6282930074958,
+      "audit_ms": 2721.1296090099495,
+      "solver_calls": 0,
+      "clashes": 0,
+      "piercings": 0,
+      "previous_package_max_delta_nm": 0.0,
+      "replay_max_nm": 0.0
+    },
+    {
+      "case": "old-small",
+      "matched": 4,
+      "total": 4,
+      "passed": true,
+      "build_ms": 243.76219499390572,
+      "audit_ms": 752.687647996936,
+      "solver_calls": 0,
+      "clashes": 0,
+      "piercings": 0,
+      "previous_package_max_delta_nm": 0.0,
+      "replay_max_nm": 0.0
+    },
+    {
+      "case": "square-2x6",
+      "matched": 12,
+      "total": 12,
+      "passed": true,
+      "build_ms": 877.3050220042933,
+      "audit_ms": 1952.4781290092506,
+      "solver_calls": 0,
+      "clashes": 0,
+      "piercings": 0,
+      "previous_package_max_delta_nm": 0.0,
+      "replay_max_nm": 0.0
+    },
+    {
+      "case": "square-3x8",
+      "matched": 18,
+      "total": 24,
+      "passed": false,
+      "build_ms": 1754.4231170031708,
+      "audit_ms": 3510.986146007781,
+      "solver_calls": 0,
+      "clashes": 6,
+      "piercings": 1,
+      "previous_package_max_delta_nm": 0.0,
+      "replay_max_nm": 0.0
+    },
+    {
+      "case": "square-4x6",
+      "matched": 24,
+      "total": 24,
+      "passed": true,
+      "build_ms": 1625.4393690032884,
+      "audit_ms": 4240.267050001421,
+      "solver_calls": 0,
+      "clashes": 0,
+      "piercings": 0,
+      "previous_package_max_delta_nm": 0.0,
+      "replay_max_nm": 0.0
+    },
+    {
+      "case": "target",
+      "matched": 18,
+      "total": 18,
+      "passed": true,
+      "build_ms": 1300.68806700001,
+      "audit_ms": 3397.6519300049404,
+      "solver_calls": 0,
+      "clashes": 0,
+      "piercings": 0,
+      "previous_package_max_delta_nm": 0.0,
+      "replay_max_nm": 0.0
+    }
+  ],
+  "package_sha256": {
+    "square-a80.npz": "a79b74ce8ea364dcfa25d3b4dcf6f4b07044663010527d92718e196080a8d88d",
+    "manifest.json": "46a3e932133567cf53607a8d29ed3a374b923544ab3585449c58e42bb9f3840e",
+    "square-a80.json.gz": "70b28920c93fe72e3d930a5645b02dab2e0b3d82a1f4da4737e0e49fb1933cac"
+  },
+  "scope": "Square 80 degrees, bend direction 0, BP96; diagnostic extension only",
+  "baseline_target_solve_ms": 24060.065710000345,
+  "independent_replay_max_nm": 0.0,
+  "base_coverage": {
+    "old-large": [
+      16,
+      16
+    ],
+    "old-small": [
+      4,
+      4
+    ],
+    "square-2x6": [
+      8,
+      12
+    ],
+    "square-3x8": [
+      12,
+      24
+    ],
+    "square-4x6": [
+      16,
+      24
+    ],
+    "target": [
+      12,
+      18
+    ]
+  },
+  "evidence": ".development-artifacts/corner-per-helix-80"
+}

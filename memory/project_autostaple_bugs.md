@@ -6,6 +6,35 @@ originSessionId: ebee5130-b4fe-4931-8053-4e9bd2cfe8a2
 ---
 # Autostaple / Autocrossover / Autobreak Status (2026-04-11)
 
+## 2026-12-06 — HC2 Join protection and sequence-aware geometry gaps
+
+User identifies the current HC2 manually completed crossover network as the
+desired Autostaple connectivity before final length nicks. Native replay matches
+all authoring fields (104commands). Of84 manually added crossovers,78 were
+excluded by protecting whole Join-connected staples (4strands,637bp),6 by the7bp
+scaffold-seam margin. Automatic200→manual284 staple crossovers; not a frame/site
+lookup miss or final length-limit decision. Fix needs local preservation of Join
+edges/inserts and versioned routing so old command histories remain truthful.
+
+Autoscaffold alone is0contacts/0piercings. Full Autostaple84/2; current manual118/2.
+Current contacts are ordinary reciprocal staple OP1–O5′ pairs; scaffold-only
+paired phosphate bowing excludes them. Sequence assignment invalidates24/28
+Corner donor chemistry matches. One corner sugar/base interpenetration yields
+both piercing hits; the4remaining matched components also roll back on the
+whole-model guard. No molecular candidate or production fix was applied.
+See docs/performance/hc2_routing_diagnosis.md; ISSUE-338/339.
+
+Follow-up native straight-HC controls reproduce83/59 contacts in14hb beams;
+Join itself preserves122,680 shared atoms outside its48 new linkers. Worst
+HC2 contact reproduced exactly by native straight extrusion + same two manual
+crossovers + matching local strand sequence (all79 junction atoms coincide).
+The earlier "general placement limitation" interpretation is withdrawn. The
+fully routed comparison now matches all284 staple crossovers and all118 contact
+pairs without Join; accepted native geometry is not a new failure simply because
+it trips the diagnostic cutoff. See docs/performance/hc2_routed_baseline_comparison.md
+and feedback_join_validation_preserve_baseline.md. Do not change ordinary atoms
+to clear this count.
+
 ## 2026-11-30 — Preserve reassigned scaffold rails
 
 `crud._place_auto_crossovers` used all active strands as staple coverage. At a

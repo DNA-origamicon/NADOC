@@ -1,0 +1,884 @@
+{
+  "schema": 1,
+  "operation": "corner.posed_display",
+  "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.39",
+  "git_head": "836216834b4b1c6f91bbd9e95f11905b029926b4",
+  "source_sha256": "1e0c0219ce8ab8989b552b713d2eac6711f2ce54ac17c016454d552c0f7162b7",
+  "display_exact": true,
+  "scope": "Fresh processes; first call with empty/prepared Numba disk cache. Code preparation shifts compilation before interaction, not faster steady-state fitting. Cold always precedes warm; OS cache/order effects remain. No HTTP, straight view or rendering.",
+  "code_sha256": {
+    "/home/jojo/Work/NADOC/scripts/benchmark_corner_compilation.py": "9399dfeb0762a939e0c95c7c2698ed38a790c9fafd4f53df48b7e3eb3c00b90b",
+    "scripts/prepare_corner_kernels.py": "49ebfa365390e39f0343bd61d8a025546c964a3f96f28fa0fcd058cd58863b81"
+  },
+  "summary": {
+    "empty_code_cache": {
+      "samples_ms": [
+        12696.95281307213,
+        12411.750428029336,
+        12597.755625960417
+      ],
+      "median_ms": 12597.755625960417,
+      "p95_ms": 12696.95281307213
+    },
+    "prepared_code_cache": {
+      "samples_ms": [
+        2905.1941719371825,
+        2996.806402108632,
+        2855.8140540262684
+      ],
+      "median_ms": 2905.1941719371825,
+      "p95_ms": 2996.806402108632
+    }
+  },
+  "rows": [
+    {
+      "schema": 1,
+      "operation": "corner.posed_display",
+      "source_sha256": "1e0c0219ce8ab8989b552b713d2eac6711f2ce54ac17c016454d552c0f7162b7",
+      "source_unchanged": true,
+      "display_sha256": "a836ebad70da855825a46f8d8a7438d51cc0105ede02dd5694c6e3471d32a3c5",
+      "imports_seconds": 0.2397514379117638,
+      "decode_seconds": 0.0021699509816244245,
+      "geometry_seconds": 12.69695281307213,
+      "python": "3.12.3",
+      "numba": "0.64.0",
+      "numpy": "2.4.3",
+      "kernels": [
+        {
+          "function": "backend.core.corner_atom_stamp.stamp",
+          "signatures": [
+            "(Array(float64, 1, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True))"
+          ],
+          "disk_cache_hits": 0,
+          "disk_cache_misses": 1
+        },
+        {
+          "function": "backend.core.corner_closure_math.coordinates",
+          "signatures": [
+            "(Array(float64, 1, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), int64, ListType(Array(int64, 1, 'C', False, aligned=True)), ListType(Array(float64, 2, 'C', False, aligned=True)), Array(float64, 2, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(int64, 2, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(float64, 3, 'C', False, aligned=True))"
+          ],
+          "disk_cache_hits": 0,
+          "disk_cache_misses": 1
+        },
+        {
+          "function": "backend.core.corner_closure_math.eligible_pairs",
+          "signatures": [
+            "(Array(bool, 2, 'C', False, aligned=True), Array(bool, 1, 'C', False, aligned=True))"
+          ],
+          "disk_cache_hits": 0,
+          "disk_cache_misses": 1
+        },
+        {
+          "function": "backend.core.corner_closure_math.extend_query_bounds",
+          "signatures": [
+            "(Array(float64, 2, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True))"
+          ],
+          "disk_cache_hits": 0,
+          "disk_cache_misses": 1
+        },
+        {
+          "function": "backend.core.corner_closure_math.local_gradient",
+          "signatures": [
+            "(Array(float64, 2, 'C', False, aligned=True), Array(int64, 2, 'C', False, aligned=True), Array(int64, 2, 'C', False, aligned=True), float64)"
+          ],
+          "disk_cache_hits": 0,
+          "disk_cache_misses": 1
+        },
+        {
+          "function": "backend.core.corner_closure_math.pose_gradient",
+          "signatures": [
+            "(Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), int64, ListType(Array(int64, 1, 'C', False, aligned=True)), ListType(Array(float64, 2, 'C', False, aligned=True)), Array(float64, 3, 'C', False, aligned=True), ListType(Array(int64, 1, 'C', False, aligned=True)), ListType(Array(float64, 2, 'C', False, aligned=True)), Array(int64, 2, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), float64)"
+          ],
+          "disk_cache_hits": 0,
+          "disk_cache_misses": 1
+        },
+        {
+          "function": "backend.core.corner_closure_math.right_jacobian",
+          "signatures": [
+            "(Array(float64, 1, 'C', False, aligned=True), float64)"
+          ],
+          "disk_cache_hits": 0,
+          "disk_cache_misses": 1
+        },
+        {
+          "function": "backend.core.corner_closure_math.seed_costs",
+          "signatures": [
+            "(Array(float64, 1, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), float64)"
+          ],
+          "disk_cache_hits": 0,
+          "disk_cache_misses": 1
+        },
+        {
+          "function": "backend.core.corner_local_environment.candidate_gradient",
+          "signatures": [
+            "(Array(float64, 2, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True))"
+          ],
+          "disk_cache_hits": 0,
+          "disk_cache_misses": 1
+        },
+        {
+          "function": "backend.core.corner_local_environment.outside_skin",
+          "signatures": [
+            "(Array(float64, 2, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True))"
+          ],
+          "disk_cache_hits": 0,
+          "disk_cache_misses": 1
+        },
+        {
+          "function": "backend.core.corner_seam_bridge_math._bridge_cost_terms",
+          "signatures": [
+            "(Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True))",
+            "(Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'A', False, aligned=True), Array(float64, 1, 'A', False, aligned=True), Array(float64, 1, 'A', False, aligned=True), Array(float64, 1, 'C', False, aligned=True))"
+          ],
+          "disk_cache_hits": 0,
+          "disk_cache_misses": 2
+        },
+        {
+          "function": "backend.core.corner_seam_bridge_math._bridge_terms",
+          "signatures": [
+            "(Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True))"
+          ],
+          "disk_cache_hits": 0,
+          "disk_cache_misses": 1
+        },
+        {
+          "function": "backend.core.corner_seam_bridge_math._cos_angle",
+          "signatures": [
+            "(Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True))",
+            "(Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'A', False, aligned=True), Array(float64, 1, 'A', False, aligned=True))",
+            "(Array(float64, 1, 'A', False, aligned=True), Array(float64, 1, 'A', False, aligned=True), Array(float64, 1, 'A', False, aligned=True))",
+            "(Array(float64, 1, 'A', False, aligned=True), Array(float64, 1, 'A', False, aligned=True), Array(float64, 1, 'C', False, aligned=True))"
+          ],
+          "disk_cache_hits": 0,
+          "disk_cache_misses": 4
+        },
+        {
+          "function": "backend.core.corner_seam_bridge_math._cos_angle_grad",
+          "signatures": [
+            "(Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True))"
+          ],
+          "disk_cache_hits": 0,
+          "disk_cache_misses": 1
+        },
+        {
+          "function": "backend.core.corner_seam_bridge_math._norm",
+          "signatures": [
+            "(Array(float64, 1, 'C', False, aligned=True),)"
+          ],
+          "disk_cache_hits": 0,
+          "disk_cache_misses": 1
+        },
+        {
+          "function": "backend.core.corner_seam_clashes.nonbonded_candidates",
+          "signatures": [
+            "(Array(int64, 2, 'C', False, aligned=True), Array(int64, 2, 'C', False, aligned=True), int64)"
+          ],
+          "disk_cache_hits": 0,
+          "disk_cache_misses": 1
+        },
+        {
+          "function": "backend.core.corner_seam_math.clearance_gradient",
+          "signatures": [
+            "(Array(float64, 2, 'C', False, aligned=True), Array(int64, 2, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True))"
+          ],
+          "disk_cache_hits": 0,
+          "disk_cache_misses": 1
+        },
+        {
+          "function": "backend.core.corner_seam_math.cross",
+          "signatures": [
+            "(Array(float64, 2, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True))",
+            "(Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True))"
+          ],
+          "disk_cache_hits": 0,
+          "disk_cache_misses": 2
+        },
+        {
+          "function": "backend.core.corner_seam_math.scatter_add",
+          "signatures": [
+            "(Array(float64, 2, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True))"
+          ],
+          "disk_cache_hits": 0,
+          "disk_cache_misses": 1
+        }
+      ],
+      "scope": "Existing posed part; production calculation unchanged; no straight view, HTTP or renderer.",
+      "condition": "empty_code_cache",
+      "sample": 1,
+      "process_seconds": 13.270871748914942
+    },
+    {
+      "schema": 1,
+      "operation": "corner.posed_display",
+      "source_sha256": "1e0c0219ce8ab8989b552b713d2eac6711f2ce54ac17c016454d552c0f7162b7",
+      "source_unchanged": true,
+      "display_sha256": "a836ebad70da855825a46f8d8a7438d51cc0105ede02dd5694c6e3471d32a3c5",
+      "imports_seconds": 0.24290236202068627,
+      "decode_seconds": 0.0030551980016753078,
+      "geometry_seconds": 2.9051941719371825,
+      "python": "3.12.3",
+      "numba": "0.64.0",
+      "numpy": "2.4.3",
+      "kernels": [
+        {
+          "function": "backend.core.corner_atom_stamp.stamp",
+          "signatures": [
+            "(Array(float64, 1, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True))"
+          ],
+          "disk_cache_hits": 1,
+          "disk_cache_misses": 0
+        },
+        {
+          "function": "backend.core.corner_closure_math.coordinates",
+          "signatures": [
+            "(Array(float64, 1, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), int64, ListType(Array(int64, 1, 'C', False, aligned=True)), ListType(Array(float64, 2, 'C', False, aligned=True)), Array(float64, 2, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(int64, 2, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(float64, 3, 'C', False, aligned=True))"
+          ],
+          "disk_cache_hits": 1,
+          "disk_cache_misses": 0
+        },
+        {
+          "function": "backend.core.corner_closure_math.eligible_pairs",
+          "signatures": [
+            "(Array(bool, 2, 'C', False, aligned=True), Array(bool, 1, 'C', False, aligned=True))"
+          ],
+          "disk_cache_hits": 1,
+          "disk_cache_misses": 0
+        },
+        {
+          "function": "backend.core.corner_closure_math.extend_query_bounds",
+          "signatures": [
+            "(Array(float64, 2, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True))"
+          ],
+          "disk_cache_hits": 1,
+          "disk_cache_misses": 0
+        },
+        {
+          "function": "backend.core.corner_closure_math.local_gradient",
+          "signatures": [
+            "(Array(float64, 2, 'C', False, aligned=True), Array(int64, 2, 'C', False, aligned=True), Array(int64, 2, 'C', False, aligned=True), float64)"
+          ],
+          "disk_cache_hits": 1,
+          "disk_cache_misses": 0
+        },
+        {
+          "function": "backend.core.corner_closure_math.pose_gradient",
+          "signatures": [
+            "(Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), int64, ListType(Array(int64, 1, 'C', False, aligned=True)), ListType(Array(float64, 2, 'C', False, aligned=True)), Array(float64, 3, 'C', False, aligned=True), ListType(Array(int64, 1, 'C', False, aligned=True)), ListType(Array(float64, 2, 'C', False, aligned=True)), Array(int64, 2, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), float64)"
+          ],
+          "disk_cache_hits": 1,
+          "disk_cache_misses": 0
+        },
+        {
+          "function": "backend.core.corner_closure_math.seed_costs",
+          "signatures": [
+            "(Array(float64, 1, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), float64)"
+          ],
+          "disk_cache_hits": 1,
+          "disk_cache_misses": 0
+        },
+        {
+          "function": "backend.core.corner_local_environment.candidate_gradient",
+          "signatures": [
+            "(Array(float64, 2, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True))"
+          ],
+          "disk_cache_hits": 1,
+          "disk_cache_misses": 0
+        },
+        {
+          "function": "backend.core.corner_local_environment.outside_skin",
+          "signatures": [
+            "(Array(float64, 2, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True))"
+          ],
+          "disk_cache_hits": 1,
+          "disk_cache_misses": 0
+        },
+        {
+          "function": "backend.core.corner_seam_bridge_math._bridge_cost_terms",
+          "signatures": [
+            "(Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True))"
+          ],
+          "disk_cache_hits": 1,
+          "disk_cache_misses": 0
+        },
+        {
+          "function": "backend.core.corner_seam_clashes.nonbonded_candidates",
+          "signatures": [
+            "(Array(int64, 2, 'C', False, aligned=True), Array(int64, 2, 'C', False, aligned=True), int64)"
+          ],
+          "disk_cache_hits": 1,
+          "disk_cache_misses": 0
+        }
+      ],
+      "scope": "Existing posed part; production calculation unchanged; no straight view, HTTP or renderer.",
+      "condition": "prepared_code_cache",
+      "sample": 1,
+      "process_seconds": 3.3121392379980534
+    },
+    {
+      "schema": 1,
+      "operation": "corner.posed_display",
+      "source_sha256": "1e0c0219ce8ab8989b552b713d2eac6711f2ce54ac17c016454d552c0f7162b7",
+      "source_unchanged": true,
+      "display_sha256": "a836ebad70da855825a46f8d8a7438d51cc0105ede02dd5694c6e3471d32a3c5",
+      "imports_seconds": 0.2208357190247625,
+      "decode_seconds": 0.0026815079618245363,
+      "geometry_seconds": 12.411750428029336,
+      "python": "3.12.3",
+      "numba": "0.64.0",
+      "numpy": "2.4.3",
+      "kernels": [
+        {
+          "function": "backend.core.corner_atom_stamp.stamp",
+          "signatures": [
+            "(Array(float64, 1, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True))"
+          ],
+          "disk_cache_hits": 0,
+          "disk_cache_misses": 1
+        },
+        {
+          "function": "backend.core.corner_closure_math.coordinates",
+          "signatures": [
+            "(Array(float64, 1, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), int64, ListType(Array(int64, 1, 'C', False, aligned=True)), ListType(Array(float64, 2, 'C', False, aligned=True)), Array(float64, 2, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(int64, 2, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(float64, 3, 'C', False, aligned=True))"
+          ],
+          "disk_cache_hits": 0,
+          "disk_cache_misses": 1
+        },
+        {
+          "function": "backend.core.corner_closure_math.eligible_pairs",
+          "signatures": [
+            "(Array(bool, 2, 'C', False, aligned=True), Array(bool, 1, 'C', False, aligned=True))"
+          ],
+          "disk_cache_hits": 0,
+          "disk_cache_misses": 1
+        },
+        {
+          "function": "backend.core.corner_closure_math.extend_query_bounds",
+          "signatures": [
+            "(Array(float64, 2, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True))"
+          ],
+          "disk_cache_hits": 0,
+          "disk_cache_misses": 1
+        },
+        {
+          "function": "backend.core.corner_closure_math.local_gradient",
+          "signatures": [
+            "(Array(float64, 2, 'C', False, aligned=True), Array(int64, 2, 'C', False, aligned=True), Array(int64, 2, 'C', False, aligned=True), float64)"
+          ],
+          "disk_cache_hits": 0,
+          "disk_cache_misses": 1
+        },
+        {
+          "function": "backend.core.corner_closure_math.pose_gradient",
+          "signatures": [
+            "(Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), int64, ListType(Array(int64, 1, 'C', False, aligned=True)), ListType(Array(float64, 2, 'C', False, aligned=True)), Array(float64, 3, 'C', False, aligned=True), ListType(Array(int64, 1, 'C', False, aligned=True)), ListType(Array(float64, 2, 'C', False, aligned=True)), Array(int64, 2, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), float64)"
+          ],
+          "disk_cache_hits": 0,
+          "disk_cache_misses": 1
+        },
+        {
+          "function": "backend.core.corner_closure_math.right_jacobian",
+          "signatures": [
+            "(Array(float64, 1, 'C', False, aligned=True), float64)"
+          ],
+          "disk_cache_hits": 0,
+          "disk_cache_misses": 1
+        },
+        {
+          "function": "backend.core.corner_closure_math.seed_costs",
+          "signatures": [
+            "(Array(float64, 1, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), float64)"
+          ],
+          "disk_cache_hits": 0,
+          "disk_cache_misses": 1
+        },
+        {
+          "function": "backend.core.corner_local_environment.candidate_gradient",
+          "signatures": [
+            "(Array(float64, 2, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True))"
+          ],
+          "disk_cache_hits": 0,
+          "disk_cache_misses": 1
+        },
+        {
+          "function": "backend.core.corner_local_environment.outside_skin",
+          "signatures": [
+            "(Array(float64, 2, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True))"
+          ],
+          "disk_cache_hits": 0,
+          "disk_cache_misses": 1
+        },
+        {
+          "function": "backend.core.corner_seam_bridge_math._bridge_cost_terms",
+          "signatures": [
+            "(Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True))",
+            "(Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'A', False, aligned=True), Array(float64, 1, 'A', False, aligned=True), Array(float64, 1, 'A', False, aligned=True), Array(float64, 1, 'C', False, aligned=True))"
+          ],
+          "disk_cache_hits": 0,
+          "disk_cache_misses": 2
+        },
+        {
+          "function": "backend.core.corner_seam_bridge_math._bridge_terms",
+          "signatures": [
+            "(Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True))"
+          ],
+          "disk_cache_hits": 0,
+          "disk_cache_misses": 1
+        },
+        {
+          "function": "backend.core.corner_seam_bridge_math._cos_angle",
+          "signatures": [
+            "(Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True))",
+            "(Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'A', False, aligned=True), Array(float64, 1, 'A', False, aligned=True))",
+            "(Array(float64, 1, 'A', False, aligned=True), Array(float64, 1, 'A', False, aligned=True), Array(float64, 1, 'A', False, aligned=True))",
+            "(Array(float64, 1, 'A', False, aligned=True), Array(float64, 1, 'A', False, aligned=True), Array(float64, 1, 'C', False, aligned=True))"
+          ],
+          "disk_cache_hits": 0,
+          "disk_cache_misses": 4
+        },
+        {
+          "function": "backend.core.corner_seam_bridge_math._cos_angle_grad",
+          "signatures": [
+            "(Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True))"
+          ],
+          "disk_cache_hits": 0,
+          "disk_cache_misses": 1
+        },
+        {
+          "function": "backend.core.corner_seam_bridge_math._norm",
+          "signatures": [
+            "(Array(float64, 1, 'C', False, aligned=True),)"
+          ],
+          "disk_cache_hits": 0,
+          "disk_cache_misses": 1
+        },
+        {
+          "function": "backend.core.corner_seam_clashes.nonbonded_candidates",
+          "signatures": [
+            "(Array(int64, 2, 'C', False, aligned=True), Array(int64, 2, 'C', False, aligned=True), int64)"
+          ],
+          "disk_cache_hits": 0,
+          "disk_cache_misses": 1
+        },
+        {
+          "function": "backend.core.corner_seam_math.clearance_gradient",
+          "signatures": [
+            "(Array(float64, 2, 'C', False, aligned=True), Array(int64, 2, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True))"
+          ],
+          "disk_cache_hits": 0,
+          "disk_cache_misses": 1
+        },
+        {
+          "function": "backend.core.corner_seam_math.cross",
+          "signatures": [
+            "(Array(float64, 2, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True))",
+            "(Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True))"
+          ],
+          "disk_cache_hits": 0,
+          "disk_cache_misses": 2
+        },
+        {
+          "function": "backend.core.corner_seam_math.scatter_add",
+          "signatures": [
+            "(Array(float64, 2, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True))"
+          ],
+          "disk_cache_hits": 0,
+          "disk_cache_misses": 1
+        }
+      ],
+      "scope": "Existing posed part; production calculation unchanged; no straight view, HTTP or renderer.",
+      "condition": "empty_code_cache",
+      "sample": 2,
+      "process_seconds": 13.026627080980688
+    },
+    {
+      "schema": 1,
+      "operation": "corner.posed_display",
+      "source_sha256": "1e0c0219ce8ab8989b552b713d2eac6711f2ce54ac17c016454d552c0f7162b7",
+      "source_unchanged": true,
+      "display_sha256": "a836ebad70da855825a46f8d8a7438d51cc0105ede02dd5694c6e3471d32a3c5",
+      "imports_seconds": 0.22809704497922212,
+      "decode_seconds": 0.002882353961467743,
+      "geometry_seconds": 2.996806402108632,
+      "python": "3.12.3",
+      "numba": "0.64.0",
+      "numpy": "2.4.3",
+      "kernels": [
+        {
+          "function": "backend.core.corner_atom_stamp.stamp",
+          "signatures": [
+            "(Array(float64, 1, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True))"
+          ],
+          "disk_cache_hits": 1,
+          "disk_cache_misses": 0
+        },
+        {
+          "function": "backend.core.corner_closure_math.coordinates",
+          "signatures": [
+            "(Array(float64, 1, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), int64, ListType(Array(int64, 1, 'C', False, aligned=True)), ListType(Array(float64, 2, 'C', False, aligned=True)), Array(float64, 2, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(int64, 2, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(float64, 3, 'C', False, aligned=True))"
+          ],
+          "disk_cache_hits": 1,
+          "disk_cache_misses": 0
+        },
+        {
+          "function": "backend.core.corner_closure_math.eligible_pairs",
+          "signatures": [
+            "(Array(bool, 2, 'C', False, aligned=True), Array(bool, 1, 'C', False, aligned=True))"
+          ],
+          "disk_cache_hits": 1,
+          "disk_cache_misses": 0
+        },
+        {
+          "function": "backend.core.corner_closure_math.extend_query_bounds",
+          "signatures": [
+            "(Array(float64, 2, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True))"
+          ],
+          "disk_cache_hits": 1,
+          "disk_cache_misses": 0
+        },
+        {
+          "function": "backend.core.corner_closure_math.local_gradient",
+          "signatures": [
+            "(Array(float64, 2, 'C', False, aligned=True), Array(int64, 2, 'C', False, aligned=True), Array(int64, 2, 'C', False, aligned=True), float64)"
+          ],
+          "disk_cache_hits": 1,
+          "disk_cache_misses": 0
+        },
+        {
+          "function": "backend.core.corner_closure_math.pose_gradient",
+          "signatures": [
+            "(Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), int64, ListType(Array(int64, 1, 'C', False, aligned=True)), ListType(Array(float64, 2, 'C', False, aligned=True)), Array(float64, 3, 'C', False, aligned=True), ListType(Array(int64, 1, 'C', False, aligned=True)), ListType(Array(float64, 2, 'C', False, aligned=True)), Array(int64, 2, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), float64)"
+          ],
+          "disk_cache_hits": 1,
+          "disk_cache_misses": 0
+        },
+        {
+          "function": "backend.core.corner_closure_math.seed_costs",
+          "signatures": [
+            "(Array(float64, 1, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), float64)"
+          ],
+          "disk_cache_hits": 1,
+          "disk_cache_misses": 0
+        },
+        {
+          "function": "backend.core.corner_local_environment.candidate_gradient",
+          "signatures": [
+            "(Array(float64, 2, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True))"
+          ],
+          "disk_cache_hits": 1,
+          "disk_cache_misses": 0
+        },
+        {
+          "function": "backend.core.corner_local_environment.outside_skin",
+          "signatures": [
+            "(Array(float64, 2, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True))"
+          ],
+          "disk_cache_hits": 1,
+          "disk_cache_misses": 0
+        },
+        {
+          "function": "backend.core.corner_seam_bridge_math._bridge_cost_terms",
+          "signatures": [
+            "(Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True))"
+          ],
+          "disk_cache_hits": 1,
+          "disk_cache_misses": 0
+        },
+        {
+          "function": "backend.core.corner_seam_clashes.nonbonded_candidates",
+          "signatures": [
+            "(Array(int64, 2, 'C', False, aligned=True), Array(int64, 2, 'C', False, aligned=True), int64)"
+          ],
+          "disk_cache_hits": 1,
+          "disk_cache_misses": 0
+        }
+      ],
+      "scope": "Existing posed part; production calculation unchanged; no straight view, HTTP or renderer.",
+      "condition": "prepared_code_cache",
+      "sample": 2,
+      "process_seconds": 3.3918513449607417
+    },
+    {
+      "schema": 1,
+      "operation": "corner.posed_display",
+      "source_sha256": "1e0c0219ce8ab8989b552b713d2eac6711f2ce54ac17c016454d552c0f7162b7",
+      "source_unchanged": true,
+      "display_sha256": "a836ebad70da855825a46f8d8a7438d51cc0105ede02dd5694c6e3471d32a3c5",
+      "imports_seconds": 0.22614485095255077,
+      "decode_seconds": 0.002811742015182972,
+      "geometry_seconds": 12.597755625960417,
+      "python": "3.12.3",
+      "numba": "0.64.0",
+      "numpy": "2.4.3",
+      "kernels": [
+        {
+          "function": "backend.core.corner_atom_stamp.stamp",
+          "signatures": [
+            "(Array(float64, 1, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True))"
+          ],
+          "disk_cache_hits": 0,
+          "disk_cache_misses": 1
+        },
+        {
+          "function": "backend.core.corner_closure_math.coordinates",
+          "signatures": [
+            "(Array(float64, 1, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), int64, ListType(Array(int64, 1, 'C', False, aligned=True)), ListType(Array(float64, 2, 'C', False, aligned=True)), Array(float64, 2, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(int64, 2, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(float64, 3, 'C', False, aligned=True))"
+          ],
+          "disk_cache_hits": 0,
+          "disk_cache_misses": 1
+        },
+        {
+          "function": "backend.core.corner_closure_math.eligible_pairs",
+          "signatures": [
+            "(Array(bool, 2, 'C', False, aligned=True), Array(bool, 1, 'C', False, aligned=True))"
+          ],
+          "disk_cache_hits": 0,
+          "disk_cache_misses": 1
+        },
+        {
+          "function": "backend.core.corner_closure_math.extend_query_bounds",
+          "signatures": [
+            "(Array(float64, 2, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True))"
+          ],
+          "disk_cache_hits": 0,
+          "disk_cache_misses": 1
+        },
+        {
+          "function": "backend.core.corner_closure_math.local_gradient",
+          "signatures": [
+            "(Array(float64, 2, 'C', False, aligned=True), Array(int64, 2, 'C', False, aligned=True), Array(int64, 2, 'C', False, aligned=True), float64)"
+          ],
+          "disk_cache_hits": 0,
+          "disk_cache_misses": 1
+        },
+        {
+          "function": "backend.core.corner_closure_math.pose_gradient",
+          "signatures": [
+            "(Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), int64, ListType(Array(int64, 1, 'C', False, aligned=True)), ListType(Array(float64, 2, 'C', False, aligned=True)), Array(float64, 3, 'C', False, aligned=True), ListType(Array(int64, 1, 'C', False, aligned=True)), ListType(Array(float64, 2, 'C', False, aligned=True)), Array(int64, 2, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), float64)"
+          ],
+          "disk_cache_hits": 0,
+          "disk_cache_misses": 1
+        },
+        {
+          "function": "backend.core.corner_closure_math.right_jacobian",
+          "signatures": [
+            "(Array(float64, 1, 'C', False, aligned=True), float64)"
+          ],
+          "disk_cache_hits": 0,
+          "disk_cache_misses": 1
+        },
+        {
+          "function": "backend.core.corner_closure_math.seed_costs",
+          "signatures": [
+            "(Array(float64, 1, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), float64)"
+          ],
+          "disk_cache_hits": 0,
+          "disk_cache_misses": 1
+        },
+        {
+          "function": "backend.core.corner_local_environment.candidate_gradient",
+          "signatures": [
+            "(Array(float64, 2, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True))"
+          ],
+          "disk_cache_hits": 0,
+          "disk_cache_misses": 1
+        },
+        {
+          "function": "backend.core.corner_local_environment.outside_skin",
+          "signatures": [
+            "(Array(float64, 2, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True))"
+          ],
+          "disk_cache_hits": 0,
+          "disk_cache_misses": 1
+        },
+        {
+          "function": "backend.core.corner_seam_bridge_math._bridge_cost_terms",
+          "signatures": [
+            "(Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True))",
+            "(Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'A', False, aligned=True), Array(float64, 1, 'A', False, aligned=True), Array(float64, 1, 'A', False, aligned=True), Array(float64, 1, 'C', False, aligned=True))"
+          ],
+          "disk_cache_hits": 0,
+          "disk_cache_misses": 2
+        },
+        {
+          "function": "backend.core.corner_seam_bridge_math._bridge_terms",
+          "signatures": [
+            "(Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True))"
+          ],
+          "disk_cache_hits": 0,
+          "disk_cache_misses": 1
+        },
+        {
+          "function": "backend.core.corner_seam_bridge_math._cos_angle",
+          "signatures": [
+            "(Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True))",
+            "(Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'A', False, aligned=True), Array(float64, 1, 'A', False, aligned=True))",
+            "(Array(float64, 1, 'A', False, aligned=True), Array(float64, 1, 'A', False, aligned=True), Array(float64, 1, 'A', False, aligned=True))",
+            "(Array(float64, 1, 'A', False, aligned=True), Array(float64, 1, 'A', False, aligned=True), Array(float64, 1, 'C', False, aligned=True))"
+          ],
+          "disk_cache_hits": 0,
+          "disk_cache_misses": 4
+        },
+        {
+          "function": "backend.core.corner_seam_bridge_math._cos_angle_grad",
+          "signatures": [
+            "(Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True))"
+          ],
+          "disk_cache_hits": 0,
+          "disk_cache_misses": 1
+        },
+        {
+          "function": "backend.core.corner_seam_bridge_math._norm",
+          "signatures": [
+            "(Array(float64, 1, 'C', False, aligned=True),)"
+          ],
+          "disk_cache_hits": 0,
+          "disk_cache_misses": 1
+        },
+        {
+          "function": "backend.core.corner_seam_clashes.nonbonded_candidates",
+          "signatures": [
+            "(Array(int64, 2, 'C', False, aligned=True), Array(int64, 2, 'C', False, aligned=True), int64)"
+          ],
+          "disk_cache_hits": 0,
+          "disk_cache_misses": 1
+        },
+        {
+          "function": "backend.core.corner_seam_math.clearance_gradient",
+          "signatures": [
+            "(Array(float64, 2, 'C', False, aligned=True), Array(int64, 2, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True))"
+          ],
+          "disk_cache_hits": 0,
+          "disk_cache_misses": 1
+        },
+        {
+          "function": "backend.core.corner_seam_math.cross",
+          "signatures": [
+            "(Array(float64, 2, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True))",
+            "(Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True))"
+          ],
+          "disk_cache_hits": 0,
+          "disk_cache_misses": 2
+        },
+        {
+          "function": "backend.core.corner_seam_math.scatter_add",
+          "signatures": [
+            "(Array(float64, 2, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True))"
+          ],
+          "disk_cache_hits": 0,
+          "disk_cache_misses": 1
+        }
+      ],
+      "scope": "Existing posed part; production calculation unchanged; no straight view, HTTP or renderer.",
+      "condition": "empty_code_cache",
+      "sample": 3,
+      "process_seconds": 13.160578576033004
+    },
+    {
+      "schema": 1,
+      "operation": "corner.posed_display",
+      "source_sha256": "1e0c0219ce8ab8989b552b713d2eac6711f2ce54ac17c016454d552c0f7162b7",
+      "source_unchanged": true,
+      "display_sha256": "a836ebad70da855825a46f8d8a7438d51cc0105ede02dd5694c6e3471d32a3c5",
+      "imports_seconds": 0.23525060899555683,
+      "decode_seconds": 0.0028067720122635365,
+      "geometry_seconds": 2.8558140540262684,
+      "python": "3.12.3",
+      "numba": "0.64.0",
+      "numpy": "2.4.3",
+      "kernels": [
+        {
+          "function": "backend.core.corner_atom_stamp.stamp",
+          "signatures": [
+            "(Array(float64, 1, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True))"
+          ],
+          "disk_cache_hits": 1,
+          "disk_cache_misses": 0
+        },
+        {
+          "function": "backend.core.corner_closure_math.coordinates",
+          "signatures": [
+            "(Array(float64, 1, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), int64, ListType(Array(int64, 1, 'C', False, aligned=True)), ListType(Array(float64, 2, 'C', False, aligned=True)), Array(float64, 2, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(int64, 2, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(float64, 3, 'C', False, aligned=True))"
+          ],
+          "disk_cache_hits": 1,
+          "disk_cache_misses": 0
+        },
+        {
+          "function": "backend.core.corner_closure_math.eligible_pairs",
+          "signatures": [
+            "(Array(bool, 2, 'C', False, aligned=True), Array(bool, 1, 'C', False, aligned=True))"
+          ],
+          "disk_cache_hits": 1,
+          "disk_cache_misses": 0
+        },
+        {
+          "function": "backend.core.corner_closure_math.extend_query_bounds",
+          "signatures": [
+            "(Array(float64, 2, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True))"
+          ],
+          "disk_cache_hits": 1,
+          "disk_cache_misses": 0
+        },
+        {
+          "function": "backend.core.corner_closure_math.local_gradient",
+          "signatures": [
+            "(Array(float64, 2, 'C', False, aligned=True), Array(int64, 2, 'C', False, aligned=True), Array(int64, 2, 'C', False, aligned=True), float64)"
+          ],
+          "disk_cache_hits": 1,
+          "disk_cache_misses": 0
+        },
+        {
+          "function": "backend.core.corner_closure_math.pose_gradient",
+          "signatures": [
+            "(Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), int64, ListType(Array(int64, 1, 'C', False, aligned=True)), ListType(Array(float64, 2, 'C', False, aligned=True)), Array(float64, 3, 'C', False, aligned=True), ListType(Array(int64, 1, 'C', False, aligned=True)), ListType(Array(float64, 2, 'C', False, aligned=True)), Array(int64, 2, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), float64)"
+          ],
+          "disk_cache_hits": 1,
+          "disk_cache_misses": 0
+        },
+        {
+          "function": "backend.core.corner_closure_math.seed_costs",
+          "signatures": [
+            "(Array(float64, 1, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), float64)"
+          ],
+          "disk_cache_hits": 1,
+          "disk_cache_misses": 0
+        },
+        {
+          "function": "backend.core.corner_local_environment.candidate_gradient",
+          "signatures": [
+            "(Array(float64, 2, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(int64, 1, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True))"
+          ],
+          "disk_cache_hits": 1,
+          "disk_cache_misses": 0
+        },
+        {
+          "function": "backend.core.corner_local_environment.outside_skin",
+          "signatures": [
+            "(Array(float64, 2, 'C', False, aligned=True), Array(float64, 2, 'C', False, aligned=True))"
+          ],
+          "disk_cache_hits": 1,
+          "disk_cache_misses": 0
+        },
+        {
+          "function": "backend.core.corner_seam_bridge_math._bridge_cost_terms",
+          "signatures": [
+            "(Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True), Array(float64, 1, 'C', False, aligned=True))"
+          ],
+          "disk_cache_hits": 1,
+          "disk_cache_misses": 0
+        },
+        {
+          "function": "backend.core.corner_seam_clashes.nonbonded_candidates",
+          "signatures": [
+            "(Array(int64, 2, 'C', False, aligned=True), Array(int64, 2, 'C', False, aligned=True), int64)"
+          ],
+          "disk_cache_hits": 1,
+          "disk_cache_misses": 0
+        }
+      ],
+      "scope": "Existing posed part; production calculation unchanged; no straight view, HTTP or renderer.",
+      "condition": "prepared_code_cache",
+      "sample": 3,
+      "process_seconds": 3.26581221295055
+    }
+  ]
+}

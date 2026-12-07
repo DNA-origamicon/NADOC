@@ -1,0 +1,372 @@
+{
+  "scope": "Four existing native single-helix paired-strand joins; HC FORWARD60/REVERSE80, square FORWARD60/REVERSE80, azimuth0.",
+  "volume_definition": "Fixed-world-frame atom-radius-padded bounding box of both seam strands plus retained terminal residues, nm^3; contains empty space, not occupied molecular material volume.",
+  "time_definition": "Mean of original run and independent replay, ms. Baseline is result-cache-cold library/fallback+audit. Additional method time includes local problem setup, fitting and full-model/isolated audits plus per-trial audit writes; excludes preparation, history replay, objective warmup, finite-difference check and rendering.",
+  "normal_runtime_changed": false,
+  "budgets": {
+    "200": {
+      "rows": [
+        {
+          "case": "hc-FORWARD-a60",
+          "before_nm3": 11.233620172749244,
+          "baseline_ms": 375.8545140008209,
+          "methods": {
+            "control": {
+              "after_nm3": 11.233620172749244,
+              "reduction_percent": 0.0,
+              "extra_ms": 236.0266960095032,
+              "baseline_plus_method_ms": 611.8812100103241,
+              "fit_ms": 99.79516000748845,
+              "audit_ms": 134.17410900001414,
+              "final_target_met": true,
+              "final_excess_nm": 1.0930048315316299e-05,
+              "optimizer_converged_trials": 0,
+              "total_trials": 1
+            },
+            "direct": {
+              "after_nm3": 7.754666418022738,
+              "reduction_percent": 30.969123944263554,
+              "extra_ms": 281.44034200522583,
+              "baseline_plus_method_ms": 657.2948560060468,
+              "fit_ms": 147.4713224961306,
+              "audit_ms": 132.0455784953083,
+              "final_target_met": true,
+              "final_excess_nm": 0.00012477646584652113,
+              "optimizer_converged_trials": 0,
+              "total_trials": 1
+            },
+            "progressive": {
+              "after_nm3": 7.741051421826818,
+              "reduction_percent": 31.09032259604766,
+              "extra_ms": 876.9572379969759,
+              "baseline_plus_method_ms": 1252.8117519977968,
+              "fit_ms": 408.0480954871746,
+              "audit_ms": 431.92935900151497,
+              "final_target_met": false,
+              "final_excess_nm": 0.002117663430379446,
+              "optimizer_converged_trials": 0,
+              "total_trials": 3
+            }
+          }
+        },
+        {
+          "case": "hc-REVERSE-a80",
+          "before_nm3": 11.175040727383255,
+          "baseline_ms": 280.9993525079335,
+          "methods": {
+            "control": {
+              "after_nm3": 11.175040727383255,
+              "reduction_percent": 0.0,
+              "extra_ms": 268.71735849272227,
+              "baseline_plus_method_ms": 549.7167110006558,
+              "fit_ms": 99.20691900333622,
+              "audit_ms": 135.7227354965289,
+              "final_target_met": true,
+              "final_excess_nm": 0.0019780010549510507,
+              "optimizer_converged_trials": 0,
+              "total_trials": 1
+            },
+            "direct": {
+              "after_nm3": 8.048519021862866,
+              "reduction_percent": 27.97772090314784,
+              "extra_ms": 283.5316234995844,
+              "baseline_plus_method_ms": 564.5309760075179,
+              "fit_ms": 109.70434650516836,
+              "audit_ms": 171.7373039937229,
+              "final_target_met": false,
+              "final_excess_nm": 0.002106586009073652,
+              "optimizer_converged_trials": 0,
+              "total_trials": 1
+            },
+            "progressive": {
+              "after_nm3": 7.950789415751892,
+              "reduction_percent": 28.85225557818931,
+              "extra_ms": 858.5789069984457,
+              "baseline_plus_method_ms": 1139.5782595063793,
+              "fit_ms": 326.86085550813004,
+              "audit_ms": 524.2491069875541,
+              "final_target_met": true,
+              "final_excess_nm": 0.0,
+              "optimizer_converged_trials": 0,
+              "total_trials": 3
+            }
+          }
+        },
+        {
+          "case": "square-FORWARD-a60",
+          "before_nm3": 12.334377915125517,
+          "baseline_ms": 502.7869039986399,
+          "methods": {
+            "control": {
+              "after_nm3": 11.63532099681119,
+              "reduction_percent": 5.66754904969371,
+              "extra_ms": 259.5623864981462,
+              "baseline_plus_method_ms": 762.3492904967861,
+              "fit_ms": 93.06974150240421,
+              "audit_ms": 164.41723900061334,
+              "final_target_met": false,
+              "final_excess_nm": 0.017715866282490556,
+              "optimizer_converged_trials": 0,
+              "total_trials": 1
+            },
+            "direct": {
+              "after_nm3": 8.794918937261821,
+              "reduction_percent": 28.695885615141513,
+              "extra_ms": 291.5327869923203,
+              "baseline_plus_method_ms": 794.3196909909602,
+              "fit_ms": 105.00286850583507,
+              "audit_ms": 184.18424599803984,
+              "final_target_met": true,
+              "final_excess_nm": 0.0,
+              "optimizer_converged_trials": 0,
+              "total_trials": 1
+            },
+            "progressive": {
+              "after_nm3": 8.678099299973287,
+              "reduction_percent": 29.64299164750396,
+              "extra_ms": 856.4718154957518,
+              "baseline_plus_method_ms": 1359.2587194943917,
+              "fit_ms": 312.8156035018037,
+              "audit_ms": 535.7407164920005,
+              "final_target_met": true,
+              "final_excess_nm": 0.0,
+              "optimizer_converged_trials": 0,
+              "total_trials": 3
+            }
+          }
+        },
+        {
+          "case": "square-REVERSE-a80",
+          "before_nm3": 10.114410603471997,
+          "baseline_ms": 528.2778160035377,
+          "methods": {
+            "control": {
+              "after_nm3": 10.114410603471997,
+              "reduction_percent": 0.0,
+              "extra_ms": 273.76994700171053,
+              "baseline_plus_method_ms": 802.0477630052483,
+              "fit_ms": 99.2236054953537,
+              "audit_ms": 172.3537665020558,
+              "final_target_met": false,
+              "final_excess_nm": 0.06607683087465777,
+              "optimizer_converged_trials": 0,
+              "total_trials": 1
+            },
+            "direct": {
+              "after_nm3": 8.284373903779226,
+              "reduction_percent": 18.093359775848626,
+              "extra_ms": 286.62377600267064,
+              "baseline_plus_method_ms": 814.9015920062084,
+              "fit_ms": 109.04380549618509,
+              "audit_ms": 175.57106300228043,
+              "final_target_met": true,
+              "final_excess_nm": 0.0,
+              "optimizer_converged_trials": 0,
+              "total_trials": 1
+            },
+            "progressive": {
+              "after_nm3": 8.33852258367755,
+              "reduction_percent": 17.557998082308757,
+              "extra_ms": 833.4991820011055,
+              "baseline_plus_method_ms": 1361.7769980046432,
+              "fit_ms": 402.912486497371,
+              "audit_ms": 422.8940094981226,
+              "final_target_met": true,
+              "final_excess_nm": 0.0003292784569755014,
+              "optimizer_converged_trials": 0,
+              "total_trials": 3
+            }
+          }
+        }
+      ],
+      "replay_verified": true,
+      "max_replay_delta_nm": 0.0,
+      "objective_first_use_ms": [
+        521.7326550045982,
+        420.6630710104946
+      ]
+    },
+    "2000": {
+      "rows": [
+        {
+          "case": "hc-FORWARD-a60",
+          "before_nm3": 11.233620172749244,
+          "baseline_ms": 348.0732669995632,
+          "methods": {
+            "control": {
+              "after_nm3": 11.233620172749244,
+              "reduction_percent": 0.0,
+              "extra_ms": 479.43476499494864,
+              "baseline_plus_method_ms": 827.5080319945118,
+              "fit_ms": 344.3005320004886,
+              "audit_ms": 133.3560179991764,
+              "final_target_met": false,
+              "final_excess_nm": 0.11558975165043006,
+              "optimizer_converged_trials": 0,
+              "total_trials": 1
+            },
+            "direct": {
+              "after_nm3": 7.7729458810193135,
+              "reduction_percent": 30.806402909410345,
+              "extra_ms": 596.0382739940542,
+              "baseline_plus_method_ms": 944.1115409936174,
+              "fit_ms": 462.6666919939453,
+              "audit_ms": 131.31936949503142,
+              "final_target_met": false,
+              "final_excess_nm": 0.003528508563770405,
+              "optimizer_converged_trials": 0,
+              "total_trials": 1
+            },
+            "progressive": {
+              "after_nm3": 7.771886919406552,
+              "reduction_percent": 30.81582962667937,
+              "extra_ms": 1796.93657450116,
+              "baseline_plus_method_ms": 2145.0098415007233,
+              "fit_ms": 1352.1239629917545,
+              "audit_ms": 403.3152060001157,
+              "final_target_met": false,
+              "final_excess_nm": 0.003545751213652748,
+              "optimizer_converged_trials": 0,
+              "total_trials": 3
+            }
+          }
+        },
+        {
+          "case": "hc-REVERSE-a80",
+          "before_nm3": 11.175040727383255,
+          "baseline_ms": 271.4115499984473,
+          "methods": {
+            "control": {
+              "after_nm3": 11.175040727383255,
+              "reduction_percent": 0.0,
+              "extra_ms": 512.6615634944756,
+              "baseline_plus_method_ms": 784.0731134929229,
+              "fit_ms": 345.59064950735774,
+              "audit_ms": 134.64392150490312,
+              "final_target_met": false,
+              "final_excess_nm": 0.03700379174140167,
+              "optimizer_converged_trials": 0,
+              "total_trials": 1
+            },
+            "direct": {
+              "after_nm3": 8.072552035560895,
+              "reduction_percent": 27.76266116167291,
+              "extra_ms": 602.672460496251,
+              "baseline_plus_method_ms": 874.0840104946983,
+              "fit_ms": 431.55612100235885,
+              "audit_ms": 169.0410029987106,
+              "final_target_met": true,
+              "final_excess_nm": 3.885505224232588e-07,
+              "optimizer_converged_trials": 0,
+              "total_trials": 1
+            },
+            "progressive": {
+              "after_nm3": 8.096974412698854,
+              "reduction_percent": 27.544117196297325,
+              "extra_ms": 1820.3710585003137,
+              "baseline_plus_method_ms": 2091.782608498761,
+              "fit_ms": 1301.145951001672,
+              "audit_ms": 512.3289810071583,
+              "final_target_met": true,
+              "final_excess_nm": 3.468841081044616e-08,
+              "optimizer_converged_trials": 0,
+              "total_trials": 3
+            }
+          }
+        },
+        {
+          "case": "square-FORWARD-a60",
+          "before_nm3": 12.334377915125517,
+          "baseline_ms": 493.28348400013056,
+          "methods": {
+            "control": {
+              "after_nm3": 11.629625348220463,
+              "reduction_percent": 5.7137260732122,
+              "extra_ms": 451.88800349569647,
+              "baseline_plus_method_ms": 945.171487495827,
+              "fit_ms": 283.2487814957858,
+              "audit_ms": 166.22890950384317,
+              "final_target_met": false,
+              "final_excess_nm": 0.01636344438113646,
+              "optimizer_converged_trials": 1,
+              "total_trials": 1
+            },
+            "direct": {
+              "after_nm3": 8.69413987926955,
+              "reduction_percent": 29.512943910952995,
+              "extra_ms": 556.1920804975671,
+              "baseline_plus_method_ms": 1049.4755644976976,
+              "fit_ms": 385.6718854949577,
+              "audit_ms": 168.349670500902,
+              "final_target_met": true,
+              "final_excess_nm": 3.754185044613223e-06,
+              "optimizer_converged_trials": 0,
+              "total_trials": 1
+            },
+            "progressive": {
+              "after_nm3": 8.694318606671413,
+              "reduction_percent": 29.51149489258261,
+              "extra_ms": 1656.4175579987932,
+              "baseline_plus_method_ms": 2149.7010419989238,
+              "fit_ms": 1137.4223999955575,
+              "audit_ms": 512.0332434817101,
+              "final_target_met": true,
+              "final_excess_nm": 1.0118155604477153e-06,
+              "optimizer_converged_trials": 0,
+              "total_trials": 3
+            }
+          }
+        },
+        {
+          "case": "square-REVERSE-a80",
+          "before_nm3": 10.114410603471997,
+          "baseline_ms": 513.7787570056389,
+          "methods": {
+            "control": {
+              "after_nm3": 10.114410603471997,
+              "reduction_percent": 0.0,
+              "extra_ms": 518.8306595009635,
+              "baseline_plus_method_ms": 1032.6094165066024,
+              "fit_ms": 347.3673914995743,
+              "audit_ms": 169.15714050264796,
+              "final_target_met": false,
+              "final_excess_nm": 0.0604843694754158,
+              "optimizer_converged_trials": 0,
+              "total_trials": 1
+            },
+            "direct": {
+              "after_nm3": 8.280060784856019,
+              "reduction_percent": 18.13600308045925,
+              "extra_ms": 603.7907905047177,
+              "baseline_plus_method_ms": 1117.5695475103566,
+              "fit_ms": 435.09070499567315,
+              "audit_ms": 166.46509600104764,
+              "final_target_met": true,
+              "final_excess_nm": 0.0,
+              "optimizer_converged_trials": 0,
+              "total_trials": 1
+            },
+            "progressive": {
+              "after_nm3": 8.293183776952844,
+              "reduction_percent": 18.006257585528274,
+              "extra_ms": 1503.355991000717,
+              "baseline_plus_method_ms": 2017.134748006356,
+              "fit_ms": 1089.280977503222,
+              "audit_ms": 406.57922349782893,
+              "final_target_met": true,
+              "final_excess_nm": 1.3508923286664754e-06,
+              "optimizer_converged_trials": 1,
+              "total_trials": 3
+            }
+          }
+        }
+      ],
+      "replay_verified": true,
+      "max_replay_delta_nm": 0.0,
+      "objective_first_use_ms": [
+        481.3635949976742,
+        417.9672119935276
+      ]
+    }
+  }
+}

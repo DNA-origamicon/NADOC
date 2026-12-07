@@ -22,11 +22,26 @@ CORE_REPAIR_FIXTURES = {'repair-core-bend', 'repair-core-twist', 'repair-core-cl
                        'repair-core-cascade'}
 FIXTURES.update(CORE_REPAIR_FIXTURES)
 FIXTURES.add('sweep-end-window')
+FIXTURES.update({'polymer-circle-honeycomb', 'polymer-circle-square'})
 FIXTURES.update({"connection-np-small", "connection-np-large"})
 FIXTURES.update({'asset-fit', 'asset-empty', 'asset-generated', 'asset-fit-navigation'})
 
 
 def fixture(kind):
+    if kind in {'polymer-circle-honeycomb', 'polymer-circle-square'}:
+        from backend.api import headless_build as build, state
+        from backend.api.routes_scaffold_routing import route_for_polymerization_endpoint
+        from backend.core.models import LatticeType
+        square = kind.endswith('square')
+        lattice = LatticeType.SQUARE if square else LatticeType.HONEYCOMB
+        cells = ([[0, 0], [0, 1], [1, 0], [1, 1], [2, 0], [2, 1]] if square
+                 else [[1, 1], [1, 2], [1, 3], [0, 3], [0, 2], [0, 1]])
+        with build.scratch_session(lattice):
+            build.create_bundle(cells, 1194, lattice=lattice, name='__e2e__polymer-circle')
+            build.auto_scaffold()
+            build.full_autostaple()
+            route_for_polymerization_endpoint()
+            return state.get_or_404().model_copy(deep=True)
     if kind == 'asset-fit-navigation':
         from tests.test_part_numerical_navigation import fitted
         return fitted.__wrapped__()

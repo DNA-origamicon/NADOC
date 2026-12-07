@@ -23,7 +23,7 @@ _PROGRESS_SIZE = 12
 _display_pair_lock = threading.Lock()
 
 
-def prepare_corner_display_pair(design):
+def prepare_corner_display_pair(design, *, include_straight=True):
     """Populate exact native projections before the ordinary display providers.
 
     Serialize cold display requests so concurrent tabs do not each launch a
@@ -35,7 +35,7 @@ def prepare_corner_display_pair(design):
         return
     with _display_pair_lock:
         try:
-            project_corner_in_worker(design, projection_only=True)
+            project_corner_in_worker(design, projection_only=True, include_straight=include_straight)
         except ValueError:
             import logging
             logging.getLogger(__name__).warning(

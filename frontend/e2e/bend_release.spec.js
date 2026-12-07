@@ -833,3 +833,79 @@ test('legacy part converts to verified history as a new file and its bend edits 
     expect((await readFixture(f, 'proof')).status).toBe('reproduced_import')
   }, 'bend-legacy-snapshots')
 })
+
+// Native recipes and guarded saved files live only in the launcher's disposable root.
+// Optional screenshots are explicitly requested local review evidence; remove after review.
+for (const lattice of ['honeycomb', 'square']) test(`polymer circle count one ${lattice} visual workflow`, async ({ page, request }) => {
+  test.setTimeout(180000)
+  await page.setViewportSize({ width: 1800, height: 1000 })
+  const { readFile } = await import('node:fs/promises')
+  const headers = { 'X-NADOC-Doc': '__e2e__history-bend' }
+  const source = lattice === 'honeycomb' ? process.env.NADOC_POLYMER_SOURCE : null
+  const loaded = source
+    ? await request.post('http://127.0.0.1:8004/api/design/import', { headers, data: { content: await readFile(source, 'utf8') } })
+    : await request.post(`http://127.0.0.1:8004/api/__e2e__/history/seed/polymer-circle-${lattice}`, { headers })
+  const capture = async suffix => {
+    await page.evaluate(() => window.__nadocTest.renderViewerFrameForTest())
+    if (process.env.NADOC_POLYMER_SCREENSHOT)
+      await page.screenshot({ path: process.env.NADOC_POLYMER_SCREENSHOT.replace('.png', `-${lattice}-${suffix}.png`) })
+  }
+  expect(loaded.ok()).toBeTruthy()
+  await page.goto('/?doc=__e2e__history-bend&readiness=simulation')
+  await page.waitForFunction(() => window.__nadocTest?.store)
+  await page.evaluate(() => window.__nadocTest.pauseViewerRenderingForTest())
+  const failures = []
+  page.on('pageerror', e => failures.push(e.message))
+  page.on('console', e => { if (e.type() === 'error') failures.push(e.text()) })
+  page.on('response', async r => { if (r.status() >= 400) console.log('HTTP', r.status(), r.url(), (await r.text()).slice(0, 500)) })
+  await page.waitForFunction(() => window.__nadocTest.store.getState().currentGeometry?.length > 0)
+  await page.waitForFunction(() => !new URL(location.href).searchParams.has('readiness'))
+  await page.evaluate(() => {
+    const { camera, controls } = window.__nadocTest
+    camera.position.set(500, 300, 200); controls.target.set(0, 0, 200)
+    camera.lookAt(controls.target); controls.update(); camera.updateProjectionMatrix()
+  })
+  await page.locator('#left-tab-toggle').click()
+  await page.locator('#right-tab-toggle').click()
+  page.setDefaultTimeout(15000)
+  await page.evaluate(() => window.__nadocTest.renderViewerFrameForTest())
+  await capture('planes')
+  await page.getByRole('button', { name: 'Tools', exact: true }).hover()
+  await page.locator('#menu-tools-bend').click()
+  const point = await page.evaluate(() => window.__nadocTest.getClusterBeadScreenPositions()
+    .find(p => p.x > 550 && p.x < 1700 && p.y > 100 && p.y < 900 && document.elementFromPoint(p.x, p.y)?.id === 'canvas'))
+  expect(point).toBeTruthy()
+  await page.mouse.click(point.x, point.y)
+  await page.mouse.move(1700, 950)
+  try { await expect(page.locator('#def-apply-btn')).toBeEnabled({ timeout: 60000 }) }
+  finally {
+    console.log('PANEL', await page.locator('#deform-panel').innerText())
+    await page.evaluate(() => window.__nadocTest.renderViewerFrameForTest())
+    await capture('planes')
+  }
+  await page.evaluate(() => window.__nadocTest.renderViewerFrameForTest())
+  await capture('planes')
+  await page.locator('#def-polymer-circle').check()
+  const evaluated = page.waitForResponse(r => r.url().endsWith('/deformation-preview/evaluate') && r.request().postDataJSON()?.params?.params?.polymer_circle_count === 1)
+  await page.locator('#def-polymer-count').fill('1')
+  await page.locator('#def-polymer-count').press('Tab')
+  expect((await evaluated).ok()).toBeTruthy()
+  await expect(page.locator('#def-history-status')).not.toContainText('Evaluating')
+  await expect(page.locator('#def-apply-btn')).toBeEnabled({ timeout: 60000 })
+  await page.evaluate(() => window.__nadocTest.renderViewerFrameForTest())
+  await capture('circle')
+  console.log('CIRCLE', await page.locator('#def-bend-angle').inputValue())
+  await page.locator('#def-apply-btn').click()
+  await expect(page.locator('.tool-popup[data-tool-panel="deform-panel"]')).toBeHidden({ timeout: 60000 })
+  const checkpoint = await request.get('http://127.0.0.1:8004/api/__e2e__/history/checkpoint', { headers: { 'X-NADOC-Doc': '__e2e__history-bend' } })
+  const { design } = await checkpoint.json()
+  expect(design.deformations.at(-1).params.polymer_circle_count).toBe(1)
+  const { execFileSync } = await import('node:child_process')
+  const target = process.env.NADOC_HISTORY_E2E_ROOT + '/workspace/__e2e__circle.nadoc'
+  const result = execFileSync('.venv/bin/python', ['-c',
+    'import sys,json; from backend.core.models import Design; from scripts.agent_structure_guard import publish; d=Design.model_validate_json(sys.stdin.read()); from backend.core.design_loadouts import save_active_snapshot; d=d.model_copy(update={"loadouts":save_active_snapshot(d,d.loadouts,d.active_loadout_id)}); r=publish(d,sys.argv[1]); print(json.dumps({k:r[k] for k in ["status","commands","sha256"]}))', target],
+    { cwd: '..', input: JSON.stringify(design), encoding: 'utf8', timeout: 60000 })
+  console.log('PROOF', result)
+  expect(await page.evaluate(async file => (await import('/src/api/client.js')).loadDesign(file), target)).toBeTruthy()
+  expect(failures).toEqual([])
+})

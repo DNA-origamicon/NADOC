@@ -11,6 +11,27 @@ import numpy as np
 from numba import njit
 from backend.core.corner_seam_bridge_math import _bridge_terms, _bridge_cost_terms
 from backend.core.corner_seam_math import clearance_gradient, cross
+from backend.core.corner_local_environment import candidate_gradient
+
+
+@njit(cache=True)
+def objective_local(x, rotations, coordinate_args, bridges, pairs, movable, bounds, power):
+    """One native call for coordinate assembly, local terms and dependency bounds."""
+    xyz = coordinates(x, *coordinate_args[0], rotations)
+    cost, gradient = local_gradient(xyz, bridges, pairs, power)
+    extend_query_bounds(xyz, movable, bounds)
+    return xyz, cost, gradient
+
+
+@njit(cache=True)
+def objective_finish(x, rotations, xyz, cost, gradient, pose_args,
+                     movable, environment, candidates, offsets, power):
+    """Keep environment accumulation before pose projection, in original order."""
+    cost += candidate_gradient(xyz, movable, environment, candidates, offsets, gradient)
+    args = pose_args[0]
+    penalty, result = pose_gradient(x, *args[:4], rotations,
+                                    *args[4:], gradient, power)
+    return cost + penalty, result
 
 
 @njit(cache=True)

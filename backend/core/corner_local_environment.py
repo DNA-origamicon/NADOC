@@ -84,6 +84,13 @@ class LocalEnvironment:
     def accumulate(self, xyz, movable, gradient):
         if not self.n or not len(movable):
             return 0.0
+        self.prepare(xyz, movable)
+        return candidate_gradient(
+            xyz, movable, self.data, self.candidates, self.offsets, gradient
+        )
+
+    def prepare(self, xyz, movable):
+        """Refresh only the broad phase; callers may fuse the narrow phase."""
         points = xyz[movable]
         if self.centers is None or outside_skin(points, self.centers):
             # The per-axis displacement bound permits sqrt(3)*skin Euclidean
@@ -93,6 +100,3 @@ class LocalEnvironment:
             self.centers = points.copy()
             self.candidates = np.concatenate(rows).astype(np.int64)
             self.offsets = np.r_[0, np.cumsum([len(row) for row in rows])]
-        return candidate_gradient(
-            xyz, movable, self.data, self.candidates, self.offsets, gradient
-        )

@@ -1,0 +1,1290 @@
+{
+  "source": "/media/jojo/Archive/NADOC_archive/runtime/development-artifacts/corner-similarity-20261202/adjacent-comparisons.json",
+  "source_sha256": "a010fbde4d6391528c35eafbb2b3fa4660fc518966c9e125faa306cb9efb4e75",
+  "script_sha256": "9dbe6cad7228f540abc2e5f6e316dca80e14e658b6ad4d7257f726c493d80440",
+  "comparisons": 50940,
+  "comparable": 22488,
+  "topology_boundaries": 28452,
+  "flags": {
+    "ordinary transition": 20964,
+    "reevaluate: unusually large excess movement": 1109,
+    "reevaluate: large absolute movement": 65,
+    "cohort-change: review provenance first": 350
+  },
+  "thresholds": {
+    "hc/bp": {
+      "excess_p95_nm": 0.5267394466055649,
+      "fit_p99_nm": 1.0972567672754385
+    },
+    "square/bp": {
+      "excess_p95_nm": 0.5594361695699271,
+      "fit_p99_nm": 1.0985755276751281
+    },
+    "hc/angle": {
+      "excess_p95_nm": 0.5770435178220054,
+      "fit_p99_nm": 1.1901095684661713
+    },
+    "square/angle": {
+      "excess_p95_nm": 0.49936646562748394,
+      "fit_p99_nm": 1.1842374951483945
+    }
+  },
+  "top_by_metric": {
+    "bp/fit_rmsd_nm": [
+      {
+        "edge_index": 13283,
+        "dimension": "bp",
+        "family": "square",
+        "cross_section": "large",
+        "helix_labels": [
+          5,
+          21
+        ],
+        "angle_from": 125,
+        "angle_to": 125,
+        "bp_from": 128,
+        "bp_to": 129,
+        "phase_from": 0,
+        "phase_to": 1,
+        "fit_rmsd_nm": 1.5434794052623637,
+        "endpoint_rmsd_nm": 0.6331743717873469,
+        "insert_counts_from": [
+          3,
+          2
+        ],
+        "insert_counts_to": [
+          3,
+          2
+        ],
+        "cohort_changed": false,
+        "left_id": "square-a125-d0-bp128-large-repaired-5",
+        "right_id": "square-a125-d0-bp129-large-repaired-5",
+        "excess_over_endpoint_nm": 0.9103050334750168,
+        "flag": "reevaluate: unusually large excess movement"
+      },
+      {
+        "edge_index": 13624,
+        "dimension": "bp",
+        "family": "square",
+        "cross_section": "small",
+        "helix_labels": [
+          0,
+          4
+        ],
+        "angle_from": 125,
+        "angle_to": 125,
+        "bp_from": 128,
+        "bp_to": 129,
+        "phase_from": 0,
+        "phase_to": 1,
+        "fit_rmsd_nm": 1.532367095732156,
+        "endpoint_rmsd_nm": 0.6331743717873495,
+        "insert_counts_from": [
+          3,
+          2
+        ],
+        "insert_counts_to": [
+          3,
+          2
+        ],
+        "cohort_changed": false,
+        "left_id": "square-a125-d0-bp128-small-repaired-0",
+        "right_id": "square-a125-d0-bp129-small-repaired-0",
+        "excess_over_endpoint_nm": 0.8991927239448065,
+        "flag": "reevaluate: unusually large excess movement"
+      },
+      {
+        "edge_index": 13531,
+        "dimension": "bp",
+        "family": "square",
+        "cross_section": "large",
+        "helix_labels": [
+          13,
+          29
+        ],
+        "angle_from": 125,
+        "angle_to": 125,
+        "bp_from": 128,
+        "bp_to": 129,
+        "phase_from": 0,
+        "phase_to": 1,
+        "fit_rmsd_nm": 1.5188746687211632,
+        "endpoint_rmsd_nm": 0.6331743717873466,
+        "insert_counts_from": [
+          3,
+          2
+        ],
+        "insert_counts_to": [
+          3,
+          2
+        ],
+        "cohort_changed": false,
+        "left_id": "square-a125-d0-bp128-large-repaired-13",
+        "right_id": "square-a125-d0-bp129-large-repaired-13",
+        "excess_over_endpoint_nm": 0.8857002969338166,
+        "flag": "reevaluate: unusually large excess movement"
+      },
+      {
+        "edge_index": 12218,
+        "dimension": "bp",
+        "family": "square",
+        "cross_section": "large",
+        "helix_labels": [
+          11,
+          27
+        ],
+        "angle_from": 115,
+        "angle_to": 115,
+        "bp_from": 117,
+        "bp_to": 118,
+        "phase_from": 21,
+        "phase_to": 22,
+        "fit_rmsd_nm": 1.4755389117299424,
+        "endpoint_rmsd_nm": 0.5686791615263411,
+        "insert_counts_from": [
+          2,
+          4
+        ],
+        "insert_counts_to": [
+          2,
+          4
+        ],
+        "cohort_changed": false,
+        "left_id": "square-a115-d0-bp117-large-repaired-11",
+        "right_id": "square-a115-d0-bp118-large-repaired-11",
+        "excess_over_endpoint_nm": 0.9068597502036013,
+        "flag": "reevaluate: unusually large excess movement"
+      },
+      {
+        "edge_index": 11970,
+        "dimension": "bp",
+        "family": "square",
+        "cross_section": "large",
+        "helix_labels": [
+          3,
+          19
+        ],
+        "angle_from": 115,
+        "angle_to": 115,
+        "bp_from": 117,
+        "bp_to": 118,
+        "phase_from": 21,
+        "phase_to": 22,
+        "fit_rmsd_nm": 1.471090716948259,
+        "endpoint_rmsd_nm": 0.5686791615263417,
+        "insert_counts_from": [
+          2,
+          4
+        ],
+        "insert_counts_to": [
+          2,
+          4
+        ],
+        "cohort_changed": false,
+        "left_id": "square-a115-d0-bp117-large-repaired-3",
+        "right_id": "square-a115-d0-bp118-large-repaired-3",
+        "excess_over_endpoint_nm": 0.9024115554219173,
+        "flag": "reevaluate: unusually large excess movement"
+      },
+      {
+        "edge_index": 3781,
+        "dimension": "bp",
+        "family": "hc",
+        "cross_section": "large",
+        "helix_labels": [
+          9,
+          23
+        ],
+        "angle_from": 145,
+        "angle_to": 145,
+        "bp_from": 85,
+        "bp_to": 86,
+        "phase_from": 1,
+        "phase_to": 2,
+        "fit_rmsd_nm": 1.4030258733271799,
+        "endpoint_rmsd_nm": 0.7956289593390122,
+        "insert_counts_from": [
+          3,
+          3
+        ],
+        "insert_counts_to": [
+          3,
+          3
+        ],
+        "cohort_changed": false,
+        "left_id": "hc-a145-d0-bp85-large-repaired-9",
+        "right_id": "hc-a145-d0-bp86-large-repaired-9",
+        "excess_over_endpoint_nm": 0.6073969139881676,
+        "flag": "reevaluate: unusually large excess movement"
+      },
+      {
+        "edge_index": 3721,
+        "dimension": "bp",
+        "family": "hc",
+        "cross_section": "large",
+        "helix_labels": [
+          6,
+          20
+        ],
+        "angle_from": 145,
+        "angle_to": 145,
+        "bp_from": 85,
+        "bp_to": 86,
+        "phase_from": 1,
+        "phase_to": 2,
+        "fit_rmsd_nm": 1.3562772810757517,
+        "endpoint_rmsd_nm": 0.6982739540581414,
+        "insert_counts_from": [
+          3,
+          3
+        ],
+        "insert_counts_to": [
+          3,
+          3
+        ],
+        "cohort_changed": false,
+        "left_id": "hc-a145-d0-bp85-large-repaired-6",
+        "right_id": "hc-a145-d0-bp86-large-repaired-6",
+        "excess_over_endpoint_nm": 0.6580033270176103,
+        "flag": "reevaluate: unusually large excess movement"
+      },
+      {
+        "edge_index": 13675,
+        "dimension": "bp",
+        "family": "square",
+        "cross_section": "small",
+        "helix_labels": [
+          2,
+          6
+        ],
+        "angle_from": 125,
+        "angle_to": 125,
+        "bp_from": 117,
+        "bp_to": 118,
+        "phase_from": 21,
+        "phase_to": 22,
+        "fit_rmsd_nm": 1.3308438974704426,
+        "endpoint_rmsd_nm": 0.67542715868777,
+        "insert_counts_from": [
+          3,
+          3
+        ],
+        "insert_counts_to": [
+          3,
+          3
+        ],
+        "cohort_changed": false,
+        "left_id": "square-a125-d0-bp117-small-repaired-2",
+        "right_id": "square-a125-d0-bp118-small-repaired-2",
+        "excess_over_endpoint_nm": 0.6554167387826726,
+        "flag": "reevaluate: unusually large excess movement"
+      },
+      {
+        "edge_index": 15793,
+        "dimension": "bp",
+        "family": "square",
+        "cross_section": "large",
+        "helix_labels": [
+          6,
+          22
+        ],
+        "angle_from": 145,
+        "angle_to": 145,
+        "bp_from": 127,
+        "bp_to": 128,
+        "phase_from": 31,
+        "phase_to": 0,
+        "fit_rmsd_nm": 1.319600073328176,
+        "endpoint_rmsd_nm": 0.6731008608043131,
+        "insert_counts_from": [
+          3,
+          3
+        ],
+        "insert_counts_to": [
+          3,
+          3
+        ],
+        "cohort_changed": false,
+        "left_id": "square-a145-d0-bp127-large-repaired-6",
+        "right_id": "square-a145-d0-bp128-large-repaired-6",
+        "excess_over_endpoint_nm": 0.646499212523863,
+        "flag": "reevaluate: unusually large excess movement"
+      },
+      {
+        "edge_index": 16041,
+        "dimension": "bp",
+        "family": "square",
+        "cross_section": "large",
+        "helix_labels": [
+          14,
+          30
+        ],
+        "angle_from": 145,
+        "angle_to": 145,
+        "bp_from": 127,
+        "bp_to": 128,
+        "phase_from": 31,
+        "phase_to": 0,
+        "fit_rmsd_nm": 1.2873725990163745,
+        "endpoint_rmsd_nm": 0.6731008608043135,
+        "insert_counts_from": [
+          3,
+          3
+        ],
+        "insert_counts_to": [
+          3,
+          3
+        ],
+        "cohort_changed": false,
+        "left_id": "square-a145-d0-bp127-large-repaired-14",
+        "right_id": "square-a145-d0-bp128-large-repaired-14",
+        "excess_over_endpoint_nm": 0.6142717382120609,
+        "flag": "reevaluate: unusually large excess movement"
+      }
+    ],
+    "bp/excess_over_endpoint_nm": [
+      {
+        "edge_index": 107,
+        "dimension": "bp",
+        "family": "hc",
+        "cross_section": "large",
+        "helix_labels": [
+          5,
+          19
+        ],
+        "angle_from": 100,
+        "angle_to": 100,
+        "bp_from": 91,
+        "bp_to": 92,
+        "phase_from": 7,
+        "phase_to": 8,
+        "fit_rmsd_nm": 1.2143178211927517,
+        "endpoint_rmsd_nm": 0.07836631994775567,
+        "insert_counts_from": [
+          2,
+          2
+        ],
+        "insert_counts_to": [
+          2,
+          2
+        ],
+        "cohort_changed": false,
+        "left_id": "hc-a100-d0-bp91-large-repaired-5",
+        "right_id": "hc-a100-d0-bp92-large-repaired-5",
+        "excess_over_endpoint_nm": 1.135951501244996,
+        "flag": "reevaluate: unusually large excess movement"
+      },
+      {
+        "edge_index": 347,
+        "dimension": "bp",
+        "family": "hc",
+        "cross_section": "small",
+        "helix_labels": [
+          3,
+          9
+        ],
+        "angle_from": 100,
+        "angle_to": 100,
+        "bp_from": 91,
+        "bp_to": 92,
+        "phase_from": 7,
+        "phase_to": 8,
+        "fit_rmsd_nm": 1.2133701061205178,
+        "endpoint_rmsd_nm": 0.07836631994775553,
+        "insert_counts_from": [
+          2,
+          2
+        ],
+        "insert_counts_to": [
+          2,
+          2
+        ],
+        "cohort_changed": false,
+        "left_id": "hc-a100-d0-bp91-small-repaired-3",
+        "right_id": "hc-a100-d0-bp92-small-native-3",
+        "excess_over_endpoint_nm": 1.1350037861727622,
+        "flag": "reevaluate: unusually large excess movement"
+      },
+      {
+        "edge_index": 12819,
+        "dimension": "bp",
+        "family": "square",
+        "cross_section": "large",
+        "helix_labels": [
+          10,
+          26
+        ],
+        "angle_from": 120,
+        "angle_to": 120,
+        "bp_from": 129,
+        "bp_to": 130,
+        "phase_from": 1,
+        "phase_to": 2,
+        "fit_rmsd_nm": 1.1766972948557397,
+        "endpoint_rmsd_nm": 0.0842266531810477,
+        "insert_counts_from": [
+          2,
+          2
+        ],
+        "insert_counts_to": [
+          2,
+          2
+        ],
+        "cohort_changed": false,
+        "left_id": "square-a120-d0-bp129-large-repaired-10",
+        "right_id": "square-a120-d0-bp130-large-repaired-10",
+        "excess_over_endpoint_nm": 1.092470641674692,
+        "flag": "reevaluate: unusually large excess movement"
+      },
+      {
+        "edge_index": 2408,
+        "dimension": "bp",
+        "family": "hc",
+        "cross_section": "large",
+        "helix_labels": [
+          0,
+          14
+        ],
+        "angle_from": 130,
+        "angle_to": 130,
+        "bp_from": 92,
+        "bp_to": 93,
+        "phase_from": 8,
+        "phase_to": 9,
+        "fit_rmsd_nm": 1.1711120204901515,
+        "endpoint_rmsd_nm": 0.0803112954280628,
+        "insert_counts_from": [
+          2,
+          3
+        ],
+        "insert_counts_to": [
+          2,
+          3
+        ],
+        "cohort_changed": false,
+        "left_id": "hc-a130-d0-bp92-large-native-0",
+        "right_id": "hc-a130-d0-bp93-large-repaired-0",
+        "excess_over_endpoint_nm": 1.0908007250620888,
+        "flag": "reevaluate: unusually large excess movement"
+      },
+      {
+        "edge_index": 23158,
+        "dimension": "bp",
+        "family": "square",
+        "cross_section": "large",
+        "helix_labels": [
+          4,
+          20
+        ],
+        "angle_from": 80,
+        "angle_to": 80,
+        "bp_from": 114,
+        "bp_to": 115,
+        "phase_from": 18,
+        "phase_to": 19,
+        "fit_rmsd_nm": 1.1501834823834736,
+        "endpoint_rmsd_nm": 0.059892716182695725,
+        "insert_counts_from": [
+          2,
+          2
+        ],
+        "insert_counts_to": [
+          2,
+          2
+        ],
+        "cohort_changed": false,
+        "left_id": "square-a80-d0-bp114-large-native-4",
+        "right_id": "square-a80-d0-bp115-large-native-4",
+        "excess_over_endpoint_nm": 1.090290766200778,
+        "flag": "reevaluate: unusually large excess movement"
+      },
+      {
+        "edge_index": 267,
+        "dimension": "bp",
+        "family": "hc",
+        "cross_section": "large",
+        "helix_labels": [
+          13,
+          27
+        ],
+        "angle_from": 100,
+        "angle_to": 100,
+        "bp_from": 91,
+        "bp_to": 92,
+        "phase_from": 7,
+        "phase_to": 8,
+        "fit_rmsd_nm": 1.1684497738598347,
+        "endpoint_rmsd_nm": 0.08151796389914699,
+        "insert_counts_from": [
+          2,
+          2
+        ],
+        "insert_counts_to": [
+          2,
+          2
+        ],
+        "cohort_changed": false,
+        "left_id": "hc-a100-d0-bp91-large-repaired-13",
+        "right_id": "hc-a100-d0-bp92-large-repaired-13",
+        "excess_over_endpoint_nm": 1.0869318099606877,
+        "flag": "reevaluate: unusually large excess movement"
+      },
+      {
+        "edge_index": 22771,
+        "dimension": "bp",
+        "family": "square",
+        "cross_section": "large",
+        "helix_labels": [
+          11,
+          27
+        ],
+        "angle_from": 75,
+        "angle_to": 75,
+        "bp_from": 130,
+        "bp_to": 131,
+        "phase_from": 2,
+        "phase_to": 3,
+        "fit_rmsd_nm": 1.1415184579616076,
+        "endpoint_rmsd_nm": 0.05908395474483794,
+        "insert_counts_from": [
+          2,
+          2
+        ],
+        "insert_counts_to": [
+          2,
+          2
+        ],
+        "cohort_changed": false,
+        "left_id": "square-a75-d0-bp130-large-native-11",
+        "right_id": "square-a75-d0-bp131-large-native-11",
+        "excess_over_endpoint_nm": 1.0824345032167697,
+        "flag": "reevaluate: unusually large excess movement"
+      },
+      {
+        "edge_index": 23406,
+        "dimension": "bp",
+        "family": "square",
+        "cross_section": "large",
+        "helix_labels": [
+          12,
+          28
+        ],
+        "angle_from": 80,
+        "angle_to": 80,
+        "bp_from": 114,
+        "bp_to": 115,
+        "phase_from": 18,
+        "phase_to": 19,
+        "fit_rmsd_nm": 1.1402070451494704,
+        "endpoint_rmsd_nm": 0.05989271618269573,
+        "insert_counts_from": [
+          2,
+          2
+        ],
+        "insert_counts_to": [
+          2,
+          2
+        ],
+        "cohort_changed": false,
+        "left_id": "square-a80-d0-bp114-large-native-12",
+        "right_id": "square-a80-d0-bp115-large-native-12",
+        "excess_over_endpoint_nm": 1.0803143289667747,
+        "flag": "reevaluate: unusually large excess movement"
+      },
+      {
+        "edge_index": 208,
+        "dimension": "bp",
+        "family": "hc",
+        "cross_section": "large",
+        "helix_labels": [
+          10,
+          24
+        ],
+        "angle_from": 100,
+        "angle_to": 100,
+        "bp_from": 92,
+        "bp_to": 93,
+        "phase_from": 8,
+        "phase_to": 9,
+        "fit_rmsd_nm": 1.1495387078046215,
+        "endpoint_rmsd_nm": 0.074472864128827,
+        "insert_counts_from": [
+          2,
+          2
+        ],
+        "insert_counts_to": [
+          2,
+          2
+        ],
+        "cohort_changed": false,
+        "left_id": "hc-a100-d0-bp92-large-repaired-10",
+        "right_id": "hc-a100-d0-bp93-large-repaired-10",
+        "excess_over_endpoint_nm": 1.0750658436757945,
+        "flag": "reevaluate: unusually large excess movement"
+      },
+      {
+        "edge_index": 23095,
+        "dimension": "bp",
+        "family": "square",
+        "cross_section": "large",
+        "helix_labels": [
+          2,
+          18
+        ],
+        "angle_from": 80,
+        "angle_to": 80,
+        "bp_from": 113,
+        "bp_to": 114,
+        "phase_from": 17,
+        "phase_to": 18,
+        "fit_rmsd_nm": 1.1461323352737915,
+        "endpoint_rmsd_nm": 0.0714352433737607,
+        "insert_counts_from": [
+          2,
+          2
+        ],
+        "insert_counts_to": [
+          2,
+          2
+        ],
+        "cohort_changed": false,
+        "left_id": "square-a80-d0-bp113-large-native-2",
+        "right_id": "square-a80-d0-bp114-large-native-2",
+        "excess_over_endpoint_nm": 1.074697091900031,
+        "flag": "reevaluate: unusually large excess movement"
+      }
+    ],
+    "angle/fit_rmsd_nm": [
+      {
+        "edge_index": 47765,
+        "dimension": "angle",
+        "family": "square",
+        "cross_section": "large",
+        "helix_labels": [
+          15,
+          31
+        ],
+        "angle_from": 115,
+        "angle_to": 120,
+        "bp_from": 127,
+        "bp_to": 127,
+        "phase_from": 31,
+        "phase_to": 31,
+        "fit_rmsd_nm": 1.695897538024083,
+        "endpoint_rmsd_nm": 0.7393329754775171,
+        "insert_counts_from": [
+          4,
+          2
+        ],
+        "insert_counts_to": [
+          4,
+          2
+        ],
+        "cohort_changed": false,
+        "left_id": "square-a115-d0-bp127-large-native-15",
+        "right_id": "square-a120-d0-bp127-large-native-15",
+        "excess_over_endpoint_nm": 0.956564562546566,
+        "flag": "reevaluate: unusually large excess movement"
+      },
+      {
+        "edge_index": 41621,
+        "dimension": "angle",
+        "family": "square",
+        "cross_section": "large",
+        "helix_labels": [
+          7,
+          23
+        ],
+        "angle_from": 115,
+        "angle_to": 120,
+        "bp_from": 127,
+        "bp_to": 127,
+        "phase_from": 31,
+        "phase_to": 31,
+        "fit_rmsd_nm": 1.6883878737882618,
+        "endpoint_rmsd_nm": 0.7393329754775168,
+        "insert_counts_from": [
+          4,
+          2
+        ],
+        "insert_counts_to": [
+          4,
+          2
+        ],
+        "cohort_changed": false,
+        "left_id": "square-a115-d0-bp127-large-native-7",
+        "right_id": "square-a120-d0-bp127-large-native-7",
+        "excess_over_endpoint_nm": 0.9490548983107451,
+        "flag": "reevaluate: unusually large excess movement"
+      },
+      {
+        "edge_index": 30058,
+        "dimension": "angle",
+        "family": "hc",
+        "cross_section": "large",
+        "helix_labels": [
+          9,
+          23
+        ],
+        "angle_from": 140,
+        "angle_to": 145,
+        "bp_from": 84,
+        "bp_to": 84,
+        "phase_from": 0,
+        "phase_to": 0,
+        "fit_rmsd_nm": 1.6046378169299664,
+        "endpoint_rmsd_nm": 0.7640244021918019,
+        "insert_counts_from": [
+          4,
+          3
+        ],
+        "insert_counts_to": [
+          4,
+          3
+        ],
+        "cohort_changed": false,
+        "left_id": "hc-a140-d0-bp84-large-repaired-9",
+        "right_id": "hc-a145-d0-bp84-large-repaired-9",
+        "excess_over_endpoint_nm": 0.8406134147381645,
+        "flag": "reevaluate: unusually large excess movement"
+      },
+      {
+        "edge_index": 28114,
+        "dimension": "angle",
+        "family": "hc",
+        "cross_section": "large",
+        "helix_labels": [
+          5,
+          19
+        ],
+        "angle_from": 140,
+        "angle_to": 145,
+        "bp_from": 87,
+        "bp_to": 87,
+        "phase_from": 3,
+        "phase_to": 3,
+        "fit_rmsd_nm": 1.5938042391384348,
+        "endpoint_rmsd_nm": 1.0077933461741673,
+        "insert_counts_from": [
+          3,
+          3
+        ],
+        "insert_counts_to": [
+          3,
+          3
+        ],
+        "cohort_changed": true,
+        "left_id": "hc-a140-d0-bp87-large-repaired-5",
+        "right_id": "hc-a145-d0-bp87-large-repaired-5",
+        "excess_over_endpoint_nm": 0.5860108929642676,
+        "flag": "cohort-change: review provenance first"
+      },
+      {
+        "edge_index": 37355,
+        "dimension": "angle",
+        "family": "square",
+        "cross_section": "large",
+        "helix_labels": [
+          2,
+          18
+        ],
+        "angle_from": 145,
+        "angle_to": 150,
+        "bp_from": 109,
+        "bp_to": 109,
+        "phase_from": 13,
+        "phase_to": 13,
+        "fit_rmsd_nm": 1.5693005800810642,
+        "endpoint_rmsd_nm": 0.8190089480794082,
+        "insert_counts_from": [
+          3,
+          3
+        ],
+        "insert_counts_to": [
+          3,
+          3
+        ],
+        "cohort_changed": false,
+        "left_id": "square-a145-d0-bp109-large-repaired-2",
+        "right_id": "square-a150-d0-bp109-large-repaired-2",
+        "excess_over_endpoint_nm": 0.750291632001656,
+        "flag": "reevaluate: unusually large excess movement"
+      },
+      {
+        "edge_index": 34162,
+        "dimension": "angle",
+        "family": "hc",
+        "cross_section": "small",
+        "helix_labels": [
+          3,
+          9
+        ],
+        "angle_from": 140,
+        "angle_to": 145,
+        "bp_from": 87,
+        "bp_to": 87,
+        "phase_from": 3,
+        "phase_to": 3,
+        "fit_rmsd_nm": 1.549483732689667,
+        "endpoint_rmsd_nm": 1.0078368425121638,
+        "insert_counts_from": [
+          3,
+          3
+        ],
+        "insert_counts_to": [
+          3,
+          3
+        ],
+        "cohort_changed": true,
+        "left_id": "hc-a140-d0-bp87-small-native-3",
+        "right_id": "hc-a145-d0-bp87-small-native-3",
+        "excess_over_endpoint_nm": 0.5416468901775033,
+        "flag": "cohort-change: review provenance first"
+      },
+      {
+        "edge_index": 28664,
+        "dimension": "angle",
+        "family": "hc",
+        "cross_section": "large",
+        "helix_labels": [
+          6,
+          20
+        ],
+        "angle_from": 130,
+        "angle_to": 135,
+        "bp_from": 89,
+        "bp_to": 89,
+        "phase_from": 5,
+        "phase_to": 5,
+        "fit_rmsd_nm": 1.542084662939439,
+        "endpoint_rmsd_nm": 0.7888185140689614,
+        "insert_counts_from": [
+          3,
+          3
+        ],
+        "insert_counts_to": [
+          3,
+          3
+        ],
+        "cohort_changed": false,
+        "left_id": "hc-a130-d0-bp89-large-repaired-6",
+        "right_id": "hc-a135-d0-bp89-large-repaired-6",
+        "excess_over_endpoint_nm": 0.7532661488704775,
+        "flag": "reevaluate: unusually large excess movement"
+      },
+      {
+        "edge_index": 26041,
+        "dimension": "angle",
+        "family": "hc",
+        "cross_section": "large",
+        "helix_labels": [
+          1,
+          15
+        ],
+        "angle_from": 95,
+        "angle_to": 100,
+        "bp_from": 85,
+        "bp_to": 85,
+        "phase_from": 1,
+        "phase_to": 1,
+        "fit_rmsd_nm": 1.5351557619349632,
+        "endpoint_rmsd_nm": 0.6552491922130259,
+        "insert_counts_from": [
+          4,
+          2
+        ],
+        "insert_counts_to": [
+          4,
+          2
+        ],
+        "cohort_changed": false,
+        "left_id": "hc-a95-d0-bp85-large-repaired-1",
+        "right_id": "hc-a100-d0-bp85-large-native-1",
+        "excess_over_endpoint_nm": 0.8799065697219373,
+        "flag": "reevaluate: unusually large excess movement"
+      },
+      {
+        "edge_index": 38573,
+        "dimension": "angle",
+        "family": "square",
+        "cross_section": "large",
+        "helix_labels": [
+          3,
+          19
+        ],
+        "angle_from": 115,
+        "angle_to": 120,
+        "bp_from": 128,
+        "bp_to": 128,
+        "phase_from": 0,
+        "phase_to": 0,
+        "fit_rmsd_nm": 1.5310761173602383,
+        "endpoint_rmsd_nm": 0.7186662731346783,
+        "insert_counts_from": [
+          2,
+          4
+        ],
+        "insert_counts_to": [
+          2,
+          4
+        ],
+        "cohort_changed": false,
+        "left_id": "square-a115-d0-bp128-large-native-3",
+        "right_id": "square-a120-d0-bp128-large-repaired-3",
+        "excess_over_endpoint_nm": 0.81240984422556,
+        "flag": "reevaluate: unusually large excess movement"
+      },
+      {
+        "edge_index": 44717,
+        "dimension": "angle",
+        "family": "square",
+        "cross_section": "large",
+        "helix_labels": [
+          11,
+          27
+        ],
+        "angle_from": 115,
+        "angle_to": 120,
+        "bp_from": 128,
+        "bp_to": 128,
+        "phase_from": 0,
+        "phase_to": 0,
+        "fit_rmsd_nm": 1.5015742859849348,
+        "endpoint_rmsd_nm": 0.7186662731346785,
+        "insert_counts_from": [
+          2,
+          4
+        ],
+        "insert_counts_to": [
+          2,
+          4
+        ],
+        "cohort_changed": false,
+        "left_id": "square-a115-d0-bp128-large-native-11",
+        "right_id": "square-a120-d0-bp128-large-repaired-11",
+        "excess_over_endpoint_nm": 0.7829080128502564,
+        "flag": "reevaluate: unusually large excess movement"
+      }
+    ],
+    "angle/excess_over_endpoint_nm": [
+      {
+        "edge_index": 43915,
+        "dimension": "angle",
+        "family": "square",
+        "cross_section": "large",
+        "helix_labels": [
+          10,
+          26
+        ],
+        "angle_from": 65,
+        "angle_to": 70,
+        "bp_from": 127,
+        "bp_to": 127,
+        "phase_from": 31,
+        "phase_to": 31,
+        "fit_rmsd_nm": 1.2019207034079813,
+        "endpoint_rmsd_nm": 0.1785673042532914,
+        "insert_counts_from": [
+          1,
+          4
+        ],
+        "insert_counts_to": [
+          1,
+          4
+        ],
+        "cohort_changed": false,
+        "left_id": "square-a65-d0-bp127-large-repaired-10",
+        "right_id": "square-a70-d0-bp127-large-repaired-10",
+        "excess_over_endpoint_nm": 1.02335339915469,
+        "flag": "reevaluate: unusually large excess movement"
+      },
+      {
+        "edge_index": 37771,
+        "dimension": "angle",
+        "family": "square",
+        "cross_section": "large",
+        "helix_labels": [
+          2,
+          18
+        ],
+        "angle_from": 65,
+        "angle_to": 70,
+        "bp_from": 127,
+        "bp_to": 127,
+        "phase_from": 31,
+        "phase_to": 31,
+        "fit_rmsd_nm": 1.1963354757118971,
+        "endpoint_rmsd_nm": 0.1785673042532915,
+        "insert_counts_from": [
+          1,
+          4
+        ],
+        "insert_counts_to": [
+          1,
+          4
+        ],
+        "cohort_changed": false,
+        "left_id": "square-a65-d0-bp127-large-repaired-2",
+        "right_id": "square-a70-d0-bp127-large-repaired-2",
+        "excess_over_endpoint_nm": 1.0177681714586055,
+        "flag": "reevaluate: unusually large excess movement"
+      },
+      {
+        "edge_index": 50827,
+        "dimension": "angle",
+        "family": "square",
+        "cross_section": "small",
+        "helix_labels": [
+          3,
+          7
+        ],
+        "angle_from": 65,
+        "angle_to": 70,
+        "bp_from": 127,
+        "bp_to": 127,
+        "phase_from": 31,
+        "phase_to": 31,
+        "fit_rmsd_nm": 1.1959933980806448,
+        "endpoint_rmsd_nm": 0.17856730425329162,
+        "insert_counts_from": [
+          1,
+          4
+        ],
+        "insert_counts_to": [
+          1,
+          4
+        ],
+        "cohort_changed": false,
+        "left_id": "square-a65-d0-bp127-small-native-3",
+        "right_id": "square-a70-d0-bp127-small-native-3",
+        "excess_over_endpoint_nm": 1.0174260938273532,
+        "flag": "reevaluate: unusually large excess movement"
+      },
+      {
+        "edge_index": 39845,
+        "dimension": "angle",
+        "family": "square",
+        "cross_section": "large",
+        "helix_labels": [
+          5,
+          21
+        ],
+        "angle_from": 115,
+        "angle_to": 120,
+        "bp_from": 117,
+        "bp_to": 117,
+        "phase_from": 21,
+        "phase_to": 21,
+        "fit_rmsd_nm": 1.17957872192267,
+        "endpoint_rmsd_nm": 0.17808921841619135,
+        "insert_counts_from": [
+          5,
+          1
+        ],
+        "insert_counts_to": [
+          5,
+          1
+        ],
+        "cohort_changed": false,
+        "left_id": "square-a115-d0-bp117-large-repaired-5",
+        "right_id": "square-a120-d0-bp117-large-repaired-5",
+        "excess_over_endpoint_nm": 1.0014895035064788,
+        "flag": "reevaluate: unusually large excess movement"
+      },
+      {
+        "edge_index": 48293,
+        "dimension": "angle",
+        "family": "square",
+        "cross_section": "small",
+        "helix_labels": [
+          0,
+          4
+        ],
+        "angle_from": 115,
+        "angle_to": 120,
+        "bp_from": 117,
+        "bp_to": 117,
+        "phase_from": 21,
+        "phase_to": 21,
+        "fit_rmsd_nm": 1.140080484073278,
+        "endpoint_rmsd_nm": 0.17808921841619035,
+        "insert_counts_from": [
+          5,
+          1
+        ],
+        "insert_counts_to": [
+          5,
+          1
+        ],
+        "cohort_changed": false,
+        "left_id": "square-a115-d0-bp117-small-repaired-0",
+        "right_id": "square-a120-d0-bp117-small-native-0",
+        "excess_over_endpoint_nm": 0.9619912656570877,
+        "flag": "reevaluate: unusually large excess movement"
+      },
+      {
+        "edge_index": 26617,
+        "dimension": "angle",
+        "family": "hc",
+        "cross_section": "large",
+        "helix_labels": [
+          2,
+          16
+        ],
+        "angle_from": 95,
+        "angle_to": 100,
+        "bp_from": 88,
+        "bp_to": 88,
+        "phase_from": 4,
+        "phase_to": 4,
+        "fit_rmsd_nm": 1.2389664076834948,
+        "endpoint_rmsd_nm": 0.28211001628569427,
+        "insert_counts_from": [
+          2,
+          3
+        ],
+        "insert_counts_to": [
+          2,
+          3
+        ],
+        "cohort_changed": false,
+        "left_id": "hc-a95-d0-bp88-large-native-2",
+        "right_id": "hc-a100-d0-bp88-large-native-2",
+        "excess_over_endpoint_nm": 0.9568563913978005,
+        "flag": "reevaluate: unusually large excess movement"
+      },
+      {
+        "edge_index": 47765,
+        "dimension": "angle",
+        "family": "square",
+        "cross_section": "large",
+        "helix_labels": [
+          15,
+          31
+        ],
+        "angle_from": 115,
+        "angle_to": 120,
+        "bp_from": 127,
+        "bp_to": 127,
+        "phase_from": 31,
+        "phase_to": 31,
+        "fit_rmsd_nm": 1.695897538024083,
+        "endpoint_rmsd_nm": 0.7393329754775171,
+        "insert_counts_from": [
+          4,
+          2
+        ],
+        "insert_counts_to": [
+          4,
+          2
+        ],
+        "cohort_changed": false,
+        "left_id": "square-a115-d0-bp127-large-native-15",
+        "right_id": "square-a120-d0-bp127-large-native-15",
+        "excess_over_endpoint_nm": 0.956564562546566,
+        "flag": "reevaluate: unusually large excess movement"
+      },
+      {
+        "edge_index": 41621,
+        "dimension": "angle",
+        "family": "square",
+        "cross_section": "large",
+        "helix_labels": [
+          7,
+          23
+        ],
+        "angle_from": 115,
+        "angle_to": 120,
+        "bp_from": 127,
+        "bp_to": 127,
+        "phase_from": 31,
+        "phase_to": 31,
+        "fit_rmsd_nm": 1.6883878737882618,
+        "endpoint_rmsd_nm": 0.7393329754775168,
+        "insert_counts_from": [
+          4,
+          2
+        ],
+        "insert_counts_to": [
+          4,
+          2
+        ],
+        "cohort_changed": false,
+        "left_id": "square-a115-d0-bp127-large-native-7",
+        "right_id": "square-a120-d0-bp127-large-native-7",
+        "excess_over_endpoint_nm": 0.9490548983107451,
+        "flag": "reevaluate: unusually large excess movement"
+      },
+      {
+        "edge_index": 46540,
+        "dimension": "angle",
+        "family": "square",
+        "cross_section": "large",
+        "helix_labels": [
+          14,
+          30
+        ],
+        "angle_from": 110,
+        "angle_to": 115,
+        "bp_from": 108,
+        "bp_to": 108,
+        "phase_from": 12,
+        "phase_to": 12,
+        "fit_rmsd_nm": 1.3786689407924553,
+        "endpoint_rmsd_nm": 0.43781723521775306,
+        "insert_counts_from": [
+          2,
+          3
+        ],
+        "insert_counts_to": [
+          2,
+          3
+        ],
+        "cohort_changed": false,
+        "left_id": "square-a110-d0-bp108-large-repaired-14",
+        "right_id": "square-a115-d0-bp108-large-repaired-14",
+        "excess_over_endpoint_nm": 0.9408517055747022,
+        "flag": "reevaluate: unusually large excess movement"
+      },
+      {
+        "edge_index": 28144,
+        "dimension": "angle",
+        "family": "hc",
+        "cross_section": "large",
+        "helix_labels": [
+          5,
+          19
+        ],
+        "angle_from": 50,
+        "angle_to": 55,
+        "bp_from": 89,
+        "bp_to": 89,
+        "phase_from": 5,
+        "phase_to": 5,
+        "fit_rmsd_nm": 1.1142690047454635,
+        "endpoint_rmsd_nm": 0.1765434405509278,
+        "insert_counts_from": [
+          1,
+          3
+        ],
+        "insert_counts_to": [
+          1,
+          3
+        ],
+        "cohort_changed": false,
+        "left_id": "hc-a50-d0-bp89-large-native-5",
+        "right_id": "hc-a55-d0-bp89-large-native-5",
+        "excess_over_endpoint_nm": 0.9377255641945357,
+        "flag": "reevaluate: unusually large excess movement"
+      }
+    ]
+  },
+  "limits": [
+    "Rank measures observed movement, not unavoidable movement or an optimizer error.",
+    "Excess=max(0,fit RMSD minus endpoint RMSD) is a heuristic; it is not a mechanical decomposition or lower bound.",
+    "Ranks separate one-bp and five-degree steps. No phase wrap or155/160-degree extrapolation.",
+    "Topology boundaries are excluded from ordinary atomwise interpolation.",
+    "No entries removed; compression from interpolation requires withheld-solution tests and whole-target validation."
+  ],
+  "evidence": ".development-artifacts/corner-transition-ranking-20261202"
+}

@@ -6,6 +6,7 @@ from threading import Event, RLock, Thread
 from time import monotonic
 
 from backend.library.corner_runtime_store import applies, key_for, load, save
+from backend.api.corner_completion import COMPLETE_STATUSES, native_complete
 
 _lock = RLock()
 _jobs = OrderedDict()
@@ -57,7 +58,7 @@ def _run():
                     )
         except Exception as error:
             if not job.cancelled.is_set():
-                failure = {"status": "issues", "detail": str(error)[:2048]}
+                failure = {"status": "issues", "retryable": True, "detail": str(error)[:2048]}
                 with _lock:
                     _errors[job.key] = failure
                     while len(_errors) > 32:
@@ -91,8 +92,9 @@ def ensure(design, *, retry=False):
     if retry:
         with _lock:
             _errors.pop(key, None)
-    status = _errors.get(key, {}).get("status") or load(key, status_only=True)
-    if not retry and status in ("validated", "issues"):
+    cached_status = load(key, status_only=True)
+    status = cached_status if cached_status in COMPLETE_STATUSES else _errors.get(key, {}).get("status") or cached_status
+    if not retry and status in (*COMPLETE_STATUSES, "issues"):
         cancel_document(get_current_doc())
         return key
     doc = get_current_doc()
@@ -141,10 +143,21 @@ def display(design):
             "detail": "Checking corner geometry; placement may change.",
         }
     )
-    value = {**value, **_errors.get(key, {})}
+    if value.get("status") not in COMPLETE_STATUSES:
+        value = {**value, **_errors.get(key, {})}
     from backend.api.corner_background_geometry import geometry
 
-    packet = value.get("geometry") or geometry(design)
+    from backend.core.scaffold_corner_preservation import source_key
+    packet = value.get("geometry")
+    if not packet:
+        native_corners = source_key(design) is not None
+        if native_corners:
+            # Preserve the same exact landmarks without fitting hundreds of
+            # thousands of atoms in the editing server. Ordinary straight-view
+            # records below do not need a second atomistic projection.
+            from backend.api.corner_projection_worker import prepare_corner_display_pair
+            prepare_corner_display_pair(design, include_straight=False)
+        packet = geometry(design, native_corners=native_corners)
     return {**packet, "corner_background": summary(key, value)}
 
 
@@ -155,7 +168,7 @@ def summary(key, value):
         **{
             k: v
             for k, v in value.items()
-            if k in ("status", "detail", "elapsed_seconds", "screen")
+            if k in ("status", "detail", "elapsed_seconds", "screen", "diagnostics", "validation_scope", "retryable")
         },
     }
 
@@ -164,9 +177,8 @@ def inspect(design, known_version=None, *, retry=False):
     key = ensure(design, retry=retry)
     if key is None:
         return {"corner_background": None}
-    status = (
-        _errors.get(key, {}).get("status") or load(key, status_only=True) or "queued"
-    )
+    cached_status = load(key, status_only=True)
+    status = cached_status if cached_status in COMPLETE_STATUSES else _errors.get(key, {}).get("status") or cached_status or "queued"
     if known_version == key + ":" + status:
         return {
             "corner_background": {
@@ -182,12 +194,18 @@ def inspect(design, known_version=None, *, retry=False):
             "detail": "Checking corner geometry; placement may change.",
         }
     )
-    value = {**value, **_errors.get(key, {})}
+    if value.get("status") not in COMPLETE_STATUSES:
+        value = {**value, **_errors.get(key, {})}
     return {"corner_background": summary(key, value), **(value.get("geometry") or {})}
 
 
 def require_validated(design):
-    if applies(design) and load(key_for(design), status_only=True) != "validated":
+    """Require completed structural checks, not the library's angle-fit target."""
+    if applies(design):
+        key = key_for(design)
+        status = load(key, status_only=True)
+        if status == 'validated' or (status == 'complete' and native_complete(load(key) or {})):
+            return
         from fastapi import HTTPException
 
         ensure(design)

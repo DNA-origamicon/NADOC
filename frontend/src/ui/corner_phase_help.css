@@ -1,0 +1,14 @@
+.corner-phase-modal { width:min(1200px,96vw); max-width:96vw; }
+.corner-phase-body { display:flex; flex-direction:column; gap:10px; }
+.corner-phase-controls { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+.corner-phase-controls label { display:flex; align-items:center; gap:6px; font-size:12px; }
+.corner-phase-controls select { max-width:190px; }
+.corner-phase-scene { height: min(34vh,400px); min-height:200px; width:100%; overflow:hidden; border:1px solid #465368; border-radius:6px; }
+.corner-phase-scene canvas { display:block; touch-action:none; }
+.corner-phase-note { font-size:12px; color:var(--text-secondary,#abb7c8); margin:0; }
+.corner-phase-status { min-height:36px; font-size:13px; }
+.corner-phase-transport input[type=range] { flex:1; min-width:110px; }
+.corner-phase-error { color:#ef998f; }
+
+.corner-phase-controls select { color:#dce6ef; background:#202c38; border:1px solid #526278; border-radius:4px; padding:4px; }
+.corner-phase-modal .modal__body { padding-bottom:12px; }

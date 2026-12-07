@@ -16,11 +16,24 @@ KINDS = SCAFFOLD_KINDS | {
 }
 
 
-def scaffold(kind, design, *, history_seed=None, inherit_scaffold_end_deformations=0, corner_routing=0, corner_connection_ids=None, revolute_periodic=0, revolute_only=False):
+def scaffold(kind, design, *, history_seed=None, inherit_scaffold_end_deformations=0, corner_routing=0, corner_connection_ids=None, revolute_periodic=0, revolute_only=False, join_geometry_validation=0, join_corner_preservation=0):
     from backend.core.routing_identity import identity_scope
 
     from backend.core.corner_scaffold_policy import corner_routing_version
 
+    if type(join_geometry_validation) is not int or join_geometry_validation not in (0, 1):
+        raise ValueError('Unsupported Join scaffold geometry-validation version')
+    if type(join_corner_preservation) is not int or join_corner_preservation not in (0, 1):
+        raise ValueError('Unsupported Join corner-preservation version')
+    if join_corner_preservation and (not join_geometry_validation or kind not in {
+            'auto-scaffold-seamed', 'auto-scaffold-seamless'}):
+        raise ValueError('Corner preservation requires guarded Seamed or Seamless routing')
+    if join_corner_preservation:
+        if design.feature_log_cursor != -1 or design.feature_log_sub_cursor is not None:
+            raise ValueError('Return to the latest feature before routing this HC Join.')
+        from backend.api.part_scaffold_join_geometry import honeycomb_join_groups
+        if honeycomb_join_groups(design) is None:
+            raise ValueError('Corner preservation requires the recorded HC Join construction')
     if corner_routing in (1, 2, 3, 4, 5, 6, 7) and corner_connection_ids is not None:
         if not set(corner_connection_ids) <= {link.id for link in design.forced_ligations}:
             raise ValueError("Recorded corner connections are missing from the routing input")
@@ -41,6 +54,14 @@ def scaffold(kind, design, *, history_seed=None, inherit_scaffold_end_deformatio
                 result.warnings.append(
                     f"Full Revolute: {item['repeat_span_bp']} bp repeat; radius "
                     f"{item['previous_radius_nm']:.3f} → {item['realized_radius_nm']:.3f} nm.")
+        if join_geometry_validation:
+            from backend.api.part_scaffold_join_geometry import check_routed_join
+            if join_corner_preservation:
+                from backend.core.scaffold_corner_preservation import pending_source
+                with pending_source(design, updated):
+                    check_routed_join(design, updated)
+            else:
+                check_routed_join(design, updated)
         return updated, result
 
 
@@ -106,6 +127,8 @@ def build(kind, design, params):
             corner_connection_ids=params.get("corner_connection_ids"),
             revolute_periodic=params.get("revolute_periodic", 0),
             revolute_only=params.get("revolute_only", False),
+            join_geometry_validation=params.get("join_geometry_validation", 0),
+            join_corner_preservation=params.get("join_corner_preservation", 0),
         )
         if "flexible_choices" in params:
             from backend.core.part_flexible_choices import apply_flexible_choices

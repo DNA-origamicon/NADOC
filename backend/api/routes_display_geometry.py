@@ -246,50 +246,30 @@ def get_extra_base_sample_audit(request: ExtraBaseSampleAuditRequest) -> dict:
 
 @router.get("/design/clashes")
 def get_clashes(
-    threshold_nm: float = 0.65,
-    designed_margin_nm: float = 2.0,
+    threshold_nm: float = 0.037,
+    designed_margin_nm: float | None = None,
     include_piercings: bool = False,
     progress_id: clash_progress.ProgressId = None,
 ) -> dict:
+    """Severe proximity of actual rendered atoms, plus optional ring piercings.
+
+    The default is 25% of the median published reference B-DNA backbone bond
+    length. Bonded and 1-3 pairs are excluded. The legacy designed_margin_nm
+    parameter is accepted for old clients but has no effect: no straight
+    reference is built. This reports geometry, not simulation viability.
     """
-    Return the design-layer steric-clash report for the active design.
-
-    Backbone beads are placed in their POSED positions (cluster poses +
-    bend/twist deformations applied).  A pair is a clash when it overlaps now
-    (``< threshold_nm``) but was NOT close in the straight, un-posed design
-    (``> designed_margin_nm``) — i.e. the collision came from folding, not from
-    designed packing (WC partners, covalent neighbours, crossovers, tight
-    lattice packing are all close straight and are therefore excluded).
-
-    Read-only — never mutates topology.  This is the no-simulation counterpart
-    to the MD-time NAMD declash.
-
-    Response: {
-      clashes: [ { a: {helix_id, bp_index, direction, position:[x,y,z]},
-                   b: {...}, distance_nm }, ... ],   nearest first
-      count: int,
-      threshold_nm: float,
-      designed_margin_nm: float,
-      piercing: {count, hits, nucleotides, truncated, limit},  # when requested
-    }
-
-    ``include_piercings`` adds the existing bond-through-ring detector over the
-    atomistic display model. Counts remain separate; no seed export or repair runs.
-    """
-    from backend.core.clash import clash_report
+    from backend.core.atomistic_clash_display import atomistic_clash_report
 
     with clash_progress.tracking(progress_id) as update:
         design = design_state.get_or_404()
-        report = clash_report(
-            design,
-            threshold_nm=threshold_nm,
-            designed_margin_nm=designed_margin_nm,
-        )
-        result = report.to_dict()
+        update('Preparing atoms')
+        model = _display_atomistic_model(design)
+        try:
+            result = atomistic_clash_report(model, threshold_nm=threshold_nm)
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
         if include_piercings:
             from backend.core.piercing_display import display_piercings
-            update('Preparing atoms')
-            model = _display_atomistic_model(design)
             result['piercing'] = display_piercings(model, progress=lambda done, total:
                 update('Checking bonds', done, total))
         return result

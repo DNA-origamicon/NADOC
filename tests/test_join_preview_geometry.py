@@ -69,12 +69,66 @@ def test_prepared_native_result_is_owned_copy_and_refuses_changed_provider(monke
     assert error.value.status_code == 409
 
 
+def test_lookup_uses_corner_worker_without_topology_repair_and_checks_source(monkeypatch):
+    from backend.api import corner_library_worker
+    from backend.library import corner_validated_result
+    monkeypatch.setattr(corner_validated_result, 'geometry_for_apply', lambda _: None)
+    monkeypatch.setattr(preview.state, 'get_or_404', lambda: SimpleNamespace(id='source'))
+    monkeypatch.setattr(preview.state, 'revision', lambda: 4)
+    calls = []
+    def evaluate(design, angle, check, emit, **options):
+        check()
+        calls.append((angle, options))
+        return dict(status='unverified', provider='loaded', matched=3, total=4,
+                    fallback_reason='exact-library-miss')
+    monkeypatch.setattr(corner_library_worker, 'evaluate', evaluate)
+    body = SimpleNamespace(expected_design_id='source', expected_revision=4)
+    report = preview.lookup(object(), body)
+    assert report['matched'] == 3 and report['fallback_reason'] == 'exact-library-miss'
+    assert calls == [(90., {'timeout': 30, 'allow_repair': False})]
+    monkeypatch.setattr(preview.state, 'revision', lambda: 5)
+    with pytest.raises(HTTPException) as error:
+        preview.lookup(object(), body)
+    assert error.value.status_code == 409 and len(calls) == 1
 
 
+def test_busy_library_worker_uses_native_fallback_without_spawning_more(monkeypatch):
+    from backend.library import corner_validated_result
+    monkeypatch.setattr(corner_validated_result, 'geometry_for_apply', lambda _: None)
+    monkeypatch.setattr(preview.state, 'get_or_404', lambda: SimpleNamespace(id='source'))
+    monkeypatch.setattr(preview.state, 'revision', lambda: 4)
+    with preview._lookup_slot:
+        report = preview.lookup(object(), SimpleNamespace(expected_design_id='source', expected_revision=4))
+    assert report == dict(status='unverified', fallback_reason='library-worker-busy')
 
 
+def test_join_history_loads_right_angle_corner_shards(monkeypatch):
+    from backend.library.corner_preview_library import corner_angles
+    from backend.core import part_history_proof
+    monkeypatch.setattr(part_history_proof, 'command_rows', lambda *_: [
+        (None, 'corner', {'angle_deg': 45}),
+        (None, 'cluster-join', {'method': 'end_to_side', 'fixed_cluster_id': 'host'}),
+        (None, 'cluster-join', {'method': 'standard'}),
+    ])
+    assert corner_angles(SimpleNamespace(feature_log=[SimpleNamespace(children=[])])) == {45., 90.}
 
 
+@pytest.mark.slow
+def test_missing_corner_table_reports_fallback_without_repair_or_unfit_display(monkeypatch, tmp_path):
+    from tests.test_corner_library_preview import candidate
+    from backend.api.corner_library_preview import run
+    import experiments.corner_campaign_repair as repair
+    design = candidate()
+    original = design.model_dump_json()
+    monkeypatch.setenv('NADOC_CORNER_PREVIEW_LIBRARY', str(tmp_path))
+    monkeypatch.setattr(repair, 'repair', lambda *a, **k: pytest.fail('Join cannot run diagnostic repairs'))
+    events = []
+    result = run(design, 90., events.append, allow_repair=False)
+    assert result['status'] == 'unverified'
+    assert result['provider'] == 'unavailable'
+    assert result['fallback_reason'] == 'exact-library-miss'
+    assert result['matched'] == 0 and result['total'] == 6
+    assert events == [] and design.model_dump_json() == original
 
 
 def test_solved_preview_requires_same_owner_provider_and_commit_certificate(monkeypatch):

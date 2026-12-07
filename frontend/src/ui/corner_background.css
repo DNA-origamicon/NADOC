@@ -1,0 +1,26 @@
+/* Owned by the canvas: sidebar widths and menu heights need no guessed offsets. */
+.corner-background-toast {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  box-sizing: border-box;
+  max-width: calc(100% - 2 * var(--space-3));
+  max-height: calc(100% - 2 * var(--space-3));
+  overflow: auto;
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-text-primary);
+  background: var(--color-bg-surface);
+  border: var(--border-thin) solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  font-size: var(--text-sm);
+}
+.corner-background-toast .nadoc-spinner { flex-shrink: 0; }
+.corner-background-toast details { min-width: 0; max-width: 320px; }
+.corner-background-toast summary { cursor: pointer; }
+.corner-background-toast p { margin: var(--space-2) 0 0; overflow-wrap: anywhere; }
+.corner-background-toast[data-stage="issues"] { align-items: flex-start; }

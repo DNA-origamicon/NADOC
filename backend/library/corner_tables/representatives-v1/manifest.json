@@ -1,0 +1,213 @@
+{
+  "version": 1,
+  "purpose": "Derived Corner preview; whole-model validation required",
+  "source_hashes": {
+    "manifest.json": "a2d91856caef4e3fef9cca73d956f999f0a629c755e19f64ced40ff09b290fcc",
+    "summary.json": "45e9a718c8822b611e7749beaa7e2d9bdabc13b394479aeebc16526d3db4f8fd",
+    "representatives.npz": "7cd95da4628185bd7c5070fa32bbb551aaf84ccf466876ca184f8162b844c09d",
+    "representatives.json.gz": "0839112eddd3bed85c5fccf4b6eb913fbcd0531676044ca3c8d9cdcc6e4551ed"
+  },
+  "exporter_sha256": "771f698903dda17313fd4421a76b2db361ee9b8b8b8f6a0c002d25e6eb484531",
+  "shards": {
+    "hc-a100": {
+      "hc-a100.json.gz": "ac1ad4700c37d565fd08d0a47f41715f11fbd03e90c3e57f11f249fdbbecfbd9",
+      "hc-a100.npz": "d35e5d9ea98ce3fcc81095f513e45c7eeea99a4c83fad6d672fce186764afd0d"
+    },
+    "hc-a105": {
+      "hc-a105.json.gz": "68ddd147290f970c9432792aeae6e2c66cd44e7e169cbec3a010b8d471c954c0",
+      "hc-a105.npz": "cc7a7431e09d9d341ec5b86864fc3e46249e28d0f05c231649328cfdf5048c6c"
+    },
+    "hc-a110": {
+      "hc-a110.json.gz": "4531fe9644c64bee3c2b4f5917bb7f31bd25c5ef01193d68789936477857d61a",
+      "hc-a110.npz": "95b952e9c8ceddee2b1818e64bc47eaf384a9124d59470122b0fec1bd4bf6dd5"
+    },
+    "hc-a115": {
+      "hc-a115.json.gz": "e5852e0654168bfe2af763df73e63b2bbefd15c4eaa45db128cee3952df8d262",
+      "hc-a115.npz": "fbf39e109dd96b429540c0f35aa1ff297ba28255f2cc6d6731db6bcfcb33914d"
+    },
+    "hc-a120": {
+      "hc-a120.json.gz": "155bbc4ce3653c29a491e9307ddfdf204c5a4df4380a9c16539d0dc61f45260a",
+      "hc-a120.npz": "7d289f2867049c455329cb2c067537a73c3c54d6b907c9765024b437a6c60d86"
+    },
+    "hc-a125": {
+      "hc-a125.json.gz": "a84acb0ef021e7b5ce944bb0f01d420d691b4ce95d8ddc634f287680f65c519a",
+      "hc-a125.npz": "91a45984cc0db6dd3db3d7839848da1b50199c5ae7476017c5cc720affe65dfa"
+    },
+    "hc-a130": {
+      "hc-a130.json.gz": "4882f4261eac7ccbba6eb046f92e22956f31df430d0aefceda39f9ddd7e276d7",
+      "hc-a130.npz": "7f40a152377ed028ec846334a93f28b4930bade2c6d412c0e871e92b99c7c73c"
+    },
+    "hc-a135": {
+      "hc-a135.json.gz": "f612410d45d6c0768d5a6e80468a07b4448374daf054790e3b68aa26554997bb",
+      "hc-a135.npz": "b19961fa9125520fd6876908040d0e9e877ce40f8a6523e9cef76cd2ad9e8ee4"
+    },
+    "hc-a140": {
+      "hc-a140.json.gz": "7228426d7b047327e844fe6c776f87e9d5a84435923d7aae2053d2d1a53ec91a",
+      "hc-a140.npz": "9c308094a2a467d8b1f6d94b6964922a9152843844efee0d4f65aff6ae3799a5"
+    },
+    "hc-a145": {
+      "hc-a145.json.gz": "b18dc66d07656cdf5557141bc847f096f41636a40f0f1d5df0d98416105b1169",
+      "hc-a145.npz": "ed055944c40b6385d79e4c5acf934ea128ab6e28af8a8c21008233dbc670f16b"
+    },
+    "hc-a150": {
+      "hc-a150.json.gz": "6b624533d436c76b9624072ac72bddf8009c7a6fd5f56c5034223edaca3b93ca",
+      "hc-a150.npz": "c4c551fd0f1330ed69aba54c55a76ad3cd4b815c0deb206ad5f25689d58ee7b9"
+    },
+    "hc-a30": {
+      "hc-a30.json.gz": "f803b3d4effd77d7e6e51ad0142d0493725ad5495541f2055c8468fe618c5737",
+      "hc-a30.npz": "73c483a3e77a070da1719e70330740b5742d8a88e633a0d2b8414fefad4a1c20"
+    },
+    "hc-a35": {
+      "hc-a35.json.gz": "733e8b16cbf44b9cceb4ac77460e699a679efbd9a8c768c319bfa49f594e8d98",
+      "hc-a35.npz": "d13676b6fc2315fd022017f0eec4b3b837e7d24c6f9fc9f2187e88b866f1a9b2"
+    },
+    "hc-a40": {
+      "hc-a40.json.gz": "a89c7f334575a48766f4c11a876d6c4406a150f7ecc6cdd57c9b1e73d0518230",
+      "hc-a40.npz": "8716a74c3c75a03e72b7410338b0b546ef429b9e24f4945e9fe22def770d8983"
+    },
+    "hc-a45": {
+      "hc-a45.json.gz": "bee577381afd39261ffe0288e13c7a67b499aa8ecc868a2768172ffc17616588",
+      "hc-a45.npz": "7f2e9848a542985d6654ac68c1ef96984096d7793fa47b20cbbbefd867128b18"
+    },
+    "hc-a50": {
+      "hc-a50.json.gz": "97c6227994e9cad1acf697c8b5c1b3395b10a670889f4c98f9a0bd0592bc7b0b",
+      "hc-a50.npz": "2024975959c40eb9beb3300b362f8ec9b0bd57c21f08bb4e70c196662076cdf9"
+    },
+    "hc-a55": {
+      "hc-a55.json.gz": "c6eac147d0edd125653b0cfc9dbbef9727495e2d1079c2c661bfa335c96286df",
+      "hc-a55.npz": "f6b4d3993e7991df58beedc67cdf66b07992f82c157e2973d2d331f96a8cc2e7"
+    },
+    "hc-a60": {
+      "hc-a60.json.gz": "54fd844423bf820243eddc0c4c380d44d0dceecabe0283c2d23731515cc8391f",
+      "hc-a60.npz": "f53646fd1cc7ad701de07445c2bbd554fd4d0f2d658f4f4c076e737d5d5d3f77"
+    },
+    "hc-a65": {
+      "hc-a65.json.gz": "0b09794cb28a72a6905f50606c8e4780c7f4349ca3227f0af08dc2cfc8ecdcd1",
+      "hc-a65.npz": "f716951eaf3c05b3250f4ae8e086c4a27ddea0702d926f09e0efa68961e595a9"
+    },
+    "hc-a70": {
+      "hc-a70.json.gz": "61f21ca31f72b4b3a2665e6b43153bf6fb135fdf726ea6fa6689bbfb15e950a8",
+      "hc-a70.npz": "c895ab8b919c7cd4ef6a225ef31fe732a8be9abb38115ef91eea83f052c3ee0f"
+    },
+    "hc-a75": {
+      "hc-a75.json.gz": "93fcbcc34084c6e30725b21991df821e861453bc411d5ad0c9ee37f05d25bb25",
+      "hc-a75.npz": "637ca2979d689e941081b22e25198e9bdfe1c9920af05833da5ef92ef0d4cbe1"
+    },
+    "hc-a80": {
+      "hc-a80.json.gz": "5e8b8c71f89a6dfb2a266ee16d29b4fe0ece44494e54900142c122dd84b704dc",
+      "hc-a80.npz": "c6d24c9c0bf9a0dbc025bae959508471fe8173e0e6a9094e5e0f81197a43e9d9"
+    },
+    "hc-a85": {
+      "hc-a85.json.gz": "e9e442563fa6ba172f1a9517f69d3808d2ff8f113f221e729d0e4da5ac87e578",
+      "hc-a85.npz": "5b15d3dda15ac6bb626412e02e7fe0fd2a3a1c9aecf24867f58d2727f4b274d3"
+    },
+    "hc-a90": {
+      "hc-a90.json.gz": "7720c480dbd271f3b2e64f3599f5a97c9ae0a44d0b219e5b30ee2809bb34b108",
+      "hc-a90.npz": "81e60f9cdffaae963bb594266453f0704f1648486811f7c5fab051e3bde5b92d"
+    },
+    "hc-a95": {
+      "hc-a95.json.gz": "9a3a5d741e72464ec7395c37a4d0f9e15f739940e167d04308bc3e1d0c7c9291",
+      "hc-a95.npz": "9d2dd8ddfb4f0b66497cf62304192e5742eb27920e1cf0d0e8fd3b3bb3ce5012"
+    },
+    "square-a100": {
+      "square-a100.json.gz": "b2ec7c7c2dbc47cd1c43bbab05bb0f77e56017b4075ae184a88ad2ae8ff534a2",
+      "square-a100.npz": "9007181a371c351f8b35db988232fe31aa4445d7fb64e334a8ad5c0426a5139c"
+    },
+    "square-a105": {
+      "square-a105.json.gz": "43a20cf1666c125e68776e83d28c7cf9db081e3c079e5dc28a0ad10bbcfd7f47",
+      "square-a105.npz": "d39a7cd7dffd2cfb07b147879378d33775240f49fa9756445d64fccafb7485a9"
+    },
+    "square-a110": {
+      "square-a110.json.gz": "7a64fdc6886ba14b37bb9833d0833166c8d11e944c7311665e0f8ab7ece0a545",
+      "square-a110.npz": "ee082f3656e5165b095aa56609acdd508572f136140da8b728941b3e8c10e095"
+    },
+    "square-a115": {
+      "square-a115.json.gz": "c23fc5a36ffeeb797ed8f7d7e0fe25cb6378bf1e97620960f81a986d0f87ae4c",
+      "square-a115.npz": "45115a70db7d45ac4dfa1a34c0e5ab954cb20cb4ea089c5fef73991dd0d07c09"
+    },
+    "square-a120": {
+      "square-a120.json.gz": "40f8a56009f19e380810494993f2a9b8049b454ea7c6697d80fb3871b0c16991",
+      "square-a120.npz": "9c167798016789af8ea62426397b30039fe790096e25fef067287c8df1c0d87e"
+    },
+    "square-a125": {
+      "square-a125.json.gz": "63ed7696dde24a09ce90a28c5cea657d7e4453adb8ddc25c4c04326d1f1ee214",
+      "square-a125.npz": "7d828ea22176c587c4fa48d60633e205d497c8afbe9ea590881ece2a0f1b6818"
+    },
+    "square-a130": {
+      "square-a130.json.gz": "bde96fc3301b32c493afa1d035127a17014cd42971e21325160cb4aeb33444da",
+      "square-a130.npz": "cd5dadfbaa743292cdef2c6297e1865e69348f5ce6705b81d07c3cd99163222b"
+    },
+    "square-a135": {
+      "square-a135.json.gz": "bc26679e098e2ca9a5d5fe4411d80f554e12b865bf1f1abb0ce7953300eb825c",
+      "square-a135.npz": "36aef3f292d0d9f8b6dcaa7a59fd9b88330aa0f0a92be8f87a0f7e533780edd8"
+    },
+    "square-a140": {
+      "square-a140.json.gz": "8a46269862523065ed12f5c6fe26fbed3c33db0517b40934dae12b1b92e05555",
+      "square-a140.npz": "ee3ae99cfd435ddf9a011b35ea65cc1f6b2a9b80310af1aab4b0ea8e589ba5a5"
+    },
+    "square-a145": {
+      "square-a145.json.gz": "9ca80fc12fc850433a9d492e7253d188fa23812786777feb89cecb8c82645a73",
+      "square-a145.npz": "b145c5eea3b8b7181f2379c6204a7b6618e7e417638937cfe38b94afe2c7d1e2"
+    },
+    "square-a150": {
+      "square-a150.json.gz": "a3ef57c757d904b5812c034072019203dd2ceca0119260b5623228521ef673cb",
+      "square-a150.npz": "9bb69c5ef4579d11f4c9d9ad274793ea9742a3b12fc41fd570f4737f087cb4a3"
+    },
+    "square-a30": {
+      "square-a30.json.gz": "6af8b6d0e818afa484db984f5d145e517d44bd131433509919c3c5ae34503b45",
+      "square-a30.npz": "6f69f968f653857e9031534008b7aecd4eccbdeeca92c3cd62edfd413a5b3299"
+    },
+    "square-a35": {
+      "square-a35.json.gz": "15022abdf76c471ab0553baac0e24eefc27df2139011cb89091c9b3a882998e7",
+      "square-a35.npz": "31d7f5c7867901ab18c95e10bd22f61d815de5f9674f972083eb084b974d1802"
+    },
+    "square-a40": {
+      "square-a40.json.gz": "03e9a32a131728765ae1658b0f6ab90c04c063f1cba34aba307901202228c90f",
+      "square-a40.npz": "b662c95fbef586770caffe98f9a2d07080408bbd5cc0ee30cd3e8bed91551bf4"
+    },
+    "square-a45": {
+      "square-a45.json.gz": "92dd8dbe7e5fde2835bd1dbf38e79e358ec63cc859d39dd9bf8671733cc1d4bb",
+      "square-a45.npz": "c3bddf29bfe35887d3e29945ab1729d1e95a35eca0e615c91edd8afee28bd050"
+    },
+    "square-a50": {
+      "square-a50.json.gz": "16f92c96345d56a7068ad71de687f00cdb8ba7e625bd06f521e8ac10f5323208",
+      "square-a50.npz": "8f3b97f31443bda63fa25aab00ec27d756d0f4c52a23736d85562322a4649b74"
+    },
+    "square-a55": {
+      "square-a55.json.gz": "f5b6b03a50cb52a52a8e1c1fc66f9ec73dd9150e70df89e8e3640cafa67a53b6",
+      "square-a55.npz": "f773959ea421cc6a7d78841545e970c3c74ce0ad431d34104ac521d55f089b7a"
+    },
+    "square-a60": {
+      "square-a60.json.gz": "1f7b741c9e3e49294edbf0bb639e41ee53ae26e58dc3c87e7238521e6c9664be",
+      "square-a60.npz": "f9a540e7d9c018d0a5c2995f82237c396bc3ccd808e62a7b6b35761d00652caa"
+    },
+    "square-a65": {
+      "square-a65.json.gz": "385036cf3a9d982e7080852f05b0a3909c2bc3405c782c7b4cdb66ddd30d69c3",
+      "square-a65.npz": "85821b86ea6b392e3db10ff2e139fe5b7e4c66b370767e61bb53683e735a013e"
+    },
+    "square-a70": {
+      "square-a70.json.gz": "2ee1f3eb824f48b95e5a740185bc120420a97ed39ad454947cdbd00f55d40f4a",
+      "square-a70.npz": "852636e073e6745a783982ff02c27440f4d1d33b215c483873d03d9da79e725c"
+    },
+    "square-a75": {
+      "square-a75.json.gz": "37926d45a64efce1dce254ae574d25c8a75a46e5fb1adedf8626e37ec40b7cd6",
+      "square-a75.npz": "ed5b1432391695f28d4e5b3979bba89b6929dcd6ff9d0ca391f38fcc2f3bcdfa"
+    },
+    "square-a80": {
+      "square-a80.json.gz": "c48df18df40f7a9f50d59c2312b970ac76c17ba6aa5bff425b0bed722183ec32",
+      "square-a80.npz": "64ba195c3cbbf6c8099ec54266c4642fcd18fbddee78bee6dcf1bfb74ce35c9f"
+    },
+    "square-a85": {
+      "square-a85.json.gz": "61e025312ee3e09cc46776b575ad68520833ac8b07871680c1cd0d49bf88928d",
+      "square-a85.npz": "47c77b886a25c76ff6ea3a798647cc4491e9ae95e1a91ad5a50b38c26d671222"
+    },
+    "square-a90": {
+      "square-a90.json.gz": "750cf1f1d195b3ca4fe19cacb066bf7b3932d122f153f303ba66f547b238b4c9",
+      "square-a90.npz": "c84ea6474537b9718dc6822f9d8fac0f421e5748ffb6c961a7ccbd0cd01caf5a"
+    },
+    "square-a95": {
+      "square-a95.json.gz": "3576807c2e7ddf5c520bde497b0904796b08e7c04e4be475ac223f7ed6a0af31",
+      "square-a95.npz": "43bc57f57c31de3a0450ebca74fb06aa12254334208308b27d00e0b17980be72"
+    }
+  }
+}

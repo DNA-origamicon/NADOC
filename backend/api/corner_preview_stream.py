@@ -77,17 +77,20 @@ def corner_preview_response(source, body, *, feature_id=None, owner=None):
                 token = retain(owner, body, feature_id, candidate, packet)
                 packet = {key: value for key, value in packet.items() if not key.startswith('_')}
                 emit({'type': 'ready', **packet, 'preview_token': token})
-                # Advice runs after readiness in an isolated, cancellable process.
+                # Placement and validation run after readiness in an isolated process.
                 # Numerical lookup patches must never touch the API process.
-                from backend.api.corner_score_worker import evaluate, unavailable
+                from backend.api.corner_library_worker import evaluate, unavailable
                 try:
-                    score = evaluate(candidate, check)
+                    result = evaluate(candidate, inputs['angle_deg'], check, emit)
+                    score = result['score']
                 except PreviewCancelled:
                     raise
                 except Exception:
-                    logging.getLogger(__name__).exception('Corner score unavailable')
+                    logging.getLogger(__name__).exception('Corner library preview unavailable')
                     score = unavailable()
-                emit({'type': 'score', 'score': score})
+                    result = {}
+                emit({'type': 'score', 'score': score, 'timings': result.get('timings', {}),
+                      'defects': result.get('defects'), 'trials': result.get('trials', [])})
             except PreviewCancelled:
                 pass
             except (ValueError, HTTPException) as error:

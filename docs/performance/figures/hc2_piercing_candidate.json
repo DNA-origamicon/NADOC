@@ -1,0 +1,31 @@
+{
+  "max_displacement_nm": 0.6392337369609061,
+  "moved_atoms": 65,
+  "allowed_atoms": 65,
+  "outside_exact": true,
+  "raw_toggle_clashes_before": 2,
+  "raw_toggle_clashes_after": 2,
+  "diagnostic_atomic_contacts_before": 118,
+  "diagnostic_atomic_contacts_after": 118,
+  "selected_trial": {
+    "sweep": 0,
+    "link": "50f9bafe2a3981:seam:c76072e4220c209cc9b04957",
+    "attempt": 2,
+    "seed": 8512026,
+    "iterations": 800,
+    "objective": 0.02720385630609467,
+    "ring_hits": 0,
+    "fixed_atoms_exact": true,
+    "bonds_pass": true,
+    "new_atomic_contacts": 0,
+    "max_changed_bond_nm": 0.16000189836151213,
+    "accepted": true
+  },
+  "independent_regeneration": {
+    "max_deltas_nm": [
+      0.0,
+      0.0
+    ],
+    "verified": true
+  }
+}

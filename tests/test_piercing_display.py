@@ -51,11 +51,9 @@ def test_report_limit_is_explicit_and_does_not_claim_complete_count():
 
 def test_clash_endpoint_adds_separate_piercing_report_from_display_model(monkeypatch):
     from backend.api import routes_display_geometry as routes
-    from backend.core import clash
     from backend.core.models import Design
     design = Design()
     monkeypatch.setattr(routes.design_state, 'get_or_404', lambda: design)
-    monkeypatch.setattr(clash, 'clash_report', lambda *a, **kw: clash.ClashReport())
     monkeypatch.setattr(routes, '_display_atomistic_model', lambda d: specimen())
     assert 'piercing' not in routes.get_clashes()
     report = routes.get_clashes(include_piercings=True)
@@ -65,10 +63,8 @@ def test_clash_endpoint_adds_separate_piercing_report_from_display_model(monkeyp
 
 def test_piercing_failure_is_not_reported_as_clean(monkeypatch):
     from backend.api import routes_display_geometry as routes
-    from backend.core import clash
     from backend.core.models import Design
     monkeypatch.setattr(routes.design_state, 'get_or_404', lambda: Design())
-    monkeypatch.setattr(clash, 'clash_report', lambda *a, **kw: clash.ClashReport())
     def fail(d):
         raise ValueError('incomplete atoms')
     monkeypatch.setattr(routes, '_display_atomistic_model', fail)
