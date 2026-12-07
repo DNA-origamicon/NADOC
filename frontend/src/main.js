@@ -2732,11 +2732,12 @@ async function main() {
     _welcomeScreen?.classList.add('hidden')
     _setMenusEnabled(true)
     _setLeftPanelEnabled(true)
-    // A freshly loaded part defaults to the Feature Log tab (regardless of
-    // which tab was last persisted). selectTab preserves the user's
-    // collapsed/expanded preference — it just picks the tab.
-    window.__leftSidebar?.selectTab?.('feature-log')
     _setRightPanelEnabled(true)
+    // Every opened part starts with the same two panels, including legacy files.
+    if (!store.getState().assemblyActive) {
+      window.__leftSidebar?.reset?.('feature-log')
+      rightSidebar?.reset?.('visualization')
+    }
     _setFilterStripEnabled(true)
     const spreadsheetPanel = document.getElementById('spreadsheet-panel')
     if (spreadsheetPanel) spreadsheetPanel.style.display = ''

@@ -1,3 +1,4 @@
+import { icon } from '../ui/primitives/icon.js'
 /**
  * Per-region representation overrides — resolution + editing (Path A).
  *
@@ -127,7 +128,7 @@ export function createRepresentationMenuItem({ apply, dismiss, includePartReps =
   item.style.cssText = 'padding:6px 14px;color:#eef;cursor:pointer;display:flex;' +
                        'justify-content:space-between;align-items:center;gap:14px'
   const label = document.createElement('span'); label.textContent = 'Representation'
-  const arrow = document.createElement('span'); arrow.textContent = '▸'; arrow.style.color = '#8899aa'
+  const arrow = icon('chevron-right')
   item.appendChild(label); item.appendChild(arrow)
 
   const fly = document.createElement('div')

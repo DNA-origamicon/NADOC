@@ -1,3 +1,4 @@
+import { setDisclosureIcon } from './primitives/disclosure.js'
 /**
  * jobs_panel_base.js — the shared STATEFUL scaffold every jobs panel repeats
  * (U3 slice 2c, "unified panel" track). Companion to the pure list model
@@ -18,8 +19,8 @@
  * api it drives. Pure decisions (`bodyDisplay`, `arrowChar`, `shouldPoll`) are
  * exported for the unit oracle; the factory wires them to the DOM.
  *
- * `arrowStyle` covers the three arrow idioms in the panels: 'text' (▾/▸ via
- * textContent — mrDNA/CanDo), 'class' (`is-collapsed` class — LAMMPS), 'rotate'
+ * `arrowStyle` covers the three arrow idioms in the panels: 'text' (legacy name for the shared SVG
+ * disclosure — mrDNA/CanDo), 'class' (`is-collapsed` class — LAMMPS), 'rotate'
  * (CSS transform — oxDNA/md). Only 'text' has live consumers today (slice 2c-1);
  * the others are pinned by the oracle so converging those panels is a pure add.
  *
@@ -40,7 +41,7 @@ export function bodyDisplay(collapsed) {
   return collapsed ? 'none' : ''
 }
 
-/** The text-arrow glyph for an open/closed disclosure (▾ open, ▸ closed). */
+/** @deprecated Compatibility only. Render new controls with setDisclosureIcon. */
 export function arrowChar(open) {
   return open ? '▾' : '▸'
 }
@@ -58,7 +59,7 @@ export function applyArrow(el, open, style = 'text') {
   if (!el) return
   if (style === 'class') el.classList.toggle('is-collapsed', !open)
   else if (style === 'rotate') el.style.transform = open ? 'rotate(90deg)' : ''
-  else el.textContent = arrowChar(open)
+  else setDisclosureIcon(el, open)
 }
 
 // ── Stateful factory ──────────────────────────────────────────────────────────

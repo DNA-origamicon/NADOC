@@ -1,3 +1,4 @@
+import { setDisclosureIcon, setDisclosureLabel } from './primitives/disclosure.js'
 /**
  * Assembly panel — sidebar UI shown when an assembly (.nass) file is open.
  *
@@ -238,7 +239,7 @@ export function initAssemblyPanel(store, { api, onEditPart, onContextMenu, onIns
 
     // Caret toggles expanded (persisted via PATCH)
     const caret = document.createElement('span')
-    caret.textContent = group.expanded === false ? '▶' : '▼'
+    setDisclosureIcon(caret, !(group.expanded === false))
     caret.style.cssText = 'font-size:9px;color:#8b5cf6;cursor:pointer;flex-shrink:0;width:10px'
     caret.addEventListener('click', async (e) => {
       e.stopPropagation()
@@ -399,7 +400,7 @@ export function initAssemblyPanel(store, { api, onEditPart, onContextMenu, onIns
     const connHeader = document.createElement('div')
     connHeader.style.cssText = 'display:flex;align-items:center;gap:4px;cursor:pointer;padding:2px 0'
     const connArrow = document.createElement('span')
-    connArrow.textContent = '▶'
+    setDisclosureIcon(connArrow, false)
     connArrow.style.cssText = 'font-size:8px;color:#484f58;flex-shrink:0'
     const connTitle = document.createElement('span')
     connTitle.textContent = `External connectors (${externalIps.length})`
@@ -412,7 +413,7 @@ export function initAssemblyPanel(store, { api, onEditPart, onContextMenu, onIns
       e.stopPropagation()
       _connExpanded = !_connExpanded
       connList.style.display = _connExpanded ? '' : 'none'
-      connArrow.textContent  = _connExpanded ? '▼' : '▶'
+      setDisclosureIcon(connArrow, _connExpanded)
     })
     for (const c of externalIps) {
       const r = document.createElement('div')
@@ -810,7 +811,7 @@ export function initAssemblyPanel(store, { api, onEditPart, onContextMenu, onIns
 
     const headerArrow = document.createElement('span')
     headerArrow.style.cssText = 'font-size:var(--text-xs);color:#484f58;flex-shrink:0'
-    headerArrow.textContent = _matesCollapsed ? '▶' : '▼'
+    setDisclosureIcon(headerArrow, !(_matesCollapsed))
 
     header.append(headerLeft, resolveBtn, headerArrow)
 
@@ -818,7 +819,7 @@ export function initAssemblyPanel(store, { api, onEditPart, onContextMenu, onIns
       if (e.target === resolveBtn) return
       _matesCollapsed = !_matesCollapsed
       listEl.style.display = _matesCollapsed ? 'none' : ''
-      headerArrow.textContent = _matesCollapsed ? '▶' : '▼'
+      setDisclosureIcon(headerArrow, !(_matesCollapsed))
     })
 
     const listEl = document.createElement('div')
@@ -1313,7 +1314,7 @@ export function initAssemblyPanel(store, { api, onEditPart, onContextMenu, onIns
         const expanded = _beltRidersExpanded.has(belt.id)
         const subHeader = document.createElement('div')
         subHeader.style.cssText = 'display:flex;align-items:center;gap:4px;cursor:pointer;padding:1px 0 1px 18px;font-size:var(--text-xs);color:#6e7681'
-        subHeader.textContent = `${expanded ? '▾' : '▸'} Parts on path (${riders.length})`
+        setDisclosureLabel(subHeader, expanded, `Parts on path (${riders.length})`)
         subHeader.addEventListener('click', (e) => {
           e.stopPropagation()
           if (_beltRidersExpanded.has(belt.id)) _beltRidersExpanded.delete(belt.id)

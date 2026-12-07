@@ -97,7 +97,7 @@ export function initRightSidebarTabs({ document, storage = globalThis.localStora
   const stack = initSidebarStack({
     side: 'right', document, storage, getAvailableWidth,
     labels: { assembly: 'Assembly', properties: 'Properties', visualization: 'Visualization', clustering: 'Clustering', overhangs: 'Overhangs', annotations: 'Annotations', em: 'EM Analysis' },
-    panePrefix: 'right-tab-content-', defaultTab: 'properties',
+    panePrefix: 'right-tab-content-', defaultTab: 'visualization', restoreLayout: false,
     storageKey: 'nadoc.rightSidebar.v2', legacyKeys: ['nadoc.rightSidebar.v1'],
     onChange(detail) {
       if (emButton) emButton.hidden = !emAvailable && !detail.openPanels.includes('em')

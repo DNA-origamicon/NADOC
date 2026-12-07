@@ -15,8 +15,6 @@
   text-align: left;
   cursor: pointer;
 }
-.visualization-card-toggle::before { content: '▾'; width: 12px; }
-.visualization-card-toggle[aria-expanded="false"]::before { content: '▸'; }
 .view-actions-card > .ox-card__body {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

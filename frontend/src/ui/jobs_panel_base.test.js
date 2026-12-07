@@ -34,11 +34,11 @@ describe('shouldPoll', () => {
 })
 
 describe('applyArrow', () => {
-  it("'text' idiom sets ▾/▸ via textContent", () => {
+  it("legacy text mode renders the shared registry chevron", () => {
     const el = document.createElement('span')
-    applyArrow(el, true, 'text'); expect(el.textContent).toBe('▾')
-    applyArrow(el, false, 'text'); expect(el.textContent).toBe('▸')
-    applyArrow(el, true); expect(el.textContent).toBe('▾')   // default
+    applyArrow(el, true, 'text'); expect(el.dataset.disclosureOpen).toBe('true')
+    applyArrow(el, false, 'text'); expect(el.dataset.disclosureOpen).toBe('false')
+    applyArrow(el, true); expect(el.dataset.disclosureOpen).toBe('true')   // default
   })
   it("'class' idiom toggles is-collapsed (LAMMPS)", () => {
     const el = document.createElement('span')
@@ -95,7 +95,7 @@ describe('initJobsPanelBase — collapse', () => {
     const base = initJobsPanelBase({ section: 'p', els, onOpen: opened, onClose: closed })
     base.applyCollapsed(true)
     expect(els.body.style.display).toBe('none')
-    expect(els.arrow.textContent).toBe('▸')
+    expect(els.arrow.dataset.disclosureOpen).toBe('false')
     expect(closed).toHaveBeenCalledTimes(1)
     expect(opened).not.toHaveBeenCalled()
   })
@@ -106,7 +106,7 @@ describe('initJobsPanelBase — collapse', () => {
     const base = initJobsPanelBase({ section: 'p', els, onOpen: opened })
     base.applyCollapsed(false)
     expect(els.body.style.display).toBe('')
-    expect(els.arrow.textContent).toBe('▾')
+    expect(els.arrow.dataset.disclosureOpen).toBe('true')
     expect(opened).toHaveBeenCalledTimes(1)
     expect(base.isOpen()).toBe(true)
   })
@@ -117,7 +117,7 @@ describe('initJobsPanelBase — collapse', () => {
     const base = initJobsPanelBase({ section: 'p', els })
     els.heading.click()
     expect(els.body.style.display).toBe('none')
-    expect(els.arrow.textContent).toBe('▸')
+    expect(els.arrow.dataset.disclosureOpen).toBe('false')
     expect(base.isOpen()).toBe(false)
     // a fresh base reads the persisted collapsed state on mount
     const base2 = initJobsPanelBase({ section: 'p', els: makeDom() })
@@ -203,10 +203,10 @@ describe('initJobsPanelBase — advanced drawer', () => {
     initJobsPanelBase({ section: 'p', els })
     els.advToggle.click()
     expect(els.advBody.style.display).toBe('')
-    expect(els.advArrow.textContent).toBe('▾')
+    expect(els.advArrow.dataset.disclosureOpen).toBe('true')
     els.advToggle.click()
     expect(els.advBody.style.display).toBe('none')
-    expect(els.advArrow.textContent).toBe('▸')
+    expect(els.advArrow.dataset.disclosureOpen).toBe('false')
   })
 })
 

@@ -1,3 +1,4 @@
+import { setDisclosureIcon } from './primitives/disclosure.js'
 import { wireSpreadsheetRowSelection } from './spreadsheet_row_selection.js'
 import { createSequenceDraftGuard } from './sequence_draft_guard.js'
 import { junctionIndex } from '../design/strand_junctions.js'
@@ -404,7 +405,7 @@ export function initSpreadsheet(store, { goToStrand = () => {}, designRenderer =
   function setOpen(open) {
     isOpen = open
     panel.style.height = open ? panelHeight + 'px' : '0'
-    if (sheetToggle) sheetToggle.textContent = open ? '▼' : '▲'
+    if (sheetToggle) setDisclosureIcon(sheetToggle, open)
     localStorage.setItem(LS_OPEN_KEY, JSON.stringify(open))
     if (open) _rebuildTable(store.getState())
   }
@@ -440,7 +441,7 @@ export function initSpreadsheet(store, { goToStrand = () => {}, designRenderer =
       const newH  = dragStartH + delta
       if (newH > TAB_HEIGHT + 30 && !isOpen) {
         isOpen = true
-        if (sheetToggle) sheetToggle.textContent = '▼'
+        if (sheetToggle) setDisclosureIcon(sheetToggle, true)
         localStorage.setItem(LS_OPEN_KEY, 'true')
         _rebuildTable(store.getState())
       } else if (newH <= 10 && isOpen) {

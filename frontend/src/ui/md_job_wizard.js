@@ -1,3 +1,4 @@
+import { disclosureMarkup } from './primitives/disclosure.js'
 /**
  * md_job_wizard.js — the NAMD Job Wizard modal.
  *
@@ -1732,7 +1733,7 @@ export function initJobWizard({ api, launch, spawnProduction, updateJob, getJobs
       <button type="button" id="wiz-slurm-toggle" aria-expanded="${slurmOpen}"
         style="width:100%;display:flex;align-items:baseline;gap:8px;margin:14px 0 0;
                background:none;border:0;padding:4px 0;cursor:pointer;text-align:left">
-        <span style="color:#8b949e;font-size:10px;width:10px">${slurmOpen ? '▾' : '▸'}</span>
+        <span style="color:#8b949e;font-size:10px;width:10px">${disclosureMarkup(slurmOpen)}</span>
         <span style="font-size:12px;color:#c9d1d9;font-weight:600">SLURM request</span>
         <span style="font-size:10px;color:#6e7681">${summary}</span>
         ${warn ? '<span style="font-size:10px;color:#d29922">⚠</span>' : ''}

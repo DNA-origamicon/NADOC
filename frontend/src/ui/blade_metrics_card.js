@@ -1,3 +1,4 @@
+import { setDisclosureIcon } from './primitives/disclosure.js'
 /**
  * BLADE "Graphs and Metrics" card — the relax summary for the selected job.
  *
@@ -71,7 +72,7 @@ export function initBladeMetricsCard({ getSelectedJob = null } = {}) {
     toggle.addEventListener('click', () => {
       const hidden = card.style.display === 'none'
       card.style.display = hidden ? '' : 'none'
-      if (arrow) arrow.textContent = hidden ? '▾' : '▸'
+      if (arrow) setDisclosureIcon(arrow, hidden)
     })
   }
 
