@@ -1,7 +1,9 @@
 /** EM panel layout and contextual controls; no solver or document state. */
 export const EM_PANEL_HTML = `<header><strong>EM analysis</strong><button data-close aria-label="Close EM analysis">×</button></header>
-      <div class="em-actions em-run"><button data-run title="Uses the current particle positions, including hidden gold.">Calculate 520 nm map</button><button data-cancel disabled>Cancel</button></div>
-      <p data-status role="status" aria-live="polite">Ready to calculate.</p>
+      <div class="em-actions em-run"><button data-run title="Uses the current particle positions, including hidden gold.">Calculate 520 nm map</button></div>
+      <div class="em-actions em-secondary"><button data-clear>Clear field</button><button data-cancel disabled>Cancel</button></div>
+      <div data-progress-region><progress data-progress aria-label="EM calculation progress" max="1" value="0"></progress><p data-progress-label role="status" aria-live="polite">Ready to calculate.</p></div>
+      <details data-details><summary>Details</summary><p data-status>Ready to calculate.</p></details>
       <button data-bare-retry hidden>Calculate without DNA coating</button>
       <section class="em-section"><h3>Optical field</h3>
       <label title="Plane wave in water (n = 1.333) on coupled, full-wave gold spheres. Range 187.9–1937 nm, supported by the bundled Johnson–Christy optical constants.">Wavelength (nm)<input data-wavelength type="number" min="187.9" max="1937" step="any" value="520"></label>
@@ -15,7 +17,7 @@ export const EM_PANEL_HTML = `<header><strong>EM analysis</strong><button data-c
       </section>
       <section class="em-section"><h3>Sampling</h3>
       <label>Strategy<select data-sampling><option value="field_adaptive">Adaptive · field and hotspots</option><option value="adaptive">Adaptive · near surfaces</option><option value="uniform">Uniform grid</option></select></label>
-      <label title="Grid points before adaptive refinement. A 1% multipole probe check does not certify grid convergence; compare sampling resolutions before interpreting a peak.">Quality<select data-resolution><option value="25">Preview · 15,625 samples</option><option value="33" selected>Standard · 35,937 samples</option><option value="49">Fine · 117,649 samples</option></select></label>
+      <label title="Maximum base sample spacing in every direction; adaptive refinement adds detail near each particle and gap. Work grows with assembly size. A 1% multipole probe check does not certify grid convergence; compare sampling resolutions before interpreting a peak.">Quality<select data-resolution><option value="25">Preview · ≤4 nm spacing</option><option value="33" selected>Standard · ≤2 nm spacing</option><option value="49">Fine · ≤1 nm spacing</option></select></label>
       </section>
       <section class="em-section"><h3>Display</h3>
       <label title="Mode: Smooth 3D glow interpolates between field samples into a continuous additive glow. Log color scale: |E_total|² / |E_incident|². Point density indicates sampling effort, not field strength; use color for intensity. Slice axes follow the particle pair; XY contains the pair and E.">Mode<select data-mode><option value="volume">3D field cloud</option><option value="smooth">Smooth 3D glow</option><option value="xy">XY slice</option><option value="xz">XZ slice</option><option value="yz">YZ slice</option></select></label>
@@ -28,7 +30,7 @@ export const EM_PANEL_HTML = `<header><strong>EM analysis</strong><button data-c
       <label title="How Native OptiX renders EM glow reflected in gold and other glossy surfaces. The voxel grid samples the field on a regular grid and prepares changing fields (trajectories) much faster. Tetrahedra render every adaptive sample cell exactly but are slower. The camera-view glow is identical either way.">Reflection volume<select data-reflection-volume><option value="voxel">Voxel grid · standard</option><option value="tetra">Tetrahedra · exact, slower</option></select></label>
       <label title="Voxels along the longest field axis. Higher follows the exact field more closely and uses more memory.">Voxel resolution<select data-reflection-voxel-dim><option value="128">128 · fast</option><option value="256">256 · standard</option><option value="384">384 · fine</option></select></label>
       </section>
-      <div class="em-actions em-footer"><button data-download disabled title="Download the calculated field with its inputs (JSON).">Download field</button><button data-clear>Clear field</button></div>`
+      <div class="em-actions em-footer"><button data-download disabled title="Download the calculated field with its inputs (JSON).">Download field</button></div>`
 
 const MODEL_SCOPE='Bulk Johnson–Christy gold in water. Optional full-coverage dielectric DNA shells include fields within the shell; origami bodies and substrates are excluded. Overlapping shells are rejected; compression and interpenetration require another dielectric geometry model. This is a static snapshot, not a trajectory average or fluorescence prediction. Diameters 5–100 nm; metal gaps ≥2 nm. Metal interiors are masked. A 1% multipole probe check does not certify grid convergence; compare resolutions before interpreting a peak.'
 

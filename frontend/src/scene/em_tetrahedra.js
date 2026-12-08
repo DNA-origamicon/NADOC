@@ -4,8 +4,9 @@ import * as THREE from 'three'
 const row=(a,i,n)=>ArrayBuffer.isView(a)?a.subarray(n*i,n*i+n):a[i]
 export function adaptiveEMGrid(result){
  if(!result.display_tetrahedra)throw new Error('Recalculate the EM field to prepare sample-preserving smooth interpolation.')
- return {tetrahedra:result.display_tetrahedra,positions:result.sample_positions_nm,
-  values:Float64Array.from(result.intensity,(v,i)=>result.outside[i]&&Number.isFinite(v)?Math.max(0,v):0)}
+ const intensity=result.display_intensity??result.intensity,outside=result.display_outside??result.outside
+ return {tetrahedra:result.display_tetrahedra,positions:result.display_positions_nm??result.sample_positions_nm,
+  values:Float64Array.from(intensity,(v,i)=>outside[i]&&Number.isFinite(v)?Math.max(0,v):0)}
 }
 export function tetraContour(grid,level){
  const positions=[],{values,tetrahedra}=grid,count=ArrayBuffer.isView(tetrahedra)?tetrahedra.length/4:tetrahedra.length

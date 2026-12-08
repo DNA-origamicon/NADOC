@@ -211,3 +211,20 @@ it('reprojects group geometry when atomistic meshes are replaced without a store
     expect(d.renderer.setClusterSelectionGroups).toHaveBeenCalled()
   } finally { d.dispose() }
 })
+
+it.each(['ctrlKey','shiftKey'])('keeps actual %s clicks at base level after default drilling', async modifier => {
+  vi.useFakeTimers()
+  const d = setup()
+  try {
+    const click = async (x, fields = {}) => {
+      for (const type of ['pointerdown','pointerup']) d.canvas.dispatchEvent(new MouseEvent(type, {bubbles:true,button:0,clientX:x,clientY:250,...fields}))
+      await vi.runOnlyPendingTimersAsync()
+    }
+    await click(207); await click(207)
+    expect(d.controller.getState().items.map(x=>x.kind)).toEqual(['base'])
+    await click(293,{[modifier]:true})
+    expect(d.controller.getState().items.map(x=>x.kind)).toEqual(['base','base'])
+    expect(d.manager.getSelectionLevel()).toBe('default')
+    expect(d.manager.getSelectedElementBases().map(x=>x.length)).toEqual([1,1])
+  } finally {d.dispose()}
+})

@@ -135,7 +135,7 @@ export function initAssemblyOverhangListPanel({ store, getInstanceDesign, fetchI
       const expanded = !_collapsed.has(g.instanceId)
       html +=
         `<button type="button" class="aohc-part-header" data-instance-id="${_escape(g.instanceId)}" aria-expanded="${expanded}">` +
-        `<span class="aohc-chevron" aria-hidden="true">▶</span>` +
+        `<span class="aohc-chevron icon disclosure-icon" aria-hidden="true" data-icon="chevron-right"></span>` +
         `<span>${_escape(g.name)}</span>` +
         `<span class="aohc-part-count">${g.overhangs.length}</span></button>`
       if (!expanded) continue

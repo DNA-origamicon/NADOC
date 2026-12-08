@@ -10,6 +10,7 @@
  */
 
 import { el } from './dom.js'
+import { icon } from './icon.js'
 
 /**
  * @param {object} opts
@@ -40,11 +41,7 @@ export function createPanelSection(opts = {}) {
     text: title,
   })
 
-  // Chevron — replaced with Lucide icon in Phase 5
-  const chevronEl = el('span', {
-    className: 'panel-section__chevron',
-    text: '▾',
-  })
+  const chevronEl = icon('chevron-down', { className: 'panel-section__chevron' })
 
   const headerEl = el('div', {
     className: 'panel-section__header' + (collapsible ? ' panel-section__header--clickable' : ''),

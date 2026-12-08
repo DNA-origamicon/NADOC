@@ -1,3 +1,4 @@
+import { setDisclosureIcon } from './primitives/disclosure.js'
 import { initKeyframePreview } from './keyframe_preview.js'
 import { attachTrajectoryTransport } from './trajectory_keyframe_transport.js'
 import './animation_sidebar.css'
@@ -25,7 +26,7 @@ export function initKeyframeControls({ player, getAnimation, getAnnotations, get
     collapse.type = 'button'; collapse.title = 'Collapse keyframe'; collapse.className = 'btn btn--sm btn--icon'
     const sync = () => {
       row.classList.toggle('is-collapsed', collapsed.has(kf.id))
-      collapse.textContent = collapsed.has(kf.id) ? '▸' : '▾'
+      setDisclosureIcon(collapse, !(collapsed.has(kf.id)))
       collapse.setAttribute('aria-expanded', String(!collapsed.has(kf.id)))
     }
     collapse.addEventListener('click', () => { collapsed.has(kf.id) ? collapsed.delete(kf.id) : collapsed.add(kf.id); sync() })

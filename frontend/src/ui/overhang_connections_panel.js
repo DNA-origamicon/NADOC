@@ -1,3 +1,4 @@
+import { disclosureMarkup } from './primitives/disclosure.js'
 /**
  * Right-sidebar "Overhang Connections" section (factory).
  *
@@ -1146,7 +1147,7 @@ function _renderList() {
     const n = grp.versions.length
     // Connection-type-agnostic title: just the pair + the version count.
     header.innerHTML =
-      `<span class="oconn-chevron">${collapsed ? '▸' : '▾'}</span>` +
+      `<span class="oconn-chevron">${disclosureMarkup(!collapsed)}</span>` +
       `<span>${_esc(a)} ↔ ${_esc(b)} · ${n} version${n !== 1 ? 's' : ''}</span>`
     const hd = _hdPairChecks(grp.a, grp.b)
     if (hd.length) header.insertBefore(_hdIcon(hd, `${a} ↔ ${b}`), header.lastElementChild)

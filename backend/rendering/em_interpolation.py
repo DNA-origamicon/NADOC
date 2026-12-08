@@ -4,7 +4,6 @@ from threading import Lock
 from time import perf_counter
 
 import numpy as np
-import orjson
 from scipy.spatial import Delaunay, QhullError
 
 
@@ -50,7 +49,7 @@ class ConnectivityCache:
 _connectivity = ConnectivityCache()
 
 
-def with_display_tetrahedra(result, *, arrays=False):
+def with_display_tetrahedra(result, *, arrays=False, minimum=None, connectivity=None, cache=True, triangulate=None):
     """Interpolate adaptive point values without volume weighting or resampling.
 
     Masked vertices remain in the mesh so interpolation cannot bridge masked regions.
@@ -60,30 +59,69 @@ def with_display_tetrahedra(result, *, arrays=False):
         return result
     started = perf_counter()
     points = np.asarray(result['sample_positions_nm'], dtype=np.float64)
+    extra = {}
+    boundary = result.get('interpolation_boundary')
+    if boundary:
+        points = np.concatenate([points, np.asarray(boundary['positions_nm'], dtype=np.float64)])
+        extra = {'display_positions_nm': points,
+                 'display_intensity': np.r_[result['intensity'], boundary['intensity']],
+                 'display_outside': np.r_[result['outside'], boundary['outside']]}
+        if not arrays:
+            extra = {key: value.tolist() for key, value in extra.items()}
     if points.ndim != 2 or points.shape[1] != 3 or not np.isfinite(points).all():
         raise ValueError('Smooth EM interpolation requires finite N by 3 coordinates')
     if len(points) < 4:
         raise ValueError('Smooth EM interpolation requires four noncoplanar samples')
-    cells, hit = _connectivity.get(points)
+    # Linear interpolation is bounded by its vertex values. Cells entirely at
+    # or below the display cutoff cannot contribute to the smooth renderer.
+    # Filter only the derived connectivity; retain the lossless scientific data.
+    values = np.asarray(extra.get('display_intensity', result['intensity']))
+    outside = np.asarray(extra.get('display_outside', result['outside']), dtype=bool)
+    visible = None
+    if minimum is not None:
+        if not np.isfinite(minimum) or minimum < 0:
+            raise ValueError('Smooth EM cutoff must be finite and nonnegative')
+        visible = outside & (values > max(1., minimum))
+    if visible is not None and not visible.any():
+        cells, hit = np.empty((0, 4), dtype=np.int32), False
+    else:
+        if connectivity is not None:
+            cells, hit = connectivity, True
+        elif cache:
+            cells, hit = _connectivity.get(points)
+        else:
+            cells, hit = (triangulate or _triangulate)(points), False
+        if visible is not None:
+            cells = cells[np.any(visible[cells], axis=1)]
     display = cells if arrays else cells.tolist()
-    return {**result, 'display_tetrahedra': display,
+    return {**{key: value for key, value in result.items() if key != 'interpolation_boundary'}, **extra, 'display_tetrahedra': display,
             'display_connectivity': {'cache_hit': hit, 'sample_count': len(points),
-                                     'tetrahedron_count': len(cells), 'method': 'qhull-exact-coordinate-cache-v1'},
+                                     'tetrahedron_count': len(cells), 'minimum': minimum, 'method': 'exact-coordinate-delaunay-cache-v2'},
             'timing_seconds': {**result.get('timing_seconds', {}),
                                'display_connectivity': perf_counter() - started}}
 
 
-def encode_display_result(result):
+def encode_display_result(result, *, minimum=None, connectivity=None):
     """Serialize in the worker thread, avoiding FastAPI's per-integer event-loop walk.
 
     JSON shape stays unchanged: clients still receive an array of four indices per
     tetrahedron. This also avoids expanding a cached packed array into Python ints.
     """
-    return orjson.dumps(with_display_tetrahedra(result, arrays=True), option=orjson.OPT_SERIALIZE_NUMPY)
+    import orjson
+    return orjson.dumps(with_display_tetrahedra(result, arrays=True, minimum=minimum, connectivity=connectivity), option=orjson.OPT_SERIALIZE_NUMPY)
 
 
 def _triangulate(points):
-    for options in (None, 'QJ Qbb Qc Q12'):
+    if len(points) >= 1024:
+        from backend.rendering.em_fast_connectivity import tetrahedra
+        cells = tetrahedra(points)
+        if cells is not None:
+            return cells
+    # Large octree lattices contain many cospherical vertices. Qhull's
+    # degeneracy tie-break avoids expensive facet merging on these grids.
+    # Use original coordinates below and in the renderer, never joggled values.
+    options_order = ('QJ Qbb Qc Q12', None) if len(points) >= 1024 else (None, 'QJ Qbb Qc Q12')
+    for options in options_order:
         try:
             mesh = Delaunay(points, qhull_options=options)
         except QhullError:

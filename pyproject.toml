@@ -41,6 +41,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+em-acceleration = ["meshpy==2026.1.1"]
 dedicated-renderer = [
     "imageio-ffmpeg==0.6.0",
     "moderngl==5.12.0",

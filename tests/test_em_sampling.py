@@ -13,7 +13,7 @@ def grid(resolution=25, **options):
 
 def test_surface_refinement_partition_and_budget():
     points, sizes, info = grid()
-    assert len(points) <= 4 * 25**3
+    assert len(points) <= info['sample_budget']
     np.testing.assert_allclose(np.prod(sizes, axis=1).sum(), 62 * 40 * 40)
     assert np.all(points - sizes / 2 >= [-31, -20, -20])
     assert np.all(points + sizes / 2 <= [31, 20, 20])
@@ -59,3 +59,36 @@ def test_gap_refinement_adds_four_children_per_selected_cell():
     _, _, single = adaptive_grid(np.zeros((1, 3)), np.array([10.]), np.zeros(1),
                                  [-20]*3, [20]*3, 25)
     assert single['gap_refined_cells'] == 0
+
+
+@pytest.mark.parametrize('quality,spacing', [(25, 4.), (33, 2.), (49, 1.)])
+def test_density_floor_spans_elongated_assembly(quality, spacing):
+    from backend.physics.em_sampling_policy import density_shape
+    lower, upper = np.array([-20., -20., -20.]), np.array([200., 20., 20.])
+    shape, maximum = density_shape(lower, upper, quality, vertices=True)
+    assert maximum == spacing
+    assert np.all((upper - lower) / (shape - 1) <= spacing)
+    assert shape[0] > shape[1]
+
+
+def test_adaptive_assembly_preserves_density_and_covers_every_repeat():
+    centers = np.array([[i * 32., 0., 0.] for i in range(10)])
+    p, sizes, info = adaptive_grid(centers, np.full(10, 10.), np.zeros(10),
+                                  [-20., -20., -20.], [308., 20., 20.], 25)
+    assert sizes.max() <= 4.
+    assert info['particle_count'] == 10
+    assert info['base_sample_budget'] > 25**3
+    np.testing.assert_allclose(np.prod(sizes, axis=1).sum(), 328 * 40 * 40)
+    counts = []
+    for center in centers:
+        near = np.abs(np.linalg.norm(p-center, axis=1) - 10.) < 1.
+        counts.append(near.sum())
+        assert sizes[near].max() < 4.
+    assert min(counts) > 500
+    assert max(counts) < 2 * min(counts)
+
+
+def test_density_budget_refuses_silent_coarsening():
+    from backend.physics.em_sampling_policy import density_shape
+    with pytest.raises(ValueError, match='No sparse fallback'):
+        density_shape(np.zeros(3), np.full(3, 500.), 49)

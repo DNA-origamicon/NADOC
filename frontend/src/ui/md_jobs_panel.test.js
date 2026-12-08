@@ -1506,7 +1506,7 @@ describe('U3 slice 2b — NAMD canonical convergence (payload parity)', () => {
     })
     const pRow = [...el.querySelectorAll('[data-job-id]')].find(r => r.dataset.jobId === 'p')
     const chev = pRow.querySelector('span')   // leading-most span is the chevron
-    expect(chev.textContent).toBe('▾')
+    expect(chev.dataset.disclosureOpen).toBe('true')
     chev.click()
     expect(chevrons).toEqual(['p'])            // chevron toggled the tree
     expect(clicks).toEqual([])                 // stopPropagation → row select did NOT fire

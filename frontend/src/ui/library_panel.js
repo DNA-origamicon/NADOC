@@ -1,3 +1,4 @@
+import { setDisclosureIcon } from './primitives/disclosure.js'
 /**
  * Library panel — tree-view file manager mounted on the welcome screen.
  *
@@ -582,7 +583,7 @@ export function initLibraryPanel({ api, onOpenPart, onOpenAssembly, onNewPart, o
 
     const toggleEl = document.createElement('span')
     toggleEl.className   = 'lib-folder-toggle'
-    toggleEl.textContent = expanded ? '▼' : '▶'
+    setDisclosureIcon(toggleEl, expanded)
 
     const iconEl = document.createElement('span')
     iconEl.textContent = '📁'
@@ -593,7 +594,7 @@ export function initLibraryPanel({ api, onOpenPart, onOpenAssembly, onNewPart, o
     nameEl.textContent = folder.name
 
     const actEl = _makeActionsEl(_activePeerId ? [] : [
-      { label: '+', title: 'New subfolder', fn: (e) => { e.stopPropagation(); childrenEl.style.display = ''; _expanded.add(folder.path); toggleEl.textContent = '▼'; _showNewFolderInput(childrenEl, folder.path, depth + 1) } },
+      { label: '+', title: 'New subfolder', fn: (e) => { e.stopPropagation(); childrenEl.style.display = ''; _expanded.add(folder.path); setDisclosureIcon(toggleEl, true); _showNewFolderInput(childrenEl, folder.path, depth + 1) } },
       { label: '✎', title: 'Rename', fn: (e) => { e.stopPropagation(); _startRename(rowEl, nameEl, folder) } },
       { label: '↗', title: 'Move', fn: async (e) => { e.stopPropagation(); await _moveItem(folder) } },
       { label: '×', title: 'Move to Trash', danger: true, fn: async (e) => {
@@ -611,8 +612,8 @@ export function initLibraryPanel({ api, onOpenPart, onOpenAssembly, onNewPart, o
     rowEl.addEventListener('click', (e) => {
       if (e.ctrlKey || e.metaKey) { _toggleSelection(folder, true); return }
       const isExpanded = _expanded.has(folder.path)
-      if (isExpanded) { _expanded.delete(folder.path); childrenEl.style.display = 'none'; toggleEl.textContent = '▶' }
-      else            { _expanded.add(folder.path);    childrenEl.style.display = '';     toggleEl.textContent = '▼'; if (!childrenEl.children.length) _renderLevel(folder, childrenEl, depth + 1) }
+      if (isExpanded) { _expanded.delete(folder.path); childrenEl.style.display = 'none'; setDisclosureIcon(toggleEl, false) }
+      else            { _expanded.add(folder.path);    childrenEl.style.display = '';     setDisclosureIcon(toggleEl, true); if (!childrenEl.children.length) _renderLevel(folder, childrenEl, depth + 1) }
     })
     rowEl.addEventListener('contextmenu', e => { e.preventDefault(); _showContextMenu(e, folder) })
     rowEl.addEventListener('keydown', e => _onRowKeydown(e, folder, () => rowEl.click()))

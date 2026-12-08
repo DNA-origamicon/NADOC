@@ -80,21 +80,21 @@ export function initAssemblyRefresh({
     // the source dirty; the single rebuild below refreshes that source and
     // preserves unrelated source meshes. Mark before getAssembly so its store
     // subscriber shares this same refresh instead of retaining old geometry.
-    const cur     = store.getState().currentAssembly
-    const srcInst = cur?.instances?.find(i => i.id === instanceId)
-    const srcPath = srcInst?.source?.type === 'file' ? srcInst.source.path : null
-    const affected = srcPath && !srcInst.source.revision
-      ? (cur?.instances ?? []).filter(i => i.source?.type === 'file' && i.source.path === srcPath)
-      : (srcInst ? [srcInst] : [])
-    for (const instance of affected) assemblyRenderer.invalidateInstance?.(instance.id)
-
-    // The part-editor save also writes the .nadoc file, which fires a watchdog
-    // SSE `file-changed`. Mark the path self-saved so `_handleLibraryEvent`
-    // doesn't schedule a second (coalesced-but-still-extra) refresh for it.
-    if (srcPath && !srcInst.source.revision) {
-      selfSavedPaths.add(srcPath)
-      setTimeout(() => selfSavedPaths.delete(srcPath), 5000)
-    }
+    const cur = store.getState().currentAssembly
+    const ids = Array.isArray(instanceId) ? instanceId : [instanceId]
+    const groups = ids.map(id => {
+      const source = cur?.instances?.find(i => i.id === id)
+      const path = source?.source?.type === 'file' && !source.source.revision ? source.source.path : null
+      const affected = path ? (cur?.instances ?? []).filter(i => i.source?.type === 'file' && !i.source.revision && i.source.path === path)
+        : source ? [source] : []
+      if (path) {
+        selfSavedPaths.add(path)
+        setTimeout(() => selfSavedPaths.delete(path), 5000)
+      }
+      return { id, affected }
+    })
+    for (const id of new Set(groups.flatMap(group => group.affected.map(i => i.id))))
+      assemblyRenderer.invalidateInstance?.(id)
 
     // getAssembly pulls the re-docked transforms the backend produced when the
     // part edit auto-resolved (PATCH /assembly/instances/{id}/design). rebuild()
@@ -117,11 +117,10 @@ export function initAssemblyRefresh({
     syncAssemblyBluntEnds()
     assemblyJointRenderer.rebuild(assembly)
     try {
-      // All affected instances share one source design — fetch it ONCE.
-      const r = await api.getInstanceDesign(instanceId)
-      if (r?.design) {
-        const clusterPanel = getClusterPanel?.()
-        for (const i of affected) clusterPanel?.syncInstanceDesign(i.id, r.design)
+      const clusterPanel = getClusterPanel?.()
+      for (const { id, affected } of groups) {
+        const r = await api.getInstanceDesign(id)
+        if (r?.design) for (const i of affected) clusterPanel?.syncInstanceDesign(i.id, r.design)
       }
     } catch { /* sidebar cache refresh is best-effort */ }
     setSyncStatus('green', 'part synced')

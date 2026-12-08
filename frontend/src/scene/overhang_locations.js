@@ -1,3 +1,4 @@
+import { nearestLocationArrow } from './overhang_location_picker.js'
 import { displayHelixOffset } from './revolute_expansion.js'
 /**
  * Overhang Locations overlay.
@@ -119,6 +120,17 @@ function _makeArrow(origin, dir) {
   return arrow
 }
 
+// The frame pair retains twist and compound-bend roll when straight geometry
+// is available; tangent-only transport is the legacy/assembly fallback.
+function _frameRotation(tangent, normal) {
+  const x = new THREE.Vector3(...normal)
+  x.addScaledVector(tangent, -x.dot(tangent)).normalize()
+  const y = new THREE.Vector3().crossVectors(tangent, x).normalize()
+  return new THREE.Quaternion().setFromRotationMatrix(
+    new THREE.Matrix4().makeBasis(x, y, tangent),
+  )
+}
+
 // ── Main export ───────────────────────────────────────────────────────────────
 
 export function initOverhangLocations(scene) {
@@ -128,6 +140,7 @@ export function initOverhangLocations(scene) {
   scene.add(_group)
 
   let _visible = false
+  let _hovered = null
 
   /**
    * Per-arrow entry:
@@ -165,15 +178,16 @@ export function initOverhangLocations(scene) {
     // geometry for the vacancy-at-Z test while displayed positions remain the
     // arrow origins.
     const candidateGeometry = opts.candidateGeometry ?? geometry
-    const candidatePos = new Map()
+    const candidateNucs = new Map()
     for (const n of candidateGeometry ?? []) {
-      candidatePos.set(`${n.helix_id}:${n.bp_index}:${n.direction}`, n.backbone_position)
+      candidateNucs.set(`${n.helix_id}:${n.bp_index}:${n.direction}`, n)
     }
     // Re-parent _group to the correct parent (instance group in assembly mode,
     // scene in design mode). Three.js handles removing-from-old-parent in add().
     const desiredParent = parentGroup ?? scene
     if (_group.parent !== desiredParent) desiredParent.add(_group)
 
+    setHovered(null)
     for (const child of [..._group.children]) _group.remove(child)
     _entries = []
     _coneMap.clear()
@@ -267,7 +281,8 @@ export function initOverhangLocations(scene) {
       if (!helix) continue
 
       const [px, py, pz] = nuc.backbone_position
-      const canonical = candidatePos.get(`${nuc.helix_id}:${nuc.bp_index}:${nuc.direction}`)
+      const canonicalNuc = candidateNucs.get(`${nuc.helix_id}:${nuc.bp_index}:${nuc.direction}`)
+      const canonical = canonicalNuc?.backbone_position
       const usingCanonical = canonical && candidateGeometry !== geometry
 
       // For cluster-transformed helices, un-transform the backbone position back to
@@ -319,6 +334,24 @@ export function initOverhangLocations(scene) {
         // Rotate local-frame direction to world space via the committed cluster quaternion.
         if (xf) dir.applyQuaternion(xf.q).normalize()
 
+        const straightDir = dir.clone()
+        const straightTangent = new THREE.Vector3(0, 0, 1)
+        if (xf) straightTangent.applyQuaternion(xf.q)
+        if (usingCanonical && canonicalNuc.axis_tangent) {
+          straightTangent.fromArray(canonicalNuc.axis_tangent).normalize()
+        }
+        const bentTangent = nuc.axis_tangent
+          ? new THREE.Vector3(...nuc.axis_tangent).normalize()
+          : straightTangent.clone()
+        // Transport the lattice direction with the local helix frame.
+        const rotation = new THREE.Quaternion().setFromUnitVectors(straightTangent, bentTangent)
+        if (usingCanonical && canonicalNuc.base_normal && nuc.base_normal) {
+          rotation.copy(_frameRotation(bentTangent, nuc.base_normal)).multiply(
+            _frameRotation(straightTangent, canonicalNuc.base_normal).invert(),
+          )
+        }
+        dir.applyQuaternion(rotation).normalize()
+
         const arrow = _makeArrow(origin, dir)
         _group.add(arrow)
 
@@ -333,10 +366,11 @@ export function initOverhangLocations(scene) {
           instanceId,
           frac,
           pos3D: origin.clone(),
+          straightDir, straightTangent, bentTangent, bentDir: dir.clone(),
           dir:   dir.clone(),   // current world-space direction (rotated with cluster)
           cbPos: null,          // snapshot set by captureClusterBase
           cbDir: null,
-          arrow,
+          arrow, length: ARROW_LENGTH,
           // ── Debug fields (set at rebuild, frozen) ──────────────────────────
           _worldPos:  origin.clone(),          // world-space backbone position
           _localPos:  new THREE.Vector3(lx, ly, lz), // un-transformed local-frame position
@@ -362,7 +396,7 @@ export function initOverhangLocations(scene) {
 
   /**
    * Lerp arrow origins between straight (t=0) and deformed (t=1) geometry.
-   * Arrow directions are always XY and don't change with deformation.
+   * Keep directions in the local normal plane throughout the transition.
    *
    * @param {Map<string,THREE.Vector3>} straightPosMap  key "hid:bp:dir"
    * @param {Map}                       _straightAxesMap  (unused — reserved)
@@ -371,6 +405,16 @@ export function initOverhangLocations(scene) {
   function applyDeformLerp(straightPosMap, _straightAxesMap, t) {
     for (const e of _entries) {
       const sp = straightPosMap?.get(`${e.helixId}:${e.bpIndex}:${e.direction}`)
+      const tangent = e.straightTangent.clone().lerp(e.bentTangent, t).normalize()
+      const dir = e.straightDir.clone().lerp(e.bentDir, t)
+      dir.addScaledVector(tangent, -dir.dot(tangent))
+      if (dir.lengthSq() < 1e-12) {
+        dir.copy(e.straightDir).applyQuaternion(
+          new THREE.Quaternion().setFromUnitVectors(e.straightTangent, tangent),
+        )
+      }
+      e.dir.copy(dir.normalize())
+      e.arrow.setDirection(e.dir)
       if (!sp) continue
       const lx = sp.x + (e.pos3D.x - sp.x) * t
       const ly = sp.y + (e.pos3D.y - sp.y) * t
@@ -403,9 +447,27 @@ export function initOverhangLocations(scene) {
   function setVisible(v) {
     _visible = v
     _group.visible = v
+    if (!v) setHovered(null)
   }
 
   function isVisible() { return _visible }
+
+  function setHovered(entry) {
+    if (!_visible) entry = null
+    if (_hovered === entry) return
+    for (const [target, active] of [[_hovered, false], [entry, true]]) {
+      if (!target) continue
+      target.arrow.setColor(active ? 0xffe066 : ARROW_COLOR)
+      target.arrow.line.material.opacity = active ? 1 : 0.88
+      target.arrow.cone.material.opacity = active ? 1 : 0.88
+    }
+    _hovered = entry
+  }
+
+  function nearestAt(clientX, clientY, camera, canvas, radius) {
+    if (!_visible) return null
+    return nearestLocationArrow(_entries, camera, canvas.getBoundingClientRect(), clientX, clientY, radius)
+  }
 
   /**
    * Raycast against overhang arrow cones.
@@ -506,6 +568,7 @@ export function initOverhangLocations(scene) {
   }
 
   function clear() {
+    setHovered(null)
     for (const child of [..._group.children]) _group.remove(child)
     _entries = []
     _coneMap.clear()
@@ -516,5 +579,5 @@ export function initOverhangLocations(scene) {
     if (_group.parent) _group.parent.remove(_group)
   }
 
-  return { rebuild, clear, setVisible, isVisible, hitTest, applyDeformLerp, applyUnfoldOffsets, captureClusterBase, applyClusterTransform, logOverhangDebug, dispose }
+  return { rebuild, clear, setVisible, isVisible, hitTest, nearestAt, setHovered, applyDeformLerp, applyUnfoldOffsets, captureClusterBase, applyClusterTransform, logOverhangDebug, dispose }
 }

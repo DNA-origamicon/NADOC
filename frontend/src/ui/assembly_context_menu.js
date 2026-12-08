@@ -56,6 +56,7 @@ export function initAssemblyContextMenu({
   onDefineConnector,
   onToggleVisible,
   onEditPart,
+  onEditInContext,
   onDuplicate,
   onPolymerize,
   onDelete,
@@ -191,7 +192,7 @@ export function initAssemblyContextMenu({
     el.appendChild(jointsEl)
 
     // ── Object verbs (only render the ones whose callback was provided) ──────
-    const hasObjectVerbs = !!(onToggleVisible || onEditPart || onDuplicate || onPolymerize || onDelete)
+    const hasObjectVerbs = !!(onToggleVisible || onEditInContext || onEditPart || onDuplicate || onPolymerize || onDelete)
     if (hasObjectVerbs) el.appendChild(_divider())
 
     if (onToggleVisible) {
@@ -199,8 +200,11 @@ export function initAssemblyContextMenu({
         hide(); onToggleVisible(inst)
       }))
     }
+    if (onEditInContext) {
+      el.appendChild(_item('Edit in assembly context…', () => { hide(); onEditInContext(inst) }))
+    }
     if (onEditPart) {
-      el.appendChild(_item('Edit in assembly context…', () => { hide(); onEditPart(inst) }))
+      el.appendChild(_item('Edit in separate tab', () => { hide(); onEditPart(inst) }))
     }
     if (onDuplicate) {
       el.appendChild(_item('Duplicate', () => { hide(); onDuplicate(inst) }))
@@ -227,7 +231,7 @@ export function initAssemblyContextMenu({
     }
 
     if (onDelete) {
-      if (onToggleVisible || onEditPart || onDuplicate || onPolymerize) {
+      if (onToggleVisible || onEditInContext || onEditPart || onDuplicate || onPolymerize) {
         el.appendChild(_divider())
       }
       el.appendChild(_item('Delete', () => { hide(); onDelete(inst) }, { danger: true }))

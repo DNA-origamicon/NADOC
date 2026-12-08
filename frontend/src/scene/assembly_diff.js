@@ -38,6 +38,7 @@ export function assemblyTransformOnlyChange(prev, next) {
     const p = pById.get(inst.id)
     if (!p) return false
     if (p.representation !== inst.representation) return false
+    if (p.coloring_mode !== inst.coloring_mode) return false
     if (p.mode          !== inst.mode)          return false
     if ((p.source?.type) !== (inst.source?.type)) return false
     if ((p.source?.path) !== (inst.source?.path)) return false

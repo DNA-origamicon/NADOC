@@ -1,3 +1,4 @@
+import { setDisclosureIcon } from './primitives/disclosure.js'
 import { makeSpinner, statusBadge } from './job_status_symbol.js'
 import '../styles/oxdna_thermal_job.css'
 
@@ -56,7 +57,7 @@ export function thermalJobGroup(list, row, model, doc = document, onSelect, onCo
   details.append(children)
   const paint = () => {
     const open = expanded.has(model.jobId)
-    button.textContent = open ? '▾' : '▸'
+    setDisclosureIcon(button, open)
     button.setAttribute('aria-expanded', String(open))
     button.setAttribute('aria-label', `${open ? 'Collapse' : 'Expand'} temperature steps for ${model.label}`)
     details.hidden = !open

@@ -30,11 +30,13 @@ alternatives. If a tradeoff emerges during implementation that contradicts the d
 it explicitly rather than silently re-deciding.
 
 **Sidebar stacks (2026-09-11):** Both edges now use `ui/sidebar_stack.js` with
-`shared_panel_views.js`: repeat rail clicks create shared-state copies, independent
-scroll/width, X close, inward growth and a shared 320px viewport reserve. Left/right
+`shared_panel_views.js`: repeat rail clicks reuse the existing panel and move it inward (December 6 update),
+retaining controls, scroll and width; X close, inward growth and a shared 320px viewport reserve. Left/right
 rail colors match panel headers; Properties and Plates remain neutral. Saved layouts
 use left v3 / right v2. Empty animation contexts start with a persisted-on-save
-`animation 1`; `animation_defaults.js` prevents repeated seeding within a session. Programmatic navigation focuses an existing copy. Dimensions
+`animation 1`; `animation_defaults.js` prevents repeated seeding within a session. Programmatic navigation also reuses and moves the existing panel. Every new or
+existing part opens with only Feature Log left and Visualization right, overriding
+previously saved open-panel layouts. Dimensions
 stays active when another column opens while Properties remains open. Detached
 browser controls are implemented (2026-11-11) through View → Un/dock sidebars: one
 controls-only popup per originating editor, equal-width columns, mirrored dialogs,

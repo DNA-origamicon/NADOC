@@ -1,3 +1,4 @@
+import { setDisclosureIcon } from './primitives/disclosure.js'
 import { showConfirm } from './primitives/confirm.js'
 
 /** Collapsed connector sections allocate their rows only on first opening.
@@ -13,7 +14,7 @@ export function createAssemblyConnectorSection(inst, joints, { api, confirm = sh
   headerRow.style.cssText = 'display:flex;align-items:center;gap:4px;cursor:pointer;padding:2px 0'
 
   const arrowSpan = document.createElement('span')
-  arrowSpan.textContent = '▶'
+  setDisclosureIcon(arrowSpan, false)
   arrowSpan.style.cssText = 'font-size:8px;color:#484f58;flex-shrink:0'
 
   const titleSpan = document.createElement('span')
@@ -34,7 +35,7 @@ export function createAssemblyConnectorSection(inst, joints, { api, confirm = sh
       built = true
     }
     listEl.style.display = _expanded ? '' : 'none'
-    arrowSpan.textContent = _expanded ? '▼' : '▶'
+    setDisclosureIcon(arrowSpan, _expanded)
   })
 
   function buildRows() {

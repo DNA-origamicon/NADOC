@@ -391,3 +391,20 @@ the fast candidate cannot meet 200 ms. An immediately preceding uninstrumented
 run was 3.696/5.958/5.308 s; these are workstation observations, not stable timing
 bounds. Six viewer/export endpoint pairs and scoped/full anchor readings matched
 exactly; the final NP pose remained bitwise equal to the retained original build.
+
+## Part nanoparticles in assemblies
+
+Assembly occurrences display nanoparticles from their source part, including
+pinned file revisions. The core retains its source-local pose and follows the
+occurrence's translation and rotation. Gold and quantum-dot materials, native
+surface connectors, streptavidin coatings and biotin markers reuse the part-view
+renderers. Native conjugate DNA continues through the normal assembly DNA renderer.
+Particle cores remain visible across DNA representations; instance/group hiding
+also hides their particles. Source-hidden particles remain hidden. Selection and
+camera bounds include the visible particles.
+
+This is inherited part content: edit particle properties and connections in the
+source part, then update the assembly's source revision through the normal part
+update workflow. Displaying an existing assembly does not rewrite its sources or
+feature history. The EM sidebar reads the same source particles and occurrence
+transforms.

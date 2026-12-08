@@ -1,3 +1,6 @@
+import { initOverhangLocationPicker } from './scene/overhang_location_picker.js'
+import { initAssemblyPartUpdates } from './ui/assembly_part_updates.js'
+import { openAssemblyPartTab, bootAssemblyPartTab } from './ui/assembly_part_tab.js'
 import { initAssemblyEditContext } from './ui/assembly_edit_context.js'
 import { COLORING_ORDER } from './scene/coloring_modes.js'
 import { createClusterPreview } from './scene/cluster_preview.js'
@@ -815,9 +818,6 @@ async function main() {
         console.error('Loop/skip insert failed:', err?.message)
       }
     },
-    onOverhangArrow: (entry, clientX, clientY) => {
-      _showOverhangLengthDialog(entry, clientX, clientY)
-    },
     onScaffoldAssignSequence: (strandId) => {
       // "Edit sequence…" on a scaffold → the preset/custom modal (selection_manager).
       _scaffoldModal.openModal(strandId)
@@ -937,7 +937,6 @@ async function main() {
     },
     // Lazy getters — defined later in this init sequence.
     getUnfoldView:          () => unfoldView,
-    getOverhangLocations:   () => overhangLocations,
     getOverhangLinkArcs:    () => overhangLinkArcs,
     getFlexibleArcs:        () => flexibleArcs,
     getLoopSkipHighlight:   () => loopSkipHighlight,
@@ -1164,6 +1163,8 @@ async function main() {
     scene, store, designRenderer, assemblyRenderer,
   })
   const overhangLocations = overhangSceneSync.locations
+  initOverhangLocationPicker({ canvas, getCamera: () => sceneCtx.getRenderCamera(),
+    locations: overhangLocations, controls, onPick: _showOverhangLengthDialog })
   const overhangLinkArcs = overhangSceneSync.linkArcs
   const flexibleArcs = overhangSceneSync.flexibleArcs
   const unligatedCrossoverMarkers = overhangSceneSync.unligatedMarkers
@@ -2730,11 +2731,12 @@ async function main() {
     _welcomeScreen?.classList.add('hidden')
     _setMenusEnabled(true)
     _setLeftPanelEnabled(true)
-    // A freshly loaded part defaults to the Feature Log tab (regardless of
-    // which tab was last persisted). selectTab preserves the user's
-    // collapsed/expanded preference — it just picks the tab.
-    window.__leftSidebar?.selectTab?.('feature-log')
     _setRightPanelEnabled(true)
+    // Every opened part starts with the same two panels, including legacy files.
+    if (!store.getState().assemblyActive) {
+      window.__leftSidebar?.reset?.('feature-log')
+      rightSidebar?.reset?.('visualization')
+    }
     _setFilterStripEnabled(true)
     const spreadsheetPanel = document.getElementById('spreadsheet-panel')
     if (spreadsheetPanel) spreadsheetPanel.style.display = ''
@@ -4607,7 +4609,7 @@ async function main() {
     onToggleVisible: async (inst) => {
       await api.patchInstance(inst.id, { visible: !inst.visible })
     },
-    onEditPart: inst => _assemblyEditContext.enter(inst),
+    onEditPart: openAssemblyPartTab, onEditInContext: inst => _assemblyEditContext.enter(inst),
     onDuplicate: async (inst) => {
       const offset = _computeAssemblyDuplicateOffset(inst.id)
       const result = await api.duplicateInstance(inst.id, offset ? { offset } : {})
@@ -4915,7 +4917,7 @@ async function main() {
   let _partFeatureLogPanel = null
 
   const assemblyPanel = initAssemblyPanel(store, {
-    api, onEditPart: inst => _assemblyEditContext.enter(inst),
+    api, onEditPart: openAssemblyPartTab, onContextMenu: (inst, x, y) => assemblyContextMenu.show(inst, x, y),
     onInstanceSelect: (id) => store.setState({ activeInstanceId: id }),
     beforePatchDesign: (instanceId) => assemblyRenderer.invalidateInstance(instanceId),
     // Duplicate spawns the new instance JUST OUTSIDE the source's world-
@@ -5396,7 +5398,7 @@ async function main() {
     store, camera, canvas, controls, api,
     assemblyRenderer, assemblyJointRenderer, instanceGizmo,
     clusterGlowLayer, overhangHoverPicker,
-    assemblyContextMenu, overhangLocations,
+    assemblyContextMenu,
     attachPartToBelt:            _attachPartToBelt,
     getClusterPanel:             () => clusterPanel,
     canvasNdc:                   _canvasNdc,
@@ -7014,6 +7016,8 @@ async function main() {
     syncBadge: _syncBadge,
   })
 
+  initAssemblyPartUpdates({ api, store, refresh: _assemblyRefresh, showToast })
+
   initDesignReadinessHost({ store, api, waitForAssemblyReady: assemblyDisplayDesigns.waitForAssemblyReady, onRestored: _hideWelcome, onSimulate: () => _leftSidebar?.selectTab('dynamics') })
 
   const _assemblyEditContext = initAssemblyEditContext({ api, store, scene, camera, controls, showToast, assemblyRenderer,
@@ -7027,13 +7031,12 @@ async function main() {
     flushPresentation: () => visibilityController?.flushPersistence?.(),
   })
 
-  // ── Run the boot action for a New/Open-spawned tab (?new / ?open) ────────────
-  // This tab owns a fresh ?doc=<id>, so the action targets its own document.
-  // Strip the action params afterward (keep ?doc=) so a reload doesn't re-run it.
+  // Run boot actions in their isolated document after all part tools are ready.
   if (await _assemblyEditContext.boot()) {
     // Context boot owns its explicit part/assembly document handoff.
   } else if (_partInstanceParam) {
-    showToast('Open the assembly and choose Edit in assembly context.', { severity: 'warning' })
+    await bootAssemblyPartTab({ api, resetPart: _resetForNewDesign, setPartEditContext: value => { _partEditContext = value },
+      setName: _setFileName, revealPart: () => { _hideWelcome(); _revealWorkspaceForEmptyPart() }, fit: _fitToView, showToast })
   } else if (_bootDocAction) {
     const { newKind, openPath, openType, openName } = _bootDocAction
     const docId = getDocId()

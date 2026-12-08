@@ -10,7 +10,7 @@ def _assess(assembly, *, execute, validate_definition, verify_sources, checkpoin
               'verification_scope': 'authoring_reproducibility', 'checked_commands': 0,
               'native_editable': False, 'issues': [],
               'excluded_roles': ['presentation', 'document_identity'],
-              'excluded_instance_fields': ['visible', 'representation']}
+              'excluded_instance_fields': ['visible', 'representation', 'coloring_mode']}
     issues = result['issues']
     checkpoint()
     missing = set(type(assembly).model_fields) - FIELD_ROLES.keys()

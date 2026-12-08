@@ -7,7 +7,7 @@ import {emColorRGB} from './em_colors.js'
 
 import { emLightAccumulator, emSamplePowers, setEMGlow, updateEMLights } from './em_lighting.js'
 
-export function fieldSamples(result, { mode = 'volume', slice = 0.5, minimum = 1, maximum = 100, colorMinimum = .1, colormap = 'jet' } = {}) {
+export function fieldSamples(result, { mode = 'volume', slice = 0.5, minimum = 1, maximum = 100, colorMinimum = .1, colormap = 'jet', lightAccumulator = null } = {}) {
   const adaptive = result.sampling?.layout === 'octree'
   const [, ny, nz] = result.shape
   const positions = [], colors = [], weights = []
@@ -33,6 +33,7 @@ export function fieldSamples(result, { mode = 'volume', slice = 0.5, minimum = 1
       }
     } else {
       const ijk = [Math.floor(index / (ny * nz)), Math.floor(index / nz) % ny, index % nz]
+      if (result.tile_upper_inclusive && ijk.some((n,a)=>!result.tile_upper_inclusive[a] && n===result.shape[a]-1)) continue
       if (sliceAxis !== undefined && ijk[sliceAxis] !== sliceIndex) continue
       local = ijk.map((n, a) => result.lower_nm[a] + n / (result.shape[a] - 1) * (result.upper_nm[a] - result.lower_nm[a]))
     }
@@ -44,6 +45,7 @@ export function fieldSamples(result, { mode = 'volume', slice = 0.5, minimum = 1
       : result.upper_nm.map((v,i)=>(v-result.lower_nm[i])/Math.max(1,result.shape[i]-1))
     weights.push(Math.max(0, Math.log10(Math.max(1,value)))*cell.reduce((v,n)=>v*n,1))
     lights.add(positions.slice(-3), rgb, value, cell.reduce((v,n)=>v*n,1))
+    lightAccumulator?.add(positions.slice(-3), rgb, value, cell.reduce((v,n)=>v*n,1))
   }
   return { positions: new Float32Array(positions), colors: new Float32Array(colors),
     powers:emSamplePowers(weights,colors,Math.max(...result.upper_nm.map((v,i)=>v-result.lower_nm[i]))/2), emitters:lights.finish() }
@@ -83,6 +85,7 @@ export function createEMFieldOverlay(scene) {
   }
   const api = {
     weight,
+    setDotSize(size) { for(const object of root.children)if(object.isPoints)object.material.size=size },
     showTransition(a,b,t,options) {
       if (t <= 0) { api.show(a,options); return }
       if (t >= 1) { api.show(b,options); return }

@@ -117,7 +117,7 @@ export function initBenchmarkPanel({ api, getWorkspacePath = () => null, sleep, 
       <div class="bench-card" style="border:1px solid #30363d;border-radius:4px;background:#0d1117">
         <div class="bench-card__header" role="button" tabindex="0"
           style="display:flex;align-items:center;gap:6px;cursor:pointer;user-select:none;padding:5px 7px;color:#c9d1d9;font-size:var(--text-xs);font-weight:600">
-          <span class="bench-card__chevron" style="display:inline-block;transition:transform .15s">▸</span>
+          <span class="bench-card__chevron disclosure-icon" style="display:inline-block;transition:transform .15s" data-icon="chevron-right"></span>
           <span>Benchmark</span>
         </div>
         <div class="bench-card__body" style="display:none;padding:0 7px 7px">

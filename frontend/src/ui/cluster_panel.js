@@ -1,3 +1,4 @@
+import { setDisclosureIcon } from './primitives/disclosure.js'
 /**
  * Cluster panel — sidebar list of named cluster rigid transforms.
  *
@@ -441,7 +442,7 @@ export function initClusterPanel(store, { onClusterClick, onAssemblyClusterClick
       headerRow.addEventListener('mouseleave', () => { headerRow.style.background = '' })
 
       const arrowSpan = document.createElement('span')
-      arrowSpan.textContent = '▶'
+      setDisclosureIcon(arrowSpan, false)
       arrowSpan.style.cssText = 'font-size:8px;color:#484f58;flex-shrink:0;width:8px'
 
       const nameSpan = document.createElement('span')
@@ -461,13 +462,13 @@ export function initClusterPanel(store, { onClusterClick, onAssemblyClusterClick
       const _isExpanded = _expandedInstances.get(instanceId) ?? false
       const clusterListEl = document.createElement('div')
       clusterListEl.style.cssText = `display:${_isExpanded ? '' : 'none'};max-height:88px;overflow-y:auto;padding-left:10px`
-      arrowSpan.textContent = _isExpanded ? '▼' : '▶'
+      setDisclosureIcon(arrowSpan, _isExpanded)
 
       headerRow.addEventListener('click', () => {
         const expanded = !(_expandedInstances.get(instanceId) ?? false)
         _expandedInstances.set(instanceId, expanded)
         clusterListEl.style.display = expanded ? '' : 'none'
-        arrowSpan.textContent = expanded ? '▼' : '▶'
+        setDisclosureIcon(arrowSpan, expanded)
       })
 
       if (!design) {

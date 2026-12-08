@@ -426,6 +426,15 @@ describe('saveAssemblyAs', () => {
 // ── savePartToAssembly ───────────────────────────────────────────────────────
 
 describe('savePartToAssembly', () => {
+  it('retains standalone drafts without publishing or broadcasting source changes', async () => {
+    fetch.mockResolvedValueOnce({ ok: true, text: async () => 'PART_CONTENT' })
+    const saveDraft = vi.fn(async () => true)
+    const { fileIo, deps } = makeFactory({ state: { partEditContext: { saveDraft } } })
+    expect(await fileIo.savePartToAssembly({ silent: true })).toBe(true)
+    expect(saveDraft).toHaveBeenCalledWith('PART_CONTENT')
+    expect(deps.api.patchInstanceDesign).not.toHaveBeenCalled()
+    expect(nadocBroadcast.emit).not.toHaveBeenCalledWith('part-design-updated', expect.anything())
+  })
   it('returns null when not editing a part', async () => {
     const { fileIo, deps } = makeFactory()   // partEditContext null
     expect(await fileIo.savePartToAssembly()).toBe(null)

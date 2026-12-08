@@ -24,6 +24,13 @@
   --color-border-default:  #30363d;
   --color-border-strong:   #484f58;
 
+  /* Card titles: right-sidebar white text + existing left-card header tint. */
+  --card-title-color: #fff;
+  --card-title-size: var(--text-xs);
+  --card-title-weight: 700;
+  --card-header-background: rgba(177, 186, 196, 0.05);
+  --card-header-background-hover: rgba(177, 186, 196, 0.09);
+
   /* ── Text ────────────────────────────────────────────────────────── */
   --color-text-primary:    #e6edf3;
   --color-text-secondary:  #c9d1d9;

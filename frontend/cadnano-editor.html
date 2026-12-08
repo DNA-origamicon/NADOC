@@ -1138,7 +1138,7 @@
           <button class="dropdown-item" id="menu-file-open">Open from Server… <span style="color:#484f58;font-size:var(--text-xs)">[Ctrl+O]</span></button>
           <button class="dropdown-item" id="menu-file-save">Save <span style="color:#484f58;font-size:var(--text-xs)">[Ctrl+S]</span></button>
           <button class="dropdown-item" id="menu-file-save-as">Save As…</button>
-          <div class="submenu-item">Recent <span style="color:#8b949e;font-size:var(--text-xs)">▶</span>
+          <div class="submenu-item">Recent <span class="icon" data-icon="chevron-right"></span>
             <div class="submenu" id="recent-files-submenu">
               <button class="dropdown-item" style="color:#484f58;cursor:default" disabled>No recent files</button>
             </div>
@@ -1159,12 +1159,12 @@
         <button>Export</button>
         <div class="dropdown">
           <button class="dropdown-item" id="menu-file-export-native">Export Current NADOC…</button>
-          <div class="submenu-item">Sequences &amp; Ordering <span style="color:#8b949e;font-size:var(--text-xs)">▶</span>
+          <div class="submenu-item">Sequences &amp; Ordering <span class="icon" data-icon="chevron-right"></span>
             <div class="submenu"><button class="dropdown-item" id="menu-file-export-seq-csv">Sequences (CSV)</button></div>
           </div>
           <button class="dropdown-item" id="menu-file-export-cadnano">caDNAno (.json)</button>
           <button class="dropdown-item" id="menu-file-export-scadnano">scadnano (.sc)</button>
-          <div class="submenu-item">Atomistic <span style="color:#8b949e;font-size:var(--text-xs)">▶</span>
+          <div class="submenu-item">Atomistic <span class="icon" data-icon="chevron-right"></span>
             <div class="submenu">
               <button class="dropdown-item" id="menu-file-export-pdb">Structure (PDB)</button>
               <button class="dropdown-item" id="menu-file-export-psf">NAMD Topology (PSF)</button>
@@ -1184,7 +1184,7 @@
       <div class="menu-item" id="menu-item-tools">
         <button>Tools</button>
         <div class="dropdown">
-          <div class="submenu-item">Routing <span style="color:#8b949e;font-size:var(--text-xs)">▶</span>
+          <div class="submenu-item">Routing <span class="icon" data-icon="chevron-right"></span>
             <div class="submenu">
               <button class="dropdown-item" id="menu-routing-scaffold-ends">Autoscaffold <span class="routing-check-mark">✓</span><span style="color:#484f58;font-size:var(--text-xs);float:right;margin-left:12px">[1]</span></button>
               <button class="dropdown-item" id="menu-routing-full-autostaple">Full Autostaple <span class="routing-check-mark">✓</span><span style="color:#484f58;font-size:var(--text-xs);float:right;margin-left:12px">[2]</span></button>
@@ -1195,7 +1195,7 @@
               <button class="dropdown-item" id="menu-seq-clear-all-loop-skips">Clear All Loop/Skips</button>
             </div>
           </div>
-          <div class="submenu-item">Sequencing <span style="color:#8b949e;font-size:var(--text-xs)">▶</span>
+          <div class="submenu-item">Sequencing <span class="icon" data-icon="chevron-right"></span>
             <div class="submenu">
               <button class="dropdown-item" id="menu-seq-assign-scaffold">Assign Scaffold Sequence… <span style="color:#484f58;font-size:var(--text-xs);float:right;margin-left:12px">[5]</span></button>
               <button class="dropdown-item" id="menu-seq-assign-staples">Assign Staple Sequences <span style="color:#484f58;font-size:var(--text-xs);float:right;margin-left:12px">[6]</span></button>
@@ -1213,7 +1213,7 @@
           <button class="dropdown-item" id="menu-view-design-readiness" title="Show the readiness indicator and run a fresh check">Design Readiness</button>
           <button class="dropdown-item" id="menu-view-periodic-boundary" title="Mirror one end of the structure beside the other to close an end-to-end polymerization seam (2D editor only)">Periodic Boundary View <span class="routing-check-mark">✓</span></button>
           <hr style="border:none;border-top:1px solid #30363d;margin:4px 0">
-          <div class="submenu-item">Background… <span style="color:#8b949e;font-size:var(--text-xs)">▶</span>
+          <div class="submenu-item">Background… <span class="icon" data-icon="chevron-right"></span>
             <div class="submenu">
               <button class="dropdown-item" id="menu-view-background">Background Settings…</button>
             </div>
@@ -1230,7 +1230,7 @@
 
       <!-- Other open editor tabs dropdown (hidden until another editor is detected) -->
       <div class="menu-item" id="menu-item-editors" style="display:none">
-        <button>Editors ▾</button>
+        <button>Editors <span class="icon" data-icon="chevron-down"></span></button>
         <div class="dropdown" id="editor-list-dropdown"></div>
       </div>
 
@@ -1504,7 +1504,7 @@
 
     <!-- Sheet edge — draggable border + pill toggle for strand spreadsheet -->
     <div id="sheet-edge">
-      <button id="sheet-toggle" title="Toggle strand spreadsheet">▲</button>
+      <button id="sheet-toggle" title="Toggle strand spreadsheet"><span class="icon" data-icon="chevron-right"></span></button>
     </div>
 
     <!-- Spreadsheet panel -->
