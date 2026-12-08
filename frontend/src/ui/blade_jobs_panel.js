@@ -1,3 +1,4 @@
+import { setDisclosureIcon } from './primitives/disclosure.js'
 /**
  * BLADE jobs panel — launch + monitor a box-free implicit-solvent atomistic relax on the
  * currently-loaded design.
@@ -290,7 +291,7 @@ export function initBladeJobsPanel({ bladeDisplay = null, getWorkspacePath = nul
     displayToggle.addEventListener('click', () => {
       const hidden = displayCard.style.display === 'none'
       displayCard.style.display = hidden ? '' : 'none'
-      if (displayArrow) displayArrow.textContent = hidden ? '▾' : '▸'
+      if (displayArrow) setDisclosureIcon(displayArrow, hidden)
     })
   }
 

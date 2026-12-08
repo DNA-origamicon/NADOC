@@ -23,7 +23,7 @@ function markup() {
       <div id="dimensions-body"><div id="dimensions-hint"></div>
         <span id="dimensions-record-wrap"><button id="dimensions-record">Measure</button></span>
         <button id="dimensions-clear"></button>
-        <div id="dimensions-list"></div>
+        <input id="dimensions-text-size" type="range" min="75" max="250" value="100"><output id="dimensions-text-size-value"></output><div id="dimensions-list"></div>
       </div>
     </div>`
 }
@@ -83,12 +83,13 @@ function setup({ assembly = false } = {}) {
   }
   const controls = { target: new THREE.Vector3(), enabled: true }
   const box = new THREE.Box3(new THREE.Vector3(-5, -2, -1), new THREE.Vector3(5, 2, 1))
+  const assemblyRenderer = { getBoundingBox: () => box.clone() }
   const tool = initDimensionsTool({
     scene, camera: new THREE.PerspectiveCamera(), canvas: document.createElement('canvas'),
     controls, store, selectionManager, rightSidebar,
-    assemblyRenderer: { getBoundingBox: () => box.clone() },
+    assemblyRenderer,
   })
-  return { tool, scene, store, selectionManager, rightSidebar }
+  return { tool, scene, store, selectionManager, rightSidebar, assemblyRenderer }
 }
 
 const bead = (x, y, z, bp) => ({
@@ -105,7 +106,7 @@ describe('Dimensions tool', () => {
     const { tool, rightSidebar } = setup()
     expect(tool.isActive()).toBe(false)
     tool.open()
-    expect(rightSidebar.open).toHaveBeenCalledWith('properties')
+    expect(rightSidebar.open).toHaveBeenCalledWith('properties', { replaceIfFull: true })
     expect(tool.isActive()).toBe(true)
     expect(document.getElementById('dimensions-body').style.display).toBe('')
     expect(localStorage.getItem('nadoc.leftSidebar.sections.v1')).toContain('dimensions-section')
@@ -237,4 +238,62 @@ describe('dimensionDistance', () => {
   it('returns Euclidean distance in world units (nm)', () => {
     expect(dimensionDistance(new THREE.Vector3(0, 0, 0), new THREE.Vector3(2, 3, 6))).toBe(7)
   })
+})
+
+it('records nearest and farthest selected elements immediately, persisting two ordinary dimensions', () => {
+  const {tool,store,selectionManager} = setup()
+  selectionManager.getSelectedElementBases = () => [[{pos:new THREE.Vector3(0,0,0)}, {pos:new THREE.Vector3(10,0,0)}], [{pos:new THREE.Vector3(3,0,0)}]]
+  store.setSelection([{kind:'strand',id:'a'}, {kind:'strand',id:'b'}])
+  tool.open()
+  expect(tool.recordSelection()).toBe(true)
+  expect(tool.getMeasurements().map(x => [x.name,x.distance])).toEqual([['Farthest bases',7],['Nearest bases',3]])
+  expect(selectionManager.clearSelectedIndividualBases).not.toHaveBeenCalled()
+  tool.dispose()
+})
+it('D with exactly two individual bases records one measurement and clears their picks', () => {
+  const {tool,selectionManager} = setup()
+  selectionManager.fire([bead(0,0,0,1),bead(3,4,0,2)])
+  selectionManager.getSelectedElementBases = () => selectionManager.getSelectedIndividualBases().map(base => [base])
+  tool.open(); expect(tool.recordSelection()).toBe(true)
+  expect(tool.getMeasurements().map(x=>x.distance)).toEqual([5])
+  expect(selectionManager.clearSelectedIndividualBases).toHaveBeenCalledOnce()
+  tool.dispose()
+})
+
+
+it('D records dimensions between two assembly parts and removes the unrelated live gizmo dimension', () => {
+  const {tool,store,assemblyRenderer} = setup({assembly:true})
+  Object.assign(store.getState(), {currentAssembly:{instances:[{id:'a'},{id:'b'}]},multiSelectedInstanceIds:['a','b']})
+  const mesh = new THREE.InstancedMesh(new THREE.SphereGeometry(.1),new THREE.MeshBasicMaterial(),2)
+  mesh.setMatrixAt(0,new THREE.Matrix4()); mesh.setMatrixAt(1,new THREE.Matrix4().makeTranslation(2,0,0))
+  assemblyRenderer.getInstanceBackboneEntries = id => ({matrixWorld:new THREE.Matrix4().makeTranslation(id==='a'?0:10,0,0),entries:[0,1].map(i=>({instMesh:mesh,id:i,nuc:{helix_id:'h',bp_index:i,direction:'FORWARD'}}))})
+  tool.open(); expect(tool.recordSelection()).toBe(true)
+  expect(tool.getMeasurements().map(r=>r.distance)).toEqual([12,8])
+  expect(tool.getAssemblyEndpoints()).toEqual([])
+  tool.close(); expect(tool.getMeasurements()).toHaveLength(2)
+  document.querySelector('.dimensions-row__main').click()
+  expect(tool.isActive()).toBe(true)
+  expect(tool.getAssemblyEndpoints()).toEqual([])
+  expect(document.querySelectorAll('.dimensions-row--selected')).toHaveLength(1)
+  tool.dispose(); mesh.geometry.dispose(); mesh.material.dispose()
+})
+
+
+it('links list selection to scene highlighting and clears stale selection on delete', () => {
+  const {tool,scene,selectionManager,rightSidebar} = setup()
+  tool.open()
+  selectionManager.fire([bead(0,0,0,1),bead(3,4,0,2)])
+  tool.record()
+  document.querySelector('.dimensions-row__main').click()
+  expect(document.querySelector('.dimensions-row--selected')).not.toBeNull()
+  expect(document.querySelector('.dimensions-row__main').getAttribute('aria-pressed')).toBe('true')
+  expect(scene.children.find(root=>root.userData.isDimension).userData.dimensionSelected).toBe(true)
+  expect(rightSidebar.open).toHaveBeenCalledWith('properties', { replaceIfFull: true })
+  const slider = document.getElementById('dimensions-text-size')
+  slider.value = '200'; slider.dispatchEvent(new Event('input'))
+  expect(document.getElementById('dimensions-text-size-value').textContent).toBe('200%')
+  expect(localStorage.getItem('nadoc.dimensionTextSize')).toBe('200')
+  document.querySelector('.dimensions-row__button--delete').click()
+  expect(document.querySelector('.dimensions-row--selected')).toBeNull()
+  tool.dispose()
 })

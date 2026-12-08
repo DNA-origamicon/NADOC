@@ -1,3 +1,4 @@
+import { setDisclosureLabel } from './primitives/disclosure.js'
 // File-load progress overlay — the modal shown while a part/design is fetched,
 // imported, and validated (e.g. the `?part-instance=` part-editor boot path).
 //
@@ -89,7 +90,7 @@ export function initFileLoadDialog() {
   _flToggleBtn?.addEventListener('click', () => {
     _flLogOpen = !_flLogOpen
     _flLogWrapEl.style.display  = _flLogOpen ? 'block' : 'none'
-    _flToggleBtn.textContent    = (_flLogOpen ? '▾' : '▸') + ' Details'
+    setDisclosureLabel(_flToggleBtn, _flLogOpen, 'Details')
   })
 
   function _showFileLoad(header, { resume = false } = {}) {
@@ -99,7 +100,7 @@ export function initFileLoadDialog() {
     _flLogOpen = false
     if (_flLogEl)     _flLogEl.innerHTML             = ''
     if (_flLogWrapEl) _flLogWrapEl.style.display     = 'none'
-    if (_flToggleBtn) _flToggleBtn.textContent       = '▸ Details'
+    if (_flToggleBtn) setDisclosureLabel(_flToggleBtn, false, 'Details')
     if (_flActionsEl) _flActionsEl.style.display     = 'none'
     if (_flHeaderEl)  _flHeaderEl.textContent        = header
     if (_flFillEl)    { _flFillEl.style.background   = '#3ddc84'; _flFillEl.style.width = '0%' }
@@ -139,7 +140,7 @@ export function initFileLoadDialog() {
   function _flExpandDetails() {
     _flLogOpen = true
     if (_flLogWrapEl) _flLogWrapEl.style.display = 'block'
-    if (_flToggleBtn) _flToggleBtn.textContent   = '▾ Details'
+    if (_flToggleBtn) setDisclosureLabel(_flToggleBtn, true, 'Details')
   }
 
   async function _flShowSuccess(msg) {

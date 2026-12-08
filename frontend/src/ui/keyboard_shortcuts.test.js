@@ -53,7 +53,7 @@ function makeDeps(overrides = {}) {
     slicePlane: { isVisible: vi.fn(() => false), hide: vi.fn() },
     expandedSpacing: { toggle: vi.fn() },
     debugOverlay: { toggle: vi.fn(), isActive: vi.fn(() => true) },
-    dimensionsTool: { isActive: vi.fn(() => false), clear: vi.fn(), open: vi.fn(), close: vi.fn() },
+    dimensionsTool: { isActive: vi.fn(() => false), clear: vi.fn(), open: vi.fn(), close: vi.fn(), recordSelection: vi.fn() },
     clusterClipboard: {
       copy: vi.fn(), paste: vi.fn(), cancel: vi.fn(), isActive: vi.fn(() => false),
     },
@@ -274,6 +274,7 @@ describe('initKeyboardShortcuts — Group 1 toggles', () => {
     initKeyboardShortcuts(d)
     await press('d')
     expect(d.dimensionsTool.open).toHaveBeenCalledTimes(1)
+    expect(d.dimensionsTool.recordSelection).toHaveBeenCalledTimes(1)
   })
 
   it("'d' is suppressed in unfold view (shows mode-indicator message)", async () => {

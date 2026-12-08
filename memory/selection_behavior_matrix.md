@@ -21,13 +21,32 @@ matrix whenever a selection kind, representation, or command consumer changes.
 | Cluster | cluster level | n/a | canonical toggle/extend | cluster panel `selectCluster`/`toggleCluster` | `selection.items: cluster[]` | Member strands are derived highlight relations, never selected refs. |
 | Strand | strand level | first click | canonical toggle/extend | spreadsheet replace/range/toggle, histogram, groups, `selectStrand` | `selection.items: strand[]` | None known. |
 | Domain | domain level | cylinder/surface leaf fallback | canonical toggle/extend | related-target consumers | `selection.items: domain[]` | Representation fallback remains explicit behavior. |
-| Base | base level | second default-drill click | canonical toggle/extend | `selectNucleotide`, transform/anchors | `selection.items: base[]` | Fixed Base and default drill share the same base-key endpoint. |
+| Base | base level | second default-drill click | canonical toggle/extend | `selectNucleotide`, transform/anchors | `selection.items: base[]` | Fixed Base and default drill share the same base-key endpoint; held Ctrl/Cmd/Shift after drilling keeps subsequent picks at Base level. |
 | End | end level | n/a | canonical toggle/extend | end tools | `selection.items: end[]` | Alt-click measurement anchors remain separate transient state. |
 | Crossover / forced ligation | xover level/arc | cone/arc leaf | canonical toggle/extend | context/Delete helpers | `selection.items: crossover[]` with subtype | Live arc objects are renderer adapters only. |
 | Overhang | overhang filter | n/a | canonical toggle/extend | overhang list/manager | `selection.items: overhang[]` | Domain/strand are derived relations. |
 | Extension | extension filter | n/a | canonical toggle/extend | extension UI | `selection.items: extension[]` | Parent strand is a derived relation. |
 | Protein | atom/coarse hit | n/a | canonical reducer supports cardinality | protein subsystem | `selection.items: protein[]` | Gesture multi-entry is not currently exposed. |
 | Assembly instance | assembly pointer | n/a | `multiSelectedInstanceIds` | assembly panel | assembly-owned fields | Explicit Phase 9 boundary; never a design ref. |
+
+## Dimension display selection
+
+Viewport labels, rails and guides use pixel-space hit testing of visible records.
+Plain left clicks select one measurement; list buttons provide the same selection
+with keyboard access. Both show yellow highlights, and viewport picks reveal the
+Properties/Dimensions card. This display selection is a transient measurement ID,
+not a molecular `selection.items` ref. Text scaling updates pick bounds and spacing.
+Hidden/deleted records, middle panning, modifier clicks and drag cancellation have
+explicit handling. Coverage: dimension_picking, dimensions_tool, dimension_layout,
+right_sidebar_tabs tests and selection_dimensions browser workflow.
+
+## Dimension shortcut consumer
+
+D with two DNA-bearing elements records exact nearest/farthest base distances;
+two individual Base/End refs record one distance. Selection membership and live
+world positions resolve independently for each element. Assembly instance and
+overhang refs use the assembly-owned adapter. Selections lacking DNA bases do
+not produce measurements. No new canonical selection writer is introduced.
 
 ## Entry-path parity requirements
 

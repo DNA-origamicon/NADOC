@@ -48,8 +48,8 @@
 .sidebar-space-notice { position: absolute; top: 38px; left: 42px; width: 240px; padding: 10px; color: #e6edf3; background: #21262d; border: 1px solid #484f58; border-radius: 5px; z-index: 40; font-size: 12px; }
 .sidebar-space-notice[hidden] { display: none; }
 
-/* Right columns grow inward; the rail remains beside the viewport. */
-#right-panel.sidebar-stack { flex-direction: row-reverse; }
+/* The controller prepends right columns toward the canvas. Keep normal row
+   order so the first DOM column is also the leftmost visible column. */
 #right-panel .sidebar-column { border-right: 0; border-left: 1px solid #30363d; }
 #right-panel .sidebar-column-resize { right: auto; left: 0; }
 #right-tab-strip .sidebar-space-notice { left: auto; right: 42px; }

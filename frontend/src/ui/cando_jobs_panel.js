@@ -1,3 +1,4 @@
+import { setDisclosureIcon } from './primitives/disclosure.js'
 /**
  * CanDo FEM jobs panel — launch + monitor a native CanDo-replica shape prediction
  * on the currently-loaded design.  Sibling of mrdna_jobs_panel.js, simplified: the
@@ -400,7 +401,7 @@ export function initCandoJobsPanel({ candoDisplay = null, getWorkspacePath = nul
     displayToggle.addEventListener('click', () => {
       const hidden = displayCard.style.display === 'none'
       displayCard.style.display = hidden ? '' : 'none'
-      if (displayArrow) displayArrow.textContent = hidden ? '▾' : '▸'
+      if (displayArrow) setDisclosureIcon(displayArrow, hidden)
     })
   }
 

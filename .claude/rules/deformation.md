@@ -177,7 +177,7 @@ is the universal teardown and calls `designRenderer.endDeformPreview()` `:489`.
 | 153 | `getBluntEnds().applyDeformLerp(axesMap, t)` → `domain_ends.js:670` | 2 |
 | 154 | `getUnfoldView().applyDeformLerp(posMap, t)` → `unfold_view.js:1263` | 2 |
 | 155 | `getLoopSkipHighlight().applyDeformLerp(posMap, axesMap, t)` → `loop_skip_highlight.js:209` | 3 |
-| 156 | `getOverhangLocations().applyDeformLerp(posMap, _axesMap, t)` → `overhang_locations.js:335` | 3 (axes ignored) |
+| 156 | `getOverhangLocations().applyDeformLerp(posMap, _axesMap, t)` → `overhang_locations.js` | origins interpolate; directions follow local helix frames |
 | 157 | `getJointRenderer().applyDeformLerp(t)` → `joint_renderer.js:2981` | 1 |
 
 **Add a subsystem that owns positions and it must join this list**, or it stays straight while

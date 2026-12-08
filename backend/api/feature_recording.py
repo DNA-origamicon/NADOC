@@ -48,7 +48,7 @@ def _run(session, before, fn, state, *, retry=True, command=None, loop_command=N
     preserve_topology = cosmetic or command is not None and (
         metadata_policy(*command) or command[0] == "extension-delete"
         or command[0] in NUCLEOTIDE_KINDS
-        or command[0] in {"staple-groups-set", "annotations-state", "view-volumes-state", "flexible-relax", "corner", "bevel"})
+        or command[0] in {"dimensions-change", "staple-groups-set", "annotations-state", "view-volumes-state", "flexible-relax", "corner", "bevel"})
     result = fn(session.design)
     report = None
     if isinstance(result, tuple) and len(result) == 2 and isinstance(result[0], Design):

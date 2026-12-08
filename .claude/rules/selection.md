@@ -24,6 +24,17 @@ see `.claude/rules/cadnano-editor.md`).
 
 Verified against the code 2026-07-30 (`/audit-plan`). Line numbers drift; symbol names don't.
 
+## Modifier drill and D dimensions (2026-12-06)
+
+The current canonical contract is in `memory/project_selection_model.md`; older
+field/line inventories below predate the selection-controller migration.
+Default drilling to Base now keeps Ctrl/Cmd/Shift picks at Base granularity until
+the modifier gesture ends, without engaging the fixed Base filter. Hover uses
+the same transient policy, and exclusive filters still take precedence.
+D records nearest/farthest base pairs for two selected DNA elements, or one
+measurement for two individual bases. See `selection_dimensions.js` and
+`modifier_base_drill.js`; assembly refs retain their own adapter.
+
 ## Selection-level model (ISSUE-4) — the ONLY selection model
 
 One `selectionLevel ∈ {default, cluster, strand, domain, end, xover, base}`

@@ -1,3 +1,5 @@
+import { createModifierBaseDrill } from './modifier_base_drill.js'
+import { selectedElementBases } from './selection_dimensions.js'
 import { createToolClusterPicker } from './tool_cluster_picker.js'
 import { openStrandLoopDialog, loopAt } from '../ui/strand_loop_dialog.js'
 import { coarseSelectionGeometry, coarseConnectionVisible } from './selection_representation.js'
@@ -1492,10 +1494,10 @@ function _showCrossoverMenu(x, y, xo, onCrossoverRightClick) {
  * @param {HTMLCanvasElement} canvas
  * @param {THREE.Camera} camera
  * @param {object} designRenderer
- * @param {{ onNick?: Function, onForceLigateSelectedEnds?: Function, onLoopSkip?: Function, onOverhangArrow?: Function, onScaffoldAssignSequence?: Function, getUnfoldView?: () => object, getOverhangLocations?: () => object, getLoopSkipHighlight?: () => object, controls?: object }} [opts]
+ * @param {{ onNick?: Function, onForceLigateSelectedEnds?: Function, onLoopSkip?: Function, onScaffoldAssignSequence?: Function, getUnfoldView?: () => object, getLoopSkipHighlight?: () => object, controls?: object }} [opts]
  */
 export function initSelectionManager(canvas, camera, designRenderer, opts = {}) {
-  const { onNick, onForceLigateSelectedEnds, onLoopSkip, onOverhangArrow, onScaffoldAssignSequence, onEditStrandSequence, onHideSelection, onCrossoverRightClick, onFlexibleSegmentRightClick, onSetOverhangName, onOverhangRightClick, onOpenOverhangsManager, onEmptyContextMenu, onClusterMoveRotate, getUnfoldView, getOverhangLocations, getOverhangLinkArcs, getFlexibleArcs, getLoopSkipHighlight, getDomainEndTable, controls, getHoverEntry, getCamera, isDisabled, getProteinRenderer, getNanoparticleRenderer, getAtomisticRenderer, getRegionVdwRenderer, getRegionBallstickRenderer, getRegionStickRenderer, getRegionSurfaceRenderer, onDrillLevel, selectionController } = opts
+  const { onNick, onForceLigateSelectedEnds, onLoopSkip, onScaffoldAssignSequence, onEditStrandSequence, onHideSelection, onCrossoverRightClick, onFlexibleSegmentRightClick, onSetOverhangName, onOverhangRightClick, onOpenOverhangsManager, onEmptyContextMenu, onClusterMoveRotate, getUnfoldView, getOverhangLinkArcs, getFlexibleArcs, getLoopSkipHighlight, getDomainEndTable, controls, getHoverEntry, getCamera, isDisabled, getProteinRenderer, getNanoparticleRenderer, getAtomisticRenderer, getRegionVdwRenderer, getRegionBallstickRenderer, getRegionStickRenderer, getRegionSurfaceRenderer, onDrillLevel, selectionController } = opts
   if (!selectionController) throw new TypeError('selection manager requires the canonical selection controller')
   _onEditStrandSequence = onEditStrandSequence ?? null
   _onHideSelection = onHideSelection ?? null
@@ -1537,6 +1539,9 @@ export function initSelectionManager(canvas, camera, designRenderer, opts = {}) 
   let _drillPartGroupId = null
   let _groupPickMode = 'groups'
   let _vrPlacementPicking = false
+  const modifierDrill = createModifierBaseDrill(() => _selLevel, () => store.getState().selection?.items)
+  window.addEventListener('keyup', event => modifierDrill.level(event))
+  window.addEventListener('blur', modifierDrill.reset)
   let _selLevel  = 'default'   // 'default' | 'cluster' | 'strand' | 'domain' | 'end' | 'xover'
   // Hover-preview affordance (default level, strand selected): the bead/cone under
   // the cursor previews the leaf a 2nd click would select.
@@ -2056,7 +2061,7 @@ export function initSelectionManager(canvas, camera, designRenderer, opts = {}) 
     return { key: `${ref.kind}:${ref.id}`, beads: bb.filter(e => f(e.nuc)) }
   }
 
-  function _updateHoverPreview(clientX, clientY) {
+  function _updateHoverPreview(clientX, clientY, level = _selLevel) {
     if (clientX > window.innerWidth - 300) { _clearHoverPreview(); return }
     const _r = canvas.getBoundingClientRect()
     const _sx = clientX - _r.left, _sy = clientY - _r.top
@@ -2107,7 +2112,7 @@ export function initSelectionManager(canvas, camera, designRenderer, opts = {}) 
     // Base level: preview (yellow glow) the nearest bead of ANY family within the magnet
     // radius. Same form as the end-level preview, but the candidate set spans all five
     // bead renderers rather than just backboneEntries.
-    if (_selLevel === 'base') {
+    if (level === 'base') {
       const c = _baseCandidateAt(clientX, clientY)
       if (!c) { _clearHoverPreview(); return }
       if (_baseKeys.includes(c.key)) { _clearHoverPreview(); return }  // already selected → stays green
@@ -3442,6 +3447,7 @@ export function initSelectionManager(canvas, camera, designRenderer, opts = {}) 
     if (e.clientX > window.innerWidth - 300) return
     const rect = canvas.getBoundingClientRect()
     const sx = e.clientX - rect.left, sy = e.clientY - rect.top
+    const level = modifierDrill.level(e)
     const st = store.getState().selectableTypes
 
     // Modifier picks must use the representation the user can actually see. Plain
@@ -3494,7 +3500,7 @@ export function initSelectionManager(canvas, camera, designRenderer, opts = {}) 
     // MUST sit above the crossoverArcs branch: that branch fires on a `selectableTypes`
     // flag which is INDEPENDENT of the engaged level, so with the xover gate on it would
     // otherwise hijack every base-level Ctrl+click.
-    if (_selLevel === 'base') {
+    if (level === 'base') {
       if (atom) {
         const key = atomBaseKey(atom)
         if (key) _toggleBase(key)
@@ -3970,7 +3976,7 @@ export function initSelectionManager(canvas, camera, designRenderer, opts = {}) 
       } else if (moveRotateSelectionLocked(store.getState())) {
         _clearHoverPreview()
       } else if (!_ctrlDownPos && !_inLassoMode && !isDisabled?.()) {
-        _updateHoverPreview(e.clientX, e.clientY)
+        _updateHoverPreview(e.clientX, e.clientY, modifierDrill.level(e))
       }
       // Plain left-drag selects; modified drags never start a rectangle.
       if (_downPos && !_inLassoMode) {
@@ -4005,6 +4011,7 @@ export function initSelectionManager(canvas, camera, designRenderer, opts = {}) 
   }
   canvas.addEventListener('pointercancel', cancelSelectionGesture)
   window.addEventListener('keydown', e => {
+    modifierDrill.level(e)
     if (e.key === 'Escape' && (_inLassoMode || _downPos || _ctrlDownPos)) cancelSelectionGesture()
   })
 
@@ -4702,23 +4709,10 @@ export function initSelectionManager(canvas, camera, designRenderer, opts = {}) 
       : null
 
     // If the click lands on the selected strand's own cone, show the color/delete menu immediately.
-    // This must run before the overhang arrow check so that right-clicking a selected strand's
-    // terminus always opens the strand menu, even when an extrude arrow is visible at that position.
+    // Nearby location arrows are handled first by the capture-phase proximity picker.
     if ((_mode === 'strand' || _mode === 'domain') && hitCone?.strandId === _strandId) {
       _showColorMenu(e.clientX, e.clientY, _strandId, designRenderer, _multiStrandIds, _ovhgOpts, _ovhgMultiIds, onOpenOverhangsManager, _domainRef)
       return
-    }
-
-    // Check overhang arrow hit — only reached when the click is not on the selected strand's cone.
-    if (onOverhangArrow) {
-      const ol = getOverhangLocations?.()
-      if (ol?.isVisible()) {
-        const arrowEntry = ol.hitTest(raycaster)
-        if (arrowEntry) {
-          onOverhangArrow(arrowEntry, e.clientX, e.clientY)
-          return
-        }
-      }
     }
 
     // Remaining cone hits: selected strand in bead mode (already handled above), or any
@@ -4828,7 +4822,7 @@ export function initSelectionManager(canvas, camera, designRenderer, opts = {}) 
     if (!state.assemblyActive && state.selection?.items?.some(r => r.kind === 'cluster' || r.kind === 'part_group'))
       _reresolveAfterRebuild(state)
   })
-  window.addEventListener('nadoc:document-reset', () => { _groupPickMode = 'groups'; _clearHoverPreview() })
+  window.addEventListener('nadoc:document-reset', () => { modifierDrill.reset(); _groupPickMode = 'groups'; _clearHoverPreview() })
 
   // Canonical refs are the source of truth. Keep renderer adapters synchronized for
   // programmatic/controller mutations as well as pointer gestures.
@@ -4991,6 +4985,7 @@ export function initSelectionManager(canvas, camera, designRenderer, opts = {}) 
     /** Set the active selectionLevel; emits it so the filter row reflects.
      *  Returning to 'default' drops any hover preview. */
     setSelectionLevel(level) {
+      modifierDrill.reset()
       _selLevel = normalizeLevel(level)
       selectionController.setLevel(_selLevel)
       if (_selLevel !== 'default') _clearHoverPreview()
@@ -5043,6 +5038,11 @@ export function initSelectionManager(canvas, camera, designRenderer, opts = {}) 
     getBaseWorldPosition(key) {
       const candidate = _baseCandidates().find(item => item.key === key)
       return candidate ? worldPosOf(candidate, new THREE.Vector3()).clone() : null
+    },
+
+    getSelectedElementBases() {
+      const state = store.getState()
+      return selectedElementBases(state.selection?.items, _individualBaseCandidates(), state.currentDesign, state.currentGeometry)
     },
 
     /** Canonical Base and End refs resolved through one live base-element path. */

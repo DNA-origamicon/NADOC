@@ -56,12 +56,12 @@ def analysis_geometry(particles):
     local = (centers - origin) @ basis.T
     lower = np.min(local - radii[:, None], axis=0) - 10
     upper = np.max(local + radii[:, None], axis=0) + 10
-    if np.max(upper - lower) > 500:
-        raise ValueError('The experimental field volume is limited to 500 nm per axis.')
+    if np.max(upper - lower) > 100000:
+        raise ValueError('The experimental field volume is limited to 100000 nm per axis.')
     return centers, radii, origin, basis, local, lower, upper, gaps
 
 
-def solve(payload, *, reference=False, arrays=False):
+def solve(payload, *, reference=False, arrays=False, tile_sink=None, progress=lambda **kw: None, tile_workers=1, tile_transform=None):
     import miepy
     from importlib.metadata import version
 
@@ -110,8 +110,8 @@ def solve(payload, *, reference=False, arrays=False):
         outer = radii + thicknesses
         lower = np.min(centers - outer[:, None], axis=0) - 10
         upper = np.max(centers + outer[:, None], axis=0) + 10
-        if np.max(upper - lower) > 500:
-            raise ValueError('Coated field volume exceeds 500 nm per axis.')
+        if np.max(upper - lower) > 100000:
+            raise ValueError('Coated field volume exceeds 100000 nm per axis.')
         exterior = evaluate_field
         evaluate_field = lambda cluster, points: coated_field(cluster, points, thicknesses, shell['refractive_index'], exterior)
     resolution = payload.get('resolution', 33)
@@ -125,25 +125,52 @@ def solve(payload, *, reference=False, arrays=False):
     sampling = payload.get('sampling', 'uniform')
     if sampling not in ('uniform', 'adaptive', 'field_adaptive'):
         raise ValueError('Unknown sampling grid.')
+    progress(stage="Preparing sampling grid")
     spatial = {}
-    if sampling in ('adaptive', 'field_adaptive'):
+    tiled = tile_sink is not None
+    if tiled:
+        from backend.physics.em_tiles import field_tiles
+        tiles = list(field_tiles(lower, upper, resolution))
+        # Convergence probes are independent of the potentially massive volume.
+        axes = [np.linspace(lo, hi, 6) for lo, hi in zip(lower, upper)]
+        points = np.stack(np.meshgrid(*axes, indexing="ij"), axis=-1).reshape(-1, 3)
+        sampling_info = {}
+        shape = [0]
+    elif sampling in ('adaptive', 'field_adaptive'):
         from backend.physics.em_sampling import adaptive_grid
         points, sizes, sampling_info = adaptive_grid(centers, radii, thicknesses, lower, upper, resolution)
         spatial = {'sample_positions_nm': points if arrays else points.tolist(),
                    'cell_sizes_nm': sizes if arrays else sizes.tolist()}
         shape = [len(points)]
     else:
-        axes = [np.linspace(lo, hi, resolution) for lo, hi in zip(lower, upper)]
+        from backend.physics.em_sampling_policy import density_shape
+        counts, spacing = density_shape(lower, upper, resolution, vertices=True)
+        axes = [np.linspace(lo, hi, n) for lo, hi, n in zip(lower, upper, counts)]
         points = np.stack(np.meshgrid(*axes, indexing='ij'), axis=-1).reshape(-1, 3)
-        shape = [resolution] * 3
-        sampling_info = {'layout': 'uniform', 'sample_count': len(points)}
+        shape = counts.tolist()
+        sampling_info = {'layout': 'uniform', 'sample_count': len(points),
+                         'maximum_base_spacing_nm': spacing, 'minimum_density_per_nm3': 1 / spacing**3,
+                         'density_policy': 'physical-spacing-v1', 'particle_count': len(centers)}
     outside = exterior_mask(points, centers, radii)
     probes = points[outside][::max(1, int(outside.sum()) // 160)]
     # Add gap-axis probes so a sparse volume sample cannot miss the interparticle gap.
     probe_batches = [probes]
+    nearest_pairs = set()
+    if tiled and len(centers) > 1:
+        from scipy.spatial import cKDTree
+        neighbors = cKDTree(centers).query(centers, k=min(5, len(centers)))[1]
+        nearest_pairs = {tuple(sorted((i, int(j)))) for i, row in enumerate(neighbors) for j in row if i != j}
+    if tiled:
+        directions = np.r_[np.eye(3), -np.eye(3)]
+        for center, radius, thickness in zip(centers, radii, thicknesses):
+            probe_batches.append(center + directions * (radius + .1))
+            if thickness:
+                probe_batches.append(center + directions * (radius + thickness + .1))
     for i in range(len(centers)):
         for j in range(i + 1, len(centers)):
             direction = centers[j] - centers[i]
+            if tiled and (i, j) not in nearest_pairs and np.linalg.norm(direction) - radii[i] - radii[j] > 10:
+                continue
             direction /= np.linalg.norm(direction)
             a, b = centers[i] + direction * (radii[i] + .1), centers[j] - direction * (radii[j] + .1)
             probe_batches.append(np.linspace(a, b, 25))
@@ -161,13 +188,24 @@ def solve(payload, *, reference=False, arrays=False):
     error = None
     preparation_seconds = time.monotonic() - started
     convergence_started = time.monotonic()
+    blocked = len(particles) > 64
     for order in (4, 6, 8, 10, 12):
-        admit_multipole_order(len(particles), order)
+        progress(stage=f'Multipole convergence · order {order}')
+        if not blocked:
+            try:
+                admit_multipole_order(len(particles), order)
+            except ValueError:
+                blocked = True
+        if blocked and solver_version != '1.1.0':
+            raise ValueError('Bounded coupled assembly solves require the qualified MiePy 1.1.0 engine.')
         cluster = miepy.sphere_cluster(position=centers, radius=radii,
             material=miepy.constant_material(eps=eps), source=source, wavelength=wavelength,
-            lmax=order, medium=miepy.constant_material(index=1.333))
+            lmax=order, medium=miepy.constant_material(index=1.333), interactions=not blocked)
         if coated:
             apply_shell(cluster, thicknesses, shell['refractive_index'])
+        if blocked:
+            from backend.physics.em_block_solve import solve_blocked
+            solve_blocked(cluster, progress)
         fields = probe_field(cluster, probes)
         if previous is not None:
             error = float(np.max(np.linalg.norm(fields - previous, axis=0) / np.maximum(np.linalg.norm(fields, axis=0), 1.)))
@@ -178,22 +216,39 @@ def solve(payload, *, reference=False, arrays=False):
         raise ValueError('Multipole probe convergence did not reach 1%. No field map was published; this geometry needs a higher-order solver.')
     convergence_seconds = time.monotonic() - convergence_started
     field_started = time.monotonic()
-    def sample(sample_points):
+    def sample(sample_points, *, label=""):
+
         mask = exterior_mask(sample_points, centers, radii)
         intensity = np.zeros(len(sample_points))
         indices = np.flatnonzero(mask)
         batch = 65536 if compute == 'gpu' else 2048
         for offset in range(0, len(indices), batch):
+            if tiled:
+                progress(stage=f'{label} · field batches · {len(indices):,} exterior samples', completed=offset, total=len(indices))
             selected = indices[offset:offset + batch]
             fields = evaluate_field(cluster, sample_points[selected])
             intensity[selected] = np.sum(np.abs(fields) ** 2, axis=0)
         return intensity, mask
 
+    from backend.physics.em_native import runtime as native_runtime
+    native_cpu = optimized and compute == 'cpu' and native_runtime() is not None
+    evaluator_name = ('nadoc-cuda-exterior-vsh-v1' if compute == 'gpu' else
+                      'nadoc-native-exterior-vsh-v1' if native_cpu else
+                      'nadoc-exterior-vsh-v1' if optimized else 'miepy-reference')
+    if tiled:
+        from backend.physics.em_tile_output import evaluate_tiles
+        return evaluate_tiles(tiles, sample, centers, radii, thicknesses, resolution, sampling,
+            tile_sink, progress, workers=tile_workers if native_cpu else 1, transform=tile_transform, payload=payload, origin=origin, basis=basis, lower=lower, upper=upper,
+            shell=shell, gaps=gaps, order=order, error=error, started=started,
+            solver_version=solver_version, metadata={
+                'probe_count': len(probes),
+                'field_evaluator': evaluator_name,
+                'timing_seconds': {'preparation': preparation_seconds, 'convergence': convergence_seconds}})
     values, outside = sample(points)
     if sampling == 'field_adaptive':
         from backend.physics.em_field_sampling import refine_field
         points, sizes, values, outside, refinement = refine_field(
-            points, sizes, values, outside, sample, resolution)
+            points, sizes, values, outside, sample, resolution, centers=centers)
         sampling_info.update(refinement)
         spatial = {'sample_positions_nm': points if arrays else points.tolist(),
                    'cell_sizes_nm': sizes if arrays else sizes.tolist()}
@@ -202,15 +257,11 @@ def solve(payload, *, reference=False, arrays=False):
         raise ValueError('Non-finite electric field encountered. No field map was published.')
     peak = int(np.argmax(values))
     field_seconds = time.monotonic() - field_started
-    from backend.physics.em_native import runtime as native_runtime
-    native_cpu = optimized and compute == 'cpu' and native_runtime() is not None
     canonical = json.dumps(payload, sort_keys=True, separators=(',', ':'))
     return {
         'quantity': '|E_total|²/|E_incident|²', 'wavelength_nm': wavelength, 'medium_index': 1.333,
         'solver': f'MiePy {solver_version} generalized multiparticle Mie',
-        'field_evaluator': ('nadoc-cuda-exterior-vsh-v1' if compute == 'gpu' else
-                            'nadoc-native-exterior-vsh-v1' if native_cpu else
-                            'nadoc-exterior-vsh-v1' if optimized else 'miepy-reference'),
+        'field_evaluator': evaluator_name,
         'compute_backend': compute, 'compute_device': device,
         'timing_seconds': {'preparation': preparation_seconds, 'convergence': convergence_seconds,
                            'field_grid': field_seconds},

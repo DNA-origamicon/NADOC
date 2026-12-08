@@ -92,3 +92,14 @@ it('crossfades illumination with the field and removes all lights on clear',()=>
  overlay.clear();scene.traverse(o=>expect(o.isLight).not.toBe(true))
  overlay.dispose()
 })
+
+it('draws shared uniform tile faces once while keeping the outer boundary',()=>{
+ const base={...data,shape:[2,2,2],intensity:Array(8).fill(4),outside:Array(8).fill(true)}
+ const left={...base,lower_nm:[0,0,0],upper_nm:[1,1,1],tile_upper_inclusive:[false,true,true]}
+ const right={...base,lower_nm:[1,0,0],upper_nm:[2,1,1],tile_upper_inclusive:[true,true,true]}
+ const a=fieldSamples(left).positions,b=fieldSamples(right).positions
+ expect(a.length/3).toBe(4);expect(b.length/3).toBe(8)
+ const points=new Set()
+ for(const positions of [a,b])for(let i=0;i<positions.length;i+=3)points.add(Array.from(positions.slice(i,i+3)).join(','))
+ expect(points.size).toBe(12)
+})

@@ -108,7 +108,7 @@ def _qualified_candidate(source, candidate, request, assessment):
     # Display preferences are not replay inputs, but history edits preserve them.
     candidate = candidate.model_copy(update={name: getattr(source, name) for name, role in FIELD_ROLES.items() if role == 'presentation'})
     before = {i.id: i for i in source.instances}
-    candidate.instances = [i.model_copy(update={name: getattr(before[i.id], name) for name in ('visible', 'representation')})
+    candidate.instances = [i.model_copy(update={name: getattr(before[i.id], name) for name in ('visible', 'representation', 'coloring_mode')})
                            if i.id in before else i for i in candidate.instances]
     data = candidate.model_dump(mode='json')
     return {'status': 'ready', 'native_editable': proof['native_editable'], 'issues': [],

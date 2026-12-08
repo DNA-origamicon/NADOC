@@ -1,3 +1,4 @@
+import { setDisclosureIcon } from './primitives/disclosure.js'
 /**
  * ui/md_panel.js — Molecular Dynamics panel.
  *
@@ -234,7 +235,7 @@ export function initMdPanel(store, { designRenderer, atomisticRenderer,
   outputHeading?.addEventListener('click', () => {
     _outCollapsed = !_outCollapsed
     if (outputBody)  outputBody.style.display  = _outCollapsed ? 'none' : ''
-    if (outputArrow) outputArrow.textContent   = _outCollapsed ? '▶' : '▼'
+    if (outputArrow) setDisclosureIcon(outputArrow, !(_outCollapsed))
   })
 
   // ── Output log ────────────────────────────────────────────────────────────

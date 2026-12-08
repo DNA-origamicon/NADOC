@@ -11,6 +11,7 @@ export { createModal } from './modal.js'
 export { showConfirm } from './confirm.js'
 export { createContextMenu } from './context_menu.js'
 export { createPanelSection } from './panel_section.js'
+export { setDisclosureIcon, setDisclosureLabel, disclosureMarkup } from './disclosure.js'
 export {
   icon,
   inflateIcons,

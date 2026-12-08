@@ -17,14 +17,26 @@ function makeSidebar({ budget = 1600 } = {}) {
 beforeEach(() => { localStorage.clear(); delete window.__leftSidebar })
 afterEach(() => { controller?.dispose(); document.body.innerHTML = '' })
 describe('sidebar stack', () => {
-  it('appends duplicate types left to right and closes just the chosen instance', () => {
+  it('moves an existing panel inward without replacing its controls or width', () => {
     const { controller } = makeSidebar()
-    controller.setActiveTab('scene'); controller.setActiveTab('scene')
-    expect(controller.getOpenPanels()).toEqual(['feature-log', 'scene', 'scene'])
-    const copies = [...document.querySelectorAll('[data-panel-type="scene"]')]
-    copies[0].querySelector('.sidebar-close').click()
-    expect(controller.getOpenPanels()).toEqual(['feature-log', 'scene'])
-    expect(copies[1].isConnected).toBe(true)
+    controller.setActiveTab('scene'); controller.setActiveTab('photo')
+    const original = document.querySelector('[data-panel-type="scene"]')
+    original.querySelector('input').value = 'kept'
+    const before = controller.getInstances().find(item => item.type === 'scene')
+    controller.setActiveTab('scene')
+    expect(controller.getOpenPanels()).toEqual(['feature-log', 'photo', 'scene'])
+    expect(document.querySelectorAll('[data-panel-type="scene"]')).toHaveLength(1)
+    expect(document.querySelector('.sidebar-column:last-child')).toBe(original)
+    expect(original.querySelector('input').value).toBe('kept')
+    expect(controller.getInstances().at(-1)).toEqual(before)
+  })
+  it('resets an expanded or collapsed old layout to Feature Log only', () => {
+    const { controller } = makeSidebar()
+    controller.setActiveTab('scene'); controller.setActiveTab('photo')
+    controller.toggleCollapsed()
+    controller.reset('feature-log')
+    expect(controller.getOpenPanels()).toEqual(['feature-log'])
+    expect(controller.isCollapsed()).toBe(false)
   })
   it('disallows excess instances and explains the limit', () => {
     const { controller } = makeSidebar({ budget: 560 })
@@ -54,12 +66,12 @@ describe('sidebar stack', () => {
     expect(deps.seekFeaturesWithDelta).not.toHaveBeenCalled()
     expect(state.simulationTabActive).toBe(false)
   })
-  it('migrates expanded sections and persists duplicates with widths', () => {
+  it('ignores old saved panels and persists the current session', () => {
     localStorage.setItem('nadoc.leftSidebar.v2', JSON.stringify({ activeTab: 'photo', openPanels: ['photo', 'scene'], collapsed: false }))
     const { controller } = makeSidebar()
     controller.setActiveTab('photo')
-    expect(controller.getOpenPanels()).toEqual(['photo', 'scene', 'photo'])
-    expect(JSON.parse(localStorage.getItem('nadoc.leftSidebar.v3')).instances.map(i => i.type)).toEqual(['photo', 'scene', 'photo'])
+    expect(controller.getOpenPanels()).toEqual(['feature-log', 'photo'])
+    expect(JSON.parse(localStorage.getItem('nadoc.leftSidebar.v3')).instances.map(i => i.type)).toEqual(['feature-log', 'photo'])
   })
   it('keeps locked sessions hidden and releases lighting only for teardown', () => {
     const { controller, deps } = makeSidebar()

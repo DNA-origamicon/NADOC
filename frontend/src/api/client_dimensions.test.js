@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { getDimensions, resetRevisionWatermark } from './client.js'
+import { getDimensions, changeDimensions, resetRevisionWatermark } from './client.js'
 import { store } from '../state/store.js'
 
 const response = (value, ok = true) => ({ ok, status: ok ? 200 : 503,
@@ -26,4 +26,16 @@ it('discards a retired dimension read without reporting a save failure after sam
 it('still reports a failed dimension transport', async () => {
   vi.stubGlobal('fetch', vi.fn(async () => response({ detail: 'Unavailable' }, false)))
   await expect(getDimensions('design', 'part')).rejects.toThrow('Could not save or load dimensions')
+})
+
+
+it.each(['design', 'assembly'])('keeps recorded dimension history in the %s document', async kind => {
+  const field = kind === 'design' ? 'currentDesign' : 'currentAssembly'
+  store.setState({ [field]: { id: 'part', dimensions: [] } })
+  const feature_log = [{ id: 'measurement-edit', type: 'snapshot', op_kind: 'dimensions-change' }]
+  vi.stubGlobal('fetch', vi.fn(async () => response({ document_id: 'part', revision: 1,
+    dimensions: [], feature_log, feature_log_cursor: -1 })))
+  await changeDimensions(kind, 'part', [], [])
+  expect(store.getState()[field].feature_log).toEqual(feature_log)
+  expect(store.getState()[field].feature_log_cursor).toBe(-1)
 })

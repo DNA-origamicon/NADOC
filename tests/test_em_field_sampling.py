@@ -72,3 +72,22 @@ def test_nonfinite_child_fields_are_rejected():
         return np.full(len(p), np.nan), np.ones(len(p), bool)
     with pytest.raises(ValueError, match='Non-finite'):
         refine_field(points, sizes, np.exp(2*points[:,0]), np.ones(len(points), bool), invalid, 25)
+
+
+def test_assembly_local_refinement_does_not_starve_weaker_particle(monkeypatch):
+    from backend.physics import em_field_sampling as module
+    p, sizes = seed()
+    points = np.concatenate([p - [8,0,0], p + [8,0,0]])
+    sizes = np.concatenate([sizes, sizes])
+    def sample(p):
+        target = np.where((p[:,0] < 0)[:,None], [-7.5,.5,.5], [8.5,.5,.5])
+        strength = np.where(p[:,0] < 0, 10000., 100.)
+        return 1 + strength*np.exp(-np.sum((p-target)**2,axis=1)/.36), np.ones(len(p),bool)
+    monkeypatch.setattr(module, 'MAX_SAMPLES', len(points) + 42)
+    values, mask = sample(points)
+    result = refine_field(points, sizes, values, mask, sample, 25, centers=[[-8,0,0],[8,0,0]])
+    assert len(result[0]) <= len(points) + 42
+    assert np.any(result[1][result[0][:,0] < 0] < 1)
+    assert np.any(result[1][result[0][:,0] > 0] < 1)
+    np.testing.assert_array_equal(result[2], sample(result[0])[0])
+    assert result[-1]['field_refinement']['particle_regions'] == 2

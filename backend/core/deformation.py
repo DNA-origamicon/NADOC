@@ -2949,16 +2949,18 @@ def _apply_residue_poses_to_axes(design: "Design", axes: list[dict]) -> None:
             axis["residue_transformed"] = True
 
 
-def deformed_helix_axes(design: "Design") -> list[dict]:
+def deformed_helix_axes(design: "Design", *, helix_ids: frozenset[str] | None = None) -> list[dict]:
     """Project native non-helical paths alongside the ordinary duplex axes."""
     from backend.core import bevel_geometry_cache
-    identity = bevel_geometry_cache.design_key(design)
+    identity = bevel_geometry_cache.design_key(design) if helix_ids is None else None
     cache_key = ('display-axes', identity) if identity is not None else None
     cached = bevel_geometry_cache.get(cache_key) if cache_key is not None else None
     if cached is not None:
         return cached
     axes = (_scope.selected_axes(design, _lattice_helix_axes)
-            if _scope.scoped(design) else _lattice_helix_axes(design))
+            if _scope.scoped(design) else _lattice_helix_axes(design, helix_ids=helix_ids))
+    if helix_ids is not None:
+        axes = [entry for entry in axes if entry["helix_id"] in helix_ids]
     native = {h.id: h for h in design.helices if effective_helix_for_geometry(h, design).native_residues}
     for entry in axes:
         helix = native.get(entry["helix_id"])
@@ -2983,7 +2985,7 @@ def deformed_helix_axes(design: "Design") -> list[dict]:
     return axes
 
 
-def _lattice_helix_axes(design: "Design") -> list[dict]:
+def _lattice_helix_axes(design: "Design", *, helix_ids: frozenset[str] | None = None) -> list[dict]:
     """
     Return deformed axis positions for each helix.
 
@@ -3027,7 +3029,8 @@ def _lattice_helix_axes(design: "Design") -> list[dict]:
         for di, dom in enumerate(strand.domains):
             domains_by_helix.setdefault(dom.helix_id, []).append((strand, di, dom))
 
-    real_helices = [h for h in design.helices if not h.id.startswith("__lnk__")]
+    real_helices = [h for h in design.helices if not h.id.startswith("__lnk__")
+                   and (helix_ids is None or h.id in helix_ids)]
 
     if not design.deformations and not design.cluster_transforms:
         out: list[dict] = []

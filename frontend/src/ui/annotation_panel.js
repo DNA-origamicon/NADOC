@@ -1,3 +1,4 @@
+import { setDisclosureIcon } from './primitives/disclosure.js'
 /**
  * Right-sidebar "Annotations" tab: a scrollable list of annotation entries.
  * Each entry edits one annotation through the shared controller; the overlay
@@ -189,7 +190,7 @@ export function initAnnotationPanel({ document = globalThis.document, root, cont
     name.addEventListener('keydown', event => { event.stopPropagation(); if (event.key === 'Enter') name.blur() })
     const syncCollapsed = () => {
       card.classList.toggle('is-collapsed', collapsed.has(id))
-      collapse.textContent = collapsed.has(id) ? '▸' : '▾'
+      setDisclosureIcon(collapse, !(collapsed.has(id)))
       collapse.setAttribute('aria-expanded', String(!collapsed.has(id)))
     }
     collapse.addEventListener('click', () => {
