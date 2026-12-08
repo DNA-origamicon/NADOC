@@ -164,7 +164,7 @@ def test_assert_job_current_raises_409_when_stale(monkeypatch, tmp_path):
     with pytest.raises(HTTPException) as ei:
         routes_oxdna._assert_job_current(stale)
     assert ei.value.status_code == 409
-    assert "design has changed" in ei.value.detail.lower()
+    assert "current design differs" in ei.value.detail.lower()
 
     fresh = new_oxdna_job("d", [], design_fingerprint=oxdna_design_fingerprint(d))
     routes_oxdna._assert_job_current(fresh)  # matching fingerprint → no raise
@@ -185,7 +185,7 @@ def test_production_refused_when_design_changed(monkeypatch, tmp_path):
         f"/api/oxdna/jobs/{job.job_id}/production", json={"steps": 1000}
     )
     assert r.status_code == 409
-    assert "design has changed" in r.json()["detail"].lower()
+    assert "current design differs" in r.json()["detail"].lower()
 
 
 def test_list_route_flags_out_of_date(monkeypatch, tmp_path):

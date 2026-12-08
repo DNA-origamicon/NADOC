@@ -606,6 +606,7 @@ export function initOxdnaJobWizard({ api = {}, launch = async () => null, spawnP
   function selectTab(id) {
     if (mode !== 'production' && id !== 'target' && !targetStep.isReady()) return
     currentTab = id; paint()
+    if (id === 'target') targetStep?.refreshSizing?.()
   }
   function step(delta) {
     const activeTabs = tabsForMode()
@@ -659,9 +660,10 @@ export function initOxdnaJobWizard({ api = {}, launch = async () => null, spawnP
       stageTable, el('details', { attrs: { open: true }, children: [el('summary', { text: 'Config document' }), configPre] })] })
     for (const [id, label] of ALL_TABS) tabs[id] = el('button', { className: 'wizard-tab', text: label, attrs: { type: 'button', role: 'tab' }, on: { click: () => selectTab(id) } })
     targetStep = initWizardTargetStep({ mount: panels.target, fetchHardware: api.fetchHardware,
+      getVramPreview: api.getOxdnaResourcePreview,
       fetchAvailability: api.fetchAvailability, getSlurmPreview: api.getSlurmPreview, getTotalNs: () => 0,
       getJobPreview: api.getRunpodJobPreview, getVolumes: api.getRunpodVolumes, setVolume: api.setRunpodVolume,
-      getPlanShape: () => oxdnaRunpodPlanShape(values), fsApi: api.fsApi,
+      getPlanShape: () => oxdnaRunpodPlanShape({ ...values, oxdna_job_id: editJob?.job_id }), fsApi: api.fsApi,
       onChange: selection => { onTargetChange(selection); renderSettings(); renderConfig(); paint() } })
     sourceMount = el('div', { className: 'wizard-source' })
     wizardShell = el('div', { className: 'wizard', children: [sourceMount, el('div', { className: 'wizard-tabbar', children: [

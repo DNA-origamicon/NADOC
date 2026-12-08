@@ -58,7 +58,9 @@ def clearance_report(xyz, cell, *, cutoff_ang: float) -> dict:
     ok = bool(np.min(gaps) >= recommended - 1e-6)
     return {
         "status": "pass" if ok else "insufficient",
-        "requires_override": not ok,
+        "requires_override": False,
+        "review_recommended": not ok,
+        "advisory": True,
         "method": "fixed_pose_envelope",
         "cell_nm": (cell / 10).tolist(),
         "solute_span_nm": (span / 10).tolist(),
@@ -129,7 +131,7 @@ def resume_clearance_preview() -> dict:
         "status": "verify_on_resume",
         "requires_override": False,
         "detail": "Resume will download and check the selected checkpoint's coordinates "
-                  "and cell before submitting to the cluster. Submission stops if clearance fails.",
+                  "and cell before submitting to the cluster. Clearance findings are advisory.",
     }
 
 
@@ -220,7 +222,9 @@ def job_image_clearance(job, workspace: Path, *, resume: bool = False) -> dict:
     except (OSError, ValueError, KeyError, TypeError, IndexError, StopIteration) as exc:
         return {
             "status": "unknown",
-            "requires_override": True,
+            "requires_override": False,
+            "review_recommended": True,
+            "advisory": True,
             "recommended_gap_nm": RECOMMENDED_GAP_ANG / 10,
             "detail": f"Periodic-image clearance could not be verified: {exc}",
         }
@@ -229,26 +233,9 @@ def job_image_clearance(job, workspace: Path, *, resume: bool = False) -> dict:
 def require_image_clearance(
     job, workspace: Path, *, allow: bool, resume: bool = False
 ) -> dict:
-    """Recheck immediately before submission; an old rotation override never applies."""
-    from fastapi import HTTPException
-
+    """Measure and retain clearance as an advisory, never a review prerequisite."""
     report = job_image_clearance(job, workspace, resume=resume)
-    if report["requires_override"] and not allow:
-        gap = report.get("minimum_gap_nm")
-        detail = (
-            f"Minimum fixed-pose envelope gap is {gap:.2f} nm; recommended "
-            f"at least {report['recommended_gap_nm']:.2f} nm. "
-            if gap is not None
-            else ""
-        )
-        raise HTTPException(
-            409,
-            detail
-            + report["detail"]
-            + " Re-prepare with more solvent padding, or explicitly submit "
-            "with allow_small_image_gap=true.",
-        )
-    return report
+    return {**report, "requires_override": False, "advisory": True}
 
 
 def record_clearance_review(job, workspace: Path, report: dict, *, allow: bool) -> None:
@@ -287,12 +274,14 @@ def ensemble_image_clearance(job, workspace: Path) -> dict:
     child_id, worst = min(
         reports,
         key=lambda item: (
-            0 if item[1]["requires_override"] else 1,
+            0 if item[1]["status"] not in ("pass", "not_applicable") else 1,
             item[1].get("minimum_gap_nm", float("-inf")),
         ),
     )
     return {
         **worst,
+        "requires_override": False,
+        "advisory": True,
         "checked_jobs": len(replicas),
         "review_job_id": child_id,
         "detail": f"Checked all {len(replicas)} unsubmitted replicas. "

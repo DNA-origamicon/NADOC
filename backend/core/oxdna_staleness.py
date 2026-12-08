@@ -204,12 +204,12 @@ def describe_staleness(
 
     * a *different* design is loaded (name / lattice / helix+strand count differ) —
       rolling the feature log cannot help; the user must open the job's design;
-    * the *same* design was edited (identity matches, fingerprint differs) — roll the
-      feature log back or prepare a new run.
+    * the *same* design differs from the saved inputs — this may originate during
+      preparation or from a later edit; a mismatch alone cannot date the change.
 
     Falls back to the generic message when either design is unavailable."""
     generic = (
-        f"The design has changed since this job was {stage}. Roll the design "
+        f"The current design differs from the inputs saved when this job was {stage}. Roll the design "
         "back to the job's run state, or prepare a new run, first."
     )
     ji, ci = _design_identity(job_design), _design_identity(current_design)
@@ -225,8 +225,8 @@ def describe_staleness(
             f"Open '{jn}' to continue this run."
         )
     return (
-        f"'{jn}' has been edited since this job was {stage} (same name and size, "
-        "but its topology / sequence / geometry changed). Roll the feature log "
+        f"'{jn}' differs from this job's {stage} inputs (same name and size, "
+        "but different topology / sequence / geometry). Roll the feature log "
         "back to the run state, or prepare a new run."
     )
 

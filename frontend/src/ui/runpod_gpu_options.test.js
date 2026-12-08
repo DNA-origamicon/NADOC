@@ -177,3 +177,14 @@ describe('the Clusters card is untouched', () => {
     expect(html).not.toMatch(/best value/)
   })
 })
+
+it('does not add test-status qualifications to allowed oxDNA GPUs', () => {
+  const row = {...JOB_ROW, engine:'oxdna', compatibility:'unverified', eligible:true}
+  const unknown = renderJobOptionRows([row])
+  expect(unknown).toContain('data-eligible="true"')
+  expect(unknown).not.toMatch(/untested|unverified|not validated/)
+  const passed = renderJobOptionRows([{...row,compatibility:'smoke_passed'}])
+  expect(passed).not.toMatch(/small test|not validation|untested/)
+  expect(passed).toContain('data-eligible="true"')
+  expect(gpuOptionView({...row,usd_per_hour:0}).price).toBe('Unknown')
+})

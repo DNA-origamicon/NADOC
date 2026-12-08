@@ -1723,6 +1723,7 @@ export function initOxdnaJobsPanel({ submodel = null, oxdnaDisplay = null, lammp
   const _wizard = initOxdnaJobWizard({
     api: {
       fetchHardware: () => api.optimizeMdHardware('0'),
+    getOxdnaResourcePreview: body => api.getOxdnaResourcePreview(body),
       getOxdnaAvailable: () => api.oxdnaAvailable(),
       getOxdnaJob: id => api.getOxdnaJob(id),
       fetchAvailability: opts => api.getClusterAvailability(opts),
@@ -1825,7 +1826,7 @@ export function initOxdnaJobsPanel({ submodel = null, oxdnaDisplay = null, lammp
       isActive: jobIsActive,
       isStale: (job) => jobOutOfDate(job) && !_autorefineRunning,
       staleClass: 'oxdna-job-stale-warn',   // stable hook for the AF-26 staleness e2e
-      staleTitle: 'Design changed since this job was relaxed — run a new Relax, or roll the feature log back, before live/production.',
+      staleTitle: 'Current design differs from this job’s saved inputs. View the job’s simulation loadout to see the exact input design.',
       tags: (job) => _arJobIds.has(job.job_id)
         ? [{ text: '[AR]', color: '#e3b341', title: 'Created by Autorefine skips/loops' }] : [],
       archived: (job) => !!job.archived,

@@ -92,3 +92,23 @@ def test_interrupted_pre_submit_is_not_left_preparing(tmp_path):
     job.save(tmp_path)
     life.reconcile(job, tmp_path)
     assert OxdnaJob.load(job.job_id, tmp_path).status == OxdnaStatus.failed
+
+
+def test_runpod_adapter_uses_adaptive_patch_independent_of_workspace(tmp_path, monkeypatch):
+    from backend.api import routes_runpod
+    from backend.core import oxdna_remote, runpod_oxdna
+    job = job_at(tmp_path)
+    job.execution_target = 'runpod'
+    job.runpod_gpu_key = 'NVIDIA GeForce RTX 4090'
+    job.save(tmp_path)
+    run = AsyncMock(return_value={})
+    monkeypatch.setattr(runpod_oxdna, 'run_prepared_job_on_pod', run)
+    monkeypatch.setattr(routes_runpod, '_SESSION', SimpleNamespace(
+        require=lambda: object(), network_volume_id='test-volume'))
+    asyncio.run(oxdna_remote._runpod(job.job_id, tmp_path, []))
+    patch = run.call_args.kwargs['patch_path']
+    assert patch.is_file()
+    assert patch.name == 'adaptive-neighbor-lists.patch'
+    assert 'adaptive_neighbor_list' in patch.read_text()
+    assert run.call_args.kwargs['target'].gpu_id == job.runpod_gpu_key
+    assert OxdnaJob.load(job.job_id, tmp_path).status == OxdnaStatus.completed

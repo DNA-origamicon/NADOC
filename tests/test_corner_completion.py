@@ -52,7 +52,6 @@ def test_native_completion_admits_existing_geometry_without_certifying_candidate
     from backend.library import corner_runtime_store as cache
     from backend.library.corner_validated_result import geometry_for_apply
     from backend.core.part_history_contract import create_empty_part
-    from fastapi import HTTPException
 
     design = create_empty_part('advisory', 'SQUARE')
     key = cache.key_for(design)
@@ -67,5 +66,4 @@ def test_native_completion_admits_existing_geometry_without_certifying_candidate
     monkeypatch.setattr(jobs, 'ensure', lambda _: None)
     for value in [dict(status='complete'), dict(status='issues', screen=angle_only()['strict'])]:
         cache.save(key, value)
-        with pytest.raises(HTTPException):
-            jobs.require_validated(design)
+        assert jobs.require_validated(design)['status'] == value['status']

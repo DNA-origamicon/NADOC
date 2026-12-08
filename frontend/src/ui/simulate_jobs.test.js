@@ -162,7 +162,7 @@ describe('pure helpers', () => {
     expect(t).toMatch(/NAMD · running/)
     expect(t).toMatch(/1\/2 segments · 50% overall/)
     expect(t).toMatch(/Current: heat · 40%/)
-    expect(t).toMatch(/⚠ design changed/)
+    expect(t).toMatch(/⚠ current design differs from saved job inputs/)
   })
   it('masterProgressTooltip: names the minimisation, which sits outside the segment count', () => {
     // Minimisation runs before segment 1 and is not one of them, so the bar is honestly

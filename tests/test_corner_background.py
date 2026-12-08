@@ -3,7 +3,6 @@
 import time
 
 import pytest
-from fastapi import HTTPException
 from backend.api import corner_background as jobs
 from backend.library import corner_runtime_store as cache
 from backend.core.part_history_contract import create_empty_part
@@ -50,9 +49,7 @@ def test_persisted_result_and_pending_export(monkeypatch):
     design = create_empty_part("cache", "SQUARE")
     monkeypatch.setattr(jobs, "applies", lambda _: True)
     monkeypatch.setattr(jobs, "ensure", lambda *_, **kw: None)
-    with pytest.raises(HTTPException) as error:
-        jobs.require_validated(design)
-    assert error.value.status_code == 409
+    assert jobs.require_validated(design)["status"] == "not_checked"
     key = cache.key_for(design)
     cache.save(key, {"status": "validated", "geometry": {"nucleotides": [1]}})
     jobs.require_validated(design)
@@ -97,7 +94,7 @@ def test_real_worker_validates_lookup_and_reuses_identical_model(monkeypatch):
         worker.close()
     result = cache.load(key)
     assert result["status"] == "validated", result
-    assert result["provenance"]["method"] == "compact-library"
+    assert result["provenance"]["method"] == "compact-library", result['provenance']
     assert result['validation_scope'] == 'seams-and-whole-v1'
     records = result["geometry"]["nucleotides"]
     assert any(record.get("corner_inserts") for record in records)
@@ -178,3 +175,25 @@ def test_search_status_accepts_missing_provisional_geometry(monkeypatch, geometr
         assert "nucleotides" not in packet
     else:
         assert packet["nucleotides"] == [1]
+
+
+@pytest.mark.parametrize("status", ["queued", "issues", "refining", "complete", "validated"])
+def test_geometry_review_never_blocks_or_launches_checks(monkeypatch, status):
+    design = create_empty_part("job-review", "SQUARE")
+    monkeypatch.setattr(jobs, "applies", lambda _: True)
+    def forbidden(*args, **kwargs):
+        pytest.fail("A job advisory started a required review")
+    monkeypatch.setattr(jobs, "ensure", forbidden)
+    key = cache.key_for(design)
+    value = {"status": status, "detail": "Original findings", "validation_scope": "diagnostic"}
+    cache.save(key, value)
+    result = jobs.geometry_review_advisory(design)
+    assert result["advisory"] and result["status"] == status
+    assert result["detail"] == "Original findings"
+    assert cache.load(key) == value
+
+
+def test_unavailable_review_does_not_block_diagnostic_job(monkeypatch):
+    monkeypatch.setattr(jobs, "applies", lambda _: True)
+    monkeypatch.setattr(jobs, "key_for", lambda _: (_ for _ in ()).throw(ValueError("review unavailable")))
+    assert jobs.geometry_review_advisory(object())["status"] == "unavailable"

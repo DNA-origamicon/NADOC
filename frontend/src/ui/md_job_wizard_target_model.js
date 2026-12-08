@@ -1,3 +1,4 @@
+import { oxdnaVramRows } from './oxdna_vram.js'
 /**
  * Pure logic for the Job Wizard's first step — *where* the run executes.
  *
@@ -218,6 +219,11 @@ export function resourceContextRows(preview) {
   const r = preview?.resources
   if (!r) return []
   const rows = []
+  if (preview.engine === 'oxdna') {
+    const count = preview.n_particles ?? preview.n_nucleotides
+    if (count != null) rows.push(['System size', `${Number(count).toLocaleString()} ${preview.n_particles != null ? 'particles' : 'nucleotides'} (${preview.size_source})`])
+    rows.push(...oxdnaVramRows(r.vram_estimate))
+  }
   if (preview.n_atoms) {
     rows.push(['System size', `${Number(preview.n_atoms).toLocaleString()} atoms${
       preview.n_atoms_source === 'estimated' ? ' (estimated — not solvated yet)' : ''}`])
@@ -259,7 +265,7 @@ export function resourceNotes(preview) {
  * time-to-result and carries wait provenance. Request-only hardware (gh200) is kept
  * but marked unselectable, so its existence is visible without being offered.
  */
-export function partitionChoices(availability, localFactor = null) {
+export function partitionChoices(availability, localFactor = null, engine = 'namd') {
   const rows = availability?.partitions || []
   return rows.flatMap(r => {
     const resources = Array.isArray(r.gpu_resources) && r.gpu_resources.length
@@ -280,8 +286,8 @@ export function partitionChoices(availability, localFactor = null) {
       free: `${g.gpus_free ?? 0} / ${g.gpus_total ?? 0}`,
       wait: r.request_only ? 'request access' : (g.wait_label || r.wait_label || 'unknown'),
       waitBasis: g.wait_basis || r.wait_basis || '',
-      speed: relativeSpeedLabel(g.speed_factor ?? r.speed_factor, localFactor),
-      suPerNs: g.job_su_per_ns != null ? `${Math.round(g.job_su_per_ns)} SU/ns` : '',
+      speed: engine === 'oxdna' ? 'Not calibrated' : relativeSpeedLabel(g.speed_factor ?? r.speed_factor, localFactor),
+      suPerNs: engine !== 'oxdna' && g.job_su_per_ns != null ? `${Math.round(g.job_su_per_ns)} SU/ns` : '',
       maxTime: g.max_time || r.max_time || null,
       maxWalltimeH: g.max_walltime_h ?? r.max_walltime_h ?? null,
       maxCores: g.max_cores ?? null,
@@ -312,6 +318,11 @@ const _esc = s => String(s ?? '').replace(/[&<>"]/g, c =>
 export function slurmFacts(preview) {
   const r = preview?.resources
   if (!r) return []
+  if (preview.engine === 'oxdna') return [
+    ['Partition', r.partition], ['QoS', r.qos], ['Walltime allocation', r.walltime],
+    ['CPUs / GPUs', `${r.cores} cores · ${r.gpus} GPUs`],
+    ['RAM allocation', `${r.mem_gb} GB`], ...resourceContextRows(preview),
+  ]
   return [
     ['Partition', `${r.partition}${r.gres_type ? ` (${r.gres_type})` : ''}`],
     ['QoS', r.qos],

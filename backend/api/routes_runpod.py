@@ -30,6 +30,8 @@ Mounted in ``backend/api/main.py`` via ``app.include_router(..., prefix="/api")`
 
 from __future__ import annotations
 
+from typing import Literal
+
 import logging
 import os
 from functools import partial
@@ -688,6 +690,10 @@ class JobPreviewRequest(BaseModel):
     panel rather than a "load a design" message.
     """
 
+    engine: Literal["namd", "oxdna"] = "namd"
+    oxdna_job_id: str | None = Field(None, pattern=r"^[A-Za-z0-9_-]+$")
+    engine_variant: str = "auto"
+    memory_stages: list[dict] | None = None
     n_atoms: Optional[int] = Field(
         None, gt=0, description="Sized from the active design if omitted"
     )
@@ -736,6 +742,10 @@ async def job_preview(body: JobPreviewRequest | None = None):
     before renting.
     """
     body = body or JobPreviewRequest()
+
+    if body.engine == "oxdna":
+        from backend.api.oxdna_planning import runpod_preview
+        return await runpod_preview(body)
 
     from backend.api.routes_md_runtime import resolve_size
     n_atoms, box_nm, source = await resolve_size(body,estimator=estimate_profile_from_design)

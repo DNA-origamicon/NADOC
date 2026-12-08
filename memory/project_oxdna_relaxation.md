@@ -12,6 +12,83 @@ CG-to-atomistic handoff. Historical phases and experiments are in
 
 ## Current state
 
+- December 7 Nvidia v9 RunPod confirmation: native Copy + Settings + Start
+  produced completed job `1a3b29e505ca` from failed `477bef961387`. RTX4090
+  on existing volume77pnhye88p/EU-RO-1, 1k CPU MC +1M CUDA relax +100k
+  CUDA final stage. Frozen design/topology/conf/force files identical;128 trapped
+  particles unchanged. All22,378-particle checkpoints finite. Direct exported
+  topology:697 over-FENE bonds initially,1 afterMC,0 after bothCUDA stages;
+  final max0.929882 units. Final maxanchor displacement0.0241nm. Pod terminated,
+  $0.34743 compute. Checkpoints/logs local; trajectories retained onvolume under
+  `/workspace/nadoc_oxdna/jobs/1a3b29e505ca/`. No source or engine changes needed.
+  Legacy design-keyed health collapses256 insertion-copy keys, reports phantom
+  stretches; do not use that diagnostic as readiness evidence for this design.
+  Evidence `.development-artifacts/nvidia-runpod-relax-20261207/result.json`.
+  Successful execution does not establish equilibrium or melting behavior.
+
+- December 7 Nvidia v9 warning diagnosis: the current editor's 79-feature history
+  exactly matches the frozen job's prefix. Its molecular state matches the recorded
+  pre-state of the job-copy-only Assign Staple Sequences operation; all121 changed
+  strands differ only in sequence. No later molecular edit was found. Warnings
+  now describe current-versus-saved input differences without asserting when they
+  arose. Preserve the differing input fingerprints; do not rewrite the source or
+  frozen job to hide the difference. Job477bef961387 failed at RunPod allocation
+  (SUPPLY_CONSTRAINT), before a pod/stage existed. Its PRO6000 request attached
+  volume77pnhye88p, pinning it to EU-RO-1; the picker queries global stock. The
+  provider did not identify which individual allocation constraint had no match.
+  Evidence: `.development-artifacts/oxdna-job-diagnostics-20261207/`.
+
+- December 7 user policy: oxDNA GPU targets are allowed unless incompatibility
+  is demonstrated at the architecture/driver/hardware/firmware level. The wizard
+  discovers the live RunPod catalog; do not add untested, small-test-passed or
+  per-job qualification labels. Test results stay in reports; stock and pricing
+  remain separate allocation facts. Native execution probes
+  the allocated GPU's compute capability and builds for it; the CLI accepts full
+  provider GPU IDs as well as its historical aliases. No NAMD speed or fit gating.
+  Capacity, SSH, source/build and engine failures must be distinguished; a provider
+  shortage is not evidence of GPU incompatibility. Compatibility evidence lives
+  under `.development-artifacts/oxdna-gpu-compatibility-20261207/`.
+  Seven 512-nt CPU/CUDA stage chains passed (4090, PRO4500, 6000Ada, A10080,
+  PRO6000Server, H200, A40); PRO5000 had no available host, not an engine failure.
+  Exact-model smoke evidence is portable in `backend/core/oxdna_gpu_smoke.json`;
+  [protocol and limits](../docs/performance/oxdna_gpu_compatibility.md).
+  The wizard's RunPod adapter now uses the adaptive-neighbor-list patch, matching
+  the supported CLI, instead of the unrelated legacy ANM/CUDA13 patch.
+
+- December 7 VRAM calibration: engine-specific upstream DNA2/mixed CUDA forecast
+  uses actual prepared coordinates, periodic cell occupancy and source allocation
+  equations.40 bounded probes (512–32,768nt,three shapes,forces on/off,two seeds,
+  temperature/salt controls) on RTX3080Ti matched every cell/neighbor capacity;
+  sampled process-peak error≤3.7MiB (1.16%). This is not a universal error bound.
+  Nvidia477bef961387 forecasts782.5MiB with1,152MiB planning allowance. The user subsequently submitted it; RunPod returned no available
+  host before allocation, so it is failed with no pod. Local and cluster/RunPod wizard views label the upstream reference;
+  adaptive/DNANM/hybrid models remain explicitly uncalibrated. No NAMD sizing.
+  [Method and limits](../docs/performance/oxdna_vram.md); portable measurements
+  `backend/core/oxdna_vram_calibration.json`; raw evidence in
+  `.development-artifacts/oxdna-vram-calibration-20261207/`.
+
+- December 7 latest Nvidia preparation: job `477bef961387`, originally local/unstarted,
+  freezes the user's edited active v9 topology (22,378 nucleotides). Exactly16
+  existing8-bp staple domains: two per I and three each for n/V/D/A,128 restrained
+  particles verified in both force files across all three relaxation/equil stages.
+  Edits left7,797/10,348 complementary pairs; native Assign Staple Sequences in an
+  isolated simulation copy restored10,348/10,348. Existing unpaired bases retained.
+  User's open v9 is byte-for-byte unchanged on export; temporary copy session removed.
+  Job-local anchor-plan.json and anchor-review.png use actual conf.dat positions.
+  Evidence: `.development-artifacts/nvidia-v9-staple-anchors-20261207/`.
+  Earlier v8 job a3b4c622fd50 is retained, not started or overwritten.
+
+- December 7 user policy: geometry reviews are advisory for job creation,
+  preparation, submission and authorized tests. Removed Corner gating from
+  oxDNA/NAMD/mrDNA/export and the periodic-image clearance acknowledgment gate.
+  Findings are retained; no review pass or candidate promotion is fabricated.
+  Nvidia v8 local CUDA relaxation job `a3b4c622fd50` is prepared/unstarted:
+  16 scaffold-domain anchors,1,298 static traps present through all three
+  preparation stages;22,300 definite bases,10,348 complementary pairs.
+  Heating plan25–85C/5C remains the continuation after a relaxed checkpoint;
+  the existing managed thermal runner is local-only. Evidence:
+  `.development-artifacts/nvidia-job-advisory-20261207/`.
+
 - Delta (2026-12-04): shared Slurm submission now preserves selected cluster/account
   for parts and assemblies; receipts, cancellation and background staged-result
   collection are implemented. No local fallback. Interrupted remote jobs require

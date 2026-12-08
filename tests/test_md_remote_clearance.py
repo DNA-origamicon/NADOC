@@ -35,23 +35,19 @@ def test_review_pins_exact_checkpoint_and_node_honors_it(tmp_path, gap):
     text = (pkg / "start.conf").read_text()
     task = verify_resume_inputs(job, tmp_path, LocalConn(), "start", text,
                                 expected_step=0)
-    if gap == 10:
-        with pytest.raises(HTTPException) as exc:
-            asyncio.run(task)
-        assert exc.value.status_code == 409
-    else:
-        reviewed = asyncio.run(task)
-        (remote / "start.resume.conf").write_text(reviewed)
-        # Old rolling files change; reviewed immutable files still control startup.
-        (remote / "equilibrated.coor").write_bytes(b"changed")
-        node.begin(remote)
-        assert node.prepare(remote, "start", "start.resume", 1000) == "start.resume"
-        record = json.loads((remote / node.JOURNAL).read_text())["attempts"][-1]["segments"][0]
-        assert record["mode"] == "reviewed-continuation"
-        pinned = next((remote / ".resume-inputs").glob("*/equilibrated.coor"))
-        pinned.write_bytes(b"tampered")
-        with pytest.raises(ValueError, match="changed"):
-            node.prepare(remote, "start", "start.resume", 1000)
+    # Both sufficient and insufficient geometry are advisory. The exact
+    # checkpoint must still be pinned and protected against later tampering.
+    reviewed = asyncio.run(task)
+    (remote / "start.resume.conf").write_text(reviewed)
+    (remote / "equilibrated.coor").write_bytes(b"changed")
+    node.begin(remote)
+    assert node.prepare(remote, "start", "start.resume", 1000) == "start.resume"
+    record = json.loads((remote / node.JOURNAL).read_text())["attempts"][-1]["segments"][0]
+    assert record["mode"] == "reviewed-continuation"
+    pinned = next((remote / ".resume-inputs").glob("*/equilibrated.coor"))
+    pinned.write_bytes(b"tampered")
+    with pytest.raises(ValueError, match="changed"):
+        node.prepare(remote, "start", "start.resume", 1000)
     assert not list(pkg.glob(".resume-review-*"))
 
 

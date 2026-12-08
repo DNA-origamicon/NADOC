@@ -213,16 +213,18 @@ export function initWizardRunpod({
   function _estimateHtml(row, shape) {
     if (!row) return ''
     const rows = estimateRows(row, shape).map(([k, v, n]) => _row(k, v, n)).join('')
-    const sized = _preview?.n_atoms
+    const particles = _preview?.n_particles ?? _preview?.n_nucleotides
+    const sized = particles != null ? `${Number(particles).toLocaleString()} ${_preview.n_particles != null ? 'particles' : 'nucleotides'}` : _preview?.n_atoms
       ? `${Number(_preview.n_atoms).toLocaleString()} atoms${
         _preview.n_atoms_source === 'estimated' ? ' (estimated — not solvated yet)' : ''}`
       : ''
     return _sectionTitle(`This run on a ${row.label}`)
       + `<div style="font-size:11px">${rows}${sized ? _row('System size', sized, '') : ''}</div>`
       + '<div style="font-size:10px;color:#6e7681;margin-top:6px;line-height:1.5">'
-      + 'Compute time uses a hardware throughput estimate and the planned stages. '
-      + 'The 1.5× planning allowance is not a measured confidence bound. Startup, analysis, '
-      + 'transfers and retries can add time and cost.</div>'
+      + (_preview?.engine === 'oxdna' ? _esc(_preview.note)
+        : 'Compute time uses a hardware throughput estimate and the planned stages. '
+          + 'The 1.5× planning allowance is not a measured confidence bound. Startup, analysis, '
+          + 'transfers and retries can add time and cost.') + '</div>'
   }
 
   function _storageHtml(row) {

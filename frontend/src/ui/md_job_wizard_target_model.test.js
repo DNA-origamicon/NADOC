@@ -442,3 +442,20 @@ it('Delta readiness enforces allocation and selected partition wall time', () =>
   expect(targetReadiness('delta', { ...choice, walltime: '00:00:00' }).ready).toBe(false)
   expect(targetPayloadFields('delta', { partition: choice.partition, resources: { account: choice.account, walltime: choice.walltime, gpus: 1 } })).toMatchObject({ execution_target: 'alpine', cluster_name: 'delta', partition: choice.partition, slurm_resources: { account: choice.account, walltime: choice.walltime, gpus: 1 } })
 })
+
+it('labels oxDNA particles and unmeasured VRAM without solvent or zero-memory claims', () => {
+  const rows = resourceContextRows({ engine: 'oxdna', n_particles: 22378,
+    size_source: 'prepared topology', resources: { mem_gb: 16 } })
+  expect(rows).toContainEqual(['System size', '22,378 particles (prepared topology)'])
+  expect(rows).toContainEqual(['VRAM requirement', 'Not measured for this oxDNA package'])
+  expect(JSON.stringify(rows)).not.toMatch(/solvat|0.0 GiB/)
+})
+
+it('allows untested targets without reusing NAMD speeds for oxDNA', () => {
+  const choices = partitionChoices({partitions: [
+    {partition:'ami100', gpu_model:'AMD MI100', gpus_total:15, speed_factor:1},
+    {partition:'ah200', gpu_model:'NVIDIA H200', gpus_total:15, speed_factor:5},
+  ]}, 1, 'oxdna')
+  expect(choices.map(c => c.speed)).toEqual(['Not calibrated', 'Not calibrated'])
+  expect(choices.map(c => c.selectable)).toEqual([true, true])
+})

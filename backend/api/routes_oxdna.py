@@ -914,6 +914,15 @@ def _jsonl_records(path: Path) -> list[dict]:
 # ── Routes ────────────────────────────────────────────────────────────────────
 
 
+from backend.api.oxdna_vram_preview import VramPreviewRequest
+
+
+@router.post("/oxdna/resource-preview")
+def oxdna_resource_preview(body: VramPreviewRequest):
+    from backend.api.oxdna_vram_preview import preview
+    return preview(body)
+
+
 @router.post("/oxdna/jobs/estimate-disk")
 async def estimate_oxdna_disk(body: CreateOxdnaJobRequest) -> dict:
     """Forecast the disk an oxDNA relaxation would write vs. free space.
@@ -981,8 +990,8 @@ async def create_oxdna_job(body: CreateOxdnaJobRequest) -> dict:
         captured_input = oxdna_preparation_capture.capture_for_request(body)
     design = (captured_input.design if captured_input is not None
               else design_state.get_or_404().without_reference_geometry())
-    from backend.api.corner_background import require_validated
-    require_validated(design)
+    from backend.api.corner_background import geometry_review_advisory
+    geometry_review = geometry_review_advisory(design)
     from backend.core.streptavidin import require_coating_simulation_support
     try:
         from backend.physics.oxdna_mobile_gold import has_mobile_gold
@@ -1177,6 +1186,7 @@ async def create_oxdna_job(body: CreateOxdnaJobRequest) -> dict:
         # Advanced / Hard surface / Anchors cards with what the run used.
         run_config={
             "kind": "relax",
+            "geometry_review": geometry_review,
             "dna_concentration_uM": body.dna_concentration_uM,
             "backend": body.backend,
             "interaction_type": body.interaction_type,

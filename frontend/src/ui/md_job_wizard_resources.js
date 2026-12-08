@@ -191,9 +191,11 @@ export function initWizardResources({
           notes.map(n => `• ${_esc(n)}`).join('<br>')}</div>`
         : '')
       + '<div style="font-size:10px;color:#6e7681;margin-top:6px;line-height:1.5">'
-      + 'Sized from this design before it is solvated. Anything you leave alone is '
-      + 're-derived from the finished package’s exact atom count when the job is '
-      + 'submitted; anything you change is used as typed.</div>'
+      + (_preview?.engine === 'oxdna'
+        ? 'Native oxDNA allocation defaults; edit these for the target hardware. Memory and wall time are not predictions.'
+        : 'Sized from this design before it is solvated. Anything you leave alone is '
+          + 're-derived from the finished package’s exact atom count when the job is '
+          + 'submitted; anything you change is used as typed.') + '</div>'
     _wire()
   }
 

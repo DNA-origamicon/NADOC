@@ -339,3 +339,9 @@ it('includes stopped parents only with a backend-confirmed saved configuration',
   ]
   expect(oxdnaProductionParents(jobs, null).map(j=>j.job_id)).toEqual(['saved'])
 })
+
+it('identifies oxDNA and sizes a prepared job before the open design', () => {
+  expect(oxdnaRunpodPlanShape({ oxdna_job_id: 'edited', parentJobId: 'parent' }))
+    .toMatchObject({ engine: 'oxdna', oxdna_job_id: 'edited' })
+  expect(oxdnaRunpodPlanShape({ parentJobId: 'parent' }).oxdna_job_id).toBe('parent')
+})

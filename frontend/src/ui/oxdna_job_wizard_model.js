@@ -138,7 +138,7 @@ export function oxdnaConfigDocument(values, targetFields = {}) {
 
 export function oxdnaRunpodPlanShape(values = {}) {
   const stages = oxdnaStagePlan(values)
-  return { n_atoms: null, relax_ns: 0, relax_steps: stages.reduce((n, s) => n + s.steps, 0),
+  return { engine: 'oxdna', engine_variant: values.engine_variant || 'auto', memory_stages: stages, oxdna_job_id: values.oxdna_job_id || values.parentJobId || null, n_atoms: null, relax_ns: 0, relax_steps: stages.reduce((n, s) => n + s.steps, 0),
     relax_timestep_fs: 1, production_ns: 0, production_steps: 0, production_timestep_fs: 1,
     production_source: 'none', stages: stages.map(s => ({ steps: s.steps, dcd_freq: s.print_conf_interval })) }
 }

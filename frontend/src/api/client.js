@@ -3221,6 +3221,7 @@ export const estimateOxdnaDisk   = (body)        => _oxdnaJSON('POST', '/oxdna/j
 /** Forecast free-disk-after for an oxDNA production/run stage ({steps}). */
 export const estimateOxdnaRunDisk = (id, body)   => _oxdnaJSON('POST', `/oxdna/jobs/${id}/estimate-run-disk`, body)
 export const listOxdnaJobs       = (opts)        => _backgroundJobList('/oxdna/jobs', opts)
+export const getOxdnaResourcePreview = (body = {}) => _oxdnaJSON('POST', '/oxdna/resource-preview', body)
 export const getOxdnaJob         = (id)          => _oxdnaJSON('GET',  `/oxdna/jobs/${id}`)
 export const getOxdnaErrorLog    = (id)          => _oxdnaJSON('GET',  `/oxdna/jobs/${id}/error-log`)
 export const getOxdnaProgress    = (id)          => _oxdnaJSON('GET',  `/oxdna/jobs/${id}/progress`)

@@ -1,16 +1,16 @@
 /** Independent of the production wizard's rotational-diffusion override. */
 export function mountImageClearanceReview(container, report, submitButton) {
   const data = report || {
-    status: 'unknown', requires_override: true,
-    detail: 'Periodic-image clearance was not provided. Reopen the review to check it.',
+    status: 'unknown', requires_override: false,
+    detail: 'Periodic-image clearance was not provided. Simulation can still be submitted.',
   }
   // Unknown/malformed results must not look like a successful measurement.
   const pending = data.status === 'verify_on_resume' && data.requires_override === false
-  const blocked = (!pending && !['pass', 'not_applicable'].includes(data.status)) || !!data.requires_override
+  const needsReview = (!pending && !['pass', 'not_applicable'].includes(data.status)) || !!data.requires_override
   const heading = document.createElement('strong')
   heading.textContent = 'Periodic-image clearance'
   container.appendChild(heading)
-  container.style.cssText = `border:1px solid ${blocked ? '#d29922' : '#30363d'};border-radius:4px;padding:8px;margin-bottom:10px;line-height:1.5`
+  container.style.cssText = `border:1px solid ${needsReview ? '#d29922' : '#30363d'};border-radius:4px;padding:8px;margin-bottom:10px;line-height:1.5`
   const detail = document.createElement('div')
   const gaps = data.axis_gaps_nm
   if (Array.isArray(gaps) && gaps.length === 3 && gaps.every(Number.isFinite)) {
@@ -26,20 +26,11 @@ export function mountImageClearanceReview(container, report, submitButton) {
     source.style.color = '#8b949e'
     container.appendChild(source)
   }
-  let checkbox = null
-  if (blocked) {
-    const label = document.createElement('label')
-    label.style.cssText = 'display:block;margin-top:8px;color:#e3b341;cursor:pointer'
-    checkbox = document.createElement('input')
-    checkbox.type = 'checkbox'
-    checkbox.id = 'mr-allow-small-image-gap'
-    label.append(checkbox, document.createTextNode(' Submit anyway — I accept the periodic self-interaction risk.'))
-    container.appendChild(label)
-    checkbox.addEventListener('change', () => { submitButton.disabled = !checkbox.checked })
+  if (needsReview) {
+    const note = document.createElement('div')
+    note.textContent = 'Advisory: geometry review does not prevent simulation submission.'
+    container.appendChild(note)
   }
-  submitButton.disabled = blocked
-  return {
-    canSubmit: () => !blocked || !!checkbox?.checked,
-    overridden: () => blocked && !!checkbox?.checked,
-  }
+  submitButton.disabled = false
+  return { canSubmit: () => true, overridden: () => false }
 }

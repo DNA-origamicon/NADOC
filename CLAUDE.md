@@ -64,7 +64,33 @@ accommodation for single-stranded base identities and double-stranded base pairs
 only explicit edits may change an existing solution. Read
 [solved geometry stability](memory/feedback_solved_geometry_stability.md).
 
+### Geometry reviews are advisory for jobs and tests
+
+User instruction, December 7, 2026: geometry reviews must not block creating,
+preparing, submitting or running simulation jobs, exports used by those jobs,
+or authorized diagnostic tests. These operations can be the means of validating
+geometry. Preserve findings as advisory evidence; do not require a completed
+review, visual review artifact or acknowledgment, start a mandatory review, or
+label unresolved geometry validated. This includes Corner/Join checks and
+periodic-image-clearance reviews, across engines and future job/test paths.
+Normal input validity, engine capability, provenance, resource and test-session
+requirements remain. This supersedes earlier review prerequisites for these
+operations; it does not authorize silently replacing or promoting candidate
+molecular geometry in an authored source design.
+
+### GPU selection
+
+User clarification, December 7, 2026: allow oxDNA GPU choices by default. Disable
+only for a demonstrated architecture, driver, hardware or firmware incompatibility.
+Do not add test-status badges, per-job qualification labels, or unsolicited warnings
+that discourage a choice without user request or approval. Capacity failures are
+allocation outcomes, not hardware incompatibility. Keep test evidence in reports.
+
 ### Molecular-geometry authorization gate
+
+This gate governs replacement/promotion in authored source documents. It is not
+a prerequisite for authorized simulation jobs or diagnostic tests, including
+explicitly requested diagnostic candidate geometry.
 
 Do not ask the user to choose between molecular placements from prose or aggregate metrics.
 Before requesting authorization, provide a concrete A/B review artifact showing the current and

@@ -27,7 +27,7 @@ export async function restoreSubmittedDesign({ job, rollFn, refetch }) {
   if (!jobOutOfDate(job)) return false
   const ok = await showConfirm({
     title: 'Restore to submitted design?',
-    message: 'This design has changed since the job was submitted. View the protected loadout used to prepare this job?\n\nThe job will not be stopped or modified. Your current editable loadout is preserved, and NADOC will return to it automatically when you make a design change.',
+    message: 'The current design differs from this job’s saved inputs. View the protected loadout used to prepare this job?\n\nThe job will not be stopped or modified. Your current editable loadout is preserved, and NADOC will return to it automatically when you make a design change.',
     confirmLabel: 'View loadout',
     cancelLabel: 'Cancel',
   })
@@ -57,8 +57,8 @@ export async function restoreSubmittedDesign({ job, rollFn, refetch }) {
 export async function ensureJobCurrent({ job, rollFn, refetch, actionLabel = 'this run' }) {
   if (!jobOutOfDate(job)) return true
   const ok = await showConfirm({
-    title: 'Design has changed',
-    message: `The design was edited after this job was run, so running ${actionLabel} on it would be `
+    title: 'Design and job inputs differ',
+    message: `The current design differs from the inputs saved with this job, so running ${actionLabel} using current selections would be `
       + 'inconsistent with the current structure.'
       + '\n\nSwitch to the protected simulation loadout and continue? Your editable loadout is preserved; '
       + 'the next design change returns to it automatically.',

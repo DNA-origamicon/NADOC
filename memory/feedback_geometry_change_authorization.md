@@ -118,3 +118,13 @@ the production fitter, geometry locks, or simulation inputs. The requested copie
 `workspace/Geometry Review/` preserve the exact full four-attachment comparison states;
 they are captured import roots, not replayable candidate construction histories or the
 completed nine-attachment design.
+
+## December 7, 2026 — simulation/test review prerequisite removed
+
+The user explicitly directs that required geometry reviews must never block job
+creation or other simulation/diagnostic-test execution. Simulations and tests
+can themselves validate geometry. Corner/Join and periodic-image findings remain
+advisory; no prior visual-review artifact or acknowledgment is required to use
+the current geometry in an authorized job/test. Do not falsely certify it or
+silently substitute a fitted candidate. Authoring provenance and explicit
+candidate-promotion ownership remain separate requirements.

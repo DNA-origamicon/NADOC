@@ -28,7 +28,8 @@ def test_fixed_pose_does_not_require_rotation_sized_box():
 
 def test_largest_cutoff_and_negative_envelope_gap():
     report = clearance_report([[0, 0, 0], [10, 10, 100]], [35, 35, 99], cutoff_ang=14)
-    assert report["requires_override"]
+    assert report["requires_override"] is False
+    assert report["review_recommended"]
     assert report["recommended_gap_nm"] == 2.8
     assert report["minimum_gap_nm"] == -0.1
     assert "does not by itself prove" in report["detail"]
@@ -90,8 +91,7 @@ def test_checkpoint_cell_overrides_config_and_rotation_override_does_not_apply(
     assert report["n_solute_heavy_atoms"] == 2
     assert report["coordinate_source"] == "equilibrated.coor"
     assert report["cell_source"] == "equilibrated.xsc"
-    with pytest.raises(HTTPException, match="allow_small_image_gap"):
-        require_image_clearance(job, tmp_path, allow=False)
+    assert require_image_clearance(job, tmp_path, allow=False)["advisory"]
     assert (
         require_image_clearance(job, tmp_path, allow=True)["status"] == "insufficient"
     )
@@ -101,18 +101,17 @@ def test_missing_checkpoint_cannot_fall_back_to_large_prep_box(tmp_path):
     job = package(tmp_path)
     (job.package_dir(tmp_path) / "equilibrated.xsc").unlink()
     assert job_image_clearance(job, tmp_path)["status"] == "unknown"
-    with pytest.raises(HTTPException):
-        require_image_clearance(job, tmp_path, allow=False)
+    assert require_image_clearance(job, tmp_path, allow=False)["status"] == "unknown"
 
 
 def test_resume_cannot_certify_remote_pose_from_old_local_inputs(tmp_path):
     job = package(tmp_path, gap=40)
     assert job_image_clearance(job, tmp_path)["status"] == "pass"
-    assert job_image_clearance(job, tmp_path, resume=True)["requires_override"]
+    assert job_image_clearance(job, tmp_path, resume=True)["requires_override"] is False
 
 
 @pytest.mark.parametrize("resume", [False])
-def test_routes_block_before_executor_and_record_explicit_override(
+def test_routes_submit_with_recorded_clearance_advisory(
     tmp_path, monkeypatch, resume
 ):
     from backend.api import routes_md as routes
@@ -130,14 +129,12 @@ def test_routes_block_before_executor_and_record_explicit_override(
     monkeypatch.setattr(md_executor, "resume_job" if resume else "submit_job", execute)
     route = routes.resume_md_job_remote if resume else routes.submit_md_job_remote
     model = routes.ResumeRemoteRequest if resume else routes.SubmitRemoteRequest
-    with pytest.raises(HTTPException) as exc:
-        asyncio.run(route("j", model()))
-    assert exc.value.status_code == 409
-    execute.assert_not_called()
-    asyncio.run(route("j", model(allow_small_image_gap=True)))
+    asyncio.run(route("j", model()))
     execute.assert_awaited_once()
     audit = json.loads((tmp_path / "image_clearance_reviews.jsonl").read_text())
-    assert audit["allow_small_image_gap"] is True
+    assert audit["allow_small_image_gap"] is False
+    assert audit["report"]["status"] == "insufficient"
+    assert audit["report"]["advisory"] is True
 
 
 def test_ensemble_checks_every_replica_before_submitting_any(tmp_path, monkeypatch):
@@ -227,15 +224,15 @@ def test_ensemble_preview_exposes_other_replica_block(tmp_path, monkeypatch):
         },
     )
     result = clearance.ensemble_image_clearance(first, tmp_path)
-    assert result["requires_override"]
+    assert result["requires_override"] is False
+    assert result["advisory"]
     assert result["review_job_id"] == "unsafe"
     assert result["checked_jobs"] == 2
 
 
-def test_resume_preview_is_not_a_measured_pass_and_keeps_real_gate(tmp_path):
+def test_resume_preview_is_not_a_measured_pass_and_is_advisory(tmp_path):
     from backend.core.md_image_clearance import resume_clearance_preview
     preview = resume_clearance_preview()
     assert preview["status"] == "verify_on_resume"
     assert preview["requires_override"] is False
-    with pytest.raises(HTTPException):
-        require_image_clearance(package(tmp_path), tmp_path, allow=False, resume=True)
+    assert require_image_clearance(package(tmp_path), tmp_path, allow=False, resume=True)["advisory"]

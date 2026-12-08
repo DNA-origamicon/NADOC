@@ -39,6 +39,8 @@ describe('ensureJobCurrent', () => {
     const ok = await ensureJobCurrent({ job: { job_id: 'j', out_of_date: true }, rollFn, refetch, isStale: () => true })
     expect(ok).toBe(false)
     expect(rollFn).not.toHaveBeenCalled()
+    expect(showConfirm.mock.calls[0][0].message).toContain('differs from the inputs saved')
+    expect(showConfirm.mock.calls[0][0].message).not.toMatch(/edited after|changed since/)
   })
 
   it('switches to the protected loadout and proceeds when confirmed', async () => {

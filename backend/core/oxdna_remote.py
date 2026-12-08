@@ -85,13 +85,8 @@ async def _submit_alpine(job: OxdnaJob, workspace: Path, specs) -> None:
     partition = profile.partition(job.partition or profile.default_partition)
     if partition is None:
         raise RuntimeError(f"Unknown {label} partition {job.partition!r}")
-    defaults = {
-        "partition": partition.name, "qos": profile.default_qos,
-        "walltime": "02:00:00", "cores": 4, "mem_gb": 16,
-        "gpus": 1 if partition.kind == "gpu" else 0,
-    }
-    if partition.gres_type and defaults["gpus"]:
-        defaults["gres"] = f"gpu:{partition.gres_type}:1"
+    from backend.core.oxdna_resources import cluster_defaults
+    defaults = cluster_defaults(profile, partition.name)
     resources = {**defaults, **(job.requested_resources or {})}
     if profile.name == "delta":
         from backend.core.delta_execution import validate_launch
@@ -195,7 +190,7 @@ async def _runpod(job_id: str, workspace: Path, specs) -> None:
             ledger=CampaignLedger(job.job_dir(workspace) / "runpod_spend.json",
                                   cap_usd=job.runpod_budget_usd or 5.0),
             job_id=job_id, job_dir=job.job_dir(workspace), specs=specs,
-            patch_path=workspace.parent / "scripts" / "anm-oxdna-cuda13.patch",
+            patch_path=Path(__file__).resolve().parents[2] / "tools/oxdna_memory/adaptive-neighbor-lists.patch",
             result_dir=job.job_dir(workspace), on_pod_created=pod_created,
         )
         job = OxdnaJob.load(job_id, workspace)

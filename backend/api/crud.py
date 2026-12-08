@@ -222,8 +222,8 @@ def _design_for_export(*, geometry_required=True) -> Design:
     if any(s.is_reference for s in d.strands):
         d = d.model_copy(update={"strands": d.active_strands()})
     if geometry_required:
-        from backend.api.corner_background import require_validated
-        require_validated(d)
+        from backend.api.corner_background import geometry_review_advisory
+        geometry_review_advisory(d)
     return d
 
 

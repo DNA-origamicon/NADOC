@@ -43,7 +43,8 @@ export function gpuOptionView(row) {
     key: row.key,
     label: row.label,
     vram: `${row.vram_gb} GB`,
-    price: `$${row.usd_per_hour}/hr${row.live_price ? '' : '*'}`,
+    price: row.engine === 'oxdna' && !(row.usd_per_hour > 0)
+      ? 'Unknown' : `$${row.usd_per_hour}/hr${row.live_price ? '' : '*'}`,
     time: formatRelaxTime(row.relax_hours),
     cost: formatCost(row.est_cost),
     nsday: row.ns_day != null ? `${row.ns_day} ns/day` : '',
@@ -126,7 +127,7 @@ export function renderJobOptionRows(gpus, selectedKey = null, { budgetUsd = null
         `<span><span style="color:${eligible ? '#c9d1d9' : '#f85149'};font-weight:${sel ? 600 : 400}">${_esc(v.label)}</span> ` +
         `<span style="color:#6e7681;font-size:9px">${v.vram}</span> ` +
         `<span style="color:${v.stock.color};font-size:9px">● ${v.stock.text}</span>` +
-        (i === 0 && eligible
+        (i === 0 && eligible && row.estimate_available !== false
           ? ' <span style="color:#58a6ff;font-size:9px">best value</span>'
           : '') +
         (!eligible

@@ -12,6 +12,7 @@ import asyncio
 import contextlib
 import json
 import os
+import re
 import shlex
 import tarfile
 import tempfile
@@ -49,6 +50,7 @@ class OxdnaGpuTarget:
     cuda_arch: str
 
 
+# Historical labels only, never an eligibility allowlist. Probe actual hardware.
 GPU_TARGETS: tuple[OxdnaGpuTarget, ...] = (
     OxdnaGpuTarget("NVIDIA H200", "H200", "90"),
     OxdnaGpuTarget(
@@ -58,12 +60,13 @@ GPU_TARGETS: tuple[OxdnaGpuTarget, ...] = (
 
 
 def target_for_gpu(gpu_id: str) -> OxdnaGpuTarget:
-    """Resolve only GPUs architecturally equivalent to Alpine's first targets."""
+    """Accept any provider GPU ID; detect its actual architecture on the allocated host."""
+    if not isinstance(gpu_id, str) or not gpu_id.strip():
+        raise RunpodOxdnaError("Select a GPU")
     for target in GPU_TARGETS:
         if target.gpu_id == gpu_id:
             return target
-    supported = ", ".join(t.gpu_id for t in GPU_TARGETS)
-    raise RunpodOxdnaError(f"unsupported GPU {gpu_id!r}; expected one of: {supported}")
+    return OxdnaGpuTarget(gpu_id, gpu_id, "auto")
 
 
 class CampaignLedger:
@@ -173,10 +176,10 @@ def engine_dir(cuda_arch: str, mobile_gold: bool = False) -> str:
 
 def render_build_script(cuda_arch: str, patch_remote_path: str, mobile_gold: bool = False) -> str:
     """Persist a host-portable build: later pods may have different CPU features."""
-    if cuda_arch not in {"90", "120"}:
+    if not re.fullmatch(r"[0-9]{2,3}", cuda_arch):
         raise RunpodOxdnaError(f"unsupported CUDA architecture sm_{cuda_arch}")
     install = engine_dir(cuda_arch, mobile_gold)
-    source = f"{REMOTE_ROOT}/source-{OXDNA_REV}" + (f"-gold-{_gold_build_id()}" if mobile_gold else "")
+    source = f"{REMOTE_ROOT}/source-{OXDNA_REV}-sm{cuda_arch}" + (f"-gold-{_gold_build_id()}" if mobile_gold else "")
     gold_patch = f'python3 {REMOTE_ROOT}/mobile_gold/patch_engine.py "$source_dir"\npython3 {REMOTE_ROOT}/mobile_gold/patch_mixed.py "$source_dir"' if mobile_gold else ""
     q = shlex.quote
     return f"""#!/usr/bin/env bash
@@ -195,7 +198,10 @@ for cuda_bin in /usr/local/cuda/bin /usr/local/cuda-12.8/bin /usr/local/cuda-12.
   if [ -x "$cuda_bin/nvcc" ]; then export PATH="$cuda_bin:$PATH"; break; fi
 done
 command -v nvcc >/dev/null || {{ echo 'FATAL: nvcc missing' >&2; exit 20; }}
-if [ ! -d "$source_dir/.git" ]; then git clone {q(OXDNA_URL)} "$source_dir"; fi
+if [ ! -d "$source_dir/.git" ]; then
+  git init "$source_dir"
+  git -C "$source_dir" remote add origin {q(OXDNA_URL)}
+fi
 git -C "$source_dir" fetch --depth 1 origin {q(OXDNA_REV)}
 git -C "$source_dir" checkout --detach {q(OXDNA_REV)}
 git -C "$source_dir" reset --hard {q(OXDNA_REV)}
@@ -210,7 +216,7 @@ git -C "$source_dir" apply {q(REMOTE_ROOT + "/physics-corrections.patch")}
 {gold_patch}
 cmake -S "$source_dir" -B "$source_dir/build-sm{cuda_arch}" \
   -DCMAKE_BUILD_TYPE=Release -DCUDA=ON -DCMAKE_CUDA_ARCHITECTURES={cuda_arch} -DNATIVE_COMPILATION=OFF
-cmake --build "$source_dir/build-sm{cuda_arch}" -j"$(nproc)" --target oxDNA DNAnalysis
+cmake --build "$source_dir/build-sm{cuda_arch}" -j"${{NADOC_OXDNA_BUILD_JOBS:-8}}" --target oxDNA DNAnalysis
 mkdir -p "$install/bin" "$install/lib"
 install -m 0755 "$source_dir/build-sm{cuda_arch}/bin/oxDNA" "$install/bin/oxDNA"
 install -m 0755 "$source_dir/build-sm{cuda_arch}/bin/DNAnalysis" "$install/bin/DNAnalysis"
@@ -469,7 +475,7 @@ async def fetch_job_results(
 async def run_prepared_job_on_pod(
     *,
     client: RunpodClient,
-    network_volume_id: str,
+    network_volume_id: str | None,
     target: OxdnaGpuTarget,
     quoted_rate_usd_per_hour: float,
     ledger: CampaignLedger,
@@ -538,6 +544,11 @@ async def run_prepared_job_on_pod(
             await conn.connect()
             remote = ""
             try:
+                from backend.core.oxdna_gpu_catalog import compute_arch
+                capability = await conn.run("nvidia-smi --query-gpu=compute_cap --format=csv,noheader", timeout=30)
+                if capability.rc:
+                    raise RunpodOxdnaError(f"GPU capability probe failed: {capability.stderr}")
+                target = replace(target, cuda_arch=compute_arch(capability.stdout))
                 if on_update:
                     on_update("staging prepared job and adaptive-memory source patch")
                 remote = await stage_prepared_job(
@@ -549,6 +560,9 @@ async def run_prepared_job_on_pod(
                 built = await conn.run(
                     f"bash {shlex.quote(remote + '/build_engine.sh')}", timeout=2400
                 )
+                result_dir.mkdir(parents=True, exist_ok=True)
+                (result_dir / "build.stdout.log").write_text(built.stdout)
+                (result_dir / "build.stderr.log").write_text(built.stderr)
                 if built.rc != 0:
                     raise RunpodOxdnaError(
                         f"remote oxDNA build failed ({built.rc}): "
