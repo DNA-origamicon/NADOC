@@ -689,7 +689,9 @@ def set_design_branch(d: Design, *, expected_revision: int | None = None,
         if expected_source is not None and s.design is not expected_source:
             raise HTTPException(409, detail="Document changed while the branch operation was being prepared.")
         _assert_photoproduct_dependencies(d)
-        _assert_occupancy(d, s.design)
+        # Navigation may inspect a legacy branch with orphan skips; it is not
+        # authoring approval. Validation still fails, and edits must repair it.
+        _assert_occupancy(d, s.design, check_skips=False)
         if s.design is None or s.design.id != d.id:
             s.workspace_heads.clear()
         s.history.clear()
@@ -719,8 +721,8 @@ def redo_depth() -> int:
         return len(_session().redo)
 
 
-def _assert_occupancy(design: Design | None, before: Design | None = None) -> None:
-    """Reject edits that make any (helix, bp, direction) slot hold more than one base.
+def _assert_occupancy(design: Design | None, before: Design | None = None, *, check_skips=True) -> None:
+    """Reject duplicate nucleotide ownership and skips without a DNA domain.
 
     Every helix position + bp + direction is one nucleotide of one strand. A
     design that already violates this (e.g. an old import) may be inspected,
@@ -730,6 +732,15 @@ def _assert_occupancy(design: Design | None, before: Design | None = None) -> No
     """
     if design is None:
         return
+    if check_skips:
+        from backend.core.skip_occupancy import empty_skip_sites
+        sites = empty_skip_sites(design)
+        if sites:
+            raise HTTPException(422, detail={
+                "code": "skip_on_empty_location",
+                "message": "Every skip requires at least one scaffold or staple domain. Remove orphan skips before publishing this edit.",
+                "sites": sites[:20], "count": len(sites),
+            })
     from backend.core.occupancy import occupancy_conflicts
 
     conflicts, total = occupancy_conflicts(design, limit=5)
@@ -921,8 +932,8 @@ def encode_design_snapshot(design: Design) -> tuple[str, int]:
     raw = stripped.model_dump_json(exclude={"repair_draft"}).encode("utf-8")
     # Interactive edits write both pre- and post-state snapshots. Level 3 keeps
     # nearly all of gzip's size reduction while taking roughly one third of the
-    # CPU time of level 6 on Voltron-scale designs; eviction is governed by the
-    # uncompressed byte budget, so this does not weaken history limits.
+    # CPU time of level 6 on Voltron-scale designs. Optional recovery retention
+    # is bounded separately by encoded bytes; execution/memory limits are separate.
     # Recovery bytes are part of pinned assembly source revisions. Identical
     # recorded inputs must not acquire different source digests from gzip time.
     gz = gzip.compress(raw, compresslevel=3, mtime=0)
@@ -938,13 +949,9 @@ def decode_design_snapshot(payload_b64: str) -> Design:
 
 
 def _evict_oldest_payloads_if_over_budget(design: Design) -> None:
-    """Compatibility no-op: canonical feature snapshots are never discarded.
+    """Compatibility hook; new recording uses copy-on-write checkpoint retention.
 
-    This hook used to clear the oldest payloads after 5 MB, leaving visible
-    feature rows whose Revert action returned HTTP 410. That violates the UI's
-    history contract. Response-size control now happens only on serialized
-    mutation responses; the server and saved ``.nadoc`` document keep every
-    recovery payload.
+    Do not mutate a shared design or its undo/loadout histories here.
     """
     return None
 
@@ -971,9 +978,9 @@ def mutate_with_feature_log(
     ``fn`` runs.  This is the revert target for
     ``POST /design/features/{index}/revert``.
 
-    Snapshot bodies remain in canonical state so every entry stays revertable.
-    Mutation responses may omit older bodies on the wire, but the browser
-    merges its cached copies before persistence.
+    Replayable recipes retain bounded optional recovery checkpoints; missing
+    bodies are reconstructed from the complete input history. Legacy recovery
+    bodies remain intact when no native reconstruction path is available.
 
     Returns ``(design, validation_report, snapshot_entry)``.  Raises HTTP 404
     if no active design and no explicit ``initial_design`` was supplied. The
@@ -1053,7 +1060,9 @@ def mutate_with_minor_log(
         s = _session()
         if s.design is None:
             raise HTTPException(status_code=404, detail="No active design.")
-        _assert_active_loadout_editable(s.design)
+        from backend.core.simulation_presentation import presentation_command
+        if not presentation_command(op_subtype, params):
+            _assert_active_loadout_editable(s.design)
         return record_minor(s, op_subtype, label, params, fn)
 
 

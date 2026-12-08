@@ -145,6 +145,29 @@ def test_capture_rejects_over_budget_input_without_mutation():
     assert design == before
 
 
+def test_production_capture_accepts_large_inputs_and_keeps_mutable_isolation():
+    design = imported_history()
+    params = design.feature_log[0].children[0].params
+    params['large_points'] = list(range(40_000))
+    params['large_text'] = 'A' * 600_000
+    isolated = capture(design)
+    copied = isolated.feature_log[0].children[0].params
+    assert copied == params
+    copied['large_points'][0] = -1
+    assert params['large_points'][0] == 0
+
+
+def test_production_proof_has_no_history_row_ceiling():
+    design = imported_history()
+    last = design.feature_log[0].children[-1]
+    design.feature_log[0].children.extend(
+        last.model_copy(update={'id': f'repeat-{i}'}) for i in range(4000))
+    result = verify(design)
+    assert result['status'] == 'reproduced_import'
+    limited = assess_part_history(design, max_entries=10, execute=execute, dependencies=dependencies)
+    assert limited['issues'][-1]['code'] == 'entry_limit'
+
+
 def test_typed_dependencies_do_not_conflate_equal_ids_and_support_suffix_invalidation():
     index = DependencyIndex()
     helix, strand = Resource("helix", "same"), Resource("strand", "same")

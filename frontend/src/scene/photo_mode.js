@@ -52,6 +52,7 @@ import { renderSilhouetteHighlights } from './silhouette_highlight.js'
 
 import { drawSceneAnnotations, syncSceneAnnotations } from './annotation_overlay.js'
 import * as THREE from 'three'
+import { installBoundedMeshDraws } from '../viewer/bounded_mesh_draws.js'
 import { assertPlacementExportSafe } from '../viewer/placement_scene_guard.js'
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
 import { RenderPass }     from 'three/addons/postprocessing/RenderPass.js'
@@ -1180,6 +1181,7 @@ export function createPhotoMode(sceneCtx) {
     const offRenderer = new THREE.WebGLRenderer({
       canvas: offCanvas, antialias: true, alpha: true, preserveDrawingBuffer: true,
     })
+    installBoundedMeshDraws(offRenderer)
     offRenderer.setPixelRatio(1)
     offRenderer.toneMapping         = THREE.ACESFilmicToneMapping
     offRenderer.toneMappingExposure = _settings.exposure

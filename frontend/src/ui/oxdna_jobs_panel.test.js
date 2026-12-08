@@ -1660,6 +1660,27 @@ describe('initOxdnaJobsPanel — production buttons + flexibility map', () => {
     await vi.waitFor(() => expect(run.disabled).toBe(false))
   })
 
+  it('clears warnings with the geometry receipt and rejects a late stale poll', async () => {
+    const job = { job_id: 'receipt', design_source_path: 'A.nadoc', status: 'done',
+      out_of_date: true, created_at: 1, stages: relaxStages() }
+    api.listOxdnaJobs.mockResolvedValue([job])
+    const panel = initOxdnaJobsPanel({ getWorkspacePath: () => 'A.nadoc' })
+    await panel.refresh()
+    const warnings = () => $('oxdna-jobs-list').textContent.includes('⚠')
+    expect(warnings()).toBe(true)
+    let finish
+    api.listOxdnaJobs.mockImplementationOnce(() => new Promise(resolve => { finish = resolve }))
+    const pending = panel.refresh()
+    await flush()
+    window.dispatchEvent(new CustomEvent('nadoc:design-changed', { detail: {
+      simulation_freshness: { oxdna: { receipt: { out_of_date: false } } },
+    } }))
+    expect(warnings()).toBe(false)
+    finish([job])
+    await pending
+    expect(warnings()).toBe(false)
+  })
+
   it('polling cannot erase an in-flight start or restore the old Run control after success', async () => {
     const job = { job_id: 'slow-start', design_source_path: 'A.nadoc', status: 'queued',
       created_at: 1, current_stage_idx: 0, backend: 'CPU', parent_job_id: 'parent',

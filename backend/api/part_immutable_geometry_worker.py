@@ -68,15 +68,14 @@ def _project(source_bytes, operation_bytes):
         previous = selected(entry, header['expected_kind'], header['expected_feature_id'])
         values = normalize(header['expected_kind'], previous, request.params)
         operation['request'] = request.model_copy(update={'params': values}).model_dump(mode='json')
-    deadline = monotonic() + .025
     admit_source(private)
     from backend.core.part_capture_graph import GraphBudget
-    budget = GraphBudget(max_nodes=30_000, max_bytes=2_000_000,
-                        seconds=max(0, deadline - monotonic()), clock=monotonic)
+    budget = GraphBudget(max_nodes=None, max_bytes=None,
+                        seconds=None, clock=monotonic)
     budget.charge(private.view_volumes)
     budget.finish()
     captured = visit_inputs(private, max_nodes=budget.remaining[0], max_bytes=budget.remaining[1],
-        seconds=max(0, deadline - monotonic()), preserve_entry_types=True,
+        seconds=None, preserve_entry_types=True,
         copy_inputs=False, retain_owned=True)
     # Proof capture excludes presentation. Transfer only the reviewed bounded
     # field from this private child source; native publication preserves it.

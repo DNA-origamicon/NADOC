@@ -332,7 +332,11 @@ def test_combined_failure_returns_no_partial_candidate_or_mutation(fake_executor
 
     result = evaluate(source, operation(source, body(diameter_nm=20.0, coating={"count_override": 1})),
                       executor=failing)
-    assert result["status"] in {"failed", "unverified"} and "candidate" not in result
+    if fault == "second_step":
+        assert result["status"] in {"failed", "unverified"} and "candidate" not in result
+    else:
+        assert result["status"] == "ready", result
+        assert all(not row.get("post_state_gz_b64") for row in result["candidate"]["feature_log"])
     assert source.model_dump_json() == before
     assert fake_executor.calls[0][0] == "nanoparticle-create"
 

@@ -69,7 +69,8 @@ def evaluate_file(raw, operation):
 def _read_request(input_name, input_size):
     source = SharedMemory(name=input_name)
     try:
-        if (type(input_size) is not int or not 0 < input_size <= MAX_INPUT_BYTES
+        if (type(input_size) is not int or input_size <= 0
+                or (MAX_INPUT_BYTES is not None and input_size > MAX_INPUT_BYTES)
                 or input_size > source.size):
             raise ValueError("Invalid recipe worker input size")
         # Drop the temporary view before close; pickle creates independent raw

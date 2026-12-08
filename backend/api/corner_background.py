@@ -97,6 +97,13 @@ def ensure(design, *, retry=False):
     if not retry and status in (*COMPLETE_STATUSES, "issues"):
         cancel_document(get_current_doc())
         return key
+    if not retry:
+        from backend.core.corner_solved_projection import reuse_status
+        reused = reuse_status(design, key)
+        if reused is not None:
+            save(key, reused)
+            cancel_document(get_current_doc())
+            return key
     doc = get_current_doc()
     with _lock:
         old = _jobs.get(doc)
@@ -132,7 +139,7 @@ def cancel_document(doc):
             job.cancelled.set()
 
 
-def display(design):
+def display(design, *, compact=False):
     key = ensure(design)
     if key is None:
         return None
@@ -149,6 +156,11 @@ def display(design):
 
     from backend.core.scaffold_corner_preservation import source_key
     packet = value.get("geometry")
+    display_cache = None
+    if not packet:
+        from backend.api.display_result_cache import DisplayResult
+        display_cache = DisplayResult(design, route="corner-loadout", corner_key=key, status=value.get("status"), compact=compact)
+        packet = display_cache.load()
     if not packet:
         native_corners = source_key(design) is not None
         if native_corners:
@@ -158,6 +170,12 @@ def display(design):
             from backend.api.corner_projection_worker import prepare_corner_display_pair
             prepare_corner_display_pair(design, include_straight=False)
         packet = geometry(design, native_corners=native_corners)
+    if compact and 'nucleotides' in packet:
+        from backend.core.design_geometry import _compact_geometry_from_nucleotides
+        packet = {**packet, 'nucleotides_compact': _compact_geometry_from_nucleotides(packet['nucleotides'])}
+        packet.pop('nucleotides')
+    if display_cache is not None and display_cache.status != 'hit':
+        display_cache.save(packet)
     return {**packet, "corner_background": summary(key, value)}
 
 

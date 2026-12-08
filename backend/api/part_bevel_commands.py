@@ -142,5 +142,7 @@ def build(design, params):
     # Construction axes/deformation frames remain unchanged. Occupied domains
     # determine displayed/exported material, avoiding a bend reparameterization.
     updated = design.copy_with(strands=strands, crossovers=crossovers, forced_ligations=ligations)
+    from backend.core.skip_occupancy import prune_cut_skips
+    updated = prune_cut_skips(updated, selected)
     require_unique_occupancy(updated)
     return updated, MutationReport()

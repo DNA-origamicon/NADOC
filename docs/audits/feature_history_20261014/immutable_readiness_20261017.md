@@ -1,5 +1,12 @@
 # S30/U59 — Bounded sealed readiness
 
+> **Superseded production-budget guidance (December 8, 2026).** This historical
+> document does not authorize retaining or reinstating fixed production capture,
+> size, history-count or elapsed-time refusals. Follow the user correction in
+> [CLAUDE.md](../../../CLAUDE.md#verification-law). “Preserve unchanged budgets” instructions
+> below are withdrawn as production requirements; historical measurements remain
+> evidence only. Development-test resource controls remain separate.
+
 Delivered October 17, 2026 against HEAD `96ab701e`; unrelated dirty changes preserved.
 S30 implements exactly the readiness GET selected by the current handoff. S29's
 strict 403 was an implementation gap; the closed dispatcher now admits that GET.

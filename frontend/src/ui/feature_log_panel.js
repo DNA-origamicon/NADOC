@@ -370,11 +370,28 @@ export function initFeatureLogPanel(store, { api, onEditFeature, onEditSweep, on
     thumb.style.top = '0px'
   }
 
+  let _simulationLoadouts = [], _simulationDesignId = null, _simulationRequest = 0
+  async function _refreshSimulationLoadouts() {
+    if (!api.getSimulationLoadouts || _isAssemblyPartMode() || !_latestDesign) return
+    const designId = _latestDesign.id, request = ++_simulationRequest
+    if (_simulationDesignId !== designId) _simulationLoadouts = []
+    _simulationDesignId = designId
+    try {
+      const result = await api.getSimulationLoadouts()
+      if (request !== _simulationRequest || _latestDesign?.id !== designId) return
+      _simulationLoadouts = result?.simulation_loadouts || []
+      _renderLoadoutControls()
+    } catch { /* The authored loadouts remain available if job storage is offline. */ }
+  }
+  window.addEventListener('nadoc:sim-jobs-changed', () => void _refreshSimulationLoadouts())
+
   function _currentLoadouts() {
     const design = _latestDesign
-    const loadouts = design?.loadouts ?? []
-    if (loadouts.length) return loadouts
-    return [{ id: '__implicit_loadout_1__', name: 'Loadout 1' }]
+    if (design?.id && _simulationDesignId !== design.id) void _refreshSimulationLoadouts()
+    const loadouts = design?.loadouts?.length ? design.loadouts : [{ id: '__implicit_loadout_1__', name: 'Loadout 1' }]
+    const registered = new Set(loadouts.map(l => `${l.simulation_engine}:${l.simulation_job_id}`))
+    return [...loadouts, ...(_isAssemblyPartMode() ? [] : _simulationLoadouts).filter(l =>
+      !registered.has(`${l.simulation_engine}:${l.simulation_job_id}`))]
   }
 
   function _activeLoadoutId() {

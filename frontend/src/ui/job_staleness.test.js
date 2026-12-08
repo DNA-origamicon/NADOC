@@ -7,7 +7,7 @@ vi.mock('../api/client.js', () => ({ selectLoadout: vi.fn(), lastErrorMessage: (
 import { showConfirm } from './primitives/confirm.js'
 import { showToast, showPersistentToast } from './toast.js'
 import * as api from '../api/client.js'
-import { jobOutOfDate, ensureJobCurrent, restoreSubmittedDesign } from './job_staleness.js'
+import { jobOutOfDate, ensureJobCurrent, restoreSubmittedDesign, jobStalenessTitle } from './job_staleness.js'
 
 describe('jobOutOfDate', () => {
   it('reflects the backend flag', () => {
@@ -110,4 +110,16 @@ describe('restoreSubmittedDesign', () => {
     expect(await restoreSubmittedDesign({ job: { job_id: 'stale', out_of_date: true }, rollFn })).toBe(false)
     expect(rollFn).not.toHaveBeenCalled()
   })
+})
+
+
+it('identifies the saved loadout and one-based feature entry without claiming a history match', () => {
+  const title = jobStalenessTitle({input_design_origin: {
+    loadout_name: 'Simulation · Nvidia_v9', feature_index: 79,
+    feature_label: 'Assign staple sequences', feature_id: 'job-only',
+    feature_in_current_history: false, loadout_exists: false,
+  }})
+  expect(title).toContain('Simulation · Nvidia_v9, F80: Assign staple sequences')
+  expect(title).toContain('not in the current feature history')
+  expect(title).toContain('created when opened')
 })

@@ -14,6 +14,7 @@ import { makeViewportControls, attachNavigationGestures, applyNavigationPreferen
 import { screenPlaneCameraUp } from '../scene/camera_basis.js'
 import { attachTrajectoryRenderClock } from '../ui/trajectory_render_clock.js'
 import { installPlacementSceneGuard, assertPlacementExportSafe } from './placement_scene_guard.js'
+import { installBoundedMeshDraws } from './bounded_mesh_draws.js'
 
 import { readPreferences, SETTINGS_EVENT } from '../settings/preferences.js'
 
@@ -27,6 +28,7 @@ export function initScene(canvas, { pixelRatioCap = 2, pauseWhenHidden = false, 
   function _h() { return container.clientHeight || window.innerHeight }
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: displayPreferences?.antialias ?? true, alpha: true, stencil: true })
+  installBoundedMeshDraws(renderer)
   renderer.setSize(_w(), _h())
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, pixelRatioCap))
   renderer.setClearColor(0x000000, 0)

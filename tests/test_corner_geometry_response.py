@@ -9,7 +9,7 @@ def test_partial_corner_response_preserves_unrequested_viewer_helices(monkeypatc
     design = create_empty_part('response-contract', 'HONEYCOMB')
     monkeypatch.setattr(crud.design_state, 'get_or_404', lambda: design)
     records = [{'helix_id': 'changed'}, {'helix_id': 'retained'}]
-    monkeypatch.setattr(corner_background, 'display', lambda _: {
+    monkeypatch.setattr(corner_background, 'display', lambda _, **kwargs: {
         'nucleotides': records, 'helix_axes': [],
     })
     response = crud.get_geometry(apply_deformations=True, helix_ids='changed', measured_positioning=True)

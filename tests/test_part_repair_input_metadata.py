@@ -162,7 +162,7 @@ def test_child_cannot_promote_snapshot_source_contract_by_carrying_its_parameter
 
 
 @pytest.mark.parametrize("scope", ["rows", "child_rows", "bytes", "nodes", "history_cursor"])
-def test_explicit_inspection_has_bounded_capture(document, scope):
+def test_inspection_accepts_large_inputs_but_rejects_ambiguous_or_historical_targets(document, scope):
     source = state.get_or_404()
     if scope == "rows":
         source.feature_log *= 4001
@@ -175,9 +175,12 @@ def test_explicit_inspection_has_bounded_capture(document, scope):
         source.feature_log[0].params["_generator"] = [0] * 10_001
     else:
         source.feature_log_cursor = 0
-    with pytest.raises(HTTPException) as error:
+    if scope in {"bytes", "nodes"}:
         metadata.inspect_inputs(selection())
-    assert error.value.status_code == (409 if scope == "history_cursor" else 413)
+    else:
+        with pytest.raises(HTTPException) as error:
+            metadata.inspect_inputs(selection())
+        assert error.value.status_code == (409 if scope == "history_cursor" else 422)
 
 
 def test_http_target_schema_forbids_caller_supplied_definitions(document):

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { editorStore } from './store.js'
 import { createFeatureLogStore } from './feature_log_store.js'
-import { featureLogAPI, fetchDesign, resetRevisionWatermark } from './api.js'
+import { featureLogAPI, fetchDesign, resetRevisionWatermark, deleteFeature } from './api.js'
 
 vi.mock('../shared/broadcast.js', () => ({ nadocBroadcast: { emit: vi.fn() } }))
 vi.mock('../shared/doc_id.js', () => ({ getDocId: () => 'editor-doc', docHeaders: () => ({ 'X-NADOC-Doc': 'editor-doc' }), docHeadersFor: id => ({ 'X-NADOC-Doc': id }) }))
@@ -55,4 +55,15 @@ describe('cadnano shared feature log', () => {
       .rejects.toMatchObject({ status: 409, detail: { code: 'SOURCE_CHANGED' } })
     expect(fetch.mock.calls[0][1].signal).toBe(signal)
   })
+})
+
+it('history rebuild requests do not lock the cadnano editor while awaiting a response', async () => {
+  let finish
+  vi.stubGlobal('fetch', vi.fn(() => new Promise(resolve => { finish = resolve })))
+  editorStore.setState({ loading: false, design: design() })
+  const operation = deleteFeature(0)
+  expect(editorStore.getState().loading).toBe(false)
+  finish(respond({ design: design(), revision: 8 }))
+  await operation
+  expect(editorStore.getState().loading).toBe(false)
 })

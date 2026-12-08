@@ -1,3 +1,4 @@
+import { quietHistoryRequest } from '../api/history_request_policy.js'
 import { createSequenceWork } from '../api/sequence_work.js'
 /**
  * Minimal API client for the cadnano editor.
@@ -102,7 +103,7 @@ export function getSyncDebugState() {
 export function onSyncEvent(fn) { _syncListeners.add(fn); return () => _syncListeners.delete(fn) }
 
 async function _request(method, path, body, { docId, signal, onError, skipGeometry = true } = {}) {
-  editorStore.setState({ loading: true })
+  if (!quietHistoryRequest(method, path)) editorStore.setState({ loading: true })
   _inFlight++
   const opts = {
     method, signal,

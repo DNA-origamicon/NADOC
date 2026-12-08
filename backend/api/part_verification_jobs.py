@@ -19,7 +19,7 @@ from backend.core.part_verification_capture import CaptureLimit
 _lock = Lock()
 _jobs = OrderedDict()
 MAX_RESULTS = 8
-TIME_BUDGET = 5.0
+TIME_BUDGET = None
 POLL_SECONDS = 0.05
 
 
@@ -57,13 +57,13 @@ def _dispose(job, worker, design_id, *, status_lock=None):
 
 def supervise(job, design, worker_factory, seconds, *, status_lock=None, source_matches=None):
     """Own one admitted child through reaping; return a revision-bound result."""
-    deadline = monotonic() + seconds
+    deadline = None if seconds is None else monotonic() + seconds
     worker = None
 
     def checkpoint():
         if job.cancelled.is_set():
             raise Stopped("cancelled")
-        if monotonic() >= deadline:
+        if deadline is not None and monotonic() >= deadline:
             raise Stopped("time_limit")
         matches = source_matches() if source_matches is not None else state.verification_source_matches(
             job.doc, job.source(), job.revision, blocking=False,
@@ -85,7 +85,7 @@ def supervise(job, design, worker_factory, seconds, *, status_lock=None, source_
         worker.start()
         while True:
             checkpoint()
-            ready = worker.wait(min(POLL_SECONDS, max(0, deadline - monotonic())))
+            ready = worker.wait(POLL_SECONDS if deadline is None else min(POLL_SECONDS, max(0, deadline - monotonic())))
             checkpoint()
             if ready:
                 result = worker.result()

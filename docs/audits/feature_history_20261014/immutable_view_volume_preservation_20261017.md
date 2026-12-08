@@ -1,5 +1,12 @@
 # S32/U60 — Bounded geometry-only view-volume preservation
 
+> **Superseded production-budget guidance (December 8, 2026).** This historical
+> document does not authorize retaining or reinstating fixed production capture,
+> size, history-count or elapsed-time refusals. Follow the user correction in
+> [CLAUDE.md](../../../CLAUDE.md#verification-law). “Preserve unchanged budgets” instructions
+> below are withdrawn as production requirements; historical measurements remain
+> evidence only. Development-test resource controls remain separate.
+
 October 17, 2026. Delivered against unchanged HEAD `96ab701e`; unrelated dirty
 worktree changes preserved. S31's populated-view read acceptance is now complete.
 This is one-field preservation/lifecycle acceptance, not FH-28 closure.

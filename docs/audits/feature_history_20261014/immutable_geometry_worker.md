@@ -1,5 +1,12 @@
 # Immutable native extrusion worker
 
+> **Superseded production-budget guidance (December 8, 2026).** This historical
+> document does not authorize retaining or reinstating fixed production capture,
+> size, history-count or elapsed-time refusals. Follow the user correction in
+> [CLAUDE.md](../../../CLAUDE.md#verification-law). “Preserve unchanged budgets” instructions
+> below are withdrawn as production requirements; historical measurements remain
+> evidence only. Development-test resource controls remain separate.
+
 U46, October 17, 2026. FH-28 checkpoint 2; no milestone closed. This completes
 private worker evaluation on the U45 storage scope. Live publication, undo and
 ordinary editor integration remain the next boundary, not a claimed delivery.

@@ -149,10 +149,33 @@ def verify_document(design):
     return state
 
 
+def branch_metadata(entries):
+    """Read branch-local edits without certifying a legacy wrapper's lineage.
+
+    Frozen simulation snapshots can predate document-operation recording. Their
+    source branch identifiers need not form a complete wrapper journal. Preserve
+    that journal, and leave full wrapper verification to verify_document/replay.
+    Only the explicit metadata transitions are needed to restore this branch.
+    """
+    metadata = []
+    for raw in entries:
+        entry = DocumentOperation.model_validate(raw)
+        if entry.kind == 'document-metadata':
+            p = entry.params
+            _keys(p, {'before', 'changes'})
+            if not p['changes'] or set(p['changes']) - METADATA_FIELDS or set(p['before']) != set(p['changes']):
+                raise ValueError('Invalid document metadata operation')
+            metadata.append(deepcopy(p))
+        elif entry.kind == 'loadout-select' or (
+                entry.kind == 'loadout-delete' and entry.params.get('target_recipe') is not None):
+            metadata = deepcopy(entry.params['target_metadata'])
+    return metadata
+
+
 def selection_inputs(target_id, restored, *, save_current):
     return {'id': target_id, 'save_current': save_current,
             'target_recipe': recipe_inputs(restored),
-            'target_metadata': replay(restored.document_history)['metadata']}
+            'target_metadata': branch_metadata(restored.document_history)}
 
 
 def deletion_inputs(identity, before, after):

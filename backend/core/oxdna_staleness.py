@@ -11,9 +11,8 @@ The legacy v4 fingerprint covers a partial set of build inputs — topology
 (strands + crossovers + ligations + extensions + overhangs), sequences (carried on
 the strands), and geometry SOURCES (helices + deformations; loop/skips live inside
 the strands). It omits cluster/nucleotide transforms and ordinary attached
-proteins, although preparation can consume them. Preserve this version for old
-guards and snapshots, but never treat matching v4 hashes as complete physical
-freshness. ``physical_input_freshness`` exposes that limited evidence explicitly;
+proteins, although preparation can consume them. The v5 projection additionally excludes explicit presentation fields; neither
+v4 nor v5 equality establishes complete physical freshness. ``physical_input_freshness`` exposes that limited evidence explicitly;
 engine-specific consumed-input receipts require separate qualification.
 Editor-only reference geometry is projected out for the same reason: every
 simulation preparer removes it before writing its frozen design snapshot.
@@ -29,7 +28,7 @@ import weakref
 from backend.core.models import Design
 
 # Legacy partial projection; fields absent here are not necessarily nonphysical.
-# Do not expand v4 in place or infer a complete current verdict from equality.
+# v5 removes presentation fields only; do not infer complete freshness from equality.
 _FINGERPRINT_FIELDS = {
     "helices",
     "strands",
@@ -42,7 +41,7 @@ _FINGERPRINT_FIELDS = {
     "photoproduct_junctions",
 }
 
-_FINGERPRINT_VERSION = "v4"
+_FINGERPRINT_VERSION = "v5"
 
 # Job cards ask for the current fingerprint on every status refresh.  Serialising a
 # multi-thousand-strand design can take seconds (and holds the GIL), so doing the same
@@ -56,7 +55,7 @@ _CURRENT_FP_CACHE_LOCK = threading.Lock()
 
 
 def oxdna_design_fingerprint(design: Design) -> str:
-    """Stable legacy partial-input hash (see the coverage limits above)."""
+    """Stable partial-input hash excluding presentation (coverage limits above)."""
     # Jobs are built from this exact projection.  Hashing the unprojected editor
     # design made a job created from a design with reference backdrop geometry
     # appear stale immediately: the job snapshot contained only active DNA while
@@ -137,6 +136,9 @@ def oxdna_design_fingerprint(design: Design) -> str:
         *payload.get("forced_ligations", []),
     ):
         connection.pop("id", None)
+    from backend.core.simulation_presentation import strip_presentation
+
+    strip_presentation(payload)
     raw = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
     return f"{_FINGERPRINT_VERSION}:{hashlib.sha256(raw).hexdigest()}"
 

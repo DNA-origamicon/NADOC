@@ -1,3 +1,4 @@
+import { quietHistoryRequest } from './history_request_policy.js'
 import { createContextGeometryCache } from './context_geometry.js'
 import { setDocId } from '../shared/doc_id.js'
 import { sidebarStapleGroups } from './staple_groups.js'
@@ -18,7 +19,7 @@ import { createKeyframeActionsAPI } from './keyframe_actions.js'
 import { createZoomVolumeAPI } from './zoom_volume_endpoints.js'
 import { createKeyframeDeletionAPI } from './keyframe_deletion_endpoints.js'
 import { createPresentationCheckpointAPI } from './presentation_checkpoint_endpoints.js'
-import { passiveReadScheduler, isPassiveRead } from './passive_read_scheduler.js'
+import { passiveReadScheduler, isPassiveRead, isInteractiveDocumentRequest } from './passive_read_scheduler.js'
 import { TRAJECTORY_RESPONSE_BYTES } from '../scene/trajectory_memory.js'
 import { getRunDir } from '../ui/run_location_preferences.js'
 import { withCreatingJob } from './sim_job_creation.js'
@@ -80,6 +81,7 @@ function _signalDesignChanged({
   geometryUnchanged = false,
   changedHelixIds = null,
   metadataOnly = false,
+  simulationFreshness = null,
 } = {}) {
   nadocBroadcast.emit('design-changed', {
     geometry_unchanged: geometryUnchanged,
@@ -90,7 +92,7 @@ function _signalDesignChanged({
   // results or restart a renderer owned by a loaded trajectory.
   if (!metadataOnly && typeof window !== 'undefined') {
     window.dispatchEvent(new CustomEvent('nadoc:design-changed', {
-      detail: { geometry_unchanged: geometryUnchanged },
+      detail: { geometry_unchanged: geometryUnchanged, simulation_freshness: simulationFreshness },
     }))
   }
 }
@@ -471,6 +473,7 @@ async function _ensureAssemblySimulation(path, { method = 'GET', timeoutMs = _RE
 }
 
 export function _request(method, path, body, options = {}) {
+  if (quietHistoryRequest(method, path)) options = { ...options, suppressBusy: true }
   const passive = isPassiveRead(method, path)
   if (!passive && !/^\/design(?:\/|\?|$)/.test(path)) return _performRequest(method, path, body, options)
   const version = _documentRequests.capture(), revision = currentRevisionWatermark()
@@ -479,7 +482,7 @@ export function _request(method, path, body, options = {}) {
   return passiveReadScheduler.run(JSON.stringify([docId, version, revision, method, path]),
     () => !_documentRequests.isCurrent(version) ? null
       : _performRequest(method, path, body, passive ? { ...options, signal: undefined } : options),
-    { passive, interactive: options.interactive || (method === 'POST' && (path === '/design/undo' || path === '/design/redo')),
+    { passive, interactive: options.interactive || isInteractiveDocumentRequest(method, path),
       signal: options.signal, current: passive ? current : undefined })
 }
 
@@ -731,13 +734,15 @@ export function _mergeFeatureLogPayloads(incoming, previous, reusedEntryIds = nu
   const bodyKeys = ['design_snapshot_gz_b64', 'pre_state_gz_b64', 'post_state_gz_b64']
   const allowed = reusedEntryIds == null ? null : new Set(reusedEntryIds)
   for (const entry of incoming.feature_log) {
+    // Explicit server eviction is not a slim response: never resurrect old bodies.
+    if (entry.evicted) continue
     if (allowed && !allowed.has(entry.id)) continue
     const prev = prevById.get(entry.id)
     if (!prev) continue
     for (const key of bodyKeys) {
       if (!entry[key] && prev[key]) entry[key] = prev[key]
     }
-    if (!Array.isArray(entry.children) || !Array.isArray(prev.children)) {
+    if (entry.diffs_evicted || !Array.isArray(entry.children) || !Array.isArray(prev.children)) {
       inheritHistoryBodyDigest(entry, prev)
       continue
     }
@@ -767,13 +772,15 @@ export function _mergeFeatureLogPayloads(incoming, previous, reusedEntryIds = nu
  * so a very slow geometry build may still overlap the tail of it.
  */
 async function _backfillFullFeatureLog() {
-  const designId = store.getState().currentDesign?.id
+  const initial = store.getState().currentDesign
+  const designId = initial?.id
+  const loadoutId = initial?.active_loadout_id
   if (!designId) return
   try {
     await whenOperationIdle()
     const full = await _request('GET', '/design/feature-log/full', undefined, { suppressBusy: true })
     const current = store.getState().currentDesign
-    if (!full?.feature_log || !current || current.id !== designId) return
+    if (!full?.feature_log || !current || current.id !== designId || current.active_loadout_id !== loadoutId) return
     // Shallow-clone entries/children (not the array's own objects) so the merge's
     // in-place body assignment below never mutates what's already live in the store.
     const clonedEntries = current.feature_log?.map(e => ({
@@ -806,13 +813,14 @@ async function _applyDesignResponse(json, {
   viewState = null,
 } = {}) {
   if (!json) return null
+  skipGeometry ||= json.geometry_unchanged === true
   if (_isStaleDesignResponse(json)) return json   // superseded by a newer response → skip (rapid-edit race)
   // A cold load (no prior design in this tab) has nothing to merge stripped bodies
   // from below — that's exactly when the background backfill after geometry (below)
   // is needed, rather than the merge silently leaving every body empty.
-  const _wasColdLoad = json.feature_log_payloads_partial && !store.getState().currentDesign
+  const _wasColdLoad = json.feature_log_payloads_partial && (json.feature_log_reset || !store.getState().currentDesign)
   if (json.feature_log_payloads_partial && json.design) {
-    json.design = _mergeFeatureLogPayloads(json.design, store.getState().currentDesign, json.feature_log_reused_entry_ids)
+    json.design = _mergeFeatureLogPayloads(json.design, json.feature_log_reset ? null : store.getState().currentDesign, json.feature_log_reused_entry_ids)
   }
   _designSyncTransient = transient
   const updates = { ...viewState, ..._partRepairResponse.summaryPatch(json) }
@@ -875,6 +883,7 @@ async function _applyDesignResponse(json, {
     if (json.design) _signalDesignChanged({
       geometryUnchanged: true,
       metadataOnly: crossTabMetadataOnly,
+      simulationFreshness: json.simulation_freshness,
     })
     if (json.design) persistDesign({ afterPaint: persistAfterPaint })
     _designSyncTransient = false
@@ -986,6 +995,7 @@ async function _applyDesignResponse(json, {
     geometryUnchanged: skipGeometry,
     changedHelixIds: json.partial_geometry ? (json.changed_helix_ids ?? null) : null,
     metadataOnly: crossTabMetadataOnly,
+    simulationFreshness: json.simulation_freshness,
   })
   // Persist design to localStorage for session recovery on refresh/restart.
   if (json.design && !simulationProjection) persistDesign({ afterPaint: persistAfterPaint })
@@ -1147,7 +1157,7 @@ async function _applyGetDesignResponse(json, metadataOnly) {
   // when the background backfill after this function returns is needed.
   const wasColdLoad = json.feature_log_payloads_partial && !store.getState().currentDesign
   if (json.feature_log_payloads_partial && json.design) {
-    json.design = _mergeFeatureLogPayloads(json.design, store.getState().currentDesign, json.feature_log_reused_entry_ids)
+    json.design = _mergeFeatureLogPayloads(json.design, json.feature_log_reset ? null : store.getState().currentDesign, json.feature_log_reused_entry_ids)
   }
   if (metadataOnly) {
     // A sibling tab told us its mutation cannot affect geometry/topology-derived
@@ -1434,7 +1444,7 @@ export function skipNextResponseDelta() {
 async function _syncClusterOnlyDiff(json) {
   if (_isStaleDesignResponse(json)) return json   // superseded by a newer response → skip (rapid-edit race)
   if (json.feature_log_payloads_partial && json.design) {
-    json.design = _mergeFeatureLogPayloads(json.design, store.getState().currentDesign, json.feature_log_reused_entry_ids)
+    json.design = _mergeFeatureLogPayloads(json.design, json.feature_log_reset ? null : store.getState().currentDesign, json.feature_log_reused_entry_ids)
   }
   const updates = {}
   if (json.design)     updates.currentDesign     = json.design
@@ -1464,7 +1474,7 @@ async function _syncClusterOnlyDiff(json) {
 async function _syncPositionsOnlyDiff(json) {
   if (_isStaleDesignResponse(json)) return json   // superseded by a newer response → skip (rapid-edit race)
   if (json.feature_log_payloads_partial && json.design) {
-    json.design = _mergeFeatureLogPayloads(json.design, store.getState().currentDesign, json.feature_log_reused_entry_ids)
+    json.design = _mergeFeatureLogPayloads(json.design, json.feature_log_reset ? null : store.getState().currentDesign, json.feature_log_reused_entry_ids)
   }
   const state = store.getState()
   const positionsByHelix = json.positions_by_helix
@@ -4266,6 +4276,8 @@ export async function generateDesign(settings, expectedRevision, docId = docHead
   }, onProgress)
 }
 
+export const getSimulationLoadouts = () => _request('GET', '/design/loadouts/simulations', undefined, { suppressBusy: true })
+
 export async function selectLoadout(loadoutId, { saveCurrent = true } = {}) {
   const q = saveCurrent ? '' : '?save_current=false'
   const json = await _request('POST', `/design/loadouts/${loadoutId}/select${q}`)
@@ -5555,7 +5567,7 @@ export async function listSimJobs(designSourcePath = null, showAll = false, { wa
  *  cross the wire twice and be re-encoded in the browser. Resolves to
  *  `{ identityDisposition }` on success, `null` on failure (see store.lastError). */
 export async function openLibraryPart(path, name, { isCancelled = () => false, prepared } = {}) {
-  const json = prepared === undefined ? await _request('POST', '/library/open-part', { path, name }) : prepared
+  const json = prepared === undefined ? await _request('POST', '/library/open-part', { path, name }) : await prepared
   if (isCancelled()) return null
   // Install topology and its matching geometry together; subscribers must not
   // build an intermediate scene (or launch dependent reads) before geometry.

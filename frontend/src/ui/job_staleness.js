@@ -82,3 +82,15 @@ export async function ensureJobCurrent({ job, rollFn, refetch, actionLabel = 'th
   showToast('Protected simulation loadout selected.', 'info')
   return true
 }
+
+/** Navigate to the frozen inputs without claiming an edited history is identical. */
+export function jobStalenessTitle(job) {
+  const base = 'Current design differs from this job’s saved inputs.'
+  const origin = job?.input_design_origin
+  if (!origin) return `${base} View the job’s simulation loadout to see the exact input design.`
+  const feature = Number.isInteger(origin.feature_index) && origin.feature_index >= 0
+    ? `F${origin.feature_index + 1}: ${origin.feature_label || 'Unnamed feature'}` : 'initial state'
+  const absent = origin.feature_id && !origin.feature_in_current_history
+    ? ' That entry is not in the current feature history.' : ''
+  return `${base} Saved state: ${origin.loadout_name}, ${feature}.${absent} Click to view the exact saved loadout${origin.loadout_exists ? '' : ' (created when opened)'}.`
+}

@@ -77,7 +77,7 @@ def place_corner_seams(design, model, links):
     # pool. Serialize this scope so overlapping Corner callers cannot restore
     # each other's process-level thread setting mid-fit.
     with _numerical_lock, threadpool_limits(limits=1, user_api='blas'):
-        _place_corner_seams(design, model, links)
+        return _place_corner_seams(design, model, links)
 
 
 def _place_corner_seams(design, model, links):
@@ -119,6 +119,11 @@ def _place_corner_seams(design, model, links):
     for link in links:
         atomistic._rotate_built_gamma_branch(model.atoms, sugar[_endpoints(link)[1]], angle)
     atomistic._thread_inserts_inline(model.atoms, design)
+    from backend.core.scaffold_corner_preservation import restore_before_fit, _fitting_source
+    preserve_from = _fitting_source.get()
+    if preserve_from is not None:
+        if restore_before_fit(preserve_from, model, links):
+            return True
     link_ids = {link.id for link in links}
     flexible = {a.serial for a in model.atoms if a.crossover_id in link_ids}
     for link in links:

@@ -502,7 +502,7 @@ def _design_response_with_geometry(
         return response
     measured_positioning = measured_display_placement(requested_measured_positioning())
     from backend.api.corner_background import display as corner_display
-    corner = corner_display(design)
+    corner = corner_display(design, compact=compact_deformed)
     if corner is not None:
         return {**_design_response(design, report,
                     preserve_feature_log_id=preserve_feature_log_id,
@@ -1052,6 +1052,10 @@ def _design_replace_response(
     this path is excluded from FL-01's default until that's addressed on its
     own (see memory/project_response_diffing.md, deferred FL item).
     """
+    from backend.core.feature_sequence_effects import only_strand_sequences_changed
+    if only_strand_sequences_changed(prev_design, design):
+        return {**_design_response(design, report, full_feature_log=full_feature_log),
+                "geometry_unchanged": True, "sequence_changed": True}
     protein_move_helices = _protein_constraint_move_helix_ids(prev_design, design)
     if protein_move_helices is not None:
         if trace is not None:
@@ -6819,12 +6823,8 @@ def roll_active_to_job_state(
     report = validate_design(rolled)
     # Branch switch to a job snapshot — "complete historical feature log is
     # restored verbatim" (see docstring); unrelated to the client's cache.
-    resp = _design_response_with_geometry(
-        rolled,
-        report,
-        full_feature_log=True,
-        compact_deformed=True,
-    )
+    from backend.api.routes_design_loadouts import _switch_response
+    resp = _switch_response(rolled, sim_id)
     resp["return_loadout_id"] = last_editable_id
     resp["simulation_loadout_id"] = sim_id
     # Lets the UI proceed without synchronously re-listing every historical job.

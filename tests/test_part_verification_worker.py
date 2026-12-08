@@ -37,6 +37,24 @@ def test_worker_input_is_bounded_before_process_creation(monkeypatch):
         workers.VerificationWorker(create_empty_part("x" * 1000, "SQUARE"))
 
 
+def test_production_transport_accepts_large_input_and_report_and_cleans_scratch():
+    design = create_empty_part('x' * 2_000_001, 'SQUARE')
+    worker = workers.VerificationWorker(design)
+    path = worker._result_path
+    names = [buffer.name for buffer in worker._buffers]
+    original_process = worker._process
+    try:
+        payload = {'status': 'verified', 'issues': [], 'detail': 'x' * 2_000_001}
+        path.write_text(json.dumps(payload))
+        worker._process = SimpleNamespace(is_alive=lambda: False, exitcode=0)
+        assert worker.result() == payload
+    finally:
+        worker._process = original_process
+        worker.close()
+    assert not path.parent.exists()
+    _assert_unlinked(names)
+
+
 def test_oversized_result_becomes_nonverified_diagnostic(monkeypatch):
     monkeypatch.setattr(workers, "MAX_RESULT_BYTES", 256)
     encoded = workers._result_bytes({"status": "verified", "issues": [], "extra": "x" * 1000})

@@ -16,6 +16,8 @@ class PartStructureError(CommandContractError):
 
 
 def require_valid_structure(design, *, checkpoint=None):
+    from backend.core.skip_occupancy import require_occupied_skips
+    require_occupied_skips(design)
     assessment = assess_structure(design, checkpoint=checkpoint)
     if assessment["status"] != "valid":
         raise PartStructureError(assessment)

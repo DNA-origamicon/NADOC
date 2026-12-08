@@ -248,3 +248,17 @@ def test_private_worker_header_binds_exact_edit_target(document, monkeypatch, fi
     assert result["status"] == "unverified"
     assert result["issues"][0]["code"] in {"invalid_capture_context", "source_changed"}
     assert result["native_editable"] is False and "candidate" not in result
+
+
+def test_long_replay_can_publish_without_expiring_its_commit_permit(document, worker, monkeypatch):
+    from backend.api import part_publication_permit as permits
+    real_clock = host().monotonic
+    elapsed = [0.0]
+    clock = lambda: real_clock() + elapsed[0]
+    monkeypatch.setattr(host(), 'monotonic', clock)
+    monkeypatch.setattr(permits, 'monotonic', clock)
+    worker.on_start = lambda item: elapsed.__setitem__(0, 600.0)
+    candidate, report, entry = edit(document)
+    assert candidate is document.design and report.passed
+    assert entry.params['length_bp'] == 18
+    assert worker.instances[-1].closed

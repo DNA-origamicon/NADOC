@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import {
   oxdnaConfigDocument, oxdnaRunpodPlanShape, oxdnaStagePlan, oxdnaWizardPayload, validateOxdnaWizard,
   oxdnaProductionDefaults, oxdnaProductionPayload, oxdnaProductionParents, oxdnaProductionStagePlan, validateOxdnaProductionWizard,
@@ -344,4 +344,23 @@ it('identifies oxDNA and sizes a prepared job before the open design', () => {
   expect(oxdnaRunpodPlanShape({ oxdna_job_id: 'edited', parentJobId: 'parent' }))
     .toMatchObject({ engine: 'oxdna', oxdna_job_id: 'edited' })
   expect(oxdnaRunpodPlanShape({ parentJobId: 'parent' }).oxdna_job_id).toBe('parent')
+})
+
+it('shows a creation failure inside the open wizard and allows retry', async () => {
+  let calls = 0
+  const wizard = initOxdnaJobWizard({
+    getJobs: () => [{ job_id: 'relax', status: 'completed' }],
+    spawnProduction: async () => { calls++; throw new Error('The selected checkpoint is unavailable') },
+  })
+  wizard.open('production', { parentJobId: 'relax' })
+  const button = [...document.querySelectorAll('button')].find(b => b.textContent === 'Create job')
+  button.click()
+  await vi.waitFor(() => expect(calls).toBe(1))
+  const error = document.querySelector('.oxdna-wizard-submit-error')
+  expect(error.hidden).toBe(false)
+  expect(error.textContent).toBe('The selected checkpoint is unavailable')
+  expect(button.disabled).toBe(false)
+  button.click()
+  await vi.waitFor(() => expect(calls).toBe(2))
+  wizard.close()
 })

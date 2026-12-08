@@ -1,5 +1,12 @@
 # Standard part feature history implementation
 
+> **Superseded production-budget guidance (December 8, 2026).** This historical
+> document does not authorize retaining or reinstating fixed production capture,
+> size, history-count or elapsed-time refusals. Follow the user correction in
+> [CLAUDE.md](../../../CLAUDE.md#verification-law). “Preserve unchanged budgets” instructions
+> below are withdrawn as production requirements; historical measurements remain
+> evidence only. Development-test resource controls remain separate.
+
 ## Aggregate integration qualification — October 28, 2026
 - October30 user-requested **Help → geometry Review** replaces the inaccessible standalone review workflow. The reusable in-app catalog bundles the exact isolated attachment evidence with unchanged clean/pierced controls; four native 3D panels, linked cameras, both representations, collision focus, exact diagnostics and readable feature sequence stay separate from current-design editing/export/simulation. Host-only clarification is retained; fitting candidate remains unapproved.
 - Qualification: 10 focused frontend checks; full frontend9,490pass/1skip(366.97s); actual Help-menu app1/1 with mouse orbit, controls, close/reopen, unchanged active design/geometry/selection, zero console errors/API writes and all private WebGL contexts released; smoke23/23; Vite/offline esbuild and lint pass. Packaged1,081,983-byte evidence matches source exactly; overview/Full/collision images inspected.

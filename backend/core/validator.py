@@ -109,6 +109,14 @@ def validate_design(design: Design) -> ValidationReport:
     else:
         report.results.append(ValidationResult(True, "Every nucleotide slot holds at most one base."))
 
+    from backend.core.skip_occupancy import empty_skip_sites
+    orphan_skips = empty_skip_sites(design)
+    report.results.append(ValidationResult(
+        not orphan_skips,
+        ('Skips require a scaffold or staple domain; empty locations: ' +
+         '; '.join(f"{site['helix_id']} bp {site['bp_index']}" for site in orphan_skips[:10]))
+        if orphan_skips else 'Every skip is covered by a scaffold or staple domain.'))
+
     # ── Unique strand IDs ─────────────────────────────────────────────────
     if len(strand_ids) == len(design.strands):
         report.results.append(ValidationResult(True, "Strand IDs are unique."))

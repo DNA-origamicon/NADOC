@@ -43,7 +43,9 @@ def _run(session, before, fn, state, *, retry=True, command=None, loop_command=N
     state._require_compatibility_write("feature_recording_callback")
     from backend.api.part_connection_version_commands import metadata_policy
     from backend.api.part_annotation_commands import NUCLEOTIDE_KINDS
-    preserve_topology = command is not None and (
+    from backend.core.simulation_presentation import presentation_command, strip_presentation
+    cosmetic = command is not None and presentation_command(*command)
+    preserve_topology = cosmetic or command is not None and (
         metadata_policy(*command) or command[0] == "extension-delete"
         or command[0] in NUCLEOTIDE_KINDS
         or command[0] in {"staple-groups-set", "annotations-state", "view-volumes-state", "flexible-relax", "corner", "bevel"})
@@ -56,6 +58,11 @@ def _run(session, before, fn, state, *, retry=True, command=None, loop_command=N
         session.design = result
     elif isinstance(result, MutationReport):
         report = result
+    if cosmetic:
+        # Check the entire model, not the deliberately partial legacy fingerprint.
+        # This keeps the protected-loadout exception limited to presentation.
+        if strip_presentation(before.model_dump(mode="json")) != strip_presentation(session.design.model_dump(mode="json")):
+            raise HTTPException(409, detail="Presentation command changed simulation content")
     # Residue poses do not change topology or placement membership. Reconciliation
     # can widen a partial owner and move unselected material as a side effect.
     # Corner explicitly rebuilds wedge membership and connections; inheritance
@@ -67,7 +74,6 @@ def _run(session, before, fn, state, *, retry=True, command=None, loop_command=N
     try:
         require_loop_transition(before, session.design, command[0] if command else loop_command)
     except ValueError as error:
-        from fastapi import HTTPException
         raise HTTPException(422, detail=str(error)) from error
     from backend.core.part_repair_document import preserve_repair_draft
     session.design = preserve_repair_draft(before, session.design)
@@ -89,6 +95,8 @@ def _publish(session, before, parent_id, state):
     # preserve that contract. An exception, however, must never publish state.
     from backend.api.assembly_edit_context import stamp_features
     stamp_features(before, session.design)
+    from backend.core.part_recovery_checkpoints import compact_design
+    session.design = compact_design(session.design)
     validation = state.validate_design(session.design)
     session.history.append(before)
     session.redo.clear()
@@ -174,7 +182,9 @@ def record_minor(session, op_subtype, label, params, fn):
         append = isinstance(last, RoutingClusterLogEntry) and not last.evicted and bool(last.pre_state_gz_b64)
         if not append:
             pre, pre_size = state.encode_design_snapshot(before)
-        _run(session, before, fn, state, loop_command=op_subtype)
+        from backend.core.simulation_presentation import presentation_command
+        cosmetic_command = (op_subtype, params) if presentation_command(op_subtype, params) else None
+        _run(session, before, fn, state, command=cosmetic_command, loop_command=op_subtype)
         post, post_size = state.encode_design_snapshot(session.design)
         added, removed, modified, size = encode_child_diff(before, session.design)
         timestamp = datetime.now(timezone.utc).isoformat()

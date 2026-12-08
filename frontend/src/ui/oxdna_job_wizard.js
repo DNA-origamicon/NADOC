@@ -104,7 +104,7 @@ export function initOxdnaJobWizard({ api = {}, launch = async () => null, spawnP
   let mode = 'relax', parentJobId = null
   const panels = {}, tabs = {}
   let previousBtn, nextBtn, createBtn, closeBtn, configPre, stageSummary, stageTable,
-    engineDetails, validationNote, wizardShell, readOnlyPanel, sourceMount
+    engineDetails, validationNote, wizardShell, readOnlyPanel, sourceMount, submitError
 
   function tabsForMode() { return mode === 'production' ? PRODUCTION_TABS : ALL_TABS }
 
@@ -615,6 +615,8 @@ export function initOxdnaJobWizard({ api = {}, launch = async () => null, spawnP
   }
   async function submit() {
     if (readOnly || busy || (!derivedEditor && mode !== 'production' && !targetStep.isReady())) return
+    submitError.hidden = true
+    submitError.textContent = ''
     busy = true; paint()
     try {
       let payload
@@ -639,8 +641,14 @@ export function initOxdnaJobWizard({ api = {}, launch = async () => null, spawnP
           ? await spawnProduction(parentJobId, payload)
           : await launch(payload)
       if (saved) modal.close()
+    } catch (error) {
+      submitError.textContent = error?.message || 'Could not create the job. Review the settings and retry.'
+      submitError.hidden = false
     }
-    finally { busy = false; paint() }
+    finally {
+      busy = false; paint()
+      if (!submitError.hidden) submitError.scrollIntoView?.({ block: 'start' })
+    }
   }
 
   function build() {
@@ -665,6 +673,8 @@ export function initOxdnaJobWizard({ api = {}, launch = async () => null, spawnP
       getJobPreview: api.getRunpodJobPreview, getVolumes: api.getRunpodVolumes, setVolume: api.setRunpodVolume,
       getPlanShape: () => oxdnaRunpodPlanShape({ ...values, oxdna_job_id: editJob?.job_id }), fsApi: api.fsApi,
       onChange: selection => { onTargetChange(selection); renderSettings(); renderConfig(); paint() } })
+    submitError = el('div', { className: 'wizard-note oxdna-wizard-submit-error', attrs: { role: 'alert' } })
+    submitError.hidden = true
     sourceMount = el('div', { className: 'wizard-source' })
     wizardShell = el('div', { className: 'wizard', children: [sourceMount, el('div', { className: 'wizard-tabbar', children: [
         el('div', { className: 'wizard-tabs', attrs: { role: 'tablist' }, children: Object.values(tabs) })] }),
@@ -672,12 +682,13 @@ export function initOxdnaJobWizard({ api = {}, launch = async () => null, spawnP
     readOnlyPanel = el('section', { className: 'wizard-pane oxdna-job-settings-view' })
     readOnlyPanel.hidden = true
     modal = createModal({ title: 'New oxDNA job', size: 'xl', className: 'modal--wizard modal--oxdna-wizard',
-      body: [wizardShell, readOnlyPanel], actions: [closeBtn, previousBtn, nextBtn, createBtn] })
+      body: [submitError, wizardShell, readOnlyPanel], actions: [closeBtn, previousBtn, nextBtn, createBtn] })
   }
 
   function open(initialMode = 'relax', { parentJobId: seedParentId = null } = {}) {
     if (!modal) build()
     readOnly = false
+    submitError.hidden = true
     editJob = null
     derivedEditor = null
     modal.header.querySelector('.modal__title').textContent = 'New oxDNA job'
@@ -705,6 +716,7 @@ export function initOxdnaJobWizard({ api = {}, launch = async () => null, spawnP
   function openEditable(job = {}) {
     if (!modal) build()
     readOnly = false
+    submitError.hidden = true
     editJob = job
     derivedEditor = null
     modal.header.querySelector('.modal__title').textContent = 'Edit oxDNA job'

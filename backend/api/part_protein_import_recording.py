@@ -14,6 +14,7 @@ from uuid import NAMESPACE_URL, uuid5
 from fastapi import HTTPException
 from pydantic import BaseModel
 
+from backend.core.part_recovery_checkpoints import compact_design
 from backend.api import doc_context, state
 from backend.api.part_protein_commands import MAX_PROTEIN_ATOM_RECORDS, MAX_PROTEIN_SOURCE_BYTES
 from backend.api.part_recovery_budget import MAX_RECOVERY_BYTES, RecoveryBudget
@@ -231,7 +232,7 @@ def prepare_import(captured):
         table[descriptor.sha256] = embed(descriptor, captured.raw)
     current = current.copy_with(input_sources=table)
     rows, times, element_report = [], {}, None
-    budget = RecoveryBudget(MAX_RECOVERY_BYTES - captured.recovery_bytes)
+    budget = RecoveryBudget()
 
     def append(role, kind, label, params):
         nonlocal current, element_report
@@ -275,6 +276,9 @@ def prepare_import(captured):
     if params["conjugation_atom_serial"] is None:
         params["conjugation_atom_serial"] = asset.default_conjugation_atom_serial
     append("placement", kind, f"Place protein {asset.name}", params)
+    current = compact_design(current)
+    identities = {row.id for row in rows}
+    rows = [row for row in current.feature_log if row.id in identities]
     # This candidate is already private. Check the same authoring node/byte
     # allowance without making a second isolated graph or imposing a second
     # source-capture deadline. Source isolation above retains its own deadline.
@@ -324,6 +328,7 @@ def publish_import(captured, prepared):
         source = captured.source if captured.source is not None else captured.initial
         candidate = preserve_document_state(source, prepared.candidate).copy_with(
             feature_log=[*source.feature_log, *prepared.rows])
+        candidate = compact_design(candidate)
         # These are the same publication gates used by state.set_design. The
         # caller already owns its non-reentrant lock, so use the lock-owned
         # replacement primitive rather than re-entering that public wrapper.

@@ -9,7 +9,6 @@ and chain script behind a SLURM launcher.
 from __future__ import annotations
 
 import asyncio
-import contextlib
 import json
 import os
 import re
@@ -457,19 +456,9 @@ async def stage_prepared_job(
 async def fetch_job_results(
     conn: RunpodConnection, remote: str, destination: Path, specs: list[OxdnaStageSpec]
 ) -> None:
-    """Fetch the compact authoritative outputs; trajectories remain on the volume."""
-    destination.mkdir(parents=True, exist_ok=True)
-    for name in (STATUS_FILE, HEARTBEAT_FILE, "manifest.json"):
-        with contextlib.suppress(Exception):
-            await conn.sftp_get(f"{remote}/{name}", str(destination / name))
-    for spec in specs:
-        local_stage = destination / spec.name
-        local_stage.mkdir(parents=True, exist_ok=True)
-        for name in ("last_conf.dat", "energy.dat", "stdout.log", "stderr.log"):
-            with contextlib.suppress(Exception):
-                await conn.sftp_get(
-                    f"{remote}/{spec.name}/{name}", str(local_stage / name)
-                )
+    """Retrieve every job artifact; a failed transfer must not report completion."""
+    from backend.core.runpod_oxdna_results import download_results
+    await download_results(conn, remote, destination)
 
 
 async def run_prepared_job_on_pod(

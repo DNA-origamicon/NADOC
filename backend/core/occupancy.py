@@ -21,6 +21,11 @@ def require_unique_occupancy(design):
     This checks ownership, not spatial proximity, and never merges claimants or
     changes their polarity. Reference overlays retain their existing exclusion.
     """
+    from backend.core.skip_occupancy import require_occupied_skips
+    try:
+        require_occupied_skips(design)
+    except ValueError as error:
+        raise CommandContractError(str(error), code="skip_on_empty_location") from error
     conflicts, total = occupancy_conflicts(design, limit=1)
     if total:
         conflict = conflicts[0]

@@ -348,10 +348,10 @@ def test_missing_or_misbound_feature_and_child_ids_never_select_by_index(body, c
 def test_recovery_and_command_limits_are_shared_and_checkpoint_can_stop_preview(monkeypatch):
     from backend.api import part_recovery_budget
     monkeypatch.setattr(part_recovery_budget, "MAX_RECOVERY_BYTES", 0)
-    result = evaluate(source(), executor=lambda *_a: pytest.fail("Recovery limit ignored"))
-    assert result["status"] == "unverified" and result["issues"][0]["code"] == "command_limit"
+    result = evaluate(source())
+    assert result["status"] == "preview", result
     design = source()
-    design.feature_log.extend(row(f"later-{i}", "nanoparticle-delete", gold_params("future")) for i in range(2000))
+    design.feature_log.extend(row(f"later-{i}", "nanoparticle-delete", gold_params("future")) for i in range(4000))
     result = evaluate(design, executor=lambda *_a: pytest.fail("Command limit ignored"))
     assert result["status"] == "unverified" and result["issues"][0]["code"] == "entry_limit"
 

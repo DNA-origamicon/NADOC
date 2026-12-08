@@ -123,9 +123,10 @@ def regenerate(source, log, checkpoint, *, identify_failures=False, attribute_fa
             rebuilt_log.append(entry)
             current = current.copy_with(feature_log=list(rebuilt_log))
             continue
+        started = monotonic()
         before = current.copy_with(feature_log=list(rebuilt_log))
-        pre, pre_size = state.encode_design_snapshot(before)
-        budget.charge(pre)
+        pre, pre_size = "", 0
+        detailed = len(log) <= 8
         if entry.feature_type == "routing-cluster":
             children = []
             for child in entry.children:
@@ -133,7 +134,7 @@ def regenerate(source, log, checkpoint, *, identify_failures=False, attribute_fa
                 if entry_binder is not None:
                     child = entry_binder(child, current)
                 updated = run(child, current, parent_suppressed=entry.suppressed)
-                a, r, m, size = encode_child_diff(current, updated)
+                a, r, m, size = encode_child_diff(current, updated) if detailed and budget.limit else ("", "", "", 0)
                 budget.charge(a, r, m)
                 children.append(
                     child.model_copy(
@@ -162,18 +163,30 @@ def regenerate(source, log, checkpoint, *, identify_failures=False, attribute_fa
                 "diff_modified_b64": "",
                 "pre_state_from_previous": False,
             }
-        post, post_size = state.encode_design_snapshot(current)
-        budget.charge(post)
+        elapsed = monotonic() - started
+        save = budget.checkpoint_due(elapsed, final=len(rebuilt_log) + 1 == len(log), detailed=detailed)
+        if save:
+            pre, pre_size = state.encode_design_snapshot(before)
+            post, post_size = state.encode_design_snapshot(current)
+            budget.charge(pre, post)
+        else:
+            post, post_size = "", 0
+        if entry.feature_type == "routing-cluster":
+            changes.update(pre_state_gz_b64=pre, pre_state_size_bytes=pre_size, diffs_evicted=not detailed or not save)
+        else:
+            changes.update(design_snapshot_gz_b64=pre, snapshot_size_bytes=pre_size)
         rebuilt_log.append(
             entry.model_copy(
                 update={
                     **changes,
                     "post_state_gz_b64": post,
                     "post_state_size_bytes": post_size,
-                    "evicted": False,
+                    "evicted": not save,
                 }
             )
         )
+        budget.costs[entry.id] = elapsed
+        rebuilt_log = budget.retain(rebuilt_log)
         current = current.copy_with(feature_log=list(rebuilt_log))
     return (preserve_document_state(source, current) if preserve_document else current).copy_with(
         feature_log=rebuilt_log,
@@ -205,6 +218,9 @@ def prepare_change(source, captured, index, checkpoint, *, params=None, sub_inde
         sequence_binding.observe(kind, design, arguments)
         return prefix.execute(proof_executor, kind, design, arguments)
 
+    # A prior native execution can supply an exact prefix. Cold or invalidated
+    # prefixes fall back to ordinary execution; saved snapshots never qualify.
+    prove.resume_prefix = lambda: prefix.resume(proof_executor.chain, executor)
     proof = assess_part_history(
         captured,
         execute=prove,
@@ -444,11 +460,12 @@ def change_recipe(index, *, params=None, sub_index=None, cascade=False,
         source, captured, revision = (capture_source or state.capture_design_for_verification)()
         if source is not selected_source or revision != selected_revision:
             raise HTTPException(409, detail="The part changed during recipe capture.")
-        deadline = monotonic() + 5
-
         def checkpoint():
-            if monotonic() > deadline:
-                raise HTTPException(408, detail="Recipe regeneration time limit")
+            # Stop stale work, not valid work that happens to take five seconds.
+            if not state.verification_source_matches(get_current_doc(), source, revision,
+                    expected_session_identity=session_identity,
+                    expected_policy_generation=policy_generation):
+                raise HTTPException(409, detail="The part changed during recipe regeneration.")
 
         prepared = prepare_change(source, captured, index, checkpoint,
                                   params=params, sub_index=sub_index, cascade=cascade, input_binder=input_binder)

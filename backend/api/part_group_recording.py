@@ -12,6 +12,7 @@ from datetime import datetime, timezone
 from fastapi import HTTPException
 from pydantic import ValidationError
 
+from backend.core.part_recovery_checkpoints import compact_design
 from backend.api import doc_context, state
 from backend.api.part_replacement_transaction import publish_replacement
 from backend.core.models import ClusterCreateLogEntry, ClusterOpLogEntry, ClusterRigidTransform, ClusterBaseRef, DomainRef, SnapshotLogEntry
@@ -97,6 +98,7 @@ def _publish(session, source, revision, identity, candidate):
         require_valid_structure(candidate)
     except PartStructureError as exc:
         raise HTTPException(409, detail=exc.as_issue()) from exc
+    candidate = compact_design(candidate)
     report = state.validate_design(candidate)
     current = state._sessions.get(doc_context.get_current_doc())
     if (current is not session or current.identity != identity
@@ -406,7 +408,7 @@ def dissolve_groups(cluster_ids):
     from backend.core.part_command_errors import CommandContractError
     from backend.core.part_group_dissolve import KIND, build as dissolve
     from backend.core.part_history_proof import ProofBudgetExceeded
-    from backend.core.part_recovery_storage import MAX_RECOVERY_BYTES, retained_recovery_bytes
+    from backend.core.part_recovery_storage import retained_recovery_bytes
 
     with state._lock:
         session, source, revision, identity = _start("group_dissolve")
@@ -416,8 +418,8 @@ def dissolve_groups(cluster_ids):
         except CommandContractError as exc:
             raise HTTPException(404 if exc.code == "missing_reference" else 409, detail=exc.as_issue()) from exc
         try:
-            retained = retained_recovery_bytes(source.feature_log, max_rows=1999)
-            budget = RecoveryBudget(MAX_RECOVERY_BYTES - retained)
+            retained_recovery_bytes(source.feature_log, max_rows=1999)
+            budget = RecoveryBudget()
             pre, pre_size = state.encode_design_snapshot(source)
             budget.charge(pre)
             post, post_size = state.encode_design_snapshot(grouped)

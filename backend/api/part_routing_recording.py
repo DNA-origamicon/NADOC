@@ -90,14 +90,20 @@ def record_loop_skip(kind, params):
             nonlocal modifications
             require_current(design)
             if kind == "loop-skip-insert":
-                return build_loop(kind, design, params)
+                try:
+                    return build_loop(kind, design, params)
+                except ValueError as exc:
+                    raise HTTPException(422, detail=str(exc)) from exc
             try:
                 modifications = (twist_loop_skips(helices, a, b, target)
                     if kind == "loop-skip-twist" else
                     bend_loop_skips(helices, a, b, radius, direction))
             except ValueError as exc:
                 raise HTTPException(422, detail=str(exc)) from exc
-            return apply_loop_skips(design, modifications)
+            try:
+                return apply_loop_skips(design, modifications)
+            except ValueError as exc:
+                raise HTTPException(422, detail=str(exc)) from exc
 
         updated, report, _entry = record_minor(session, kind, label, params, native)
         summary = None if modifications is None else {

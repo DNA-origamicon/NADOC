@@ -6,7 +6,6 @@ here. No files, live sessions, saved molecular overrides or simulation jobs.
 """
 
 import os
-import pickle
 import struct
 import threading
 from multiprocessing.shared_memory import SharedMemory
@@ -14,9 +13,9 @@ from time import monotonic
 
 import orjson
 
-from backend.api.part_verification_worker import VerificationWorker, _BoundedInput, RESULT_HEADER_BYTES, WorkerLimit
+from backend.api.part_verification_worker import VerificationWorker, RESULT_HEADER_BYTES, WorkerLimit
+from backend.api.corner_worker_payload import pack, unpack
 
-_INPUT_LIMIT = 16 * 1024**2
 _RESULT_LIMIT = 32 * 1024**2
 _PROGRESS_OFFSET = RESULT_HEADER_BYTES + _RESULT_LIMIT
 _PROGRESS_SIZE = 12
@@ -62,7 +61,7 @@ def _project(input_name, input_size, output_name):
             from backend.api.corner_preview_projection import project_corner_preview, project_corner_straight
             from backend.core.corner_seam_cache import import_fits, export_fits
             from backend.core.corner_seam_projection import import_projection, export_projection
-            request = pickle.loads(source.buf[:input_size])
+            request = unpack(source.buf[:input_size])
             import_fits(request['fits'])
             import_projection(request.get('projection'))
             view = _view(request['design'], request['straight'])
@@ -96,15 +95,13 @@ class CornerProjectionWorker(VerificationWorker):
         from backend.core.corner_seam_projection import export_projection
         self._straight = straight
         self._projection_only = projection_only
-        stream = _BoundedInput(_INPUT_LIMIT)
         try:
-            pickle.dump({'design': design, 'fits': export_fits(), 'straight': straight,
+            payload = pack({'design': design, 'fits': export_fits(), 'straight': straight,
                          'projection_only': projection_only,
-                         'projection': export_projection(_view(design, straight))},
-                        stream, protocol=pickle.HIGHEST_PROTOCOL)
+                         'projection': export_projection(_view(design, straight))})
         except WorkerLimit as error:
             raise ValueError('Corner preview source exceeds its calculation budget.') from error
-        self._initialize_input((stream.getvalue(),), _target=_project,
+        self._initialize_input((payload,), _target=_project,
             _result_limit=_RESULT_LIMIT + _PROGRESS_SIZE, _name='nadoc-corner-preview')
 
     def progress(self):

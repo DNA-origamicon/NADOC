@@ -132,7 +132,7 @@ class DisplayResult:
                 try:
                     db.execute('PRAGMA busy_timeout=0')
                     with db:
-                        db.execute("UPDATE results SET touched=julianday('now') WHERE key=?", (self.key,))
+                        db.execute("UPDATE results SET touched=julianday('now') WHERE key=? AND touched<julianday('now')-1.0/1440", (self.key,))
                 except sqlite3.Error:
                     _LOG.debug('Display cache hit retained without eviction timestamp refresh.', exc_info=True)
             self.status = 'hit'

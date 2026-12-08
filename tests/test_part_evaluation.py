@@ -98,7 +98,7 @@ def test_spawned_parameter_edit_returns_exact_replayable_candidate_without_publi
     assert recovered.cluster_transforms == candidate.cluster_transforms
 
 
-def test_recovery_encoding_is_bounded_during_regeneration(native_part, monkeypatch):
+def test_recovery_exhaustion_does_not_block_regeneration(native_part, monkeypatch):
     from backend.api import part_recovery_budget
     from backend.api.part_evaluation import evaluate
 
@@ -108,8 +108,8 @@ def test_recovery_encoding_is_bounded_during_regeneration(native_part, monkeypat
         "request": {"operation": "edit", "index": 0, "params": {"length_bp": 28}},
         "header": {},
     })
-    assert result["status"] == "unverified"
-    assert result["issues"][0]["code"] == "command_limit"
+    assert result["status"] == "ready", result
+    assert all(not row.get("post_state_gz_b64") for row in result["candidate"]["feature_log"])
     assert state.get_design_with_revision() == (source, revision)
 
 

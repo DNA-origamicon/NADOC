@@ -42,6 +42,7 @@ def test_native_dependencies_are_conservative_revision_bound_and_read_only(clien
     assert nodes["bundle"]["children"] == ["selected-sweep"]
     assert nodes["selected-sweep"]["children"] == ["later-extrusion"]
     assert nodes["later-extrusion"]["conservative"] is True
+    assert nodes["selected-sweep"]["sequence_effects"]["geometry_reads_sequence"] is None
     assert source.model_dump_json() == original
     assert state.get_design_with_revision() == (source, revision)
 

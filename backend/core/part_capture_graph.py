@@ -1,4 +1,4 @@
-"""Shared bounded graph accounting; callers own projection and copy policy.
+"""Shared graph accounting with optional budgets; callers own projection and copy policy.
 
 The ordinary proof path retains its historical accounting and cycle handling.
 An archive can add a rejecting shape check and cycle/depth checks; that check
@@ -18,7 +18,10 @@ class CaptureShapeError(ValueError):
 
 class GraphBudget:
     def __init__(self, *, max_nodes, max_bytes, seconds, clock):
-        self.remaining = [max_nodes, max_bytes]
+        # Production authoring has no synthetic size ceiling. Explicit budgets
+        # remain available to isolated tests and deliberately bounded callers.
+        self.remaining = [float('inf') if max_nodes is None else max_nodes,
+                          float('inf') if max_bytes is None else max_bytes]
         self.clock = clock
         self.deadline = clock() + seconds if seconds is not None else None
 

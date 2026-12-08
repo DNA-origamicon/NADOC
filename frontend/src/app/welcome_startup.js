@@ -4,6 +4,7 @@ import { prepareWelcomePresentation, finishWelcomePresentation } from './startup
 import { initLibraryPanel } from '../ui/library_panel.js'
 import { docHeaders } from '../shared/doc_id.js'
 import { showToast } from '../ui/toast.js'
+import { initFileLoadDialog } from '../ui/file_load_dialog.js'
 
 let earlyPanel = null
 let handlers = null
@@ -101,17 +102,25 @@ export function startWelcome(loadEditor, initialFiles) {
   ].map(name => [name, async (...args) => {
     if (menuActionPending) return
     menuActionPending = true
+    let earlyLoad = null
     try {
       if (name === 'onOpenPart' && !handlers) {
-        // Start the canonical server load while the rest of the editor
-        // initializes. Publish only after both are ready and reset has run.
+        // Acknowledge the actual click before either editor startup or native
+        // geometry can delay it. Hand the pending result to normal file-open
+        // ownership as soon as the editor is ready, including cancellation.
+        earlyLoad = initFileLoadDialog()
+        earlyLoad.show('Opening Part')
+        earlyLoad.appendLog(`Path: ${args[0]}`)
+        earlyLoad.setProgress(0, 'Starting editor and opening file…')
         const prepared = prepareLibraryPart(...args)
-        const [, response] = await Promise.all([loadEditor(), prepared])
-        return await handlers[name]?.(...args, response)
+        void prepared.catch(() => {}) // The file-open handler reports rejection.
+        await loadEditor()
+        return await handlers[name]?.(...args, prepared)
       }
       await loadEditor()
       return await handlers[name]?.(...args)
     } catch (error) {
+      if (earlyLoad) earlyLoad.showError(`Could not open part: ${error.message}`)
       showToast(`Could not start editor: ${error.message}`, { severity: 'error' })
     } finally { menuActionPending = false; if (finishPending) stopEarlyActions() }
   }]))

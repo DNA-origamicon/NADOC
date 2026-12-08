@@ -1,5 +1,12 @@
 # Ordinary geometry capture: measured ownership gap
 
+> **Superseded production-budget guidance (December 8, 2026).** This historical
+> document does not authorize retaining or reinstating fixed production capture,
+> size, history-count or elapsed-time refusals. Follow the user correction in
+> [CLAUDE.md](../../../CLAUDE.md#verification-law). “Preserve unchanged budgets” instructions
+> below are withdrawn as production requirements; historical measurements remain
+> evidence only. Development-test resource controls remain separate.
+
 U44, October 17, 2026. FH-27 diagnostic checkpoint; no milestone closed and
 no production behavior or rollout gate changed. This is not app qualification.
 

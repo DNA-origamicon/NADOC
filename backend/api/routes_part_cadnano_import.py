@@ -8,6 +8,7 @@ from fastapi import APIRouter, HTTPException, Query, Request
 from pydantic import BaseModel, ConfigDict, Field, StrictInt, field_validator
 from starlette.concurrency import run_in_threadpool
 
+from backend.core.part_recovery_checkpoints import compact_design
 from backend.api import part_cadnano_commands as commands, state
 from backend.api.crud import _design_response
 from backend.api.import_bond_review import assess_import_bonds, attach_import_review, import_review_label
@@ -141,6 +142,7 @@ def _prepare(raw, name_override, *, kind="cadnano-import"):
         design_snapshot_gz_b64=pre, snapshot_size_bytes=pre_size,
         post_state_gz_b64=post, post_state_size_bytes=post_size)
     candidate = candidate.copy_with(feature_log=[entry])
+    candidate = compact_design(candidate)
     report = validate_design(candidate)
     # Recipe roots explicitly bypass _design_response's legacy normalization,
     # so formatting this private candidate cannot publish a default cluster.

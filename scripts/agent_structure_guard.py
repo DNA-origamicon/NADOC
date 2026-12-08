@@ -31,6 +31,8 @@ def _audit_with_process(design, *, document=True):
 
 def audit(design, *, document=True, bond_review=None):
     """Require documented bond review independently of construction replay."""
+    from backend.core.skip_occupancy import require_occupied_skips
+    require_occupied_skips(design)
     from scripts.agent_bond_review import require_bond_review
     review = require_bond_review(design, bond_review)
     result = _audit_with_process(design, document=document)
@@ -39,6 +41,8 @@ def audit(design, *, document=True, bond_review=None):
 
 def _audit(design, *, document=True, executor=None, replay_cache=None):
     """Require part authoring operations as well as complete process replay."""
+    from backend.core.skip_occupancy import require_occupied_skips
+    require_occupied_skips(design)
     if replay_cache is None:
         replay_cache = {}
     for feature_id, kind, params in command_rows(design, 2000):

@@ -1,5 +1,12 @@
 # Group organization and placement: finite migration plan
 
+> **Superseded production-budget guidance (December 8, 2026).** This historical
+> document does not authorize retaining or reinstating fixed production capture,
+> size, history-count or elapsed-time refusals. Follow the user correction in
+> [CLAUDE.md](../../../CLAUDE.md#verification-law). “Preserve unchanged budgets” instructions
+> below are withdrawn as production requirements; historical measurements remain
+> evidence only. Development-test resource controls remain separate.
+
 ## Scope pruned by the user — October 25, 2026
 
 Clusters are the geometry-bearing grouping construct. Staple Groups organize

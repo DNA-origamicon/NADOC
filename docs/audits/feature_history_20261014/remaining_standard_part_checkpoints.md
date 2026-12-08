@@ -1,5 +1,12 @@
 # Remaining standard-part checkpoints
 
+> **Superseded production-budget guidance (December 8, 2026).** This historical
+> document does not authorize retaining or reinstating fixed production capture,
+> size, history-count or elapsed-time refusals. Follow the user correction in
+> [CLAUDE.md](../../../CLAUDE.md#verification-law). “Preserve unchanged budgets” instructions
+> below are withdrawn as production requirements; historical measurements remain
+> evidence only. Development-test resource controls remain separate.
+
 > **Superseding note (user, October 18, 2026):** the [operating contract](operating_contract.md)
 > now defines tool completion (gate ON plus C1–C9), progress reporting ("Tools done: N/4"
 > plus FH 20/34 after moving FH-13, FH-29, FH-37 and FH-38 out of the CAD-editing count)

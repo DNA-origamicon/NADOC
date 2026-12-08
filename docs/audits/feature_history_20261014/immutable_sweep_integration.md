@@ -1,5 +1,12 @@
 # Sweep integration and remaining core-tool adapters — U52
 
+> **Superseded production-budget guidance (December 8, 2026).** This historical
+> document does not authorize retaining or reinstating fixed production capture,
+> size, history-count or elapsed-time refusals. Follow the user correction in
+> [CLAUDE.md](../../../CLAUDE.md#verification-law). “Preserve unchanged budgets” instructions
+> below are withdrawn as production requirements; historical measurements remain
+> evidence only. Development-test resource controls remain separate.
+
 **21/38 milestones complete; 17 remaining (8 core, 9 parked).** U52 is engineering
 checkpoint 52 since B1; FH-28 remains open after eight checkpoints, task-growth
 flagged. Delta +0 completed/+0 total; the original exits remain unchanged.

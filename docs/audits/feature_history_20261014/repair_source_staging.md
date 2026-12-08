@@ -1,5 +1,12 @@
 # P5 repair-source staging
 
+> **Superseded production-budget guidance (December 8, 2026).** This historical
+> document does not authorize retaining or reinstating fixed production capture,
+> size, history-count or elapsed-time refusals. Follow the user correction in
+> [CLAUDE.md](../../../CLAUDE.md#verification-law). “Preserve unchanged budgets” instructions
+> below are withdrawn as production requirements; historical measurements remain
+> evidence only. Development-test resource controls remain separate.
+
 This slice adds explicit source inspection and raw-byte preparation/publication
 helpers, registered through thin state/feature-route adapters. It does
 not modify source-owning commands, molecular algorithms, numerical pins, proof

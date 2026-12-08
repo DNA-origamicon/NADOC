@@ -74,3 +74,41 @@ requirement remains outstanding. Ordinary non-Corner sugar/backbone templates
 can also change with chemistry (0.0666043nm maximum in the primary case);
 do not claim all global atom coordinates are fixed. See the root-cause section
 of `docs/performance/hc_join_full_panel.md` and its diagnostic evidence.
+
+December 7 clarification: moving a scaffold end caused minutes of viewport
+Corner recalculation. Routing and sequence changes with no direct effect on
+Corner/Join geometry must skip fitting and use the last solved placement.
+
+Implementation: display projections are now keyed by the recorded placement
+owner, junction records and endpoint frames, separately from the whole-design
+review key. Native atom builds restore matching original-owner atoms before
+fitting, skipping the fitter when all requested seams match. Bounded disposable
+persistent caches retain original native replay donors and derived projections
+across reopen; construction history remains the authority. Relative endpoint or
+junction changes refuse this shortcut. Individual nucleotide poses still apply
+through their existing post-placement path. Reused placement does not inherit a
+whole-design validation certificate; existing review findings remain unresolved.
+The focused 27-test run includes exact atom/bond equivalence to fit-then-restore
+with assigned sequences, persistent reload, remote end/routing/sequence reuse,
+explicit-change invalidation, alternate library placement, NumPy donor serialization
+and export gating. Repeated exact-state polling uses a bounded key cache; edited
+states still compare the actual endpoint frames.
+Evidence: `.development-artifacts/corner-solved-reuse-20261207/`.
+This does not complete simultaneous all-base/all-base-pair initial fitting.
+
+App check: an isolated Nvidia v7 scaffold-end edit (I first stem, 5-prime
+bp61 to bp60) committed with topology validation passed and
+`preserved-placement-only-v1`, retaining existing review findings. Full redraw
+was 10.823 seconds; this is not a claim of instantaneous display. The initial
+cold-load Calculating corners message persisted in a separate polling check.
+No test edit was saved: autosave was off, no save API was called, and the actual
+Workspace scaffold remained at bp61. The source hash changed concurrently, so
+do not claim the whole user file was byte-unchanged. See committed-edit-report.json.
+
+December 7 Nvidia melting preparation: same-length sequence changes inside native
+Corner/Join inserts now also preserve the original solved backbone. Connectivity
+or insert-length changes still refuse reuse. Substituted insert bases use the
+existing sugar-frame transport. Fourteen focused preservation/reuse tests pass:
+backbone coordinates are bit-identical; independent fit-then-restore base-template
+transport differs only by ~1e-14 nm floating-point roundoff (1e-12 nm test bound).
+This is preservation under assigned chemistry, not all-base initial-fit validation.

@@ -21,14 +21,19 @@ from backend.core.scaffold_safety import RoutingIntegrityError
 from backend.core.corner_scaffold_policy import corner_routing_links, corner_endpoints, crossover_clear
 
 
+def _has_connections(design):
+    from backend.core.scaffold_connections import enabled, scaffold_connections
+    return bool(scaffold_connections(design)) if enabled() else bool(corner_routing_links(design))
+
+
 class _SeamPreferenceSearchBound(RoutingIntegrityError):
     pass
 
 
 def _route_component(design, result_type, *, seams=True):
     from backend.core.corner_scaffold_policy import prefer_centered_corner_seams, bound_corner_end_turns
-    centered = prefer_centered_corner_seams() and bool(corner_routing_links(design))
-    bounded_ends = bound_corner_end_turns() and bool(corner_routing_links(design))
+    centered = prefer_centered_corner_seams() and _has_connections(design)
+    bounded_ends = bound_corner_end_turns() and _has_connections(design)
     try:
         return _route_component_impl(design, result_type, seams=seams, centered=centered, bounded_ends=bounded_ends)
     except _SeamPreferenceSearchBound:
@@ -72,7 +77,7 @@ def _route_component_impl(design, result_type, *, seams=True, centered=False, bo
     from backend.core.topology_integrity import junction_errors
 
     from backend.core.corner_scaffold_policy import optimized_corner_routing, unpaired_interior_crossovers
-    optimized = optimized_corner_routing() and bool(corner_routing_links(design))
+    optimized = optimized_corner_routing() and _has_connections(design)
     from backend.core.corner_scaffold_policy import (
         distributed_corner_seams, minimum_seamed_crossovers, interior_scaffold_crossovers,
     )
@@ -85,7 +90,10 @@ def _route_component_impl(design, result_type, *, seams=True, centered=False, bo
                   "auto_scaffold_corner_v4" if single_seam else
                   "auto_scaffold_corner_v3" if distributed else
                   "auto_scaffold_corner_v2" if optimized else "auto_scaffold_join")
-    bond_label = "Corner" if corner_routing_links(design) else "Join"
+    from backend.core.scaffold_connections import enabled, scaffold_connections
+    if enabled():
+        process_id = "auto_scaffold_connections_v1"
+    bond_label = "authored connection" if enabled() else "Corner" if corner_routing_links(design) else "Join"
     scaffolds = [s for s in design.scaffolds() if not s.is_reference]
     originals = {
         slot(d.helix_id, bp, d.direction): d
@@ -98,10 +106,14 @@ def _route_component_impl(design, result_type, *, seams=True, centered=False, bo
         for fl in design.forced_ligations
         if forced_edge(fl)[0] in originals
     }
-    if not corner_routing_links(design) and not any(a[0].startswith("join_") or b[0].startswith("join_") for a, b in fixed):
+    if not _has_connections(design) and not any(a[0].startswith("join_") or b[0].startswith("join_") for a, b in fixed):
         return None
     if any(a not in originals or b not in originals for a, b in fixed):
         raise RoutingIntegrityError("An authored bond is missing its scaffold attachment.")
+    if enabled():
+        fixed = scaffold_connections(design)
+        if any(a not in originals or b not in originals for a, b in fixed):
+            raise RoutingIntegrityError("An authored connection is missing its scaffold attachment.")
     minimum_seams = minimum_seamed_crossovers(originals, fixed) if distributed else 2
     preference_satisfied = True
     if retry_preference and seams:
@@ -142,6 +154,10 @@ def _route_component_impl(design, result_type, *, seams=True, centered=False, bo
     for key in originals:
         ranges[key[0], key[2]].append(key[1])
     protected_ends = corner_endpoints(design)
+    if enabled():
+        for a, b in fixed:
+            for hid, bp, _ in (a, b):
+                protected_ends.setdefault(hid, set()).add(bp)
     nodes = dict(originals)
     # At most one local crossover period of end extension. Disconnected sections
     # and authored connector helices are never filled or extended.
@@ -550,7 +566,7 @@ def _route_component_impl(design, result_type, *, seams=True, centered=False, bo
         raise RoutingIntegrityError("; ".join(errors[:3]))
     result = result_type(
         warnings=[
-            f"Routed one scaffold preserving all {len(fixed)} authored corner/Join ligation bonds."
+            f"Routed one scaffold preserving all {len(fixed)} authored connections."
         ]
     )
     if optimized and not extension_refined:
@@ -580,7 +596,7 @@ def route_joined_scaffold(design, result_type, runner, *, seams=True):
     from backend.core.constants import HC_CROSSOVER_PERIOD, SQ_CROSSOVER_PERIOD
     from backend.core.models import LatticeType
 
-    if not corner_routing_links(design) and not any(
+    if not _has_connections(design) and not any(
         fl.three_prime_helix_id.startswith("join_")
         or fl.five_prime_helix_id.startswith("join_")
         for fl in design.forced_ligations

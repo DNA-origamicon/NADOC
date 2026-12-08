@@ -289,15 +289,14 @@ def test_real_capture_keeps_isolation_and_strips_recovery_without_proof():
     assert design.feature_log[1].params["seed"] == 1
 
 
-def test_coating_rejects_oversized_retained_recovery_before_capture(captures):
+def test_optional_recovery_size_does_not_reject_recipe_capture(captures):
     from backend.api.part_recovery_budget import MAX_RECOVERY_BYTES
 
     design = source()
     design.feature_log[0].design_snapshot_gz_b64 = "x" * MAX_RECOVERY_BYTES
     design.feature_log[1].post_state_gz_b64 = "x"
-    with pytest.raises(CaptureLimit, match="Retained recovery"):
-        policy.capture_for_evaluation(design, request=request(operation="edit", index=0, params={}), revision=7)
-    assert not captures
+    assert policy.capture_for_evaluation(design, request=request(operation="edit", index=0, params={}), revision=7) == "isolated"
+    assert len(captures) == 1
 
 
 def test_nonpublishing_coating_proof_still_ignores_oversized_recovery(captures):

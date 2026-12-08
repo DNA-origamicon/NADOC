@@ -77,7 +77,7 @@ def test_existing_copy_keeps_the_callers_clock_and_deepcopy_seams(monkeypatch):
     monkeypatch.setattr(inputs, "monotonic", lambda: now[0])
     monkeypatch.setattr(inputs, "deepcopy", delayed_copy)
     with pytest.raises(CaptureLimit):
-        capture(source)
+        capture(source, seconds=.025)
     assert copies == ["d"]
     assert source == before
 

@@ -69,7 +69,7 @@ def command_rows(design, limit):
     count = 0
     for entry in design.feature_log:
         count += 1
-        if count > limit:
+        if limit is not None and count > limit:
             raise ValueError("entry_limit")
         children = entry.children if entry.feature_type == "routing-cluster" else [entry]
         if not children:
@@ -77,7 +77,7 @@ def command_rows(design, limit):
         for child in children:
             if child is not entry:
                 count += 1
-                if count > limit:
+                if limit is not None and count > limit:
                     raise ValueError("entry_limit")
             from backend.core.part_suppression import replay_input
             kind, params = replay_input(child, parent_suppressed=entry.suppressed)
@@ -155,6 +155,8 @@ def _assess_recipe(design, *, max_entries, execute, dependencies, checkpoint):
         issues.append({"code": "entry_limit" if str(exc) == "entry_limit" else "invalid_command", "detail": str(exc)})
         return result
     result["dependencies"] = index.as_dict()
+    from backend.core.feature_sequence_effects import sequence_effect
+    result["sequence_effects"] = {fid: sequence_effect(kind) for fid, kind, _, _ in rows}
     result["recipe_fingerprint"] = digest({"contract": 1, "root": root.model_dump(mode="json") if root else None,
         "commands": [(fid, kind, params) for fid, kind, params, _ in rows],
         "cursor": [design.feature_log_cursor, design.feature_log_sub_cursor]})
@@ -168,7 +170,17 @@ def _assess_recipe(design, *, max_entries, execute, dependencies, checkpoint):
     except (ValueError, TypeError) as exc:
         issues.append({"code": "invalid_recipe_root", "detail": str(exc)})
         return result
-    for feature_id, kind, params, _ in rows:
+    offset = 0
+    resume = getattr(execute, 'resume_prefix', None)
+    # Preserve attribution of legacy grouping defects during their cold scan.
+    if resume is not None and not any(kind == 'cluster_create' and params.get('_proof_version') == 1
+                                      for _, kind, params, _ in rows):
+        restored = resume()
+        if restored is not None:
+            rebuilt, offset = restored
+            result['checked_commands'] = offset
+            result['reused_commands'] = offset
+    for feature_id, kind, params, _ in rows[offset:]:
         check()
         # The known v1 grouping defect is attributed at its actual replay
         # boundary. This explicit proof scan never runs in slider evaluation.

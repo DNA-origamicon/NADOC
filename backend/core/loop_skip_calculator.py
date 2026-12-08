@@ -920,7 +920,10 @@ def apply_loop_skips(
         merged = sorted(existing.values(), key=lambda x: x.bp_index)
         new_helices.append(h.model_copy(update={"loop_skips": merged}))
 
-    return design.copy_with(helices=new_helices)
+    updated = design.copy_with(helices=new_helices)
+    from backend.core.skip_occupancy import require_occupied_skips
+    require_occupied_skips(updated)
+    return updated
 
 
 SQ_SKIP_PERIOD_DEFAULT = 48

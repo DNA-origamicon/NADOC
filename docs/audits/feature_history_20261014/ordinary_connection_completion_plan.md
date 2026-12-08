@@ -1,5 +1,12 @@
 # FH-25 ordinary DNA connection completion contract
 
+> **Superseded production-budget guidance (December 8, 2026).** This historical
+> document does not authorize retaining or reinstating fixed production capture,
+> size, history-count or elapsed-time refusals. Follow the user correction in
+> [CLAUDE.md](../../../CLAUDE.md#verification-law). “Preserve unchanged budgets” instructions
+> below are withdrawn as production requirements; historical measurements remain
+> evidence only. Development-test resource controls remain separate.
+
 > **October 28, 2026:** the ordinary supported lifecycle and native history editor are enabled and qualified. FH-25 closes; integrated repair and aggregate regression/resource exits remain FH-26/FH-27. ISSUE-143 is resolved by register transport with exact molecular geometry unchanged. Historical private/gates-off statements below are superseded; organization and parked asset gates remain off. Current accounting: [handoff](session_handoff.md).
 
 ## Ordinary connection qualification — October 28, 2026

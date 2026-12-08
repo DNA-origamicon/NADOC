@@ -191,6 +191,7 @@ def append_features(source, request, header, executor, dependencies, *, metadata
             params=params, design_snapshot_gz_b64=pre, snapshot_size_bytes=pre_size,
             post_state_gz_b64=post, post_state_size_bytes=post_size,
         ))
+        log = prefix.budget.retain(log)
         current = updated.copy_with(feature_log=list(log), feature_log_cursor=-1, feature_log_sub_cursor=None)
     if compiled is not None and metadata is not None:
         metadata["append"] = {"kind": COATING_KIND, "action": request.params["action"],

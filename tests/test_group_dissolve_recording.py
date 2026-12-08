@@ -273,28 +273,32 @@ def test_protected_loadout_refuses_before_encoding(document, monkeypatch):
     _unchanged(before)
 
 
-@pytest.mark.parametrize("failure", ["retained", "encoding"])
-def test_recovery_limit_failure_never_publishes_or_changes_old_payloads(document, monkeypatch, failure):
+def test_invalid_recovery_metadata_never_publishes_or_changes_old_payloads(document, monkeypatch):
     from backend.core import part_recovery_storage
     from backend.core.part_capture_graph import CaptureLimit
-    from backend.api import part_recovery_budget
 
     _, group, _ = _create(document)
     before = _snapshot()
-    if failure == "retained":
-        def refuse(*_args, **_kwargs):
-            raise CaptureLimit("Retained recovery exceeds its publication byte allowance")
-        monkeypatch.setattr(part_recovery_storage, "retained_recovery_bytes", refuse)
-
-        def unexpected(*_args, **_kwargs):
-            raise AssertionError("Existing recovery must be admitted before encoding")
-        monkeypatch.setattr(state, "encode_design_snapshot", unexpected)
-    else:
-        # Exercise the real charge path with a tiny allowance, no bulk payload.
-        original = part_recovery_budget.RecoveryBudget
-        monkeypatch.setattr(part_recovery_budget, "RecoveryBudget", lambda _limit: original(1))
+    def refuse(*_args, **_kwargs):
+        raise CaptureLimit("Retained recovery must contain encoded strings")
+    monkeypatch.setattr(part_recovery_storage, "retained_recovery_bytes", refuse)
+    monkeypatch.setattr(state, "encode_design_snapshot", lambda *_a: pytest.fail("Invalid metadata reached encoding"))
     with pytest.raises(HTTPException) as caught:
         routes.delete_cluster(group.id)
     assert caught.value.status_code == 409
     assert caught.value.detail["code"] == "group_recovery_limit"
     _unchanged(before)
+
+
+def test_dissolve_with_zero_checkpoint_cache_preserves_native_history(document, monkeypatch):
+    _, group, _ = _create(document)
+    before = state.get_or_404().model_dump_json()
+    old = state.get_or_404()
+    monkeypatch.setenv("NADOC_RECOVERY_CACHE_BYTES", "0")
+    routes.delete_cluster(group.id)
+    current = state.get_or_404()
+    assert current.feature_log[-1].op_kind == "cluster-dissolve"
+    assert current.feature_log[-1].evicted
+    assert not current.feature_log[-1].post_state_gz_b64
+    assert old.model_dump_json() == before
+    _verified(current)

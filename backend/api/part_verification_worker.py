@@ -1,9 +1,10 @@
-"""Disposable spawned proof worker with bounded, memory-only transport.
+"""Disposable spawned proof worker with owned input and result transport.
 
 The pickle is produced exclusively from our admitted capture, never accepted
 from an HTTP request or a saved file. It preserves unsupported legacy history
 rows so proof can diagnose them without a schema migration. Results cross back
-as bounded JSON. Shared buffers avoid a blocked pipe read hiding a deadline.
+as JSON in a parent-owned temporary file. Legacy framed workers retain their
+explicit output buffers. Neither path uses a potentially blocking pipe read.
 """
 from io import BytesIO
 import json
@@ -13,10 +14,13 @@ from multiprocessing.shared_memory import SharedMemory
 import os
 import pickle
 import struct
+from functools import partial
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from time import monotonic
 
 
-MAX_INPUT_BYTES = 2_000_000
+MAX_INPUT_BYTES = None
 MAX_RESULT_BYTES = 2_000_000
 TERMINATE_GRACE_SECONDS = 0.5
 KILL_POLL_SECONDS = 0.1
@@ -33,7 +37,7 @@ class _BoundedInput(BytesIO):
         self.limit = MAX_INPUT_BYTES if limit is None else limit
 
     def write(self, data):
-        if self.tell() + len(data) > self.limit:
+        if self.limit is not None and self.tell() + len(data) > self.limit:
             raise WorkerLimit("Part verification worker input budget exceeded")
         return super().write(data)
 
@@ -62,13 +66,12 @@ def _result_bytes(result, *, limit=None, limit_result=None):
     return b"".join(chunks)
 
 
-def _assess(input_name, input_size, result_name):
+def _assessment(input_name, input_size):
     # This child has no inherited document sessions. Bound native parallelism
     # before importing the model or command modules that may import NumPy/SciPy.
     for name in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
                  "NUMEXPR_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
         os.environ[name] = "1"
-    output = SharedMemory(name=result_name)
     source = None
     try:
         try:
@@ -77,16 +80,30 @@ def _assess(input_name, input_size, result_name):
             from backend.api.part_proof_commands import dependencies, execute
             from backend.core.part_history_contract import assess_part_history
 
-            result = assess_part_history(design, execute=execute, dependencies=dependencies)
-            encoded = _result_bytes(result)
+            return assess_part_history(design, execute=execute, dependencies=dependencies)
         except BaseException as exc:
-            encoded = _result_bytes(failure("verification_error", exc))
-        output.buf[RESULT_HEADER_BYTES:RESULT_HEADER_BYTES + len(encoded)] = encoded
-        struct.pack_into("!I", output.buf, 0, len(encoded))
+            return failure("verification_error", exc)
     finally:
         if source is not None:
             source.close()
+
+
+def _assess(input_name, input_size, result_name):
+    output = SharedMemory(name=result_name)
+    try:
+        encoded = _result_bytes(_assessment(input_name, input_size))
+        output.buf[RESULT_HEADER_BYTES:RESULT_HEADER_BYTES + len(encoded)] = encoded
+        struct.pack_into('!I', output.buf, 0, len(encoded))
+    finally:
         output.close()
+
+
+def _assess_file(input_name, input_size, _result_name, *, path):
+    # Parent-owned scratch removes the fixed report-size ceiling without a pipe
+    # deadlock or child-created allocations that cancellation cannot reclaim.
+    result = _assessment(input_name, input_size)
+    with open(path, 'w', encoding='utf-8') as stream:
+        json.dump(result, stream, allow_nan=False, separators=(',', ':'))
 
 
 class VerificationWorker:
@@ -96,12 +113,19 @@ class VerificationWorker:
         stream = _BoundedInput()
         pickle.dump(design, stream, protocol=pickle.HIGHEST_PROTOCOL)
         payload = stream.getvalue()
+        self._result_directory = None
+        self._result_path = None
+        if _target is _assess and _result_limit is None:
+            self._result_directory = TemporaryDirectory(prefix='nadoc-proof-result-')
+            self._result_path = Path(self._result_directory.name) / 'result.json'
+            _target = partial(_assess_file, path=str(self._result_path))
+            _result_limit = 0  # no report in the compatibility control buffer
         self._initialize_input((payload,), _target=_target, _result_limit=_result_limit, _name=_name)
 
     def _initialize_input(self, parts, *, _target, _result_limit, _name):
-        """Allocate an already bounded private transport under supervisor ownership.
+        """Allocate private transport under supervisor ownership.
 
-        Ordinary callers pass the unchanged bounded pickle. The strict byte
+        Ordinary callers pass their captured input pickle. The strict byte
         worker supplies its separately checked full-document frame; no public
         input or user-selected size limit reaches this internal primitive.
         """
@@ -157,10 +181,14 @@ class VerificationWorker:
             raise ValueError("Part verification worker has not exited")
         if self._process.exitcode != 0:
             return failure("worker_exited")
-        size = struct.unpack_from("!I", self._output.buf)[0]
-        if not 0 < size <= getattr(self, "_result_limit", MAX_RESULT_BYTES):
-            raise ValueError("Invalid part verification worker result size")
-        result = json.loads(bytes(self._output.buf[RESULT_HEADER_BYTES:RESULT_HEADER_BYTES + size]))
+        if getattr(self, '_result_path', None) is not None:
+            with self._result_path.open(encoding='utf-8') as stream:
+                result = json.load(stream)
+        else:
+            size = struct.unpack_from("!I", self._output.buf)[0]
+            if not 0 < size <= getattr(self, "_result_limit", MAX_RESULT_BYTES):
+                raise ValueError("Invalid part verification worker result size")
+            result = json.loads(bytes(self._output.buf[RESULT_HEADER_BYTES:RESULT_HEADER_BYTES + size]))
         if not isinstance(result, dict) or not isinstance(result.get("issues"), list):
             raise ValueError("Invalid part verification worker result")
         return result
@@ -182,6 +210,11 @@ class VerificationWorker:
                 buffer.unlink()
             except FileNotFoundError:
                 pass
+            except Exception as exc:
+                errors.append(exc)
+        if getattr(self, '_result_directory', None) is not None:
+            try:
+                self._result_directory.cleanup()
             except Exception as exc:
                 errors.append(exc)
         if errors:

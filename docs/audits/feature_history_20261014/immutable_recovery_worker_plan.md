@@ -1,5 +1,12 @@
 # Move strict recovery preparation into its admitted worker
 
+> **Superseded production-budget guidance (December 8, 2026).** This historical
+> document does not authorize retaining or reinstating fixed production capture,
+> size, history-count or elapsed-time refusals. Follow the user correction in
+> [CLAUDE.md](../../../CLAUDE.md#verification-law). “Preserve unchanged budgets” instructions
+> below are withdrawn as production requirements; historical measurements remain
+> evidence only. Development-test resource controls remain separate.
+
 Status: implemented through owned handoff and bounded transport optimization,
 2026-10-15; historical proposal and staged evidence retained below. The 30-cycle
 in-memory diagnostic passes its sampled thresholds; durable-file/app qualification

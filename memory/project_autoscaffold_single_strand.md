@@ -9,6 +9,60 @@ metadata:
 
 # Single-scaffold routing
 
+## Connection-based scaffold graph — 2026-12-07
+
+New Seamed/Seamless commands record `connection_routing: 1`. The solver pins both
+explicit forced ligations and realized longitudinal backbone continuations from
+`scaffold_connections`, protects their attachment ends, and counts actual free
+track ends. Routing no longer needs a Corner/Join operation name to activate this
+connected graph. Ordinary crossovers remain reroutable; touching coordinates alone
+never create connectivity. Existing commands without this flag retain their prior
+behavior and replay. Native history entry points, independent replay and final
+connection/coverage invariants remain in use.
+
+Nvidia n's former failure came from eight omitted ordinary backbone connections:
+the Corner router ran before continuation routing and included only its eight
+forced ligations. Both Seamed and Seamless now yield one covering scaffold while
+retaining all16 connections. Native straight2×8 controls also pass both modes.
+Focused checks:40 passed,2 local-fixture skips; one separate existing HC background
+fixture fails on NumPy scalar JSON serialization without executing routing.
+Evidence: `.development-artifacts/nvidia-connections-routing-20261207/`.
+Published base Workspace `Nvidia v9.nadoc`: n is one Seamed scaffold, all16
+connections retained, no occupied sites lost, all other strand contents unchanged.
+Native end turns add204 scaffold sites (randomly filled only where undefined);
+original positions agree within7.11e-15nm. Independent publication replay verifies
+223 commands, one loadout, and physical references without recovery snapshots.
+D remains eight scaffolds; the earlier unstarted v8 simulation is unchanged.
+The older n/D refusal below is historical; it does not establish unroutability.
+
+## Reference-scoped routing and Corner/Sweep continuity — 2026-12-07
+
+Native Seamed/Seamless routing can operate on selected letters by temporarily
+marking other complete strands as reference, then restoring all references.
+The safety guard now checks exact reference-strand preservation and recognizes
+forced bonds on unchanged references. Active bonds retain the same protection.
+Attached Sweep continuity survives replacement of its path by a native Corner:
+recognition requires both recorded operations, an actual incoming Corner frame,
+matching source tracks, and an existing adjacent strand-domain transition. It
+creates no junctions and changes no molecular positions.
+
+Focused regression: `tests/test_corner_sweep_continuations.py`,
+`tests/test_backbone_continuations.py`, `tests/test_routing_integrity.py`, and
+`tests/test_reference_geometry.py`: 75 passed. NVIDIA v6 routing probes reduce
+both I letters, V and A to one scaffold each. Native bounded Seamed/Seamless
+attempts for n and D still refuse complete routes under retained-bond constraints.
+These fixes do not imply arbitrary Corner networks are fully routable.
+
+V7's complete history also exceeded the Corner workers' 16 MiB raw pickle
+transfer limit (17,390,368 bytes). `corner_worker_payload` now uses lossless
+compression for both projection and background workers. The wire cap is now
+32 MiB (Nvidia v8 retained 26.2 MiB of compressed full history); serialization
+and decompression remain independently bounded to 64 MiB. No history is stripped.
+The exact v7 capture round-trips unchanged in 12,835,342 wire bytes. No history
+is removed and no geometry algorithm changes. Nineteen focused codec and real
+worker tests pass, including exact worker/local projection equality, malformed
+frames, expansion limits, and cancellation cleanup.
+
 ## HC Join guarded preservation — 2026-12-06
 
 Explicit approval after the A/B review promoted matching-anchor Corner reuse.
@@ -144,3 +198,8 @@ and the remaining conversion findings, which were not changed in this work.
 - [✅ ISSUE-9 FIXED 2026-07-13 — autoscaffold is now idempotent (`backend/core/scaffold_reset.py`) — continued detail](details/project_autoscaffold_single_strand/02-issue-9-fixed-2026-07-13--autoscaffold-is-now-idempotent-backend.md)
 
 - [✅ ISSUE-9 FIXED 2026-07-13 — autoscaffold is now idempotent (`backend/core/scaffold_reset.py`) — continued detail](details/project_autoscaffold_single_strand/03-issue-9-fixed-2026-07-13--autoscaffold-is-now-idempotent-backend.md)
+
+Nvidia v9 actual-app check: face-on cylinder view visible; empty/offscreen/restored
+controls pass, one n scaffold in live state, no JS errors, source bytes unchanged.
+Temporary review session removed and absence verified. Full-view attempt ended
+early; detailed representation is not claimed as verified by this check.

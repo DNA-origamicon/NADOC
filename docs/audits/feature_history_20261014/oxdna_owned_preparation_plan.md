@@ -1,5 +1,12 @@
 # Owned local DNA oxDNA preparation input
 
+> **Superseded production-budget guidance (December 8, 2026).** This historical
+> document does not authorize retaining or reinstating fixed production capture,
+> size, history-count or elapsed-time refusals. Follow the user correction in
+> [CLAUDE.md](../../../CLAUDE.md#verification-law). “Preserve unchanged budgets” instructions
+> below are withdrawn as production requirements; historical measurements remain
+> evidence only. Development-test resource controls remain separate.
+
 Bounded core/host implementation, 2026-10-15; private route integration is now
 under tests-first validation. No solver execution, scientific formula change or
 complete input receipt is part of this slice. A server-owned rollout constant

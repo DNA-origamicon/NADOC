@@ -1,5 +1,12 @@
 # Small-protein original-input import and library placement
 
+> **Superseded production-budget guidance (December 8, 2026).** This historical
+> document does not authorize retaining or reinstating fixed production capture,
+> size, history-count or elapsed-time refusals. Follow the user correction in
+> [CLAUDE.md](../../../CLAUDE.md#verification-law). “Preserve unchanged budgets” instructions
+> below are withdrawn as production requirements; historical measurements remain
+> evidence only. Development-test resource controls remain separate.
+
 The ordinary `POST /api/design/import/pdb-auto` route now records admitted free protein imports from original bytes. `routes_design_interchange.NATIVE_FREE_IMPORT_ENABLED` is **True** following the November 1 retained-state and desktop qualification below. The same publisher transfers original library inputs into a document on attachment/conjugation. Larger or unsupported scopes retain the explicit exclusions below. Earlier failed measurements remain historical evidence.
 
 The free-placement path prepares a bounded native suffix: `protein-import` records the original UTF-8 PDB descriptor and filtering choices; `protein-attach` records the chosen free placement and conjugation atom. Both rows, their original bytes, and the session-library cache entry publish together with one undo and one revision. The parser runs once during preparation. An actually absent document receives a new empty recipe root; existing rootless or broken histories keep their original provenance and diagnostics. The response explicitly reports `native_suffix` and `whole_design_verified: false`.

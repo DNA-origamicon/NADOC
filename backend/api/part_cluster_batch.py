@@ -38,8 +38,9 @@ def move_clusters(placements, expected_revision):
                 params.update(reclassify_unpaired=True, history_seed=str(uuid4()))
                 candidate = build(source, params)
             from backend.api.part_recovery_budget import RecoveryBudget
-            from backend.core.part_recovery_storage import MAX_RECOVERY_BYTES, retained_recovery_bytes
-            budget = RecoveryBudget(MAX_RECOVERY_BYTES - retained_recovery_bytes(source.feature_log, max_rows=1999))
+            from backend.core.part_recovery_storage import retained_recovery_bytes
+            retained_recovery_bytes(source.feature_log, max_rows=1999)
+            budget = RecoveryBudget()
             pre, pre_size = state.encode_design_snapshot(source)
             budget.charge(pre)
             post, post_size = state.encode_design_snapshot(candidate)

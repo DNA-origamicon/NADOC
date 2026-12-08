@@ -6,6 +6,7 @@ import uuid
 from typing import Optional
 
 from fastapi import APIRouter, HTTPException
+from fastapi.responses import ORJSONResponse
 from pydantic import BaseModel
 
 from backend.api import state as design_state
@@ -32,6 +33,29 @@ class LoadoutCreateBody(BaseModel):
 
 class LoadoutRenameBody(BaseModel):
     name: str
+
+
+def _simulation_state(design):
+    from backend.core.simulation_loadouts import catalog
+    from backend.api import routes_oxdna
+    return catalog(routes_oxdna._workspace(), design, compare=True)
+
+
+@router.get("/design/loadouts/simulations")
+def simulation_loadouts():
+    from backend.core.simulation_loadouts import catalog
+    from backend.api import routes_oxdna
+    return catalog(routes_oxdna._workspace(), design_state.get_or_404())
+
+
+def _switch_response(updated, loadout_id):
+    response = _design_response_with_geometry(
+        updated, validate_design(updated), full_feature_log=False, compact_deformed=True)
+    # Invalidate recovery-body reuse across branches, then backfill off the
+    # critical path. Full history remains in the backend and saved document.
+    response['feature_log_reset'] = True
+    response.update(_simulation_state(updated))
+    return with_source_warnings(response, updated, loadout_id=loadout_id)
 
 
 @router.get("/design/loadouts/source-audit")
@@ -67,23 +91,50 @@ def create_loadout(body: LoadoutCreateBody) -> dict:
     return _design_response_with_geometry(updated, validate_design(updated))
 
 
-@router.post("/design/loadouts/{loadout_id}/select", status_code=200)
 def select_loadout(loadout_id: str, save_current: bool = True) -> dict:
     """Save the current branch, unless requested otherwise, then restore one."""
     design_state.require_compatibility_write("loadout_select")
+    if loadout_id.startswith('simulation:'):
+        from backend.core.simulation_loadouts import records
+        from backend.api import routes_oxdna
+        from backend.api.crud import roll_active_to_job_state
+        from backend.core.models import Design
+        current = design_state.get_or_404()
+        for engine, identity, data, snapshot in records(routes_oxdna._workspace(), current):
+            if loadout_id == f'simulation:{engine}:{identity}':
+                return roll_active_to_job_state(
+                    Design.model_validate_json(snapshot.read_bytes()), data.get('design_name') or identity,
+                    simulation_engine=engine, simulation_job_id=identity,
+                    project_id=data.get('project_id'), design_revision_id=data.get('design_revision_id'))
+        raise HTTPException(404, 'Simulation input loadout is unavailable for this design.')
     original, revision = operation_source()
     current = original
     current = initialize(current, identity=str(uuid.uuid4()), name="Loadout 1")
     loadouts, active_id = ensure_loadouts(current)
-    if save_current:
-        loadouts = save_active_snapshot(current, loadouts, active_id)
     selected = next((item for item in loadouts if item.id == loadout_id), None)
     if selected is None:
         raise HTTPException(404, detail=f"Loadout {loadout_id!r} not found.")
-    try:
-        restored = decode_snapshot(selected.design_snapshot_gz_b64)
-    except Exception as exc:
-        raise HTTPException(500, detail=f"Failed to restore loadout: {exc}") from exc
+
+    def restore(payload):
+        try:
+            return decode_snapshot(payload)
+        except Exception as exc:
+            raise HTTPException(500, detail=f"Failed to restore loadout: {exc}") from exc
+
+    if save_current and loadout_id != active_id:
+        # Independent immutable branch values: gzip releases the GIL, so save
+        # the outgoing branch while validating the incoming snapshot. Join before
+        # publishing either value; the existing revision CAS still owns commit.
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(max_workers=1, thread_name_prefix='loadout-save') as pool:
+            saved = pool.submit(save_active_snapshot, current, loadouts, active_id)
+            restored = restore(selected.design_snapshot_gz_b64)
+            loadouts = saved.result()
+    else:
+        if save_current:
+            loadouts = save_active_snapshot(current, loadouts, active_id)
+            selected = next(item for item in loadouts if item.id == loadout_id)
+        restored = restore(selected.design_snapshot_gz_b64)
     last_editable_id = current.last_editable_loadout_id
     if not selected.protected:
         last_editable_id = selected.id
@@ -96,9 +147,14 @@ def select_loadout(loadout_id: str, save_current: bool = True) -> dict:
     design_state.set_design_branch(updated, expected_revision=revision, expected_source=original)
     # Branch switch — the restored design's feature log has no relation to
     # whatever the client currently has cached.
-    return with_source_warnings(_design_response_with_geometry(
-        updated, validate_design(updated), full_feature_log=True,
-    ), updated, loadout_id=loadout_id)
+    return _switch_response(updated, loadout_id)
+
+
+@router.post("/design/loadouts/{loadout_id}/select", status_code=200)
+def select_loadout_response(loadout_id: str, save_current: bool = True):
+    # Geometry is already JSON-compatible; skip FastAPI's recursive Python
+    # conversion of every nucleotide coordinate on this latency-sensitive path.
+    return ORJSONResponse(select_loadout(loadout_id, save_current))
 
 
 @router.post("/design/loadouts/activate-editable", status_code=200)
@@ -133,9 +189,7 @@ def activate_last_editable_loadout() -> dict:
     design_state.set_design_branch(updated, expected_revision=revision, expected_source=original)
     # Branch switch — the restored design's feature log has no relation to
     # whatever the client currently has cached.
-    return with_source_warnings(_design_response_with_geometry(
-        updated, validate_design(updated), full_feature_log=True,
-    ), updated, loadout_id=target.id)
+    return _switch_response(updated, target.id)
 
 
 @router.patch("/design/loadouts/{loadout_id}", status_code=200)

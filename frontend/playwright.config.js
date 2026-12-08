@@ -72,6 +72,7 @@ export default defineConfig({
       command: `uv run uvicorn backend.api.main:app --port ${BACKEND_PORT} --host 127.0.0.1`,
       cwd: REPO_ROOT,
       env: { NADOC_RUNPOD_AUTOCONNECT: '0', NADOC_DISABLE_SESSION_CACHE: '1', NADOC_DISABLE_MD_SUPERVISOR: '1',
+        NADOC_DISPLAY_CACHE_DIR: path.join(process.env.NADOC_WORKSPACE || path.join(REPO_ROOT, 'workspace'), 'playwright_tests/__e2e__display-cache'),
         NADOC_MD_PLAYBACK_CACHE_DIR: path.join(REPO_ROOT, 'workspace/playwright_tests/__e2e__md-playback') },
       url: `http://127.0.0.1:${BACKEND_PORT}/docs`,
       reuseExistingServer: false,

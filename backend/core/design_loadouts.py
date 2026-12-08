@@ -20,7 +20,7 @@ def encode_snapshot(design: Design) -> tuple[str, int]:
     """Encode a branch snapshot while avoiding recursive loadout nesting."""
     stripped = design.model_copy(update={"loadouts": [], "active_loadout_id": None})
     raw = check_text(stripped.model_dump_json()).encode("utf-8")
-    compressed = gzip.compress(raw, compresslevel=6)
+    compressed = gzip.compress(raw, compresslevel=1)
     return base64.b64encode(compressed).decode("ascii"), len(raw)
 
 

@@ -52,8 +52,8 @@ def evaluate_payload(payload):
         del raw
         geometry.admit_source(private)
         state._assert_active_loadout_editable(private)
-        captured = visit_inputs(private, max_nodes=30_000, max_bytes=2_000_000,
-            seconds=.025, preserve_entry_types=True, copy_inputs=False, retain_owned=True)
+        captured = visit_inputs(private, max_nodes=None, max_bytes=None,
+            seconds=None, preserve_entry_types=True, copy_inputs=False, retain_owned=True)
         prepared = native.prepare_from_capture(captured, operation['feature_id'])
         feature_index = next(i for i, row in enumerate(private.feature_log) if row.id == operation['feature_id'])
         del captured, private

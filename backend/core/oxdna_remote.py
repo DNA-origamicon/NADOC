@@ -182,6 +182,8 @@ async def _runpod(job_id: str, workspace: Path, specs) -> None:
         def pod_created(pod_id: str, _rate: float) -> None:
             live = OxdnaJob.load(job_id, workspace)
             live.runpod_pod_id = pod_id
+            live.remote_scratch_dir = f"/workspace/nadoc_oxdna/jobs/{job_id}"
+            live.remote_state = {"network_volume_id": job.runpod_volume_id or session.network_volume_id}
             live.save(workspace)
         await run_prepared_job_on_pod(
             client=session.require(), network_volume_id=job.runpod_volume_id or session.network_volume_id,
@@ -199,6 +201,7 @@ async def _runpod(job_id: str, workspace: Path, specs) -> None:
         job.runpod_final_cost_usd = CampaignLedger(job.job_dir(workspace) / "runpod_spend.json").spent_usd()
         for stage in job.stages:
             stage.status = "done"
+        job.current_stage_idx = len(job.stages)
         job.save(workspace)
     except Exception as exc:
         job = OxdnaJob.load(job_id, workspace)

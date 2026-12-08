@@ -121,6 +121,20 @@ The app is at `http://localhost:5173` when both servers run. See [START.md](STAR
 
 ## Verification law
 
+- **Production limits — user correction, December 8, 2026:** Development-process
+  budgets (including HC3 coexistence, test serialization, worker count and test
+  memory scopes) are not product/design admission limits. Do not introduce or
+  preserve production node, byte, feature-count, model-size or elapsed-time
+  refusals merely because an earlier implementation, benchmark, test or plan
+  used those numbers. An actual format/engine/hardware incompatibility, measured
+  resource failure, or explicit user requirement must support a restriction.
+  Keep provenance, input validity, cancellation, source/revision checks and
+  ownership intact. Optional caches may evict and recompute; exhausting a cache
+  must not reject valid authoring. Historical instructions to preserve ordinary
+  30,000-node/2 MB/25 ms capture and fixed replay budgets are superseded. Tests
+  must establish valid work succeeds beyond those old thresholds; explicit
+  test-only budgets may exercise cleanup/refusal mechanics.
+
 - **Desktop resource safety:** do not overlap backend suites, frontend suites,
   browser workflows and native builds. `just test-smart`, `just test-frontend`
   and `just smoke` serialize through `scripts/validation_guard.sh`; use

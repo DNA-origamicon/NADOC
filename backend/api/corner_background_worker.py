@@ -1,13 +1,13 @@
 """One low-priority process: lookup, assembled screen, bounded refinement."""
 
 import os
-import pickle
 import struct
 from multiprocessing.shared_memory import SharedMemory
 from time import monotonic
 
 import orjson
-from backend.api.part_verification_worker import VerificationWorker, _BoundedInput
+from backend.api.part_verification_worker import VerificationWorker
+from backend.api.corner_worker_payload import pack, unpack
 
 
 def evaluate(design, key):
@@ -90,7 +90,7 @@ def _run(input_name, input_size, output_name):
         os.nice(5)
     source, output = SharedMemory(name=input_name), SharedMemory(name=output_name)
     try:
-        design, key = pickle.loads(source.buf[:input_size])
+        design, key = unpack(source.buf[:input_size])
         try:
             result = evaluate(design, key)
         except Exception as error:
@@ -119,10 +119,8 @@ def _run(input_name, input_size, output_name):
 
 class CornerBackgroundWorker(VerificationWorker):
     def __init__(self, design, key):
-        stream = _BoundedInput(16 * 1024**2)
-        pickle.dump((design, key), stream, protocol=pickle.HIGHEST_PROTOCOL)
         self._initialize_input(
-            (stream.getvalue(),),
+            (pack((design, key)),),
             _target=_run,
             _result_limit=16384,
             _name="nadoc-corner-background",

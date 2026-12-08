@@ -108,7 +108,7 @@ def test_corrupted_materialized_source_cannot_be_fixed_by_an_edit():
     assert result['status'] != 'ready' and 'candidate' not in result
 
 
-def test_capture_deadline_is_still_enforced_in_child(monkeypatch):
+def test_production_capture_has_no_synthetic_deadline_in_child(monkeypatch):
     from itertools import count
     from backend.core import part_capture_inputs
     _, handle, operation = prepared()
@@ -116,8 +116,7 @@ def test_capture_deadline_is_still_enforced_in_child(monkeypatch):
     monkeypatch.setattr(part_capture_inputs, 'monotonic', lambda: next(ticks))
     parts, _ = worker.encode_input(worker.reserve_input(handle), operation)
     result = worker.evaluate_payload(b''.join(parts))['result']
-    assert result['status'] == 'unverified' and 'candidate' not in result
-    assert result['issues'][0]['code'] == 'geometry_worker_capture_limit'
+    assert result['status'] == 'ready' and 'candidate' in result
 
 
 def test_result_from_another_operation_is_refused(monkeypatch):

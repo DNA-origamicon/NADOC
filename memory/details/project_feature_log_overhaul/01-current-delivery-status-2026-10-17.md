@@ -1,3 +1,8 @@
+> Superseded production-budget guidance (December 8, 2026): historical instructions
+> to preserve capture/replay size or time ceilings are withdrawn. See the current
+> feature-log memory and CLAUDE.md. Historical measurements remain evidence only
+> for the conditions actually measured, not general production refusal thresholds.
+
 # Current delivery status (2026-10-17) — supporting detail
 
 [Topic head](../../project_feature_log_overhaul.md). Open only the section relevant to the task.

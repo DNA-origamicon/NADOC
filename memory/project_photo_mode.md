@@ -18,6 +18,19 @@ metadata:
 
 # Photo mode
 
+## Large-surface raster export — December 7, 2026
+
+Offscreen frame sessions now install the same bounded mesh draw wrapper as the
+interactive renderer, avoiding oversized single draws in Firefox. Focused photo
+and draw-splitting tests: 110 passed. A small real-WebGL Soft tissue surface
+export is visibly nonblank, with empty/offscreen/restored screenshot controls.
+The full Nvidia v9 4200×2970 export remains NOT VERIFIED IN APP: regenerating
+its Detail Surface caused a global OOM, killing a ~7.6 GiB Python worker inside
+VS Code’s scope. A bounded browser does not contain shared backend work. Do not
+repeat this request without containing the backend calculation too. The small
+visual check blocked backend API requests and ran with 1 GiB/no swap. Evidence:
+`.development-artifacts/nvidia-results-export-20261207/`.
+
 ## Native preview reset ordering — December 5, 2026
 
 Latest camera resets wait for pending native work to finish, preventing obsolete

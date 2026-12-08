@@ -1,5 +1,12 @@
 # Native nanoparticle connection contract — phased status and next scope
 
+> **Superseded production-budget guidance (December 8, 2026).** This historical
+> document does not authorize retaining or reinstating fixed production capture,
+> size, history-count or elapsed-time refusals. Follow the user correction in
+> [CLAUDE.md](../../../CLAUDE.md#verification-law). “Preserve unchanged budgets” instructions
+> below are withdrawn as production requirements; historical measurements remain
+> evidence only. Development-test resource controls remain separate.
+
 Reviewed 2026-10-15. Pending CRUD and pending-version-preserving thiol motion are implemented and checkpointed. Pure registered application, restoration, deletion and applied-version rename also have focused validation; ordinary applied-route migration and its latency qualification remain open. Their evidence and the precise next scope appear below. Scientific calculations and assembly behavior are unchanged. The visible overhang panel calls the connection-version routes (`frontend/src/ui/overhang_connections_panel.js:394,401`); the older direct surface-strand bind is exposed by the client/test API but is not this panel's action.
 
 **Checkpoint sequencing refinement:** implement pending create/rename/delete

@@ -48,16 +48,29 @@ def backbone_continuation_edges(design) -> set[BackboneEdge]:
         for hid in members:
             attachments.setdefault(hid, []).append((boundary, direction, members))
 
+    restored_sources = None
+
     def is_attachment(new: BackboneSlot, source: BackboneSlot) -> bool:
+        nonlocal restored_sources
         h_new, h_source = helices[new[0]], helices[source[0]]
         if h_new.lattice_frame_id is None or h_new.lattice_frame_id == h_source.lattice_frame_id:
             return False
-        return any(
+        if any(
             new[1] == boundary
             and source[1] == boundary - direction
             and source[0] not in members
             for boundary, direction, members in attachments.get(new[0], ())
-        )
+        ):
+            return True
+        if ':incoming-frame:' not in h_new.lattice_frame_id:
+            return False
+        if restored_sources is None:
+            from backend.core.corner_sweep_continuations import attachment_sources
+            restored_sources = attachment_sources(design)
+        parents, end = restored_sources.get(new[0], (set(), 'end'))
+        boundary = h_new.bp_start if end == 'end' else h_new.bp_start + h_new.length_bp - 1
+        step = 1 if end == 'end' else -1
+        return source[0] in parents and new[1] == boundary and source[1] == boundary - step
 
     edges = set()
     for strand in design.strands:

@@ -12,6 +12,46 @@ CG-to-atomistic handoff. Historical phases and experiments are in
 
 ## Current state
 
+- December 7 Nvidia continuation workflow audit: three open v9 documents were
+  inspected independently. Two Main loadouts stop at F79; the protected
+  `Simulation · Nvidia_v9` loadout reaches F80 `Assign staple sequences` and
+  matches job1a3b29e505ca. Main has121 different staple sequences (2,604 changed
+  bases), identical lengths and no N bases. Full model comparison otherwise
+  differed only in camera poses/loadouts/history after removing presentation;
+  geometry and topology are unchanged. This corrects the earlier shorthand
+  “unsequenced”: Main is sequenced, with older staple assignments.
+  Job warnings now identify the saved loadout and one-based feature entry,
+  explicitly noting when that entry is absent from the current history. These
+  hints identify the frozen state; feature-id presence alone is not replay proof.
+  Production submission refreshes parent metadata rather than trusting list
+  polling. Relax/production creation failures propagate into the wizard, which
+  scrolls its error into view and supports retry. Isolated real Nvidia checkpoint
+  preparation succeeded with16 anchors, queued and never submitted; temporary
+  workspace removed.22 backend tests and184 frontend tests pass. Browser evidence
+  exercises the real wizard with an injected error, not the vanished original
+  failure. Its exact cause remains unconfirmed. Evidence:
+  `.development-artifacts/nvidia-wizard-20261207/`.
+
+- December 7 cosmetic staleness fix: v5 of the partial DNA comparison removes
+  helix/overhang/extension labels, strand names/notes/colors and subdomain
+  names/notes/colors. oxDNA now rehashes frozen snapshots through the current
+  projection/schema, like MD, instead of comparing a stored older digest.
+  Equality remains incomplete physical-input evidence. Recorded strand recolor,
+  name/note edits and helix relabeling stay on protected simulation loadouts;
+  molecular edits still request the editable branch. The recording transaction
+  verifies the entire before/after model with only explicit presentation paths
+  removed and skips topology reconciliation for these cosmetic operations.
+  Nvidia's observed current-versus-job difference was sequences, not colors:
+  recoloring previously triggered automatic return to the editable loadout with older staple sequences. Do not suppress that genuine sequence mismatch. Focused staleness,
+  MD and evidence tests: 62 passed (serial, 2 GiB/no swap). Evidence:
+  `.development-artifacts/simulation-cosmetics-20261207/`.
+
+- December 7 result retrieval now inventories and atomically downloads all remote
+  job files, including trajectories and custom observables. Incomplete transfers
+  propagate errors; remote pre-launch lifecycle/billing metadata is stored under
+  `runpod_remote/` to preserve local completion state. Focused download/Runpod/
+  lifecycle tests: 42 passed. Evidence: `.development-artifacts/nvidia-results-export-20261207/`.
+
 - December 7 Nvidia v9 RunPod confirmation: native Copy + Settings + Start
   produced completed job `1a3b29e505ca` from failed `477bef961387`. RTX4090
   on existing volume77pnhye88p/EU-RO-1, 1k CPU MC +1M CUDA relax +100k
@@ -19,8 +59,10 @@ CG-to-atomistic handoff. Historical phases and experiments are in
   particles unchanged. All22,378-particle checkpoints finite. Direct exported
   topology:697 over-FENE bonds initially,1 afterMC,0 after bothCUDA stages;
   final max0.929882 units. Final maxanchor displacement0.0241nm. Pod terminated,
-  $0.34743 compute. Checkpoints/logs local; trajectories retained onvolume under
-  `/workspace/nadoc_oxdna/jobs/1a3b29e505ca/`. No source or engine changes needed.
+  $0.34743 compute. All 36 remote files (1,690,312,007 bytes), including three trajectories, are now
+  local with byte-size verification and a download receipt. The trajectory API
+  reports 300 frames (100 per stage), ready for playback. Remote originals remain
+  under `/workspace/nadoc_oxdna/jobs/1a3b29e505ca/`. No source or engine changes needed.
   Legacy design-keyed health collapses256 insertion-copy keys, reports phantom
   stretches; do not use that diagnostic as readiness evidence for this design.
   Evidence `.development-artifacts/nvidia-runpod-relax-20261207/result.json`.
@@ -626,10 +668,22 @@ CG-to-atomistic handoff. Historical phases and experiments are in
   lifetime and binary packing avoid redundant copies. The reproducible read-only benchmark is
   `scripts/benchmark_surface_compiled.py`; local before/after evidence is under
   `.development-artifacts/surface-compiled/`. Resolution, shell ownership and wire bytes are preserved.
+- Detail Surface display lifecycle (2026-12-02): browser mesh installation has its own
+  progress stage after transfer. Loading preserves the ordinary model; decode, empty-mesh,
+  and renderer failures restore it with an error. The unchanged `24hb_0xT.nadoc` produced
+  6,998,271 vertices. Follow-up inspection of the user's live Firefox session found the
+  actual blank-viewport cause: its 42,018,990-index draw exceeds Firefox's 30,000,000 limit.
+  `viewer/bounded_mesh_draws.js` splits ordinary mesh submissions at 24,000,000 indices,
+  retaining all triangles, shared buffers, materials and the original draw range. The
+  same live Firefox mesh became visible without changing the camera or geometry.
+  Focused tests cover range/group intersections, wireframe expansion and failure cleanup;
+  the browser test now enforces Firefox's limit as well as checking visible pixels.
+  Compact evidence: `.development-artifacts/detail-surface/verification.json`.
 - The three-tab job wizard has a pure validation oracle and a reusable Playwright driver. Regression
   coverage traverses every engine variant plus Local, Alpine, and RunPod UI paths using a disposable
-  two-helix design. Local prepared-job creation is wired; Alpine and RunPod selection/preview are wired,
-  but remote creation is still deliberately blocked by the frontend launch boundary.
+  two-helix design. Local and remote targets now use native oxDNA preparation and
+  submission/lifecycle adapters; remote targets no longer stop at a frontend-only
+  selection boundary. RunPod GPU discovery and measured smoke evidence are described above.
 - Alpine adaptive-memory oxDNA was built and compute-node verified on 2026-08-27 (SLURM
   `31744722`, CUDA architectures 80/90). Remote submission should use
   `/projects/jojo6687/nadoc_jobs/nadoc_builds/oxdna-adaptive/install/bin/oxDNA` and set
@@ -840,3 +894,71 @@ Frame-count UI now reads metadata only; per-stage ceil sampling matches lineage.
 - User authorized assessing/updating remaining runs after first result.336bp (`24912005264e`) alreadyrunning, retained.504bp (`5dee611caa10`) queued initialzero hold extended20→40M throughnormalPUT/settings; total240M/6000frames, remainingsegments/load/thermostat unchanged. Frozenconf/design/topology SHAverified unchanged, receipt `baseline-adjustment.json`; jobs.json updated forcontroller. More unloadedsettling is conservative; load-assistedannealing remainsalternative explanation. Bothserialrun andanalysis triggersremainactive.
 
 - Literature review2026-11-28: `.development-artifacts/oxdna-comparison-research-20261128/sources.json` and`assessment.txt`. Chhabra2020 DOI10.1021/acs.jctc.0c00661 identifies idealassembly and oxDNA2duplexstretch~2700pN vs~1200pNexperimental aspossiblebundlebendingbiases. Xin2022 DOI10.1002/smll.202107393 directlyreports6HBoxDNA5.322/6.558µm vsAFM0.49–0.55µm, discussesdefects/surfaceand2D/3Dfactor2—not acompletevalidatedcorrection. Kaufhold/Pfeifer/Castro/DiMichele2022 DOI10.1021/acsnano.1c08999 obtainsgoodcompliantjointangleagreementusingMetaD andmatchedobservable. Kruegeretal2026PNAS DOI10.1073/pnas.2508255123 fitsduplexmechanicaltargetstoexperiment throughdifferentiablereweighting; doesNOTestablishuniversal6HBtransferabilityorupdatedinstalledparameters. Next:matchpassive/loadestimators,exactexperimentaldesign/assay,thencontrolleddefect/calibrationbenchmarks. Noengineparametersorscientificjobsmodifiedforthisresearch.
+
+### Nvidia melting setup (2026-12-07; preparation blocked)
+
+Published base Workspace `Nvidia v8.nadoc` with seed-20261207 random undefined
+scaffolds and same-length Corner/Join inserts, plus complementary staples.
+22,300 definite bases;10,348/10,348 designed pairs complementary. Native guard
+replayed219 commands,5 document operations,1 loadout; topology/poses unchanged.
+16 whole scaffold-domain anchors (3 n/V/D/A;2 each I),1,298 particles,default
+stiffness1000. Review/request JSON and face-on anchor image are local under
+`.development-artifacts/nvidia-melting-setup-20261207/`. Requested thermal
+schedule25–85C in5C plateaus; app-default100M steps/plateau,50k frame interval,
+0.5M salt inherited from relaxation. User explicitly chose random simulation
+sequences instead of fabrication scaffolds. No run started and no job created:
+native preparation returned409; completed Corner check reports
+`HC Autoscaffold corner atoms need geometry review.` Retain this gate.
+Current thermal continuation requires a relaxed parent and the local managed
+runner; changing only the execution target does not enable cluster ramps.
+Sixteen anchors restrain the selected scaffold regions, not every fragment after
+complete dissociation. Source part v7 was not overwritten.
+
+### Simulation loadout discovery and warning synchronization (2026-12-07)
+- `core/simulation_loadouts.py` discovers current-project oxDNA/NAMD frozen inputs (local/archive metadata; child jobs may inherit ancestor snapshots). `/design/loadouts/simulations` is read-only and does not reconcile jobs or parse geometry. The Feature Log dropdown adds job-backed options, deduplicated against existing native protected loadouts. Selection materializes through the existing protected branch path.
+- Loadout select returns compact geometry, reset/partial feature history, and backend `simulation_freshness` together. Job panels apply receipts when geometry is installed; an epoch rejects stale in-flight job lists. Full feature recovery backfills off the critical path, guarded against branch changes. The complete server/saved construction history remains intact.
+- Exact Corner display results now use the persistent display cache, including the compact variant. Cache read timestamps update at most once/minute. Branch gzip level 1 and overlapped outgoing compression/incoming decoding reduce switching cost; publication still uses the existing revision CAS. HTTP select uses direct JSON bytes.
+- Legacy frozen wrappers can lack a complete document-operation lineage. Branch selection extracts their explicit metadata transitions without pretending to certify/repair that lineage; `replay`/`verify_document` still reject incomplete provenance.
+- Evidence: `.development-artifacts/loadout-fast-switch-20261207/`. Live Nvidia v9 discovery: 3 oxDNA jobs in 89 ms. Final isolated warm full-response timings: Main 0.54 s, protected 0.93–1.11 s; process-first warm-cache switch 1.76 s. Cold native Corner display after provider-cache invalidation remains ~73 s. Strict subsecond end-to-end goal is **not met**. Do not claim full Nvidia viewer validation: UI modules were visibly checked with intercepted transport (36 ms warning removal), while native Nvidia switching was measured separately under 2 GiB/one numerical thread. Full surface rendering was deliberately not requested after the prior OOM.
+
+### Empty-site skips and reported undefined-base warning (2026-12-07)
+- User requires every skip to have at least one scaffold or staple domain. `core/skip_occupancy.py` checks inclusive domain intervals (either direction), excluding reference/linker strands. Do NOT test realized nucleotide presence: the skip itself removes that nucleotide.
+- Enforced in the common loop/skip applicator, state mutation gate, native candidate/replay occupancy gate, structural admission, validation report, and agent publication audit. Legacy reads/navigation remain possible but do not pass validation. Removal of the last domain while retaining a skip is rejected atomically; explicit orphan removal can still be recorded.
+- Read-only inspection of all three open Nvidia v9 Main sessions found the same 18 orphan skips on helices 96–111. Exact oxDNA nucleotide walk reports 0 undefined / 22,378 total bases. Therefore the reported wizard warning is not reproduced by the current models and must not be attributed to those marks without further evidence. No saved/live model or sequence was repaired in this task.
+- Regression groups: 109 and 116 tests passed (overlapping selections), including manual/generated insertion rejection, reverse/inclusive/single-track coverage, reference/linker exclusion, domain gaps, transactional rollback, HTTP 422, generic native replay output rejection, publication rejection, and explicit recorded removal. Evidence: `.development-artifacts/skip-occupancy-20261207/`.
+
+### Orphan skip origin and producer correction (2026-12-08)
+- Replayed Nvidia v9's native inputs: F26 ends with zero orphan skips; F27 (`corner`, 90° at bp 292, operation `d3abcb15428c4f99b8681db834d3a157`) creates exactly the 18 reported orphan sites. Corner copied the complete input helix skip list to both incoming and outgoing helices after splitting the strand domains. The valid periodic marks came from the preceding Sweep, not empty-site clicks.
+- `corner_build.build_corner` now removes negative marks outside resultant domain coverage on just the selected/output helices before acceptance. `part_bevel_commands.build` does likewise after cutting strands. `skip_occupancy.prune_cut_skips` never cleans unrelated invalid helices. General invariant gates remain active.
+- Correction to the prior coverage rule: reference scaffold/staple DNA still has displayed strand domains and therefore owns its skip sites. Excluding it made the existing `strands-reference` routing-isolation workflow fail during replay. Linkers still do not count as scaffold/staple coverage; actual empty intervals still fail.
+- Full corrected replay: 229 native commands, 79 feature rows; zero orphan skips at every accepted step; 0 undefined of 22,378 bases. Construction-field differences from current v9 are only the removed 18 helix skip marks (presentation fields excluded); strands, sequences, axes, deformations and connections match.
+- 50 focused tests pass: new cut/ownership tests plus existing Corner/Bevel tests. Both Bevel cut directions retain occupied nucleotide positions exactly (1e-9 tolerance); saved/reopened test parts independently replay. No topology/phase constants changed.
+- New v10 attempt via native `part_recipe_edit.regenerate` stopped at command 102 because recovery encoding exceeded the existing 8,000,000-byte cumulative allowance. This is separate from process replay (which succeeds). No guard was changed, no v10 file was written, and the user's v9/live sessions remain unchanged. Evidence: `.development-artifacts/skip-origin-20261208/` (origin trace, full replay, regression log, blocked publication attempt).
+
+
+### Nvidia recovery-cache blocker resolved (2026-12-08)
+Native history regeneration now completes all 229 commands / 79 rows with zero
+orphan skips: optional checkpoints occupy 5.13 MB, rather than exhausting an
+8 MB cumulative serialization allowance. Backend reopened-tip restore measured
+52 ms; independent small-model replay and zero-cache browser navigation tested.
+Existing Nvidia v9 and jobs were not changed; v10 publication has not been
+retried. Policy/evidence: `docs/performance/recovery_checkpoints.md` and
+`.development-artifacts/recovery-checkpoints-20261208/`.
+
+### Nvidia V10 undefined diagnosis (2026-12-08)
+Read-only live inspection: session d6b18183d23d4e639da12366c3a1f5ea has
+78 features and 204 literal N bases on one 2,389-base strand after deletion of
+F78 Assign scaffold sequence. Exact oxDNA walk counts 204/22,378 undefined.
+Three other open V10 sessions have zero undefined bases. No source was changed.
+Actual Undefined toggle clicks in a fresh browser show red markers in Full;
+restored camera is tightly cropped. Fitted face-on view locates them on n.
+Switching the renderer to cylinder LOD and toggling again reproduces zero glows:
+362 candidate entries, zero visible candidates. createGlowLayer filters by
+isVisibleInstance(backbone mesh); hidden Full beads suppress diagnostic markers
+even while cylinders show the molecule. Surface/atom views use the same hidden
+backbone dependency but were not separately exercised. A second defect in
+computeUndefinedEntries keys ordinary N positions by helix:bp only, highlighting
+the assigned opposite strand too (362 candidates for 204 actual unknowns).
+These are diagnosed, not repaired. Evidence/screenshots/scripts under
+`.development-artifacts/nvidia-v10-undefined-20261208/`. Browser requests blocked
+all design writes, autosave disabled; temporary browser profiles cleaned on close.

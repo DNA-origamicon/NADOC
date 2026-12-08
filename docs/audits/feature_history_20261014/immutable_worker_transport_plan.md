@@ -1,5 +1,12 @@
 # Strict immutable worker transport: internal implementation and qualification
 
+> **Superseded production-budget guidance (December 8, 2026).** This historical
+> document does not authorize retaining or reinstating fixed production capture,
+> size, history-count or elapsed-time refusals. Follow the user correction in
+> [CLAUDE.md](../../../CLAUDE.md#verification-law). “Preserve unchanged budgets” instructions
+> below are withdrawn as production requirements; historical measurements remain
+> evidence only. Development-test resource controls remain separate.
+
 The internal transport and existing host wiring are implemented. This is not
 latency qualification or public enablement: storage and registered-batch gates
 remain false. The transport foundation passed 64 focused cases and the host

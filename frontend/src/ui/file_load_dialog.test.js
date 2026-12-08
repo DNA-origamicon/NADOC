@@ -41,6 +41,20 @@ describe('initFileLoadDialog', () => {
     expect(els['file-load-progress'].classList.contains('visible')).toBe(false)
   })
 
+  it('adopts an early welcome open without duplicate controls or losing its log', () => {
+    const els = mount()
+    const early = initFileLoadDialog()
+    early.show('Opening Part')
+    early.appendLog('Click received; starting editor')
+    const editor = initFileLoadDialog()
+    expect(editor).toBe(early)
+    expect(document.querySelectorAll('#flp-cancel')).toHaveLength(1)
+    editor.show('Opening Part', { resume: true })
+    expect(els['flp-log'].textContent).toContain('Click received')
+    expect(els['file-load-progress'].classList.contains('visible')).toBe(true)
+    editor.hide()
+  })
+
   it('setProgress() sets fill width and status text', () => {
     const els = mount()
     const dlg = initFileLoadDialog()

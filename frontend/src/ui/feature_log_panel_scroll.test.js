@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import {
   initFeatureLogPanel, isFeatureLogAtBottom, scrollFeatureLogToBottom,
@@ -31,7 +31,7 @@ describe('feature log bottom following', () => {
     expect(short.scrollTop).toBe(0)
   })
 
-  it('pins the loadout controls and renders compact feature rows', () => {
+  it('pins the loadout controls, discovers simulation branches and avoids duplicates', async () => {
     const previousResizeObserver = globalThis.ResizeObserver
     const previousRaf = globalThis.requestAnimationFrame
     globalThis.ResizeObserver = class { observe() {} disconnect() {} }
@@ -46,6 +46,7 @@ describe('feature log bottom following', () => {
       </div>`
     const state = {
       currentDesign: {
+        id: 'dropdown-project',
         feature_log_cursor: -1,
         feature_log: [{
           feature_type: 'snapshot', op_kind: 'bundle-create', label: 'Bundle',
@@ -63,7 +64,14 @@ describe('feature log bottom following', () => {
     }
 
     try {
-      initFeatureLogPanel(store, { api: {} })
+      initFeatureLogPanel(store, { api: { getSimulationLoadouts: async () => ({ simulation_loadouts: [
+        { id: 'simulation:oxdna:job', name: 'Simulation · job', protected: true, simulation_engine: 'oxdna', simulation_job_id: 'job' },
+      ] }) } })
+      await vi.waitFor(() => expect(document.querySelectorAll('.fl-loadout-bar option')).toHaveLength(2))
+      expect(document.querySelector('.fl-loadout-bar').textContent).toContain('Simulation · job')
+      state.currentDesign.loadouts.push({ id: 'native-job', name: 'Simulation · job', protected: true, simulation_engine: 'oxdna', simulation_job_id: 'job' })
+      window.dispatchEvent(new Event('nadoc:sim-jobs-changed'))
+      await vi.waitFor(() => expect([...document.querySelectorAll('.fl-loadout-bar option')].map(o => o.value)).toEqual(['main', 'native-job']))
       const bar = document.querySelector('.fl-loadout-bar')
       expect(bar.style.position).toBe('sticky')
       expect(bar.style.top).toBe('0px')

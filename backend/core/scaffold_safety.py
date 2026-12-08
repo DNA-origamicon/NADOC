@@ -38,10 +38,10 @@ def preserve_scaffold_sequences(before, after):
     return after.copy_with(strands=strands)
 
 
-def _has_backbone_edge(design, edge):
+def _has_backbone_edge(design, edge, *, include_reference=False):
     a, b = edge
     for s in design.strands:
-        if s.is_reference:
+        if s.is_reference and not include_reference:
             continue
         for first, second in zip(s.domains, s.domains[1:]):
             if (slot(first.helix_id, first.end_bp, first.direction),
@@ -84,15 +84,22 @@ def safe_scaffold_route(result_type):
                 problems = domain_order_errors(out) or occupancy_errors(out)
                 if problems:
                     raise RoutingIntegrityError(problems[0])
+                references = {s.id: s for s in design.strands if s.is_reference}
+                if references != {s.id: s for s in out.strands if s.is_reference}:
+                    raise RoutingIntegrityError("Routing would change reference strands; original design retained.")
                 # Deliberate connections are protected even through hinge-specific
                 # routes that temporarily rebuild their own ligation records.
                 protected = {forced_edge(fl): fl for fl in design.forced_ligations}
                 for edge, fl in protected.items():
-                    if not _has_backbone_edge(out, edge):
+                    if not _has_backbone_edge(out, edge, include_reference=True):
                         raise RoutingIntegrityError(f"Routing would change forced ligation {fl.id!r}; original design retained.")
                 if protected:
                     out = out.copy_with(forced_ligations=[*protected.values(), *[
                         fl for fl in out.forced_ligations if forced_edge(fl) not in protected]])
+                from backend.core.scaffold_connections import enabled, scaffold_connections
+                if enabled() and any(not _has_backbone_edge(out, edge)
+                                     for edge in scaffold_connections(design)):
+                    raise RoutingIntegrityError("Routing would interrupt an authored scaffold connection.")
                 out = preserve_scaffold_sequences(design, out)
                 return out, result
             except RoutingIntegrityError as exc:

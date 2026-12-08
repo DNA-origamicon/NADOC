@@ -55,7 +55,7 @@ def test_fingerprint_changes_on_topology_edit():
 
 
 def test_fingerprint_ignores_display_only_fields():
-    """Preserve the legacy v4 digest; new complete receipts are a separate version."""
+    """Presentation stays excluded; complete receipts remain a separate concern."""
     d = make_6hb_design()
     fp = oxdna_design_fingerprint(d)
     recolored = d.copy_with(
@@ -545,3 +545,81 @@ def test_fingerprint_cache_rejects_reused_object_id_after_document_reopen(monkey
     design_state.set_design(second)
     assert current_active_design_fingerprint() == oxdna_design_fingerprint(second)
     assert current_active_design_fingerprint() != fingerprint
+
+
+def test_presentation_labels_do_not_change_simulation_fingerprint():
+    d = make_6hb_design()
+    renamed = d.model_copy(deep=True)
+    renamed.helices[0].label = 'new visible label'
+    renamed.strands[0].name = 'oligo label'
+    renamed.strands[0].notes = 'display note'
+    renamed.strands[0].color = '#123456'
+    assert oxdna_design_fingerprint(renamed) == oxdna_design_fingerprint(d)
+    renamed.strands[0].sequence = 'A'
+    assert oxdna_design_fingerprint(renamed) != oxdna_design_fingerprint(d)
+
+
+def test_old_snapshot_recomputed_and_cosmetics_keep_protected_loadout(monkeypatch, tmp_path):
+    monkeypatch.setattr(routes_oxdna, '_WORKSPACE_DIR', tmp_path)
+    d = make_6hb_design()
+    job = new_oxdna_job('cosmetics', [], design_fingerprint='v4:' + 'a' * 64)
+    job.status = OxdnaStatus.completed
+    job.save(tmp_path)
+    (job.job_dir(tmp_path) / 'design.json').write_text(d.model_dump_json())
+    design_state.set_design(d)
+    c = TestClient(app)
+    assert c.post(f'/api/oxdna/jobs/{job.job_id}/roll-design').status_code == 200
+    before = design_state.get_or_404()
+    loadout_id = before.active_loadout_id
+    sequences = [s.sequence for s in before.strands]
+    for path, body in [
+        ('/api/design/strands/colors', {'strand_ids': [d.strands[0].id], 'color': '#abcdef'}),
+        (f'/api/design/strand/{d.strands[0].id}', {'name': 'renamed', 'notes': 'note'}),
+        (f'/api/design/helices/{d.helices[0].id}/label', {'label': 'renamed helix'}),
+    ]:
+        r = c.patch(path, json=body)
+        assert r.status_code == 200, r.text
+        current = design_state.get_or_404()
+        assert current.active_loadout_id == loadout_id
+        assert [s.sequence for s in current.strands] == sequences
+        assert c.get(f'/api/oxdna/jobs/{job.job_id}').json()['out_of_date'] is False
+    # Clearing sequence is a molecular edit, even in the metadata PATCH route.
+    r = c.patch(f'/api/design/strand/{d.strands[0].id}', json={'sequence': None})
+    assert r.status_code == 409
+    assert r.json()['detail']['code'] == 'protected_simulation_loadout'
+    assert design_state.get_or_404().feature_log
+
+
+def test_presentation_command_cannot_hide_molecular_change(monkeypatch, tmp_path):
+    d = make_6hb_design()
+    design_state.set_design(d)
+    before = d.model_dump(mode="json")
+    def bad_callback(current):
+        current.strands[0].sequence = "A"
+    with pytest.raises(HTTPException, match="Presentation command"):
+        design_state.mutate_with_minor_log(
+            op_subtype="strands-color-bulk", label="Color",
+            params={"strand_ids": [d.strands[0].id], "color": "#123456"},
+            fn=bad_callback,
+        )
+    assert design_state.get_or_404().model_dump(mode="json") == before
+
+
+def test_job_warning_locates_saved_feature_and_simulation_loadout(monkeypatch, tmp_path):
+    monkeypatch.setattr(routes_oxdna, '_WORKSPACE_DIR', tmp_path)
+    d = make_6hb_design()
+    job = new_oxdna_job('origin', [], design_fingerprint=oxdna_design_fingerprint(d))
+    job.status = OxdnaStatus.completed
+    job.save(tmp_path)
+    (job.job_dir(tmp_path) / 'design.json').write_text(d.model_dump_json())
+    design_state.set_design(d)
+    c = TestClient(app)
+    origin = c.get(f'/api/oxdna/jobs/{job.job_id}').json()['input_design_origin']
+    assert origin['feature_label'] == d.feature_log[-1].label
+    assert origin['feature_index'] == len(d.feature_log) - 1
+    assert origin['feature_in_current_history'] is True
+    assert origin['loadout_exists'] is False
+    assert c.post(f'/api/oxdna/jobs/{job.job_id}/roll-design').status_code == 200
+    origin = c.get(f'/api/oxdna/jobs/{job.job_id}').json()['input_design_origin']
+    assert origin['loadout_exists'] is True
+    assert origin['loadout_id'] == design_state.get_or_404().active_loadout_id

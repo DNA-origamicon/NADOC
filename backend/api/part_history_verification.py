@@ -1,6 +1,4 @@
 """On-demand part proof checks; never called by edit, render, or scrub paths."""
-from time import monotonic
-
 from fastapi import HTTPException
 
 from backend.api import state
@@ -22,11 +20,7 @@ def verify_current_part():
         from backend.api.part_proof_commands import execute, dependencies
 
         source, isolated, revision = state.capture_design_for_verification()
-        deadline = monotonic() + 0.5
-        def checkpoint():
-            if monotonic() > deadline:
-                raise HTTPException(408, detail="Synchronous verification time limit; use a verification job")
-        result = assess_part_history(isolated, execute=execute, dependencies=dependencies, checkpoint=checkpoint)
+        result = assess_part_history(isolated, execute=execute, dependencies=dependencies)
         current, current_revision = state.get_design_with_revision()
         result["source_revision"] = revision
         result["design_id"] = isolated.id

@@ -15,6 +15,7 @@ from uuid import uuid4
 
 from fastapi import HTTPException
 
+from backend.core.part_recovery_checkpoints import compact_design
 from backend.api import doc_context, state
 from backend.api import part_group_organization_gate as gate
 from backend.api import part_publication_permit as permits
@@ -29,7 +30,7 @@ from backend.core.part_group_organization import EDIT_FIELDS, KINDS, build as bu
 from backend.core.part_history_proof import ProofBudgetExceeded
 from backend.core.part_operation_input import validate_operation_input
 from backend.core.part_overlay_commands import build as build_overlay
-from backend.core.part_recovery_storage import MAX_RECOVERY_BYTES, retained_recovery_bytes
+from backend.core.part_recovery_storage import retained_recovery_bytes
 from backend.core.part_structure_gate import PartStructureError, require_valid_structure
 
 
@@ -194,7 +195,7 @@ def apply(kind, inputs, *, expected_revision):
             admission = permits.admit_group_edit(doc_context.get_current_doc(), session,
                 operation="cluster_op" if kind in PLACEMENT_KINDS else kind, request_sha256=digest)
             context = permits.admission_context(admission)
-            retained = retained_recovery_bytes(source.feature_log, max_rows=MAX_HISTORY_ROWS)
+            retained_recovery_bytes(source.feature_log, max_rows=MAX_HISTORY_ROWS)
             captured = capture(source, preserve_entry_types=True)
 
         admit_model_serialization(captured, max_nodes=30_000, max_bytes=2_000_000,
@@ -219,7 +220,7 @@ def apply(kind, inputs, *, expected_revision):
         state._assert_photoproduct_dependencies(prepared)
         report = state.validate_design(prepared)
         if changed and isinstance(entry, SnapshotLogEntry):
-            budget = RecoveryBudget(MAX_RECOVERY_BYTES - retained)
+            budget = RecoveryBudget()
             pre, pre_size = state.encode_design_snapshot(captured)
             budget.charge(pre)
             post, post_size = state.encode_design_snapshot(prepared)
@@ -240,6 +241,7 @@ def apply(kind, inputs, *, expected_revision):
                 fields["nucleotide_transforms"] = prepared.nucleotide_transforms
             candidate = source.copy_with(**fields,
                 feature_log=[*source.feature_log, *entries] if entries else source.feature_log)
+            candidate = compact_design(candidate)
             state._assert_active_loadout_editable(source, candidate)
             permit = permits.issue_group_edit_permit(admission, candidate,
                 request_sha256=digest, expires=monotonic() + 60)

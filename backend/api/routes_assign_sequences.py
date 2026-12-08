@@ -136,6 +136,7 @@ def assign_scaffold_sequence_endpoint(
     from fastapi import HTTPException
 
     def _run(design):
+        _run.before = design
         updated, _run.info = assign_scoped_sequence(design, body.model_dump())
         return updated
 
@@ -150,6 +151,9 @@ def assign_scaffold_sequence_endpoint(
         raise HTTPException(status_code=422, detail=str(exc))
     resp = _design_response(updated, report)
     resp.update(_run.info)
+    from backend.core.feature_sequence_effects import only_strand_sequences_changed
+    if only_strand_sequences_changed(_run.before, updated):
+        resp.update(geometry_unchanged=True, sequence_changed=True)
     return resp
 
 
@@ -423,16 +427,24 @@ def assign_staple_sequences_endpoint() -> dict:
     # it into the containing staple, so re-running this must not clear or reassign
     # them. (An earlier version wiped overhang sequences to None first; that was
     # removed deliberately.)
+    def _run(design):
+        _run.before = design
+        return assign_staple_sequences(design)
+
     try:
         updated, report, _entry = design_state.mutate_with_feature_log(
             op_kind="assign-staple-sequences",
             label="Assign staple sequences",
             params={},
-            fn=assign_staple_sequences,
+            fn=_run,
         )
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc))
-    return _design_response(updated, report)
+    response = _design_response(updated, report)
+    from backend.core.feature_sequence_effects import only_strand_sequences_changed
+    if only_strand_sequences_changed(_run.before, updated):
+        response.update(geometry_unchanged=True, sequence_changed=True)
+    return response
 
 
 @router.post("/design/full-autostaple", status_code=200)
