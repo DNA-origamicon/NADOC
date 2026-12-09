@@ -387,7 +387,7 @@ export function initFileOpen({
   async function openPartFromServer(path, name, prepared) {
     const task = tasks.begin()
     if (!task) return false
-    showFileLoad('Opening Part')
+    showFileLoad('Opening Part', { resume: prepared !== undefined })
     flAppendLog(`Path: ${path}`)
     try {
       flSetProgress(10, 'Opening file on the server…')
@@ -421,6 +421,7 @@ export function initFileOpen({
         showWelcome()
       }
     } catch (e) {
+      if (await tasks.cancelled(task)) return false
       flAppendLog(`Exception: ${e?.message ?? String(e)}`, 'error')
       flShowError('Could not load part.')
     } finally { tasks.finish(task) }

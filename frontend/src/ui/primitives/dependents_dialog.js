@@ -20,7 +20,7 @@ import { createModal } from './modal.js'
 import { createButton } from './button.js'
 import { el } from './dom.js'
 
-export function showDependentsDecision({ targetLabel = 'this feature', dependents = [] } = {}) {
+export function showDependentsDecision({ targetLabel = 'this feature', targetCount = 1, dependents = [] } = {}) {
   return new Promise((resolve) => {
     let resolved = false
     const _resolve = (v) => { if (!resolved) { resolved = true; resolve(v) } }
@@ -58,7 +58,7 @@ export function showDependentsDecision({ targetLabel = 'this feature', dependent
       onClick: () => { _resolve('revert'); modal.close() },
     })
     const cascadeBtn = createButton({
-      label: `Delete all (${n + 1})`, variant: 'danger',
+      label: `Delete all (${n + targetCount})`, variant: 'danger',
       onClick: () => { _resolve('cascade'); modal.close() },
     })
 

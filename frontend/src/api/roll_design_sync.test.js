@@ -31,6 +31,23 @@ describe('roll-design client calls apply the seeked design', () => {
     store.setState({ currentDesign: { feature_log_cursor: -1, strands: [], helices: [] }, currentGeometry: [{ x: 1 }] })
   })
 
+  it('publishes backend freshness only after installing the matching geometry', async () => {
+    const receipt = { oxdna: { job1: { out_of_date: false } } }
+    const response = rollResponse()
+    const data = await response.json()
+    data.simulation_freshness = receipt
+    response.json = async () => data
+    fetch.mockResolvedValueOnce(response)
+    const seen = []
+    const listener = event => seen.push({ receipt: event.detail.simulation_freshness,
+      geometry: store.getState().currentGeometry, cursor: store.getState().currentDesign.feature_log_cursor })
+    window.addEventListener('nadoc:design-changed', listener)
+    try { await rollOxdnaJobDesign('job1') } finally {
+      window.removeEventListener('nadoc:design-changed', listener)
+    }
+    expect(seen).toEqual([{ receipt, geometry: [], cursor: 6 }])
+  })
+
   it('rollOxdnaJobDesign syncs the seeked design (cursor moves) + returns the loadout id', async () => {
     fetch.mockResolvedValueOnce(rollResponse())
     const r = await rollOxdnaJobDesign('job1')

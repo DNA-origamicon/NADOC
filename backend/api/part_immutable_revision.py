@@ -192,6 +192,8 @@ def _prepare_revision(candidate, *, checkpoint, scope_tag):
         admit_source(candidate)
     else:
         _reject("Unknown private revision scope")
+    from backend.core.part_recovery_checkpoints import compact_design
+    candidate = compact_design(candidate)
     admit(candidate)  # Existing ordinary authoring node/byte bounds, unchanged.
     _check_structure(candidate, checkpoint)
     # Reuse the batch's existing aggregate authored work contract, with no new

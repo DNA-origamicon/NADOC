@@ -137,6 +137,6 @@ estimates, not successful allocations on those GPUs:
 The separate 32-bit particle identity array removes the former ×297/4.19 Mnt
 address boundary. These estimates are now VRAM-limited rather than index-limited.
 Alpine currently offers full 141 GB H200s and 71 GB/35 GB MIG profiles, so the
-requested GRES determines which memory-only projection applies. A remote oxDNA
-submission path is not currently implemented in NADOC; Alpine/SLURM submission is
-available only for the atomistic MD pipeline.
+requested GRES determines which memory-only projection applies. Remote oxDNA submission is now implemented for Alpine and RunPod. These historical
+adaptive-build projections are distinct from the current upstream-build calibration;
+see [the measured VRAM forecast](../../docs/performance/oxdna_vram.md).

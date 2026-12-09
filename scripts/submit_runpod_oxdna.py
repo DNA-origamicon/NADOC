@@ -23,14 +23,16 @@ from backend.core.oxdna_runner import load_stage_specs
 from backend.core.runpod_api import RunpodClient, resolve_api_key
 from backend.core.runpod_oxdna import (
     CampaignLedger,
-    GPU_TARGETS,
+    target_for_gpu,
     run_prepared_job_on_pod,
 )
 from backend.core.runpod_preflight import fetch_gpu_stock
 
 
 def _target(name: str):
-    return GPU_TARGETS[0] if name == "h200" else GPU_TARGETS[1]
+    aliases = {"h200": "NVIDIA H200",
+               "rtx6000": "NVIDIA RTX PRO 6000 Blackwell Server Edition"}
+    return target_for_gpu(aliases.get(name, name))
 
 
 async def submit(args) -> dict:
@@ -114,7 +116,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("job_id", help="prepared workspace/oxdna_jobs job id")
     parser.add_argument("--workspace", type=Path, default=ROOT / "workspace")
-    parser.add_argument("--gpu", choices=("h200", "rtx6000"), default="rtx6000")
+    parser.add_argument("--gpu", default="rtx6000", help="RunPod GPU ID (or h200/rtx6000 alias); untested GPUs are allowed")
     parser.add_argument("--volume", help="RunPod network-volume id")
     parser.add_argument("--no-volume", action="store_true", help="allow any datacenter")
     parser.add_argument("--budget", type=float, default=5.0)

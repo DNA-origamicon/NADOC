@@ -152,6 +152,8 @@ def build_corner(design, command, *, on_progress=None, check_cancel=None):
     updated = design.copy_with(helices=new_helices, strands=list(topology.strands),
         crossovers=crossovers, forced_ligations=[*ligations, *topology.seam_connections],
         lattice_frames=frames, cluster_transforms=clusters, deformations=[*deformations, *paths])
+    from backend.core.skip_occupancy import prune_cut_skips
+    updated = prune_cut_skips(updated, selected | set(outgoing.values()))
     require_unique_occupancy(updated)
     check()
     # Membership is explicit above, including owner-local path rebasing. The

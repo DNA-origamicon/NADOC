@@ -34,7 +34,7 @@ export function createPassiveReadScheduler({ maxPending = 4, maxSubscribers = 16
   function pump() {
     scheduled = false
     if (passive) {
-      // One explicit history gesture may pass a slow background read. Keep
+      // One explicit navigation/history request may pass a slow background read. Keep
       // that read's lane occupied and never fan out urgent writes.
       const index = activeForeground === 0 ? foreground.findIndex(entry => entry.interactive) : -1
       if (index >= 0) {
@@ -94,3 +94,14 @@ if (import.meta.hot) import.meta.hot.dispose(() => {
 
 export const isPassiveRead = (method, path) => method === 'GET'
   && /^\/(?:design\/(?:view-volumes|dimensions|readiness)|jobs\/active)(?:\?|$)/.test(path)
+
+
+/** Opening/recovering a document must not wait for job badges or size polls. */
+export function isInteractiveDocumentRequest(method, path) {
+  const route = path.split('?')[0]
+  if (method === 'GET') return route === '/design' || route === '/design/geometry'
+  if (method === 'POST' && /^\/design\/loadouts\/[^/]+\/select$/.test(route)) return true
+  if (method === 'DELETE') return route === '/design'
+  return method === 'POST' && ['/design', '/design/load', '/design/import',
+    '/design/undo', '/design/redo'].includes(route)
+}

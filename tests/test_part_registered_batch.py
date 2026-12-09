@@ -372,13 +372,13 @@ def test_cancellation_checkpoint_after_first_suffix_row_discards_all_partial_wor
     assert design.model_dump_json() == before
 
 
-def test_cumulative_recovery_budget_and_recipe_row_reservation_are_shared(monkeypatch):
+def test_checkpoint_eviction_preserves_recipe_row_reservation(monkeypatch):
     from backend.api import part_recovery_budget
 
     monkeypatch.setattr(part_recovery_budget, "MAX_RECOVERY_BYTES", 1)
     result = prepare(body=request(gold()))
-    assert result["status"] == "unverified" and result["issues"][0]["code"] == "command_limit"
-    assert "candidate" not in result
+    assert result["status"] == "ready", result
+    assert all(not row.post_state_gz_b64 for row in result["candidate"].feature_log)
     design = source().copy_with(feature_log=[SnapshotLogEntry(id=f"old-{index}", op_kind="nanoparticle-create",
         label="legacy") for index in range(3999)])
     result = prepare(design, request(helix()), executor=lambda *_a: pytest.fail("Entry limit replayed"))

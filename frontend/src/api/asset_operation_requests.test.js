@@ -32,6 +32,7 @@ describe('ordinary asset transactions', () => {
     const h = harness()
     await h.api.ordinary('POST', '/design/features/4/revert?sub_index=2')
     expect(h.request.mock.calls[0][1]).toBe('/design/features/4/revert?sub_index=2&expected_revision=7&expected_design_id=part')
+    expect(h.showProgress).toHaveBeenCalledWith(expect.objectContaining({ background: true }))
   })
   it('builds revision-bearing bodies after an in-flight save finishes', async () => {
     const h = harness()

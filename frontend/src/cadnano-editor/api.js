@@ -1,3 +1,4 @@
+import { quietHistoryRequest } from '../api/history_request_policy.js'
 import { createSequenceWork } from '../api/sequence_work.js'
 /**
  * Minimal API client for the cadnano editor.
@@ -65,6 +66,7 @@ function _applyDesignResponse(json, { emit = false, source = '', crossTabMetadat
   editorStore.setState({ design: json.design, ...featureLogAPI.summaryPatch(json) })
   if (emit) {
     nadocBroadcast.emit('design-changed', {
+      designId: json.design.id,
       geometry_unchanged: json.geometry_unchanged === true,
       changed_helix_ids: json.partial_geometry ? (json.changed_helix_ids ?? null) : (json.deferred_geometry_helix_ids ?? null),
       metadata_only: crossTabMetadataOnly,
@@ -102,7 +104,7 @@ export function getSyncDebugState() {
 export function onSyncEvent(fn) { _syncListeners.add(fn); return () => _syncListeners.delete(fn) }
 
 async function _request(method, path, body, { docId, signal, onError, skipGeometry = true } = {}) {
-  editorStore.setState({ loading: true })
+  if (!quietHistoryRequest(method, path)) editorStore.setState({ loading: true })
   _inFlight++
   const opts = {
     method, signal,

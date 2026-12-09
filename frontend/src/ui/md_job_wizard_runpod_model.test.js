@@ -322,3 +322,9 @@ it('invalidates the cost estimate when padding changes',()=>{
  const shape=runpodPlanShape(RELAX_PLAN)
  expect(runpodEstimateKey({...shape,padding_nm:6})).not.toBe(runpodEstimateKey({...shape,padding_nm:3.5}))
 })
+
+it('does not quote NAMD times or memory for oxDNA', () => {
+  const rows = estimateRows({ engine: 'oxdna' }, { engine: 'oxdna' })
+  expect(rows).toContainEqual(['VRAM requirement', 'Not measured for this oxDNA package', 'Upstream reference; target build/device and allocation growth may differ'])
+  expect(JSON.stringify(rows)).not.toMatch(/ns\/day|0.0 GiB/)
+})

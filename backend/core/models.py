@@ -2160,7 +2160,8 @@ class SnapshotLogEntry(FeatureLogProvenance):
     prevent recursive nesting.
 
     ``evicted=True`` means the bodies were dropped to free space; the entry is
-    still visible historically but is no longer revertable or seek-restorable.
+    still visible historically. Native recipes replay missing recovery; legacy
+    histories without replay support require their retained payloads.
     """
 
     feature_type: Literal["snapshot"] = "snapshot"
@@ -2313,8 +2314,8 @@ class RoutingClusterLogEntry(FeatureLogProvenance):
     queries.
 
     ``evicted=True`` means the bytes were dropped to free space; the cluster
-    entry + children remain visible historically but are no longer revertable
-    or seek-restorable.
+    entry + children remain visible historically. Native recipes replay missing
+    recovery; legacy histories without replay support require retained payloads.
     """
 
     feature_type: Literal["routing-cluster"] = "routing-cluster"

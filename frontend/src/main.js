@@ -1,3 +1,4 @@
+import { createFeatureHighlightLayer } from './scene/feature_highlight_layer.js'
 import { initOverhangLocationPicker } from './scene/overhang_location_picker.js'
 import { initAssemblyPartUpdates } from './ui/assembly_part_updates.js'
 import { openAssemblyPartTab, bootAssemblyPartTab } from './ui/assembly_part_tab.js'
@@ -289,6 +290,7 @@ import { initViewLegends } from './ui/view_legends.js'
 import { initCircleGraph } from './ui/circle_graph.js'
 import { initViewMenuPills } from './ui/view_menu_pills.js'
 import { showConfirm }                         from './ui/primitives/confirm.js'
+import { showLoopSkipAlreadyChecked } from './ui/loop_skip_history.js'
 import { initSidebarResize }                   from './ui/sidebar_resize.js'
 import { initSceneInspector }                  from './scene/scene_inspector.js'
 import { createModal }                         from './ui/primitives/modal.js'
@@ -3623,6 +3625,7 @@ async function main() {
 
   document.getElementById('menu-seq-update-routing')?.addEventListener('click', async () => {
     const { currentDesign } = store.getState()
+    if (showLoopSkipAlreadyChecked(currentDesign)) return
     const isSQ = currentDesign?.lattice_type === 'SQUARE'
     if (!currentDesign?.deformations?.length && !isSQ) { showToast('No deformation ops on the current design.', { severity: 'error' }); return }
     const hasCrossovers = currentDesign?.strands?.some(s =>
@@ -5547,7 +5550,9 @@ async function main() {
   _partCameraPanel = initCameraPanel(store, { captureCurrentCamera, captureThumbnail, animateCameraTo, api })
 
   // ── Feature Log panel ────────────────────────────────────────────────────────
+  const featureHighlights = createFeatureHighlightLayer({ scene, store, designRenderer, loopSkipHighlight })
   _partFeatureLogPanel = initFeatureLogPanel(store, {
+    onHighlightFeatures: featureHighlights.select,
     showSeekPreview: createFeatureSeekPreview(scene),
     onEditSweep: (entry, index, options) => options?.nativeVR
       ? openVRSweepEdit({ entry, index, api, getState: store.getState })

@@ -48,3 +48,23 @@ it('does not dispatch a foreground mutation queued before a document reset', asy
   finish(); expect(await foreground).toBeNull()
   expect(fetch).toHaveBeenCalledOnce()
 })
+
+
+it.each([
+  ['GET', '/design/geometry'], ['GET', '/design/geometry?helix_ids=h1'],
+  ['GET', '/design'], ['POST', '/design/load'], ['POST', '/design/import'],
+  ['POST', '/design/loadouts/main/select'], ['POST', '/design/loadouts/simulation%3Aoxdna%3Ajob/select'],
+])('dispatches file loading %s %s while a background job poll is stalled', async (method, path) => {
+  let finishPoll
+  vi.stubGlobal('fetch', vi.fn(url => url === '/api/jobs/active'
+    ? new Promise(resolve => { finishPoll = () => resolve(response({ jobs: [] })) })
+    : Promise.resolve(response({ loaded: true }))))
+  const poll = _request('GET', '/jobs/active', undefined, { suppressBusy: true })
+  await vi.waitFor(() => expect(finishPoll).toBeTypeOf('function'))
+  try {
+    const opened = _request(method, path, method === 'POST' ? {} : undefined, { suppressBusy: true })
+    await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(2))
+    expect(await opened).toEqual({ loaded: true })
+    // The background request still owns its slot; no duplicate poll is released.
+  } finally { finishPoll(); await poll }
+})

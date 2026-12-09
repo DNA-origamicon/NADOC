@@ -2627,8 +2627,8 @@ async def create_md_job(body: CreateJobRequest) -> dict:
             design = Design(metadata=DesignMetadata(name="graphene_control"))
         else:
             design = design_state.get_or_404().without_reference_geometry()
-            from backend.api.corner_background import require_validated
-            require_validated(design)
+            from backend.api.corner_background import geometry_review_advisory
+            geometry_review_advisory(design)
             from backend.core.streptavidin import require_coating_simulation_support
             try:
                 require_coating_simulation_support(design, 'NAMD')

@@ -23,10 +23,10 @@ from backend.core.part_verification_capture import CaptureLimit, capture
 # Fixed host gate: the bounded native DNA projection is qualified.
 # Client parameters and environment variables cannot enable it.
 DNA_COMPARISON_ENABLED = True
-TIME_BUDGET = 5.0
-CAPTURE_SECONDS = 0.025
-CAPTURE_BYTES = 2_000_000
-CAPTURE_NODES = 30_000
+TIME_BUDGET = None
+CAPTURE_SECONDS = None
+CAPTURE_BYTES = None
+CAPTURE_NODES = None
 
 
 def _conflict(detail, code="comparison_conflict"):
@@ -56,9 +56,7 @@ def _capture_source(job, request):
             _conflict("The source, document session or saved proposal changed")
         check_scope(source, checkpoint=copier.check, projection_version=request.projection_version)
         # Loadouts are excluded from the geometry capture, but the existing
-        # editability guard scans their IDs. Bound that scan before entering it.
-        if len(source.loadouts) > 128:
-            raise CaptureLimit("Comparison loadout guard count exceeded")
+        # editability guard scans their IDs. Validate those IDs before entering it.
         for identity in [source.active_loadout_id, *(loadout.id for loadout in source.loadouts)]:
             copier.check()
             if identity is not None and (type(identity) is not str or len(identity) > 256):
@@ -66,7 +64,7 @@ def _capture_source(job, request):
         state._assert_active_loadout_editable(source)
         draft = copier.clone(source.repair_draft)
         copied = capture(source, preserve_entry_types=True, max_nodes=copier.nodes,
-                         max_bytes=copier.size, seconds=max(0, copier.deadline - monotonic()))
+                         max_bytes=copier.size, seconds=None if copier.deadline is None else max(0, copier.deadline - monotonic()))
         copier.check()
         return copied, draft
     finally:
@@ -144,7 +142,7 @@ def compare(identity, value):
         # cannot overwrite the original job's candidate/readiness metadata.
         read = Job(job.doc, job.source, job.revision, cancelled=job.cancelled)
         read.session_identity, read.policy_generation = job.session_identity, job.policy_generation
-        remaining = min(TIME_BUDGET, max(0, job.created + owner.RESULT_TTL - owner.monotonic()))
+        remaining = TIME_BUDGET
         supervision_started = True  # supervise releases admission only after reaping
         worker = (lambda captured: ComparisonWorker(captured, candidate)) if request.projection_version == 1 else (
             lambda captured: ComparisonWorker(captured, candidate, projection_version=request.projection_version))

@@ -12,15 +12,19 @@ hit is the cached output with the current input's deformations substituted, whic
 is what re-execution would produce. Both invariants are asserted by
 tests/test_part_replay_cache.py; add a kind to the set only with such a test.
 
-Only results that took at least ``MIN_CACHE_SECONDS`` are stored (cheap commands
-are faster to re-run than to copy). Stored and returned values are deep copies,
-so callers and executors may mutate them freely. The cache is process-local and
+Ordinary replay stores results taking at least ``MIN_CACHE_SECONDS``; document
+preparation may also retain executed whole-feature boundaries for interactive
+edits. Executed results are stored as private process-local bytes, avoiding a
+large retained Python object graph and its edit-time garbage-collection pauses.
+Each restore creates independent objects, so callers may mutate them freely.
+The cache is process-local and
 never persisted: it is an optimization, never an authority.
 """
 
 from collections import OrderedDict
 import hashlib
 import json
+import pickle
 from threading import Lock
 from time import monotonic
 
@@ -86,6 +90,43 @@ class ReplayChain:
     def position(self):
         return (self.full, self.topology)
 
+    def remember(self, executor, result):
+        """Retain an actually executed whole-feature boundary for later edits."""
+        _put(('full', executor, self.full), pickle.dumps(result, protocol=pickle.HIGHEST_PROTOCOL))
+
+    def _advance(self, kind, params):
+        full = _hash(self.full, kind, params)
+        topology = (self.topology if kind == "deformation" else
+                    _hash(self.topology, kind, params) if kind in DEFORMATION_INDEPENDENT else
+                    _hash("full", full))
+        self.full, self.topology = full, topology
+
+    def resume_before(self, executor, source, count):
+        """Reuse the latest exact native output at a whole-feature boundary.
+
+        Never decode recovery snapshots. The enclosing proof still compares the
+        fully replayed tip to all current authoring fields. Executor identity
+        prevents results from another implementation being treated as receipts.
+        """
+        from backend.core.part_history_proof import command_rows
+        scan = ReplayChain.for_design(source)
+        found, commands = None, 0
+        for index, entry in enumerate(source.feature_log[:count]):
+            part = source.model_copy(update={'feature_log': [entry]})
+            for _, kind, params in command_rows(part, None):
+                scan._advance(kind, params)
+                commands += 1
+            cached = _get(('full', executor, scan.full))
+            if cached is not None:
+                found = (index + 1, commands, scan.position(), cached)
+        if found is None:
+            return None
+        entries, commands, position, cached = found
+        self.full, self.topology = position
+        # Only bytes produced above/by run() enter this private cache. Never
+        # load serialized cache entries from a document, disk, or a request.
+        return entries, commands, pickle.loads(cached).copy_with(id=source.id)
+
     def run(self, executor, kind, design, params):
         full = _hash(self.full, kind, params)
         if kind == "deformation":
@@ -96,12 +137,12 @@ class ReplayChain:
             # Output topology may depend on deformation geometry from here on.
             topology = _hash("full", full)
         result = None
-        cached = _get(("full", full))
+        cached = _get(("full", executor, full))
         if cached is not None:
-            result = cached.model_copy(deep=True)
+            result = pickle.loads(cached)
             stats["full_hits"] += 1
-        elif kind in DEFORMATION_INDEPENDENT and (cached := _get(("topology", topology))) is not None:
-            result = cached.model_copy(deep=True).copy_with(
+        elif kind in DEFORMATION_INDEPENDENT and (cached := _get(("topology", executor, topology))) is not None:
+            result = pickle.loads(cached).copy_with(
                 deformations=[op.model_copy(deep=True) for op in design.deformations])
             stats["topology_hits"] += 1
         if result is not None:
@@ -111,10 +152,10 @@ class ReplayChain:
             result = executor(kind, design, params)  # failures propagate, never cached
             stats["misses"] += 1
             if monotonic() - started >= MIN_CACHE_SECONDS:
-                stored = result.model_copy(deep=True)
-                _put(("full", full), stored)
+                stored = pickle.dumps(result, protocol=pickle.HIGHEST_PROTOCOL)
+                _put(("full", executor, full), stored)
                 if kind in DEFORMATION_INDEPENDENT:
-                    _put(("topology", topology), stored)
+                    _put(("topology", executor, topology), stored)
                 stats["stored"] += 1
         self.full, self.topology = full, topology
         return result
@@ -124,4 +165,5 @@ class ReplayChain:
         def run(kind, design, params):
             return self.run(executor, kind, design, params)
         run.chain = self
+        run.executor = executor
         return run

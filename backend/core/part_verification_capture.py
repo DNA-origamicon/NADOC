@@ -1,11 +1,11 @@
-"""Isolated, time-bounded proof input capture from a lock-owned design."""
+"""Isolated proof inputs; optional budgets belong to the caller, not file size."""
 
 from backend.core.part_capture_inputs import CaptureLimit as CaptureLimit, visit_inputs
 
 
-def capture(design, *, max_nodes=30_000, max_bytes=2_000_000, seconds=0.025,
+def capture(design, *, max_nodes=None, max_bytes=None, seconds=None,
             preserve_entry_types=False, atom_copies=None, model_copies=None):
-    """Caller owns the state lock; isolation retains the cooperative deadline.
+    """Caller owns the state lock; every mutable input remains isolated.
 
     Recovery payloads and display/physical data are excluded. Immutable strings
     are shared but charged. Time is checked at object boundaries, not a hard
@@ -17,7 +17,7 @@ def capture(design, *, max_nodes=30_000, max_bytes=2_000_000, seconds=0.025,
                         model_copies=model_copies)
 
 
-def admit(design, *, max_nodes=30_000, max_bytes=2_000_000, preserve_entry_types=False):
+def admit(design, *, max_nodes=None, max_bytes=None, preserve_entry_types=False):
     """Check resource bounds of an already-private candidate without copying.
 
     This is not source isolation or validation, and grants no proof certificate.

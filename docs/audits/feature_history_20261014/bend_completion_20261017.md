@@ -1,5 +1,12 @@
 # Bend completion series — October 17, 2026
 
+> **Superseded production-budget guidance (December 8, 2026).** This historical
+> document does not authorize retaining or reinstating fixed production capture,
+> size, history-count or elapsed-time refusals. Follow the user correction in
+> [CLAUDE.md](../../../CLAUDE.md#verification-law). “Preserve unchanged budgets” instructions
+> below are withdrawn as production requirements; historical measurements remain
+> evidence only. Development-test resource controls remain separate.
+
 The user requested finishing the Bend series, superseding the prior one-task and
 five-task stop limits. Preserve FH-20/FH-27 exits, all scientific authorization,
 production gates and unrelated dirty work at HEAD 96ab701e. No commit/push.

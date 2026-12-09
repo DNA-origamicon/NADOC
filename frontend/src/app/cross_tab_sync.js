@@ -9,6 +9,7 @@ import { selectedStrandIds } from '../scene/selection_model.js'
 import { countCoeditingSiblings } from '../ui/sync_badge.js'
 import { docHeadersFor, getDocId } from '../shared/doc_id.js'
 import { createDesignRefreshQueue } from './design_refresh_queue.js'
+import { initPartSync } from '../shared/part_sync.js'
 
 export function initCrossTabSync({
   api,
@@ -31,6 +32,12 @@ export function initCrossTabSync({
     getDesign: options => api.getDesign(options),
     getGeometry: ids => api.getGeometry(ids),
     setReloading: value => lifecycleSync.setReloadingFromSSE(value),
+  })
+  const partSync = initPartSync({ getDocId,
+    getDesignId: () => store.getState().assemblyActive ? null : store.getState().currentDesign?.id,
+    getRevision: () => api.currentRevisionWatermark(),
+    resetRevision: () => api.resetRevisionWatermark(),
+    refresh: () => refreshQueue.request({}),
   })
 
   function renderEditorDropdown() {
@@ -138,7 +145,8 @@ export function initCrossTabSync({
       if (broadcast.isSameDoc(data)) maybeWarnDocClobber(designId, docName, docAssembly)
     }
     if (type === 'design-changed') {
-      if (!broadcast.isSameDoc(data)) return
+      if (!broadcast.isSameDoc(data)
+          && (!data.designId || data.designId !== store.getState().currentDesign?.id)) return
       lifecycleSync.markSameDocActivity()
       if (store.getState().assemblyActive) return
       const geometryUnchanged = data.geometry_unchanged === true
@@ -212,6 +220,7 @@ export function initCrossTabSync({
     announceDocumentPresence,
     refreshCoediting,
     dispose() {
+      partSync.dispose()
       refreshQueue.dispose()
       unsubscribeStore?.()
       unsubscribeBroadcast?.()

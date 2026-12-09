@@ -6,7 +6,7 @@ from threading import Event, RLock, Thread
 from time import monotonic
 
 from backend.library.corner_runtime_store import applies, key_for, load, save
-from backend.api.corner_completion import COMPLETE_STATUSES, native_complete
+from backend.api.corner_completion import COMPLETE_STATUSES
 
 _lock = RLock()
 _jobs = OrderedDict()
@@ -97,6 +97,13 @@ def ensure(design, *, retry=False):
     if not retry and status in (*COMPLETE_STATUSES, "issues"):
         cancel_document(get_current_doc())
         return key
+    if not retry:
+        from backend.core.corner_solved_projection import reuse_status
+        reused = reuse_status(design, key)
+        if reused is not None:
+            save(key, reused)
+            cancel_document(get_current_doc())
+            return key
     doc = get_current_doc()
     with _lock:
         old = _jobs.get(doc)
@@ -132,7 +139,7 @@ def cancel_document(doc):
             job.cancelled.set()
 
 
-def display(design):
+def display(design, *, compact=False):
     key = ensure(design)
     if key is None:
         return None
@@ -149,6 +156,11 @@ def display(design):
 
     from backend.core.scaffold_corner_preservation import source_key
     packet = value.get("geometry")
+    display_cache = None
+    if not packet:
+        from backend.api.display_result_cache import DisplayResult
+        display_cache = DisplayResult(design, route="corner-loadout", corner_key=key, status=value.get("status"), compact=compact)
+        packet = display_cache.load()
     if not packet:
         native_corners = source_key(design) is not None
         if native_corners:
@@ -158,6 +170,12 @@ def display(design):
             from backend.api.corner_projection_worker import prepare_corner_display_pair
             prepare_corner_display_pair(design, include_straight=False)
         packet = geometry(design, native_corners=native_corners)
+    if compact and 'nucleotides' in packet:
+        from backend.core.design_geometry import _compact_geometry_from_nucleotides
+        packet = {**packet, 'nucleotides_compact': _compact_geometry_from_nucleotides(packet['nucleotides'])}
+        packet.pop('nucleotides')
+    if display_cache is not None and display_cache.status != 'hit':
+        display_cache.save(packet)
     return {**packet, "corner_background": summary(key, value)}
 
 
@@ -199,20 +217,27 @@ def inspect(design, known_version=None, *, retry=False):
     return {"corner_background": summary(key, value), **(value.get("geometry") or {})}
 
 
-def require_validated(design):
-    """Require completed structural checks, not the library's angle-fit target."""
-    if applies(design):
-        key = key_for(design)
-        status = load(key, status_only=True)
-        if status == 'validated' or (status == 'complete' and native_complete(load(key) or {})):
-            return
-        from fastapi import HTTPException
+def geometry_review_advisory(design):
+    """Report existing findings without gating or initiating job/export/test work.
 
-        ensure(design)
-        raise HTTPException(
-            409,
-            detail="Corner geometry is still provisional or needs review. Finish Corner validation before geometry-dependent export or simulation.",
-        )
+    Simulations and diagnostic tests are themselves geometry-validation tools.
+    This does not mark an unreviewed model validated or apply candidate geometry.
+    """
+    try:
+        if not applies(design):
+            return None
+        key = key_for(design)
+        value = load(key) or {'status': 'not_checked',
+                             'detail': 'Corner geometry has not been reviewed.'}
+        return {**summary(key, value), 'advisory': True}
+    except Exception as error:
+        return {'status': 'unavailable', 'advisory': True,
+                'detail': 'Corner review unavailable: ' + str(error)[:1024]}
+
+
+def require_validated(design):
+    """Compatibility entry point: geometry review is advisory, never a gate."""
+    return geometry_review_advisory(design)
 
 
 def shutdown():

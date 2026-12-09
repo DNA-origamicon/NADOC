@@ -8,7 +8,6 @@ from backend.api.part_batch_publication_scope import admit_batch_source
 from backend.api.part_recovery_budget import MAX_RECOVERY_BYTES
 from backend.core.models import Annotation, Design, MinorMutationLogEntry, RoutingClusterLogEntry
 from backend.core.part_command_errors import CommandContractError
-from backend.core.part_verification_capture import CaptureLimit
 from tests.test_part_registered_batch import gold, prepare, request, source
 
 
@@ -64,8 +63,7 @@ def test_unreviewed_history_is_not_promoted_by_kind_names(change):
         admit_batch_source(design)
 
 
-def test_retained_payload_is_bounded_even_though_cold_replay_ignores_it():
+def test_optional_retained_payload_does_not_limit_native_batch_admission():
     design = prepare(body=request(gold()))["candidate"]
     design.feature_log[0].post_state_gz_b64 = "x" * (MAX_RECOVERY_BYTES + 1)
-    with pytest.raises(CaptureLimit, match="Retained recovery"):
-        admit_batch_source(design)
+    admit_batch_source(design)

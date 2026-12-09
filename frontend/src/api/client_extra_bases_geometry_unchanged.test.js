@@ -9,6 +9,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import {
+  deleteFeature,
   patchCrossoverExtraBases,
   batchCrossoverExtraBases,
   patchForcedLigationExtraBases,
@@ -79,4 +80,15 @@ describe('extra-bases routes keep geometry untouched on the wire', () => {
     expect(store.getState().currentGeometry).toBe(geometry)
     expect(store.getState().currentHelixAxes).toBe(axes)
   })
+})
+
+it('a sequence feature deletion preserves the existing geometry and axes', async () => {
+  const geometry = [{ helix_id: 'h1', bp_index: 0 }], axes = { h1: {} }
+  store.setState({ currentGeometry: geometry, currentHelixAxes: axes,
+    currentDesign: { id: 'before', helices: [], strands: [], crossovers: [] } })
+  const calls = []; mockGeometryUnchangedFetch(calls)
+  await deleteFeature(77)
+  expect(calls).toEqual(['/api/design/features/77'])
+  expect(store.getState().currentGeometry).toBe(geometry)
+  expect(store.getState().currentHelixAxes).toBe(axes)
 })

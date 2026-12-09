@@ -1,5 +1,12 @@
 # P5 UI-2: private candidate comparison
 
+> **Superseded production-budget guidance (December 8, 2026).** This historical
+> document does not authorize retaining or reinstating fixed production capture,
+> size, history-count or elapsed-time refusals. Follow the user correction in
+> [CLAUDE.md](../../../CLAUDE.md#verification-law). “Preserve unchanged budgets” instructions
+> below are withdrawn as production requirements; historical measurements remain
+> evidence only. Development-test resource controls remain separate.
+
 2026-10-15. Backend comparison foundation and compatibility endpoint implemented
 and validated. Parent ran 180 focused tests: 31 pure projection, 31 owner-lifecycle,
 three worker, 13 HTTP and 102 existing lifecycle/strict-route regressions, including

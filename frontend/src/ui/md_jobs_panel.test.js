@@ -1566,6 +1566,19 @@ describe('initMdJobsPanel — shared jobs-panel base parity (U3 slice 2c-3b)', (
     panel.deselectJob()
   })
 
+  it('updates selected job freshness directly from the geometry receipt', async () => {
+    const job = { job_id: 'freshness', status: 'draft', prep_params: {}, out_of_date: true }
+    mdApi.listMdJobs.mockResolvedValue([job])
+    mdApi.getMdJob.mockResolvedValue(job)
+    const panel = initMdJobsPanel()
+    await panel.selectJob(job.job_id)
+    window.dispatchEvent(new CustomEvent('nadoc:design-changed', { detail: {
+      simulation_freshness: { namd: { freshness: { out_of_date: false } } },
+    } }))
+    expect(panel.getSelectedJob().out_of_date).toBe(false)
+    panel.deselectJob()
+  })
+
   it('restores the submodel on job selection and returns to the draft on deselection', async () => {
     const job = { job_id: 'region-job', status: 'draft', prep_params: {} }
     mdApi.listMdJobs.mockResolvedValue([job])

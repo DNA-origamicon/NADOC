@@ -119,7 +119,7 @@ def test_real_corner_cache_matches_cold_display_and_bypasses_fits(monkeypatch):
     # Exercise the persistent-display fallback itself. The newer asynchronous
     # Corner dispatcher owns a separate cache and is covered by its worker and
     # handoff tests; it deliberately returns no generic display-cache header.
-    monkeypatch.setattr('backend.api.corner_background.display', lambda _: None)
+    monkeypatch.setattr('backend.api.corner_background.display', lambda _, **kwargs: None)
     # Read existing evidence only: no generated or published part snapshot.
     path = Path('frontend/src/ui/geometry_review_data/corner-closure.json.gz')
     with gzip.open(path, 'rt') as stream:
@@ -276,3 +276,21 @@ finally:
                     process.wait()
     with ThreadPoolExecutor(4) as pool:
         list(pool.map(worker, range(4)))
+
+
+def test_corner_switch_reuses_compact_geometry_without_rebuilding(source, monkeypatch):
+    from backend.api import corner_background as corner
+    from backend.core.design_geometry import _geometry_for_design
+    packet = {'nucleotides': _geometry_for_design(source), 'helix_axes': []}
+    monkeypatch.setattr(corner, 'ensure', lambda _: 'corner-key')
+    monkeypatch.setattr(corner, 'load', lambda _: {'status': 'complete'})
+    monkeypatch.setattr('backend.core.scaffold_corner_preservation.source_key', lambda _: None)
+    calls = []
+    monkeypatch.setattr('backend.api.corner_background_geometry.geometry',
+                        lambda *args, **kwargs: calls.append(1) or packet)
+    first = corner.display(source, compact=True)
+    second = corner.display(source, compact=True)
+    assert first == second
+    assert 'nucleotides_compact' in second and 'nucleotides' not in second
+    assert calls == [1]
+    assert 'nucleotides' in packet  # Caller-owned geometry was not modified.

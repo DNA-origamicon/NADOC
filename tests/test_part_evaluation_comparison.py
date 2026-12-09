@@ -237,6 +237,7 @@ def test_capture_and_decode_limits_never_publish_or_drop_original_candidate(read
 
 def test_scope_checks_spend_the_same_capture_deadline_before_copying(ready, monkeypatch):
     from backend.core import part_repair_capture
+    monkeypatch.setattr(comparison, "CAPTURE_SECONDS", .025)
     now = [100.]
     monkeypatch.setattr(part_repair_capture, "monotonic", lambda: now[0])
     monkeypatch.setattr(comparison, "monotonic", lambda: now[0])

@@ -143,7 +143,7 @@ def test_private_admission_neither_copies_nor_constructs_models_or_reads_clock(m
     assert source.model_dump() == before
 
 
-def test_source_capture_keeps_deadline_and_cannot_disable_it(monkeypatch):
+def test_capture_obeys_explicit_test_deadline_but_production_has_none(monkeypatch):
     source = input_design("protein_assets")
     before = deepcopy(source)
     now = 0
@@ -154,8 +154,8 @@ def test_source_capture_keeps_deadline_and_cannot_disable_it(monkeypatch):
     monkeypatch.setattr(part_capture_inputs, "monotonic", clock)
     with pytest.raises(CaptureLimit):
         capture(source, seconds=.025)
-    with pytest.raises(TypeError, match="time allowance"):
-        capture(source, seconds=None)
+    isolated = capture(source)
+    assert isolated is not source
     assert source == before
 
 

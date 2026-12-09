@@ -37,8 +37,8 @@ from backend.core.part_verification_capture import CaptureLimit, admit, capture
 from backend.core.validator import ValidationReport, ValidationResult
 
 
-TIME_BUDGET = 5.0
-MAX_HISTORY_ROWS = 2_000
+TIME_BUDGET = None
+MAX_HISTORY_ROWS = None
 
 
 def _refuse(message, *, code="recipe_conflict", status=409):
@@ -70,7 +70,7 @@ def _current(context, session, deadline, cancelled, family):
     require_http_source()
     if cancelled.is_set():
         _refuse("Recipe operation was cancelled", code="cancelled")
-    if monotonic() >= deadline:
+    if deadline is not None and monotonic() >= deadline:
         _refuse("Recipe regeneration time limit", code="time_limit", status=408)
     doc = doc_context.get_current_doc()
     if (doc != context.doc_id or state._sessions.get(doc) is not session
@@ -128,7 +128,7 @@ def _run(family, kind, inputs, *, expected_design_id, expected_revision, index=N
     if not _slot.acquire(blocking=False):
         raise HTTPException(429, detail="A part history operation is already running")
     slot_owned = True
-    deadline = monotonic() + TIME_BUDGET
+    deadline = None if TIME_BUDGET is None else monotonic() + TIME_BUDGET
     try:
         capture_limits = {}
         capture_timing = {}
@@ -189,7 +189,7 @@ def _run(family, kind, inputs, *, expected_design_id, expected_revision, index=N
                 added_ids = allocated["added_ids"]
                 choices = normalize(kind, previous, allocated["changes"], added_output_ids=added_ids)
             retained_recovery_bytes(source.feature_log, max_rows=MAX_HISTORY_ROWS)
-            for _ in command_rows(source, MAX_HISTORY_ROWS - (index is None)):
+            for _ in command_rows(source, None if MAX_HISTORY_ROWS is None else MAX_HISTORY_ROWS - (index is None)):
                 pass
             request = EvaluationRequest(operation="append" if index is None else "edit",
                 kind=kind if index is None else None, params=choices, index=index, sub_index=sub_index,
@@ -232,7 +232,7 @@ def _run(family, kind, inputs, *, expected_design_id, expected_revision, index=N
         # Its remaining deadline includes this host's capture/admission time.
         slot_owned = False
         result = supervise(job, captured, lambda design: EvaluationWorker(design, operation),
-                           max(0.0, deadline - monotonic()))
+                           None if deadline is None else max(0.0, deadline - monotonic()))
         if result.get("status") != ("preview" if inputs_only else "ready"):
             issues = result.get("issues", [])
             code = issues[0].get("code") if issues and type(issues[0]) is dict else "recipe_not_reproducible"
@@ -279,7 +279,7 @@ def _run(family, kind, inputs, *, expected_design_id, expected_revision, index=N
             state._assert_photoproduct_dependencies(candidate)
             _current(context, session, deadline, cancelled, family)
             permit = (permits.issue_organized_recipe_permit(admission, candidate,
-                request_sha256=request_hash, expires=deadline, cancelled=cancelled) if organized else None)
+                request_sha256=request_hash, expires=monotonic() + permits.MAX_LIFETIME, cancelled=cancelled) if organized else None)
             publish_replacement(session, candidate, publication_permit=permit)
             entry = candidate.feature_log[-1 if index is None else index]
             doc_context.set_request_feature_log_entry_id(entry.id)

@@ -223,20 +223,24 @@ def test_depth_and_cycles_are_refused_before_serialization(monkeypatch, cycle):
         revisions.prepare_revision(design)
 
 
-def test_existing_capture_authoring_budget_is_not_relaxed(monkeypatch):
+def test_authoring_is_not_rejected_by_the_retired_capture_byte_limit():
     design = retained_source()
     design.feature_log[0].params["oversized"] = "a" * 500_001
-    monkeypatch.setattr(Design, "model_validate_json", lambda *args, **kwargs: pytest.fail("Unadmitted decode"))
-    with pytest.raises(CaptureLimit):
-        revisions.prepare_revision(design)
+    revision = revisions.prepare_revision(design)
+    restored = revisions.materialize_revision(revision)
+    assert restored.feature_log[0].params['oversized'] == 'a' * 500_001
 
 
-def test_existing_recovery_budget_is_not_relaxed(monkeypatch):
+def test_oversized_optional_recovery_is_evicted_before_sealing():
     design = retained_source()
+    design.feature_log[0].params.pop("nested")
     design.feature_log[0].post_state_gz_b64 = "a" * (MAX_RECOVERY_BYTES + 1)
-    monkeypatch.setattr(Design, "model_validate_json", lambda *args, **kwargs: pytest.fail("Unadmitted decode"))
-    with pytest.raises(CaptureLimit):
-        revisions.prepare_revision(design)
+    handle = revisions.prepare_revision(design)
+    restored = revisions.materialize_revision(handle)
+    assert restored.feature_log[0].evicted
+    assert restored.feature_log[0].params == design.feature_log[0].params
+    assert revisions.revision_metadata(handle).recovery_bytes == 0
+    assert len(design.feature_log[0].post_state_gz_b64) > MAX_RECOVERY_BYTES
 
 
 def test_encoded_payload_ceiling_is_checked_before_model_decode(monkeypatch):

@@ -24,8 +24,8 @@ def test_gpu_targets_match_alpine_architectures():
         ("H200", "90"),
         ("RTX PRO 6000", "120"),
     }
-    with pytest.raises(RunpodOxdnaError, match="unsupported GPU"):
-        target_for_gpu("NVIDIA A40")
+    assert target_for_gpu("NVIDIA A40").cuda_arch == "auto"
+    assert target_for_gpu("Future GPU").gpu_id == "Future GPU"
 
 
 def test_build_script_is_pinned_adaptive_and_persistent():
@@ -42,9 +42,17 @@ def test_build_script_is_pinned_adaptive_and_persistent():
     assert 'mkdir -p "$install/bin" "$install/lib"\ninstall -m' in script
 
 
-def test_build_script_rejects_unplanned_architecture():
-    with pytest.raises(RunpodOxdnaError, match="sm_89"):
-        render_build_script("89", "/tmp/p.patch")
+@pytest.mark.parametrize("arch", ["75", "80", "86", "89", "90", "100", "120"])
+def test_build_script_accepts_detected_architecture(arch):
+    script = render_build_script(arch, "/tmp/p.patch")
+    assert f"CMAKE_CUDA_ARCHITECTURES={arch}" in script
+    assert f"source-{OXDNA_REV}-sm{arch}" in script
+
+
+@pytest.mark.parametrize("arch", ["auto", "89;id", "", "90-real"])
+def test_build_script_rejects_invalid_architecture(arch):
+    with pytest.raises(RunpodOxdnaError):
+        render_build_script(arch, "/tmp/p.patch")
 
 
 def test_stage_inputs_chain_previous_checkpoint(tmp_path):
@@ -180,3 +188,47 @@ def test_cached_engine_requires_complete_working_installation(tmp_path, monkeypa
                           text=True,capture_output=True,timeout=10,
                           env=dict(os.environ,PATH=str(commands)+':'+os.environ['PATH']))
     assert result.returncode==(0 if damage is None else 99),result.stderr
+
+
+def test_runner_builds_for_reported_device_not_historical_label(tmp_path, monkeypatch):
+    import asyncio
+    from contextlib import asynccontextmanager
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock
+    from backend.core import runpod_oxdna as module
+
+    seen = []
+    pod = SimpleNamespace(id='probe', cost_per_hr=0.5, public_ip='test', ssh_port=22)
+
+    class Client:
+        @asynccontextmanager
+        async def pod(self, payload, on_created, **kwargs):
+            on_created(pod)
+            yield pod
+
+    conn = SimpleNamespace(
+        connect=AsyncMock(), close=AsyncMock(),
+        run=AsyncMock(side_effect=[
+            SimpleNamespace(rc=0, stdout='8.9\n', stderr=''),
+            SimpleNamespace(rc=0, stdout='built', stderr=''),
+            SimpleNamespace(rc=0, stdout='GPU, 8.9\nadaptive-memory', stderr=''),
+        ]), launch_detached=AsyncMock(return_value=42),
+        read_file=AsyncMock(return_value='completed'),
+    )
+    async def stage(*args, target, **kwargs):
+        seen.append(target.cuda_arch)
+        return '/remote'
+    monkeypatch.setattr(module, 'RunpodConnection', lambda **kwargs: conn)
+    monkeypatch.setattr(module, 'stage_prepared_job', stage)
+    monkeypatch.setattr(module, '_upload_text', AsyncMock())
+    monkeypatch.setattr(module, 'fetch_job_results', AsyncMock())
+    monkeypatch.setattr(module, 'validate_fetched_result', lambda *args: {})
+    asyncio.run(module.run_prepared_job_on_pod(
+        client=Client(), network_volume_id=None, target=GPU_TARGETS[1],
+        quoted_rate_usd_per_hour=0.5, ledger=CampaignLedger(tmp_path/'ledger.json'),
+        job_id='test', job_dir=tmp_path, specs=build_relaxation_stages(),
+        patch_path=tmp_path/'unused', result_dir=tmp_path/'result', lifetime_s=300,
+    ))
+    assert seen == ['89']
+    assert 'compute_cap' in conn.run.call_args_list[0].args[0]
+    assert (tmp_path/'result/build.stdout.log').read_text() == 'built'

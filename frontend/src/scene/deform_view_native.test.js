@@ -66,3 +66,27 @@ it('applies a posed geometry batch once, and still applies standalone straight u
   await subscriptions[0]({ ...next, straightGeometry: [] }, next)
   expect(renderer.applyDeformLerp).toHaveBeenCalledTimes(2)
 })
+
+it('retains freshly built native matrices while updating dependent overlays', async () => {
+  const renderer = { setAxisShaftMode: vi.fn(), applyDeformLerp: vi.fn(), consumeNativePoseBatch: vi.fn(() => true) }
+  const blunt = { applyDeformLerp: vi.fn() }
+  const view = initDeformView(renderer, () => blunt)
+  try {
+    const subscriptions = store.subscribe.mock.calls.map(([fn]) => fn)
+    const design = { helices: [], strands: [], deformations: [{}], cluster_transforms: [] }
+    const old = { currentDesign: design, currentGeometry: [], straightGeometry: [], currentHelixAxes: {}, straightHelixAxes: {} }
+    const next = { ...old, currentGeometry: [], straightGeometry: [] }
+    await subscriptions[0](next, old)
+    await subscriptions[1](next, old)
+    expect(renderer.consumeNativePoseBatch).toHaveBeenCalledWith(next.currentGeometry)
+    expect(renderer.applyDeformLerp).not.toHaveBeenCalled()
+    expect(blunt.applyDeformLerp).toHaveBeenCalledTimes(1)
+    // Unfolding still requires restoring positions, even with a fresh mesh.
+    await subscriptions[1]({ ...next, unfoldActive: true }, old)
+    expect(renderer.applyDeformLerp).toHaveBeenCalledTimes(1)
+    view.setT(0)
+    renderer.applyDeformLerp.mockClear()
+    await subscriptions[1](next, old)
+    expect(renderer.applyDeformLerp).toHaveBeenCalledTimes(1)
+  } finally { view.dispose() }
+})

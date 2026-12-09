@@ -100,11 +100,14 @@ def assembly_scratch_session():
     doc_id = f"__headless_assembly_{next(_scratch_counter)}__"
     token = doc_context.set_current_doc(doc_id)
     try:
+        from backend.api import state as part_state
+        part_state.create_transient_session(doc_id)
         assembly_state.set_assembly(Assembly())
         yield
     finally:
         doc_context.reset_current_doc(token)
         assembly_state.drop_doc(doc_id)
+        part_state.drop_doc(doc_id)
 
 
 def _transform_dict(transform) -> dict | None:

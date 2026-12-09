@@ -141,9 +141,16 @@ def evaluate(
     allowed: tuple[GpuType, ...] = GPU_TYPES,
     s3_transfer_ok: bool = True,
     s3_transfer_detail: str = "configured",
+    engine: str = "namd",
 ) -> Preflight:
     """Pure. Turn the raw facts into pass/fail rows. No I/O, fully unit-tested."""
     checks: list[Check] = []
+    if engine not in {"namd", "oxdna"}:
+        raise ValueError(f"Unknown engine {engine!r}")
+    archs = NAMD_BUILD_ARCHS
+    if engine == "oxdna":
+        from backend.core.oxdna_gpu_catalog import catalog
+        allowed = catalog(stock)
 
     checks.append(
         Check(
@@ -159,7 +166,7 @@ def evaluate(
             bool(network_volume_id),
             "Network volume",
             network_volume_id
-            or "none set — the pod would have no NAMD and no packages",
+            or "none set — the pod would have no engine and no packages",
         )
     )
     checks.append(
@@ -181,18 +188,22 @@ def evaluate(
         )
     )
 
-    # Architecture: the shipped table must never contain a card the binary can't run.
-    bad = [g.label for g in allowed if g.sm not in NAMD_BUILD_ARCHS]
-    checks.append(
-        Check(
-            "namd_arch",
-            not bad,
-            "NAMD build matches GPUs",
-            f"binary is {'/'.join(NAMD_BUILD_ARCHS)}; all offered cards match"
-            if not bad
-            else f"{', '.join(bad)} cannot run the {'/'.join(NAMD_BUILD_ARCHS)} build",
+    if engine == "oxdna":
+        checks.append(Check("oxdna_arch", True, "oxDNA GPU compatibility",
+                            "Untested GPUs allowed; detect the allocated GPU architecture and build for it."))
+    else:
+        # Architecture: the shipped table must never contain a card the binary can't run.
+        bad = [g.label for g in allowed if g.sm not in archs]
+        checks.append(
+            Check(
+                f"{engine}_arch",
+                not bad,
+                f"{engine} build matches GPUs",
+                f"binary is {'/'.join(sorted(archs))}; all offered cards match"
+                if not bad
+                else f"{', '.join(bad)} cannot run the {'/'.join(sorted(archs))} build",
+            )
         )
-    )
 
     gpus: list[dict] = []
     if stock is None:
@@ -231,7 +242,7 @@ def evaluate(
             )
         )
 
-    if n_atoms:
+    if n_atoms and engine == "namd":
         plan = plan_execution(n_atoms)
         checks.append(
             Check(

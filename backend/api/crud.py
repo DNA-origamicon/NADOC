@@ -222,8 +222,8 @@ def _design_for_export(*, geometry_required=True) -> Design:
     if any(s.is_reference for s in d.strands):
         d = d.model_copy(update={"strands": d.active_strands()})
     if geometry_required:
-        from backend.api.corner_background import require_validated
-        require_validated(d)
+        from backend.api.corner_background import geometry_review_advisory
+        geometry_review_advisory(d)
     return d
 
 
@@ -502,7 +502,7 @@ def _design_response_with_geometry(
         return response
     measured_positioning = measured_display_placement(requested_measured_positioning())
     from backend.api.corner_background import display as corner_display
-    corner = corner_display(design)
+    corner = corner_display(design, compact=compact_deformed)
     if corner is not None:
         return {**_design_response(design, report,
                     preserve_feature_log_id=preserve_feature_log_id,
@@ -973,6 +973,9 @@ def get_active_design() -> dict:
     """Return the active design and its current validation report."""
     from backend.core.validator import validate_design
 
+    from backend.api.part_edit_preparation import prepare_current
+    prepare_current()
+
     design = design_state.get_or_404()
     report = validate_design(design)
     # Cold-load path: the client has no prior cache to reconstruct stripped feature-log
@@ -999,10 +1002,13 @@ def get_full_feature_log() -> dict:
     bodies into its in-memory design so later responses can reconstruct stripped
     entries from it (``_mergeFeatureLogPayloads``). Read-only; never mutates state.
     """
-    design = design_state.get_or_404()
+    design, revision = design_state.copy_for_persist()
+    if design is None:
+        raise HTTPException(404, detail='No active design.')
     entries = design.to_dict()["feature_log"]
     tag_history_bodies(entries)
-    return {"feature_log": entries, "history_body_digests": take_history_digests(entries)}
+    return {"feature_log": entries, "history_body_digests": take_history_digests(entries),
+            "design_id": design.id, "loadout_id": design.active_loadout_id, "revision": revision}
 
 
 @router.get("/design/export")
@@ -1055,6 +1061,14 @@ def _design_replace_response(
     this path is excluded from FL-01's default until that's addressed on its
     own (see memory/project_response_diffing.md, deferred FL item).
     """
+    from backend.api.part_edit_geometry import replacement_geometry
+    incremental = replacement_geometry(prev_design, design, report, full_feature_log=full_feature_log)
+    if incremental is not None:
+        return incremental
+    from backend.core.feature_sequence_effects import only_strand_sequences_changed
+    if only_strand_sequences_changed(prev_design, design):
+        return {**_design_response(design, report, full_feature_log=full_feature_log),
+                "geometry_unchanged": True, "sequence_changed": True}
     protein_move_helices = _protein_constraint_move_helix_ids(prev_design, design)
     if protein_move_helices is not None:
         if trace is not None:
@@ -1885,7 +1899,7 @@ def _install_loaded_design(design: Design) -> dict:
         design = _derive_duplexes_if_empty(design)
         design = _materialize_duplex_clusters_on_load(design)
         design = _recompute_flexible_connections(design)
-    design_state.load_design(design)
+    design = design_state.load_design(design)
     report = validate_design(design)
     # New lineage (fresh load/import) — see the matching comment in load_design above:
     # slim response now, GET /design/feature-log/full backfills bodies in the background.
@@ -6822,12 +6836,8 @@ def roll_active_to_job_state(
     report = validate_design(rolled)
     # Branch switch to a job snapshot — "complete historical feature log is
     # restored verbatim" (see docstring); unrelated to the client's cache.
-    resp = _design_response_with_geometry(
-        rolled,
-        report,
-        full_feature_log=True,
-        compact_deformed=True,
-    )
+    from backend.api.routes_design_loadouts import _switch_response
+    resp = _switch_response(rolled, sim_id)
     resp["return_loadout_id"] = last_editable_id
     resp["simulation_loadout_id"] = sim_id
     # Lets the UI proceed without synchronously re-listing every historical job.

@@ -63,7 +63,7 @@ def test_md_out_of_date_flag_and_roll_clears_it(monkeypatch, tmp_path):
     # Same design edited in place (sequences cleared) → identity matches, so the
     # message names the edit-and-roll case rather than "a different design is loaded".
     detail = r409.json()["detail"].lower()
-    assert "has been edited" in detail and "roll" in detail
+    assert "differs from" in detail and "roll" in detail
 
     # Roll to the job's prepared state → restores the sequenced snapshot, clears ⚠.
     r = c.post(f"/api/md/jobs/{job.job_id}/roll-design")

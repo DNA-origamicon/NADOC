@@ -102,7 +102,8 @@ def seek_recipe(source, position, sub_position=None):
                 active = log[:position]
             elif 0 <= sub_position < len(row.children):
                 active[-1] = row.model_copy(update={"children": row.children[:sub_position + 1]})
-    rebuilt = _preserve(source, replay_prefix(source, active), seek=True)
+    from backend.api.part_checkpoint_navigation import recover_prefix
+    rebuilt = _preserve(source, recover_prefix(source, active), seek=True)
     return rebuilt.copy_with(feature_log=log, feature_log_cursor=cursor,
                              feature_log_sub_cursor=sub_cursor)
 
@@ -115,4 +116,5 @@ def revert_recipe(source, index, sub_index=None):
             raise HTTPException(400, detail="Invalid Fine Routing sub_index")
         if sub_index:
             log.append(row.model_copy(update={"children": row.children[:sub_index]}))
-    return _preserve(source, replay_prefix(source, log))
+    from backend.api.part_checkpoint_navigation import recover_prefix
+    return _preserve(source, recover_prefix(source, log))

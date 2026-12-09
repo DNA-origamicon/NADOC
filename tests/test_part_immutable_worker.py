@@ -153,14 +153,14 @@ def test_operation_is_owned_and_oversize_refuses_before_buffer_allocation(monkey
         transport.ImmutableEvaluationWorker(transport.reserve_input(handle), op)
 
 
-def test_child_ordinary_capture_deadline_still_refuses(monkeypatch):
+def test_child_ordinary_capture_has_no_synthetic_deadline(monkeypatch):
     transport, _handle, parts, _binding = packed()
     from backend.core import part_capture_inputs
     from itertools import count
     ticks = count(0, 1)
     monkeypatch.setattr(part_capture_inputs, "monotonic", lambda: next(ticks))
     result = transport.evaluate_payload(b"".join(parts))["result"]
-    assert result["status"] == "unverified" and "candidate" not in result
+    assert result["status"] == "verified"
 
 
 def test_result_substitution_cannot_supply_a_ready_candidate(monkeypatch):

@@ -23,6 +23,7 @@ import { registerSilhouetteHighlights } from './silhouette_highlight.js'
 // the mode leans on Vector3/Quaternion/Box3/Scene maths throughout.
 
 const rendererCtor = vi.fn()
+const rendererInstances = []
 const { drawAnnotations, syncAnnotations } = vi.hoisted(() => ({ drawAnnotations: vi.fn(), syncAnnotations: vi.fn() }))
 vi.mock('./annotation_overlay.js', () => ({ drawSceneAnnotations: drawAnnotations, syncSceneAnnotations: syncAnnotations }))
 
@@ -31,6 +32,8 @@ vi.mock('three', async (importOriginal) => {
   class FakeWebGLRenderer {
     constructor(opts) {
       rendererCtor(opts)
+      rendererInstances.push(this)
+      this.submittedRanges = []
       this.capabilities = { maxTextureSize: 4096, isWebGL2: true }
       this.shadowMap = { enabled: false, type: null, autoUpdate: true }
       this.toneMapping = actual.NoToneMapping
@@ -42,6 +45,10 @@ vi.mock('three', async (importOriginal) => {
     setClearColor() {}
     getContext() { return null }
     render() {}
+    renderBufferDirect(camera, scene, geometry) {
+      if (geometry.drawRange.count > 30_000_000) throw Error('Browser draw limit exceeded')
+      this.submittedRanges.push({ ...geometry.drawRange })
+    }
     resetState() {}
     dispose() { this.disposed = true }
   }
@@ -136,6 +143,20 @@ describe('beginFrameSession', () => {
     // 40 frames — well past the ~30-context browser limit that killed the
     // renderToBlob-per-frame approach. Still 2.
     expect(rendererCtor.mock.calls.length).toBe(afterOpen)
+    session.dispose()
+  })
+
+  it('exports detailed surface meshes without exceeding the browser draw limit', () => {
+    mode.activate()
+    const session = mode.beginFrameSession(640, 480)
+    const exportRenderer = rendererInstances.at(-1)
+    const geometry = new THREE.BufferGeometry()
+    // A metadata-only mesh exercises the export renderer without a giant allocation.
+    geometry.index = { count: 42_018_990 }
+    exportRenderer.renderBufferDirect(ctx.camera, ctx.scene, geometry, {}, { isMesh: true })
+    expect(exportRenderer.submittedRanges.reduce((n, r) => n + r.count, 0)).toBe(42_018_990)
+    expect(exportRenderer.submittedRanges.every(r => r.count <= 30_000_000)).toBe(true)
+    expect(geometry.drawRange).toEqual({ start: 0, count: Infinity })
     session.dispose()
   })
 

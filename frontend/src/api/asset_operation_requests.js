@@ -1,3 +1,4 @@
+import { quietHistoryRequest } from './history_request_policy.js'
 import { assetOperationIssue } from './asset_operation_error.js'
 import { attributeFailure } from '../features/feature_history_failure.js'
 
@@ -65,7 +66,7 @@ export function createAssetOperationRequests({ store, request, transport, getDoc
     return { ...result, ...(operation.generation ? { generation: operation.generation } : {}),
       ...(operation.append?.nanoparticle_id ? { nanoparticle_id: operation.append.nanoparticle_id } : {}) }
   }
-  async function run(start, { label = 'Updating nanoparticle', context, featureId } = {}) {
+  async function run(start, { label = 'Updating nanoparticle', context, featureId, background = false } = {}) {
     if (active) throw new Error('Finish or refresh the current asset operation first.')
     const initial = capture(), saveHold = context?.editorSaveHold ?? saves?.hold()
     const releaseSave = () => { if (!context?.editorSaveHold) saveHold?.release() }
@@ -100,7 +101,7 @@ export function createAssetOperationRequests({ store, request, transport, getDoc
         return started
       }
       if (started.source_revision !== context.revision) throw stale()
-      operation.view = showProgress({ title: label, cancel: () => { operation.cancelled = true; discard(operation) } })
+      operation.view = showProgress({ title: label, background, cancel: () => { operation.cancelled = true; discard(operation) } })
       operation.view.update('Regenerating from saved inputs…')
       let response
       do {
@@ -170,12 +171,12 @@ export function createAssetOperationRequests({ store, request, transport, getDoc
           onError: (status, detail) => { failure = Object.assign(new Error(typeof detail === 'string' ? detail : detail?.detail ?? 'Asset operation failed.'), { status, detail }) } })
         if (failure) throw failure
         return result
-      }, options)
+      }, { ...options, background: quietHistoryRequest(method, path) })
     },
     edit(index, params, context, featureId, label) {
       if (context?.source?.feature_log?.[index]?.id !== featureId) return Promise.reject(stale())
       return run(ctx => transport.start({ operation: 'edit', index, params, expected_revision: ctx.revision }, { context: ctx }),
-        { context, featureId, label })
+        { context, featureId, label, background: true })
     },
   }
 }

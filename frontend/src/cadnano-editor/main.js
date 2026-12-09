@@ -1,3 +1,4 @@
+import { createFeatureHighlights } from './feature_highlights.js'
 import { initAutoscaffoldPicker } from '../ui/autoscaffold_picker.js'
 import { openStrandLoopDialog, loopAt } from '../ui/strand_loop_dialog.js'
 import { setStrandLoop } from './api.js'
@@ -19,6 +20,7 @@ import { createInterchangeExport } from '../ui/interchange_warning.js'
 import { getExportCompatibility } from './api.js'
 import { editorStore }   from './store.js'
 import { nadocBroadcast } from '../shared/broadcast.js'
+import { initPartSync } from '../shared/part_sync.js'
 import * as connectionMonitor from '../shared/connection_monitor.js'
 import { docHeaders, docKey } from '../shared/doc_id.js'
 import { addRecentFile, getRecentFiles, closeSession as apiCloseSession,
@@ -51,6 +53,7 @@ import {
 } from './api.js'
 import { showToast, showCursorToast } from '../ui/toast.js'
 import { showConfirm } from '../ui/primitives/confirm.js'
+import { showLoopSkipAlreadyChecked } from '../ui/loop_skip_history.js'
 import { initSliceview }  from './sliceview.js'
 import { initPathview }   from './pathview.js'
 import { initZoomScope }  from './zoom_scope.js'
@@ -995,6 +998,7 @@ document.getElementById('menu-routing-polymerization')?.addEventListener('click'
 
 document.getElementById('menu-seq-update-routing')?.addEventListener('click', async () => {
   const design = editorStore.getState().design
+  if (showLoopSkipAlreadyChecked(design)) return
   if (!design) { showToast('No design loaded.', { severity: 'error' }); return }
   const hasCrossovers = design.strands?.some(s =>
     s.domains?.some((d, i) => i > 0 && d.helix_id !== s.domains[i - 1].helix_id)
@@ -2083,10 +2087,16 @@ editorStore.subscribe((state, prev) => {
 })
 
 // ── BroadcastChannel ────────────────────────────────────────────────────────
+const partSync = initPartSync({ getDocId: () => getSyncDebugState().docId,
+  getDesignId: () => editorStore.getState().design?.id,
+  getRevision: () => getSyncDebugState().lastAppliedRev, resetRevision: resetRevisionWatermark,
+  refresh: fetchDesign })
+if (import.meta.hot) import.meta.hot.dispose(() => partSync.dispose())
 nadocBroadcast.onMessage(async (data) => {
   const { type, strandIds, source } = data
   if (type === 'design-changed') {
-    if (!nadocBroadcast.isSameDoc(data)) return   // doc-scoped: only our document
+    if (!nadocBroadcast.isSameDoc(data)
+        && (!data.designId || data.designId !== editorStore.getState().design?.id)) return
     _syncLog('info', 'BC-RX', `design-changed from ${source?.slice(0, 8) ?? '?'}`)
     _setSyncStatus('yellow', 'syncing…')
     _suppressUnsavedBadge = true
@@ -2192,7 +2202,7 @@ initLigationDebug()
     editFeature,            // (index, params)
   }
 
-  const flPanel = initFeatureLogPanel(_flStore, { api: _flApi })
+  const flPanel = initFeatureLogPanel(_flStore, { api: _flApi, onHighlightFeatures: createFeatureHighlights(editorStore, pathview) })
 
   // ── Plates and tubes panel (96-well plate layout + IDT tube list) ───────────
   const platesPanelEl = document.getElementById('cadnano-plates-panel')

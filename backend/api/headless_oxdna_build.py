@@ -111,6 +111,7 @@ def _scratch_design(design: Design):
     doc_id = f"__headless_oxdna_{next(_scratch_counter)}__"
     token = doc_context.set_current_doc(doc_id)
     try:
+        design_state.create_transient_session(doc_id)
         design_state.set_design(design)
         yield
     finally:

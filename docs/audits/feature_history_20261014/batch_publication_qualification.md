@@ -1,5 +1,12 @@
 # Registered batch publication qualification
 
+> **Superseded production-budget guidance (December 8, 2026).** This historical
+> document does not authorize retaining or reinstating fixed production capture,
+> size, history-count or elapsed-time refusals. Follow the user correction in
+> [CLAUDE.md](../../../CLAUDE.md#verification-law). “Preserve unchanged budgets” instructions
+> below are withdrawn as production requirements; historical measurements remain
+> evidence only. Development-test resource controls remain separate.
+
 October 15, 2026. Proposal and harness; the public batch gate remains disabled.
 This does not change existing manual edits, compatibility imports or assemblies.
 

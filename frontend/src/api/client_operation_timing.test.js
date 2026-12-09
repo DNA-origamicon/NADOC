@@ -309,3 +309,16 @@ it('does not retry a failed prepared open or publish a cancelled one', async () 
   expect(fetch).not.toHaveBeenCalled()
   expect(store.getState().currentDesign).toBeNull()
 })
+
+it('waits for early preparation under file-open ownership and respects cancellation', async () => {
+  vi.stubGlobal('fetch', vi.fn())
+  let settle, cancelled = false
+  const prepared = new Promise(resolve => { settle = resolve })
+  const opened = openLibraryPart('file.nadoc', 'file', { prepared, isCancelled: () => cancelled })
+  expect(store.getState().currentDesign).toBeNull()
+  cancelled = true
+  settle({ design: design(), revision: 1, nucleotides: [] })
+  expect(await opened).toBeNull()
+  expect(fetch).not.toHaveBeenCalled()
+  expect(store.getState().currentDesign).toBeNull()
+})

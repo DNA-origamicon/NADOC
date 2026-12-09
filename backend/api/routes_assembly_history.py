@@ -5,7 +5,14 @@ from pydantic import BaseModel, ConfigDict, StrictInt
 from backend.api import assembly_verification_jobs, assembly_evaluation_jobs
 from backend.api.assembly_evaluation import EvaluationRequest
 
+from backend.api.feature_multi_delete import DeleteFeaturesRequest, delete_assembly_features
+
 router = APIRouter()
+
+
+@router.post('/assembly/features/delete-selected')
+def delete_selected_features(body: DeleteFeaturesRequest):
+    return delete_assembly_features(body)
 
 
 class VerificationRequest(BaseModel):

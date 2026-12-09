@@ -12,6 +12,9 @@ from backend.core.part_history_contract import create_empty_part
 
 @pytest.fixture
 def controlled_job(monkeypatch):
+    # Lifecycle deadline scenarios explicitly request a test budget. Production
+    # verification is cancellable but has no elapsed-time rejection.
+    monkeypatch.setattr(jobs, 'TIME_BUDGET', 5.0)
     token = set_current_doc("verification-job-test")
     state.load_design(create_empty_part("Part", "SQUARE"))
     entered, release, completed = Event(), Event(), Event()

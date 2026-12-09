@@ -5,7 +5,6 @@ outside it; neither phase reads geometry, source bytes, recovery or solver state
 The repair planner remains the authority for every submitted old/new input.
 """
 
-from time import monotonic
 
 from fastapi import HTTPException
 from pydantic import BaseModel, ConfigDict, Field, StrictInt
@@ -32,19 +31,11 @@ def _error(code, detail, status=422):
 
 
 def _capture(source, selection):
-    """Bound identity scanning before cloning only the selected input JSON."""
-    deadline = monotonic() + 0.025
-    if len(source.feature_log) > 4000:
-        raise CaptureLimit("Repair input inspection exceeds the history row allowance")
-    seen, count, selected = set(), 0, None
+    """Check unique identities before cloning only the selected input JSON."""
+    seen, selected = set(), None
     for entry in source.feature_log:
         children = entry.children if entry.feature_type == "routing-cluster" else ()
-        count += 1 + len(children)
-        if count > 4000:
-            raise CaptureLimit("Repair input inspection exceeds the history row allowance")
         for item in (entry, *children):
-            if monotonic() > deadline:
-                raise CaptureLimit("Repair input inspection exceeds its capture deadline")
             if type(item.id) is not str or not 1 <= len(item.id) <= 256:
                 _error("invalid_feature_identity", "Feature identities must be bounded strings")
             if item.id in seen:
@@ -62,7 +53,7 @@ def _capture(source, selection):
             selected = next((child for child in children if child.id == selection.child_id), None)
     if selected is None:
         _error("missing_feature", "The selected feature or child no longer exists", 404)
-    copier = _Copier(10_000, 256_000, max(0, deadline - monotonic()))
+    copier = _Copier(None, None, None)
     if selection.child_id is None and type(selected) is ClusterCreateLogEntry:
         # Preserve the complete typed definition; recognition, serialization
         # and its exact expectation digest belong outside the source lock.

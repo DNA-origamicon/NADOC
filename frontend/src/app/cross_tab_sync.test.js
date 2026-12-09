@@ -70,10 +70,19 @@ describe('initCrossTabSync', () => {
   it('skips geometry refresh when the sibling mutation is metadata-only', async () => {
     const { deps, message } = harness()
     await message({ type: 'design-changed', geometry_unchanged: true, source: 'editor-2' })
-    expect(deps.api.getDesign).toHaveBeenCalledWith({ metadataOnly: true })
+    expect(deps.api.getDesign).toHaveBeenCalledWith({ metadataOnly: true, resetHistory: true })
     expect(deps.api.getGeometry).not.toHaveBeenCalled()
     expect(deps.syncBadge.syncLog.mock.calls[0][1]).toBe('BC-SYNC-START')
     expect(deps.syncBadge.syncLog.mock.calls.at(-1)[1]).toBe('BC-SYNC-END')
+  })
+
+  it('refreshes a shared part edited through a different document handle', async () => {
+    const { deps, message } = harness()
+    deps.broadcast.isSameDoc.mockReturnValue(false)
+    await message({ type: 'design-changed', designId: 'design-1', geometry_unchanged: true })
+    expect(deps.api.getDesign).toHaveBeenCalledOnce()
+    await message({ type: 'design-changed', designId: 'unrelated' })
+    expect(deps.api.getDesign).toHaveBeenCalledOnce()
   })
 
   it('fetches only changed helices for a reference-classification mutation', async () => {
@@ -82,7 +91,7 @@ describe('initCrossTabSync', () => {
       type: 'design-changed', source: 'editor-2', metadata_only: true,
       changed_helix_ids: ['h7', 'h9'],
     })
-    expect(deps.api.getDesign).toHaveBeenCalledWith({ metadataOnly: true })
+    expect(deps.api.getDesign).toHaveBeenCalledWith({ metadataOnly: true, resetHistory: true })
     expect(deps.api.getGeometry).toHaveBeenCalledWith(['h7', 'h9'])
     expect(deps.syncBadge.syncLog.mock.calls[0][2]).toContain('partial-geometry(2)')
   })

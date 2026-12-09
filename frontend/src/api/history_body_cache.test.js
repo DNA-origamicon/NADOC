@@ -87,3 +87,20 @@ it('prefers current same-ID bodies and drops retained bodies across document sco
   cache.source(old, 2)
   expect(cache.source({ id: 'other', feature_log: [] }, 2).feature_log).toEqual([])
 })
+
+it('does not refill explicitly evicted checkpoints or routing diffs', () => {
+  const previous = { feature_log: [{ id: 'old', post_state_gz_b64: 'old-body', children: [
+    { id: 'child', diff_added_b64: 'old-diff' },
+  ] }] }
+  const evicted = { feature_log: [{ id: 'old', evicted: true, post_state_gz_b64: '', children: [
+    { id: 'child', diff_added_b64: '' },
+  ] }] }
+  expect(_mergeFeatureLogPayloads(evicted, previous)).toEqual(evicted)
+  expect(evicted.feature_log[0].post_state_gz_b64).toBe('')
+  expect(evicted.feature_log[0].children[0].diff_added_b64).toBe('')
+  const partial = { feature_log: [{ id: 'old', diffs_evicted: true, post_state_gz_b64: 'new-body', children: [
+    { id: 'child', diff_added_b64: '' },
+  ] }] }
+  _mergeFeatureLogPayloads(partial, previous)
+  expect(partial.feature_log[0].children[0].diff_added_b64).toBe('')
+})

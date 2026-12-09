@@ -29,7 +29,7 @@ import { resetControlsToDefaults } from './form_defaults.js'
 import { showToast } from './toast.js'
 import { selectionUpdatesVisualization } from './visualization_selection_policy.js'
 import { createOxdnaJobSettings, continuationElementsSettings, relaxationElementsSettings, relaxationElementsSignature } from './oxdna_job_settings.js'
-import { jobOutOfDate, ensureJobCurrent, restoreSubmittedDesign } from './job_staleness.js'
+import { jobOutOfDate, ensureJobCurrent, restoreSubmittedDesign, jobStalenessTitle } from './job_staleness.js'
 import { filterJobsForPart } from './md_jobs_panel.js'
 import { isUndefinedSequenceError, showSequenceWarningModal } from './sequence_warning_modal.js'
 import { initOxdnaTrajectoryPlayer, fieldAtFrame } from './oxdna_trajectory_player.js'
@@ -1466,10 +1466,13 @@ export function initOxdnaJobsPanel({ submodel = null, oxdnaDisplay = null, lammp
     _controlsSignature = _settingsSignature(_jobSettings.overlay(job))
   }
 
+  let _designFreshnessEpoch = 0
   async function _fetchJobs() {
+    const freshnessEpoch = _designFreshnessEpoch
     const settingsEpoch = _settingsEpoch
     const jobs = await api.listOxdnaJobs().catch(() => null)
     if (settingsEpoch !== _settingsEpoch) { _base.schedulePoll(); return }
+    if (freshnessEpoch !== _designFreshnessEpoch) { _base.schedulePoll(); return }
     if (Array.isArray(jobs)) {
       _jobs = mergeCreatingJobs(jobs, 'oxdna')
       _jobSettings.restore(_jobs)
@@ -1713,6 +1716,7 @@ export function initOxdnaJobsPanel({ submodel = null, oxdnaDisplay = null, lammp
       } else {
         _setStatus(detail || 'Failed to start relaxation (see console)', _C.err)
       }
+      throw new Error(detail || 'Failed to create relaxation job')
     }
     // Wizard contract: a truthy saved record closes the modal; null keeps it
     // open so the user can correct a failed/cancelled submission. Do not discard
@@ -1723,6 +1727,7 @@ export function initOxdnaJobsPanel({ submodel = null, oxdnaDisplay = null, lammp
   const _wizard = initOxdnaJobWizard({
     api: {
       fetchHardware: () => api.optimizeMdHardware('0'),
+    getOxdnaResourcePreview: body => api.getOxdnaResourcePreview(body),
       getOxdnaAvailable: () => api.oxdnaAvailable(),
       getOxdnaJob: id => api.getOxdnaJob(id),
       fetchAvailability: opts => api.getClusterAvailability(opts),
@@ -1825,7 +1830,7 @@ export function initOxdnaJobsPanel({ submodel = null, oxdnaDisplay = null, lammp
       isActive: jobIsActive,
       isStale: (job) => jobOutOfDate(job) && !_autorefineRunning,
       staleClass: 'oxdna-job-stale-warn',   // stable hook for the AF-26 staleness e2e
-      staleTitle: 'Design changed since this job was relaxed — run a new Relax, or roll the feature log back, before live/production.',
+      staleTitle: jobStalenessTitle,
       tags: (job) => _arJobIds.has(job.job_id)
         ? [{ text: '[AR]', color: '#e3b341', title: 'Created by Autorefine skips/loops' }] : [],
       archived: (job) => !!job.archived,
@@ -1833,7 +1838,7 @@ export function initOxdnaJobsPanel({ submodel = null, oxdnaDisplay = null, lammp
       sizeBytes: (job) => job.size_bytes ?? null,
       formatTime: formatJobTime,
       formatSize: formatBytes,
-      rowSig: (j) => `${j.job_id}:${j.status}:${productionState(j)}:${runIndicatorTags(j)}:${j.out_of_date ? 1 : 0}:${j.archived ? 1 : 0}:${j.storage_available}:${j.size_bytes ?? ''}`,
+      rowSig: (j) => `${j.job_id}:${j.status}:${productionState(j)}:${runIndicatorTags(j)}:${j.out_of_date ? 1 : 0}:${JSON.stringify(j.input_design_origin)}:${j.archived ? 1 : 0}:${j.storage_available}:${j.size_bytes ?? ''}`,
       colors: { dim: _C.dim, warn: _C.warn },
     }
   }
@@ -2456,10 +2461,11 @@ export function initOxdnaJobsPanel({ submodel = null, oxdnaDisplay = null, lammp
   // auto-starts it); the single Run button starts it. Returns the created child job
   // (truthy) to close the wizard, or null to keep it open for correction.
   async function _launchProduction(parentJobId, wizardPayload) {
-    const parent = _jobs.find(j => j.job_id === parentJobId)
+    // The wizard may remain open across edits/loadout switches; list polling
+    // is not an authoritative submission-time check.
+    const parent = await api.getOxdnaJob(parentJobId)
     if (!parent) {
-      showToast('Select a completed oxDNA job to continue from', 'error')
-      return null
+      throw new Error(api.lastErrorMessage?.() || 'Select a completed oxDNA job to continue from')
     }
     if (!(await _ensureJobCurrent('a production run', parent))) return null
     if (!(await confirmNoConcurrentJob({
@@ -2545,8 +2551,9 @@ export function initOxdnaJobsPanel({ submodel = null, oxdnaDisplay = null, lammp
       await _selectJob(r.job_id)
       return r
     }
-    _setProdStatus(api.lastErrorMessage?.() || 'Failed to create run (see console)', _C.err)
-    return null
+    const message = api.lastErrorMessage?.() || 'Failed to create run'
+    _setProdStatus(message, _C.err)
+    throw new Error(message)
   }
 
   depositionBtn?.addEventListener('change', () => {
@@ -3215,7 +3222,8 @@ export function initOxdnaJobsPanel({ submodel = null, oxdnaDisplay = null, lammp
   // Only known jobs for this part can change freshness. Discovery belongs to
   // panel opens, document switches and explicit job actions, never geometry edits.
   let _designChangeRefreshTimer = null
-  window.addEventListener('nadoc:design-changed', () => {
+  window.addEventListener('nadoc:design-changed', event => {
+    _designFreshnessEpoch++
     // A design edit makes a re-run no longer redundant; drop any live deviation/strain
     // overlay (neither matches the edited design any more).  The DATA stays available
     // for the job (a historical result) — the toggles re-enable on re-selection.
@@ -3226,6 +3234,13 @@ export function initOxdnaJobsPanel({ submodel = null, oxdnaDisplay = null, lammp
     // Staleness is historical UI metadata, not part of applying the selected
     // Feature Log state. Coalesce rapid scrubs and let the scene paint first.
     clearTimeout(_designChangeRefreshTimer)
+    const freshness = event.detail?.simulation_freshness?.oxdna
+    if (freshness) {
+      _jobs = _jobs.map(job => freshness[job.job_id] ? { ...job, ...freshness[job.job_id] } : job)
+      _renderList()
+      _updateButtons(_selectedJob())
+      return
+    }
     const path = _currentPartPath()
     if (!_base.isOpen() || !filterJobsForPart(_jobs, path, false).length) return
     _designChangeRefreshTimer = setTimeout(() => {

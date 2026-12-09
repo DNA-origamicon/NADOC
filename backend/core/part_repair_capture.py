@@ -32,11 +32,12 @@ class DraftCapture:
 
 class _Copier:
     def __init__(self, nodes, size, seconds):
-        self.nodes, self.size = nodes, size
-        self.deadline = monotonic() + seconds
+        self.nodes = float("inf") if nodes is None else nodes
+        self.size = float("inf") if size is None else size
+        self.deadline = None if seconds is None else monotonic() + seconds
 
     def check(self):
-        if self.nodes < 0 or self.size < 0 or monotonic() > self.deadline:
+        if self.nodes < 0 or self.size < 0 or (self.deadline is not None and monotonic() > self.deadline):
             raise CaptureLimit("Repair draft capture budget exceeded")
 
     def clone(self, value, depth=0):
@@ -88,8 +89,8 @@ class _Copier:
 
 
 def capture_draft_inputs(design, *, source_revision, draft=None, proposed_actions=(),
-                         include_definitions=True, max_entries=4000,
-                         max_nodes=30_000, max_bytes=2_000_000, seconds=0.025):
+                         include_definitions=True, max_entries=None,
+                         max_nodes=None, max_bytes=None, seconds=None):
     """Caller owns the state lock; mutable definitions are cloned before return.
 
     Include proposed actions only when needed for the current explicit request.
@@ -118,9 +119,9 @@ def capture_draft_inputs(design, *, source_revision, draft=None, proposed_action
         raise CaptureLimit("Repair draft capture action budget exceeded")
     actions = copier.clone(list(proposed_actions))
     root = copier.clone(design.recipe_root)
-    if len(design.feature_log) > max_entries:
+    if max_entries is not None and len(design.feature_log) > max_entries:
         raise CaptureLimit("Repair draft capture entry budget exceeded")
-    remaining = max_entries
+    remaining = float("inf") if max_entries is None else max_entries
 
     def header(entry):
         nonlocal remaining

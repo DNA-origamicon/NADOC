@@ -702,7 +702,8 @@ def _load_job(job_id: str) -> OxdnaJob:
 # Derived fingerprints for OLD jobs (saved before design_fingerprint existed) are
 # cached in-memory by job_id — a job's snapshot is frozen, so its fingerprint never
 # changes; this lets the list flag legacy jobs stale without re-hashing every poll.
-_DERIVED_FP_CACHE: dict[str, str] = {}
+_DERIVED_FP_CACHE: dict[tuple[str, str, str | None], str] = {}
+_JOB_ORIGIN_CACHE: dict[tuple[str, str, str | None], dict] = {}
 
 
 def _current_design_fingerprint() -> "str | None":
@@ -713,23 +714,31 @@ def _current_design_fingerprint() -> "str | None":
 
 
 def _job_fingerprint(job: OxdnaJob) -> "str | None":
-    """The job's creation fingerprint — the stored value, or (for a job saved before
-    this field existed) one derived once from its frozen design.json snapshot."""
-    if job.design_fingerprint and (
-        job.design_fingerprint.startswith("v2:") or len(job.design_fingerprint) != 64
-    ):
-        return job.design_fingerprint
-    cached = _DERIVED_FP_CACHE.get(job.job_id)
+    """Compare frozen snapshots through the same schema/projection as the editor."""
+    key = (str(_workspace().resolve()), job.job_id, job.design_fingerprint)
+    cached = _DERIVED_FP_CACHE.get(key)
     if cached is not None:
         return cached
     from backend.core.oxdna_staleness import oxdna_design_fingerprint
 
     snap = _load_snapshot_design(job.job_dir(_workspace()))
     if snap is None:
-        return None
+        return job.design_fingerprint
     fp = oxdna_design_fingerprint(snap)
-    _DERIVED_FP_CACHE[job.job_id] = fp
+    _DERIVED_FP_CACHE[key] = fp
+    from backend.core.simulation_job_origin import snapshot_origin
+    _JOB_ORIGIN_CACHE[key] = snapshot_origin(snap)
     return fp
+
+
+def _job_origin(job):
+    from backend.core.simulation_job_origin import job_origin_hint
+    key = (str(_workspace().resolve()), job.job_id, job.design_fingerprint)
+    try:
+        current = design_state.get_or_404()
+    except HTTPException:
+        current = None
+    return job_origin_hint(_JOB_ORIGIN_CACHE.get(key), current, job.job_id, job.design_name or 'this job')
 
 
 def _job_is_out_of_date(job: OxdnaJob, current_fp: "str | None") -> bool:
@@ -914,6 +923,15 @@ def _jsonl_records(path: Path) -> list[dict]:
 # ── Routes ────────────────────────────────────────────────────────────────────
 
 
+from backend.api.oxdna_vram_preview import VramPreviewRequest
+
+
+@router.post("/oxdna/resource-preview")
+def oxdna_resource_preview(body: VramPreviewRequest):
+    from backend.api.oxdna_vram_preview import preview
+    return preview(body)
+
+
 @router.post("/oxdna/jobs/estimate-disk")
 async def estimate_oxdna_disk(body: CreateOxdnaJobRequest) -> dict:
     """Forecast the disk an oxDNA relaxation would write vs. free space.
@@ -981,8 +999,8 @@ async def create_oxdna_job(body: CreateOxdnaJobRequest) -> dict:
         captured_input = oxdna_preparation_capture.capture_for_request(body)
     design = (captured_input.design if captured_input is not None
               else design_state.get_or_404().without_reference_geometry())
-    from backend.api.corner_background import require_validated
-    require_validated(design)
+    from backend.api.corner_background import geometry_review_advisory
+    geometry_review = geometry_review_advisory(design)
     from backend.core.streptavidin import require_coating_simulation_support
     try:
         from backend.physics.oxdna_mobile_gold import has_mobile_gold
@@ -1177,6 +1195,7 @@ async def create_oxdna_job(body: CreateOxdnaJobRequest) -> dict:
         # Advanced / Hard surface / Anchors cards with what the run used.
         run_config={
             "kind": "relax",
+            "geometry_review": geometry_review,
             "dna_concentration_uM": body.dna_concentration_uM,
             "backend": body.backend,
             "interaction_type": body.interaction_type,
@@ -1443,6 +1462,7 @@ def _list_oxdna_jobs() -> tuple[list[dict], list]:
         d = j.to_dict()
         d.update(_continuation_metadata(j, ws))
         d.update(legacy_job_status(_job_fingerprint(j), current_fp, engine="oxdna"))
+        d["input_design_origin"] = _job_origin(j)
         if d.get("status") == "running":
             from backend.core.oxdna_runner import job_overall_fraction, load_stage_specs
             try:
@@ -1478,6 +1498,7 @@ async def get_oxdna_job(job_id: str) -> dict:
     d["stage_specs"] = [asdict(spec) for spec in specs]
     d.update(_continuation_metadata(job, workspace, specs))
     d.update(legacy_job_status(_job_fingerprint(job), _current_design_fingerprint(), engine="oxdna"))
+    d["input_design_origin"] = _job_origin(job)
     return d
 
 

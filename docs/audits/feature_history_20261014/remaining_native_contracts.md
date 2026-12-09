@@ -1,5 +1,12 @@
 # Remaining native contracts — October 15, 2026
 
+> **Superseded production-budget guidance (December 8, 2026).** This historical
+> document does not authorize retaining or reinstating fixed production capture,
+> size, history-count or elapsed-time refusals. Follow the user correction in
+> [CLAUDE.md](../../../CLAUDE.md#verification-law). “Preserve unchanged budgets” instructions
+> below are withdrawn as production requirements; historical measurements remain
+> evidence only. Development-test resource controls remain separate.
+
 ## FH-36 generated asset integration — November 1, 2026
 
 `GENERATED_ASSETS_ENABLED=True`: recipe-rooted Generate Design uses the existing worker, independently proves its source and complete candidate, and publishes once. Native rows replace empty handle preparation and fitted diagnostic receipts.

@@ -37,6 +37,19 @@ from backend.api.crud import _design_response
 router = APIRouter()
 
 
+@router.get('/design/features/{index}/loop-skips')
+def loop_skip_feature_marks(index: int):
+    from backend.api.crud import _seek_feature_log
+    from backend.api.part_loop_feature_marks import feature_marks
+
+    design, revision = design_state.copy_for_persist()
+    if design is None:
+        raise HTTPException(404, 'No active design.')
+    marks = feature_marks(design, index, _seek_feature_log)
+    return {'design_id': design.id, 'revision': revision,
+            'feature_id': design.feature_log[index].id, 'marks': marks}
+
+
 class LoopSkipInsertRequest(BaseModel):
     helix_id: str
     bp_index: int

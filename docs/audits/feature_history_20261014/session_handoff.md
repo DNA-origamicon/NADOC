@@ -1,4 +1,11 @@
 # Feature-history campaign handoff
+> **Superseded production-budget guidance (December 8, 2026).** This historical
+> document does not authorize retaining or reinstating fixed production capture,
+> size, history-count or elapsed-time refusals. Follow the user correction in
+> [CLAUDE.md](../../../CLAUDE.md#verification-law). “Preserve unchanged budgets” instructions
+> below are withdrawn as production requirements; historical measurements remain
+> evidence only. Development-test resource controls remain separate.
+
 Binding: [operating_contract.md](operating_contract.md); current user instructions take precedence.
 Sessions since last gate flip or milestone close: 2 (part navigation and broad regression repair; no gate flip).
 Latest user follow-up (November 2): track the polymerization-to-extension conversion change as follow-on work; correct Full's S37 attachment to `Extension - 0[-5›1]`; defer general long-extension geometry until after the feature-log/dependency overhaul.

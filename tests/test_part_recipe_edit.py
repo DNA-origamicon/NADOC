@@ -161,3 +161,39 @@ def test_late_edit_executes_verified_prefix_once_and_repairs_its_recovery(monkey
     )
     assert repaired.helices == state.get_or_404().helices
     assert verify_current_part()["status"] == "verified"
+
+
+def test_warm_late_edit_resumes_native_prefix_without_executing_it(monkeypatch):
+    from backend.api import part_recipe_edit
+    from backend.core import part_replay_cache as cache
+    cache.clear()
+    monkeypatch.setattr(cache, 'MIN_CACHE_SECONDS', 0)
+    original = part_recipe_edit.execute
+    calls = []
+    def counted(kind, design, params):
+        calls.append(kind)
+        return original(kind, design, params)
+    monkeypatch.setattr(part_recipe_edit, 'execute', counted)
+    edit_feature(1, EditFeatureBody(params={'min_angle_deg': -20}), sub_index=0)
+    calls.clear()
+    # Neither poisoned recovery nor materialized source geometry supplies a prefix.
+    state.get_or_404().feature_log[0].post_state_gz_b64 = 'not native evidence'
+    edit_feature(1, EditFeatureBody(params={'min_angle_deg': -30}), sub_index=0)
+    assert 'bundle-create' not in calls
+    assert state.get_or_404().cluster_joints[0].min_angle_deg == -30
+    assert verify_current_part()['status'] == 'verified'
+    cache.clear()
+
+
+def test_cached_prefix_does_not_hide_unlogged_source_changes(monkeypatch):
+    from backend.core import part_replay_cache as cache
+    cache.clear()
+    monkeypatch.setattr(cache, 'MIN_CACHE_SECONDS', 0)
+    edit_feature(1, EditFeatureBody(params={'min_angle_deg': -20}), sub_index=0)
+    source = state.get_or_404()
+    source.helices[0].length_bp += 1
+    with pytest.raises(HTTPException) as failure:
+        edit_feature(1, EditFeatureBody(params={'min_angle_deg': -30}), sub_index=0)
+    assert failure.value.status_code == 409
+    assert state.get_or_404() is source
+    cache.clear()

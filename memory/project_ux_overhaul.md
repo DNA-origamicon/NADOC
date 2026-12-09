@@ -9,6 +9,44 @@ metadata:
 
 # UX Overhaul — Approved Deferred Work
 
+## Early welcome clicks acknowledged — December 8, 2026
+
+Actual Chromium clicks after a cache-disabled reload reproduced an unacknowledged
+Nvidia V10 open: POST dispatched, editor ready, but no loading popup while the
+early `prepareLibraryPart` geometry promise was pending. Welcome formerly awaited
+both editor and geometry before invoking the ordinary file-open lifecycle.
+It now opens the shared progress dialog synchronously and passes the pending
+preparation to normal file-open ownership when the editor is ready. This retains
+the click's elapsed clock/log, avoids duplicate dialog listeners, and enables
+cooperative cancellation during preparation, including rejection after Cancel.
+
+127 unique focused unit tests pass (initial126 plus the added cancellation case);
+two Chromium startup tests pass, including deliberately held editor/open requests
+and a real Cancel click. Live V10 loaded and was visible in before/after screenshots.
+The reported full1–2minute delay was not reproduced: observed click-to-open was
+approximately14–25seconds in software-rendered Chromium. Do not claim this change
+speeds native geometry or solves all loading latency. Test-created document
+sessions/cache were removed; native files were not authored or saved by the probe.
+Evidence: `.development-artifacts/welcome-click-20261208/`.
+
+## Welcome file-open priority — December 7, 2026
+
+The client passive-read scheduler previously let only Undo/Redo pass a stalled
+background read. A pending `/jobs/active` could therefore hold the geometry
+request needed to finish opening a welcome-screen file, even though the library
+listing was fast. Document open/import/recovery and geometry requests now use
+that same serialized interactive lane; the background transport retains its slot,
+other passive reads do not fan out, and reset/cancellation semantics remain.
+110 focused client/scheduler/welcome/library/file-I/O tests pass. Browser transport
+fixture with the real library and openLibraryPart client: previous priority rule
+kept geometry undispatched for5.043s until the held poll was released; new rule
+completed in69ms while it stayed pending. This measures request/UI plumbing, not
+model render performance. Actual local welcome reload: rows actionable in642ms,
+editor hook ready in2.232s; the reported full minute was not reproduced end to end.
+Live file-list API105ms; disk/job-status requests exceeded8s. No backend scanning
+policy, user files or active designs changed. Evidence:
+`.development-artifacts/welcome-latency-20261207/`.
+
 **Rank:** P2 — the remaining items are UI polish, nothing is blocked on them, and two of the
 four have softened (item 15's target is orphaned; item 14's backend half is a large refactor).
 But this file is the **sole owner** of the file-browser / library-panel / sidebar / modal /

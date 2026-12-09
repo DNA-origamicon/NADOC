@@ -1,3 +1,4 @@
+import { initOxdnaVramPreview } from './oxdna_vram.js'
 import { gpuChoiceHeader, gpuChoiceRow } from './cluster_gpu_choices.js'
 /**
  * Job Wizard step 1 — "Where it runs".
@@ -52,6 +53,7 @@ import {
 export function initWizardTargetStep({
   mount,
   fetchHardware,
+  getVramPreview = undefined,
   fetchAvailability,
   getSlurmPreview = undefined,
   getTotalNs = () => 0,
@@ -71,6 +73,7 @@ export function initWizardTargetStep({
   let _target = initialTarget
   let _partition = null
   let _gresType = initialGresType
+  let _localVram = null
   let _hw = null
   let _hwBusy = false
   let _avail = null
@@ -116,7 +119,7 @@ export function initWizardTargetStep({
       target: _target, partition: _partition, gresType: _gresType,
       ready: readiness().ready,
       gpu: _target === 'delta' ? _deltaPanel?.getSelection() :
-        _target === 'alpine' ? partitionChoices(_avail, _localFactor()).find(c => c.partition === _partition && c.gresType === _gresType) : null,
+        _target === 'alpine' ? partitionChoices(_avail, _localFactor(), getPlanShape()?.engine).find(c => c.partition === _partition && c.gresType === _gresType) : null,
     })
   }
 
@@ -151,6 +154,8 @@ export function initWizardTargetStep({
   }
 
   function _paintLocal() {
+    _localVram?.dispose()
+    _localVram = null
     const box = _bodies.local
     if (!box) return
     if (_ro()) {
@@ -165,7 +170,7 @@ export function initWizardTargetStep({
       return
     }
     const summary = localHardwareSummary(_hw)
-    const cap = atomCapLabel(_hw)
+    const cap = getPlanShape()?.engine === 'oxdna' ? '' : atomCapLabel(_hw)
     box.innerHTML = `
       <div style="font-size:12px;color:#c9d1d9;margin-bottom:6px">
         ${_hwBusy ? 'Detecting hardware…' : (summary || 'Could not detect this machine’s hardware.')}
@@ -177,6 +182,12 @@ export function initWizardTargetStep({
         Trajectories can be large. Choose a folder with enough free space.
       </div>
     `
+    if (getVramPreview) {
+      const vram = el('div', { className: 'wizard-note', attrs: { 'data-oxdna-vram': '', style: 'white-space:pre-line' } })
+      box.appendChild(vram)
+      _localVram = initOxdnaVramPreview({ mount: vram, fetchPreview: getVramPreview, getShape: getPlanShape })
+      void _localVram.refresh()
+    }
     const dirMount = box.querySelector('#wiz-target-rundir')
     if (dirMount) {
       // Shared app-wide run location — the same preference the jobs list shows, so
@@ -199,7 +210,7 @@ export function initWizardTargetStep({
       _avail = await fetchAvailability({ force })
       // Preselect the backend's top row (it sorts by time-to-result), but never
       // overwrite a choice the user already made.
-      const choices = partitionChoices(_avail, _localFactor())
+      const choices = partitionChoices(_avail, _localFactor(), getPlanShape()?.engine)
       const currentIsValid = choices.some(c => c.partition === _partition
         && c.gresType === _gresType && c.selectable)
       if (!currentIsValid) {
@@ -263,7 +274,7 @@ export function initWizardTargetStep({
       _resources?.render()
       return
     }
-    const rows = partitionChoices(_avail, _localFactor())
+    const rows = partitionChoices(_avail, _localFactor(), getPlanShape()?.engine)
     const connected = _clusterState === 'connected'
     box.querySelector('#wiz-target-alpine-rows').innerHTML = !connected
       ? `<div style="font-size:11px;color:#8b949e;padding:8px 0">
@@ -592,11 +603,13 @@ export function initWizardTargetStep({
      *  changes, which is what makes the estimates follow the later tabs. Each block's own
      *  cache key makes this a no-op unless something that moves a number actually moved. */
     refreshSizing: () => {
+      if (!_ro() && _target === 'local') void _localVram?.refresh()
       if (!_ro()) void _comparison?.refresh()
       if (_target === 'alpine') void _resources?.refresh()
       if (_target === 'runpod') void _runpod?.refresh()
     },
     dispose() {
+      _localVram?.dispose()
       window.removeEventListener('nadoc:cluster-state-change', _onClusterState)
       _comparison?.dispose()
       _conn?.dispose?.()

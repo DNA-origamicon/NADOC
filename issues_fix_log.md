@@ -1,5 +1,20 @@
 # Issues fix log
 
+## Feature selection and Nvidia deletion latency — December 8, 2026
+
+Click/Ctrl/Shift feature selection now highlights cached live targets in 3D and
+cadnano; clicking away clears selection/highlights and the Shift anchor (four unit
+tests and both app flows passed). Native text selection no longer lingers on rows.
+Delete removes all selected native commands atomically with one undo.
+Nvidia’s 32.865 s routing-group deletion dropped to 928 ms through a completed
+browser frame opportunity using prepared native replay checkpoints and affected
+geometry updates. Color, local routing and earlier sequence deletion measured
+612/947/958 ms; all four strict sub-second app assertions passed. Selection
+activation stayed ≤1 ms. Corner/Join edits and unsupported dependency scopes
+retain the full path; these timings are not a universal percentile guarantee.
+[Measurements, correctness checks and limitations](docs/performance/feature_selection.md).
+
+
 ## 2026-12-06 — ISSUE-337: Reveal Dimensions from viewport selection
 
 Added an opt-in existing-column fallback when Properties cannot fit beside the
@@ -6518,3 +6533,18 @@ arm. Exact per-request uncut-model and canonical-rank reuse avoids repeated work
 without caching routing results or validation verdicts. All34 attempted models in
 the12-case native comparison match bit for bit; all12 saved results independently
 replay. Target2s remains open; complete timing evidence is in docs/cluster_join.md.
+
+### 2026-12-08 — ISSUE-346: one live part owner across sessions
+
+Document handles now share part content, loadouts, undo/redo and revision state.
+Loadout selection preserves chronological undo across loadouts. Recovery uses
+one atomic part record and reconciles old caches only by exact saved ancestry;
+conflicting unsaved alternatives remain preserved and blocked. Server events
+refresh independent browser contexts, with history-body cache invalidation and
+retry. Saves serialize atomic file replacement. Transient calculations stay
+isolated and async handle lifetime checks remain distinct. Validation also fixed
+optional legacy feature labels in simulation-origin lookup.
+
+Nvidia v10's five live handles now match its unchanged saved 58-feature Main.
+Focused backend/frontend and actual 3D/cadnano flow evidence and limitations:
+[shared part history](docs/part_history_sync.md). Main initializer LOC delta: 0.

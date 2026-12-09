@@ -1,13 +1,13 @@
 """
 API layer — active design state, keyed by document (multi-document, Phase 2).
 
-Holds a registry of in-memory Design "sessions", one per ``doc_id``.  The active
+Holds document handles bound to shared in-memory part sessions. The active
 document for a request is resolved from :mod:`backend.api.doc_context` (set by
 the DocContextMiddleware from the ``X-NADOC-Doc`` header / ``?doc=`` query).
 Requests that name no document resolve to ``DEFAULT_DOC_ID`` — so single-document
 clients, internal callers, and the entire test suite behave exactly as before.
 
-Each session has its own Design, undo/redo stacks (up to MAX_UNDO_STEPS deep),
+All handles for one part share its Design, undo/redo stacks (up to MAX_UNDO_STEPS deep),
 optional PDB atomistic model, and a monotonic revision counter.  The protein
 library is intentionally PROCESS-GLOBAL (shared across documents) so an imported
 PDB can be attached across designs.  All access is protected by a single lock.
@@ -27,6 +27,7 @@ from __future__ import annotations
 import base64
 import gzip
 import threading
+import sys
 from collections import deque
 from dataclasses import dataclass, field
 from typing import Callable
@@ -123,10 +124,12 @@ class _DesignSession:
     # Host lifetime only: never persisted on Design, restored from a file or
     # included in undo. A recreated session cannot revive an old job's permit.
     identity: str = field(default_factory=lambda: str(uuid4()))
+    transient: bool = False
 
 
 _lock = threading.Lock()
 _sessions: dict[str, _DesignSession] = {}
+_recovery_conflicts: dict[str, dict] = {}
 
 
 def _require_compatibility_write(operation, *, doc_id=None):
@@ -188,6 +191,8 @@ def _session() -> _DesignSession:
     MUST be called while holding ``_lock``.
     """
     doc = get_current_doc()
+    if doc in _recovery_conflicts:
+        raise HTTPException(409, detail=_recovery_conflicts[doc])
     s = _sessions.get(doc)
     if s is None:
         s = _DesignSession()
@@ -212,7 +217,15 @@ def _session_for_identity(expected_identity):
 def list_doc_ids() -> list[str]:
     """Doc ids that currently hold a design."""
     with _lock:
-        return [doc for doc, s in _sessions.items() if s.design is not None]
+        return [doc for doc, s in _sessions.items() if s.design is not None and not s.transient]
+
+
+def create_transient_session(doc_id: str) -> None:
+    """Trusted calculation/build scope, never an editable persisted part owner."""
+    with _lock:
+        if doc_id in _sessions:
+            raise ValueError('Calculation document already exists')
+        _sessions[doc_id] = _DesignSession(transient=True)
 
 
 def peek_design(doc_id: str) -> Design | None:
@@ -251,22 +264,16 @@ def restore_doc_design(doc_id: str, design: Design) -> None:
     with _lock:
         _require_compatibility_write("restore_doc_design", doc_id=doc_id)
         _require_live_design(design, lifecycle="restore_doc_design")
-        s = _sessions.get(doc_id)
-        if s is None:
-            s = _DesignSession()
-            _sessions[doc_id] = s
-        s.history.clear()
-        s.redo.clear()
-        s.workspace_heads.clear()
-        s.pdb_atomistic = None
-        s.design = design
-        _bump_revision(s)
+        from backend.api.shared_part_sessions import bind
+        s, created = bind(sys.modules[__name__], doc_id, design)
+        if created:
+            _bump_revision(s)
 
 
 def revision_map() -> dict[str, int]:
     """``{doc_id: revision}`` for every design session (cheap; for the cache)."""
     with _lock:
-        return {doc: s.revision for doc, s in _sessions.items()}
+        return {doc: s.revision for doc, s in _sessions.items() if not s.transient}
 
 
 def copy_doc_for_persist(doc_id: str) -> tuple[Design | None, int]:
@@ -527,8 +534,10 @@ def acknowledge_workspace_save(before: Design, saved: Design, revision: int, *, 
         if saved.id != before.id:
             # Save As forks a project. Its undo stack must not carry snapshots
             # with the source file's identity and workspace path.
-            s.history.clear()
-            s.redo.clear()
+            from backend.api.shared_part_sessions import detach
+            previous = s
+            s = detach(sys.modules[__name__], get_current_doc())
+            s.design = previous.design
         saved_current_revision = s.revision == revision
         if saved_current_revision:
             s.design = saved
@@ -581,11 +590,9 @@ def restore_workspace_heads(doc_id: str, heads: dict[str, dict[str, list[str]]])
         _require_compatibility_write("restore_workspace_heads", doc_id=doc_id)
         session = _sessions.get(doc_id)
         if session is not None:
-            session.workspace_heads = {
-                (project_id, loadout_id): set(revisions)
-                for project_id, branches in heads.items()
-                for loadout_id, revisions in branches.items()
-            }
+            for project_id, branches in heads.items():
+                for loadout_id, revisions in branches.items():
+                    session.workspace_heads.setdefault((project_id, loadout_id), set()).update(revisions)
 
 
 def _assert_active_loadout_editable(
@@ -613,8 +620,8 @@ def _assert_active_loadout_editable(
         )
 
 
-def load_design(d: Design | None) -> None:
-    """Establish a file/new-design baseline, or clear it, without an undo entry."""
+def load_design(d: Design | None) -> Design | None:
+    """Join the live part owner, or establish a new baseline, without an undo entry."""
     require_compatibility_write("load_design")
     _require_live_design(d, lifecycle="load_design")
     if d is not None and any(p.biotin_dna for p in d.nanoparticles):
@@ -625,13 +632,13 @@ def load_design(d: Design | None) -> None:
         _require_live_design(d, lifecycle="load_design")
         from backend.api.assembly_edit_context import retire_document
         retire_document(get_current_doc())
-        s = _session()
-        s.history.clear()
-        s.redo.clear()
-        s.workspace_heads.clear()
-        s.pdb_atomistic = None
-        s.design = d
-        _bump_revision(s)
+        from backend.api.shared_part_sessions import bind
+        s, created = bind(sys.modules[__name__], get_current_doc(), d)
+        if created:
+            _bump_revision(s)
+        else:
+            set_request_revision(s.revision)
+        return _mutable_design(s.design)
 
 
 def set_design(d: Design | StrictPartRevision, *, expected_revision: int | None = None,
@@ -668,6 +675,8 @@ def set_design(d: Design | StrictPartRevision, *, expected_revision: int | None 
             raise HTTPException(409, detail="Design changed while the feature operations were being prepared. Try again.")
         if expected_source is not None and s.design is not expected_source:
             raise HTTPException(409, detail="Design changed while the feature operations were being prepared. Try again.")
+        from backend.api.shared_part_sessions import replacement_owner
+        s = replacement_owner(sys.modules[__name__], get_current_doc(), s, d)
         if not (_is_immutable(s.design) or _is_immutable(d)):
             _assert_active_loadout_editable(s.design, d)
             _assert_photoproduct_dependencies(d)
@@ -679,7 +688,7 @@ def set_design(d: Design | StrictPartRevision, *, expected_revision: int | None 
 
 def set_design_branch(d: Design, *, expected_revision: int | None = None,
                       expected_source: Design | None = None) -> None:
-    """Navigate to a branch without undoing back into a different branch."""
+    """Navigate without adding an undo step or clearing the part-wide chain."""
     with _lock:
         _require_compatibility_write("set_design_branch")
         _require_live_design(d, lifecycle="set_design_branch")
@@ -688,12 +697,16 @@ def set_design_branch(d: Design, *, expected_revision: int | None = None,
             raise HTTPException(409, detail="Design changed during generation. Recalculate before generating.")
         if expected_source is not None and s.design is not expected_source:
             raise HTTPException(409, detail="Document changed while the branch operation was being prepared.")
+        from backend.api.shared_part_sessions import replacement_owner
+        s = replacement_owner(sys.modules[__name__], get_current_doc(), s, d)
         _assert_photoproduct_dependencies(d)
-        _assert_occupancy(d, s.design)
+        # Navigation may inspect a legacy branch with orphan skips; it is not
+        # authoring approval. Validation still fails, and edits must repair it.
+        _assert_occupancy(d, s.design, check_skips=False)
         if s.design is None or s.design.id != d.id:
             s.workspace_heads.clear()
-        s.history.clear()
-        s.redo.clear()
+            s.history.clear()
+            s.redo.clear()
         s.pdb_atomistic = None
         s.design = d
         _bump_revision(s)
@@ -719,8 +732,8 @@ def redo_depth() -> int:
         return len(_session().redo)
 
 
-def _assert_occupancy(design: Design | None, before: Design | None = None) -> None:
-    """Reject edits that make any (helix, bp, direction) slot hold more than one base.
+def _assert_occupancy(design: Design | None, before: Design | None = None, *, check_skips=True) -> None:
+    """Reject duplicate nucleotide ownership and skips without a DNA domain.
 
     Every helix position + bp + direction is one nucleotide of one strand. A
     design that already violates this (e.g. an old import) may be inspected,
@@ -730,6 +743,15 @@ def _assert_occupancy(design: Design | None, before: Design | None = None) -> No
     """
     if design is None:
         return
+    if check_skips:
+        from backend.core.skip_occupancy import empty_skip_sites
+        sites = empty_skip_sites(design)
+        if sites:
+            raise HTTPException(422, detail={
+                "code": "skip_on_empty_location",
+                "message": "Every skip requires at least one scaffold or staple domain. Remove orphan skips before publishing this edit.",
+                "sites": sites[:20], "count": len(sites),
+            })
     from backend.core.occupancy import occupancy_conflicts
 
     conflicts, total = occupancy_conflicts(design, limit=5)
@@ -921,8 +943,8 @@ def encode_design_snapshot(design: Design) -> tuple[str, int]:
     raw = stripped.model_dump_json(exclude={"repair_draft"}).encode("utf-8")
     # Interactive edits write both pre- and post-state snapshots. Level 3 keeps
     # nearly all of gzip's size reduction while taking roughly one third of the
-    # CPU time of level 6 on Voltron-scale designs; eviction is governed by the
-    # uncompressed byte budget, so this does not weaken history limits.
+    # CPU time of level 6 on Voltron-scale designs. Optional recovery retention
+    # is bounded separately by encoded bytes; execution/memory limits are separate.
     # Recovery bytes are part of pinned assembly source revisions. Identical
     # recorded inputs must not acquire different source digests from gzip time.
     gz = gzip.compress(raw, compresslevel=3, mtime=0)
@@ -938,13 +960,9 @@ def decode_design_snapshot(payload_b64: str) -> Design:
 
 
 def _evict_oldest_payloads_if_over_budget(design: Design) -> None:
-    """Compatibility no-op: canonical feature snapshots are never discarded.
+    """Compatibility hook; new recording uses copy-on-write checkpoint retention.
 
-    This hook used to clear the oldest payloads after 5 MB, leaving visible
-    feature rows whose Revert action returned HTTP 410. That violates the UI's
-    history contract. Response-size control now happens only on serialized
-    mutation responses; the server and saved ``.nadoc`` document keep every
-    recovery payload.
+    Do not mutate a shared design or its undo/loadout histories here.
     """
     return None
 
@@ -971,9 +989,9 @@ def mutate_with_feature_log(
     ``fn`` runs.  This is the revert target for
     ``POST /design/features/{index}/revert``.
 
-    Snapshot bodies remain in canonical state so every entry stays revertable.
-    Mutation responses may omit older bodies on the wire, but the browser
-    merges its cached copies before persistence.
+    Replayable recipes retain bounded optional recovery checkpoints; missing
+    bodies are reconstructed from the complete input history. Legacy recovery
+    bodies remain intact when no native reconstruction path is available.
 
     Returns ``(design, validation_report, snapshot_entry)``.  Raises HTTP 404
     if no active design and no explicit ``initial_design`` was supplied. The
@@ -1053,7 +1071,9 @@ def mutate_with_minor_log(
         s = _session()
         if s.design is None:
             raise HTTPException(status_code=404, detail="No active design.")
-        _assert_active_loadout_editable(s.design)
+        from backend.core.simulation_presentation import presentation_command
+        if not presentation_command(op_subtype, params):
+            _assert_active_loadout_editable(s.design)
         return record_minor(s, op_subtype, label, params, fn)
 
 
@@ -1089,7 +1109,6 @@ def undo() -> tuple[Design, ValidationReport]:
     with _lock:
         _require_compatibility_write("undo")
         s = _session()
-        _assert_active_loadout_editable(s.design)
         if not s.history:
             raise HTTPException(status_code=404, detail="Nothing to undo.")
         _require_live_design(s.history[-1], lifecycle="undo")
@@ -1111,7 +1130,6 @@ def redo() -> tuple[Design, ValidationReport]:
     with _lock:
         _require_compatibility_write("redo")
         s = _session()
-        _assert_active_loadout_editable(s.design)
         if not s.redo:
             raise HTTPException(status_code=404, detail="Nothing to redo.")
         _require_live_design(s.redo[-1], lifecycle="redo")
@@ -1147,7 +1165,8 @@ def close_session() -> None:
     """
     with _lock:
         _require_compatibility_write("close_session")
-        s = _session()
+        from backend.api.shared_part_sessions import detach
+        s = detach(sys.modules[__name__], get_current_doc())
         s.design = None
         s.history.clear()
         s.redo.clear()
@@ -1226,6 +1245,8 @@ def set_design_silent(d: Design) -> None:
         _require_compatibility_write("set_design_silent")
         _require_live_design(d)
         s = _session()
+        from backend.api.shared_part_sessions import replacement_owner
+        s = replacement_owner(sys.modules[__name__], get_current_doc(), s, d)
         _assert_active_loadout_editable(s.design, d)
         _assert_photoproduct_dependencies(d)
         _assert_occupancy(d, s.design)

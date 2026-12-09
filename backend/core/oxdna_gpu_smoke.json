@@ -1,0 +1,250 @@
+{
+  "date": "2026-12-07",
+  "scope": "512nt DNA2 smoke tests, not full-job validation or performance calibration",
+  "results": [
+    {
+      "gpu": "NVIDIA GeForce RTX 4090",
+      "status": "passed",
+      "cleanup_verified": true,
+      "cuda_arch": "89",
+      "source_revision": "8028cf33b3cba12992b771156085fa54879f50cd",
+      "gpu_probe": "NVIDIA GeForce RTX 4090, 8.9, 24564 MiB\nadaptive-memory",
+      "stages": [
+        {
+          "name": "1_mc_relax",
+          "backend": "CPU",
+          "steps": 100,
+          "seconds": 2.16479,
+          "particles": 512,
+          "output_sha256": "25963ce81cb4fe585361146dbecc893e1edd212e608fd458288e87578efafbf7"
+        },
+        {
+          "name": "2_md_relax",
+          "backend": "CUDA",
+          "steps": 5000,
+          "seconds": 1.04566,
+          "particles": 512,
+          "output_sha256": "248478691949e86d06dd84d2baaa7ba59e8e7d6c71d1d87e63dfb58335064801"
+        },
+        {
+          "name": "3_equil",
+          "backend": "CUDA",
+          "steps": 5000,
+          "seconds": 0.943626,
+          "particles": 512,
+          "output_sha256": "2a80dfbd54fbe2171eafe0959b499cb79a75ab7cc91a89f2c0860e542d0ab64a"
+        }
+      ]
+    },
+    {
+      "gpu": "NVIDIA RTX PRO 4500 Blackwell",
+      "status": "passed",
+      "cleanup_verified": true,
+      "cuda_arch": "120",
+      "source_revision": "8028cf33b3cba12992b771156085fa54879f50cd",
+      "gpu_probe": "NVIDIA RTX PRO 4500 Blackwell, 12.0, 32623 MiB\nadaptive-memory",
+      "stages": [
+        {
+          "name": "1_mc_relax",
+          "backend": "CPU",
+          "steps": 100,
+          "seconds": 1.66215,
+          "particles": 512,
+          "output_sha256": "906c0a6c958f897e06124c4f853f2c2e66f1655712f0b8a21e297eaedf27d32b"
+        },
+        {
+          "name": "2_md_relax",
+          "backend": "CUDA",
+          "steps": 5000,
+          "seconds": 1.23303,
+          "particles": 512,
+          "output_sha256": "80d596ab5fb66cbc64c4f607bd54941df2c4f4ebaf63179c3ca551c587b480e4"
+        },
+        {
+          "name": "3_equil",
+          "backend": "CUDA",
+          "steps": 5000,
+          "seconds": 0.962411,
+          "particles": 512,
+          "output_sha256": "6c1c68ef4040755b9cdd2c1e0f32f1ee9041c575837a34f30d1752342dfef5af"
+        }
+      ]
+    },
+    {
+      "gpu": "NVIDIA RTX 6000 Ada Generation",
+      "status": "passed",
+      "cleanup_verified": true,
+      "cuda_arch": "89",
+      "source_revision": "8028cf33b3cba12992b771156085fa54879f50cd",
+      "gpu_probe": "NVIDIA RTX 6000 Ada Generation, 8.9, 49140 MiB\nadaptive-memory",
+      "stages": [
+        {
+          "name": "1_mc_relax",
+          "backend": "CPU",
+          "steps": 100,
+          "seconds": 1.31758,
+          "particles": 512,
+          "output_sha256": "a35ec5b672b223961d92dd76d21d55a43a52d7a824570f5c26ae9043e02ffc0c"
+        },
+        {
+          "name": "2_md_relax",
+          "backend": "CUDA",
+          "steps": 5000,
+          "seconds": 0.684243,
+          "particles": 512,
+          "output_sha256": "8dbff27dddf55630cc07420c51e8227e00bc9ba1fd17eebaefaa6a980f2b2858"
+        },
+        {
+          "name": "3_equil",
+          "backend": "CUDA",
+          "steps": 5000,
+          "seconds": 0.614593,
+          "particles": 512,
+          "output_sha256": "ecbda44973efb83de074a13ba6a9ecb20f70ccac49023763a01ccc8e0b6161f2"
+        }
+      ]
+    },
+    {
+      "gpu": "NVIDIA RTX PRO 5000 Blackwell",
+      "status": "unavailable",
+      "cleanup_verified": true,
+      "error": "RunPod has no host available for the requested specifications"
+    },
+    {
+      "gpu": "NVIDIA A100 80GB PCIe",
+      "status": "passed",
+      "cleanup_verified": true,
+      "cuda_arch": "80",
+      "source_revision": "8028cf33b3cba12992b771156085fa54879f50cd",
+      "gpu_probe": "NVIDIA A100 80GB PCIe, 8.0, 81920 MiB\nadaptive-memory",
+      "stages": [
+        {
+          "name": "1_mc_relax",
+          "backend": "CPU",
+          "steps": 100,
+          "seconds": 1.21746,
+          "particles": 512,
+          "output_sha256": "c0ffd42d38b1f3e08ab01aa44373802916058250ca9ff3970b202134bb11e61b"
+        },
+        {
+          "name": "2_md_relax",
+          "backend": "CUDA",
+          "steps": 5000,
+          "seconds": 0.727314,
+          "particles": 512,
+          "output_sha256": "b906fab252e1e392dc5fdfb3089c92f8913a57a5b81c91e08bb528ab49d79ac8"
+        },
+        {
+          "name": "3_equil",
+          "backend": "CUDA",
+          "steps": 5000,
+          "seconds": 0.667179,
+          "particles": 512,
+          "output_sha256": "eb33352eeff2ed424a854321af9d63065c88947c4ed4b40923b9cd40084ace27"
+        }
+      ]
+    },
+    {
+      "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "status": "passed",
+      "cleanup_verified": true,
+      "cuda_arch": "120",
+      "source_revision": "8028cf33b3cba12992b771156085fa54879f50cd",
+      "gpu_probe": "NVIDIA RTX PRO 6000 Blackwell Server Edition, 12.0, 97887 MiB\nadaptive-memory",
+      "stages": [
+        {
+          "name": "1_mc_relax",
+          "backend": "CPU",
+          "steps": 100,
+          "seconds": 0.864903,
+          "particles": 512,
+          "output_sha256": "0a54b2697f0ebfdcf36476b33ab15c58bded598de657d406b499797649ba8ca8"
+        },
+        {
+          "name": "2_md_relax",
+          "backend": "CUDA",
+          "steps": 5000,
+          "seconds": 0.522765,
+          "particles": 512,
+          "output_sha256": "def97184253553c71b89e7390093e28726eb376b19647869d8beb80c31a13767"
+        },
+        {
+          "name": "3_equil",
+          "backend": "CUDA",
+          "steps": 5000,
+          "seconds": 0.477577,
+          "particles": 512,
+          "output_sha256": "87f27bffb0a3bf8ad50e73bfd24b3a26983d1dd6ddd964b9bc9b20fcf2e11c9b"
+        }
+      ]
+    },
+    {
+      "gpu": "NVIDIA H200",
+      "status": "passed",
+      "cleanup_verified": true,
+      "cuda_arch": "90",
+      "source_revision": "8028cf33b3cba12992b771156085fa54879f50cd",
+      "gpu_probe": "NVIDIA H200, 9.0, 143771 MiB\nadaptive-memory",
+      "stages": [
+        {
+          "name": "1_mc_relax",
+          "backend": "CPU",
+          "steps": 100,
+          "seconds": 1.21522,
+          "particles": 512,
+          "output_sha256": "6d4afd99b027ce994a8387dcb24867df7742bc394252efe662ef5eb65245ae27"
+        },
+        {
+          "name": "2_md_relax",
+          "backend": "CUDA",
+          "steps": 5000,
+          "seconds": 0.730009,
+          "particles": 512,
+          "output_sha256": "e733b3a516128911f8f3244c88ed19fe4a9f5bab35059711160e191412156c5a"
+        },
+        {
+          "name": "3_equil",
+          "backend": "CUDA",
+          "steps": 5000,
+          "seconds": 0.657738,
+          "particles": 512,
+          "output_sha256": "c63a5af6ac410564c91ad120abe277e011e640b2ef052c7e3da330eebaf2ede7"
+        }
+      ]
+    },
+    {
+      "gpu": "NVIDIA A40",
+      "status": "passed",
+      "cleanup_verified": true,
+      "cuda_arch": "86",
+      "source_revision": "8028cf33b3cba12992b771156085fa54879f50cd",
+      "gpu_probe": "NVIDIA A40, 8.6, 46068 MiB\nadaptive-memory",
+      "stages": [
+        {
+          "name": "1_mc_relax",
+          "backend": "CPU",
+          "steps": 100,
+          "seconds": 1.83423,
+          "particles": 512,
+          "output_sha256": "409a83d11c57f2bdc88985a550c97e514c15d68d253f95d6e06cf877ed23920e"
+        },
+        {
+          "name": "2_md_relax",
+          "backend": "CUDA",
+          "steps": 5000,
+          "seconds": 0.956162,
+          "particles": 512,
+          "output_sha256": "377f8d847d6f69c5f0ef4c1d0aedfb1801fe8a408f8f0096a294e41a139ae3b4"
+        },
+        {
+          "name": "3_equil",
+          "backend": "CUDA",
+          "steps": 5000,
+          "seconds": 0.836015,
+          "particles": 512,
+          "output_sha256": "7bcf74ee63b37b9a067ff9c085ac1dde83844542007e7a282f83a89791fc31b5"
+        }
+      ]
+    }
+  ]
+}

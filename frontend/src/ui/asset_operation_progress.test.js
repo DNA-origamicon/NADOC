@@ -20,3 +20,24 @@ it('cancels before publication and keeps recovery visible during publication', (
   expect(document.querySelector('[role="dialog"]')).toBeNull()
   expect(cancel).toHaveBeenCalledTimes(1)
 })
+
+it('background rebuild progress leaves the rest of the app interactive', () => {
+  const create = document.createElement.bind(document)
+  const show = vi.fn(function () { this.open = true }), showModal = vi.fn()
+  const creation = vi.spyOn(document, 'createElement').mockImplementation(tag => {
+    const element = create(tag)
+    if (tag === 'dialog') { element.show = show; element.showModal = showModal }
+    return element
+  })
+  const cancel = vi.fn(), other = vi.fn()
+  const button = document.createElement('button'); button.onclick = other; document.body.append(button)
+  const view = showAssetOperationProgress({ title: 'Rebuilding feature', cancel, background: true })
+  expect(show).toHaveBeenCalledOnce()
+  expect(showModal).not.toHaveBeenCalled()
+  button.click()
+  expect(other).toHaveBeenCalledOnce()
+  window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+  expect(cancel).not.toHaveBeenCalled()
+  view.close()
+  creation.mockRestore()
+})

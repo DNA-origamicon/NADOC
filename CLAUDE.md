@@ -64,7 +64,33 @@ accommodation for single-stranded base identities and double-stranded base pairs
 only explicit edits may change an existing solution. Read
 [solved geometry stability](memory/feedback_solved_geometry_stability.md).
 
+### Geometry reviews are advisory for jobs and tests
+
+User instruction, December 7, 2026: geometry reviews must not block creating,
+preparing, submitting or running simulation jobs, exports used by those jobs,
+or authorized diagnostic tests. These operations can be the means of validating
+geometry. Preserve findings as advisory evidence; do not require a completed
+review, visual review artifact or acknowledgment, start a mandatory review, or
+label unresolved geometry validated. This includes Corner/Join checks and
+periodic-image-clearance reviews, across engines and future job/test paths.
+Normal input validity, engine capability, provenance, resource and test-session
+requirements remain. This supersedes earlier review prerequisites for these
+operations; it does not authorize silently replacing or promoting candidate
+molecular geometry in an authored source design.
+
+### GPU selection
+
+User clarification, December 7, 2026: allow oxDNA GPU choices by default. Disable
+only for a demonstrated architecture, driver, hardware or firmware incompatibility.
+Do not add test-status badges, per-job qualification labels, or unsolicited warnings
+that discourage a choice without user request or approval. Capacity failures are
+allocation outcomes, not hardware incompatibility. Keep test evidence in reports.
+
 ### Molecular-geometry authorization gate
+
+This gate governs replacement/promotion in authored source documents. It is not
+a prerequisite for authorized simulation jobs or diagnostic tests, including
+explicitly requested diagnostic candidate geometry.
 
 Do not ask the user to choose between molecular placements from prose or aggregate metrics.
 Before requesting authorization, provide a concrete A/B review artifact showing the current and
@@ -94,6 +120,20 @@ just lint-memory
 The app is at `http://localhost:5173` when both servers run. See [START.md](START.md) for setup and networking.
 
 ## Verification law
+
+- **Production limits — user correction, December 8, 2026:** Development-process
+  budgets (including HC3 coexistence, test serialization, worker count and test
+  memory scopes) are not product/design admission limits. Do not introduce or
+  preserve production node, byte, feature-count, model-size or elapsed-time
+  refusals merely because an earlier implementation, benchmark, test or plan
+  used those numbers. An actual format/engine/hardware incompatibility, measured
+  resource failure, or explicit user requirement must support a restriction.
+  Keep provenance, input validity, cancellation, source/revision checks and
+  ownership intact. Optional caches may evict and recompute; exhausting a cache
+  must not reject valid authoring. Historical instructions to preserve ordinary
+  30,000-node/2 MB/25 ms capture and fixed replay budgets are superseded. Tests
+  must establish valid work succeeds beyond those old thresholds; explicit
+  test-only budgets may exercise cleanup/refusal mechanics.
 
 - **Desktop resource safety:** do not overlap backend suites, frontend suites,
   browser workflows and native builds. `just test-smart`, `just test-frontend`

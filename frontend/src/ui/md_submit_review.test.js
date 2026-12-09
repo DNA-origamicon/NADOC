@@ -285,7 +285,7 @@ describe('submit guard (double-submit prevention)', () => {
       expect.objectContaining({ ok: false, message: 'module not found' }))
     expect(card.isSubmitting()).toBe(false)                  // retry is allowed now
   })
-  it('blocks an unsafe gap until explicitly checked and sends the separate override', async () => {
+  it('submits with an insufficient clearance advisory without an override', async () => {
     const { card, api, release } = mount({
       getMdRemoteRecommendation: async () => ({ ...rec, image_clearance: {
         status: 'insufficient', requires_override: true, axis_gaps_nm: [1, 2, 3],
@@ -294,14 +294,12 @@ describe('submit guard (double-submit prevention)', () => {
     })
     await card.open('j1')
     const go = document.querySelector('#mr-go')
-    expect(go.disabled).toBe(true)
-    go.click()
-    expect(api.submitMdJobRemote).not.toHaveBeenCalled()
-    document.querySelector('#mr-allow-small-image-gap').click()
     expect(go.disabled).toBe(false)
+    expect(document.querySelector('#mr-image-clearance').hidden).toBe(false)
+    expect(document.querySelector('#mr-allow-small-image-gap')).toBeNull()
     go.click()
     await Promise.resolve()
-    expect(api.submitMdJobRemote).toHaveBeenCalledWith('j1', expect.objectContaining({ allow_small_image_gap: true }))
+    expect(api.submitMdJobRemote).toHaveBeenCalledWith('j1', expect.objectContaining({ partition: expect.any(String) }))
     release()
   })
 
@@ -316,24 +314,22 @@ describe('submit guard (double-submit prevention)', () => {
     card.dispose()
   })
 
-  it('resets acknowledgment when reopening and treats missing diagnostics as unknown', async () => {
+  it('keeps missing diagnostics advisory when reopening', async () => {
     const { card } = mount({ getMdRemoteRecommendation: async () => ({ ...rec, image_clearance: null }) })
     await card.open('j1')
-    document.querySelector('#mr-allow-small-image-gap').click()
     await card.open('j1')
-    expect(document.querySelector('#mr-go').disabled).toBe(true)
-    expect(document.querySelector('#mr-allow-small-image-gap').checked).toBe(false)
+    expect(document.querySelector('#mr-go').disabled).toBe(false)
+    expect(document.querySelector('#mr-allow-small-image-gap')).toBeNull()
     card.dispose()
   })
 
-  it('submits an ensemble after disposing the card without losing the partition or override', async () => {
+  it('submits an ensemble with unknown clearance without losing the partition', async () => {
     const api = { getMdRemoteRecommendation: vi.fn(async () => ({ ...rec, image_clearance: null })),
       submitMdEnsemble: vi.fn(async () => ({ submitted: [{ job_id: 'child' }], errors: [] })) }
     const card = initMdSubmitReview({ api, toast: () => {} })
     await card.open('child', { mode: 'ensemble', parentId: 'parent', count: 1, partition: 'acpu' })
-    document.querySelector('#mr-allow-small-image-gap').click()
     document.querySelector('#mr-go').click()
-    await vi.waitFor(() => expect(api.submitMdEnsemble).toHaveBeenCalledWith('parent', expect.objectContaining({ partition: 'acpu', allow_small_image_gap: true })))
+    await vi.waitFor(() => expect(api.submitMdEnsemble).toHaveBeenCalledWith('parent', expect.objectContaining({ partition: 'acpu' })))
   })
 
 })

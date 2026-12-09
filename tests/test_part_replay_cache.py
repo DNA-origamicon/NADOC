@@ -134,10 +134,16 @@ def test_full_hit_returns_an_independent_copy(monkeypatch):
     first = cache.ReplayChain.for_design(design)
     second = cache.ReplayChain.for_design(design)
     a = b = root_design(design.recipe_root, input_sources=design.input_sources)
+    calls = []
+    def tracked(kind, current, params):
+        calls.append(kind)
+        return execute(kind, current, params)
     for _identity, kind, params in rows:
-        a = first.run(execute, kind, a, params)
+        a = first.run(tracked, kind, a, params)
+    count = len(calls)
     for _identity, kind, params in rows:
-        b = second.run(lambda *_: pytest.fail("expected a cache hit"), kind, b, params)
+        b = second.run(tracked, kind, b, params)
+    assert len(calls) == count
     assert a.model_dump(mode="json", exclude={"id"}) == b.model_dump(mode="json", exclude={"id"})
     b.helices.clear()
     assert a.helices  # mutation of a returned copy never reaches the cache or other results
@@ -159,3 +165,16 @@ def test_failures_are_not_cached(monkeypatch):
     calls = []
     cache.ReplayChain.for_design(design).run(lambda *a: calls.append(a) or execute(*a), kind, root, params)
     assert calls
+
+
+def test_cached_output_is_not_shared_between_different_executors(monkeypatch):
+    from tests.test_part_deformation_preview import native_source
+    monkeypatch.setattr(cache, 'MIN_CACHE_SECONDS', 0.0)
+    design = native_source('bend')
+    _, kind, params = next(iter(command_rows(design, None)))
+    root = root_design(design.recipe_root, input_sources=design.input_sources)
+    cache.ReplayChain.for_design(design).run(execute, kind, root, params)
+    def changed_implementation(*args):
+        raise ValueError('different executor must execute')
+    with pytest.raises(ValueError, match='different executor'):
+        cache.ReplayChain.for_design(design).run(changed_implementation, kind, root, params)

@@ -1,6 +1,13 @@
 # Standard-part repair implementation plan
 
 
+> **Superseded production-budget guidance (December 8, 2026).** This historical
+> document does not authorize retaining or reinstating fixed production capture,
+> size, history-count or elapsed-time refusals. Follow the user correction in
+> [CLAUDE.md](../../../CLAUDE.md#verification-law). “Preserve unchanged budgets” instructions
+> below are withdrawn as production requirements; historical measurements remain
+> evidence only. Development-test resource controls remain separate.
+
 ## Core repair qualification — October 28, 2026
 - FH-26 core repair is delivered. Current status/counters: [handoff](session_handoff.md); historical gap statements below are superseded at the retained native core scope.
 - Reviewed fields reuse ordinary normalization: all Extrude/Sweep families, native Bend/Twist parameters and cluster/strand/domain references, cluster creation/membership, placement and nucleotide transforms, all editable Fine Routing v1/v2 families, and connection inputs. Output IDs, seeds, versions and derived receipts remain protected.

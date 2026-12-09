@@ -1,5 +1,12 @@
 # FH-19: saved recipe recovery contract
 
+> **Superseded production-budget guidance (December 8, 2026).** This historical
+> document does not authorize retaining or reinstating fixed production capture,
+> size, history-count or elapsed-time refusals. Follow the user correction in
+> [CLAUDE.md](../../../CLAUDE.md#verification-law). “Preserve unchanged budgets” instructions
+> below are withdrawn as production requirements; historical measurements remain
+> evidence only. Development-test resource controls remain separate.
+
 October 16, 2026. Private admission/evaluation now connects to an isolated HTTP
 worker and File → Recover recipe from file… controls. The implementation evidence
 and milestone status are recorded in the delivery ledger. Normal loading is

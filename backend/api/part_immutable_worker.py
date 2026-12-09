@@ -3,7 +3,7 @@
 This format is never accepted from HTTP or disk. A sealed source is scope
 evidence only: the child still runs ordinary admission and native regeneration.
 Full storage bytes (16 MB) and operation bytes (256 KB) have separate ceilings;
-ordinary authoring remains 30k nodes / 2 MB / 25 ms. Recovery is never replay input.
+authoring projection has no synthetic size/time ceiling. Recovery is never replay input.
 """
 
 from dataclasses import dataclass
@@ -12,7 +12,6 @@ import json
 from multiprocessing.shared_memory import SharedMemory
 import os
 import struct
-from time import monotonic
 
 from backend.api.part_evaluation_worker import MAX_CANDIDATE_BYTES, evaluate_native as native_evaluate
 from backend.api.part_immutable_storage import require_sealed
@@ -119,10 +118,9 @@ def _project(source_bytes, operation_bytes):
         raise ValueError("Strict worker request belongs to a different source")
     # Host availability was checked before admission. No child request or
     # serialized flag can turn on the host gate. Recheck structural scope here.
-    deadline = monotonic() + 0.025
     admit_batch_source(private, request.batch.commands if request.operation == "batch" else ())
-    captured = visit_inputs(private, max_nodes=30_000, max_bytes=2_000_000,
-        seconds=max(0, deadline - monotonic()), preserve_entry_types=True,
+    captured = visit_inputs(private, max_nodes=None, max_bytes=None,
+        seconds=None, preserve_entry_types=True,
         copy_inputs=False, retain_owned=True)
     return captured, operation
 

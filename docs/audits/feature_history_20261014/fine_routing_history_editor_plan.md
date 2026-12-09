@@ -1,5 +1,12 @@
 # FH-24 Fine Routing history editor contract
 
+> **Superseded production-budget guidance (December 8, 2026).** This historical
+> document does not authorize retaining or reinstating fixed production capture,
+> size, history-count or elapsed-time refusals. Follow the user correction in
+> [CLAUDE.md](../../../CLAUDE.md#verification-law). “Preserve unchanged budgets” instructions
+> below are withdrawn as production requirements; historical measurements remain
+> evidence only. Development-test resource controls remain separate.
+
 Current delivery status and next work live in [the handoff](session_handoff.md).
 All 22 native child kinds are implemented. The ordinary Fine Routing editor is
 ON; the separate group-organization gate is unchanged. October 25 desktop

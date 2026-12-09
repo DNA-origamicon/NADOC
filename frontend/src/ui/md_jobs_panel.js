@@ -1942,10 +1942,13 @@ export function initMdJobsPanel({ submodel = null, mdDisplayController = null, g
   }
 
   // ── Job list fetch ─────────────────────────────────────────────────────────
+  let _designFreshnessEpoch = 0
   async function _fetchJobs() {
+    const freshnessEpoch = _designFreshnessEpoch
     const settingsVersion=_draftSettingsVersion
     try {
       const jobs = await api.listMdJobs()
+      if (freshnessEpoch !== _designFreshnessEpoch) { _base.schedulePoll(); return }
       if(settingsVersion!==_draftSettingsVersion)return
       if (!jobs) throw new Error(api.lastErrorMessage() ?? 'HTTP error')
       const previousSelected = _jobs.find(j => j.job_id === _selectedId)
@@ -3568,9 +3571,17 @@ export function initMdJobsPanel({ submodel = null, mdDisplayController = null, g
   // engine must not scan the workspace or start background display checks on a seek.
   // Opening the panel and explicit job actions retain their discovery paths.
   let _designChangeRefreshTimer = null
-  window.addEventListener('nadoc:design-changed', () => {
+  window.addEventListener('nadoc:design-changed', event => {
+    _designFreshnessEpoch++
     _metricsCard?.refresh()   // cached twist/curve/bp graphs no longer match the edited design
     clearTimeout(_designChangeRefreshTimer)
+    const freshness = event.detail?.simulation_freshness?.namd
+    if (freshness) {
+      _jobs = _jobs.map(job => freshness[job.job_id] ? { ...job, ...freshness[job.job_id] } : job)
+      _renderList()
+      return
+    }
+
     const path = _currentPartPath()
     if (!filterJobsForPart(_jobs, path, false).length) return
     _designChangeRefreshTimer = setTimeout(async () => {

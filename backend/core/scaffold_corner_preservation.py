@@ -14,6 +14,7 @@ from threading import RLock
 import numpy as np
 
 _pending = ContextVar('scaffold_corner_source', default=None)
+_fitting_source = ContextVar('corner_fit_preservation_source', default=None)
 _donors = OrderedDict()
 _lock = RLock()
 _LIMIT_BYTES = 16 * 1024**2
@@ -88,6 +89,22 @@ def source_key(design):
                    'commands': list(command_rows(source, 100000))})
 
 
+def owner_key(design):
+    """Identity of the last actual placement operation, excluding later edits."""
+    from backend.core.part_history_proof import command_rows, digest
+    rows = list(command_rows(design.model_copy(update={'feature_log': active_entries(design)}), 100000))
+    for index in range(len(rows) - 1, -1, -1):
+        _, kind, params = rows[index]
+        if kind == 'corner' or (kind == 'cluster-join' and
+                params.get('method') in {'corner', 'corner_t', 'end_to_side'}):
+            if design.recipe_root is None:
+                return None
+            return digest({'version': 2, 'root': design.recipe_root.model_dump(mode='json'),
+                'inputs': design.model_dump(mode='json', include={'input_sources'})['input_sources'],
+                'commands': rows[:index + 1]})
+    return None
+
+
 @contextmanager
 def pending_source(before, after):
     token = _pending.set((after, before))
@@ -100,6 +117,15 @@ def pending_source(before, after):
 def clear_cache():
     with _lock:
         _donors.clear()
+
+
+@contextmanager
+def fitting_source(design):
+    token = _fitting_source.set(design)
+    try:
+        yield
+    finally:
+        _fitting_source.reset(token)
 
 
 def identity(atom):
@@ -134,10 +160,14 @@ def _donor(design, key):
         if key in _donors:
             _donors.move_to_end(key)
             return _donors[key][0]
+    from backend.core.corner_donor_store import load as load_donor, save as save_donor
+    persisted = load_donor(key)
+    if persisted is not None:
+        _remember_donor(key, persisted)
+        return persisted
     from backend.api.part_proof_commands import execute
     from backend.core.part_history_proof import command_rows, root_design
     from backend.core.atomistic import build_atomistic_model
-    from backend.core.memory_sizes import retained_bytes
     source, ready = _source(design)
     if source.atomistic_reference is not None:
         return {}
@@ -164,13 +194,19 @@ def _donor(design, key):
         from backend.core.corner_seam_placement import _endpoints
         rows[link.id] = (link, points, {identity(model.atoms[i]) for i in movable},
                         np.concatenate([landmarks[k] for k in _endpoints(link)]))
+    _remember_donor(key, rows)
+    save_donor(key, rows)
+    return rows
+
+
+def _remember_donor(key, rows):
+    from backend.core.memory_sizes import retained_bytes
     charge = retained_bytes(rows)
     if charge <= _LIMIT_BYTES:
         with _lock:
             _donors[key] = rows, charge
             while len(_donors) > 8 or sum(row[1] for row in _donors.values()) > _LIMIT_BYTES:
                 _donors.popitem(last=False)
-    return rows
 
 
 _SUGAR = frozenset({"C1'", "C2'", "C3'", "C4'", "O4'", "C5'"})
@@ -218,12 +254,18 @@ def _sugar_map(source, target):
     return rotation, b[0] - a[0] @ rotation
 
 
-def _copy_matching(design, model, donor):
+def _copy_matching(design, model, donor, *, restored_links=None):
     saved = {}
     landmarks = None
     for link, ids, movable in membership(design, model):
         prior = donor.get(link.id)
-        if prior is None or prior[0] != link:
+        if prior is None:
+            continue
+        # Insert chemistry changes atom inventory, not the solved junction.
+        # Connectivity and insert length still have to match exactly.
+        old_link = prior[0]
+        if old_link != link and (len(old_link.extra_bases or '') != len(link.extra_bases or '')
+                or old_link.model_copy(update={'extra_bases': link.extra_bases}) != link):
             continue
         _, points, old_movable = prior[:3]
         # Residue chemistry may change on sequence assignment. Sugar identities
@@ -273,7 +315,27 @@ def _copy_matching(design, model, donor):
             atom = model.atoms[i]
             saved[i] = atom.x, atom.y, atom.z
             atom.x, atom.y, atom.z = xyz
+        if restored_links is not None:
+            restored_links.add(link.id)
     return saved
+
+
+def restore_before_fit(design, model, links):
+    """Skip fitting when every requested seam has its unchanged authored frames.
+
+    A mixed/changed request falls back atomically to the existing fitter. No
+    partially restored environment is allowed to change a new solution.
+    """
+    key = source_key(design)
+    if key is None or design.atomistic_reference is not None:
+        return False
+    restored = set()
+    saved = _copy_matching(design, model, _donor(design, key), restored_links=restored)
+    if {link.id for link in links} <= restored:
+        return True
+    for i, xyz in saved.items():
+        model.atoms[i].x, model.atoms[i].y, model.atoms[i].z = xyz
+    return False
 
 
 def _safe(design, model, changed):

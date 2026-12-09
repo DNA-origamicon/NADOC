@@ -564,6 +564,24 @@ describe('initFileOpen — openPartFromServer', () => {
     await fileOpen.openPartFromServer('p/x.nadoc', 'x')
     expect(deps.flShowError).toHaveBeenCalledWith('Could not load part.')
   })
+  it('finishes cancellation even when an early prepared request rejects', async () => {
+    let cancel, reject
+    const pending = new Promise((_resolve, fail) => { reject = fail })
+    const discard = vi.fn(async () => {})
+    const { fileOpen, deps } = makeOpenFactory({
+      api: { openLibraryPart: vi.fn(() => pending), discardOpenedDocument: discard },
+      deps: { setFileLoadCancel: fn => { cancel = fn }, hideFileLoad: vi.fn(), exitAssemblyMode: vi.fn() },
+    })
+    const opening = fileOpen.openPartFromServer('p/x.nadoc', 'x', pending)
+    cancel()
+    reject(new Error('network'))
+    expect(await opening).toBe(false)
+    expect(discard).toHaveBeenCalledOnce()
+    expect(deps.hideFileLoad).toHaveBeenCalledOnce()
+    expect(deps.showWelcome).toHaveBeenCalledOnce()
+    expect(deps.flShowError).not.toHaveBeenCalled()
+    expect(cancel).toBeNull()
+  })
 })
 
 describe('initFileOpen — openAssemblyFromServer', () => {

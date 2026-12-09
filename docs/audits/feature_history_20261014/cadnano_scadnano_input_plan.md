@@ -1,5 +1,12 @@
 # P4 lattice interchange: pinned input contract
 
+> **Superseded production-budget guidance (December 8, 2026).** This historical
+> document does not authorize retaining or reinstating fixed production capture,
+> size, history-count or elapsed-time refusals. Follow the user correction in
+> [CLAUDE.md](../../../CLAUDE.md#verification-law). “Preserve unchanged budgets” instructions
+> below are withdrawn as production requirements; historical measurements remain
+> evidence only. Development-test resource controls remain separate.
+
 Read-only audit, October 15, 2026. No importer, solver, test, benchmark or user
 file was executed or changed for this audit. This supplements
 [topology_import_plan.md](topology_import_plan.md). Assemblies remain deferred.

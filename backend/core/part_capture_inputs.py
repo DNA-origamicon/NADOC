@@ -24,8 +24,8 @@ def visit_inputs(design, *, max_nodes, max_bytes, seconds, preserve_entry_types,
                  copy_inputs, retain_owned=False, atom_copies=None, model_copies=None):
     """One accounting path for copying, admission or private ownership transfer.
 
-    A missing deadline is allowed only for resource admission of private input.
-    This remains count/byte bounded, not a latency guarantee. Temporary walking
+    Production capture has no synthetic deadline or node/byte refusal. Explicit
+    caller budgets remain available for controlled validation. Temporary walking
     stacks, identity sets and small header dictionaries still allocate.
     ``retain_owned`` is internal to immutable-source materialization: its caller
     must own and discard that entire decoded model. Ordinary capture never sets
@@ -35,8 +35,6 @@ def visit_inputs(design, *, max_nodes, max_bytes, seconds, preserve_entry_types,
     if copy_inputs and retain_owned:
         raise TypeError("Input projection cannot both copy and transfer ownership")
     build_inputs = copy_inputs or retain_owned
-    if build_inputs and seconds is None:
-        raise TypeError("Source capture requires a cooperative time allowance")
     budget = GraphBudget(max_nodes=max_nodes, max_bytes=max_bytes, seconds=seconds, clock=monotonic)
 
     def charge(value, copy_memo=None, *, scalar_atoms=False):

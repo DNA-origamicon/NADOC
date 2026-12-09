@@ -1,5 +1,12 @@
 # P5c definition capture and metadata preparation
 
+> **Superseded production-budget guidance (December 8, 2026).** This historical
+> document does not authorize retaining or reinstating fixed production capture,
+> size, history-count or elapsed-time refusals. Follow the user correction in
+> [CLAUDE.md](../../../CLAUDE.md#verification-law). “Preserve unchanged budgets” instructions
+> below are withdrawn as production requirements; historical measurements remain
+> evidence only. Development-test resource controls remain separate.
+
 The original slice added pure host foundations. Design persistence and explicit
 metadata routes are now wired; see [the API contract](../../part_repair_drafts.md)
 and `draft_document_boundary.md`. Source staging, draft-bound evaluation/apply

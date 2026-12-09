@@ -27,7 +27,7 @@ export async function restoreSubmittedDesign({ job, rollFn, refetch }) {
   if (!jobOutOfDate(job)) return false
   const ok = await showConfirm({
     title: 'Restore to submitted design?',
-    message: 'This design has changed since the job was submitted. View the protected loadout used to prepare this job?\n\nThe job will not be stopped or modified. Your current editable loadout is preserved, and NADOC will return to it automatically when you make a design change.',
+    message: 'The current design differs from this job’s saved inputs. View the protected loadout used to prepare this job?\n\nThe job will not be stopped or modified. Your current editable loadout is preserved, and NADOC will return to it automatically when you make a design change.',
     confirmLabel: 'View loadout',
     cancelLabel: 'Cancel',
   })
@@ -57,8 +57,8 @@ export async function restoreSubmittedDesign({ job, rollFn, refetch }) {
 export async function ensureJobCurrent({ job, rollFn, refetch, actionLabel = 'this run' }) {
   if (!jobOutOfDate(job)) return true
   const ok = await showConfirm({
-    title: 'Design has changed',
-    message: `The design was edited after this job was run, so running ${actionLabel} on it would be `
+    title: 'Design and job inputs differ',
+    message: `The current design differs from the inputs saved with this job, so running ${actionLabel} using current selections would be `
       + 'inconsistent with the current structure.'
       + '\n\nSwitch to the protected simulation loadout and continue? Your editable loadout is preserved; '
       + 'the next design change returns to it automatically.',
@@ -81,4 +81,16 @@ export async function ensureJobCurrent({ job, rollFn, refetch, actionLabel = 'th
   if (refetch) setTimeout(() => { Promise.resolve(refetch()).catch(() => {}) }, 0)
   showToast('Protected simulation loadout selected.', 'info')
   return true
+}
+
+/** Navigate to the frozen inputs without claiming an edited history is identical. */
+export function jobStalenessTitle(job) {
+  const base = 'Current design differs from this job’s saved inputs.'
+  const origin = job?.input_design_origin
+  if (!origin) return `${base} View the job’s simulation loadout to see the exact input design.`
+  const feature = Number.isInteger(origin.feature_index) && origin.feature_index >= 0
+    ? `F${origin.feature_index + 1}: ${origin.feature_label || 'Unnamed feature'}` : 'initial state'
+  const absent = origin.feature_id && !origin.feature_in_current_history
+    ? ' That entry is not in the current feature history.' : ''
+  return `${base} Saved state: ${origin.loadout_name}, ${feature}.${absent} Click to view the exact saved loadout${origin.loadout_exists ? '' : ' (created when opened)'}.`
 }

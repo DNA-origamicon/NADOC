@@ -1,5 +1,12 @@
 # Standard-part assets, imports and conjugates: P4 source audit
 
+> **Superseded production-budget guidance (December 8, 2026).** This historical
+> document does not authorize retaining or reinstating fixed production capture,
+> size, history-count or elapsed-time refusals. Follow the user correction in
+> [CLAUDE.md](../../../CLAUDE.md#verification-law). “Preserve unchanged budgets” instructions
+> below are withdrawn as production requirements; historical measurements remain
+> evidence only. Development-test resource controls remain separate.
+
 Audit and implementation ledger, October 15, 2026. P4a uncoated gold and the
 initial P4b pinned-protein/duplex slices are implemented; this document also
 contains the remaining work. Assemblies, including assembly protein targets,

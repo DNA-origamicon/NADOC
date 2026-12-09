@@ -16,7 +16,7 @@ KINDS = SCAFFOLD_KINDS | {
 }
 
 
-def scaffold(kind, design, *, history_seed=None, inherit_scaffold_end_deformations=0, corner_routing=0, corner_connection_ids=None, revolute_periodic=0, revolute_only=False, join_geometry_validation=0, join_corner_preservation=0):
+def scaffold(kind, design, *, history_seed=None, inherit_scaffold_end_deformations=0, corner_routing=0, corner_connection_ids=None, revolute_periodic=0, revolute_only=False, join_geometry_validation=0, join_corner_preservation=0, connection_routing=0):
     from backend.core.routing_identity import identity_scope
 
     from backend.core.corner_scaffold_policy import corner_routing_version
@@ -37,7 +37,9 @@ def scaffold(kind, design, *, history_seed=None, inherit_scaffold_end_deformatio
     if corner_routing in (1, 2, 3, 4, 5, 6, 7) and corner_connection_ids is not None:
         if not set(corner_connection_ids) <= {link.id for link in design.forced_ligations}:
             raise ValueError("Recorded corner connections are missing from the routing input")
-    with identity_scope(history_seed), corner_routing_version(corner_routing, corner_connection_ids):
+    from backend.core.scaffold_connections import connection_routing_version
+    with identity_scope(history_seed), connection_routing_version(connection_routing), corner_routing_version(
+            7 if connection_routing else corner_routing, corner_connection_ids):
         if revolute_periodic not in (0, 1):
             raise ValueError('Unsupported Revolute scaffold-span version')
         updated, result = _scaffold(kind, design, revolute_only=revolute_only)
@@ -124,6 +126,7 @@ def build(kind, design, params):
             kind, design, history_seed=params.get("history_seed"),
             inherit_scaffold_end_deformations=params.get("inherit_scaffold_end_deformations", 0),
             corner_routing=params.get("corner_routing", 0),
+            connection_routing=params.get("connection_routing", 0),
             corner_connection_ids=params.get("corner_connection_ids"),
             revolute_periodic=params.get("revolute_periodic", 0),
             revolute_only=params.get("revolute_only", False),

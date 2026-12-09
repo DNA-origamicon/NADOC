@@ -18,6 +18,8 @@ editing — unrelated.
 
 from __future__ import annotations
 
+from typing import Literal
+
 import asyncio
 import logging
 import time
@@ -90,6 +92,10 @@ from backend.core.namd_planning import PlanningStage
 
 
 class SlurmPreviewRequest(BaseModel):
+    engine: Literal["namd", "oxdna"] = "namd"
+    oxdna_job_id: str | None = Field(None, pattern=r"^[A-Za-z0-9_-]+$")
+    engine_variant: str = "auto"
+    memory_stages: list[dict] | None = None
     cluster_name: str = "alpine"
     partition: str | None = None  # None → auto-pick
     gres_type: str | None = None  # typed whole GPU or MIG profile
@@ -427,6 +433,10 @@ async def cluster_slurm_preview(req: SlurmPreviewRequest):
         raise HTTPException(
             status_code=404, detail=f"unknown cluster '{req.cluster_name}'"
         )
+
+    if req.engine == "oxdna":
+        from backend.api.oxdna_planning import slurm_preview
+        return slurm_preview(req, profile)
 
     from backend.api.routes_md_runtime import resolve_size,work_for
     n_atoms, box_nm, source = await resolve_size(req)

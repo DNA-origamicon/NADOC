@@ -2877,10 +2877,15 @@ def build_atomistic_model(
             if _extension_plane_motifs:
                 from backend.core.extension_plane_motifs import apply_extension_plane_motifs
                 apply_extension_plane_motifs(design, atoms, bonds)
+        corner_restored = False
         if corner_links:
             from backend.core.corner_seam_placement import place_corner_seams
-            place_corner_seams(design, AtomisticModel(atoms=atoms, bonds=bonds), corner_links)
-        if preserve_corners:
+            from backend.core.scaffold_corner_preservation import fitting_source
+            with fitting_source(preservation_design if (preserve_corners
+                    and exclude_helix_ids is None and _emit_strand_ids is None) else None):
+                corner_restored = place_corner_seams(
+                    design, AtomisticModel(atoms=atoms, bonds=bonds), corner_links) is True
+        if preserve_corners and not corner_restored:
             preserve(preservation_design, AtomisticModel(atoms=atoms, bonds=bonds),
                      partial=exclude_helix_ids is not None or _emit_strand_ids is not None,
                      include_proteins=include_proteins, strand_loop_display=strand_loop_display)

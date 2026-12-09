@@ -20,8 +20,13 @@ import { setDisclosureLabel } from './primitives/disclosure.js'
 import { formatElapsed, copyText } from './op_progress.js'
 import { beginDesktopLoad, markDesktopLoad, desktopLoadReady, endDesktopLoad } from '../perf/desktop_loading.js'
 
+// Welcome can start an open before the editor is initialized. Both hosts must
+// own the same dialog, clock and cancel listener for that DOM element.
+const dialogs = new WeakMap()
+
 export function initFileLoadDialog() {
   const _flProgress   = document.getElementById('file-load-progress')
+  if (_flProgress && dialogs.has(_flProgress)) return dialogs.get(_flProgress)
   const _flFillEl     = document.getElementById('flp-fill')
   const _flStatusEl   = document.getElementById('flp-status')
   const _flHeaderEl   = document.getElementById('flp-header')
@@ -88,7 +93,8 @@ export function initFileLoadDialog() {
     setDisclosureLabel(_flToggleBtn, _flLogOpen, 'Details')
   })
 
-  function _showFileLoad(header) {
+  function _showFileLoad(header, { resume = false } = {}) {
+    if (resume && _flEndedAt == null && _flProgress?.classList.contains('visible')) return
     cancelRequested = false
     beginDesktopLoad(header)
     _flLogOpen = false
@@ -156,7 +162,7 @@ export function initFileLoadDialog() {
     if (_flActionsEl) _flActionsEl.style.display = 'flex'
   }
 
-  return {
+  const dialog = {
     setCancel(fn) { cancel = fn; cancelButton.hidden = !fn; cancelButton.disabled = false },
     show:          _showFileLoad,
     hide:          _hideFileLoad,
@@ -166,4 +172,6 @@ export function initFileLoadDialog() {
     showSuccess:   _flShowSuccess,
     showError:     _flShowError,
   }
+  if (_flProgress) dialogs.set(_flProgress, dialog)
+  return dialog
 }

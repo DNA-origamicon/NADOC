@@ -12,6 +12,7 @@ from time import monotonic
 
 from fastapi import HTTPException
 
+from backend.core.part_recovery_checkpoints import compact_design
 from backend.api import doc_context, state, part_extension_publication as authority
 from backend.api import part_publication_permit as permits
 from backend.api.part_extension_commands import UPSERT_VERSION, build
@@ -24,7 +25,7 @@ from backend.core.models import SnapshotLogEntry
 from backend.core.part_command_errors import CommandContractError
 from backend.core.part_history_proof import ProofBudgetExceeded
 from backend.core.part_operation_input import validate_operation_input
-from backend.core.part_recovery_storage import MAX_RECOVERY_BYTES, retained_recovery_bytes
+from backend.core.part_recovery_storage import retained_recovery_bytes
 from backend.core.part_structure_gate import PartStructureError, require_valid_structure
 
 SECONDS = 5.0
@@ -78,7 +79,7 @@ def apply(action, values, *, extension_id=None, expected_revision, cancelled=Non
             _editable(source)
             admission = authority.admit(doc_context.get_current_doc(), session, operation=kind, request_sha256=digest)
             context = permits.admission_context(admission)
-            retained = retained_recovery_bytes(source.feature_log, max_rows=authority.MAX_HISTORY_ROWS)
+            retained_recovery_bytes(source.feature_log, max_rows=authority.MAX_HISTORY_ROWS)
             captured = capture(source, preserve_entry_types=True)
         check()
         admit_model_serialization(captured, max_nodes=30_000, max_bytes=2_000_000, label="Extension authoring serialization")
@@ -98,7 +99,7 @@ def apply(action, values, *, extension_id=None, expected_revision, cancelled=Non
             admit(admitted, preserve_entry_types=True)
             admit_model_serialization(admitted, max_nodes=30_000, max_bytes=2_000_000, label="Extension authoring serialization")
             check()
-            budget = RecoveryBudget(MAX_RECOVERY_BYTES - retained)
+            budget = RecoveryBudget()
             pre, pre_size = state.encode_design_snapshot(captured)
             budget.charge(pre)
             check()
@@ -118,6 +119,7 @@ def apply(action, values, *, extension_id=None, expected_revision, cancelled=Non
                 doc_context.set_request_revision(context.source_revision)
                 return source, report, ids
             candidate = source.copy_with(extensions=prepared.extensions, feature_log=[*source.feature_log, entry])
+            candidate = compact_design(candidate)
             state._assert_active_loadout_editable(source, candidate)
             permit = authority.issue(admission, candidate, request_sha256=digest, expires=deadline, cancelled=cancelled)
             publish_replacement(session, candidate, publication_permit=permit)

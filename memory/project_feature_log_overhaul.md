@@ -42,6 +42,113 @@ See `linear_pattern_selections.spec.js`, `test_linear_pattern_selections.py`,
 and **MV-LINEAR-SOURCES-20261206** for coverage and the manual review charter.
 Automatic cluster ligation awaits that review. Main.js Δ: 0.
 
+December 8 shared-part history correction is verified in app. Ordinary handles
+for one part share content and one chronological undo/redo chain across loadouts;
+selection does not clear undo. Distinct async handle lifetimes and transient
+calculation scopes remain isolated. Recovery uses one atomic part owner record
+and exact saved ancestry; unknown conflicting unsaved legacy states fail closed.
+Server invalidations reach independent 3D/cadnano browsers and API writers.
+Nvidia v10's five live handles now share the saved 58-row Main, with source hash
+unchanged. 238 focused backend checks, frontend contracts and the three-context
+browser flow passed. Undo remains in memory (50 steps), and ownership is local
+to one backend; distributed/offline ownership is not claimed.
+See [contract, evidence and limits](../docs/part_history_sync.md).
+
+December 8 Nvidia deletion follow-up: opening prepares native replay boundaries;
+exact tip reuse still compares the complete authoring state. Replay cache stores
+private process-local execution bytes, not saved recovery bodies. Exact adjacency,
+occupancy and completed routing-solve caches avoid repeated unchanged checks.
+`part_edit_geometry.py`/`edit_geometry_dependencies.py` reuse appearance geometry
+or regenerate affected helices, preserving solved Corner landmarks only when
+owners, links and endpoint frames are identical. Unknown scopes use the full path.
+The browser merges partial straight geometry and uses one-use native-mesh receipts
+to avoid redundant matrix writes. RTX 3080 Ti keydown-to-frame measurements:
+Nvidia group 928 ms, color 612 ms, local routing 947 ms, sequence 958 ms;
+strict sub-second assertions passed. These four cases are not an all-feature or
+percentile guarantee; full viewport rebuilds on scaffold-coverage changes remain
+an optimization opportunity. Initial preparation takes ~9 s. Full evidence and
+limits: [feature selection report](../docs/performance/feature_selection.md).
+
+
+December 8 feature selection: click/Ctrl/Meta/Shift selection is isolated from
+history seeking in `ui/feature_log_selection.js`. Live footprints are precomputed
+on document changes; `scene/feature_highlight_layer.js` toggles cached 3D point
+objects, and cadnano uses cached element keys. Clicking outside the feature rows
+clears selection/highlights and resets the Shift anchor; row controls remain usable.
+Delete submits all selected rows
+and routing children to one native replay transaction, preserving dependencies,
+source/revision checks and one undo. Assembly-owned rows use assembly replay;
+embedded part edits remain source-owned. Timings, coverage and limitations:
+[feature selection report](../docs/performance/feature_selection.md).
+
+
+
+December 8 incremental history edits: native proof can resume at an exact cached
+whole-feature boundary before the edit. Cache keys include the executor identity,
+root, pinned inputs and ordered command parameters. Recovery snapshots never serve
+as proof; final authoring-state comparison and stale-source/CAS checks remain.
+Cold independent audits still replay from the root. The cache is process-local;
+a fresh worker or eviction still requires cold replay.
+Sequence-only replacement and assignment responses compare all authoring fields
+before advertising `geometry_unchanged`. Clients retain coarse geometry/axes;
+atom inventories and sequence overlays may still refresh for changed chemistry.
+The sequence-effects inventory explicitly leaves unknown commands unclassified;
+it does not skip arbitrary downstream native commands. History requests avoid the
+global busy modal; asynchronous history progress is nonmodal with cancellation.
+Later edits remain protected by revision checks, not optimistic merging.
+Measured native Nvidia V10 F78 deletion: cold 11.82 s / 235 command executions;
+warm 0.437 s / 13 executions, both without viewport geometry generation. Workspace
+file unchanged. Focused backend/frontend checks pass. Real Chromium delete click
+on a native two-helix fixture preserves geometry, the subsequent color edit and
+168 visible backbone entries; zoom works during an artificially delayed response
+and no geometry request occurs. Test workspace/caches are removed on exit.
+Validation caveat: the combined smoke run hit its authorized 2 GiB development
+limit in experimental routing. With those unrelated cases excluded, 25/26 smoke
+checks passed; Close Session initially timed out at welcome visibility, then passed
+alone (49.5 s). Assembly teardown also passed. Optional SQLite display-cache lock
+warnings fell back to native geometry. Do not describe this as a clean full-suite
+pass. All owned scratch roots were removed. `main.js` LOC delta: 0.
+Evidence: `.development-artifacts/incremental-history-20261208/`.
+
+
+December 8 production-limit correction: the old 30k-node / 2 MB / 25 ms capture
+budgets, fixed replay deadlines, and ordinary history-row ceilings are not product
+requirements. The user explicitly withdrew these unsupported constraints. Read
+CLAUDE.md's verification law before adopting a historical budget. HC3/test-process
+limits apply only to development checks; they must not become design-admission
+rules. Cancellation, stale-source checks, truthful replay, and actual format/engine
+requirements still apply. Older archived instructions to preserve fixed budgets
+are superseded, not evidence that those budgets were measured.
+The associated audit found additional specialized restrictions still needing a
+transport/schema migration: 16 MB evaluation output buffers, 2 MB transform
+prefixes, recipe-envelope byte/node/row ceilings, and the disabled registered
+batch host's 64-row scope. Their presence is not evidence for introducing the
+same restriction elsewhere. Optional cache eviction and explicitly authorized
+numerical scopes are separate. Local detailed findings and test evidence:
+`.development-artifacts/production-limits-20261208/`.
+Validation: focused regressions pass after replacing obsolete default-limit
+expectations with acceptance checks (explicit test-only budgets still tested).
+Isolated Nvidia v10 F78 native deletion: 11.176 s, 79 to 78 rows; independent
+bare-part audit verified all 228 remaining commands and physical references,
+without recovery snapshots. Original workspace file unchanged. This is not a
+published-revision audit. Full viewport response succeeded once (~80.5 s), but
+a cold straight-view attempt exposed non-finite Corner environment coordinates
+(`atomistic_helpers.py:657`); that separate geometry failure remains unresolved.
+
+
+December 8 optional recovery checkpoints: the cumulative 8 MB encoding refusal
+is replaced by bounded copy-on-write checkpoint retention. Full recipe commands
+and input sources survive eviction. Native long replay/prefix generation samples
+by measured work/row interval; navigation restores a retained checkpoint and
+replays missing suffixes, with native fallback for missing/corrupt bodies.
+Independent proof never consumes recovery. `NADOC_RECOVERY_CACHE_BYTES` controls
+encoded retention (default 8,000,000; zero supported), separate from transport,
+execution and process memory limits. Legacy/parked organization recovery stays
+intact. Client merges respect explicit body/diff eviction. Nvidia 229-command
+rebuild: 10.69 s, 19 checkpoints/5.13 MB, reopened tip 52 ms; no design published.
+Focused backend contracts, 18 frontend tests and a zero-cache Chromium flow pass.
+See [policy and measured limits](../docs/performance/recovery_checkpoints.md).
+
 December 5 unsupported-history warning: `part_history_support.py` checks roots
 and existing versioned command metadata without replay/certification. Read-only
 part and instance endpoints drive `ui/part_history_warning.js`: an accessible

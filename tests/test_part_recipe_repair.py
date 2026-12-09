@@ -356,11 +356,11 @@ def test_numerical_upgrade_rejects_stale_or_unsupported_inputs_before_executor(f
         assert result["issues"][0]["feature_id"] == "numerical"
 
 
-def test_repair_uses_existing_recovery_budget_and_never_returns_incomplete_candidate(monkeypatch):
+def test_repair_completes_with_evicted_recovery(monkeypatch):
     monkeypatch.setattr("backend.api.part_recovery_budget.MAX_RECOVERY_BYTES", 1)
     result = evaluate(source())
-    assert result["status"] == "unverified" and result["issues"][0]["code"] == "command_limit"
-    assert "candidate" not in result
+    assert result["status"] == "ready", result
+    assert all(not row.post_state_gz_b64 for row in result["candidate"].feature_log)
 
 
 @pytest.mark.parametrize("changes", [

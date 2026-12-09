@@ -5,6 +5,7 @@ from uuid import uuid4
 
 from fastapi import HTTPException
 
+from backend.core.part_recovery_checkpoints import compact_design
 from backend.api import part_dna_pdb_commands as commands, state
 from backend.api.part_recovery_budget import RecoveryBudget
 from backend.core.models import SnapshotLogEntry
@@ -46,6 +47,7 @@ def prepare_ordinary(content):
         design_snapshot_gz_b64=pre, snapshot_size_bytes=pre_size,
         post_state_gz_b64=post, post_state_size_bytes=post_size)
     candidate = candidate.copy_with(feature_log=[entry])
+    candidate = compact_design(candidate)
     response = _design_response(candidate, validate_design(candidate), full_feature_log=True)
     if warnings:
         response["import_warnings"] = warnings

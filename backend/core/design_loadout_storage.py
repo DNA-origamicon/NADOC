@@ -54,8 +54,16 @@ def prepare_save_loadouts(design, store, known_heads):
     branches = []
     for branch in design.loadouts:
         head = store.branch_head(design.id, branch.id)
-        if head and head in known_heads.get(branch.id, set()):
-            branch = branch.model_copy(update={"head_revision_id": head})
+        if head and head != branch.head_revision_id and head in known_heads.get(branch.id, set()):
+            # Undo may restore an inactive branch too. Recover its OLD body
+            # before advancing the CAS cursor; otherwise it is silently replaced
+            # by the current store head or mislabeled as already persisted.
+            if not branch.design_snapshot_gz_b64 and not branch.snapshot_dirty and branch.head_revision_id:
+                snapshot = store.load_design(design.id, branch.head_revision_id)
+                payload, size = encode_snapshot(snapshot)
+                branch = branch.model_copy(update={'design_snapshot_gz_b64': payload,
+                                                   'snapshot_size_bytes': size})
+            branch = branch.model_copy(update={"head_revision_id": head, 'snapshot_dirty': True})
         branches.append(branch)
     return restore_missing_snapshots(
         design.model_copy(update={"loadouts": branches}), store

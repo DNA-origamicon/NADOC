@@ -6,9 +6,15 @@ vi.mock('../ui/library_panel.js', () => ({ initLibraryPanel: vi.fn(() => ({ refr
 vi.mock('./startup_presentation.js', () => ({ prepareWelcomePresentation: vi.fn(), finishWelcomePresentation: vi.fn() }))
 vi.mock('../shared/doc_id.js', () => ({ docHeaders: () => ({ 'X-NADOC-Doc': 'test' }) }))
 
-afterEach(async () => { (await import('./welcome_startup.js')).finishWelcomeStartup() })
+afterEach(async () => {
+  (await import('./welcome_startup.js')).finishWelcomeStartup()
+  ;(await import('../ui/file_load_dialog.js')).initFileLoadDialog().hide()
+})
 
-beforeEach(() => { vi.resetModules(); vi.clearAllMocks(); document.body.replaceChildren() })
+beforeEach(() => {
+  vi.resetModules(); vi.clearAllMocks()
+  document.body.innerHTML = '<div id="file-load-progress"></div>'
+})
 
 describe('lightweight welcome startup', () => {
   it('leaves direct editor launches on the editor path', async () => {
@@ -50,7 +56,8 @@ describe('lightweight welcome startup', () => {
     expect(onOpenPart).not.toHaveBeenCalled()
     ready()
     await clicked
-    expect(onOpenPart).toHaveBeenCalledExactlyOnceWith('chosen.nadoc', 'Chosen', { design: { id: 'prepared' }, nucleotides: [] })
+    expect(onOpenPart).toHaveBeenCalledExactlyOnceWith('chosen.nadoc', 'Chosen', expect.any(Promise))
+    expect(await onOpenPart.mock.calls[0][2]).toEqual({ design: { id: 'prepared' }, nucleotides: [] })
   })
 
   it('replays an early menu action once after its listener is installed', async () => {
@@ -91,19 +98,22 @@ it('keeps a pending early part exclusive after editor readiness until preparatio
   const { prepareLibraryPart } = await import('../shared/prepared_part.js')
   let prepared
   prepareLibraryPart.mockReturnValueOnce(new Promise(resolve => { prepared = resolve }))
-  document.body.innerHTML = '<div id="menu-bar"><button class="dropdown-item">New</button></div>'
+  document.body.innerHTML = '<div id="menu-bar"><button class="dropdown-item">New</button></div><div id="file-load-progress"><span id="flp-status"></span></div>'
   let ready
   startWelcome(() => new Promise(resolve => { ready = resolve }))
   const early = initLibraryPanel.mock.calls[0][0]
   const clicked = early.onOpenPart('chosen.nadoc', 'Chosen')
+  expect(document.getElementById('file-load-progress').classList.contains('visible')).toBe(true)
+  expect(document.getElementById('flp-status').textContent).toContain('Starting editor')
   await vi.waitFor(() => expect(prepareLibraryPart).toHaveBeenCalledOnce())
-  const onOpenPart = vi.fn()
+  const onOpenPart = vi.fn(async (_path, _name, result) => await result)
   attachWelcomePanel({ api: {}, onOpenPart })
   ready(); finishWelcomeStartup()
   const menu = vi.fn()
   document.querySelector('button').addEventListener('click', menu)
   document.querySelector('button').click()
   await early.onOpenPart('other.nadoc', 'Other')
+  expect(onOpenPart).toHaveBeenCalledOnce() // handed off before geometry settles
   expect(menu).not.toHaveBeenCalled()
   expect(prepareLibraryPart).toHaveBeenCalledOnce()
   prepared({ design: { id: 'chosen' }, nucleotides: [] })

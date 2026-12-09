@@ -1,5 +1,12 @@
 # Bend/twist release acceptance — S01/S02/S03
 
+> **Superseded production-budget guidance (December 8, 2026).** This historical
+> document does not authorize retaining or reinstating fixed production capture,
+> size, history-count or elapsed-time refusals. Follow the user correction in
+> [CLAUDE.md](../../../CLAUDE.md#verification-law). “Preserve unchanged budgets” instructions
+> below are withdrawn as production requirements; historical measurements remain
+> evidence only. Development-test resource controls remain separate.
+
 > **Status reconciliation, October 26, 2026:** Bend/Twist acceptance is complete; production gates are ON. The final “Native preview buffer reuse — October20,2026” entry supersedes the S53/S54 queue and earlier open C8/ISSUE-100 statements. Current counts, scope and next task: [handoff](session_handoff.md). Dated entries below retain their original evidence, not current instructions.
 
 

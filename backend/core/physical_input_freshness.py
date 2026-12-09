@@ -9,7 +9,7 @@ import re
 
 
 _FINGERPRINT = re.compile(r"(?:(v[0-9]{1,4}):)?([0-9a-f]{64})")
-_REVIEWED_LEGACY = frozenset({"v2", "v3", "v4"})
+_REVIEWED_LEGACY = frozenset({"v2", "v3", "v4", "v5"})
 
 
 def _parse(value):

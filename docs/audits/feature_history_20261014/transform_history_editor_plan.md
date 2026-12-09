@@ -1,5 +1,12 @@
 # Move/rotate history editor — FH-23
 
+> **Superseded production-budget guidance (December 8, 2026).** This historical
+> document does not authorize retaining or reinstating fixed production capture,
+> size, history-count or elapsed-time refusals. Follow the user correction in
+> [CLAUDE.md](../../../CLAUDE.md#verification-law). “Preserve unchanged budgets” instructions
+> below are withdrawn as production requirements; historical measurements remain
+> evidence only. Development-test resource controls remain separate.
+
 > **Status reconciliation, October 27, 2026:** Cluster and individual Move/Rotate C1–C9 is complete (October 26 final entry); both gates are ON and MV-52 is closed. The nominal500ms preview follow-up is closed by `be9fe4aa`; see [audit, corrective measures and final qualification](#completion-audit-and-corrective-measures--october-27-2026). Earlier FH-23-open and named-group requirements are historical. Current counts, scope and next task: [handoff](session_handoff.md). Dated entries below retain their original evidence, not current instructions.
 
 

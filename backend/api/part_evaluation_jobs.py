@@ -22,7 +22,7 @@ from backend.core.part_command_errors import CommandContractError
 from backend.core.part_verification_capture import CaptureLimit
 
 
-TIME_BUDGET = 180.0
+TIME_BUDGET = None
 MAX_RESULTS = 2
 RESULT_TTL = 900.0
 PUBLISHABLE_OPERATIONS = frozenset({"append", "edit", "delete", "reorder", "suppress", "repair", "batch", "generate", "revert"})

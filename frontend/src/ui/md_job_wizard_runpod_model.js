@@ -1,3 +1,4 @@
+import { oxdnaVramRows } from './oxdna_vram.js'
 /**
  * Pure logic for the Job Wizard's RunPod card — money, storage, and the gate.
  *
@@ -177,6 +178,10 @@ export function formatBytes(bytes) {
  */
 export function estimateRows(row, shape) {
   if (!row) return []
+  if (row.engine === 'oxdna') return [
+    ...oxdnaVramRows(row.vram_estimate).map(([k,v]) => [k,v,'Upstream reference; target build/device and allocation growth may differ']),
+    ['Runtime and total cost', 'Not calibrated', 'Hourly prices are shown; no NAMD estimate is used'],
+  ]
   const rows = []
   if (row.relax_hours != null || row.relax_cost != null) {
     rows.push(['Relaxation ladder',

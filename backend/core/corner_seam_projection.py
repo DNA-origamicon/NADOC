@@ -64,7 +64,9 @@ def prepare_cached_projection(design):
     source = design.model_copy(update={'nucleotide_transforms': []})
     if not corner_insert_links(source) or export_projection(source) is not None:
         return True
-    result = reuse_projection(source)
+    from backend.core.corner_solved_projection import lookup
+    solved = lookup(source)
+    result = solved[0] if solved is not None else reuse_projection(source)
     if result is None:
         return False
     _remember(_projection_key(source), result)
@@ -102,7 +104,10 @@ def remember_native_projection(design, model):
     links = corner_insert_links(design)
     if not links:
         return False
-    _remember(_projection_key(design), _project_model(model, links))
+    result = _project_model(model, links)
+    _remember(_projection_key(design), result)
+    from backend.core.corner_solved_projection import remember
+    remember(design, result)
     return True
 
 
@@ -118,13 +123,16 @@ def _projection(design, links):
         if cached is not None:
             _projections.move_to_end(key)
             return deepcopy(cached[0])
-    result = reuse_projection(source)
+    from backend.core.corner_solved_projection import lookup, remember
+    solved = lookup(source)
+    result = solved[0] if solved is not None else reuse_projection(source)
     if result is not None:
         _remember(key, result)
         return result
     model = build_atomistic_model_cached(source, retain=False)
     result = _project_model(model, links)
     _remember(key, result)
+    remember(source, result)
     remember_reuse(source, model, result, model_dependencies(model))
     return result
 

@@ -214,7 +214,7 @@ export function masterProgressTooltip(node) {
     return `NAMD · ${destination}\n${p.label || p.phase || 'Working…'}${files}${bytes}`
   }
   const pct = masterProgressPct(node)
-  const stale = node.out_of_date ? '\n⚠ design changed since this run' : ''
+  const stale = node.out_of_date ? '\n⚠ current design differs from saved job inputs' : ''
   if (node.prep_progress) {
     const p = node.prep_progress
     const phase = Number.isInteger(p.phase_index) && Number(p.n_phases) > 0
@@ -663,7 +663,7 @@ export function initSimulateJobs({
       isActive: nodeIsActive,
       isStale: (n) => !!n.out_of_date,
       staleClass: 'oxdna-job-stale-warn',
-      staleTitle: 'Design changed since this job was relaxed — run a new Relax, or roll the feature log back, before live/production.',
+      staleTitle: 'Current design differs from this job’s saved inputs. View the job’s simulation loadout to see the exact input design.',
       tags: _tags,
       postLabelMarkers: (n, meta) => (n.engine === 'namd' ? md.postLabelMarkers(n, meta) : []),
       symbolOverride: (n) => (n.engine === 'namd' ? md.symbolOverride(n) : null),

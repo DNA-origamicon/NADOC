@@ -1,5 +1,12 @@
 # Complete authored DNA comparison: next increment
 
+> **Superseded production-budget guidance (December 8, 2026).** This historical
+> document does not authorize retaining or reinstating fixed production capture,
+> size, history-count or elapsed-time refusals. Follow the user correction in
+> [CLAUDE.md](../../../CLAUDE.md#verification-law). “Preserve unchanged budgets” instructions
+> below are withdrawn as production requirements; historical measurements remain
+> evidence only. Development-test resource controls remain separate.
+
 > October28: the bounded native DNA comparison gate is ON after HTTP/resource and production browser qualification. See [core repair evidence](repair_plan.md#core-repair-qualification--october-28-2026). Historical disabled-gate and pending ordinary-DNA claims below are superseded; excluded display families and unchanged limits remain explicit.
 
 2026-10-15. The first pure DNA projection/admission and version-two worker

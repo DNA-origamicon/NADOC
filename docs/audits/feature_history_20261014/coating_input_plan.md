@@ -1,5 +1,12 @@
 # Coating and biotin inputs: P4 implementation gate
 
+> **Superseded production-budget guidance (December 8, 2026).** This historical
+> document does not authorize retaining or reinstating fixed production capture,
+> size, history-count or elapsed-time refusals. Follow the user correction in
+> [CLAUDE.md](../../../CLAUDE.md#verification-law). “Preserve unchanged budgets” instructions
+> below are withdrawn as production requirements; historical measurements remain
+> evidence only. Development-test resource controls remain separate.
+
 Static source audit, October 15, 2026. The audit agent did not execute placement,
 parser, chemistry, simulation or benchmark work. The root agent subsequently ran
 the serialized capture experiment recorded below. The numerical builders remain

@@ -527,6 +527,7 @@ export function initDesignRenderer(scene, storeRef, { addFrameCallback, removeFr
   let _captureHighlight = false // "Highlight strands" toggle → additive glow (not visibility)
   let _rebuildSerial = 0
   let _lastRebuildStack = null
+  let _nativePoseBatch = null
   let _structuralOverlay = null
   let _structuralConsolidateTimer = null
 
@@ -1009,6 +1010,27 @@ export function initDesignRenderer(scene, storeRef, { addFrameCallback, removeFr
     return true
   }
 
+  function refreshStrandColors(newState, prevState) {
+    if ((newState.strandColors !== prevState.strandColors ||
+         newState.strandGroups !== prevState.strandGroups) && _helixCtrl) {
+      const prevEff = _effectiveColors(prevState.strandColors ?? {}, prevState.strandGroups)
+      const newEff  = _effectiveColors(newState.strandColors  ?? {}, newState.strandGroups)
+      const palette = _helixCtrl.getPaletteColors()
+      const allIds  = new Set([...Object.keys(prevEff), ...Object.keys(newEff), ...palette.keys()])
+      for (const sid of allIds) {
+        const oldColor = prevEff[sid] ?? palette.get(sid)
+        const newColor = newEff[sid]  ?? palette.get(sid)
+        if (newColor != null && newColor !== oldColor) _helixCtrl.setStrandColor(sid, newColor)
+      }
+      if (newState.coloringMode && newState.coloringMode !== 'strand') {
+        _helixCtrl.applyColoring(
+          newState.coloringMode, newState.currentDesign, newEff,
+          new Set(newState.loopStrandIds ?? []))
+      }
+    }
+
+  }
+
   // ── Domain Designer modal — defer rebuilds while open ──────────────────────
   // While the DD modal is active, the user is making lots of small edits
   // (rename / Tm / sequence override / sub-domain split). We don't want each
@@ -1020,6 +1042,7 @@ export function initDesignRenderer(scene, storeRef, { addFrameCallback, removeFr
 
   // Subscribe to store changes and rebuild when geometry or design changes.
   storeRef.subscribe((newState, prevState) => {
+    _nativePoseBatch = null
     // While an external (job-snapshot) render owns the scene, ignore live-store
     // changes — the CanDo display controller rebuilds the live model on teardown.
     if (_externalActive) return
@@ -1116,26 +1139,9 @@ export function initDesignRenderer(scene, storeRef, { addFrameCallback, removeFr
       }
     }
 
-    // Strand and group colours are presentation-only. Repaint the existing mesh
-    // materials in place before the structural-change early return below; this
-    // keeps loaded simulation positions intact and avoids geometry reconstruction.
-    if ((newState.strandColors !== prevState.strandColors ||
-         newState.strandGroups !== prevState.strandGroups) && _helixCtrl) {
-      const prevEff = _effectiveColors(prevState.strandColors ?? {}, prevState.strandGroups)
-      const newEff  = _effectiveColors(newState.strandColors  ?? {}, newState.strandGroups)
-      const palette = _helixCtrl.getPaletteColors()
-      const allIds  = new Set([...Object.keys(prevEff), ...Object.keys(newEff), ...palette.keys()])
-      for (const sid of allIds) {
-        const oldColor = prevEff[sid] ?? palette.get(sid)
-        const newColor = newEff[sid]  ?? palette.get(sid)
-        if (newColor != null && newColor !== oldColor) _helixCtrl.setStrandColor(sid, newColor)
-      }
-      if (newState.coloringMode && newState.coloringMode !== 'strand') {
-        _helixCtrl.applyColoring(
-          newState.coloringMode, newState.currentDesign, newEff,
-          new Set(newState.loopStrandIds ?? []))
-      }
-    }
+    // A replacement mesh is built with the new colors below. Recolor only
+    // retained meshes, including successful partial patches.
+    if (!geoChanged) refreshStrandColors(newState, prevState)
 
     if (!geoChanged && !designChanged && !loopChanged) return
 
@@ -1179,6 +1185,7 @@ export function initDesignRenderer(scene, storeRef, { addFrameCallback, removeFr
         newState,
         prevState.currentHelixAxes,
       )) {
+        refreshStrandColors(newState, prevState)
         // In-place patch succeeded — no rebuild needed.
         // Still run post-rebuild side-effects that depend on design state.
         if (newState.staplesHidden !== prevState.staplesHidden) {
@@ -1200,6 +1207,7 @@ export function initDesignRenderer(scene, storeRef, { addFrameCallback, removeFr
         newState,
         _coverageChanged,
       )) {
+        refreshStrandColors(newState, prevState)
         finishOperationAfterRender()
         return
       }
@@ -1210,6 +1218,12 @@ export function initDesignRenderer(scene, storeRef, { addFrameCallback, removeFr
       nucleotides: newState.currentGeometry?.length ?? 0,
     })
     _rebuild(newState.currentGeometry, newState.currentDesign, newState.currentHelixAxes)
+    // Later subscribers in this same synchronous batch can retain the native
+    // matrices just built. Never reuse this receipt for a later animation,
+    // simulation frame, preview, or unfolded view.
+    const batch = { geometry: newState.currentGeometry }
+    _nativePoseBatch = batch
+    queueMicrotask(() => { if (_nativePoseBatch === batch) _nativePoseBatch = null })
     markOperationTiming('scene-rebuilt')
     if (designRebuildAwaitingGeometry(newState.currentDesign, newState.currentGeometry)) {
       // `/design/import` installs topology first, then awaits `/geometry`. Keep the
@@ -2070,6 +2084,12 @@ export function initDesignRenderer(scene, storeRef, { addFrameCallback, removeFr
      */
     applyDeformLerp(straightPosMap, straightAxesMap, straightBnMap, straightBaseMap, t) {
       _helixCtrl?.applyDeformLerp(straightPosMap, straightAxesMap, straightBnMap, straightBaseMap, t)
+    },
+
+    consumeNativePoseBatch(geometry) {
+      const ready = _nativePoseBatch !== null && _nativePoseBatch.geometry === geometry
+      _nativePoseBatch = null
+      return ready
     },
 
     /** Binary curved-vs-straight axis shaft toggle for curved helices.
