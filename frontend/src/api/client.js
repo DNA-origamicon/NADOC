@@ -2159,7 +2159,8 @@ export async function getGeometry(helixIds = null, { designResponse = null, desi
     : '/design/geometry'
   // Measured ("new positioning") placement is a query flag on this endpoint, so a
   // toggle costs one refetch and the legacy request stays byte-identical when off.
-  const url  = base
+  const url = designResponse?.defer_corner_rebuild === true
+    ? `${base}${base.includes('?') ? '&' : '?'}defer_corner_rebuild=true&wire_format=ndgb1` : base
   const json = await _request('GET', url, undefined, { suppressBusy: sequenceActivity.pending > 0 })
   return _applyTimedResponse(json, () => _applyGeometryResponse(json, designResponse, designUpdates))
 }
@@ -2168,6 +2169,8 @@ async function _applyGeometryResponse(json, designResponse = null, designUpdates
   if (!json) return null
   if (designResponse && _isStaleDesignResponse(designResponse)) return json
   if (designUpdates && designResponse) designUpdates.currentDesign = designResponse.design
+  if (!json.nucleotides && json.nucleotides_compact) json.nucleotides = _expandCompactNucleotides(json.nucleotides_compact)
+  if (designUpdates && 'corner_background' in json) designUpdates.cornerBackground = json.corner_background
   // Response format: { nucleotides: [...], helix_axes: [...] }
   // When the design has deformations or cluster_transforms, the backend
   // also auto-embeds straight_positions_by_helix + straight_helix_axes so

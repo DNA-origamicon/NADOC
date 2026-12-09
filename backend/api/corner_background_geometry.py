@@ -1,7 +1,7 @@
 """Fast canonical base-level display, optionally with exact derived seam poses."""
 
 
-def geometry(design, model=None, *, native_corners=False):
+def geometry(design, model=None, *, native_corners=False, defer_extensions=False):
     from backend.core.design_geometry import (
         _geometry_for_design,
         _positions_by_helix,
@@ -11,7 +11,8 @@ def geometry(design, model=None, *, native_corners=False):
     from backend.core.corner_seam_projection import _project_model
     from backend.core.corner_seam_placement import corner_insert_links
 
-    records = _geometry_for_design(design, _corner_seams=native_corners)
+    records = _geometry_for_design(design, _corner_seams=native_corners,
+                                  extension_slabs=not defer_extensions)
     if model is not None:
         links = corner_insert_links(design)
         endpoints, inserts = _project_model(model, links)
@@ -39,7 +40,8 @@ def geometry(design, model=None, *, native_corners=False):
     axes = deformed_helix_axes(design)
     _apply_ovhg_rotations_to_axes(design, axes, records)
     straight = design.model_copy(update={"deformations": [], "cluster_transforms": []})
-    straight_records = _geometry_for_design(straight, _corner_seams=False)
+    straight_records = _geometry_for_design(straight, _corner_seams=False,
+                                           extension_slabs=not defer_extensions)
     straight_axes = deformed_helix_axes(straight)
     _apply_ovhg_rotations_to_axes(straight, straight_axes, straight_records)
     return {

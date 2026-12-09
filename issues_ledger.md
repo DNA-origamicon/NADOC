@@ -1,5 +1,23 @@
 # Issues & bugs ledger — "fix next issue" loop
 
+### ISSUE-348 generality evidence — December 9, 2026
+
+Fourteen final cold starts across seven existing designs passed the five-second
+display/selection target (16–202 helices, about 14k–30k domain bases, up to 436
+feature entries). Extension slabs complete silently from the unchanged native
+provider; source and history preserved. Local RTX 3080 Ti evidence, not an
+arbitrary-hardware guarantee. See `docs/performance/part_open.md`.
+
+## ISSUE-348 — [x] Nvidia v10 cold opening blocks on native reconstruction (2026-12-09)
+
+Original real browser load: 66.40 s, including 64.93 s in geometry. Opening now
+uses the existing base-level display and lossless binary transport while native
+seam rebuilding/checking continues silently. Three final fresh starts: 2.92–2.99 s
+visible-ready, 3.43–3.48 s through actual selection. Eventual native pose equality,
+unchanged input/history, visual negative controls and focused regressions checked.
+This does not claim atomistic validation completes in five seconds. See
+[measurements and retained failures](docs/performance/part_open.md).
+
 ## ISSUE-337 — [x] Dimensions could remain parked when the right sidebar was full (2026-12-06)
 
 D opened the Dimensions card's body but the sidebar manager could reject a new

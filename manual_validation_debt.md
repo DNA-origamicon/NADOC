@@ -1,5 +1,21 @@
 # Manual Validation Debt — shift register
 
+- **MV-PART-OPEN-GENERALITY-20261209 — VERIFIED IN APP (local RTX 3080 Ti):**
+  Fourteen final cold starts across Nvidia v10/v8, VoltronCoreArmV2, D005,
+  Tangential paired wheel, revolute_test and Brick-like passed. Display
+  1.12–3.43 s, selection 1.40–4.81 s. Voltron native extension completion
+  matched exactly at 17.07 s; no source/history changes. Fresh processes/caches,
+  OS disk cache retained. See `docs/performance/part_open.md`; original failures
+  and interrupted attempts retained.
+
+- **MV-PART-OPEN-20261209 — VERIFIED IN APP (local RTX 3080 Ti):** Three final
+  cold starts reached visible-ready in 2.92–2.99 s and real selection in
+  3.43–3.48 s. Browser screenshots inspected; offscreen/restored/empty controls
+  passed. Eventual background native poses matched the ordinary native response;
+  source bytes and 58-entry feature log unchanged. Fresh backend/browser/display
+  and Vite caches; OS disk cache not flushed. Original baseline 66.40 s; failed
+  intermediate measurements retained. [Scope and reproduction](docs/performance/part_open.md).
+
 - **MV-LINEAR-SOURCES-20261206 — AWAITING USER STAGE-1 REVIEW:** Open Tools →
   Linear Pattern and pick sources before or while the tool is open. Review the
   scrollable Simulation Anchors-style selected-items table and retained scene

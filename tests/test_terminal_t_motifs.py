@@ -119,3 +119,11 @@ def test_geometry_override_bypasses_native_motif_placement(monkeypatch):
     for kwargs in [dict(ext_pos_override={}), dict(xb_pos_override={}), dict(apply_design_geometry=False), dict(_terminal_t_motifs=False), dict(_two_base_default=False)]:
         build_atomistic_model(Design(), **kwargs)
     assert calls == [True]
+
+
+def test_non_tt_design_does_not_scan_atomic_neighborhoods(monkeypatch):
+    design = NS(extensions=[NS(sequence='T')], crossovers=[NS(extra_bases='')], forced_ligations=[])
+    def forbidden(*a, **kw):
+        raise AssertionError('No TT connector can match the approved motif')
+    monkeypatch.setattr('backend.core.terminal_t_motifs._matches', forbidden)
+    assert apply_terminal_t_motifs(design, [], []) == []

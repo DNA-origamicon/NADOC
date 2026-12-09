@@ -139,8 +139,11 @@ def cancel_document(doc):
             job.cancelled.set()
 
 
-def display(design, *, compact=False):
-    key = ensure(design)
+def display(design, *, compact=False, defer_native=False):
+    # Opening may display the existing canonical base-level representation
+    # immediately. The post-display status reader owns worker admission; do not
+    # launch a second atomistic reconstruction alongside the foreground load.
+    key = (key_for(design) if applies(design) else None) if defer_native else ensure(design)
     if key is None:
         return None
     value = (
@@ -157,19 +160,20 @@ def display(design, *, compact=False):
     from backend.core.scaffold_corner_preservation import source_key
     packet = value.get("geometry")
     display_cache = None
-    if not packet:
+    if not packet and not defer_native:
         from backend.api.display_result_cache import DisplayResult
-        display_cache = DisplayResult(design, route="corner-loadout", corner_key=key, status=value.get("status"), compact=compact)
+        display_cache = DisplayResult(design, route="corner-loadout", corner_key=key,
+            status=value.get("status"), compact=compact, defer_native=defer_native)
         packet = display_cache.load()
     if not packet:
-        native_corners = source_key(design) is not None
+        native_corners = not defer_native and source_key(design) is not None
         if native_corners:
             # Preserve the same exact landmarks without fitting hundreds of
             # thousands of atoms in the editing server. Ordinary straight-view
             # records below do not need a second atomistic projection.
             from backend.api.corner_projection_worker import prepare_corner_display_pair
             prepare_corner_display_pair(design, include_straight=False)
-        packet = geometry(design, native_corners=native_corners)
+        packet = geometry(design, native_corners=native_corners, defer_extensions=defer_native)
     if compact and 'nucleotides' in packet:
         from backend.core.design_geometry import _compact_geometry_from_nucleotides
         packet = {**packet, 'nucleotides_compact': _compact_geometry_from_nucleotides(packet['nucleotides'])}

@@ -144,6 +144,11 @@ def build_atomistic_model_cached(
             # Full's Corner projection retains only exact seam landmarks and
             # dependency certificates. Keeping hundreds of thousands of atom
             # objects too adds repeated cyclic-GC scans to ordinary UI edits.
+            # Use the same conservative per-atom allowance as construction to
+            # reject large discretionary entries before walking millions of
+            # scalar leaves. The caller still receives the complete model.
+            if len(getattr(model, 'atoms', ())) * 4096 > _CACHE_MAX_BYTES:
+                retain = False
             charge = int(retained_bytes(model) * 1.25) if retain else 0
 
         if not retain:

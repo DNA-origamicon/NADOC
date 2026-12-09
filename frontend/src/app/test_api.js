@@ -418,21 +418,26 @@ export function installTestApi({
      *  Reusable primitive for gesture e2e tests (e.g. dimensions_tool.spec.js). */
     getBackboneBeadScreenPositions(maxN = 12) {
       const rect = canvas.getBoundingClientRect()
-      let mesh = null
-      scene.traverse(o => { if (o.isInstancedMesh && o.name === 'backboneSpheres' && o.visible && o.count > 0) mesh = o })
-      if (!mesh) return []
+      const meshes = []
+      scene.traverse(o => {
+        if (!o.isInstancedMesh || o.name !== 'backboneSpheres' || !o.count) return
+        for (let p = o; p; p = p.parent) if (!p.visible) return
+        meshes.push(o)
+      })
       const m = new THREE.Matrix4(), v = new THREE.Vector3()
       const out = []
-      const n = Math.min(maxN, mesh.count)
-      for (let i = 0; i < n; i++) {
+      // Extension meshes can be entirely offscreen while the main part is
+      // visible. Sample every visible mesh, rather than only the last one.
+      for (const mesh of meshes.reverse()) for (let i = 0; i < mesh.count; i++) {
         mesh.getMatrixAt(i, m)
         v.setFromMatrixPosition(m).applyMatrix4(mesh.matrixWorld)
         const ndc = v.clone().project(camera)
-        if (ndc.z > 1 || Math.abs(ndc.x) > 1 || Math.abs(ndc.y) > 1) continue  // behind camera / off-screen
-        out.push({
-          x: rect.left + (ndc.x  *  0.5 + 0.5) * rect.width,
-          y: rect.top  + (-ndc.y * 0.5 + 0.5) * rect.height,
-        })
+        if (Math.abs(ndc.z) > 1 || Math.abs(ndc.x) > 1 || Math.abs(ndc.y) > 1) continue
+        const x = rect.left + (ndc.x * 0.5 + 0.5) * rect.width
+        const y = rect.top + (-ndc.y * 0.5 + 0.5) * rect.height
+        if (document.elementFromPoint(x, y) !== canvas) continue
+        out.push({ x, y })
+        if (out.length >= maxN) return out
       }
       return out
     },
