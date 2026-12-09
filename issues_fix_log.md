@@ -6533,3 +6533,18 @@ arm. Exact per-request uncut-model and canonical-rank reuse avoids repeated work
 without caching routing results or validation verdicts. All34 attempted models in
 the12-case native comparison match bit for bit; all12 saved results independently
 replay. Target2s remains open; complete timing evidence is in docs/cluster_join.md.
+
+### 2026-12-08 — ISSUE-346: one live part owner across sessions
+
+Document handles now share part content, loadouts, undo/redo and revision state.
+Loadout selection preserves chronological undo across loadouts. Recovery uses
+one atomic part record and reconciles old caches only by exact saved ancestry;
+conflicting unsaved alternatives remain preserved and blocked. Server events
+refresh independent browser contexts, with history-body cache invalidation and
+retry. Saves serialize atomic file replacement. Transient calculations stay
+isolated and async handle lifetime checks remain distinct. Validation also fixed
+optional legacy feature labels in simulation-origin lookup.
+
+Nvidia v10's five live handles now match its unchanged saved 58-feature Main.
+Focused backend/frontend and actual 3D/cadnano flow evidence and limitations:
+[shared part history](docs/part_history_sync.md). Main initializer LOC delta: 0.

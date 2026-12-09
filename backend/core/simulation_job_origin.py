@@ -9,7 +9,7 @@ def snapshot_origin(design):
     return {
         'feature_index': position,
         'feature_id': entry.id if entry else None,
-        'feature_label': entry.label if entry else None,
+        'feature_label': getattr(entry, 'label', None),
     }
 
 

@@ -11,8 +11,11 @@ a fresh doc_id for a new tab, enumerate open documents, and close one.
 from __future__ import annotations
 
 import uuid
+import asyncio
+import json
 
 from fastapi import APIRouter
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
 from backend.api import assembly_state
@@ -20,6 +23,27 @@ from backend.api import state as design_state
 from backend.api.doc_context import DEFAULT_DOC_ID
 
 router = APIRouter()
+
+
+@router.get('/documents/{doc_id}/part-events')
+async def part_events(doc_id: str):
+    """Version invalidations across browsers and API writers, without geometry."""
+    from backend.api.shared_part_sessions import status
+
+    async def events():
+        previous = object()
+        while True:
+            with design_state._lock:
+                current = status(design_state, doc_id)
+            if current != previous:
+                yield 'data: ' + json.dumps(current) + '\n\n'
+                previous = current
+            else:
+                yield ': heartbeat\n\n'
+            await asyncio.sleep(0.1)
+
+    return StreamingResponse(events(), media_type='text/event-stream',
+                             headers={'Cache-Control': 'no-cache', 'X-Accel-Buffering': 'no'})
 
 
 class CreateDocumentRequest(BaseModel):
@@ -42,6 +66,8 @@ def _doc_meta(doc_id: str) -> dict:
         "doc_id": doc_id,
         "is_default": doc_id == DEFAULT_DOC_ID,
         "design": design,
+        **({'recovery_conflict': design_state._recovery_conflicts[doc_id]}
+           if doc_id in design_state._recovery_conflicts else {}),
         "assembly": (
             {"id": getattr(assembly, "id", None), "name": _name_of(assembly)}
             if assembly is not None
@@ -63,7 +89,8 @@ def create_document(body: CreateDocumentRequest | None = None) -> dict:
 @router.get("/documents")
 def list_documents() -> dict:
     """All documents that currently hold a design and/or assembly."""
-    ids = sorted(set(design_state.list_doc_ids()) | set(assembly_state.list_doc_ids()))
+    ids = sorted(set(design_state.list_doc_ids()) | set(assembly_state.list_doc_ids())
+                 | set(design_state._recovery_conflicts))
     return {"documents": [_doc_meta(d) for d in ids], "default_doc_id": DEFAULT_DOC_ID}
 
 

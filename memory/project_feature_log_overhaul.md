@@ -9,6 +9,18 @@ originSessionId: 9f1bf930-958e-498b-bcf5-3b65f7fbdd52
 
 ## Current state and navigation
 
+December 8 shared-part history correction is verified in app. Ordinary handles
+for one part share content and one chronological undo/redo chain across loadouts;
+selection does not clear undo. Distinct async handle lifetimes and transient
+calculation scopes remain isolated. Recovery uses one atomic part owner record
+and exact saved ancestry; unknown conflicting unsaved legacy states fail closed.
+Server invalidations reach independent 3D/cadnano browsers and API writers.
+Nvidia v10's five live handles now share the saved 58-row Main, with source hash
+unchanged. 238 focused backend checks, frontend contracts and the three-context
+browser flow passed. Undo remains in memory (50 steps), and ownership is local
+to one backend; distributed/offline ownership is not claimed.
+See [contract, evidence and limits](../docs/part_history_sync.md).
+
 December 8 Nvidia deletion follow-up: opening prepares native replay boundaries;
 exact tip reuse still compares the complete authoring state. Replay cache stores
 private process-local execution bytes, not saved recovery bodies. Exact adjacency,

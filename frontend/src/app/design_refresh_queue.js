@@ -16,14 +16,16 @@ export function createDesignRefreshQueue({ getDesign, getGeometry, setReloading 
       while (pending && !disposed) {
         const request = pending
         pending = null
-        await getDesign({ metadataOnly: request.metadataOnly })
+        const design = await getDesign({ metadataOnly: request.metadataOnly, resetHistory: true })
+        if (design === null) throw new Error('Shared part refresh did not complete')
         if (disposed) break
         if (pending) {
           // No geometry request for a design already superseded by a sibling
           // edit. Retain its invalidated helices for the next complete refresh.
           pending = merge(request, pending)
         } else if (request.geometry) {
-          await getGeometry(request.helices?.length ? request.helices : null)
+          const geometry = await getGeometry(request.helices?.length ? request.helices : null)
+          if (geometry === null) throw new Error('Shared part geometry refresh did not complete')
         }
       }
     } finally {

@@ -58,7 +58,9 @@ def test_context_updates_shared_source_and_saved_histories_replay():
     proof = verify(updated)
     assert proof['status'] == 'verified', proof
     assert assembly_state.undo() == original
-    assert state.get_or_404() == part  # the assembly document's other open part was untouched
+    # The other editor handle shares this part's authoring history. Assembly
+    # undo reverts the source reference, not the independently owned part edit.
+    assert state.get_or_404().helices[0].length_bp == 42
 
 
 def test_discard_never_changes_assembly_or_source():

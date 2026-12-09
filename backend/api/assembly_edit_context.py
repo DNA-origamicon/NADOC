@@ -130,7 +130,7 @@ def begin(body: BeginEdit):
     session.history_count = len(assembly.feature_log)
     with _lock, document(part_doc):
         # Loading preserves upstream history exactly; no import/capture feature.
-        state.load_design(design.model_copy(deep=True))
+        design = state.load_design(design.model_copy(deep=True))
         assembly_state.load_assembly(assembly.model_copy(update={'instances': instances}))
         _sessions[part_doc] = session
     with document(part_doc):
@@ -203,7 +203,10 @@ def _save(session):
         if session.source_path:
             file = _file(session.source_path)
             if not file.is_file() or _hash(file) != session.file_hash:
-                raise HTTPException(409, detail='The source file changed during editing. Your draft is retained; resolve the source conflict before saving.')
+                from backend.api import assembly as assembly_api
+                from backend.api.shared_part_sessions import known_saved_source
+                if not known_saved_source(state, doc_context.get_current_doc(), file, draft, assembly_api._WORKSPACE_DIR):
+                    raise HTTPException(409, detail='The source file changed during editing. Your draft is retained; resolve the source conflict before saving.')
             save_design_to_workspace(SaveDesignWorkspaceRequest(path=session.source_path, overwrite=True))
             session.file_hash = _hash(file)  # permits retry if assembly publication fails
             # Publish exactly the saved artifact, not a concurrent draft.

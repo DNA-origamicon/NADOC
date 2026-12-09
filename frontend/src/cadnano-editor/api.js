@@ -66,6 +66,7 @@ function _applyDesignResponse(json, { emit = false, source = '', crossTabMetadat
   editorStore.setState({ design: json.design, ...featureLogAPI.summaryPatch(json) })
   if (emit) {
     nadocBroadcast.emit('design-changed', {
+      designId: json.design.id,
       geometry_unchanged: json.geometry_unchanged === true,
       changed_helix_ids: json.partial_geometry ? (json.changed_helix_ids ?? null) : (json.deferred_geometry_helix_ids ?? null),
       metadata_only: crossTabMetadataOnly,

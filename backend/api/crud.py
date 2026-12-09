@@ -1002,10 +1002,13 @@ def get_full_feature_log() -> dict:
     bodies into its in-memory design so later responses can reconstruct stripped
     entries from it (``_mergeFeatureLogPayloads``). Read-only; never mutates state.
     """
-    design = design_state.get_or_404()
+    design, revision = design_state.copy_for_persist()
+    if design is None:
+        raise HTTPException(404, detail='No active design.')
     entries = design.to_dict()["feature_log"]
     tag_history_bodies(entries)
-    return {"feature_log": entries, "history_body_digests": take_history_digests(entries)}
+    return {"feature_log": entries, "history_body_digests": take_history_digests(entries),
+            "design_id": design.id, "loadout_id": design.active_loadout_id, "revision": revision}
 
 
 @router.get("/design/export")
@@ -1896,7 +1899,7 @@ def _install_loaded_design(design: Design) -> dict:
         design = _derive_duplexes_if_empty(design)
         design = _materialize_duplex_clusters_on_load(design)
         design = _recompute_flexible_connections(design)
-    design_state.load_design(design)
+    design = design_state.load_design(design)
     report = validate_design(design)
     # New lineage (fresh load/import) — see the matching comment in load_design above:
     # slim response now, GET /design/feature-log/full backfills bodies in the background.

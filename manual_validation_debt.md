@@ -2191,3 +2191,11 @@ blue fixed arms, hard miter boundary and standard arrows; source geometry hidden
 Unit checks cover all five angles and a zero-length arm. Other face/roll choices,
 VR and subjective aesthetic approval remain unqualified. Both owned workspace
 roots and bridge files were removed. Evidence: `.development-artifacts/join-optimization/`.
+
+- **MV-SHARED-HISTORY-20261208 — VERIFIED for single-backend editors:**
+  Independent Chromium contexts (two 3D windows and cadnano) share edits, real
+  loadout selection, two keyboard undos/redos and cadnano undo. One measured edit
+  reached both remote editors in 517 ms, including request and polling. Five live
+  Nvidia handles match the unchanged saved file and one owner. Large-part sync
+  latency, offline/multiple-backend editing and durable undo are not established.
+  Isolated browser artifacts were removed. [Details](docs/part_history_sync.md).

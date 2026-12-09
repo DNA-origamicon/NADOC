@@ -20,6 +20,7 @@ import { createInterchangeExport } from '../ui/interchange_warning.js'
 import { getExportCompatibility } from './api.js'
 import { editorStore }   from './store.js'
 import { nadocBroadcast } from '../shared/broadcast.js'
+import { initPartSync } from '../shared/part_sync.js'
 import * as connectionMonitor from '../shared/connection_monitor.js'
 import { docHeaders, docKey } from '../shared/doc_id.js'
 import { addRecentFile, getRecentFiles, closeSession as apiCloseSession,
@@ -2084,10 +2085,16 @@ editorStore.subscribe((state, prev) => {
 })
 
 // ── BroadcastChannel ────────────────────────────────────────────────────────
+const partSync = initPartSync({ getDocId: () => getSyncDebugState().docId,
+  getDesignId: () => editorStore.getState().design?.id,
+  getRevision: () => getSyncDebugState().lastAppliedRev, resetRevision: resetRevisionWatermark,
+  refresh: fetchDesign })
+if (import.meta.hot) import.meta.hot.dispose(() => partSync.dispose())
 nadocBroadcast.onMessage(async (data) => {
   const { type, strandIds, source } = data
   if (type === 'design-changed') {
-    if (!nadocBroadcast.isSameDoc(data)) return   // doc-scoped: only our document
+    if (!nadocBroadcast.isSameDoc(data)
+        && (!data.designId || data.designId !== editorStore.getState().design?.id)) return
     _syncLog('info', 'BC-RX', `design-changed from ${source?.slice(0, 8) ?? '?'}`)
     _setSyncStatus('yellow', 'syncing…')
     _suppressUnsavedBadge = true

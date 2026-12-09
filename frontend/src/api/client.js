@@ -84,6 +84,7 @@ function _signalDesignChanged({
   simulationFreshness = null,
 } = {}) {
   nadocBroadcast.emit('design-changed', {
+    designId: store.getState().currentDesign?.id,
     geometry_unchanged: geometryUnchanged,
     changed_helix_ids: changedHelixIds,
     metadata_only: metadataOnly,
@@ -776,12 +777,15 @@ async function _backfillFullFeatureLog() {
   const initial = store.getState().currentDesign
   const designId = initial?.id
   const loadoutId = initial?.active_loadout_id
+  const expectedRevision = currentRevisionWatermark()
   if (!designId) return
   try {
     await whenOperationIdle()
     const full = await _request('GET', '/design/feature-log/full', undefined, { suppressBusy: true })
     const current = store.getState().currentDesign
-    if (!full?.feature_log || !current || current.id !== designId || current.active_loadout_id !== loadoutId) return
+    if (!full?.feature_log || !current || current !== initial || current.id !== designId
+        || current.active_loadout_id !== loadoutId || full.revision !== expectedRevision
+        || currentRevisionWatermark() !== expectedRevision) return
     // Shallow-clone entries/children (not the array's own objects) so the merge's
     // in-place body assignment below never mutates what's already live in the store.
     const clonedEntries = current.feature_log?.map(e => ({
@@ -1161,12 +1165,13 @@ export function _syncFromAssemblyResponse(json) {
 
 // ── Design ────────────────────────────────────────────────────────────────────
 
-export async function getDesign({ metadataOnly = false } = {}) {
+export async function getDesign({ metadataOnly = false, resetHistory = false } = {}) {
   // A metadata-only sync never touches geometry, so design_renderer never rebuilds
   // and never fires the finishOperationAfterRender() that would close this trace —
   // exclude it rather than leave background polling deferred until an unrelated
   // later rebuild happens to finish it.
   const json = await _request('GET', '/design', undefined, { excludeFromTiming: metadataOnly })
+  if (json && resetHistory) json.feature_log_reset = true
   return _applyTimedResponse(json, () => _applyGetDesignResponse(json, metadataOnly))
 }
 
@@ -1176,7 +1181,7 @@ async function _applyGetDesignResponse(json, metadataOnly) {
   // A cold load (no prior design in this tab — restart recovery, a freshly opened
   // cross-tab window) has nothing to merge stripped bodies from below; that's exactly
   // when the background backfill after this function returns is needed.
-  const wasColdLoad = json.feature_log_payloads_partial && !store.getState().currentDesign
+  const wasColdLoad = json.feature_log_payloads_partial && (json.feature_log_reset || !store.getState().currentDesign)
   if (json.feature_log_payloads_partial && json.design) {
     json.design = _mergeFeatureLogPayloads(json.design, json.feature_log_reset ? null : store.getState().currentDesign, json.feature_log_reused_entry_ids)
   }

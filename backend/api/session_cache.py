@@ -55,6 +55,7 @@ _DESIGN_FILE = "active_design.nadoc"
 _ASSEMBLY_FILE = "active_assembly.nass"
 _WORKSPACE_HEADS_FILE = "workspace_heads.json"
 _REGISTRY_FILE = "registry.json"
+from backend.api import shared_part_cache
 
 _session_dir: Path | None = None
 _thread: threading.Thread | None = None
@@ -122,8 +123,10 @@ def start(workspace_dir: Path) -> None:
     except CommandContractError as error:
         _log.warning("Strict part recovery unavailable: %s; files preserved", error.code)
 
-    _prune()
     restore()
+    # Reconcile first: timestamps cannot establish that a part's edits are safe
+    # to discard. Live shared owners and unresolved alternatives are retained.
+    _prune()
 
     # Baseline bookkeeping to the post-restore revisions so we don't immediately
     # re-write content we just loaded.
@@ -189,8 +192,13 @@ def _prune(now: float | None = None) -> int:
         now = time.time()
 
     dated: list[tuple[float, Path]] = []
+    retained = set(design_state.list_doc_ids()) | set(design_state._recovery_conflicts)
     for sub in _session_dir.iterdir():
         if sub.is_dir():
+            if sub.name == shared_part_cache.DIRECTORY:
+                continue
+            if sub.name in retained:
+                continue
             if _strict_shadowed(sub.name):
                 continue
             try:
@@ -228,6 +236,28 @@ def restore() -> int:
     if _session_dir is None or not _session_dir.is_dir():
         return 0
     restored = 0
+    from backend.api.part_session_recovery import reconcile
+    canonical, recovery_failures = shared_part_cache.read(_session_dir)
+    candidates = {}
+    for sub in _session_dir.iterdir():
+        file = sub / _DESIGN_FILE
+        if sub.name in recovery_failures:
+            continue
+        if sub.name in canonical and not _strict_shadowed(sub.name):
+            candidates[sub.name] = canonical[sub.name]
+        elif sub.is_dir() and file.is_file() and not _strict_shadowed(sub.name):
+            try:
+                candidates[sub.name] = Design.from_json(file.read_text(encoding='utf-8'))
+            except Exception:
+                traceback.print_exc()
+    candidates, conflicts = reconcile(candidates, _session_dir.parent,
+                                     authoritative_ids={design.id for design in canonical.values()})
+    for doc, error in recovery_failures.items():
+        conflicts[doc] = {'code': 'part_recovery_conflict', 'design_id': None,
+                          'documents': [doc], 'detail': error}
+    design_state._recovery_conflicts.update(conflicts)
+    for doc, conflict in conflicts.items():
+        _log.error('Part recovery blocked for %s: %s', doc, conflict)
     for sub in _session_dir.iterdir():
         if not sub.is_dir():
             continue
@@ -236,10 +266,10 @@ def restore() -> int:
         a_path = sub / _ASSEMBLY_FILE
         if d_path.is_file() and _strict_shadowed(doc_id):
             _log.warning("Legacy part %r is shadowed by pending strict recovery; both records preserved", doc_id[:80])
-        elif d_path.is_file():
+        elif doc_id in candidates:
             try:
                 design_state.restore_doc_design(
-                    doc_id, Design.from_json(d_path.read_text(encoding="utf-8"))
+                    doc_id, candidates[doc_id]
                 )
                 heads_path = sub / _WORKSPACE_HEADS_FILE
                 if heads_path.is_file():
@@ -361,10 +391,15 @@ def _write_legacy_doc(doc_id: str, d: Path) -> tuple[int, int]:
     design, design_revision = design_state.copy_doc_for_persist(doc_id)
     assembly, assembly_revision = assembly_state.copy_doc_for_persist(doc_id)
     if design is None and assembly is None:
-        _remove_known_files(d, (_DESIGN_FILE, _ASSEMBLY_FILE, _WORKSPACE_HEADS_FILE))
+        _remove_known_files(d, (_DESIGN_FILE, _ASSEMBLY_FILE, _WORKSPACE_HEADS_FILE, shared_part_cache.REFERENCE))
         return design_revision, assembly_revision
     d.mkdir(parents=True, exist_ok=True)
-    _write_or_unlink(d / _DESIGN_FILE, design.to_json() if design is not None else None)
+    if design is not None:
+        if not shared_part_cache.persist(design_state, _session_dir, doc_id, design, design_revision):
+            return False
+    else:
+        _write_or_unlink(d / _DESIGN_FILE, None)
+        _write_or_unlink(d / shared_part_cache.REFERENCE, None)
     _write_or_unlink(
         d / _WORKSPACE_HEADS_FILE,
         json.dumps(design_state.workspace_heads_for_doc(doc_id)) if design is not None else None,
@@ -388,12 +423,12 @@ def _remove_doc_dir(doc_id: str) -> None:
     d = _doc_dir(doc_id)
     owner = _strict_persistence
     if owner is None:
-        _remove_known_files(d, (_DESIGN_FILE, _ASSEMBLY_FILE, _WORKSPACE_HEADS_FILE))
+        _remove_known_files(d, (_DESIGN_FILE, _ASSEMBLY_FILE, _WORKSPACE_HEADS_FILE, shared_part_cache.REFERENCE))
         return
     from backend.core.part_command_errors import CommandContractError
     try:
         with owner.legacy_write(doc_id):
-            _remove_known_files(d, (_DESIGN_FILE, _ASSEMBLY_FILE, _WORKSPACE_HEADS_FILE))
+            _remove_known_files(d, (_DESIGN_FILE, _ASSEMBLY_FILE, _WORKSPACE_HEADS_FILE, shared_part_cache.REFERENCE))
     except CommandContractError as error:
         _log.warning("Part close cleanup refused for %r: %s; legacy bytes preserved", doc_id[:80], error.code)
         _remove_known_files(d, (_ASSEMBLY_FILE,))

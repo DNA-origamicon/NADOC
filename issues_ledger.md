@@ -9651,3 +9651,20 @@ clash/piercing checks and routing still run for every candidate. Twelve paired
 native solves preserve every attempted atom/bond array and final recorded input;
 all saved results replay. Timings improve9–37%; the two-second target remains open.
 See docs/cluster_join.md and local `.development-artifacts/join-optimization/`.
+
+## ISSUE-346 — [x] Same part can retain different editable histories in separate sessions (2026-12-08)
+
+Nvidia v10 has one saved Main/head (58 rows), but five recovery sessions expose
+58/77/78/79/79-row states. Each old cache matches a saved ancestor exactly.
+Document handles independently owned their state/undo; broadcasts were scoped to
+handle IDs, startup restored each cache independently, and loadout selection
+cleared undo. Save-time conflicts cannot prevent divergent live histories.
+
+The user retains intentional loadouts but requires one authoritative part state
+and one chronological undo/redo chain spanning them. Shared owners, distinct
+handle lifetimes, transient calculation isolation, atomic owner recovery,
+server invalidations and serialized atomic saves are implemented. Verified with
+238 backend cases, frontend contracts and a three-context 3D/cadnano browser
+flow. All five live Nvidia handles match its unchanged saved document.
+Durable undo and distributed ownership remain outside this implementation.
+See [contract, findings and limits](docs/part_history_sync.md).

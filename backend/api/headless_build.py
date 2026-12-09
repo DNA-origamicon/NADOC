@@ -168,6 +168,7 @@ def scratch_session(lattice: LatticeType = LatticeType.HONEYCOMB):
     doc_id = f"__headless_build_{next(_scratch_counter)}__"
     token = doc_context.set_current_doc(doc_id)
     try:
+        design_state.create_transient_session(doc_id)
         design_state.set_design(Design(lattice_type=lattice))
         yield
     finally:

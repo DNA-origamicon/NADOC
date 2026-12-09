@@ -879,6 +879,15 @@ async def library_delete(path: str, delete_jobs: bool = False) -> dict:
 @router.post("/design/save-workspace", status_code=200)
 def save_design_to_workspace(body: SaveDesignWorkspaceRequest) -> dict:
     """Write the active in-memory design to a workspace file."""
+    from backend.api.shared_part_sessions import save_lock
+    identity = design_state.get_or_404().id
+    with save_lock(identity):
+        if design_state.get_or_404().id != identity:
+            raise HTTPException(409, detail='The part changed before saving. Save the current part again.')
+        return _save_design_to_workspace(body)
+
+
+def _save_design_to_workspace(body: SaveDesignWorkspaceRequest) -> dict:
     dest = _safe_workspace_path(body.path)
     def file_stamp():
         stat = dest.stat()
@@ -934,7 +943,8 @@ def save_design_to_workspace(body: SaveDesignWorkspaceRequest) -> dict:
                 "current_head": exc.current,
             },
         ) from exc
-    dest.write_text(saved.to_json(), encoding="utf-8")
+    from backend.core.project_revisions import _atomic_bytes
+    _atomic_bytes(dest, saved.to_json().encode('utf-8'))
     acknowledged = design_state.acknowledge_workspace_save(
         design, saved, save_revision, include_snapshot=disposition != "confirmed",
         checkpoint={"path": str(dest.resolve()), "file_stamp": file_stamp()},

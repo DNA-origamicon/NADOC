@@ -25,7 +25,7 @@ def seed_old_design():
     state.undo()  # Seed redo as well as an active previous document.
 
 
-@pytest.mark.parametrize('operation', ['new', 'import', 'same-id-import', 'load'])
+@pytest.mark.parametrize('operation', ['new', 'import', 'load'])
 def test_file_navigation_does_not_put_old_design_in_undo(operation, tmp_path):
     seed_old_design()
     incoming = Design(id='previous-file' if operation == 'same-id-import' else 'new-file')
@@ -55,6 +55,16 @@ def test_failed_import_keeps_current_design_and_history():
     before = state.get_or_404().model_copy(deep=True)
     depths = (state.undo_depth(), state.redo_depth())
     assert client.post('/api/design/import', json={'content': 'broken'}).status_code == 400
+    assert state.get_or_404() == before
+    assert (state.undo_depth(), state.redo_depth()) == depths
+
+
+def test_reopening_same_identity_preserves_live_undo_and_redo():
+    seed_old_design()
+    before = state.get_or_404().model_copy(deep=True)
+    depths = (state.undo_depth(), state.redo_depth())
+    response = client.post('/api/design/import', json={'content': Design(id=before.id).to_json()})
+    assert response.status_code == 200
     assert state.get_or_404() == before
     assert (state.undo_depth(), state.redo_depth()) == depths
 
@@ -105,15 +115,16 @@ def test_assembly_navigation_does_not_restore_previous_assembly(operation, tmp_p
     assert client.post('/api/assembly/redo').status_code == 404
 
 
-def test_branch_selection_starts_a_new_undo_baseline():
+def test_branch_selection_preserves_part_undo():
     from backend.api.routes_design_loadouts import create_loadout, select_loadout, LoadoutCreateBody
     state.load_design(Design(id='branches'))
     create_loadout(LoadoutCreateBody(name='Second'))
     first = state.get_or_404().loadouts[0].id
     state.mutate_and_validate(lambda d: setattr(d.metadata, 'description', 'Second branch edit'))
     select_loadout(first)
-    assert state.undo_depth() == state.redo_depth() == 0
-    assert client.post('/api/design/undo').status_code == 404
+    assert state.undo_depth() == 2
+    assert client.post('/api/design/undo').status_code == 200
+    assert state.get_or_404().metadata.description == ''
 
 
 def test_save_as_cannot_undo_back_to_original_file(monkeypatch, tmp_path):
