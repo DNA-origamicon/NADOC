@@ -25,6 +25,19 @@ def evaluate(design, key):
     existing = load(key)
     if existing and existing['status'] in COMPLETE_STATUSES:
         return {'status': 'verified', 'issues': [], 'corner_status': existing['status'], 'reused_cache': True}
+    from backend.core.corner_seam_placement import corner_insert_links
+    if not corner_insert_links(design):
+        # Extension beads already use their native arc. Complete only their
+        # measured atomic ring display; this is not a chemistry-validation pass.
+        from backend.core.gc_pause import paused_gc
+        start = monotonic()
+        with paused_gc():
+            packet = geometry(design)
+        save(key, dict(status='complete', geometry=packet, retryable=False,
+            validation_scope='extension-display-only',
+            detail='Native extension display reconstructed; chemistry not audited.',
+            elapsed_seconds=monotonic()-start))
+        return {'status': 'verified', 'issues': [], 'corner_status': 'complete'}
     from backend.core.scaffold_corner_preservation import source_key
     if source_key(design) is not None:
         from backend.api.scaffold_corner_display import evaluate_preserved

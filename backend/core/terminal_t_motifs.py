@@ -161,7 +161,8 @@ def _candidate(match, template, positions):
 
 def apply_terminal_t_motifs(design, atoms, bonds):
     """Apply approved matches in-place before manual nucleotide poses; report selections."""
-    if not design.extensions:
+    if not design.extensions or not any(c.extra_bases == 'TT'
+            for c in (*design.crossovers, *design.forced_ligations)):
         return []
     matches, adj = _matches(design, atoms, bonds)
     if not matches:

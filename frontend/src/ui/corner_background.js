@@ -5,11 +5,14 @@ export function initCornerBackground({ store, getDocId, revision, sync, headers,
   fetchImpl = (...args) => fetch(...args), intervalMs = 500 }) {
   let timer = null, controller = null, epoch = 0, known = null, disposed = false
   let current = null, assembly = false, toast = null
-  const hasCorner = design => design?.feature_log?.some(f => f.op_kind === 'corner'
-    || (f.op_kind === 'cluster-join' && ['corner', 'corner_t', 'end_to_side'].includes(f.params?.method)))
+  const hasDeferredGeometry = design => !design?.atomistic_reference && (
+    design?.extensions?.some(e => e.sequence) || design?.feature_log?.some(f => f.op_kind === 'corner'
+    || (f.op_kind === 'cluster-join' && ['corner', 'corner_t', 'end_to_side'].includes(f.params?.method))))
   function hide() { toast?.remove(); toast = null }
   function show(status, detail, retryable = false) {
-    if (['validated', 'complete'].includes(status)) { hide(); return }
+    // Automatic rebuild/validation is silent. Keep actual findings/retry
+    // available, but do not put a progress toast over an editable document.
+    if (status !== 'issues') { hide(); return }
     if (toast?.dataset.stage === status && toast.dataset.retryable === String(retryable)
         && (!detail || toast.dataset.detail === detail)) return
     if (!toast) {
@@ -23,25 +26,18 @@ export function initCornerBackground({ store, getDocId, revision, sync, headers,
     }
     toast.dataset.stage = status; toast.dataset.detail = detail || ''
     toast.dataset.retryable = String(retryable)
-    toast.setAttribute('aria-busy', String(status !== 'issues'))
+    toast.setAttribute('aria-busy', 'false')
     toast.replaceChildren()
-    if (status !== 'issues') {
-      const spinner = document.createElement('span'); spinner.className = 'nadoc-spinner'
-      spinner.setAttribute('aria-hidden', 'true'); toast.append(spinner)
-      const label = document.createElement('span'); label.textContent = 'Calculating corners'
-      toast.append(label)
-    } else {
-      const review = document.createElement('details'), heading = document.createElement('summary')
-      heading.textContent = retryable ? 'Corner calculation failed' : 'Geometry review required'
-      const explanation = document.createElement('p')
-      explanation.textContent = detail || 'Corner validation did not complete.'
-      heading.title = explanation.textContent
-      review.append(heading, explanation); toast.append(review)
-      if (retryable) {
-        const retry = document.createElement('button'); retry.textContent = 'Retry'
-        retry.className = 'btn'; retry.type = 'button'
-        retry.onclick = () => { known = null; show('queued'); poll(true) }; toast.append(retry)
-      }
+    const review = document.createElement('details'), heading = document.createElement('summary')
+    heading.textContent = retryable ? 'Geometry calculation failed' : 'Geometry review required'
+    const explanation = document.createElement('p')
+    explanation.textContent = detail || 'Geometry processing did not complete.'
+    heading.title = explanation.textContent
+    review.append(heading, explanation); toast.append(review)
+    if (retryable) {
+      const retry = document.createElement('button'); retry.textContent = 'Retry'
+      retry.className = 'btn'; retry.type = 'button'
+      retry.onclick = () => { known = null; show('queued'); poll(true) }; toast.append(retry)
     }
   }
   function previewActive() {
@@ -52,7 +48,7 @@ export function initCornerBackground({ store, getDocId, revision, sync, headers,
   function schedule() { clearTimeout(timer); if (!disposed) timer = setTimeout(() => poll(), intervalMs) }
   async function poll(retry = false) {
     const design = store.getState().currentDesign
-    if (!hasCorner(design) || store.getState().assemblyActive) { hide(); return }
+    if (!hasDeferredGeometry(design) || store.getState().assemblyActive) { hide(); return }
     const local = epoch, doc = getDocId(), rev = revision()
     controller?.abort(); controller = new AbortController()
     try {
@@ -84,7 +80,7 @@ export function initCornerBackground({ store, getDocId, revision, sync, headers,
     assembly = !!next.assemblyActive
     current = next.currentDesign; epoch++; known = null
     clearTimeout(timer); controller?.abort()
-    if (!hasCorner(current) || next.assemblyActive) { hide(); return }
+    if (!hasDeferredGeometry(current) || next.assemblyActive) { hide(); return }
     show(next.cornerBackground?.status || 'queued', next.cornerBackground?.detail, next.cornerBackground?.retryable)
     schedule()
   }

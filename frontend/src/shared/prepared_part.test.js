@@ -11,7 +11,7 @@ it('waits for the canonical open before fetching geometry in the same document',
   expect(fetcher).toHaveBeenCalledTimes(1)
   opened({ ok: true, json: async () => ({ design: { id: 'part' }, revision: 9 }) })
   expect(await pending).toEqual({ design: { id: 'part' }, revision: 9, nucleotides: [1], straight_positions_by_helix: { h: [] } })
-  expect(fetcher.mock.calls.map(([url]) => url)).toEqual(['/api/library/open-part', '/api/design/geometry'])
+  expect(fetcher.mock.calls.map(([url]) => url)).toEqual(['/api/library/open-part', '/api/design/geometry?defer_corner_rebuild=true&wire_format=ndgb1'])
   for (const [, options] of fetcher.mock.calls) expect(options.headers['X-NADOC-Doc']).toBe('early-tab')
 })
 it('surfaces a rejected open without requesting geometry or retrying the mutation', async () => {

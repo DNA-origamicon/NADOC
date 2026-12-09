@@ -62,7 +62,8 @@ def runtime_version():
 def applies(design):
     from backend.core.corner_seam_placement import corner_insert_links
 
-    return design.atomistic_reference is None and bool(corner_insert_links(design))
+    return design.atomistic_reference is None and (
+        bool(corner_insert_links(design)) or any(e.sequence for e in design.extensions))
 
 
 def key_for(design):

@@ -1,5 +1,25 @@
 # Issues fix log
 
+### ISSUE-348 generality follow-up — December 9, 2026
+
+Seven distinct existing designs passed fourteen final cold browser starts: display
+1.12–3.43 s, actual selection 1.40–4.81 s. Extended silent native completion to
+extension ring slabs while preserving their initial backbone beads and identities;
+fixed worker transport admission for intact large histories, removed initial cache
+I/O and optimized atom-cache bookkeeping/no-match scans. Exact native completion,
+unchanged sources/history, 64 backend and 11 frontend tests verified. Reusable
+corpus runner and all failed intermediates documented in `docs/performance/part_open.md`.
+
+## ISSUE-348 — Nvidia v10 cold opening (December 9, 2026)
+
+Deferred native seam reconstruction/review behind the existing editable base-level
+display, reused lossless NDGB transport, avoided temporary cache writes and redundant
+library-response encoding, and removed synchronous history prewarming from reads.
+Background progress is silent; findings and source/revision/preview guards remain.
+Three final cold browser runs passed the five-second gate, including screenshots
+and real selection. Native completion was separately checked for exact pose equality.
+33 backend and 29 frontend focused tests pass. [Evidence and limits](docs/performance/part_open.md).
+
 ## Feature selection and Nvidia deletion latency — December 8, 2026
 
 Click/Ctrl/Shift feature selection now highlights cached live targets in 3D and

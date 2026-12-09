@@ -1,6 +1,6 @@
 """Lossless transport for trusted, locally captured Corner worker inputs.
 
-Full authoring histories remain intact. Shared-memory input is capped at 32 MiB;
+Full authoring histories remain intact. Shared-memory input is capped at 64 MiB;
 both serialization and decompression have an independent 64 MiB ceiling.
 This codec must never be used to accept pickles from files or HTTP clients.
 """
@@ -10,7 +10,7 @@ import zlib
 
 from backend.api.part_verification_worker import _BoundedInput, WorkerLimit
 
-WIRE_LIMIT = 32 * 1024**2
+WIRE_LIMIT = 64 * 1024**2
 EXPANDED_LIMIT = 64 * 1024**2
 _MAGIC = b"NCP1"
 

@@ -42,7 +42,7 @@ def test_incomplete_or_trailing_frames_are_rejected(mutate):
 
 
 def test_incompressible_history_between_old_and_new_wire_caps_round_trips():
-    value = {"compressed_native_history": os.urandom(17 * 1024**2)}
+    value = {"compressed_native_history": os.urandom(33 * 1024**2)}
     packet = codec.pack(value)
-    assert 16 * 1024**2 < len(packet) <= codec.WIRE_LIMIT
+    assert 32 * 1024**2 < len(packet) <= codec.WIRE_LIMIT
     assert codec.unpack(packet) == value

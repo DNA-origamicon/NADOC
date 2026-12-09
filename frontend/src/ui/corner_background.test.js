@@ -20,10 +20,7 @@ const reply = (request, status, extra = {}) => request.resolve({ ok: true, json:
 it('keeps editing enabled and applies only derived completion', async () => {
   const d = setup()
   const status = document.querySelector('[role=status]')
-  expect(status.parentElement.id).toBe('canvas-area')
-  expect(status.textContent).toBe('Calculating corners')
-  expect(status.querySelector('.nadoc-spinner')).not.toBeNull()
-  expect(status.getAttribute('aria-busy')).toBe('true')
+  expect(status).toBeNull()
   await vi.advanceTimersByTimeAsync(500)
   reply(d.requests[0], 'checking', { nucleotides: [1] })
   await vi.advanceTimersByTimeAsync(500)
@@ -55,11 +52,11 @@ it('offers retry for calculation failure', async () => {
   reply(d.requests[0], 'issues', { corner_background: { status: 'issues', version: 'error', retryable: true } })
   await vi.advanceTimersByTimeAsync(1)
   expect(document.querySelector('.nadoc-spinner')).toBeNull()
-  expect(document.querySelector('summary').textContent).toBe('Corner calculation failed')
+  expect(document.querySelector('summary').textContent).toBe('Geometry calculation failed')
   expect(document.querySelector('[role=status]').getAttribute('aria-busy')).toBe('false')
   document.querySelector('button').click()
   expect(d.requests[1].url).toContain('retry=true')
-  expect(document.querySelector('[role=status]').textContent).toBe('Calculating corners')
+  expect(document.querySelector('[role=status]')).toBeNull()
 })
 
 it('keeps actual validation failures available through the compact review disclosure', async () => {
@@ -113,4 +110,18 @@ it('defers display replacement while an interactive geometry preview is active',
   reply(d.requests[1], 'validated', { nucleotides: ['checked'] })
   await vi.advanceTimersByTimeAsync(1)
   expect(d.sync).toHaveBeenCalledOnce()
+})
+
+it('completes extension display silently without Corner history', async () => {
+  const d = setup()
+  const design = { id: 'extensions', feature_log: [], extensions: [{ sequence: 'AC' }] }
+  d.store.setState({ currentDesign: design })
+  await vi.advanceTimersByTimeAsync(500)
+  expect(d.requests[0].url).toContain('expected_design_id=extensions')
+  reply(d.requests[0], 'complete', { nucleotides: [3] })
+  await vi.advanceTimersByTimeAsync(1000)
+  expect(d.sync).toHaveBeenCalledWith(expect.objectContaining({ nucleotides: [3] }), { transient: true })
+  expect(d.store.getState().currentDesign).toBe(design)
+  expect(document.querySelector('[role=status]')).toBeNull()
+  expect(d.requests).toHaveLength(1)
 })

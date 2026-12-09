@@ -50,6 +50,7 @@ from fastapi import APIRouter, HTTPException, Query, Body
 from fastapi.responses import Response
 from backend.api.json_response import ORJSONResponse
 from pydantic import BaseModel, Field, ValidationError
+from backend.core.gc_pause import paused_gc
 
 
 # ── Per-request timing trace (Server-Timing header) ──────────────────────────
@@ -973,9 +974,6 @@ def get_active_design() -> dict:
     """Return the active design and its current validation report."""
     from backend.core.validator import validate_design
 
-    from backend.api.part_edit_preparation import prepare_current
-    prepare_current()
-
     design = design_state.get_or_404()
     report = validate_design(design)
     # Cold-load path: the client has no prior cache to reconstruct stripped feature-log
@@ -1726,6 +1724,7 @@ def update_metadata(body: MetadataUpdateRequest) -> dict:
 
 
 @router.get("/design/geometry")
+@paused_gc()
 def get_geometry(
     apply_deformations: bool = Query(True),
     helix_ids: str | None = Query(
@@ -1738,6 +1737,8 @@ def get_geometry(
         True,
         description="Native Full placement is mandatory. False is rejected.",
     ),
+    defer_corner_rebuild: bool = Query(False),
+    wire_format: str = Query('json', pattern='^(json|ndgb1)$'),
 ):
     """Return geometry for the active design.
 
@@ -1755,12 +1756,14 @@ def get_geometry(
     compute vs. axes compute vs. JSON serialisation downstream).
     """
     measured_positioning = measured_display_placement(measured_positioning)
+    from backend.api.part_geometry_response import response as geometry_response
     trace = _TimingTrace()
     with trace.step("get_design"):
         design = design_state.get_or_404()
     ids: frozenset[str] | None = frozenset(helix_ids.split(",")) if helix_ids else None
     from backend.api.corner_background import display as corner_display
-    corner = corner_display(design)
+    with trace.step("corner_display"):
+        corner = corner_display(design, defer_native=defer_corner_rebuild is True)
     if corner is not None:
         if not apply_deformations:
             from backend.api.corner_background_geometry import geometry
@@ -1769,13 +1772,13 @@ def get_geometry(
             corner['nucleotides'] = [n for n in corner['nucleotides'] if n['helix_id'] in ids]
             corner['partial_geometry'] = True
             corner['changed_helix_ids'] = list(ids)
-        return trace.attach(ORJSONResponse(corner))
+        return trace.attach(geometry_response(corner, wire_format))
     from backend.api.display_result_cache import DisplayResult
     display_cache = DisplayResult(design, route="geometry", deformed=apply_deformations,
-                                  measured=measured_positioning) if ids is None else None
+                                  measured=measured_positioning) if ids is None and defer_corner_rebuild is not True else None
     cached = display_cache.load() if display_cache is not None else None
     if cached is not None:
-        return trace.attach(ORJSONResponse(cached, headers={"X-NADOC-Display-Cache": "hit"}))
+        return trace.attach(geometry_response(cached, wire_format, headers={"X-NADOC-Display-Cache": "hit"}))
     if apply_deformations:
         if ids is None and (design.deformations or design.cluster_transforms):
             from backend.api.corner_projection_worker import prepare_corner_display_pair
@@ -1848,8 +1851,9 @@ def get_geometry(
         out["changed_helix_ids"] = list(ids)
     if display_cache is not None:
         display_cache.save(out)
-    return trace.attach(ORJSONResponse(out, headers={
-        "X-NADOC-Display-Cache": display_cache.status if display_cache else "partial"}))
+    return trace.attach(geometry_response(out, wire_format, headers={
+        "X-NADOC-Display-Cache": display_cache.status if display_cache else
+        "partial" if ids is not None else "deferred"}))
 
 
 @router.post("/design/load")
@@ -1904,12 +1908,13 @@ def _install_loaded_design(design: Design) -> dict:
     # New lineage (fresh load/import) — see the matching comment in load_design above:
     # slim response now, GET /design/feature-log/full backfills bodies in the background.
     from backend.core.part_source_audit import with_source_warnings
-    return with_source_warnings(_design_response(design, report, full_feature_log=False),
+    return with_source_warnings({**_design_response(design, report, full_feature_log=False),
+                                "defer_corner_rebuild": True},
                                 design, loadout_id=design.active_loadout_id)
 
 
 @router.post("/library/open-part", status_code=200)
-def open_library_part(body: OpenLibraryPartRequest) -> dict:
+def open_library_part(body: OpenLibraryPartRequest, response: Response = None) -> dict:
     """Open a workspace ``.nadoc`` entirely server-side.
 
     The browser used to fetch the whole file, re-encode it with the part name and POST
@@ -1920,10 +1925,12 @@ def open_library_part(body: OpenLibraryPartRequest) -> dict:
     from backend.api.assembly import _safe_workspace_path
     from backend.api.routes_assembly_workspace import _reconcile_nadoc_file
 
+    trace = _TimingTrace()
     dest = _safe_workspace_path(body.path)
     if not dest.is_file():
         raise HTTPException(404, detail=f"File not found in workspace: {body.path!r}")
-    design, disposition = _reconcile_nadoc_file(dest, body.path)
+    with trace.step('read_reconcile'):
+        design, disposition = _reconcile_nadoc_file(dest, body.path)
     if design is None:
         raise HTTPException(400, detail=f"Failed to load design: {body.path!r}")
     if body.name and body.name != design.metadata.name:
@@ -1935,8 +1942,13 @@ def open_library_part(body: OpenLibraryPartRequest) -> dict:
         design = record(before, design, "document-metadata", {
             "before": {"name": before.metadata.name}, "changes": {"name": body.name},
         })
-    resp = _install_loaded_design(design)
+    with trace.step('install'):
+        resp = _install_loaded_design(design)
     resp["identity_disposition"] = disposition
+    if response is not None:
+        with trace.step('encode'):
+            encoded = ORJSONResponse(resp)
+        return trace.attach(encoded)
     return resp
 
 

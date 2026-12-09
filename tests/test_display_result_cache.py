@@ -294,3 +294,29 @@ def test_corner_switch_reuses_compact_geometry_without_rebuilding(source, monkey
     assert 'nucleotides_compact' in second and 'nucleotides' not in second
     assert calls == [1]
     assert 'nucleotides' in packet  # Caller-owned geometry was not modified.
+
+
+def test_initial_display_skips_cache_io_and_restores_gc_on_encoding_failure(source, monkeypatch):
+    import gc
+    import orjson
+    with hb.scratch_session():
+        state.load_design(source)
+        expected = orjson.loads(geometry().body)
+        before = source.model_dump_json()
+        def forbidden(*a, **kw):
+            raise AssertionError('Initial display must not read or populate disposable cache')
+        monkeypatch.setattr(cache, 'DisplayResult', forbidden)
+        result = crud.get_geometry(apply_deformations=True, helix_ids=None,
+            measured_positioning=True, defer_corner_rebuild=True, wire_format='json')
+        assert orjson.loads(result.body) == expected
+        assert result.headers['x-nadoc-display-cache'] == 'deferred'
+        assert gc.isenabled()
+        def failed_encoding(*a, **kw):
+            assert not gc.isenabled()
+            raise ValueError('encoding failed')
+        monkeypatch.setattr('backend.api.part_geometry_response.response', failed_encoding)
+        with pytest.raises(ValueError, match='encoding failed'):
+            crud.get_geometry(apply_deformations=True, helix_ids=None,
+                measured_positioning=True, defer_corner_rebuild=True, wire_format='json')
+        assert gc.isenabled()
+        assert source.model_dump_json() == before

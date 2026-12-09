@@ -205,3 +205,17 @@ def test_different_design_builds_are_serialized(monkeypatch):
                       [make_minimal_design(helix_length_bp=n) for n in (42,52,62)]))
     assert peak == 1
     clear_atomistic_cache()
+
+
+def test_large_model_is_returned_without_deep_cache_accounting(monkeypatch):
+    from types import SimpleNamespace
+    _install_stub(monkeypatch)
+    model = SimpleNamespace(atoms=[object(), object()])
+    monkeypatch.setattr(atomistic_cache, '_CACHE_MAX_BYTES', 4096)
+    monkeypatch.setattr(atomistic_mod, 'build_atomistic_model', lambda *a, **kw: model)
+    def forbidden(*a, **kw):
+        raise AssertionError('Rejected cache entry must not traverse its atoms')
+    monkeypatch.setattr('backend.core.memory_sizes.retained_bytes', forbidden)
+    assert build_atomistic_model_cached(make_minimal_design()) is model
+    assert cache_size() == 0
+    assert atomistic_cache.cache_bytes() == 0

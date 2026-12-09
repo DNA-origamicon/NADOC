@@ -1,4 +1,5 @@
 ---
+
 name: ux-overhaul
 description: "Approved-but-deferred UX flow work. User already chose the direction for each item — implement, don't re-question. Rank P2."
 metadata: 
@@ -8,6 +9,28 @@ metadata:
 ---
 
 # UX Overhaul — Approved Deferred Work
+
+## General cold-opening qualification — December 9, 2026
+
+Seven-design real-app corpus: fourteen final cold starts pass (<5 s through
+actual selection; display 1.12–3.43 s, selection 1.40–4.81 s). Use
+`scripts/benchmark_part_open.py` under validation_guard for future regressions.
+Extension-bearing parts use the existing silent worker: exact backbone beads
+first, measured atomic extension slabs later, native completion guarded by
+document/revision/preview identity. Completion scope is display-only, not a
+chemistry pass. Full worker histories retained with 64 MiB wire/expanded caps.
+64 backend + 11 frontend tests pass; details/limits in `docs/performance/part_open.md`.
+
+## Nvidia cold opening — December 9, 2026
+
+Three final fresh backend/browser/cache runs: 2.92–2.99 s visible-ready,
+3.43–3.48 s through real viewport selection (RTX 3080 Ti), versus 66.40 s baseline.
+Opening uses existing canonical base-level display plus lossless binary transport;
+exact native Corner/Join reconstruction and review continue silently afterward.
+Eventual displayed native poses matched the ordinary geometry response exactly;
+source file/history unchanged. GET /design no longer synchronously prewarms full
+history replay. Findings, edit proof and stale-response gates remain. Limits,
+failed intermediate runs, commands and coverage: [cold-open report](../docs/performance/part_open.md).
 
 ## Early welcome clicks acknowledged — December 8, 2026
 
