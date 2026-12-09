@@ -41,3 +41,12 @@ it('triangulates a two-high two-low contour with outward normals',()=>{
  }
  g.dispose()
 })
+it('uses exact tile-face samples for smooth interpolation without changing partition cells',()=>{
+ const source=fixture()
+ source.display_positions_nm=[[0,0,0],[1,0,0],[0,1,0],[0,0,1]]
+ source.display_intensity=[12,2,3,4];source.display_outside=[true,false,true,true]
+ const grid=adaptiveEMGrid(source)
+ expect(grid.positions).toBe(source.display_positions_nm)
+ expect(Array.from(grid.values)).toEqual([12,0,3,4])
+ expect(source.intensity[0]).toBe(100)
+})

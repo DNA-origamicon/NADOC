@@ -1,3 +1,4 @@
+import { enterAssemblyContext } from './helpers/assembly_context.js'
 import { test, expect } from '@playwright/test'
 import { copyFileSync, readFileSync } from 'node:fs'
 import path from 'node:path'
@@ -37,7 +38,7 @@ if (![2, 10, 30].includes(count)) throw new Error('Set NADOC_BIGO_CONTEXT_COUNT 
     for (const mode of ['unchanged', 'edited', 'unchanged-after-edit']) {
       console.log('BIGO_STAGE', count, mode, 'enter')
       await page.waitForFunction(() => !window.__NADOC_DBG__.store.getState().busy)
-      await page.locator('[title="Edit in assembly context"]:visible').first().click()
+      await enterAssemblyContext(page)
       await expect(page.locator('#assembly-edit-context-banner')).toBeVisible({ timeout: 120000 })
       const expectedName = await page.evaluate(async ({ mode, count }) => {
         const api = await import('/src/api/client.js')

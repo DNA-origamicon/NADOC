@@ -152,3 +152,70 @@ def test_cold_connectivity_matches_existing_qhull_and_fallback(monkeypatch):
     cells = interpolation._triangulate(points)
     assert set(cells.ravel()) == set(range(80))
     assert calls == [None, 'QJ Qbb Qc Q12']
+
+
+def test_tile_boundary_samples_close_hull_without_changing_cell_values():
+    boundary=[[x,y,z] for x in (0.,1.) for y in (0.,1.) for z in (0.,1.)]
+    source={'sampling':{'layout':'octree'},'sample_positions_nm':[[.5,.5,.5]],'intensity':[42.], 'outside':[True],
+            'interpolation_boundary':{'positions_nm':boundary,'intensity':[1.]*8,'outside':[True]*8}}
+    result=with_display_tetrahedra(source,arrays=True)
+    assert result['intensity']==[42.]
+    assert len(result['display_positions_nm'])==9
+    assert result['display_intensity'][0]==42.
+    vertices=result['display_positions_nm'][result['display_tetrahedra']]
+    volume=np.abs(np.linalg.det(vertices[:,1:]-vertices[:,:1])).sum()/6
+    assert volume==pytest.approx(1.)
+
+
+def test_smooth_cutoff_only_culls_cells_that_cannot_contribute(monkeypatch):
+    source = field()
+    full = with_display_tetrahedra(source, arrays=True)
+    filtered = with_display_tetrahedra(source, arrays=True, minimum=3)
+    np.testing.assert_array_equal(filtered['display_tetrahedra'], full['display_tetrahedra'])
+    # A masked hotspot cannot contribute. No triangulation is needed for an
+    # entirely dark tile, but the original intensity/mask remain available.
+    source['outside'][0] = False
+    monkeypatch.setattr(interpolation._connectivity, 'get', lambda _: pytest.fail('dark tile triangulated'))
+    dark = with_display_tetrahedra(source, arrays=True, minimum=3)
+    assert dark['display_tetrahedra'].shape == (0, 4)
+    assert dark['intensity'] == [100, 1, 1, 1]
+    assert dark['outside'] == [False, True, True, True]
+
+
+def test_cutoff_keeps_exact_boundary_hotspot_and_rechecks_changed_threshold():
+    source = dict(sampling={'layout': 'octree'}, sample_positions_nm=[[.5, .5, .5]],
+        intensity=[1.], outside=[True], interpolation_boundary={
+            'positions_nm': [[x,y,z] for x in (0.,1.) for y in (0.,1.) for z in (0.,1.)],
+            'intensity': [20.] + [1.]*7, 'outside': [True]*8})
+    full = with_display_tetrahedra(source, arrays=True)
+    bright = with_display_tetrahedra(source, arrays=True, minimum=3)
+    expected = full['display_tetrahedra'][np.any(full['display_tetrahedra'] == 1, axis=1)]
+    np.testing.assert_array_equal(bright['display_tetrahedra'], expected)
+    assert len(bright['display_tetrahedra']) > 0
+    assert not len(with_display_tetrahedra(source, arrays=True, minimum=20)['display_tetrahedra'])
+    np.testing.assert_array_equal(with_display_tetrahedra(source, arrays=True)['display_tetrahedra'], full['display_tetrahedra'])
+
+
+def test_large_lattice_connectivity_preserves_hull_nodes_and_affine_fields():
+    axis = np.linspace(-3., 5., 12)
+    points = np.stack(np.meshgrid(axis, axis, axis, indexing='ij'), axis=-1).reshape(-1, 3)
+    cells = interpolation._triangulate(points)
+    vertices = points[cells]
+    determinant = np.linalg.det(vertices[:, 1:] - vertices[:, :1])
+    assert np.all(np.isfinite(determinant) & (determinant != 0))
+    assert set(cells.ravel()) == set(range(len(points)))
+    assert np.abs(determinant).sum()/6 == pytest.approx(8**3, rel=1e-10)
+    values = 3 + points @ np.array([2., -1., .5])
+    # Every cell reproduces an independent affine field throughout its interior.
+    weights = np.array([.1, .2, .3, .4])
+    np.testing.assert_allclose(values[cells] @ weights,
+                               3 + np.einsum('i,nij->nj', weights, vertices) @ [2., -1., .5], atol=1e-12)
+
+
+def test_prepared_connectivity_reuses_mesh_but_not_previous_cutoff(monkeypatch):
+    source = field()
+    cells = with_display_tetrahedra(source, arrays=True)['display_tetrahedra']
+    monkeypatch.setattr(interpolation._connectivity, 'get', lambda _: pytest.fail('prepared mesh rebuilt'))
+    assert len(with_display_tetrahedra(source, arrays=True, minimum=3, connectivity=cells)['display_tetrahedra']) == 1
+    assert not len(with_display_tetrahedra(source, arrays=True, minimum=100, connectivity=cells)['display_tetrahedra'])
+    assert len(with_display_tetrahedra(source, arrays=True, minimum=3, connectivity=cells)['display_tetrahedra']) == 1

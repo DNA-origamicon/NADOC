@@ -8,6 +8,8 @@ router = APIRouter()
 class ReplaceSourcesRequest(BaseModel):
     instance_ids: list[str] = Field(min_length=1)
     content: str
+    expected_content: str | None = None
+    expected_assembly_id: str | None = None
 
 
 def update_instance_source(instance_id, body):
@@ -29,6 +31,21 @@ def update_instance_sources(instance_ids, body, *, source=None, expected_revisio
         raise ValueError('Provide both a captured assembly and its revision')
     if source is None:
         assembly_state.get_or_404()
+    from backend.api import assembly as api
+    from backend.core.models import Design
+    if getattr(body, 'expected_assembly_id', None) is not None and source.id != body.expected_assembly_id:
+        raise HTTPException(409, detail='The assembly changed. The part draft is retained.')
+    if getattr(body, 'expected_content', None) is not None:
+        expected = Design.from_json(body.expected_content)
+        replacement = Design.from_json(body.content)
+        current = [api._load_design_from_source(i.source, api._assembly_source_path(source))
+                   for i in source.instances if i.id in instance_ids]
+        if len(current) != len(instance_ids):
+            raise HTTPException(409, detail='An edited part was removed. The draft is retained.')
+        if all(part == replacement for part in current):
+            return source
+        if any(part != expected for part in current):
+            raise HTTPException(409, detail='The part source changed elsewhere. The draft is retained.')
     request = ReplaceSourcesRequest(instance_ids=instance_ids, content=body.content)
     candidate = replace_sources(source, request)
     candidate = record_result(source, candidate, op_kind='assembly-replace-sources',

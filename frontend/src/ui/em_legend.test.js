@@ -26,3 +26,34 @@ it('external color changes update the legend without publishing a feedback loop'
  legend.dispose();legend=null
  expect(document.querySelector('#em-scale')).toBeNull()
 })
+it.each(['hi','lo'])('previews the %s bound locally and publishes once on release',which=>{
+ const scene=new THREE.Scene();legend=initEMLegend(scene)
+ const track=document.querySelector('#em-scale-track')
+ track.getBoundingClientRect=()=>({top:0,height:300})
+ const initial=loadEMColors(),events=[]
+ const changed=e=>events.push(e.detail)
+ window.addEventListener('nadoc:em-colors',changed)
+ try{
+  document.querySelector(`#em-scale-handle-${which}`).dispatchEvent(new MouseEvent('pointerdown'))
+  for(const clientY of [100,150,180])window.dispatchEvent(new MouseEvent('pointermove',{clientY}))
+  expect(loadEMColors()).toEqual(initial)
+  expect(events).toHaveLength(0)
+  window.dispatchEvent(new MouseEvent('pointerup'))
+  expect(events).toHaveLength(1)
+  expect(loadEMColors()[which==='hi'?'maximum':'colorMinimum']).toBeCloseTo(10**.2)
+  window.dispatchEvent(new MouseEvent('pointermove',{clientY:200}))
+  window.dispatchEvent(new MouseEvent('pointerup'))
+  expect(events).toHaveLength(1)
+ }finally{window.removeEventListener('nadoc:em-colors',changed)}
+})
+it.each(['pointercancel','blur','dispose'])('abandons an unfinished drag on %s',ending=>{
+ const scene=new THREE.Scene();legend=initEMLegend(scene)
+ document.querySelector('#em-scale-track').getBoundingClientRect=()=>({top:0,height:300})
+ const initial=loadEMColors()
+ document.querySelector('#em-scale-handle-hi').dispatchEvent(new MouseEvent('pointerdown'))
+ window.dispatchEvent(new MouseEvent('pointermove',{clientY:150}))
+ if(ending==='dispose'){legend.dispose();legend=null}else window.dispatchEvent(new Event(ending))
+ window.dispatchEvent(new MouseEvent('pointerup'))
+ expect(loadEMColors()).toEqual(initial)
+ if(legend)expect(document.querySelector('#em-scale-max').value).toBe('100.00')
+})

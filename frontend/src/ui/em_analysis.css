@@ -38,3 +38,9 @@
 #em-analysis-panel [data-status] { margin:10px 0 0; }
 #em-analysis-panel .em-run > [data-run] { flex:2 1 0; white-space:nowrap; }
 #em-analysis-panel .em-footer > button { white-space:nowrap; }
+
+#em-analysis-panel .em-secondary { margin-top:8px; }
+#em-analysis-panel .em-secondary button { flex:1; }
+#em-analysis-panel [data-progress] { width:100%; margin-top:10px; accent-color:var(--color-accent-primary,#58a6ff); }
+#em-analysis-panel [data-progress-label] { margin:4px 0; overflow-wrap:anywhere; }
+#em-analysis-panel summary { cursor:pointer; }

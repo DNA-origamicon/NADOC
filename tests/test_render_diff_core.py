@@ -312,3 +312,23 @@ def test_cluster_motion_with_unchanged_residue_poses_requires_native_geometry():
     assert source.nucleotide_transforms == moved.nucleotide_transforms
     assert not _diff_is_cluster_only(source, moved)
     assert _topology_diff_field(source, moved) == 'nucleotide_transforms'
+
+
+def test_three_prime_append_and_truncation_keep_common_domain_metadata():
+    before = _strand_occupancy(_occ_design([_strand("s0", [_dom("h0"), _dom("h1"), _dom("h2")])]))
+    after = _strand_occupancy(_occ_design([_strand("s0", [_dom("h0"), _dom("h1"), _dom("h2"), _dom("tail")])]))
+    assert set(_local_changed_helices(before, after)) == {"h2", "tail"}
+    assert set(_local_changed_helices(after, before)) == {"h2", "tail"}
+
+
+def test_five_prime_append_reships_shifted_domain_ordinals():
+    before = _strand_occupancy(_occ_design([_strand("s0", [_dom("h0"), _dom("h1"), _dom("h2")])]))
+    after = _strand_occupancy(_occ_design([_strand("s0", [_dom("tail"), _dom("h0"), _dom("h1"), _dom("h2")])]))
+    assert set(_local_changed_helices(before, after)) == {"h0", "h1", "h2", "tail"}
+
+
+def test_three_prime_append_keeps_unchanged_five_prime_extension_anchor():
+    ext = StrandExtension(id="e0", strand_id="s0", end="five_prime", sequence="TTTT")
+    before = _strand_occupancy(_occ_design([_strand("s0", [_dom("h0"), _dom("h1"), _dom("h2")])], extensions=[ext]))
+    after = _strand_occupancy(_occ_design([_strand("s0", [_dom("h0"), _dom("h1"), _dom("h2"), _dom("tail")])], extensions=[ext]))
+    assert set(_local_changed_helices(before, after)) == {"h0", "h2", "tail", "__ext_e0"}

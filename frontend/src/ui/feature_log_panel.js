@@ -1,5 +1,6 @@
 import { createFeatureLogSelection } from './feature_log_selection.js'
 import { deleteFeatureSelection } from './feature_selection_delete.js'
+import { setDisclosureIcon } from './primitives/disclosure.js'
 import { createFeatureScrubRail, featureLogScrollContainer } from './feature_scrub_rail.js'
 import { isNativeRevoluteFeature } from '../app/revolute_history_editor.js'
 import { canEditAtCursor, isLatestHistory, restoreHistoryForEdit } from './feature_edit_cursor.js'
@@ -1219,12 +1220,8 @@ export function initFeatureLogPanel(store, { api, onHighlightFeatures, onEditFea
 
         const chevron = document.createElement('span')
         chevron.dataset.flAction = 'expand'
-        // Header sits BELOW its sub-rows when expanded (it represents the
-        // cluster's POST-state — all children applied — which by the slider's
-        // top-to-bottom = earlier-to-later convention belongs at the bottom of
-        // the cluster's section). So the open chevron points UP toward the
-        // sub-rows above.
-        chevron.textContent = isExpanded ? '▲' : '▶'
+        // Children retain their chronological placement; disclosure follows the shared state convention.
+        setDisclosureIcon(chevron, isExpanded)
         chevron.style.cssText = 'flex-shrink:0;color:#8b949e;cursor:pointer;font-size:9px;width:10px;text-align:center'
         chevron.title = isExpanded ? 'Collapse Fine Routing' : 'Expand Fine Routing'
         chevron.addEventListener('click', e => {

@@ -1,3 +1,7 @@
+import { bindDimensionPicking, pickDimension } from './dimension_picking.js'
+import { beforeSceneRender } from './before_scene_render.js'
+import { dimensionLayout } from './dimension_layout.js'
+import { dimensionExtremes, assemblyElementBases } from './selection_dimensions.js'
 /**
  * CAD-style Dimensions tool.
  *
@@ -13,6 +17,7 @@ import { icon } from '../ui/primitives/icon.js'
 
 const LIVE_COLOR = 0x00e5ff
 const RECORDED_COLOR = 0x58a6ff
+const SELECTED_COLOR = 0xffd166
 
 export function dimensionDistance(a, b) {
   return a && b ? a.distanceTo(b) : null
@@ -31,7 +36,7 @@ function _makeLabel(text, color) {
   canvas.width = 256
   canvas.height = 64
   const ctx = canvas.getContext?.('2d')
-  if (!ctx) return { sprite: null, setText() {}, dispose() {} }
+  if (!ctx) return { sprite: null, setText() {}, setColor() {}, dispose() {} }
   const texture = new THREE.CanvasTexture(canvas)
   texture.colorSpace = THREE.SRGBColorSpace
   const material = new THREE.SpriteMaterial({ map: texture, transparent: true, depthTest: false })
@@ -39,7 +44,9 @@ function _makeLabel(text, color) {
   sprite.renderOrder = 1001
   sprite.scale.set(5.6, 1.4, 1)
 
+  let currentText = text
   function setText(next) {
+    currentText = next
     ctx.clearRect(0, 0, canvas.width, canvas.height)
     ctx.fillStyle = 'rgba(10,18,30,.88)'
     ctx.strokeStyle = color
@@ -59,6 +66,7 @@ function _makeLabel(text, color) {
   return {
     sprite,
     setText,
+    setColor(next) { color = next; setText(currentText) },
     dispose() { texture.dispose(); material.dispose() },
   }
 }
@@ -66,12 +74,14 @@ function _makeLabel(text, color) {
 function _makeVisual(scene, a, b, colorHex) {
   const root = new THREE.Group()
   root.userData.isDimension = true
-  const geometry = new THREE.BufferGeometry().setFromPoints([a, b])
+  root.userData.dimensionSelected = false
+  const geometry = new THREE.BufferGeometry().setFromPoints(Array.from({ length: 10 }, () => new THREE.Vector3()))
   const material = new THREE.LineBasicMaterial({
     color: colorHex, linewidth: 2, depthTest: false, transparent: true, opacity: 0.95,
   })
-  const line = new THREE.Line(geometry, material)
+  const line = new THREE.LineSegments(geometry, material)
   line.renderOrder = 1000
+  line.frustumCulled = false
   root.add(line)
 
   const cssColor = `#${colorHex.toString(16).padStart(6, '0')}`
@@ -80,10 +90,6 @@ function _makeVisual(scene, a, b, colorHex) {
   scene.add(root)
 
   function update(nextA, nextB) {
-    const pos = line.geometry.getAttribute('position')
-    pos.setXYZ(0, nextA.x, nextA.y, nextA.z)
-    pos.setXYZ(1, nextB.x, nextB.y, nextB.z)
-    pos.needsUpdate = true
     const distance = nextA.distanceTo(nextB)
     label.sprite?.position.copy(nextA).add(nextB).multiplyScalar(0.5)
     label.setText(`${distance.toFixed(3)} nm`)
@@ -94,6 +100,33 @@ function _makeVisual(scene, a, b, colorHex) {
   return {
     root,
     update,
+    layout(row, camera, width, height) {
+      // Keep the offset rails at the model's depth, not beside the camera's
+      // near plane where a delayed upload magnifies panning and float error.
+      const depth = (row.worldA.clone().project(camera).z + row.worldB.clone().project(camera).z) / 2
+      const world = (x, y) => new THREE.Vector3(x / width * 2 - 1, 1 - y / height * 2, depth).unproject(camera)
+      const ra = world(row.railA, row.railY), rb = world(row.railB, row.railY)
+      const points = [row.worldA, ra, ra, rb, rb, row.worldB,
+        world(row.railA, row.railY - 4), world(row.railA, row.railY + 4),
+        world(row.railB, row.railY - 4), world(row.railB, row.railY + 4)]
+      const pos = geometry.getAttribute('position')
+      points.forEach((point, index) => pos.setXYZ(index, point.x, point.y, point.z))
+      pos.needsUpdate = true
+      if (label.sprite) {
+        label.sprite.position.copy(world(row.label.x, row.label.y))
+        label.sprite.scale.set(world(row.labelWidth, 0).distanceTo(world(0, 0)),
+          world(0, row.labelHeight).distanceTo(world(0, 0)), 1)
+        label.sprite.frustumCulled = false
+        label.sprite.updateMatrixWorld()
+      }
+    },
+    setSelected(selected) {
+      if (root.userData.dimensionSelected === selected) return
+      const color = selected ? SELECTED_COLOR : colorHex
+      material.color.setHex(color)
+      label.setColor(`#${color.toString(16).padStart(6, '0')}`)
+      root.userData.dimensionSelected = selected
+    },
     setVisible(visible) { root.visible = visible },
     dispose() {
       root.parent?.remove(root)
@@ -121,6 +154,8 @@ export function initDimensionsTool({
   const arrow = document.getElementById('dimensions-arrow')
   const hint = document.getElementById('dimensions-hint')
   const list = document.getElementById('dimensions-list')
+  const textSize = document.getElementById('dimensions-text-size')
+  const textSizeValue = document.getElementById('dimensions-text-size-value')
   const recordButton = document.getElementById('dimensions-record')
   const recordWrap = document.getElementById('dimensions-record-wrap')
   const clearButton = document.getElementById('dimensions-clear')
@@ -133,6 +168,51 @@ export function initDimensionsTool({
   let nextId = 1
   let assemblyHandles = null
   let disposed = false
+  let layoutSignature = null
+  let selectedId = null, layoutRows = [], lastCamera = camera
+  let textScale = 1
+  try {
+    const value = Number(localStorage.getItem('nadoc.dimensionTextSize'))
+    if (value >= 75 && value <= 250) textScale = value / 100
+  } catch { /* Preferences are optional when browser storage is unavailable. */ }
+  function updateTextSize() {
+    if (textSize) textSize.value = String(Math.round(textScale * 100))
+    if (textSizeValue) textSizeValue.textContent = `${Math.round(textScale * 100)}%`
+  }
+  function onTextSize() {
+    const value = Number(textSize.value)
+    if (!Number.isFinite(value)) return
+    textScale = Math.max(75, Math.min(250, value)) / 100
+    try { localStorage.setItem('nadoc.dimensionTextSize', String(textScale * 100)) } catch { /* Optional preference. */ }
+    updateTextSize(); _layoutDimensions(true, lastCamera)
+  }
+  updateTextSize()
+  textSize?.addEventListener('input', onTextSize)
+
+  function syncSelection() {
+    const items = [live, ...records].filter(Boolean)
+    if (!items.some(item => item.id === selectedId)) selectedId = null
+    for (const item of items) item.visual.setSelected(item.id === selectedId)
+    for (const row of list.querySelectorAll('.dimensions-row')) {
+      const selected = row.dataset.dimensionId === selectedId
+      row.classList.toggle('dimensions-row--selected', selected)
+      row.querySelector('.dimensions-row__main')?.setAttribute('aria-pressed', String(selected))
+    }
+  }
+  function selectDimension(id) {
+    if (![live, ...records].some(item => item?.id === id)) return
+    selectedId = id
+    // Reveal the card without starting assembly gizmos or replacing a live item.
+    rightSidebar?.open?.('properties', { replaceIfFull: true })
+    collapsed = false
+    body.style.display = ''
+    heading.setAttribute('aria-expanded', 'true')
+    arrow?.classList.remove('is-collapsed')
+    setSectionCollapsed('right', 'dimensions-section', false)
+    syncSelection()
+    const row = [...list.querySelectorAll('.dimensions-row')].find(row => row.dataset.dimensionId === id)
+    row?.scrollIntoView?.({ block: 'nearest' })
+  }
 
   function _isAssembly() { return Boolean(store.getState().assemblyActive) }
   function _removeLive() {
@@ -179,8 +259,10 @@ export function initDimensionsTool({
     row.className = `dimensions-row${isLive ? ' dimensions-row--live' : ''}`
     row.dataset.dimensionId = String(item.id)
 
-    const main = document.createElement('div')
+    const main = document.createElement('button')
+    main.type = 'button'
     main.className = 'dimensions-row__main'
+    main.addEventListener('click', () => selectDimension(item.id))
     const name = document.createElement('div')
     name.className = 'dimensions-row__name'
     name.textContent = item.name
@@ -211,14 +293,37 @@ export function initDimensionsTool({
         _renderList()
       } else _removeRecord(item.id)
     })
+    row.addEventListener('click', event => { if (!event.target.closest('button')) selectDimension(item.id) })
     row.append(main, eye, remove)
     return row
   }
 
+  function _layoutDimensions(force = false, renderCamera = camera) {
+    if (disposed) return
+    const rect = canvas.getBoundingClientRect()
+    if (!rect.width || !rect.height) return
+    lastCamera = renderCamera
+    renderCamera.updateMatrixWorld()
+    const signature = [...renderCamera.matrixWorld.elements, ...renderCamera.projectionMatrix.elements, rect.width, rect.height].join(',')
+    if (force !== true && signature === layoutSignature) return
+    layoutSignature = signature
+    const project = point => {
+      const p = point.clone().project(renderCamera)
+      return { x: (p.x + 1) * rect.width / 2, y: (1 - p.y) * rect.height / 2 }
+    }
+    const items = [live, ...records].filter(item => item?.visible)
+    const rows = dimensionLayout(items.map(item => ({ id: item.id, distance: dimensionDistance(item.a, item.b),
+      a: project(item.a), b: project(item.b), worldA: item.a, worldB: item.b, visual: item.visual })), rect.width, rect.height, textScale)
+    layoutRows = rows
+    for (const row of rows) row.visual.layout(row, renderCamera, rect.width, rect.height)
+  }
+
   function _renderList() {
+    _layoutDimensions(true)
     list.replaceChildren()
     if (live) list.appendChild(_row(live, true))
-    for (const record of records) list.appendChild(_row(record))
+    for (const record of [...records].sort((a, b) => dimensionDistance(b.a, b.b) - dimensionDistance(a.a, a.b))) list.appendChild(_row(record))
+    syncSelection()
     if (!live && records.length === 0) {
       const empty = document.createElement('div')
       empty.className = 'dimensions-empty'
@@ -338,7 +443,7 @@ export function initDimensionsTool({
       _disposeAssemblyHandles()
       _removeLive()
       _syncPartSelection()
-      if (hint) hint.textContent = 'Select exactly two individual bases using Base or Ends, then click Measure.'
+      if (hint) hint.textContent = 'Press D with two elements selected to measure nearest and farthest bases. Two individual bases give one dimension.'
     }
     _renderList()
   }
@@ -352,7 +457,7 @@ export function initDimensionsTool({
   }
 
   function open() {
-    rightSidebar?.open?.('properties')
+    rightSidebar?.open?.('properties', { replaceIfFull: true })
     collapsed = false
     _applyCollapse()
   }
@@ -362,16 +467,42 @@ export function initDimensionsTool({
     _applyCollapse()
   }
 
-  function record() {
-    const source = live ?? pending
-    if (!source) return false
+  function recordSelection() {
+    const state = store.getState()
+    const refs = state.selection?.items ?? []
+    if (!state.assemblyActive && refs.length !== 2) return false
+    const individual = !state.assemblyActive && refs.every(ref => ref.kind === 'base' || ref.kind === 'end')
+    const groups = state.assemblyActive ? assemblyElementBases(state, assemblyRenderer)
+      : selectionManager.getSelectedElementBases?.() ?? []
+    if (!groups.length) return false
+    const sources = dimensionExtremes(groups, { individual })
+    if (!sources.length) {
+      showToast('Select two elements containing DNA bases to measure.', { type: 'info' })
+      return false
+    }
+    if (state.assemblyActive) { _disposeAssemblyHandles(); _removeLive() }
+    saved.change(sources.map(source => serialize(_recordSource(source, false))).reverse())
+    if (individual) selectionManager.clearSelectedIndividualBases?.()
+    _clearPending()
+    _renderList()
+    return true
+  }
+
+  function _recordSource(source, persist = true) {
     const snapshot = {
-      id: crypto.randomUUID(), name: `Dimension ${nextId++}`,
+      id: crypto.randomUUID(), name: source.name ?? `Dimension ${nextId++}`,
       a: source.a.clone(), b: source.b.clone(), labels: [...source.labels], visible: true,
     }
     snapshot.visual = _makeVisual(scene, snapshot.a, snapshot.b, RECORDED_COLOR)
     records.unshift(snapshot)
-    saved.change([serialize(snapshot)])
+    if (persist) saved.change([serialize(snapshot)])
+    return snapshot
+  }
+
+  function record() {
+    const source = live ?? pending
+    if (!source) return false
+    _recordSource({ ...source, name: null })
     if (!_isAssembly()) {
       selectionManager.clearSelectedIndividualBases?.()
       _clearPending()
@@ -386,6 +517,7 @@ export function initDimensionsTool({
     _clearPending()
     for (const record of records) record.visual.dispose()
     records = []
+    selectedId = null
     _renderList()
   }
 
@@ -398,6 +530,18 @@ export function initDimensionsTool({
   heading.addEventListener('keydown', _onHeadingKey)
   recordButton?.addEventListener('click', record)
   clearButton?.addEventListener('click', clear)
+
+  const removePicking = bindDimensionPicking(canvas, event => {
+    _layoutDimensions(false, lastCamera)
+    const rect = canvas.getBoundingClientRect()
+    return pickDimension(layoutRows, {x: event.clientX - rect.left, y: event.clientY - rect.top})
+  }, selectDimension)
+
+  const removeBeforeRender = beforeSceneRender(scene, (_renderer, _scene, activeCamera) => _layoutDimensions(false, activeCamera))
+  controls.addEventListener?.('change', _layoutDimensions)
+  const resizeObserver = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => _layoutDimensions())
+  resizeObserver?.observe(canvas)
+  window.addEventListener('resize', _layoutDimensions)
 
   const unsubscribe = store.subscribe((next, prev) => {
     if (next.assemblyActive !== prev.assemblyActive) {
@@ -433,7 +577,7 @@ export function initDimensionsTool({
   _renderList()
 
   return {
-    open, close, record, clear,
+    open, close, record, recordSelection, clear,
     reset: () => { clear({ persist: false }); saved.reload() },
     isActive: () => !collapsed,
     getMeasurements: () => [live, ...records].filter(Boolean).map(item => ({
@@ -451,6 +595,12 @@ export function initDimensionsTool({
     dispose() {
       if (disposed) return
       disposed = true
+      removePicking()
+      textSize?.removeEventListener('input', onTextSize)
+      removeBeforeRender()
+      controls.removeEventListener?.('change', _layoutDimensions)
+      resizeObserver?.disconnect()
+      window.removeEventListener('resize', _layoutDimensions)
       saved.dispose()
       clear({ persist: false })
       _disposeAssemblyHandles()

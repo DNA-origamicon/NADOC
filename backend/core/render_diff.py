@@ -325,9 +325,23 @@ def _local_changed_helices(before: dict, after: dict) -> list[str] | None:
             for previous, current in zip(old[1], new[1], strict=True):
                 if previous != current:
                     helices.update((previous[0], current[0]))
+        elif (old and new and old[0] == new[0] and old[1] and new[1]
+              and old[1][:min(len(old[1]), len(new[1]))] == new[1][:min(len(old[1]), len(new[1]))]):
+            # A 3′ append/truncation retains every common domain ordinal. Only
+            # the suffix and old/new terminal flags change. A 5′ insertion still
+            # takes the conservative branch below because all ordinals shift.
+            common = min(len(old[1]), len(new[1]))
+            helices.update(domain[0] for domain in old[1][common:] + new[1][common:])
+            helices.update((old[1][-1][0], new[1][-1][0]))
         else:
             # Splits, merges, insertion/removal and strand-type changes can
             # change domain_index/strand_id on all downstream nucleotides.
             helices |= before["helices"].get(sid, frozenset())
             helices |= after["helices"].get(sid, frozenset())
+    for eid in affected_ext_ids:
+        ext = after["ext"][eid]
+        for signature in (b_sig.get(ext["strand_id"]), a_sig.get(ext["strand_id"])):
+            if signature and signature[1]:
+                anchor = signature[1][0 if ext["end"] == "five_prime" else -1]
+                helices.add(anchor[0])
     return list(helices) + [f"__ext_{eid}" for eid in affected_ext_ids]

@@ -489,7 +489,8 @@ export function initKeyboardShortcuts(deps) {
 
   registerShortcut({
     key: 'd', ctrl: false, shift: false,
-    description: 'Open Dimensions',
+    description: 'Measure selection / open Dimensions',
+    noRepeat: true,
     blockedInInput: true,
     handler(e) {
       e.preventDefault()
@@ -502,6 +503,7 @@ export function initKeyboardShortcuts(deps) {
         return
       }
       dimensionsTool?.open?.()
+      dimensionsTool?.recordSelection?.()
     },
   })
 

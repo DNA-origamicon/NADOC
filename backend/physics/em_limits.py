@@ -1,7 +1,7 @@
 """Resource admission for the bounded full-wave assembly workflow."""
 import numpy as np
 
-MAX_PARTICLES = 64
+MAX_PARTICLES = 1024
 MAX_SOLVE_BYTES = 4 * 1024**3
 
 

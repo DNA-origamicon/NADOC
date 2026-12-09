@@ -136,7 +136,7 @@ def publish_candidate(candidate: Assembly, *, source: Assembly, expected_revisio
             # back, just as ordinary seek does; these fields are not authoring.
             candidate = candidate.model_copy(update={'instances': [
                 instance.model_copy(update={key: value for key, value in s.display_state.get(instance.id, {}).items()
-                                            if key in {'visible', 'representation'}})
+                                            if key in {'visible', 'representation', 'coloring_mode'}})
                 for instance in candidate.instances]})
         if record_undo:
             s.history.append(source.model_copy(deep=True))
@@ -352,7 +352,7 @@ def close_session() -> None:
 
 
 def remember_instance_display(
-    instance_id: str, *, representation: str | None = None, visible: bool | None = None
+    instance_id: str, *, representation: str | None = None, visible: bool | None = None, coloring_mode: str | None = None
 ) -> None:
     """Record a per-instance display preference that survives seek scrubbing.
 
@@ -369,6 +369,8 @@ def remember_instance_display(
             entry["representation"] = representation
         if visible is not None:
             entry["visible"] = visible
+        if coloring_mode is not None:
+            entry["coloring_mode"] = coloring_mode
         ds[instance_id] = entry
 
 

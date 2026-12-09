@@ -95,3 +95,15 @@ def test_array_slab_authority_rejects_corrupted_placements(field, value, message
     arrays[field][3] = value
     with pytest.raises(NativePlacementError, match=message):
         native_slab_poses_for_arrays(arrays)
+
+
+@pytest.mark.parametrize('kind', ['straight', 'bend', 'twist', 'sweep', 'partial'])
+def test_selected_native_columns_and_axes_equal_full_output(kind):
+    from backend.core.deformation import deformed_helix_axes
+    design = _design(kind)
+    selected = frozenset([design.helices[-1].id])
+    full = _compact_geometry_for_design(design)
+    partial = native_compact_geometry(design, helix_ids=selected)
+    assert geometry_arrays_to_lists(partial) == {h: v for h, v in full.items() if h in selected}
+    assert deformed_helix_axes(design, helix_ids=selected) == [
+        a for a in deformed_helix_axes(design) if a['helix_id'] in selected]

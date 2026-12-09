@@ -3,7 +3,7 @@ import { initSidebarStack } from './sidebar_stack.js'
 export function initLeftSidebar({ store, photoMode, getAvailableWidth = null }) {
   const controller = initSidebarStack({
     side: 'left', labels: { 'feature-log': 'Feature log', dynamics: 'Simulations', scene: 'Animation', photo: 'Appearance', plates: 'Plates & tubes' },
-    panePrefix: 'tab-content-', defaultTab: 'feature-log', defaultCollapsed: true,
+    panePrefix: 'tab-content-', defaultTab: 'feature-log', defaultCollapsed: false, restoreLayout: false,
     storageKey: 'nadoc.leftSidebar.v3', legacyKeys: ['nadoc.leftSidebar.v2', 'nadoc.leftSidebar.v1'], getAvailableWidth,
     titleSuffix: type => type === 'photo' ? (photoMode?.mode?.isActive?.() ? ' · On' : ' · Off') : '',
     onChange({ collapsed, openPanels }) {

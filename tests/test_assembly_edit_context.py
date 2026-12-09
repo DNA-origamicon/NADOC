@@ -306,3 +306,27 @@ def test_native_name_edit_acknowledges_only_its_revision_step():
         assert response['geometry_unchanged'] is True
         saved = context.save(context.SaveEdit(finish=True, geometry_revision=response['revision']))
         assert saved['geometry_reusable'] is True
+
+
+def test_deferred_part_update_conflicts_retries_and_native_replay():
+    from backend.api.assembly_source_update_command import ReplaceSourcesRequest, update_instance_sources
+    original, part = assembly()
+    edit()
+    changed = state.get_or_404()
+    request = ReplaceSourcesRequest(instance_ids=[original.instances[0].id], content=changed.to_json(),
+                                    expected_content=part.to_json(), expected_assembly_id=original.id)
+    updated = update_instance_sources(request.instance_ids, request)
+    assert updated.instances[1].source == original.instances[1].source
+    assert update_instance_sources(request.instance_ids, request) == updated
+    assert verify(Assembly.from_json(updated.to_json()))['status'] == 'verified'
+    proof = assess_part_history(Design.from_json(changed.to_json()), execute=part_proof_commands.execute,
+                                dependencies=part_proof_commands.dependencies)
+    assert proof['status'] == 'verified', proof
+    request.expected_assembly_id = 'different'
+    with pytest.raises(HTTPException, match='assembly changed'):
+        update_instance_sources(request.instance_ids, request)
+    request.expected_assembly_id = original.id
+    request.content = part.to_json()
+    with pytest.raises(HTTPException, match='source changed'):
+        update_instance_sources(request.instance_ids, request)
+    assert assembly_state.get_or_404() == updated

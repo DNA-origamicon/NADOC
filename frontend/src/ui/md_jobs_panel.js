@@ -1,3 +1,4 @@
+import { setDisclosureIcon } from './primitives/disclosure.js'
 import { initClusterJobConnection, jobClusterName, jobClusterLabel, jobWizardTarget } from './cluster_job_connection.js'
 import { beginMdPreparationProgress } from './md_preparation_progress.js'
 import { syncWizardClusterSelection, paintClusterSelection } from './wizard_cluster_selection.js'
@@ -4415,7 +4416,7 @@ export function initMdJobsPanel({ submodel = null, mdDisplayController = null, g
   resumeHistToggle?.addEventListener('click', () => {
     _resumeHistOpen = !_resumeHistOpen
     if (resumeHistEl) resumeHistEl.style.display = _resumeHistOpen ? '' : 'none'
-    if (resumeHistArrow) resumeHistArrow.textContent = _resumeHistOpen ? '▾' : '▸'
+    if (resumeHistArrow) setDisclosureIcon(resumeHistArrow, _resumeHistOpen)
   })
 
   // Resume opens the same review card used to submit (in resume mode) so the user

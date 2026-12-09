@@ -1,13 +1,55 @@
 # Edit in assembly context
 
-Select an instance in an assembly and choose **Edit in assembly context** from
-its context menu or pencil button. NADOC switches to ordinary part tools in place,
+Right-click an instance in the viewport or parts list and choose **Edit in
+assembly context**. NADOC switches to ordinary part tools in place,
 with an isolated part document and the resident assembly meshes retained. There
 is no page navigation, document close, Welcome screen or assembly reconstruction.
 The camera and assembly frame change together to preserve the part's screen
 position. The compact banner names the edited part; its tooltip identifies the
 assembly, selected occurrence and shared-instance count. The feature sidebar
 and cadnano editor belong exclusively to that part document.
+
+The pencil button retains **Edit in separate tab**. The same option appears
+immediately below **Edit in assembly context** in the right-click menu. It opens
+an isolated ordinary part editor without a faded assembly backdrop, preserving
+the source's native feature history. Autosave and Save retain a full native draft
+in this browser's IndexedDB without rebuilding the assembly while editing.
+**Update all parts**, centered at the top of the assembly viewport, appears only
+when existing parts in that assembly have unapplied saved changes. It applies all
+pending drafts for this assembly and refreshes the viewport once. Each standalone
+draft updates its selected occurrence, preserving the separate-tab workflow's
+scope; context mode has the shared-source policy described below.
+
+While the originating assembly tab remains open, closing a part editor also
+applies that editor's latest completed autosave and rebuilds the assembly. This
+uses the editor window's closed state, not an asynchronous unload save; reloads
+and background tabs do not trigger publication. With autosave disabled, Save
+must retain the draft first. Edits not yet saved when a tab closes are not claimed
+as saved. If the assembly tab is closed too, retained drafts remain available via
+Update all parts after reopening the same assembly document in this browser.
+
+Updates validate the assembly identity and original source before publication.
+Conflicting source edits or failed requests leave the draft retained for retry;
+reopening its part editor restores the pending draft. Applying one saved revision
+never discards edits autosaved during the update. Native part histories and the
+recorded assembly source replacement remain independently replayable.
+
+Each parts-list entry starts as a compact line with a disclosure arrow, instance
+name, and bordered Hide/Show, Edit in separate tab, Duplicate and Remove buttons.
+Expand an entry to see its connectors and independent Representation and Coloring
+controls. Expansion is remembered per assembly/instance with sidebar preferences.
+Coloring defaults to **Follow assembly**; explicit per-instance choices survive
+global coloring changes, native save/reopen, and feature-history seeking. Unsupported
+color modes are disabled for the selected representation; a retained incompatible
+choice uses that representation's normal fallback while displayed.
+
+The part menu includes Full, Beads, Cylinders, Hull Prism, VDW / Space-fill,
+Ball & Stick, Stick, Quick Surface and Detailed Surface. mrDNA Coarse, mrDNA Fine
+and oxDNA are listed as **part tab only**, matching the existing simulation-input
+renderer limitation. Assembly loading preserves saved instance representations
+instead of resetting every part to Cylinders. Shared-source copies with different
+colors or atomistic/surface families use separate display buffers; geometry and
+source-part history remain unchanged.
 
 Assembly selection highlights a part without activating Move/Rotate. Start that
 tool explicitly when you want to change a placement.

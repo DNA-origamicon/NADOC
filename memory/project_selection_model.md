@@ -21,6 +21,76 @@ Detailed phase notes and historical evidence are preserved in
 archive only when investigating a past decision. The live entry-path matrix is
 [selection_behavior_matrix.md](selection_behavior_matrix.md).
 
+## Dimensions and modifier drill (2026-12-06)
+
+Dimensions expose a 75–250% text-size slider, remembered as a browser display
+preference. Text scale expands label bounds and lane spacing together. Plain
+left-clicks on viewport labels/rails/guides and keyboard/click selection of list
+buttons share one transient measurement ID and yellow highlight. Viewport picks
+reveal Properties and expand Dimensions without creating assembly gizmos. When
+another column will not fit, the explicit `replaceIfFull` reveal option reuses
+the nearest existing right-sidebar column. Ordinary sidebar opening is unchanged.
+`dimension_picking.js` owns hit testing and capture-phase click handling; middle
+pan, modified clicks and drags are not treated as dimension selection. Hidden
+dimensions do not participate in picking. Selection survives record refresh by
+ID and clears when the selected record disappears; molecular selection remains
+separate. Controls and pointer listeners are removed on disposal. Sizing/linked-selection
+validation: 38 focused unit tests, three browser workflows and all 29 smoke
+checks passed; owned scratch roots were removed. main.js LOC delta: 0.
+
+
+Dimension visuals use `dimension_layout.js` to stack screen-space rails and
+fixed-pixel labels in descending true-distance order. Guide lines retain the
+original base anchors; layout offsets never change saved measurement endpoints.
+Camera-control changes, a cached scene-before-render camera check, canvas resize,
+visibility and record edits relayout the
+visible set. Sidebar records also sort largest first. Pure lane regressions and
+the selection-dimension browser exercise cover spacing after camera zoom.
+Validation: 15 focused unit tests, both part/assembly browser regressions and
+29 smoke checks passed; owned browser scratch roots were removed. This layout
+change adds zero lines to main.js.
+Panning fix: rails/labels are translation-equivariant (never viewport-clamped),
+leaders end at the original world anchors, and offset rails use model depth.
+`before_scene_render.js` shares the existing strand-motion hook so geometry
+updates precede Three.js GPU uploads; per-object onBeforeRender is too late.
+The browser regression uses actual middle-button dragging and checks original
+anchors and centered labels at every intermediate pose. Panning-fix validation:
+20 focused unit tests, both browser regressions and 29 smoke checks passed;
+owned browser scratch roots were verified removed.
+
+
+
+D opens Dimensions and immediately records the closest and farthest base pairs
+between exactly two selected DNA elements. Two individual Base/End refs produce
+one dimension. The command resolves each element independently against live
+renderer matrices (including placement transforms), uses exact bounding-tree
+extrema, and persists ordinary dimension records with the existing visibility,
+delete and reload behavior. Unsupported selections without DNA bases do not
+produce invented endpoints. Assembly parts and overhangs resolve through their
+separate selection state; mesh-free shared sources use nucleotide coordinates.
+
+After default strand→base drilling, Ctrl/Cmd/Shift picks and hover use Base
+granularity for the held modifier gesture, including after toggling its last base
+off. Releasing modifiers, blur, document reset or explicitly changing the fixed
+level resets that transient policy. Exclusive overhang/extension filters retain
+precedence. No selection refs or fixed filter levels are rewritten to implement
+this latch. `modifier_base_drill.js` owns it; `selection_dimensions.js` resolves
+elements and extrema. Shared assembly measurements use source-local entry positions
+plus the live instance transform (shared mesh matrices can be placeholders).
+Flexible/linker keys recover membership from canonical geometry while retaining
+their live arc positions. Main composition root change for this feature: zero lines.
+
+Focused tests cover canonical gestures, exact extrema, transformed parts,
+mesh-free assembly sources and persistence. The isolated browser regression
+`selection_dimensions.spec.js` passes D/extrema, real default drill and Ctrl
+addition, single-pair D recording, assembly extrema/persistence and independent
+assembly history proof, with no console errors. Local sandbox
+networking prevented server readiness; the same test passed outside the sandbox
+and its temporary roots were removed. Dimensions now record versioned
+`dimensions-change` upserts/deletes in both hosts; D batches its two records into
+one undo step. Save/reopen, retry idempotence and snapshot-free replay pass in
+`test_dimensions_persistence.py`. The client retains the returned authoring log.
+
 ## Move/Rotate explicit Clear action (2026-11-21)
 
 The popup's Clear selection action cancels/restores its pending cluster preview,

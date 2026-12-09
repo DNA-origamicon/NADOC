@@ -1,3 +1,4 @@
+@import './disclosures.css';
 /**
  * NADOC component classes — token-driven UI primitives.
  *
@@ -371,6 +372,32 @@
 .ox-card__chevron { width: 12px; height: 12px; color: var(--color-text-dim); }
 .ox-card__title { flex: 1; }
 .ox-card__body { padding: 8px; }
+
+/* Shared card titles only: retain each card's existing layout and shell.
+   Important declarations supersede legacy inline title colors and host rules. */
+:is(.ox-card__header, .panel-section__header, .panel-section > h2,
+    .ui-card__header, .bench-card__header) {
+  font-family: var(--font-ui) !important;
+  font-size: var(--card-title-size) !important;
+  font-weight: var(--card-title-weight) !important;
+  color: var(--card-title-color) !important;
+  text-transform: none !important;
+  letter-spacing: normal !important;
+  background: var(--card-header-background) !important;
+}
+:is(.ox-card__header, .panel-section__header--clickable,
+    .panel-section > h2, .bench-card__header):hover {
+  background: var(--card-header-background-hover) !important;
+}
+.ox-card__title, .panel-section__title,
+.panel-section > h2 > .visualization-card-toggle {
+  font-family: inherit !important;
+  font-size: inherit !important;
+  font-weight: inherit !important;
+  color: inherit !important;
+  text-transform: inherit;
+  letter-spacing: inherit;
+}
 
 /* Smooth submenu reveal. Top-level dropdowns are controlled by hover and must
    appear immediately; reusing the modal fade briefly leaves them at opacity 0
@@ -1525,7 +1552,12 @@ body:has(#right-panel.locked-inactive) .toast {
 
 .dimensions-row:last-child { border-bottom: none; }
 .dimensions-row--live { box-shadow: inset 2px 0 0 #00e5ff; }
-.dimensions-row__main { min-width: 0; }
+.dimensions-text-size { display: flex; align-items: center; gap: 8px; font-size: 11px; margin: 8px 0; }
+.dimensions-text-size input { min-width: 0; flex: 1; }
+.dimensions-text-size output { min-width: 34px; text-align: right; }
+.dimensions-row--selected { background: rgba(255, 209, 102, .14); box-shadow: inset 2px 0 0 #ffd166; }
+.dimensions-row__main { min-width: 0; padding: 0; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
+.dimensions-row__main:focus-visible { outline: 1px solid #ffd166; outline-offset: 2px; }
 .dimensions-row__name { color: var(--color-text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dimensions-row__value { color: #00e5ff; font-variant-numeric: tabular-nums; margin-top: 1px; }
 .dimensions-row__button {

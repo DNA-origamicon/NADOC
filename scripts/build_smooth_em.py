@@ -39,7 +39,7 @@ def main():
                        str(SOURCES / 'volume.cpp'), '-o', str(binary)]
         else:
             command = [*shlex.split(os.environ.get('CXX', 'c++')), '-std=c++17', '-O3', '-ffp-contract=off',
-                       '-fPIC', '-shared', str(SOURCES / 'volume.cpp'), str(SOURCES / 'field.cpp'), '-o', str(binary)]
+                       '-fcx-limited-range', '-fPIC', '-shared', str(SOURCES / 'volume.cpp'), str(SOURCES / 'field.cpp'), '-o', str(binary)]
         subprocess.run(command, check=True, timeout=120)
         binary.replace(output)
     receipt = {'abi': 1, 'source_sha256': source_hash(), 'binary_sha256': hashlib.sha256(output.read_bytes()).hexdigest(),

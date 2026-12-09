@@ -9,6 +9,16 @@ metadata:
 
 # Bend/twist cluster scoping — LIVE REFERENCE
 
+## Overhang location overlay (2026-12-06)
+
+Location arrows now transport their lattice direction into each nucleotide's
+local helix frame, preserving perpendicularity through bending and the
+straight/deformed display interpolation. Paired straight/display normals retain
+frame roll; responses without straight geometry use tangent transport. Focused
+overlay and scene-sync tests pass. The isolated viewer check could not start:
+Playwright timed out waiting for its web server; the launcher verified scratch
+cleanup. Molecular geometry and authoring operations are unchanged.
+
 ## Routed-part preview and recorded metadata (2026-11-30)
 
 Native preview strand DTOs carry `loops: []`; the JavaScript closed schema admits

@@ -1,0 +1,35 @@
+/* Shared web chevrons only. Preserve existing card and control styling. */
+:root {
+  --disclosure-size: 16px;
+  --disclosure-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m9 18 6-6-6-6' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+:is(.disclosure-icon, .ox-card__chevron, .panel-section__chevron,
+    .oconn-chevron, .aohc-chevron, .bench-card__chevron):not(button) {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: var(--disclosure-size) !important;
+  height: var(--disclosure-size) !important;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+.disclosure-icon > svg { width: 16px; height: 16px; }
+.disclosure-toggle { display: inline-flex; align-items: center; gap: 4px; }
+/* Replace the browser triangle without changing summary/body formatting. */
+details > summary { list-style: none; }
+details > summary::-webkit-details-marker { display: none; }
+details > summary:not(:has([data-icon^="chevron"], .ox-card__chevron, .disclosure-icon, .icon--rotates))::before {
+  content: '';
+  display: inline-block;
+  width: var(--disclosure-size);
+  height: var(--disclosure-size);
+  margin-right: var(--space-2);
+  vertical-align: -3px;
+  background: currentColor;
+  mask: var(--disclosure-mask) center / contain no-repeat;
+  transition: transform var(--motion-fast) var(--motion-ease);
+}
+details[open] > summary::before { transform: rotate(90deg); }
+@media (prefers-reduced-motion: reduce) {
+  details > summary::before, .icon--rotates, .panel-section__chevron { transition: none; }
+}

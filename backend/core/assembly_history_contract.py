@@ -35,6 +35,7 @@ def authoring_state(assembly):
     for instance in state['instances']:
         instance.pop('visible', None)
         instance.pop('representation', None)
+        instance.pop('coloring_mode', None)
     # Workspace identity signoff follows the same exclusion as part proof.
     for field in ('identity_last_known_path', 'identity_confirmed_at'):
         state['metadata'].pop(field, None)

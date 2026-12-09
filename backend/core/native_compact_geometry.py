@@ -19,14 +19,19 @@ from backend.core.native_full_placement import SOURCE
 from backend.core.native_slab_placement import native_slab_poses_for_arrays
 
 
-def native_compact_geometry(design: Design) -> dict | None:
+def native_compact_geometry(
+    design: Design, *, helix_ids: frozenset[str] | None = None, allow_overhangs: bool = False,
+) -> dict | None:
     """Return exact compact columns, or None when the general path is required.
 
     Array order is inherited from native_full_arrays_for_helix, including loop
     copies and skips. Domain assignment follows the existing last-domain-wins
-    rule; unoccupied complementary slots are never emitted.
+    rule; unoccupied complementary slots are never emitted. Partial feeds keep
+    the full design as placement context, filtering only emitted helices. Native
+    overhangs can opt in: their frames still come from the same array authority.
     """
-    if (any(s.loops for s in design.strands) or design.extensions or design.overhang_connections or design.overhangs
+    if (any(s.loops for s in design.strands) or design.extensions or design.overhang_connections or (design.overhangs and not allow_overhangs)
+            or any(link.extra_bases for link in design.forced_ligations)
             or design.flexible_segment_marks
             or design.nucleotide_transforms or design.photoproduct_junctions
             or any(h.native_residues for h in design.helices)):
@@ -42,6 +47,8 @@ def native_compact_geometry(design: Design) -> dict | None:
         five = (first.helix_id, first.start_bp, first.direction)
         three = (last.helix_id, last.end_bp, last.direction)
         for index, domain in enumerate(strand.domains):
+            if helix_ids is not None and domain.helix_id not in helix_ids:
+                continue
             helix = helices.get(domain.helix_id)
             lo, hi = sorted((domain.start_bp, domain.end_bp))
             if helix is None or lo < helix.bp_start or hi >= helix.bp_start + helix.length_bp:
@@ -50,7 +57,7 @@ def native_compact_geometry(design: Design) -> dict | None:
 
     compact = {}
     for helix in design.helices:
-        if helix.id.startswith("__lnk__"):
+        if (helix_ids is not None and helix.id not in helix_ids) or helix.id.startswith("__lnk__"):
             continue
         arrays = native_full_arrays_for_helix(helix, design)
         if arrays.get("placement_source") != SOURCE:

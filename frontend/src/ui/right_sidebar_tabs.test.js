@@ -48,6 +48,17 @@ describe('right sidebar tabs', () => {
     globalThis.cancelAnimationFrame = clearTimeout
   })
 
+  it('reveals requested properties in the current column when there is no room for another', () => {
+    const tabs = initRightSidebarTabs({ document, storage: null, getAvailableWidth: () => 280 })
+    expect(tabs.getOpenPanels()).toEqual(['visualization'])
+    tabs.toggleCollapsed()
+    expect(tabs.open('properties', { replaceIfFull: true })).toBe(true)
+    expect(tabs.getOpenPanels()).toEqual(['properties'])
+    expect(tabs.isCollapsed()).toBe(false)
+    expect(document.getElementById('right-tab-content-properties').hidden).toBe(false)
+    tabs.dispose()
+  })
+
   it.each([false, true])('keeps EM contextual in assembly mode %s', assembly => {
     const storage = { getItem: () => JSON.stringify({ activeTab: 'em', instances: [
       { type: 'properties', width: 280 }, { type: 'em', width: 280 },
@@ -61,10 +72,8 @@ describe('right sidebar tabs', () => {
     expect(button.hidden).toBe(false)
     button.click()
     const copies = tabs.getInstances().filter(item => item.type === 'em')
-    expect(copies).toHaveLength(2)
+    expect(copies).toHaveLength(1)
     tabs.close(copies[0].id)
-    expect(button.hidden).toBe(false)
-    tabs.close(copies[1].id)
     expect(button.hidden).toBe(true)
     tabs.render()
     expect(button.hidden).toBe(true)
@@ -120,10 +129,10 @@ describe('right sidebar tabs', () => {
     expect(document.querySelector('#right-tab-content-visualization #right-multi-view-body')).toBeTruthy()
     expect(document.querySelector('#right-tab-content-visualization #right-multi-overlay-body')).toBeTruthy()
     tabs.select('visualization')
-    expect(document.getElementById('right-tab-content-properties').hidden).toBe(false)
+    expect(document.getElementById('right-tab-content-properties').hidden).toBe(true)
     expect(document.getElementById('right-tab-content-visualization').hidden).toBe(false)
     tabs.select('visualization')
-    expect(tabs.getOpenPanels()).toEqual(['properties', 'visualization', 'visualization'])
+    expect(tabs.getOpenPanels()).toEqual(['visualization'])
     document.getElementById('right-tab-toggle').click()
     expect(document.getElementById('right-panel').classList.contains('hidden')).toBe(true)
     document.getElementById('right-tab-toggle').click()
@@ -156,7 +165,7 @@ describe('right sidebar tabs', () => {
     const listener = vi.fn()
     const unsubscribe = tabs.onChange(listener)
     tabs.open('visualization')
-    expect(listener).toHaveBeenLastCalledWith({ activeTab: 'visualization', collapsed: false, openPanels: ['properties', 'visualization'] })
+    expect(listener).toHaveBeenLastCalledWith({ activeTab: 'visualization', collapsed: false, openPanels: ['visualization'] })
     unsubscribe()
     tabs.open('properties')
     expect(listener).toHaveBeenCalledTimes(1)
@@ -168,10 +177,10 @@ describe('right sidebar tabs', () => {
       setItem: () => {},
     }
     const tabs = initRightSidebarTabs({ document, getAvailableWidth: () => 1600, storage })
-    expect(tabs.getActiveTab()).toBe('properties')
+    expect(tabs.getActiveTab()).toBe('visualization')
     expect(document.querySelector('[data-tab="assembly"]').hidden).toBe(true)
     expect(document.getElementById('right-tab-content-assembly').hidden).toBe(true)
-    expect(document.getElementById('right-tab-content-properties').hidden).toBe(false)
+    expect(document.getElementById('right-tab-content-properties').hidden).toBe(true)
   })
 
   it('keeps the assembly overview separate from overhang-related sections', () => {
@@ -214,19 +223,32 @@ describe('right sidebar tabs', () => {
     expect(tabs.select('overhangs')).toBe(false)
     expect(document.querySelector('[role="status"]').textContent).toContain('No room')
     document.querySelector('.sidebar-close').click()
-    expect(tabs.getOpenPanels()).toEqual(['properties'])
+    expect(tabs.getOpenPanels()).toEqual(['visualization'])
     expect(tabs.getInstances()[0].width).toBe(280)
     expect(document.getElementById('properties-section')).toBeTruthy()
   })
 
-  it('restores independent widths and duplicate panels from preferences', () => {
+  it('moves the existing right panel to the leftmost inward position', () => {
+    const tabs = initRightSidebarTabs({ document, storage: null, getAvailableWidth: () => 1600 })
+    tabs.open('properties')
+    const viz = document.querySelector('[data-panel-type="visualization"]')
+    const identity = tabs.getInstances().find(item => item.type === 'visualization')
+    tabs.select('visualization')
+    expect(tabs.getOpenPanels()).toEqual(['visualization', 'properties'])
+    expect(document.querySelector('.sidebar-column')).toBe(viz)
+    expect(tabs.getInstances()[0]).toEqual(identity)
+    tabs.reset('visualization')
+    expect(tabs.getOpenPanels()).toEqual(['visualization'])
+  })
+
+  it('starts with Visualization despite old duplicate saved panels', () => {
     const storage = { getItem: () => JSON.stringify({ activeTab: 'visualization', collapsed: false, instances: [
       { type: 'visualization', width: 220 }, { type: 'visualization', width: 340 },
     ] }), setItem: vi.fn() }
     const tabs = initRightSidebarTabs({ document, storage, getAvailableWidth: () => 1600 })
-    expect(tabs.getInstances().map(item => item.width)).toEqual([220, 340])
+    expect(tabs.getInstances().map(item => item.width)).toEqual([280])
     tabs.open('visualization')
-    expect(tabs.getOpenPanels()).toEqual(['visualization', 'visualization'])
+    expect(tabs.getOpenPanels()).toEqual(['visualization'])
     expect(document.querySelectorAll('#right-representation-modes')).toHaveLength(1)
   })
 

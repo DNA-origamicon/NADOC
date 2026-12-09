@@ -30,7 +30,7 @@ def compiled(tmp_path_factory):
     if not shutil.which('c++'):
         pytest.skip('C++ compiler unavailable')
     path = tmp_path_factory.mktemp('smooth-em') / 'libsmooth_em.so'
-    subprocess.run(['c++', '-std=c++17', '-O3', '-ffp-contract=off', '-fPIC', '-shared',
+    subprocess.run(['c++', '-std=c++17', '-O3', '-ffp-contract=off', '-fcx-limited-range', '-fPIC', '-shared',
                     str(ROOT/'native/smooth_em/volume.cpp'), str(ROOT/'native/smooth_em/field.cpp'),
                     '-o', str(path)], check=True, timeout=60)
     return path
@@ -78,3 +78,14 @@ def test_explicit_native_configuration_fails_closed(tmp_path, monkeypatch):
     monkeypatch.setenv('NADOC_EM_NATIVE', 'all')
     with pytest.raises(ValueError):
         em_native.runtime()
+
+
+def test_native_parallel_tiles_and_process_connectivity_oracle(compiled):
+    executable = solver_python()
+    if not executable:
+        pytest.skip('Optional MiePy engine unavailable')
+    result = subprocess.run([executable, 'tests/em_tile_pipeline_oracle.py'], cwd=ROOT,
+        capture_output=True, text=True, timeout=90, env={**os.environ,
+        'PYTHONPATH': str(ROOT), 'NADOC_EM_NATIVE': 'required', 'NADOC_EM_NATIVE_LIBRARY': str(compiled),
+        'OPENBLAS_NUM_THREADS': '1', 'OMP_NUM_THREADS': '1', 'NUMBA_NUM_THREADS': '1'})
+    assert result.returncode == 0, result.stdout + result.stderr

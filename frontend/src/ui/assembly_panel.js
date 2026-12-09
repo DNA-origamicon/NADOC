@@ -1,3 +1,4 @@
+import { setDisclosureIcon, setDisclosureLabel } from './primitives/disclosure.js'
 /**
  * Assembly panel — sidebar UI shown when an assembly (.nass) file is open.
  *
@@ -20,18 +21,10 @@ import { showConfirm } from './primitives/confirm.js'
 import { initAssemblyPartContext } from './assembly_part_context.js'
 import { paintAssemblyPanelSelection } from './assembly_panel_selection.js'
 import { initAssemblyPanelRows } from './assembly_panel_rows.js'
-import { createAssemblyConnectorSection } from './assembly_connector_section.js'
+import { createAssemblyPartRow } from './assembly_part_row.js'
+import { PART_REPRESENTATIONS } from './assembly_part_display.js'
 
-const _REPR_OPTIONS = [
-  { value: 'full',       label: 'Full (CG)' },
-  { value: 'beads',      label: 'Beads' },
-  { value: 'cylinders',  label: 'Cylinders' },
-  { value: 'hull-prism', label: 'Hull Prism' },
-  { value: 'vdw',        label: 'VDW (atomistic)' },
-  { value: 'ballstick',  label: 'Ball+Stick (atomistic)' },
-  { value: 'stick',      label: 'Stick (atomistic)' },
-]
-const _ATOMISTIC_REPRS = new Set(['vdw', 'ballstick', 'stick'])
+const _REPR_OPTIONS = PART_REPRESENTATIONS.filter(option => !option.disabled && option.value !== 'surface-detail')
 
 const _JOINT_TYPE_ICON = {
   revolute:  '↻',
@@ -42,7 +35,7 @@ const _JOINT_TYPE_ICON = {
 
 const _JOINT_TYPES = ['revolute', 'prismatic', 'rigid', 'spherical']
 
-export function initAssemblyPanel(store, { api, onEditPart, onInstanceSelect, onPartContextChange, beforePatchDesign, onDefineConnector, onDefineMate, onMateHighlight, onMateHighlightClear, onMateDebugMarkers, computeDuplicateOffset, onEditBeltPath, isBeltHidden, onToggleBeltVisibility, onAttachToBelt, onDeleteBeltRider }) {
+export function initAssemblyPanel(store, { api, onEditPart, onContextMenu, onInstanceSelect, onPartContextChange, beforePatchDesign, onDefineConnector, onDefineMate, onMateHighlight, onMateHighlightClear, onMateDebugMarkers, computeDuplicateOffset, onEditBeltPath, isBeltHidden, onToggleBeltVisibility, onAttachToBelt, onDeleteBeltRider }) {
   const panelEl    = document.getElementById('assembly-panel')
   const instanceEl = document.getElementById('assembly-instance-list')
   const nameEl     = document.getElementById('assembly-panel-name')
@@ -150,162 +143,9 @@ export function initAssemblyPanel(store, { api, onEditPart, onInstanceSelect, on
 
   // ── Instance row ──────────────────────────────────────────────────────────────
 
-  function _buildInstanceRow(inst, activeId, joints) {
-    const row = document.createElement('div')
-    row.dataset.instanceId = inst.id
-    const isActive = inst.id === activeId
-    const multiIds = store.getState().multiSelectedInstanceIds ?? []
-    const isMultiSel = multiIds.includes(inst.id)
-    row.style.cssText = [
-      'display:flex;align-items:center;gap:6px;padding:5px 6px',
-      'border-radius:4px;cursor:pointer',
-      `background:${isActive ? '#1e3a5f' : (isMultiSel ? '#192c45' : 'transparent')}`,
-      'transition:background 0.1s',
-    ].join(';')
-
-    function _rowBgFromState() {
-      const s = store.getState()
-      if (inst.id === s.activeInstanceId) return '#1e3a5f'
-      if ((s.multiSelectedInstanceIds ?? []).includes(inst.id)) return '#192c45'
-      return 'transparent'
-    }
-
-    row.addEventListener('mouseenter', () => {
-      if (inst.id !== store.getState().activeInstanceId) row.style.background = '#161b22'
-    })
-    row.addEventListener('mouseleave', () => {
-      row.style.background = _rowBgFromState()
-    })
-    row.addEventListener('click', (e) => {
-      // Ctrl/Meta-click: toggle membership in the multi-select set without
-      // changing the single-select activeInstanceId. Lets users build up a
-      // selection for the Group action.
-      if (e.ctrlKey || e.metaKey) {
-        e.stopPropagation()
-        const cur = store.getState().multiSelectedInstanceIds ?? []
-        const next = cur.includes(inst.id)
-          ? cur.filter(id => id !== inst.id)
-          : [...cur, inst.id]
-        store.setState({ multiSelectedInstanceIds: next })
-        return
-      }
-      const currentActive = store.getState().activeInstanceId
-      store.setState({ multiSelectedInstanceIds: [], activeGroupId: null })
-      onInstanceSelect(currentActive === inst.id ? null : inst.id)
-    })
-
-    const eyeBtn = document.createElement('button')
-    eyeBtn.innerHTML = _eyeSVG(inst.visible)
-    eyeBtn.title     = inst.visible ? 'Hide' : 'Show'
-    eyeBtn.style.cssText = [
-      'background:none;border:none;cursor:pointer;flex-shrink:0;padding:0 2px',
-      'display:flex;align-items:center;line-height:1',
-    ].join(';')
-    eyeBtn.addEventListener('click', async (e) => {
-      e.stopPropagation()
-      await api.patchInstance(inst.id, { visible: !inst.visible })
-    })
-
-    const editBtn = document.createElement('button')
-    editBtn.textContent = '✎'
-    editBtn.title       = 'Edit in assembly context'
-    editBtn.style.cssText = [
-      'background:none;border:none;cursor:pointer;flex-shrink:0;padding:0 2px',
-      'color:#6e7681;font-size:13px;line-height:1',
-    ].join(';')
-    editBtn.addEventListener('pointerenter', () => { editBtn.style.color = '#58a6ff' })
-    editBtn.addEventListener('pointerleave', () => { editBtn.style.color = '#6e7681' })
-    editBtn.addEventListener('click', (e) => {
-      e.stopPropagation()
-      onEditPart?.(inst)
-    })
-
-    const dupBtn = document.createElement('button')
-    dupBtn.textContent = '⎘'
-    dupBtn.title       = 'Duplicate this part (same source + connectors, offset placement)'
-    dupBtn.style.cssText = [
-      'background:none;border:none;cursor:pointer;flex-shrink:0;padding:0 2px',
-      'color:#6e7681;font-size:13px;line-height:1',
-    ].join(';')
-    dupBtn.addEventListener('pointerenter', () => { dupBtn.style.color = '#58a6ff' })
-    dupBtn.addEventListener('pointerleave', () => { dupBtn.style.color = '#6e7681' })
-    dupBtn.addEventListener('click', async (e) => {
-      e.stopPropagation()
-      const offset = computeDuplicateOffset?.(inst.id)
-      const result = await api.duplicateInstance(inst.id, offset ? { offset } : {})
-      if (!result) {
-        const err = store.getState().lastError
-        window.alert(`Duplicate failed: ${err?.message || 'unknown error'}`)
-      }
-    })
-
-    const nameSpan = document.createElement('span')
-    nameSpan.textContent = inst.name
-    nameSpan.style.cssText = [
-      'flex:1;font-size:11px;color:#c9d1d9',
-      'overflow:hidden;text-overflow:ellipsis;white-space:nowrap',
-    ].join(';')
-
-    const delBtn = document.createElement('button')
-    delBtn.textContent = '×'
-    delBtn.title       = 'Remove part'
-    delBtn.style.cssText = [
-      'background:none;border:none;cursor:pointer;flex-shrink:0;padding:0 2px',
-      'color:#6e7681;font-size:14px;line-height:1',
-    ].join(';')
-    delBtn.addEventListener('pointerenter', () => { delBtn.style.color = '#f85149' })
-    delBtn.addEventListener('pointerleave', () => { delBtn.style.color = '#6e7681' })
-    delBtn.addEventListener('click', async (e) => {
-      e.stopPropagation()
-      if (inst.id === store.getState().activeInstanceId) onInstanceSelect(null)
-      await api.deleteInstance(inst.id)
-    })
-
-    // ── Representation selector ──────────────────────────────────────────────
-
-    const reprRow = document.createElement('div')
-    reprRow.style.cssText = 'display:flex;align-items:center;gap:4px;padding:2px 6px 4px 26px'
-
-    const reprLabel = document.createElement('span')
-    reprLabel.textContent = 'Repr:'
-    reprLabel.style.cssText = 'font-size:var(--text-xs);color:#484f58;flex-shrink:0'
-
-    const reprSel = document.createElement('select')
-    _rows.register(inst.id, reprSel)
-    reprSel.style.cssText = [
-      'flex:1;background:#0d1117;color:#c9d1d9;border:1px solid #30363d',
-      'border-radius:3px;font-size:var(--text-xs);padding:3px 2px;cursor:pointer',
-    ].join(';')
-    for (const { value, label } of _REPR_OPTIONS) {
-      const opt = document.createElement('option')
-      opt.value   = value
-      opt.text    = label
-      opt.selected = (inst.representation ?? 'full') === value
-      reprSel.appendChild(opt)
-    }
-    reprSel.addEventListener('click', e => e.stopPropagation())
-    reprSel.addEventListener('change', async (e) => {
-      e.stopPropagation()
-      const repr = reprSel.value
-      if (_ATOMISTIC_REPRS.has(repr)) {
-        const ok = await showConfirm({
-          title: 'Apply atomistic representation', vr: true,
-          message: 'Atomistic rendering computes all-atom geometry for this part and can be slow for large designs or assemblies with many parts.\n\nApply anyway?',
-          confirmLabel: 'Apply',
-        })
-        if (!ok) {
-          const current = store.getState().currentAssembly?.instances?.find(i => i.id === inst.id)
-          reprSel.value = current?.representation ?? 'full'
-          return
-        }
-      }
-      await api.patchInstance(inst.id, { representation: repr })
-    })
-
-    reprRow.append(reprLabel, reprSel)
-    row.append(eyeBtn, editBtn, dupBtn, nameSpan, delBtn)
-    return { row, reprRow }
-  }
+  const _buildInstanceRow = (inst, activeId, joints) => createAssemblyPartRow(inst, activeId, joints, {
+    store, api, onEditPart, onContextMenu, onInstanceSelect, computeDuplicateOffset, rows: _rows,
+  })
 
   // ── Instance list ──────────────────────────────────────────────────────────────
 
@@ -399,7 +239,7 @@ export function initAssemblyPanel(store, { api, onEditPart, onInstanceSelect, on
 
     // Caret toggles expanded (persisted via PATCH)
     const caret = document.createElement('span')
-    caret.textContent = group.expanded === false ? '▶' : '▼'
+    setDisclosureIcon(caret, !(group.expanded === false))
     caret.style.cssText = 'font-size:9px;color:#8b5cf6;cursor:pointer;flex-shrink:0;width:10px'
     caret.addEventListener('click', async (e) => {
       e.stopPropagation()
@@ -560,7 +400,7 @@ export function initAssemblyPanel(store, { api, onEditPart, onInstanceSelect, on
     const connHeader = document.createElement('div')
     connHeader.style.cssText = 'display:flex;align-items:center;gap:4px;cursor:pointer;padding:2px 0'
     const connArrow = document.createElement('span')
-    connArrow.textContent = '▶'
+    setDisclosureIcon(connArrow, false)
     connArrow.style.cssText = 'font-size:8px;color:#484f58;flex-shrink:0'
     const connTitle = document.createElement('span')
     connTitle.textContent = `External connectors (${externalIps.length})`
@@ -573,7 +413,7 @@ export function initAssemblyPanel(store, { api, onEditPart, onInstanceSelect, on
       e.stopPropagation()
       _connExpanded = !_connExpanded
       connList.style.display = _connExpanded ? '' : 'none'
-      connArrow.textContent  = _connExpanded ? '▼' : '▶'
+      setDisclosureIcon(connArrow, _connExpanded)
     })
     for (const c of externalIps) {
       const r = document.createElement('div')
@@ -624,7 +464,6 @@ export function initAssemblyPanel(store, { api, onEditPart, onInstanceSelect, on
       irRepr.style.paddingLeft = `${26 + (level + 1) * 12}px`
       instanceEl.appendChild(ir)
       instanceEl.appendChild(irRepr)
-      instanceEl.appendChild(createAssemblyConnectorSection(inst, joints, { api }))
       if (inst.id === activeId) activeRow = ir
     }
     return activeRow
@@ -656,10 +495,8 @@ export function initAssemblyPanel(store, { api, onEditPart, onInstanceSelect, on
     for (const inst of instances) {
       if (index.parent.has(inst.id) || rendered.has(inst.id)) continue
       const { row, reprRow } = _buildInstanceRow(inst, activeId, joints)
-      const connSection = createAssemblyConnectorSection(inst, joints, { api })
       instanceEl.appendChild(row)
       instanceEl.appendChild(reprRow)
-      instanceEl.appendChild(connSection)
       if (inst.id === activeId) activeRow = row
     }
 
@@ -974,7 +811,7 @@ export function initAssemblyPanel(store, { api, onEditPart, onInstanceSelect, on
 
     const headerArrow = document.createElement('span')
     headerArrow.style.cssText = 'font-size:var(--text-xs);color:#484f58;flex-shrink:0'
-    headerArrow.textContent = _matesCollapsed ? '▶' : '▼'
+    setDisclosureIcon(headerArrow, !(_matesCollapsed))
 
     header.append(headerLeft, resolveBtn, headerArrow)
 
@@ -982,7 +819,7 @@ export function initAssemblyPanel(store, { api, onEditPart, onInstanceSelect, on
       if (e.target === resolveBtn) return
       _matesCollapsed = !_matesCollapsed
       listEl.style.display = _matesCollapsed ? 'none' : ''
-      headerArrow.textContent = _matesCollapsed ? '▶' : '▼'
+      setDisclosureIcon(headerArrow, !(_matesCollapsed))
     })
 
     const listEl = document.createElement('div')
@@ -1477,7 +1314,7 @@ export function initAssemblyPanel(store, { api, onEditPart, onInstanceSelect, on
         const expanded = _beltRidersExpanded.has(belt.id)
         const subHeader = document.createElement('div')
         subHeader.style.cssText = 'display:flex;align-items:center;gap:4px;cursor:pointer;padding:1px 0 1px 18px;font-size:var(--text-xs);color:#6e7681'
-        subHeader.textContent = `${expanded ? '▾' : '▸'} Parts on path (${riders.length})`
+        setDisclosureLabel(subHeader, expanded, `Parts on path (${riders.length})`)
         subHeader.addEventListener('click', (e) => {
           e.stopPropagation()
           if (_beltRidersExpanded.has(belt.id)) _beltRidersExpanded.delete(belt.id)

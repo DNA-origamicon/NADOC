@@ -1,3 +1,4 @@
+import { disclosureMarkup, setDisclosureLabel } from './primitives/disclosure.js'
 import { mountImageClearanceReview } from './md_image_clearance_review.js'
 
 /**
@@ -292,7 +293,7 @@ export function initMdSubmitReview({
       </div>
       <button id="mr-details-help" class="btn btn--sm" type="button" aria-label="Estimate details" style="float:right;border-radius:50%;padding:0;width:22px;height:22px">?</button>
       <div id="mr-image-clearance"></div>
-      <button id="mr-edit-toggle" style="background:none;border:none;color:#58a6ff;cursor:pointer;padding:0;margin-bottom:6px;font-size:var(--text-xs)">${_ctx.editOpen ? '▾' : '▸'} Settings</button>
+      <button id="mr-edit-toggle" style="background:none;border:none;color:#58a6ff;cursor:pointer;padding:0;margin-bottom:6px;font-size:var(--text-xs)">${disclosureMarkup(_ctx.editOpen)} Settings</button>
       <div id="mr-edit" ${_ctx.editOpen ? '' : 'hidden'} style="background:${_C.panel};border:1px solid ${_C.border};border-radius:4px;padding:8px;margin-bottom:8px">
         <div style="color:${_C.dim};margin-bottom:6px">Compute resources</div>
         <label style="display:block;color:${_C.muted};margin-bottom:1px">Partition</label>
@@ -337,7 +338,7 @@ export function initMdSubmitReview({
       const open = !editBody.hidden
       editBody.hidden = open
       editToggle.setAttribute('aria-expanded', String(!open))
-      editToggle.textContent = open ? '▸ Settings' : '▾ Settings'
+      setDisclosureLabel(editToggle, !open, 'Settings')
       if (_ctx) _ctx.editOpen = !open
     }
     // Changing the partition re-sizes the whole request on the backend (kind/gpus/
