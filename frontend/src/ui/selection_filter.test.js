@@ -296,6 +296,26 @@ describe('initSelectionFilter — collapsed trigger + menu', () => {
   const makeV2 = () => initSelectionFilter({ store, getSelectionManager: () => sm })
   const trigger = () => document.getElementById('select-filter-trigger')
 
+  it('uses the top layer, follows the trigger on resize, and hides on Escape', () => {
+    const menu = document.getElementById('select-filter-menu')
+    menu.showPopover = vi.fn()
+    menu.hidePopover = vi.fn()
+    const rect = { left: 20, bottom: 40 }
+    vi.spyOn(trigger(), 'getBoundingClientRect').mockImplementation(() => rect)
+    const f = makeV2(); f.attachFilterButtons()
+    trigger().click()
+    expect(menu.getAttribute('popover')).toBe('manual')
+    expect(menu.showPopover).toHaveBeenCalledOnce()
+    expect(menu.style.left).toBe('20px')
+    expect(menu.style.top).toBe('46px')
+    rect.bottom = 60
+    window.dispatchEvent(new Event('resize'))
+    expect(menu.style.top).toBe('66px')
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    expect(menu.hidePopover).toHaveBeenCalledOnce()
+    expect(menu.hidden).toBe(true)
+  })
+
   it('the trigger toggles the menu open and closed', () => {
     const f = makeV2(); f.attachFilterButtons()
     expect(isMenuOpen()).toBe(false)

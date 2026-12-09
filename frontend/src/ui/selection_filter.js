@@ -159,10 +159,25 @@ export function initSelectionFilter({ store, getSelectionManager }) {
 
   // ── Open / close ────────────────────────────────────────────────────────────
 
+  function positionMenu() {
+    const menu = $menu()
+    const anchor = $trigger()?.getBoundingClientRect()
+    if (!menu || menu.hidden || !anchor || !menu.hasAttribute('popover')) return
+    menu.style.left = `${Math.max(0, Math.min(anchor.left, window.innerWidth - menu.offsetWidth))}px`
+    menu.style.top = `${Math.max(0, Math.min(anchor.bottom + 6, window.innerHeight - menu.offsetHeight))}px`
+  }
+
   function openMenu({ flash = false } = {}) {
     const menu = $menu()
     if (!menu) return
     menu.hidden = false
+    // A manual popover retains our click/Escape/flash behavior and DOM ownership,
+    // but renders in the top layer above all ordinary tool-popup stacking contexts.
+    if (typeof menu.showPopover === 'function') {
+      menu.setAttribute('popover', 'manual')
+      menu.showPopover()
+      positionMenu()
+    }
     menu.classList.toggle('sf-flash', flash)
     if (!flash) _menuOpen = true
     $trigger()?.classList.toggle('open', !flash)
@@ -170,7 +185,11 @@ export function initSelectionFilter({ store, getSelectionManager }) {
 
   function closeMenu() {
     const menu = $menu()
-    if (menu) { menu.hidden = true; menu.classList.remove('sf-flash') }
+    if (menu) {
+      if (menu.hasAttribute('popover')) menu.hidePopover()
+      menu.hidden = true
+      menu.classList.remove('sf-flash')
+    }
     _menuOpen = false
     $trigger()?.classList.remove('open')
     if (_flashTid) { clearTimeout(_flashTid); _flashTid = null }
@@ -296,6 +315,8 @@ export function initSelectionFilter({ store, getSelectionManager }) {
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape' && _menuOpen) closeMenu()
     })
+    window.addEventListener('resize', positionMenu)
+    document.addEventListener('scroll', positionMenu, true)
 
     refreshTrigger()
 

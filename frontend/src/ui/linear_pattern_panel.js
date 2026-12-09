@@ -1,7 +1,8 @@
 import { createAssemblyPatternHost } from './assembly_pattern_host.js'
 import * as THREE from 'three'
 import { beginCircularPatternSelection, circularPatternCluster, circularPatternBPTotals } from './circular_pattern_panel.js'
-import { createLinearPattern } from '../api/client.js'
+import { createGeneralLinearPanel } from './linear_pattern_general_panel.js'
+import { createLinearPattern, validateLinearPattern } from '../api/client.js'
 import { createPatternOrganizationControls } from './pattern_organization.js'
 import { createToolPopup } from './tool_popup.js'
 import { el } from './primitives/dom.js'
@@ -9,7 +10,7 @@ import { createLinearPatternControls, linearPatternDefaults, linearPatternSectio
 import { linearPatternOffsets } from './linear_pattern_math.js'
 import './circular_pattern_panel.css'
 
-export function initLinearPatternPanel({ store, showToast, selectionManager, scene, getAssemblyRenderer, commitPattern = createLinearPattern }) {
+export function initLinearPatternPanel({ store, showToast, selectionManager, scene, getAssemblyRenderer, commitPattern = createLinearPattern, validatePattern = validateLinearPattern }) {
   const host = createAssemblyPatternHost({ store, getAssemblyRenderer, kind: 'linear-pattern', commitPattern })
   store = host.store; commitPattern = host.commit
   const panel = document.getElementById('linear-pattern-panel')
@@ -109,6 +110,16 @@ export function initLinearPatternPanel({ store, showToast, selectionManager, sce
     dispose = () => { unsubscribe(); group.removeFromParent(); geometries.forEach(g => g.dispose()); material.dispose() }
     show(); update()
   }
+  function general(state) {
+    const context = host.capture(state)
+    dispose = createGeneralLinearPanel({ panel, state, store, scene, validatePattern, commitPattern, context,
+      onClose: close, onBusy: value => { committing = value } })
+    const unsubscribe = store.subscribe(next => {
+      if (next.assemblyActive || next.currentDesign !== state.currentDesign || next.currentGeometry !== state.currentGeometry) reset()
+    })
+    const cleanup = dispose; dispose = () => { unsubscribe(); cleanup() }
+    show()
+  }
   async function open() {
     if (popup) { popup.show(); return }
     if (host.isAssembly()) {
@@ -116,6 +127,9 @@ export function initLinearPatternPanel({ store, showToast, selectionManager, sce
       if (!await host.prepare() || session !== generation) return
     }
     const state = store.getState()
+    if (!state.patternAssembly && state.currentDesign && !state.currentDesign.group_organization) {
+      general(state); return
+    }
     if (state.assemblyActive || !state.currentDesign?.cluster_transforms?.length || !state.currentGeometry?.length) {
       showToast(state.patternAssembly ? 'Wait for the assembly origami geometry to load before creating a pattern.' : `Open a part with a ${state.currentDesign?.group_organization ? 'placement' : 'cluster'} before creating a linear pattern.`, { severity: 'info' }); return
     }
@@ -124,6 +138,10 @@ export function initLinearPatternPanel({ store, showToast, selectionManager, sce
       preview(target, host.capture(state)); return
     }
     panel.replaceChildren(el('div', { className: 'ox-card__body', children: [el('p', { className: 'tool-picking-hint', text: state.currentDesign.group_organization ? 'Select a placement' : 'Select a cluster' }), el('button', { className: 'btn btn--sm', text: 'Cancel', on: { click: close } })] }))
+    if (!state.currentDesign.group_organization) panel.firstChild.append(el('button', {
+      className: 'btn btn--sm', text: 'Strands, domains, proteins, nanoparticles or overhangs…',
+      on: { click: () => { close(); general(store.getState()) } },
+    }))
     const context = host.capture(state)
     picking = beginCircularPatternSelection({ store, selectionManager, onSelected: target => {
       if (store.getState().currentDesign !== context.source) { reset(); return }

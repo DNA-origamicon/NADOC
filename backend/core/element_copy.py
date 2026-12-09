@@ -15,7 +15,10 @@ from backend.core.models import (
 )
 
 
-def paste_elements(design, source, protein_ids, nanoparticle_ids, paste_index=1, *, placement=None, strand_ids=(), source_geometry=None, pose_source=None):
+def paste_elements(design, source, protein_ids, nanoparticle_ids, paste_index=1, *, placement=None, strand_ids=(), source_geometry=None, pose_source=None, id_seed=None):
+    def fresh(kind, key):
+        return str(uuid.uuid5(uuid.NAMESPACE_URL, f"{id_seed}/{kind}/{key}")) if id_seed else str(uuid.uuid4())
+
     proteins = [a for a in source.protein_attachments if a.id in protein_ids]
     particles = [p for p in source.nanoparticles if p.id in nanoparticle_ids]
     if len(proteins) != len(set(protein_ids)) or len(particles) != len(
@@ -59,14 +62,14 @@ def paste_elements(design, source, protein_ids, nanoparticle_ids, paste_index=1,
         *extensions,
         *groups,
     ]
-    ids = {r.id: str(uuid.uuid4()) for r in records}
+    ids = {r.id: fresh("record", r.id) for r in records}
     for s in strands:
         for d in s.domains:
             if d.overhang_id and d.overhang_id not in ids:
-                ids[d.overhang_id] = str(uuid.uuid4())
+                ids[d.overhang_id] = fresh("overhang", d.overhang_id)
     for o in overhangs:
         for sub in o.sub_domains:
-            ids[sub.id] = str(uuid.uuid4())
+            ids[sub.id] = fresh("subdomain", sub.id)
     # NP movement recognizes its private helices by prefix.
     for h in helices:
         if h.id.startswith("__np__") or any(
@@ -197,6 +200,7 @@ def paste_elements(design, source, protein_ids, nanoparticle_ids, paste_index=1,
             continue
         poses.append(
             NucleotideTransform(
+                id=fresh("pose", geometry_key(n)),
                 kind="base",
                 helix_id=n["helix_id"],
                 bp_index=n["bp_index"],

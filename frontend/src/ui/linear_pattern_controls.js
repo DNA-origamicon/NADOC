@@ -16,9 +16,11 @@ export function createLinearPatternControls(initial, onChange) {
   const values = { ...linearPatternDefaults, ...initial,
     vector: [...(initial.vector ?? linearPatternDefaults.vector)], vector2: [...(initial.vector2 ?? linearPatternDefaults.vector2)] }
   const element = el('div', { className: 'cp-controls' })
-  const buttons = [], customFields = []
+  const buttons = [], customFields = [], inputs = new Map()
+  let busy = false, helicalAvailable = !!initial.next_helical_period || !!initial.overhang_ids?.length
   const getValues = () => {
     const result = { ...values, vector: [...values.vector], vector2: [...values.vector2] }
+    if (result.next_helical_period && !Number.isFinite(result.spacing)) result.spacing = 10
     // Unfinished hidden controls must not invalidate an otherwise valid pattern.
     if (!result.two_dimensional) {
       if (!Number.isInteger(result.instances2) || result.instances2 < 1 || result.instances2 > 128) result.instances2 = 2
@@ -30,11 +32,19 @@ export function createLinearPatternControls(initial, onChange) {
     }
     return result
   }
-  function update() {
+  function refreshDisabled() {
+    for (const section of [first, second]) section.querySelectorAll('input, button').forEach(node => { node.disabled = busy })
+    periodToggle.disabled = busy
+    periodLabel.hidden = !helicalAvailable
+    toggle.disabled = busy || !!values.next_helical_period
+    first.querySelector('.lp-number-field').querySelectorAll('input, button').forEach(node => { node.disabled = busy || !!values.next_helical_period })
+  }
+  function update(emit = true) {
     second.hidden = !values.two_dimensional
     for (const [button, key, axis] of buttons) button.setAttribute('aria-pressed', String(values[key] === axis))
     for (const [fields, key] of customFields) fields.hidden = values[key] !== 'Custom'
-    onChange(getValues(), linearPatternOffsets(values))
+    refreshDisabled()
+    if (emit) onChange(getValues(), linearPatternOffsets(values))
   }
   function steppedNumber(key, label, number, instances) {
     const input = el('input', { className: 'input input--sm', attrs: { type: 'number', step: 1, value: values[key], 'aria-label': label, ...(instances ? { min: 1, max: 128 } : {}) }, on: { input: event => {
@@ -42,6 +52,7 @@ export function createLinearPatternControls(initial, onChange) {
     }, keydown: event => {
       if (event.key === 'ArrowUp' || event.key === 'ArrowDown') { event.preventDefault(); step(event.key === 'ArrowUp' ? 1 : -1) }
     } } })
+    inputs.set(key, input)
     function step(delta) {
       const current = input.value === '' ? linearPatternDefaults[key] : Number(input.value)
       let next = Number((current + delta).toPrecision(15))
@@ -86,6 +97,25 @@ export function createLinearPatternControls(initial, onChange) {
   const toggle = el('input', { attrs: { type: 'checkbox', 'aria-label': '2D pattern' }, on: { change: event => { values.two_dimensional = event.target.checked; update() } } })
   toggle.checked = values.two_dimensional
   second.hidden = !values.two_dimensional
-  element.append(first, el('label', { className: 'cp-snap', children: [toggle, '2D pattern'] }), second)
-  return { element, getValues }
+  const periodToggle = el('input', { attrs: { type: 'checkbox', 'aria-label': 'Next helical period' }, on: { change: event => {
+    values.next_helical_period = event.target.checked
+    if (values.next_helical_period) { values.two_dimensional = false; toggle.checked = false }
+    update()
+  } } })
+  periodToggle.checked = !!values.next_helical_period
+  const periodLabel = el('label', { className: 'cp-snap', children: [periodToggle, 'Next helical period'] })
+  periodLabel.hidden = !helicalAvailable
+  element.append(periodLabel, first, el('label', { className: 'cp-snap', children: [toggle, '2D pattern'] }), second)
+  refreshDisabled()
+  return { element, getValues,
+    setDisabled(value) { busy = value; refreshDisabled() },
+    setHelicalAvailable(value) { helicalAvailable = value; if (!value) { values.next_helical_period = false; periodToggle.checked = false } refreshDisabled() },
+    setValues(patch) {
+      Object.assign(values, patch)
+      for (const [key, input] of inputs) input.value = values[key]
+      for (const [fields, key] of customFields) fields.querySelectorAll('input').forEach((input, i) => { input.value = values[key === 'direction' ? 'vector' : 'vector2'][i] })
+      toggle.checked = !!values.two_dimensional; periodToggle.checked = !!values.next_helical_period
+      update(false)
+    },
+  }
 }

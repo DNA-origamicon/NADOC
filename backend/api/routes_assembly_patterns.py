@@ -12,6 +12,7 @@ from backend.api.assembly import (
 )
 from backend.api.pattern_features import (
     LinearPatternBody,
+    PART_SELECTION_FIELDS,
     CircularPatternBody,
     pattern_label,
 )
@@ -29,12 +30,14 @@ class AssemblyPatternBody(BaseModel):
 
 
 def validate_parameters(kind, parameters, ids):
+    if any(parameters.get(key) for key in PART_SELECTION_FIELDS - {"dna_placement"}) or parameters.get("dna_placement", "independent") != "independent":
+        raise ValueError("Assembly patterns select whole origami instances; edit molecular selections in the part editor")
     schema = LinearPatternBody if kind == "linear-pattern" else CircularPatternBody
     validated = schema.model_validate(
         {**parameters, "cluster_ids": ids, "cluster_id": ids[0]}
     )
     return validated.model_dump(
-        exclude={
+        exclude=PART_SELECTION_FIELDS | {
             "cluster_id",
             "cluster_ids",
             "expected_revision",

@@ -27,7 +27,13 @@ FIXTURES.update({"connection-np-small", "connection-np-large"})
 FIXTURES.update({'asset-fit', 'asset-empty', 'asset-generated', 'asset-fit-navigation'})
 
 
+FIXTURES.add('linear-period')
+
+
 def fixture(kind):
+    if kind == 'linear-period':
+        from tests.test_linear_pattern_selections import native_period_source
+        return native_period_source()
     if kind in {'polymer-circle-honeycomb', 'polymer-circle-square'}:
         from backend.api import headless_build as build, state
         from backend.api.routes_scaffold_routing import route_for_polymerization_endpoint

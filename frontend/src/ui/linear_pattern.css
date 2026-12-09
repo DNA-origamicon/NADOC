@@ -25,3 +25,9 @@
 .lp-stepper-arrows button:disabled { opacity: .5; cursor: default; }
 .lp-stepper-arrows button:focus-visible, .lp-cluster-list:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 1px; }
 .lp-help { margin: 0 0 10px; font-size: var(--text-xs); line-height: 1.5; color: var(--color-text-muted); }
+.lp-source-list { height: 110px; overflow-y: auto; border: 1px solid #30363d; border-radius: 4px; padding: 4px; margin-bottom: 10px; }
+.lp-source-list table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0 2px; }
+.lp-source-list tr { background: #2d1b4e; color: #e9d5ff; font-size: var(--text-xs); }
+.lp-source-list td { padding: 2px 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lp-source-list td:last-child { width: 24px; text-align: right; }
+.lp-source-list button { border: 0; background: none; color: #c9d1d9; cursor: pointer; }

@@ -44,8 +44,25 @@ class CircularPatternBody(BaseModel):
     organization_copy: dict | None = Field(default=None, alias="_organization_copy")
 
 
+PART_SELECTION_FIELDS = frozenset({
+    "strand_ids", "domains", "protein_ids", "nanoparticle_ids", "overhang_ids", "dna_placement", "next_helical_period",
+})
+
+
+class PatternDomain(BaseModel):
+    strand_id: str
+    domain_index: int = Field(ge=0, strict=True)
+
+
 class LinearPatternBody(BaseModel):
-    cluster_ids: list[str] = Field(min_length=1)
+    cluster_ids: list[str] = Field(default_factory=list)
+    strand_ids: list[str] = Field(default_factory=list)
+    domains: list[PatternDomain] = Field(default_factory=list)
+    protein_ids: list[str] = Field(default_factory=list)
+    nanoparticle_ids: list[str] = Field(default_factory=list)
+    overhang_ids: list[str] = Field(default_factory=list)
+    next_helical_period: bool = False
+    dna_placement: Literal["independent", "existing"] = "independent"
     instances: int = Field(ge=1, le=128, strict=True)
     spacing: float = Field(allow_inf_nan=False)
     direction: Literal["X", "Y", "Z", "Custom"] = "X"
@@ -100,6 +117,14 @@ def build_pattern(kind, design, params, *, id_seed=None):
     return result
 
 
+def pattern_mutation_report(ids, reports):
+    from backend.core.cluster_reconcile import MutationReport
+    origins = {hid: None for hid in ids}
+    for report in reports if isinstance(reports, list) else [reports]:
+        origins.update(getattr(report, "new_helix_origins", {}))
+    return MutationReport(new_helix_origins=origins)
+
+
 def pattern_label(kind, params):
     if kind == "circular-pattern":
         return f"Circular pattern: {params['instances']} instances · {params['total_angle']:g}°"
@@ -113,7 +138,8 @@ def pattern_label(kind, params):
         return direction
 
     counts = f"{params['instances']}"
-    axes = f"{direction_label()} {params['spacing']:g} nm"
+    axes = (f"{direction_label()} next helical period" if params.get("next_helical_period")
+            else f"{direction_label()} {params['spacing']:g} nm")
     if params.get("two_dimensional"):
         counts += f" × {params['instances2']}"
         axes += f", {direction_label('2')} {params['spacing2']:g} nm"
@@ -129,6 +155,9 @@ PATTERN_FIELDS = (
     "lattice_frames",
     "cluster_transforms",
     "deformations",
+    "overhangs", "extensions", "overhang_connections", "staple_groups",
+    "protein_attachments", "nanoparticles", "nanoparticle_conjugations",
+    "nucleotide_transforms", "protein_assets",
 )
 
 
@@ -174,9 +203,9 @@ def edit_pattern_feature(design, index, params):
         raise HTTPException(400, detail=str(exc)) from exc
     aliases, owned = {}, {}
     for field in PATTERN_FIELDS:
-        prior = {item.id for item in getattr(before, field)}
-        recorded = [item for item in getattr(old, field) if item.id not in prior]
-        generated = [item for item in getattr(replay, field) if item.id not in prior]
+        prior = {item.id: item for item in getattr(before, field)}
+        recorded = [item for item in getattr(old, field) if prior.get(item.id) != item]
+        generated = [item for item in getattr(replay, field) if prior.get(item.id) != item]
         if len(recorded) != len(generated):
             raise HTTPException(
                 409,
@@ -187,9 +216,10 @@ def edit_pattern_feature(design, index, params):
     new = Design.model_validate(_remap(new.model_dump(mode="json"), aliases))
     replacements = {}
     for field in PATTERN_FIELDS:
-        prior = {item.id for item in getattr(before, field)}
+        prior = {item.id: item for item in getattr(before, field)}
         replacements[field] = {
-            item.id: item for item in getattr(new, field) if item.id not in prior
+            item.id: item for item in getattr(new, field)
+            if prior.get(item.id) != item or item.id in owned[field]
         }
     owned_ids = set().union(*(set(items) for items in owned.values()))
     removed_ids = owned_ids - set().union(

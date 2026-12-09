@@ -72,9 +72,9 @@ def command_schema(kind):
 
     schema = expand(raw)
     if kind in {'assembly-linear-pattern', 'assembly-circular-pattern'}:
-        from backend.api.pattern_features import LinearPatternBody, CircularPatternBody
+        from backend.api.pattern_features import LinearPatternBody, CircularPatternBody, PART_SELECTION_FIELDS
         pattern = (LinearPatternBody if kind == 'assembly-linear-pattern' else CircularPatternBody).model_json_schema()
-        pattern['properties'] = {k: v for k, v in pattern['properties'].items() if k not in {
+        pattern['properties'] = {k: v for k, v in pattern['properties'].items() if k not in PART_SELECTION_FIELDS | {
             'cluster_id', 'cluster_ids', 'expected_revision', 'expected_design_id', '_organization_copy'}}
         pattern['required'] = [k for k in pattern.get('required', []) if k in pattern['properties']]
         schema['properties']['parameters'] = expand(pattern)

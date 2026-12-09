@@ -364,6 +364,14 @@
       min-width: 132px;
     }
     #select-filter-menu[hidden] { display: none; }
+    /* Escape toolbar stacking contexts and float above tool windows. */
+    #select-filter-menu[popover] {
+      position: fixed;
+      inset: auto;
+      margin: 0;
+      color: inherit;
+    }
+    #select-filter-menu::backdrop { pointer-events: none; }
     /* Tab-flash: shown read-only while the highlight slides to the next level. */
     #select-filter-menu.sf-flash { pointer-events: none; }
     .sf-menu-head {
