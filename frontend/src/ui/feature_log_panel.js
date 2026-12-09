@@ -1,4 +1,5 @@
 import { createFeatureLogSelection } from './feature_log_selection.js'
+import { createFeatureLoopSkipSelection } from './feature_loop_skip_selection.js'
 import { deleteFeatureSelection } from './feature_selection_delete.js'
 import { setDisclosureIcon } from './primitives/disclosure.js'
 import { createFeatureScrubRail, featureLogScrollContainer } from './feature_scrub_rail.js'
@@ -261,7 +262,9 @@ export function initFeatureLogPanel(store, { api, onHighlightFeatures, onEditFea
         instanceId: _assemblyPartInstanceId ?? _partInstanceId,
         isCurrent: () => store.getState().currentDesign === source && store.getState().currentAssembly === assembly }
     },
-    onHighlight: onHighlightFeatures,
+    onHighlight: createFeatureLoopSkipSelection({ getDesign: () => store.getState().currentDesign,
+      getRevision: api.currentRevisionWatermark, load: api.getFeatureLoopSkips,
+      highlight: onHighlightFeatures, onError: error => showPersistentToast(error.message) }),
     onDelete: (targets, context) => deleteFeatureSelection(api, targets, context),
     onError: error => showPersistentToast(error.message),
   })

@@ -1,5 +1,30 @@
 # Manual Validation Debt — shift register
 
+- **MV-LOOP-SKIP-HIGHLIGHT-20261208 — NOT VERIFIED IN APP:** Click an Add
+  loops/skips row in 3D and cadnano with normal markers hidden; verify only that
+  entry's added/changed marks highlight, click-away restores visibility, older
+  removed marks are annotation-only, and rapid selection/document changes discard
+  late responses. Inspect actual OFF/ON screenshot pixels with visible native
+  construction. The sweep browser regression now covers 3D reveal/clear and
+  historical marks after Clear All. Its new screenshot uses Playwright output;
+  existing prefixed part/revision and bridge cleanup remains global teardown.
+  Frontend/backend focused commands timed out waiting for HC3's validation lock
+  before tests started. No browser launched or new design artifact was created.
+  Scoped Ruff and JS syntax checks pass; smoke and app exercise remain pending.
+
+- **MV-LOOP-SKIP-PREFLIGHT-20261208 — NOT VERIFIED IN APP:** Both editors
+  now inspect active feature history before Add Loops/Skips. Repeated checks
+  show the prior F number; geometry/routing/manual-mark edits invalidate it.
+  Focused Vitest (including 100,001-entry <100 ms assertion), extended
+  `sweep_loop_skips.spec.js`, and smoke remain pending: HC3 holds the shared
+  validation lock. The queued test command was stopped without starting tests.
+  Syntax/diff checks passed; no timing or running-app claim. Browser follow-up
+  must inspect the popup in both editors, verify no realization request on a
+  repeat/reload, and verify clearing marks enables recalculation. Existing sweep
+  test persists only its prefixed part/revision store (global teardown), isolated
+  bridge credentials (global teardown), and the existing local screenshot.
+
+
 - **MV-OVERHANG-LOCATION-PICK-20261206 — NOT VERIFIED IN APP:** Nearest location
   arrow within 18 CSS pixels highlights yellow and owns right-click priority in
   part/assembly views. 73 focused tests pass (projection, material reset,

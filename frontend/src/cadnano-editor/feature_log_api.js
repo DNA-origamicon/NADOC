@@ -13,6 +13,7 @@ export function createFeatureLogAPI({ store, request, syncDesign, revisions, get
   const routing = createRoutingFeatureAPI(shared)
   const patterns = createPatternRequests(shared)
   return {
+    getFeatureLoopSkips: index => request('GET', `/design/features/${index}/loop-skips`, undefined, { suppressBusy: true }),
     summaryPatch: response.summaryPatch,
     deleteFeatures: (targets, { cascade = false } = {}) => mutate(req => req('POST', '/design/features/delete-selected', { targets, cascade,
       expected_design_id: store.getState().currentDesign?.id, expected_revision: currentRevision() })),

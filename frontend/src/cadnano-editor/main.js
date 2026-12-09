@@ -53,6 +53,7 @@ import {
 } from './api.js'
 import { showToast, showCursorToast } from '../ui/toast.js'
 import { showConfirm } from '../ui/primitives/confirm.js'
+import { showLoopSkipAlreadyChecked } from '../ui/loop_skip_history.js'
 import { initSliceview }  from './sliceview.js'
 import { initPathview }   from './pathview.js'
 import { initZoomScope }  from './zoom_scope.js'
@@ -997,6 +998,7 @@ document.getElementById('menu-routing-polymerization')?.addEventListener('click'
 
 document.getElementById('menu-seq-update-routing')?.addEventListener('click', async () => {
   const design = editorStore.getState().design
+  if (showLoopSkipAlreadyChecked(design)) return
   if (!design) { showToast('No design loaded.', { severity: 'error' }); return }
   const hasCrossovers = design.strands?.some(s =>
     s.domains?.some((d, i) => i > 0 && d.helix_id !== s.domains[i - 1].helix_id)

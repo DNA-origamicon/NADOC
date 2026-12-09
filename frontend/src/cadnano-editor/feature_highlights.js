@@ -1,4 +1,4 @@
-import { domainLineKey, domainEndKey, xoverKey, forcedLigKey } from './element_keys.js'
+import { domainLineKey, domainEndKey, xoverKey, forcedLigKey, loopSkipKey } from './element_keys.js'
 import { selectionRefKey } from '../scene/selection_ref.js'
 import { clusterMemberFilter } from '../scene/cluster_entries.js'
 
@@ -38,5 +38,7 @@ export function featureElementIndex(design) {
 export function createFeatureHighlights(store, pathview) {
   let index = featureElementIndex(store.getState().design)
   store.subscribe((next, previous) => { if (next.design !== previous.design) index = featureElementIndex(next.design) })
-  return refs => pathview.setFeatureHighlightKeys(refs.flatMap(ref => index.get(selectionRefKey(ref)) ?? []))
+  return refs => pathview.setFeatureHighlightKeys(refs.flatMap(ref => ref.kind === 'feature-loop-skip'
+    ? [loopSkipKey(ref.helixId, ref.bpIndex, ref.delta)] : index.get(selectionRefKey(ref)) ?? []),
+  refs.filter(ref => ref.kind === 'feature-loop-skip'))
 }

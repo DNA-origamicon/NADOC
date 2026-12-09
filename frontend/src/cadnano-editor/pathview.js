@@ -407,6 +407,7 @@ export function initPathview(canvasEl, containerEl, {
   //   end:{helix_id}_{bp}_{direction}          — individual 5′ or 3′ end cap
   //   xo:{helix_id}_{index}_{strand}           — crossover arc (keyed on half_a)
   let _selectedElements = new Set()
+  let _featureLoopMarks = []
 
   // ── Helix (gutter-circle) selection ──────────────────────────────────────────
   // Independent of _selectedElements (which tracks strand-level elements). These
@@ -2715,7 +2716,7 @@ export function initPathview(canvasEl, containerEl, {
   const CLR_LOOP = '#4488dd'
 
   function _drawLoopSkips() {
-    if (_viewTools.loopSkips === false) return
+    if (_viewTools.loopSkips === false && !_featureLoopMarks.length) return
     if (!_design?.helices?.length) return
     ctx.save()
     ctx.lineCap  = 'round'
@@ -2727,13 +2728,17 @@ export function initPathview(canvasEl, containerEl, {
     const refHelixIds = _referenceOnlyHelixIds()
 
     for (const helix of _design.helices) {
-      if (!helix.loop_skips?.length) continue
+      const marks = new Map((_viewTools.loopSkips === false ? [] : helix.loop_skips ?? [])
+        .map(m => [_loopSkipKey(helix.id, m.bp_index, m.delta), m]))
+      for (const m of _featureLoopMarks) if (m.helixId === helix.id)
+        marks.set(_loopSkipKey(m.helixId, m.bpIndex, m.delta), { bp_index: m.bpIndex, delta: m.delta })
+      if (!marks.size) continue
       if (refHelixIds.has(helix.id) &&
           (_ghostPass !== 0 || _viewTools.referenceGeometry === false)) continue
       const info = _rowMap.get(helix.id)
       if (!info) continue
 
-      for (const ls of helix.loop_skips) {
+      for (const ls of marks.values()) {
         const cx = _bpCenterX(ls.bp_index)
         const midY = (info.fwdY + info.revY) / 2
         const r = Math.min(BP_W, CELL_H) * 0.35
@@ -5291,8 +5296,9 @@ export function initPathview(canvasEl, containerEl, {
     /** Programmatically set selected strand IDs (e.g. from 3D cross-window broadcast).
      *  Translates strand IDs to all element keys for those strands' domains and arcs.
      *  Does NOT emit onSelectionChange — caller responsible for loop prevention. */
-    setFeatureHighlightKeys(keys) {
+    setFeatureHighlightKeys(keys, loopMarks = []) {
       _selectedElements = new Set(keys)
+      _featureLoopMarks = loopMarks
       _scheduleDraw()
     },
 
@@ -5371,6 +5377,7 @@ export function initPathview(canvasEl, containerEl, {
       }
       _design = design
       _selectedElements = new Set()   // clear selection on design change
+      _featureLoopMarks = []
       _selectedHelices  = new Set()   // clear gutter-circle selection too
       _rebuildLayout()
       // Periodic boundary: keep sliders in step with the active-strand extent.

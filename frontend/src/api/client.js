@@ -473,6 +473,8 @@ async function _ensureAssemblySimulation(path, { method = 'GET', timeoutMs = _RE
   })
 }
 
+export const getFeatureLoopSkips = index => _request('GET', `/design/features/${index}/loop-skips`, undefined, { suppressBusy: true })
+
 export function _request(method, path, body, options = {}) {
   if (quietHistoryRequest(method, path)) options = { ...options, suppressBusy: true }
   const passive = isPassiveRead(method, path)

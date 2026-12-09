@@ -12,6 +12,18 @@ metadata:
 
 # Mature selection model
 
+## Add loops/skips history selection (2026-12-08)
+
+Feature-row selection resolves exact new/changed marks from the recorded
+before/after states through a read-only part endpoint. The private
+`feature-loop-skip` presentation references do not enter canonical molecular
+selection. 3D and cadnano reveal highlighted glyphs even with normal mark display
+off; removed marks remain historical annotations only and cannot edit topology.
+Selection clear restores the display preference, and stale async responses are
+discarded. Historical marks require a surviving helix to display. See
+`docs/performance/feature_selection.md`; focused tests/app verification remain
+blocked by the HC3 validation lock (MV-LOOP-SKIP-HIGHLIGHT-20261208).
+
 The design-selection migration is complete. This file is the concise contract future
 sessions must read before changing selection state, picking, highlighting, Properties,
 Delete behavior, Move/Rotate targets, filters, or cross-window selection sync.

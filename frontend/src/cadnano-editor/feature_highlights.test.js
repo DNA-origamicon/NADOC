@@ -16,8 +16,8 @@ it('highlights exact domains and cluster members without selecting unrelated dom
   const pathview = { setFeatureHighlightKeys: vi.fn() }
   const select = createFeatureHighlights(store, pathview)
   select([{ kind: 'domain', strandId: 's', domainIndex: 0 }])
-  expect(pathview.setFeatureHighlightKeys).toHaveBeenLastCalledWith(keys)
+  expect(pathview.setFeatureHighlightKeys).toHaveBeenLastCalledWith(keys, [])
   subscriber({ design: null }, { design })
   select([{ kind: 'strand', id: 's' }])
-  expect(pathview.setFeatureHighlightKeys).toHaveBeenLastCalledWith([])
+  expect(pathview.setFeatureHighlightKeys).toHaveBeenLastCalledWith([], [])
 })

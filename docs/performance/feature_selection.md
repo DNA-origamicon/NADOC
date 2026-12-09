@@ -1,5 +1,26 @@
 # Feature selection and multi-delete — December 8, 2026
 
+## Add loops/skips output selection
+
+Selecting an Add loops/skips row now requests its historical output through a
+read-only endpoint. Native history navigation (or retained legacy recovery)
+resolves the before/after states; only newly added marks or changed insertion
+counts are returned, with document, revision and feature identity. Unrecoverable
+legacy entries report an error instead of attributing current marks to history.
+The request never moves the live history cursor or commits a design change.
+
+Both editors reveal and highlight those glyphs despite the ordinary loop/skip
+display toggle. Removed marks are temporary historical annotations on surviving
+helices in the current layout, not restored topology; missing helices cannot be
+displayed. Clearing selection restores the ordinary display preference. Late
+responses are discarded after selection, document or revision changes.
+
+This historical-output request is separate from the synchronous ordinary-row
+timings below and the local Add Loops/Skips duplicate-check guard. No latency or
+app-validation claim is made for it yet: HC3 holds the shared validation lock.
+Focused regressions and the extended sweep browser flow are pending. Scoped Ruff
+and JavaScript syntax checks pass. Follow-up `main.js` LOC delta: 0.
+
 ## Incremental deletion follow-up
 
 The original 32.865-second Nvidia UI deletion below is the baseline. The follow-up

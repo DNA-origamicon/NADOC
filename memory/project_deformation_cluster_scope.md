@@ -9,6 +9,16 @@ metadata:
 
 # Bend/twist cluster scoping — LIVE REFERENCE
 
+## Add Loops/Skips history preflight (2026-12-08)
+
+Both editor menu handlers use `ui/loop_skip_history.js` before geometry work or
+an API request. It scans backward through the active feature suffix (including
+routing children and seek/suppression state) for `apply-loop-skips`, allowing
+known metadata/sequence-only steps. Geometry, routing, manual marks and unknown
+operations invalidate the prior check. No molecular data or snapshots are read.
+The informational popup names the one-based feature number. Timing and app
+validation are pending the HC3 validation lock; see MV-LOOP-SKIP-PREFLIGHT-20261208.
+
 ## Overhang location overlay (2026-12-06)
 
 Location arrows now transport their lattice direction into each nucleotide's

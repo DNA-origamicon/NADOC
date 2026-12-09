@@ -40,13 +40,14 @@ export function featureHighlightIndices(design, entries) {
   return groups
 }
 
-export function createFeatureHighlightLayer({ scene, store, designRenderer }) {
+export function createFeatureHighlightLayer({ scene, store, designRenderer, loopSkipHighlight }) {
   const root = new THREE.Group()
   root.name = 'feature-log-highlights'
   scene.add(root)
   const material = createSelectionHaloMaterial()
   const objects = new Map()
   let active = new Set(), queued = false, disposed = false
+  let hasLoopHighlight = false
   function rebuild() {
     queued = false
     if (disposed) return
@@ -79,6 +80,13 @@ export function createFeatureHighlightLayer({ scene, store, designRenderer }) {
   rebuild()
   return {
     select(refs, context) {
+      const hasMarks = !context.assembly && refs.some(ref => ref.kind === 'feature-loop-skip')
+      if (loopSkipHighlight && (hasMarks || hasLoopHighlight)) {
+        const state = store.getState()
+        loopSkipHighlight.setFeatureHighlights(context.assembly ? [] : refs,
+          [state.currentDesign, state.currentGeometry, state.currentHelixAxes])
+      }
+      hasLoopHighlight = hasMarks
       if (context.assembly) {
         store.setState({ activeInstanceId: refs[0]?.id ?? null, multiSelectedInstanceIds: refs.map(ref => ref.id) })
         return
@@ -88,6 +96,7 @@ export function createFeatureHighlightLayer({ scene, store, designRenderer }) {
       for (const key of active) { const object = objects.get(key); if (object) object.visible = true }
     },
     dispose() {
+      loopSkipHighlight?.setFeatureHighlights([])
       disposed = true; unsubscribe()
       for (const event of ['nadoc:display-rebuilt', 'nadoc:representation-change']) window.removeEventListener(event, schedule)
       for (const child of root.children) child.geometry.dispose()

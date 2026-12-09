@@ -48,10 +48,14 @@ const _GEO_GLYPH = new THREE.PlaneGeometry(GLYPH_SIZE, GLYPH_SIZE)
 
 export function initLoopSkipHighlight(scene) {
   const _group = new THREE.Group()
+  _group.name = 'loop-skip-highlights'
   _group.renderOrder = 10   // render on top
   scene.add(_group)
 
   let _visible = false
+  let _featureMarks = [], _source = null
+  const markKey = (helixId, bpIndex, delta) => JSON.stringify([helixId, bpIndex, delta])
+  let _featureKeys = new Set()
 
   /**
    * Per-marker entries — stored so applyDeformLerp / applyUnfoldOffsets can
@@ -69,6 +73,20 @@ export function initLoopSkipHighlight(scene) {
   const _skipMat      = loopSkipGlyphMaterial('skip',COL_SKIP)
   const _highlightLoop = loopSkipGlyphMaterial('loop',0xffffff)
   const _highlightSkip = loopSkipGlyphMaterial('skip',0xffffff)
+  const _featureLoop = loopSkipGlyphMaterial('loop', 0xffdd55)
+  const _featureSkip = loopSkipGlyphMaterial('skip', 0xffdd55)
+
+  function paintEntry(e) {
+    const selected = _featureKeys.has(markKey(e.helixId, e.bpIndex, e.delta))
+    e.mesh.visible = selected || (_visible && !e.historical)
+    e.mesh.material = selected ? (e.type === 'loop' ? _featureLoop : _featureSkip)
+      : e.manualHighlight ? (e.type === 'loop' ? _highlightLoop : _highlightSkip)
+        : (e.type === 'loop' ? _loopMat : _skipMat)
+  }
+  function paint() {
+    _group.visible = _visible || _featureKeys.size > 0
+    for (const e of _entries) paintEntry(e)
+  }
 
   // ── Build ──────────────────────────────────────────────────────────────────
 
@@ -80,6 +98,7 @@ export function initLoopSkipHighlight(scene) {
    * @param {object|null} helixAxes    store.currentHelixAxes  (deformed axes)
    */
   function rebuild(design, geometry, helixAxes) {
+    _source = [design, geometry, helixAxes]
     for (const child of [..._group.children]) _group.remove(child)
     _entries = []
     if (!design || !geometry) return
@@ -93,8 +112,18 @@ export function initLoopSkipHighlight(scene) {
       arr.push(nuc.backbone_position)
     }
 
+    const historical = new Map()
+    for (const mark of _featureMarks) {
+      if (!historical.has(mark.helixId)) historical.set(mark.helixId, [])
+      historical.get(mark.helixId).push(mark)
+    }
     for (const helix of design.helices) {
-      if (!helix.loop_skips?.length) continue
+      const marks = new Map((helix.loop_skips ?? []).map(m => [markKey(helix.id, m.bp_index, m.delta), m]))
+      for (const m of historical.get(helix.id) ?? []) {
+        const key = markKey(m.helixId, m.bpIndex, m.delta)
+        if (!marks.has(key)) marks.set(key, { bp_index: m.bpIndex, delta: m.delta, historical: true })
+      }
+      if (!marks.size) continue
 
       const as = helix.axis_start
       const ae = helix.axis_end
@@ -110,7 +139,7 @@ export function initLoopSkipHighlight(scene) {
       // denominator — for imported designs it includes inactive padding on both ends.
       const activeBpSpan = axLen > 0 ? axLen / BDNA_RISE_PER_BP : helix.length_bp
 
-      for (const ls of helix.loop_skips) {
+      for (const ls of marks.values()) {
         const frac = activeBpSpan > 0 ? (ls.bp_index - helix.bp_start) / activeBpSpan : 0
 
         if (ls.delta >= 1) {
@@ -122,6 +151,9 @@ export function initLoopSkipHighlight(scene) {
             cx = 0; cy = 0; cz = 0
             for (const p of positions) { cx += p[0]; cy += p[1]; cz += p[2] }
             cx /= positions.length; cy /= positions.length; cz /= positions.length
+          } else if (dAx) {
+            const p = _samplePolyline(dAx.samples?.length ? dAx.samples : [dAx.start, dAx.end], frac)
+            ;[cx, cy, cz] = p
           } else if (axLen > 0) {
             cx = as.x + (ae.x - as.x) * frac
             cy = as.y + (ae.y - as.y) * frac
@@ -133,7 +165,7 @@ export function initLoopSkipHighlight(scene) {
           mesh.position.set(cx, cy, cz)
           _group.add(mesh)
           _entries.push({
-            type: 'loop', helixId: helix.id, bpIndex: ls.bp_index, frac,
+            type: 'loop', helixId: helix.id, bpIndex: ls.bp_index, delta: ls.delta, historical: !!ls.historical, frac,
             pos3D: new THREE.Vector3(cx, cy, cz), mesh,
           })
 
@@ -165,14 +197,14 @@ export function initLoopSkipHighlight(scene) {
           mesh.position.set(px, py, pz)
           _group.add(mesh)
           _entries.push({
-            type: 'skip', helixId: helix.id, bpIndex: ls.bp_index, frac,
+            type: 'skip', helixId: helix.id, bpIndex: ls.bp_index, delta: ls.delta, historical: !!ls.historical, frac,
             pos3D: new THREE.Vector3(px, py, pz), mesh,
           })
         }
       }
     }
 
-    _group.visible = _visible
+    paint()
   }
 
   // ── Deform lerp ────────────────────────────────────────────────────────────
@@ -270,13 +302,19 @@ export function initLoopSkipHighlight(scene) {
 
   function setVisible(v) {
     _visible = v
-    _group.visible = v
+    paint()
+  }
+
+  function setFeatureHighlights(refs, source = _source) {
+    _featureMarks = refs.filter(ref => ref.kind === 'feature-loop-skip')
+    _featureKeys = new Set(_featureMarks.map(m => markKey(m.helixId, m.bpIndex, m.delta)))
+    if (source) rebuild(...source)
   }
 
   function dispose() {
     for (const child of [..._group.children]) _group.remove(child)
     scene.remove(_group)
-    for (const material of [_loopMat,_skipMat,_highlightLoop,_highlightSkip]) material.dispose()
+    for (const material of [_loopMat,_skipMat,_highlightLoop,_highlightSkip,_featureLoop,_featureSkip]) material.dispose()
   }
 
   /**
@@ -285,7 +323,7 @@ export function initLoopSkipHighlight(scene) {
    * Callers must NOT mutate the returned objects.
    */
   function getEntries() {
-    return _entries.map(e => ({
+    return _entries.filter(e => !e.historical && e.mesh.visible).map(e => ({
       type:    e.type,      // 'loop' | 'skip'
       helixId: e.helixId,
       bpIndex: e.bpIndex,
@@ -295,14 +333,11 @@ export function initLoopSkipHighlight(scene) {
       },
       // Highlight/restore helpers.
       setHighlight(on) {
-        if (e.type === 'loop') {
-          e.mesh.material = on ? _highlightLoop : _loopMat
-        } else {
-          e.mesh.material = on ? _highlightSkip : _skipMat
-        }
+        e.manualHighlight = on
+        paintEntry(e)
       },
     }))
   }
 
-  return { rebuild, setVisible, isVisible: () => _visible, getEntries, applyDeformLerp, applyUnfoldOffsets, revertPhysics, dispose }
+  return { rebuild, setVisible, setFeatureHighlights, isVisible: () => _visible || _featureKeys.size > 0, getEntries, applyDeformLerp, applyUnfoldOffsets, revertPhysics, dispose }
 }
