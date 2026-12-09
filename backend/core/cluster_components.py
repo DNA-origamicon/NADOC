@@ -17,6 +17,23 @@ class ClusterComponentLimit(ValueError):
 
 
 def lattice_cluster_graph(design: Design, *, max_work=None) -> dict[str, set[str]]:
+    # The graph reads lattice cells/frames, reference membership, and connection
+    # endpoint helices. Extra-base chemistry, sequence, colors and history do
+    # not change these edges. Explicit bounded audits still charge actual work.
+    if max_work is not None:
+        return _lattice_cluster_graph(design, max_work=max_work)
+    from backend.core.topology_check_cache import cached
+    key = (design.lattice_type, frozenset(design.reference_helix_ids()),
+           tuple((h.id, tuple(h.grid_pos) if h.grid_pos is not None else None,
+                  h.lattice_frame_id, tuple(getattr(h.axis_start, a) for a in 'xyz'),
+                  tuple(getattr(h.axis_end, a) for a in 'xyz')) for h in design.helices),
+           frozenset(frozenset((x.half_a.helix_id, x.half_b.helix_id)) for x in design.crossovers),
+           frozenset(frozenset((x.three_prime_helix_id, x.five_prime_helix_id)) for x in design.forced_ligations))
+    graph = cached('lattice-graph', key, lambda: _lattice_cluster_graph(design))
+    return {identity: set(neighbors) for identity, neighbors in graph.items()}
+
+
+def _lattice_cluster_graph(design: Design, *, max_work=None) -> dict[str, set[str]]:
     """Canonical lattice edges, separated by frame and legacy axial direction.
 
     Keep every helix at a cell (continuations may share cells). Reference and

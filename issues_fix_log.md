@@ -1,5 +1,20 @@
 # Issues fix log
 
+## Feature selection and Nvidia deletion latency — December 8, 2026
+
+Click/Ctrl/Shift feature selection now highlights cached live targets in 3D and
+cadnano; clicking away clears selection/highlights and the Shift anchor (four unit
+tests and both app flows passed). Native text selection no longer lingers on rows.
+Delete removes all selected native commands atomically with one undo.
+Nvidia’s 32.865 s routing-group deletion dropped to 928 ms through a completed
+browser frame opportunity using prepared native replay checkpoints and affected
+geometry updates. Color, local routing and earlier sequence deletion measured
+612/947/958 ms; all four strict sub-second app assertions passed. Selection
+activation stayed ≤1 ms. Corner/Join edits and unsupported dependency scopes
+retain the full path; these timings are not a universal percentile guarantee.
+[Measurements, correctness checks and limitations](docs/performance/feature_selection.md).
+
+
 ## December 5, 2026 — Generate and bind a handle to an unsequenced overhang
 
 Preserved the selected blank overhang through Generate/Create/Apply and derived

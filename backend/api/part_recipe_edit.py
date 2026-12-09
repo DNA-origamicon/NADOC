@@ -188,6 +188,8 @@ def regenerate(source, log, checkpoint, *, identify_failures=False, attribute_fa
         budget.costs[entry.id] = elapsed
         rebuilt_log = budget.retain(rebuilt_log)
         current = current.copy_with(feature_log=list(rebuilt_log))
+    if use_cache and getattr(executor, 'chain', None) is not None:
+        executor.chain.remember(executor.executor, current)
     return (preserve_document_state(source, current) if preserve_document else current).copy_with(
         feature_log=rebuilt_log,
         feature_log_cursor=-1,
@@ -196,7 +198,7 @@ def regenerate(source, log, checkpoint, *, identify_failures=False, attribute_fa
 
 
 def prepare_change(source, captured, index, checkpoint, *, params=None, sub_index=None,
-                   cascade=False, executor=None, dependency_resolver=None, input_binder=None):
+                   cascade=False, executor=None, dependency_resolver=None, input_binder=None, targets=None):
     """Build an isolated candidate or cascade preview; never publish session state.
 
     The ordinary editor and bounded process jobs share exactly this evaluator.
@@ -206,6 +208,17 @@ def prepare_change(source, captured, index, checkpoint, *, params=None, sub_inde
     dependency_resolver = dependency_resolver or dependencies
     if index < 0 or index >= len(source.feature_log):
         raise HTTPException(400, detail="Feature index out of range")
+    if targets is not None:
+        if params is not None or sub_index is not None or not targets:
+            raise HTTPException(400, detail="Multi-delete requires feature targets only")
+        index = min(target[0] for target in targets)
+        for row, child in targets:
+            if type(row) is not int or not 0 <= row < len(source.feature_log):
+                raise HTTPException(400, detail="Feature index out of range")
+            entry = source.feature_log[row]
+            if child is not None and (type(child) is not int or entry.feature_type != "routing-cluster"
+                                      or not 0 <= child < len(entry.children)):
+                raise HTTPException(400, detail="Routing child index out of range")
     from backend.api.part_recipe_prefix import ReplayPrefix
 
     prefix = ReplayPrefix(source, index, sub_index=sub_index if params is not None else None)
@@ -220,7 +233,19 @@ def prepare_change(source, captured, index, checkpoint, *, params=None, sub_inde
 
     # A prior native execution can supply an exact prefix. Cold or invalidated
     # prefixes fall back to ordinary execution; saved snapshots never qualify.
-    prove.resume_prefix = lambda: prefix.resume(proof_executor.chain, executor)
+    def resume_proof():
+        restored = prefix.resume(proof_executor.chain, executor)
+        if params is None and prefix.design is not None:
+            # Deletion needs the edit boundary but no per-command input binding.
+            # A separately executed exact tip can prove the source without
+            # copying every intermediate suffix state. Complete authoring-state
+            # comparison below remains mandatory; recovery bodies never qualify.
+            tip = ReplayChain.for_design(captured).resume_before(
+                executor, captured, len(captured.feature_log))
+            if tip is not None and tip[0] == len(captured.feature_log):
+                return tip[2], tip[1]
+        return restored
+    prove.resume_prefix = resume_proof
     proof = assess_part_history(
         captured,
         execute=prove,
@@ -312,7 +337,11 @@ def prepare_change(source, captured, index, checkpoint, *, params=None, sub_inde
                 update={"params": preserve_proof_identity(entry.params, normalized)}
             )
     else:
-        if sub_index is not None:
+        if targets is not None:
+            targets = {command.id for row, child in targets
+                       for command in ([log[row].children[child]] if child is not None else
+                                       log[row].children if log[row].feature_type == "routing-cluster" else [log[row]])}
+        elif sub_index is not None:
             if entry.feature_type != "routing-cluster" or not 0 <= sub_index < len(
                 entry.children
             ):
@@ -432,12 +461,14 @@ def _fine_routing_removal(log, exc):
 
 def change_recipe(index, *, params=None, sub_index=None, cascade=False,
                   expected_design_id=None, expected_revision=None, expected_feature_id=None,
-                  complete_geometry=False, compact_geometry=False, input_binder=None, capture_source=None):
+                  complete_geometry=False, compact_geometry=False, input_binder=None, capture_source=None, targets=None):
     from backend.api.crud import _design_replace_response, _design_response_with_geometry
     from backend.api.part_history_verification import _slot
     from backend.api.part_source_bound_route import require_current
     from backend.api.part_publication_policy import resolve as publication_policy
     from backend.api.doc_context import get_current_doc
+    from time import perf_counter
+    timing, phase = {}, perf_counter()
 
     if not _slot.acquire(blocking=False):
         raise HTTPException(429, detail="A part history operation is already running")
@@ -448,6 +479,9 @@ def change_recipe(index, *, params=None, sub_index=None, cascade=False,
             selected_source, selected_revision = session.design, session.revision
             session_identity = session.identity
             policy_generation = publication_policy(get_current_doc()).generation
+            if ((expected_design_id is not None and (selected_source is None or selected_source.id != expected_design_id))
+                    or (expected_revision is not None and selected_revision != expected_revision)):
+                raise HTTPException(409, detail="The selected part or revision changed. Select the features again.")
             if complete_geometry:
                 if (selected_source is None or selected_source.id != expected_design_id
                         or type(expected_revision) is not int or selected_revision != expected_revision
@@ -458,6 +492,8 @@ def change_recipe(index, *, params=None, sub_index=None, cascade=False,
                 if selected_source.feature_log_cursor != -1 or selected_source.feature_log_sub_cursor is not None:
                     raise HTTPException(409, detail="Return to the latest feature before editing inputs.")
         source, captured, revision = (capture_source or state.capture_design_for_verification)()
+        timing['capture_ms'] = (perf_counter() - phase) * 1000
+        phase = perf_counter()
         if source is not selected_source or revision != selected_revision:
             raise HTTPException(409, detail="The part changed during recipe capture.")
         def checkpoint():
@@ -468,16 +504,22 @@ def change_recipe(index, *, params=None, sub_index=None, cascade=False,
                 raise HTTPException(409, detail="The part changed during recipe regeneration.")
 
         prepared = prepare_change(source, captured, index, checkpoint,
-                                  params=params, sub_index=sub_index, cascade=cascade, input_binder=input_binder)
+                                  params=params, sub_index=sub_index, cascade=cascade, input_binder=input_binder, targets=targets)
         if isinstance(prepared, dict):
             return prepared
         candidate, report = prepared
+        timing['replay_validation_ms'] = (perf_counter() - phase) * 1000
+        phase = perf_counter()
         state.set_design(candidate, expected_revision=revision, expected_source=source,
             expected_session_identity=session_identity, expected_policy_generation=policy_generation)
+        timing['commit_ms'] = (perf_counter() - phase) * 1000
+        phase = perf_counter()
         response = (_design_response_with_geometry(candidate, report, embed_straight=True,
                     normalize_legacy=False, full_feature_log=True,
                     compact_deformed=compact_geometry) if complete_geometry else
                     _design_replace_response(source, candidate, report))
+        timing['response_ms'] = (perf_counter() - phase) * 1000
+        response['feature_edit_timing'] = timing
         removed = getattr(report, "auto_removed_features", [])
         if removed:
             response["removed_features"] = removed

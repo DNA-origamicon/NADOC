@@ -9,6 +9,34 @@ originSessionId: 9f1bf930-958e-498b-bcf5-3b65f7fbdd52
 
 ## Current state and navigation
 
+December 8 Nvidia deletion follow-up: opening prepares native replay boundaries;
+exact tip reuse still compares the complete authoring state. Replay cache stores
+private process-local execution bytes, not saved recovery bodies. Exact adjacency,
+occupancy and completed routing-solve caches avoid repeated unchanged checks.
+`part_edit_geometry.py`/`edit_geometry_dependencies.py` reuse appearance geometry
+or regenerate affected helices, preserving solved Corner landmarks only when
+owners, links and endpoint frames are identical. Unknown scopes use the full path.
+The browser merges partial straight geometry and uses one-use native-mesh receipts
+to avoid redundant matrix writes. RTX 3080 Ti keydown-to-frame measurements:
+Nvidia group 928 ms, color 612 ms, local routing 947 ms, sequence 958 ms;
+strict sub-second assertions passed. These four cases are not an all-feature or
+percentile guarantee; full viewport rebuilds on scaffold-coverage changes remain
+an optimization opportunity. Initial preparation takes ~9 s. Full evidence and
+limits: [feature selection report](../docs/performance/feature_selection.md).
+
+
+December 8 feature selection: click/Ctrl/Meta/Shift selection is isolated from
+history seeking in `ui/feature_log_selection.js`. Live footprints are precomputed
+on document changes; `scene/feature_highlight_layer.js` toggles cached 3D point
+objects, and cadnano uses cached element keys. Clicking outside the feature rows
+clears selection/highlights and resets the Shift anchor; row controls remain usable.
+Delete submits all selected rows
+and routing children to one native replay transaction, preserving dependencies,
+source/revision checks and one undo. Assembly-owned rows use assembly replay;
+embedded part edits remain source-owned. Timings, coverage and limitations:
+[feature selection report](../docs/performance/feature_selection.md).
+
+
 
 December 8 incremental history edits: native proof can resume at an exact cached
 whole-feature boundary before the edit. Cache keys include the executor identity,

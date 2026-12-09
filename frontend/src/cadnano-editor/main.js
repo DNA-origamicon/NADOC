@@ -1,3 +1,4 @@
+import { createFeatureHighlights } from './feature_highlights.js'
 import { initAutoscaffoldPicker } from '../ui/autoscaffold_picker.js'
 import { openStrandLoopDialog, loopAt } from '../ui/strand_loop_dialog.js'
 import { setStrandLoop } from './api.js'
@@ -2192,7 +2193,7 @@ initLigationDebug()
     editFeature,            // (index, params)
   }
 
-  const flPanel = initFeatureLogPanel(_flStore, { api: _flApi })
+  const flPanel = initFeatureLogPanel(_flStore, { api: _flApi, onHighlightFeatures: createFeatureHighlights(editorStore, pathview) })
 
   // ── Plates and tubes panel (96-well plate layout + IDT tube list) ───────────
   const platesPanelEl = document.getElementById('cadnano-plates-panel')

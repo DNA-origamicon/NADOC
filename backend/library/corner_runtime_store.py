@@ -104,40 +104,45 @@ def _connect():
     path = Path(root or user_cache_dir("NADOC")) / "corner-runtime.sqlite3"
     path.parent.mkdir(parents=True, exist_ok=True)
     db = sqlite3.connect(path, timeout=2)
-    db.execute(
-        "CREATE TABLE IF NOT EXISTS results (key TEXT PRIMARY KEY, status TEXT, payload BLOB, digest TEXT, touched REAL)"
-    )
-    db.execute(
-        "CREATE TABLE IF NOT EXISTS models (key TEXT PRIMARY KEY, payload BLOB, digest TEXT)"
-    )
+    try:
+        db.execute(
+            "CREATE TABLE IF NOT EXISTS results (key TEXT PRIMARY KEY, status TEXT, payload BLOB, digest TEXT, touched REAL)"
+        )
+        db.execute(
+            "CREATE TABLE IF NOT EXISTS models (key TEXT PRIMARY KEY, payload BLOB, digest TEXT)"
+        )
+    except sqlite3.Error:
+        db.close()
+        raise
     return db
 
 
-def save(key, value):
+def _save(key, value):
     model = value.get("model")
     value = {k: v for k, v in value.items() if k != "model"}
     raw = orjson.dumps(value, option=orjson.OPT_SERIALIZE_NUMPY)
     if len(raw) > LIMIT:
         raise ValueError("Corner derived result exceeds its memory budget")
+    model_payload = None
+    if model is not None:
+        from backend.library.corner_model_codec import encode
+
+        model_raw = orjson.dumps(encode(model))
+        if len(model_raw) > LIMIT:
+            raise ValueError("Corner model exceeds its memory budget")
+        model_payload = (key, zlib.compress(model_raw, 1), sha256(model_raw).hexdigest())
+    payload = zlib.compress(raw, 1)
+    # Encoding/compression can be expensive; hold the writer lock only for SQL.
     with closing(_connect()) as db, db:
-        # A cancelled/older worker must not demote a validated immutable key.
         db.execute('BEGIN IMMEDIATE')
         old = db.execute('SELECT status FROM results WHERE key=?', (key,)).fetchone()
         if old and old[0] == 'validated' and value['status'] != 'validated':
             return
-        if model is not None:
-            from backend.library.corner_model_codec import encode
-
-            model_raw = orjson.dumps(encode(model))
-            if len(model_raw) > LIMIT:
-                raise ValueError("Corner model exceeds its memory budget")
-            db.execute(
-                "INSERT OR REPLACE INTO models VALUES (?, ?, ?)",
-                (key, zlib.compress(model_raw, 1), sha256(model_raw).hexdigest()),
-            )
+        if model_payload is not None:
+            db.execute("INSERT OR REPLACE INTO models VALUES (?, ?, ?)", model_payload)
         db.execute(
             "INSERT OR REPLACE INTO results VALUES (?, ?, ?, ?, julianday('now'))",
-            (key, value["status"], zlib.compress(raw, 1), sha256(raw).hexdigest()),
+            (key, value["status"], payload, sha256(raw).hexdigest()),
         )
         total = 0
         for index, (identity, size) in enumerate(
@@ -149,6 +154,16 @@ def save(key, value):
             if index >= 32 or total > 512 * 1024**2:
                 db.execute("DELETE FROM results WHERE key=?", (identity,))
                 db.execute("DELETE FROM models WHERE key=?", (identity,))
+
+
+def save(key, value):
+    # Optional display storage must never reject an authoring/display result.
+    # A concurrent writer or unavailable disk simply leaves this key uncached.
+    try:
+        _save(key, value)
+    except (OSError, sqlite3.Error):
+        return False
+    return True
 
 
 def _load(key, *, status_only=False):

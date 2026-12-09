@@ -4,6 +4,7 @@ import { createMockStore } from '../test-helpers/mock_store.js'
 import { initDesignRenderer } from './design_renderer.js'
 
 const hiddenUpdates = vi.hoisted(() => vi.fn())
+const painted = vi.hoisted(() => vi.fn())
 
 // Stub GPU buffers only; drive the real store subscriber and rebuild decisions.
 vi.mock('./helix_renderer.js', async importOriginal => ({
@@ -14,6 +15,8 @@ vi.mock('./helix_renderer.js', async importOriginal => ({
     const connection = { toBp: design.strands[0].domains[1].start_bp }
     return new Proxy({ root, backboneEntries: [], getFluoroEntries: () => [],
       setHiddenNucs: hiddenUpdates,
+      getPaletteColors: () => new Map([['s', 0x123456]]),
+      setStrandColor: painted,
       getCrossHelixConnections: () => [connection],
       getBackboneEntries: () => [],
       lookupEntry: () => null,
@@ -21,6 +24,31 @@ vi.mock('./helix_renderer.js', async importOriginal => ({
   },
 }))
 vi.mock('./crossover_connections.js', () => ({ buildCrossoverConnections: () => null }))
+
+it('colors replacement meshes once and still recolors retained meshes', async () => {
+  const design = { helices: [], crossovers: [], forced_ligations: [], extensions: [],
+    overhangs: [], deformations: [], cluster_transforms: [],
+    strands: [{ id: 's', domains: [{ helix_id: 'h' }, { helix_id: 'other', start_bp: 1 }] }] }
+  const geometry = [{ helix_id: 'h', bp_index: 0, direction: 'FORWARD' }]
+  const store = createMockStore({ currentDesign: null, currentGeometry: null,
+    strandColors: {}, strandGroups: [], loopStrandIds: [], currentHelixAxes: {} })
+  const renderer = initDesignRenderer(new THREE.Scene(), store)
+  try {
+    store.setState({ currentDesign: design, currentGeometry: geometry })
+    expect(renderer.consumeNativePoseBatch(geometry)).toBe(true)
+    expect(renderer.consumeNativePoseBatch(geometry)).toBe(false)
+    store.setState({ currentGeometry: [...geometry] })
+    expect(renderer.consumeNativePoseBatch(geometry)).toBe(false)
+    store.setState({ currentGeometry: [...geometry] })
+    await Promise.resolve()
+    expect(renderer.consumeNativePoseBatch(store.getState().currentGeometry)).toBe(false)
+    painted.mockClear()
+    store.setState({ currentGeometry: [...geometry], strandColors: { s: 0xff0000 } })
+    expect(painted).not.toHaveBeenCalled()
+    store.setState({ strandColors: { s: 0x00ff00 } })
+    expect(painted).toHaveBeenCalledWith('s', 0x00ff00)
+  } finally { renderer.dispose() }
+})
 
 for (const partial of [false, true]) {
   it(`undo restores the connection endpoint immediately (partial=${partial})`, () => {

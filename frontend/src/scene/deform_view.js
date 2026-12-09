@@ -152,7 +152,7 @@ export function initDeformView(designRenderer, getBluntEnds, _getCrossoverMarker
     return m
   }
 
-  function _applyLerp(t) {
+  function _applyLerp(t, nativeAlreadyBuilt = false) {
     if (_pendingStraightGeometry) _buildStraightNucleotideMaps(_pendingStraightGeometry)
     // Re-assert the current shaft mode every frame so it stays correct
     // across scene rebuilds (new axisArrows start with default visibility)
@@ -160,7 +160,7 @@ export function initDeformView(designRenderer, getBluntEnds, _getCrossoverMarker
     // activate/deactivate/snapOff/setT — during a lerp it's 'hidden',
     // at rest it's 'deformed' or 'straight'.
     designRenderer.setAxisShaftMode(_shaftMode)
-    designRenderer.applyDeformLerp(_straightPosMap, _straightAxesMap, _straightBnMap, _straightBaseMap, t)
+    if (!nativeAlreadyBuilt) designRenderer.applyDeformLerp(_straightPosMap, _straightAxesMap, _straightBnMap, _straightBaseMap, t)
     getBluntEnds?.()?.applyDeformLerp(_straightAxesMap, t)
     getLoopSkipHighlight?.()?.applyDeformLerp(_straightPosMap, _straightAxesMap, t)
     getOverhangLocations?.()?.applyDeformLerp(_straightPosMap, _straightAxesMap, t)
@@ -325,7 +325,9 @@ export function initDeformView(designRenderer, getBluntEnds, _getCrossoverMarker
       designRenderer.setAxisShaftMode(_shaftMode)
       return
     }
-    _applyLerp(_currentT)
+    const nativeAlreadyBuilt = _currentT === 1 && !newState.unfoldActive && !newState.deformToolActive
+      && designRenderer.consumeNativePoseBatch?.(newState.currentGeometry)
+    _applyLerp(_currentT, nativeAlreadyBuilt)
     // If the unfold view is active, _applyLerp above will have reset helix positions
     // to straight 3D (because it ran asynchronously after the unfold subscription
     // already applied offsets).  Reapply unfold so the user stays in 2D view.

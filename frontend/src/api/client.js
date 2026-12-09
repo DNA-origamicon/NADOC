@@ -509,6 +509,7 @@ async function _performRequest(method, path, body, { signal, suppressBusy = fals
     (method !== 'GET' && (
       path === '/design/load' || path === '/design/import' ||
       path === '/design/undo' || path === '/design/redo' ||
+      path === '/design/features/delete-selected' ||
       (method === 'PATCH' && /^\/design\/overhang\/[^/]+$/.test(path)) ||
       path === '/design/bundle' || path === '/design/bundle-segment' ||
       path === '/design/bundle-continuation' || path === '/design/bundle-deformed-continuation' ||
@@ -877,6 +878,10 @@ async function _applyDesignResponse(json, {
     // trying to avoid. Cluster transforms never affect strand topology,
     // so these slots' contents can't have actually changed.
     const minimalUpdates = {}
+    if (json.appearance_changed) {
+      if (updates.strandColors) minimalUpdates.strandColors = updates.strandColors
+      if (updates.strandGroups) minimalUpdates.strandGroups = updates.strandGroups
+    }
     if (json.design)     minimalUpdates.currentDesign     = json.design
     if (json.validation) minimalUpdates.validationReport  = json.validation
     _setTimedState(minimalUpdates, json)
@@ -894,6 +899,14 @@ async function _applyDesignResponse(json, {
   // per-nuc `nucleotides` list. ~50% smaller on the wire and ~50% faster
   // to parse on big designs. Re-materialise into the flat nuc list the
   // renderer expects so downstream code paths don't change.
+  if (json.partial_geometry && !store.getState().currentGeometry?.length) {
+    // A user may edit before the opening geometry request has completed. A
+    // patch cannot replace that missing base; fetch this revision's full scene.
+    delete json.nucleotides
+    delete json.nucleotides_compact
+    delete json.deferred_geometry_helix_ids
+    json.partial_geometry = false
+  }
   if (!json.nucleotides && json.nucleotides_compact) {
     json.nucleotides = _expandCompactNucleotides(json.nucleotides_compact)
   }
@@ -943,7 +956,14 @@ async function _applyDesignResponse(json, {
     // here would force animation to invent another placement.
     if (json.straight_positions_by_helix) {
       const straightGeo = [...positionUpdateLookup(json.straight_positions_by_helix).values()]
-      updates.straightGeometry = straightGeo
+      const partialStraight = json.straight_geometry_partial && json.changed_helix_ids?.length
+      const changedStraight = new Set(partialStraight ? json.changed_helix_ids : [])
+      const previousStraight = store.getState().straightGeometry
+      if (!partialStraight || previousStraight) {
+        updates.straightGeometry = partialStraight
+          ? [...previousStraight.filter(n => !changedStraight.has(n.helix_id)), ...straightGeo]
+          : straightGeo
+      }
       const straightAxesMap = {}
       for (const ax of json.straight_helix_axes ?? []) {
         straightAxesMap[ax.helix_id] = {
@@ -953,7 +973,7 @@ async function _applyDesignResponse(json, {
           residue_transformed: ax.residue_transformed === true, segments: ax.segments ?? null,
         }
       }
-      updates.straightHelixAxes = Object.keys(straightAxesMap).length ? straightAxesMap : null
+      if (!partialStraight) updates.straightHelixAxes = Object.keys(straightAxesMap).length ? straightAxesMap : null
     }
     _setTimedState(updates, json)
     markOperationTiming('store-applied', undefined, _responseTimings.get(json) ?? null)
@@ -4224,6 +4244,23 @@ async function _rollJobDesign(engine, jobId) {
   }
 }
 
+export async function deleteFeatures(targets, { cascade = false } = {}) {
+  const scope = _documentRequests.capture(), source = store.getState().currentDesign
+  const recoverySource = _historyBodyDigests.source(source, scope)
+  const digests = await _historyBodyDigests(recoverySource)
+  if (!_documentRequests.isCurrent(scope) || store.getState().currentDesign !== source) return null
+  const json = await _request('POST', '/design/features/delete-selected', { targets, cascade,
+    expected_design_id: source?.id, expected_revision: currentRevisionWatermark(), history_body_digests: digests }, { suppressBusy: true })
+  if (json?.needs_cascade_decision) return json
+  if (json?.design && Array.isArray(json.feature_log_reused_entry_ids)) {
+    _mergeFeatureLogPayloads(json.design, recoverySource, json.feature_log_reused_entry_ids)
+    json.feature_log_payloads_partial = false
+  }
+  if (json?.diff_kind === 'cluster_only') return _syncClusterOnlyDiff(json)
+  if (json?.diff_kind === 'positions_only') return _syncPositionsOnlyDiff(json)
+  return _syncFromDesignResponse(json, { persistAfterPaint: true })
+}
+
 export async function deleteFeature(index, subIndex = null, { cascade = false } = {}) {
   // subIndex targets a single sub-step inside a Fine Routing cluster; omit it
   // (or pass null) to delete the whole top-level entry.
@@ -4897,6 +4934,10 @@ export async function seekAssemblyFeatures(position) {
 export async function revertAssemblyToBeforeFeature(index) {
   const json = await _request('POST', `/assembly/features/${index}/revert`)
   return _syncFromAssemblyResponse(json)
+}
+
+export async function deleteAssemblyFeatures(targets) {
+  return _syncFromAssemblyResponse(await _request('POST', '/assembly/features/delete-selected', { targets }, { suppressBusy: true }))
 }
 
 export async function deleteAssemblyFeature(index) {

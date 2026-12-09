@@ -1,3 +1,5 @@
+import { createFeatureLogSelection } from './feature_log_selection.js'
+import { deleteFeatureSelection } from './feature_selection_delete.js'
 import { createFeatureScrubRail, featureLogScrollContainer } from './feature_scrub_rail.js'
 import { isNativeRevoluteFeature } from '../app/revolute_history_editor.js'
 import { canEditAtCursor, isLatestHistory, restoreHistoryForEdit } from './feature_edit_cursor.js'
@@ -70,7 +72,7 @@ const REPLAYABLE_SUBTYPES = new Set([
   'joint-place', 'joint-update', 'joint-delete',
 ])
 
-export function initFeatureLogPanel(store, { api, onEditFeature, onEditSweep, onEditCorner, onEditBevel, onEditRevolute, onEditExtrude, onEditNanoparticle, onAnimateConfiguration, onOpenOverhangsManager, showSeekPreview, sweepHistoryEnabled = SWEEP_HISTORY_EDITOR_ENABLED, transformHistoryEnabled = TRANSFORM_HISTORY_EDITOR_ENABLED, routingHistoryEnabled = ROUTING_HISTORY_EDITOR_ENABLED }) {
+export function initFeatureLogPanel(store, { api, onHighlightFeatures, onEditFeature, onEditSweep, onEditCorner, onEditBevel, onEditRevolute, onEditExtrude, onEditNanoparticle, onAnimateConfiguration, onOpenOverhangsManager, showSeekPreview, sweepHistoryEnabled = SWEEP_HISTORY_EDITOR_ENABLED, transformHistoryEnabled = TRANSFORM_HISTORY_EDITOR_ENABLED, routingHistoryEnabled = ROUTING_HISTORY_EDITOR_ENABLED }) {
   const editConnection = createConnectionEditAction({ api, store })
   const editAsset = createAssetEditAction({ api, store })
   const historyMenu = createFeatureLogContextMenu({ store, api })
@@ -251,6 +253,18 @@ export function initFeatureLogPanel(store, { api, onEditFeature, onEditSweep, on
 
   // List column
   const list = document.createElement('div')
+  const featureSelection = createFeatureLogSelection({ list,
+    getContext: () => {
+      const source = store.getState().currentDesign, assembly = store.getState().currentAssembly
+      return { pickMode: _pickMode, configurations: _configurationsMode, assembly: _assemblyFeatureMode,
+        instanceId: _assemblyPartInstanceId ?? _partInstanceId,
+        isCurrent: () => store.getState().currentDesign === source && store.getState().currentAssembly === assembly }
+    },
+    onHighlight: onHighlightFeatures,
+    onDelete: (targets, context) => deleteFeatureSelection(api, targets, context),
+    onError: error => showPersistentToast(error.message),
+  })
+
   list.id = 'fl-list'
   // position:relative so the Fine-Routing collapse spine (an absolutely
   // positioned connector between the top + bottom triangles) anchors to it.
@@ -948,6 +962,7 @@ export function initFeatureLogPanel(store, { api, onEditFeature, onEditSweep, on
     list.appendChild(f0Row)
 
     if (!log.length) {
+      featureSelection.refresh(design)
       _compactFeatureRows()
       _schedulePositionRail()
       return
@@ -1203,6 +1218,7 @@ export function initFeatureLogPanel(store, { api, onEditFeature, onEditSweep, on
         const isEvicted  = !!entry.evicted
 
         const chevron = document.createElement('span')
+        chevron.dataset.flAction = 'expand'
         // Header sits BELOW its sub-rows when expanded (it represents the
         // cluster's POST-state — all children applied — which by the slider's
         // top-to-bottom = earlier-to-later convention belongs at the bottom of
@@ -1747,10 +1763,12 @@ export function initFeatureLogPanel(store, { api, onEditFeature, onEditSweep, on
 
     _compactFeatureRows()
     _schedulePositionRail()
+    featureSelection.refresh(design)
     _applyHighlights()
   }
 
   function _rebuildAssembly(assembly) {
+    featureSelection.refresh(null)
     historyMenu.close()
     _refreshTitle()
     _latestAssembly = assembly
@@ -1883,6 +1901,7 @@ export function initFeatureLogPanel(store, { api, onEditFeature, onEditSweep, on
     list.appendChild(f0)
 
     if (!log.length) {
+      featureSelection.refresh(assembly)
       _compactFeatureRows()
       _schedulePositionRail()
       return
@@ -2036,6 +2055,7 @@ export function initFeatureLogPanel(store, { api, onEditFeature, onEditSweep, on
       list.appendChild(row)
     })
 
+    featureSelection.refresh(assembly)
     _compactFeatureRows()
     _schedulePositionRail()
   }
@@ -2123,7 +2143,7 @@ export function initFeatureLogPanel(store, { api, onEditFeature, onEditSweep, on
   const _HIGHLIGHT_STYLE = '2px solid #3fb950'
 
   function _applyHighlights() {
-    if (_collapsed) return
+    if (_collapsed || featureSelection.selected.size) return
     if (_isAssemblyConfigMode()) return
     const state  = store.getState()
     const design = _latestDesign
@@ -2299,5 +2319,5 @@ export function initFeatureLogPanel(store, { api, onEditFeature, onEditSweep, on
     }, seek: _seek, seekConfig: _seekAssemblyConfig,
   })
   return { setPartContext, clearPartContext, enterPickMode, exitPickMode, vr, repair,
-    dispose: () => { repair?.dispose(); filters.dispose() } }
+    dispose: () => { featureSelection.dispose(); repair?.dispose(); filters.dispose() } }
 }

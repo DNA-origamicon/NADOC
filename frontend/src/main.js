@@ -1,3 +1,4 @@
+import { createFeatureHighlightLayer } from './scene/feature_highlight_layer.js'
 import { initAssemblyEditContext } from './ui/assembly_edit_context.js'
 import { COLORING_ORDER } from './scene/coloring_modes.js'
 import { createClusterPreview } from './scene/cluster_preview.js'
@@ -5545,7 +5546,9 @@ async function main() {
   _partCameraPanel = initCameraPanel(store, { captureCurrentCamera, captureThumbnail, animateCameraTo, api })
 
   // ── Feature Log panel ────────────────────────────────────────────────────────
+  const featureHighlights = createFeatureHighlightLayer({ scene, store, designRenderer })
   _partFeatureLogPanel = initFeatureLogPanel(store, {
+    onHighlightFeatures: featureHighlights.select,
     showSeekPreview: createFeatureSeekPreview(scene),
     onEditSweep: (entry, index, options) => options?.nativeVR
       ? openVRSweepEdit({ entry, index, api, getState: store.getState })

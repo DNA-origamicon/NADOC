@@ -70,6 +70,15 @@ from backend.core.feature_evaluation import batch_target_groups, optimization_en
 router = APIRouter()
 
 
+from backend.api.feature_multi_delete import DeleteFeaturesRequest, delete_features
+
+
+@router.post("/design/features/delete-selected")
+def delete_selected_features(body: DeleteFeaturesRequest):
+    from backend.api.json_response import ORJSONResponse
+    return ORJSONResponse(delete_features(body))
+
+
 @router.get("/design/revision")
 def get_part_revision():
     from backend.api.part_revision_status import revision_status

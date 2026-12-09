@@ -5291,6 +5291,11 @@ export function initPathview(canvasEl, containerEl, {
     /** Programmatically set selected strand IDs (e.g. from 3D cross-window broadcast).
      *  Translates strand IDs to all element keys for those strands' domains and arcs.
      *  Does NOT emit onSelectionChange — caller responsible for loop prevention. */
+    setFeatureHighlightKeys(keys) {
+      _selectedElements = new Set(keys)
+      _scheduleDraw()
+    },
+
     setSelection(strandIds) {
       _selectedElements = new Set()
       if (!strandIds?.length || !_design) { _draw(); return }

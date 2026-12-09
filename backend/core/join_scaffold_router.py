@@ -369,7 +369,8 @@ def _route_component_impl(design, result_type, *, seams=True, centered=False, bo
             raise RoutingIntegrityError(
                 f"No complete route preserving every {bond_label} bond was found within 30 seconds."
             )
-        solution = milp(
+        from backend.core.routing_solve_cache import solve
+        solution = solve(milp,
             objective,
             integrality=integrality,
             bounds=bounds,

@@ -39,6 +39,16 @@ def require_unique_occupancy(design):
 
 
 def occupancy_conflicts(design, *, limit=20):
+    from backend.core.topology_check_cache import cached
+    # Include identity/reference status and every occupied interval. Skips are
+    # checked separately above; chemistry and presentation cannot alter slots.
+    key = (limit, tuple((s.id, s.is_reference, tuple(
+        (d.helix_id, d.start_bp, d.end_bp, d.direction) for d in s.domains)) for s in design.strands))
+    rows, total = cached('occupancy', key, lambda: _occupancy_conflicts(design, limit=limit))
+    return [{**row, 'strand_ids': list(row['strand_ids'])} for row in rows], total
+
+
+def _occupancy_conflicts(design, *, limit=20):
     """Return up to ``limit`` conflicts as dicts, plus the total conflicting-slot count.
 
     Each conflict: {"helix_id", "bp", "direction", "strand_ids"} where strand_ids

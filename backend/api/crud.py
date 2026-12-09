@@ -970,6 +970,9 @@ def get_active_design() -> dict:
     """Return the active design and its current validation report."""
     from backend.core.validator import validate_design
 
+    from backend.api.part_edit_preparation import prepare_current
+    prepare_current()
+
     design = design_state.get_or_404()
     report = validate_design(design)
     # Cold-load path: the client has no prior cache to reconstruct stripped feature-log
@@ -1052,6 +1055,10 @@ def _design_replace_response(
     this path is excluded from FL-01's default until that's addressed on its
     own (see memory/project_response_diffing.md, deferred FL item).
     """
+    from backend.api.part_edit_geometry import replacement_geometry
+    incremental = replacement_geometry(prev_design, design, report, full_feature_log=full_feature_log)
+    if incremental is not None:
+        return incremental
     from backend.core.feature_sequence_effects import only_strand_sequences_changed
     if only_strand_sequences_changed(prev_design, design):
         return {**_design_response(design, report, full_feature_log=full_feature_log),
