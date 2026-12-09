@@ -128,7 +128,7 @@ def domain_scope(source, refs):
     return selected, proteins, particles
 
 
-def scoped_source(source, selected):
+def scoped_source(source, selected, *, id_seed=None):
     """Keep maximal consecutive domain runs; never join across an unselected gap."""
     mapping, fragments = {}, []
     for s in source.strands:
@@ -140,7 +140,7 @@ def scoped_source(source, selected):
                 runs.append([])
             runs[-1].append(i)
         for j, run in enumerate(runs):
-            sid = s.id if j == 0 else str(uuid.uuid4())
+            sid = s.id if j == 0 else str(uuid.uuid5(uuid.NAMESPACE_URL, f"{id_seed}/fragment/{s.id}/{j}")) if id_seed else str(uuid.uuid4())
             for index, old in enumerate(run):
                 mapping[s.id, old] = sid, index
             fragments.append(s.model_copy(deep=True, update={

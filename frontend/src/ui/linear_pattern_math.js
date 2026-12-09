@@ -6,7 +6,8 @@ export function linearDirection(direction, vector) {
   return Number.isFinite(length) && length >= 1e-8 ? vector.map(v => v / length) : null
 }
 
-export function linearPatternOffsets({ instances, spacing, direction, vector, two_dimensional = false, instances2 = 2, spacing2 = 10, direction2 = 'Y', vector2 }) {
+export function linearPatternOffsets({ instances, spacing, direction, vector, two_dimensional = false, instances2 = 2, spacing2 = 10, direction2 = 'Y', vector2, next_helical_period = false }) {
+  if (next_helical_period) { if (two_dimensional) return null; spacing = 1 }
   const valid = (n, s) => Number.isInteger(n) && n >= 1 && n <= 128 && Number.isFinite(s) && s !== 0
   const first = linearDirection(direction, vector)
   if (!valid(instances, spacing) || !first) return null

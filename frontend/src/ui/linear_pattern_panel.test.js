@@ -28,9 +28,11 @@ async function fixture(commitPattern = vi.fn().mockResolvedValue({}), organized 
     ] }, deformations: [{ affected_helix_ids: ['h'], targets: [{ kind: 'part_group', id: 'required' }] }],
   } })
   const controller = createSelectionController({ store }), scene = new THREE.Scene()
-  const tool = initLinearPatternPanel({ store, scene, commitPattern, showToast: vi.fn(), selectionManager: { clearSelection: controller.clear, setSelectionLevel: controller.setLevel } })
+  const validatePattern = vi.fn(async params => ({ cylinders: linearPatternOffsets(params).slice(1).map(start => ({ start, end: [start[0], start[1], start[2] + 4], radius: 1 })), reports: [], new_strands: 2 }))
+  const tool = initLinearPatternPanel({ store, scene, commitPattern, validatePattern, showToast: vi.fn(), selectionManager: { clearSelection: controller.clear, setSelectionLevel: controller.setLevel } })
   tool.open(); controller.replace([{ kind: 'cluster', id: 'c' }]); await Promise.resolve()
-  return { tool, store, scene, commitPattern, controller }
+  if (!organized) { button('Validate positions').click(); await Promise.resolve(); await Promise.resolve() }
+  return { tool, store, scene, commitPattern, controller, validatePattern }
 }
 
 it('keeps explicit placements and separately submits selected copied group metadata', async () => {
@@ -103,20 +105,20 @@ it('bounds read-only historical copy IDs without changing the authored request',
 })
 
 it('previews a 2D grid and multiple sources, then cancels without writing', async () => {
-  const { tool, scene, commitPattern, store } = await fixture()
+  const { tool, scene, commitPattern, store, controller, validatePattern } = await fixture()
   const original = store.getState().currentDesign
   const preview = scene.getObjectByName('linearPatternPreview')
-  expect(preview.children).toHaveLength(2)
+  expect(preview.children).toHaveLength(1)
   expect(field('Direction 2 Y').closest('fieldset').hidden).toBe(true)
   field('2D pattern').click()
   expect(field('Direction 2 Y').closest('fieldset').hidden).toBe(false)
   input('Spacing 1 (nm)', '-12')
   field('Direction 2 Z').click()
-  field('Include Second').click()
-  expect(preview.children).toHaveLength(10)
-  expect(preview.children[0].position.toArray()).toEqual([-10, 3, 4])
-  expect(field('New BP created').textContent).toBe('250')
-  expect(field('Total after pattern').textContent).toBe('300')
+  controller.replace([{ kind: 'cluster', id: 'c2' }])
+  button('Validate positions').click(); await Promise.resolve(); await Promise.resolve()
+  expect(preview.children).toHaveLength(1)
+  expect(preview.children[0].count).toBe(5)
+  expect(validatePattern).toHaveBeenLastCalledWith(expect.objectContaining({ cluster_ids: ['c', 'c2'], spacing: -12 }), expect.anything())
   input('Instances 1', '65')
   expect(button('Confirm').disabled).toBe(true)
   expect(preview.children).toHaveLength(0)
@@ -137,9 +139,9 @@ it('normalizes custom vectors and rejects zero or parallel 2D directions', () =>
 })
 
 it('shows section groups, custom XYZ fields, and exact unit steppers in the live preview', async () => {
-  const { tool, scene } = await fixture()
-  expect([...document.querySelectorAll('.lp-section > legend')].map(n => n.textContent)).toEqual(['Clusters', 'Direction 1', 'Direction 2', 'Info'])
-  expect(field('Include Source').closest('.lp-cluster-list')).not.toBeNull()
+  const { tool, validatePattern } = await fixture()
+  expect([...document.querySelectorAll('.lp-section > legend')].map(n => n.textContent)).toEqual(['Sources', 'Direction 1', 'Direction 2', 'Result'])
+  expect(field('Pattern sources').querySelector('tr')).not.toBeNull()
   expect(field('Direction 1 vector X').parentElement.parentElement.hidden).toBe(true)
   field('Direction 1 Custom').click()
   expect(field('Direction 1 vector X').parentElement.parentElement.hidden).toBe(false)
@@ -158,7 +160,8 @@ it('shows section groups, custom XYZ fields, and exact unit steppers in the live
   input('Instances 1', '1'); field('Decrease instances 1 by 1 instance').click()
   expect(field('Instances 1').value).toBe('1')
   input('Instances 1', '3')
-  const offsets = scene.getObjectByName('linearPatternPreview').userData.offsets
+  button('Validate positions').click(); await Promise.resolve(); await Promise.resolve()
+  const offsets = linearPatternOffsets(validatePattern.mock.calls.at(-1)[0])
   expect(offsets[1][0]).toBe(0)
   expect(offsets[1][1]).toBeCloseTo(2.1)
   expect(offsets[1][2]).toBeCloseTo(2.8)
@@ -166,6 +169,7 @@ it('shows section groups, custom XYZ fields, and exact unit steppers in the live
   input('Direction 2 vector X', '0'); input('Direction 2 vector Y', '6'); input('Direction 2 vector Z', '8')
   expect(button('Confirm').disabled).toBe(true)
   input('Direction 2 vector X', '1')
+  button('Validate positions').click(); await Promise.resolve(); await Promise.resolve()
   expect(button('Confirm').disabled).toBe(false)
   tool.close()
 })
@@ -176,11 +180,12 @@ it('submits once, blocks cancellation during commit, and cleans up', async () =>
   const { tool, scene } = await fixture(commit)
   field('2D pattern').click(); field('Direction 1 Y').click()
   expect(field('Direction 2 X').getAttribute('aria-pressed')).toBe('true')
-  button('Confirm').click(); button('Creating…').click(); tool.close()
+  button('Validate positions').click(); await Promise.resolve(); await Promise.resolve()
+  button('Confirm').click(); button('Confirm').click(); tool.close()
   expect(commit).toHaveBeenCalledOnce()
   expect(commit.mock.calls[0][0]).toMatchObject({ cluster_ids: ['c'], direction: 'Y', direction2: 'X', two_dimensional: true })
   expect(tool.isActive()).toBe(true)
-  done(); await Promise.resolve(); await Promise.resolve()
+  done({}); await Promise.resolve(); await Promise.resolve()
   expect(tool.isActive()).toBe(false)
   expect(scene.children).toHaveLength(0)
 })
@@ -189,7 +194,7 @@ it('keeps rejected previews open for correction and closes on document changes',
   const { tool, store } = await fixture(vi.fn().mockRejectedValue(new Error('Unsupported source')))
   button('Confirm').click(); await Promise.resolve(); await Promise.resolve()
   expect(tool.isActive()).toBe(true)
-  expect(document.querySelector('.cp-readout').textContent).toBe('Unsupported source')
+  expect(document.querySelector('[aria-live="polite"]').textContent).toBe('Unsupported source')
   store.setState({ currentDesign: { id: 'other' } })
   expect(tool.isActive()).toBe(false)
 })
@@ -215,4 +220,40 @@ it('edits circular counts, angle, origin, and arbitrary axis with validation', a
   expect(document.querySelector('.cp-readout').hidden).toBe(false)
   input('Instances', '4'); input('Total angle (degrees)', '180'); input('Axis origin (nm) X', '9'); button('Save').click()
   expect(await result).toMatchObject({ instances: 4, total_angle: 180, axis_point: [9, 2, 3], axis_direction: [0, 0, 1] })
+})
+
+it('autofills the attachment axis and preserves the helical toggle through preview and commit', async () => {
+  document.body.innerHTML = '<div id="linear-pattern-panel"></div>'
+  const store = createMockStore({ currentDesign: { id: 'oh-design',
+    helices: [{ id: 'h', axis_start: { x: 0, y: 0, z: 0 }, axis_end: { x: 0, y: 0, z: 100 } }],
+    strands: [{ id: 's', domains: [{ helix_id: 'h' }, { helix_id: 'tip', overhang_id: 'o' }] }],
+    overhangs: [{ id: 'o', strand_id: 's', label: 'OH1' }],
+  }, currentGeometry: [] })
+  const controller = createSelectionController({ store }), scene = new THREE.Scene()
+  const validatePattern = vi.fn(async () => ({ cylinders: [{ start: [0, 0, 10], end: [0, 0, 14], radius: 1 }], reports: [], new_overhangs: 2 }))
+  const commitPattern = vi.fn(async () => ({}))
+  const tool = initLinearPatternPanel({ store, scene, validatePattern, commitPattern, showToast: vi.fn() })
+  tool.open(); controller.replace([{ kind: 'overhang', id: 'o' }])
+  expect(field('Direction 1 Z').getAttribute('aria-pressed')).toBe('true')
+  field('Next helical period').click()
+  expect(field('Spacing 1 (nm)').disabled).toBe(true)
+  expect(field('2D pattern').disabled).toBe(true)
+  input('Instances 1', '5')
+  button('Validate positions').click(); await Promise.resolve(); await Promise.resolve()
+  expect(validatePattern.mock.calls.at(-1)[0]).toMatchObject({ next_helical_period: true, direction: 'Z', instances: 5, overhang_ids: ['o'] })
+  expect(scene.getObjectByName('linearPatternCylinders').count).toBe(1)
+  button('Confirm').click(); await Promise.resolve(); await Promise.resolve()
+  expect(commitPattern.mock.calls[0][0].next_helical_period).toBe(true)
+  expect(store.getState().selection.items).toHaveLength(0)
+  tool.close()
+})
+
+it('edits a saved helical pattern without requiring its inactive spacing value', async () => {
+  const result = editPatternFeature({ op_kind: 'linear-pattern', params: {
+    overhang_ids: ['o'], next_helical_period: true, instances: 3, spacing: 0, direction: 'Z',
+  } })
+  expect(field('Next helical period').checked).toBe(true)
+  expect(field('Spacing 1 (nm)').disabled).toBe(true)
+  input('Instances 1', '4'); button('Save').click()
+  expect(await result).toMatchObject({ next_helical_period: true, overhang_ids: ['o'], instances: 4 })
 })

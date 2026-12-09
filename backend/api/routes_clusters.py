@@ -46,6 +46,7 @@ from backend.api.pattern_features import (
     build_pattern,
     pattern_inputs,
     pattern_label,
+    pattern_mutation_report,
 )
 from backend.core.models import ClusterBaseRef
 from backend.core.cluster_copy import paste_clusters
@@ -399,12 +400,14 @@ def _create_pattern(kind, body):
     params["history_seed"] = str(uuid4())
 
     def build(design):
+        if body.expected_design_id is not None and body.expected_design_id != design.id:
+            raise HTTPException(409, detail="The active part changed. Reopen the pattern tool.")
         try:
             candidate, ids, copy_report = build_pattern(kind, design, params, id_seed=params["history_seed"])
         except ValueError as exc:
             raise HTTPException(400, detail=str(exc)) from exc
         holder["report"] = copy_report
-        return candidate, MutationReport(new_helix_origins={hid: None for hid in ids})
+        return candidate, pattern_mutation_report(ids, copy_report)
 
     updated, report, _ = design_state.mutate_with_feature_log(
         op_kind=kind,
@@ -429,3 +432,26 @@ def circular_pattern(body: CircularPatternBody) -> dict:
 @router.post("/design/linear-pattern", status_code=200)
 def linear_pattern(body: LinearPatternBody) -> dict:
     return _create_pattern("linear-pattern", body)
+
+
+@router.post("/design/linear-pattern/preview", status_code=200)
+def preview_linear_pattern(body: LinearPatternBody) -> dict:
+    """Evaluate the same command without publishing a document or history row."""
+    from backend.core.design_geometry import fitting_geometry
+    from backend.core.linear_pattern_preview import pattern_preview_solids
+
+    source = design_state.get_or_404()
+    if ((body.expected_design_id is not None and body.expected_design_id != source.id)
+            or (body.expected_revision is not None and body.expected_revision != design_state.revision())):
+        raise HTTPException(409, detail="The active part changed. Reopen the pattern tool.")
+    try:
+        result, _, reports = build_pattern('linear-pattern', source, pattern_inputs(body),
+            id_seed='8e4a7945-7c74-47e6-8e7e-d6032d67dc2f')
+        geometry = fitting_geometry(result)
+        return dict(**pattern_preview_solids(source, result, geometry), reports=[vars(r) for r in reports],
+            new_strands=len(result.strands)-len(source.strands),
+            new_overhangs=len(result.overhangs)-len(source.overhangs),
+            new_proteins=len(result.protein_attachments)-len(source.protein_attachments),
+            new_nanoparticles=len(result.nanoparticles)-len(source.nanoparticles))
+    except ValueError as error:
+        raise HTTPException(400, detail=str(error)) from error

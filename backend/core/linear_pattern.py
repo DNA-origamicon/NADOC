@@ -80,14 +80,21 @@ def create_linear_pattern(
     vector2=None,
     id_seed=None,
     organization_copy=None,
+    strand_ids=(), domains=(), protein_ids=(), nanoparticle_ids=(), overhang_ids=(),
+    dna_placement="independent", next_helical_period=False,
 ):
     if design.group_organization is not None or organization_copy is not None:
         from backend.core.part_pattern_organization import require_linear_metadata_bounds
 
         require_linear_metadata_bounds(design, cluster_ids)
+    if next_helical_period:
+        if not overhang_ids or cluster_ids or strand_ids or domains or protein_ids or nanoparticle_ids:
+            raise ValueError("Next helical period requires an overhang-only selection")
+        if two_dimensional:
+            raise ValueError("Next helical period is a one-dimensional pattern")
     offsets = linear_offsets(
         instances,
-        spacing,
+        1 if next_helical_period else spacing,
         direction,
         two_dimensional=two_dimensional,
         instances2=instances2,
@@ -96,6 +103,15 @@ def create_linear_pattern(
         vector=vector,
         vector2=vector2,
     )
+    if (strand_ids or domains or protein_ids or nanoparticle_ids or overhang_ids
+            or any(c.domain_ids for c in design.cluster_transforms if c.id in cluster_ids)):
+        from backend.core.linear_pattern_selection import copy_selection
+        return copy_selection(design, offsets, cluster_ids=cluster_ids,
+            strand_ids=strand_ids, domains=domains, protein_ids=protein_ids,
+            nanoparticle_ids=nanoparticle_ids, overhang_ids=overhang_ids,
+            dna_placement=dna_placement, id_seed=id_seed,
+            next_helical_period=next_helical_period, axis=linear_direction(direction, vector),
+            organization_copy=organization_copy)
     if not cluster_ids or len(set(cluster_ids)) != len(cluster_ids):
         raise ValueError("Select one or more distinct clusters")
     members = set()

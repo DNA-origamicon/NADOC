@@ -1,5 +1,50 @@
 # Manual Validation Debt — shift register
 
+- **MV-LINEAR-SOURCES-20261206 — AWAITING USER STAGE-1 REVIEW:** Open Tools →
+  Linear Pattern and pick sources before or while the tool is open. Review the
+  scrollable Simulation Anchors-style selected-items table and retained scene
+  highlights; remove rows or cancel to release selections. Review automatic
+  previews for all six source types: extrusion-style DNA cylinders, nanoparticle
+  spheres and posed protein ovoids. Review bent DNA and representative elongated
+  proteins visually. Use the DNA placement selector for independent
+  copies versus existing vacant helix sites. Inspect skipped overhang counts and
+  refusal text before confirming.
+  Unit/API coverage includes both DNA modes, overhang phase/vacancy, native
+  identities, sequence, parent ownership, save/reopen replay and history edits.
+  Browser coverage exercises selection, evaluated preview, cancel, commit,
+  undo/redo, saved reload and independent replay. Review dense source lists,
+  representative protein/overhang designs and the explicit first-stage limits.
+  December 7 helical-period mode: overhang selection defaults to the increasing-bp
+  attachment axis; toggle searches successive 21 bp honeycomb / 32 bp square
+  positions using the native arrow-equivalent vacancy/crossover predicate.
+  Missing periods are skipped; exhausted requested copies are reported. Counts
+  include the source; negative custom axis searches backwards. Overhang-only,
+  unposed XY-root limits still apply. Preview/commit share recorded parameters.
+  Read-only strain-gauge check: OH1/OH2 each have valid sites at bp 39, 71, ...,
+  359 (eleven further 32 bp positions); the user's file was not changed.
+  User review: select OH1/OH2, toggle Next helical period, vary count and inspect
+  preview/created native overhangs. Cylinder preview inspected in the isolated app.
+  Cluster-to-cluster automatic ligation remains the next stage, not implemented.
+  December 7 latency: bare NP/free-protein drafts update locally, cache protein
+  bounds and reuse instance buffers; native validation still gates Confirm.
+  Final browser measurements: 0.4–4 ms geometry updates, ordinary frames
+  18–46 ms; headless 128→3 transitions reached 104–108 ms (DNA-heavy scenes
+  slower). Original sphere detail is retained.
+  Review rendered-frame latency on the user's hardware; do not treat the local
+  update deadline as a universal <100 ms presentation guarantee. The December 7
+  earlier smoke rerun was blocked by the simulation guard (GPU utilization 86%).
+  After helical-period implementation, the isolated overhang browser workflow and
+  all 29 smoke checks passed; both launcher roots were verified absent afterward.
+  December 8 overhang latency: synchronous period drafts use indexed staple ends,
+  canonical crossover locations and full-span cell occupancy, with reservations
+  across preview instances. Native copying now rejects interior-span collisions
+  too. Selection-to-buffer measured 9–27 ms; draw submission 64–130 ms on Chromium
+  SwiftShader. The two-animation-frame observation was 121–199 ms (a conservative
+  boundary, not a hardware presentation timestamp). Visible <100 ms on user GPU
+  remains to be measured. Local/native matrices matched; isolated browser commit,
+  save/reopen/replay passed and OFF/ON screenshots were inspected. Both run roots
+  were verified absent. Evidence: `.development-artifacts/linear-overhang-preview-latency.json`.
+
 - **MV-OVERHANG-LOCATION-PICK-20261206 — NOT VERIFIED IN APP:** Nearest location
   arrow within 18 CSS pixels highlights yellow and owns right-click priority in
   part/assembly views. 73 focused tests pass (projection, material reset,

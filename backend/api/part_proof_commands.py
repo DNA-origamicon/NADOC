@@ -730,10 +730,9 @@ def _execute_candidate(kind, design, params, *, expensive):
         from backend.api.part_native_commands import build_sequence
         updated = build_sequence(kind, design, params)
     elif kind in PATTERN_COMMANDS:
-        from backend.api.pattern_features import build_pattern
-        from backend.core.cluster_reconcile import MutationReport
-        updated, ids, _ = build_pattern(kind, design, params, id_seed=params["history_seed"])
-        report = MutationReport(new_helix_origins={hid: None for hid in ids})
+        from backend.api.pattern_features import build_pattern, pattern_mutation_report
+        updated, ids, copies = build_pattern(kind, design, params, id_seed=params["history_seed"])
+        report = pattern_mutation_report(ids, copies)
         lineage = prepare_lineage(updated, kind, params)
     elif kind == "cluster-join":
         from backend.api.part_join_command import build

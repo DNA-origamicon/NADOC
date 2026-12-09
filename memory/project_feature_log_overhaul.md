@@ -9,6 +9,39 @@ originSessionId: 9f1bf930-958e-498b-bcf5-3b65f7fbdd52
 
 ## Current state and navigation
 
+December 6 linear-pattern stage: ordinary parts accept clusters, strands, indexed
+domains, proteins, nanoparticles and native overhangs. Shared tool sections expose
+an accumulated, scrollable selected-source table with retained canonical highlights
+and automatic validated previews for all six types. December 7: preview solids
+use posed DNA-axis cylinders, nanoparticle spheres and atom-bounds protein ovoids
+with the existing renderer’s 0.18 nm padding. These are display-only proxies.
+Bare nanoparticles/free proteins use immediate local draft transforms with cached
+protein bounds and reusable instance buffers; native validation still gates commit.
+December 8: next-helical-period overhang drafts use indexed terminal sites and
+cell occupancy with the Locations tool's crossover lookup. Both draft and native
+copy check the entire overhang span, reserving earlier instances. Period searches
+no longer generate source nucleotide geometry. Unsupported poses retain the native
+fallback; asynchronous native validation still gates Confirm. Browser measurements:
+selection-to-buffer 9–27 ms, draw submission 64–130 ms on SwiftShader. A universal
+visible <100 ms guarantee remains unverified. Local/native transforms, commit,
+saved reload and independent replay passed; OFF/ON screenshots were inspected.
+See the manual-review row for measured local versus rendered-frame latency limits.
+Row removal/close releases
+selection; stale preview responses are discarded. DNA can create independent translated
+copies or occupy unique vacant existing sites (0.05 nm matching tolerance).
+Overhangs use valid native staple-end extrusion sites, report skipped positions,
+and retain sequence/parent ownership. December 7 adds recorded `next_helical_period`:
+per-source same-helix search at 21 bp (HC) / 32 bp (SQ) multiples, skipping unavailable
+arrow-valid staple ends and reporting exhaustion. Selection defaults to the attachment
+axis; reversed custom axes search backwards. Counts include originals. Initial bounds: unposed XY overhang roots
+(with at most one identity frame); existing-site DNA excludes loops/skips,
+native residues, binders/extensions and base/domain poses. Authored strand loops
+and chained overhangs are refused for independent DNA too. Stable identities, saved inputs and changed
+attachment strands survive replay/edit. Assembly patterns remain whole-origami.
+See `linear_pattern_selections.spec.js`, `test_linear_pattern_selections.py`,
+and **MV-LINEAR-SOURCES-20261206** for coverage and the manual review charter.
+Automatic cluster ligation awaits that review. Main.js Δ: 0.
+
 December 5 unsupported-history warning: `part_history_support.py` checks roots
 and existing versioned command metadata without replay/certification. Read-only
 part and instance endpoints drive `ui/part_history_warning.js`: an accessible

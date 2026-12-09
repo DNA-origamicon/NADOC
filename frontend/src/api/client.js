@@ -3908,6 +3908,7 @@ const _patterns = createPatternRequests({ store, request: _request, syncDesign: 
   getDocId, currentRevision: currentRevisionWatermark, documentRequests: _documentRequests })
 export const capturePatternContext = state => _patterns.capture(state)
 export const isPatternContextCurrent = (context, state) => _patterns.isCurrent(context, state)
+export const validateLinearPattern = (body, context) => _patterns.preview(body, context)
 export const createLinearPattern = (body, context) => _patterns.create('linear-pattern', body, context)
 export const createCircularPattern = (body, context) => _patterns.create('circular-pattern', body, context)
 export const editPatternFeatureInputs = (index, params, context, featureId) => _patterns.edit(index, params, context, featureId)

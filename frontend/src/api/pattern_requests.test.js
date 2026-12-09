@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import { createCircularPattern, createLinearPattern, _syncFromDesignResponse, resetRevisionWatermark,
-  captureFeatureEditContext, editNativeExtrusionFeature } from './client.js'
+  captureFeatureEditContext, editNativeExtrusionFeature, validateLinearPattern, capturePatternContext } from './client.js'
 import { store } from '../state/store.js'
 
 afterEach(() => {
@@ -80,4 +80,29 @@ it('edits native extrusion inputs through the real client with one guarded POST,
   expect(fetch).toHaveBeenCalledTimes(2)
   expect(fetch.mock.calls.every(([path, options]) => path === '/api/design/features/0/edit' && options.method === 'POST')).toBe(true)
   expect(store.getState().currentDesign).toBe(result.design)
+})
+
+
+it('validates without adopting a design or changing its revision', async () => {
+  const source = { id: 'preview-part', helices: [], strands: [], feature_log: [] }
+  store.setState({ currentDesign: source, assemblyActive: false })
+  await _syncFromDesignResponse({ design: source, revision: 7, nucleotides: [], helix_axes: [] })
+  const result = { points: [[10, 0, 0]], reports: [], new_strands: 1 }
+  const fetch = vi.fn(async () => ({ ok: true, status: 200, headers: new Headers(), json: async () => result }))
+  vi.stubGlobal('fetch', fetch)
+  expect(await validateLinearPattern({ strand_ids: ['s'] }, capturePatternContext())).toBe(result)
+  expect(store.getState().currentDesign).toBe(source)
+  expect(JSON.parse(fetch.mock.calls[0][1].body)).toMatchObject({ expected_revision: 7, strand_ids: ['s'] })
+})
+
+it('surfaces invalid-site reasons and refuses stale preview requests', async () => {
+  const source = { id: 'preview-part', helices: [], strands: [], feature_log: [] }
+  store.setState({ currentDesign: source, assemblyActive: false })
+  const context = capturePatternContext()
+  const fetch = vi.fn(async () => ({ ok: false, status: 400, headers: new Headers(), json: async () => ({ detail: 'No valid overhang positions' }) }))
+  vi.stubGlobal('fetch', fetch)
+  await expect(validateLinearPattern({}, context)).rejects.toThrow('No valid overhang positions')
+  store.setState({ currentDesign: { ...source } })
+  await expect(validateLinearPattern({}, context)).rejects.toThrow('part changed')
+  expect(fetch).toHaveBeenCalledTimes(1)
 })
