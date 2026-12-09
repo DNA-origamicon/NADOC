@@ -347,10 +347,22 @@ def _dcd_first_step(path: Path) -> float:
     re-touched file reorders under mtime, and ``cont10`` sorts before ``cont2`` under
     name. The trajectory's own clock is the only ordering that cannot lie.
     """
+    import struct
+    from backend.core.dcd_fast import UnsupportedDCD, read_layout
     from backend.video.compact_trajectory import metadata
     compact = metadata(path)
     if compact is not None:
         return compact["first_step"]
+    # DCDReader eagerly allocates/reads frame 0 (and r[0] reads it again).
+    # On a large solvated relaxation this means gigabytes of coordinate I/O
+    # across the segments, on the API event loop, for every metadata request.
+    # The fixed-record header already carries the same absolute first time.
+    try:
+        layout = read_layout(path)
+        if layout.n_frames > 0 and layout.delta_ps > 0:
+            return layout.first_ps
+    except (OSError, ValueError, struct.error, UnsupportedDCD):
+        pass
     try:
         from MDAnalysis.coordinates.DCD import DCDReader  # noqa: PLC0415
 

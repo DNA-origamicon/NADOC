@@ -21,6 +21,22 @@ overlays, alignment, and atomistic/surface representations. Detailed incident hi
 
 ## Current state
 
+- Gerling extra-T loading stall (2026-12-09): `_dcd_first_step` used
+  `DCDReader(...)[0].time` to sort every segment, despite its header-only contract.
+  The reader eagerly loads coordinates at construction and again at indexing.
+  Repeated requests for this 7,561,135-atom relaxation performed gigabytes of
+  unnecessary I/O on the API event loop, delaying trajectory and Display MD.
+  Normal fixed-record DCDs now use `read_layout().first_ps`; compact packages and
+  unsupported-format fallbacks retain their prior behavior. Real metadata request
+  completed in 10 ms; 630 raw / 42 interval-20 frames unchanged. Fourteen focused
+  segment tests pass, including no-coordinate-read and fallback regressions.
+  `gerling_md_loading.spec.js` passed against the actual archived job `3ec95fb07c6b`
+  in Full: 42 frames / 21 stages, Display MD frame 30/30 with 17,115 positions,
+  no page errors. First cold Display MD topology parsing remains expensive (~80 s
+  in the browser check); this does not replace its Universe loader. Browser check
+  used `NADOC_PRECOMPUTE_WORKER=1` to suppress unrelated background analyses.
+  No authored design or simulation output was changed.
+
 - Nanopore ion controls (2026-12-03): paths/vector switches retain their pending
   shared request, including switches during average-representation application.
   Progress accepts the shared flex reader's `backfill` stage instead of appearing

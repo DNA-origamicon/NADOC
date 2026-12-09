@@ -54,6 +54,34 @@ def test_composite_meta_counts_complete_frames_past_stale_header(tmp_path):
     assert meta["total_raw"] == 5
 
 
+def test_first_time_reads_only_header_and_matches_reader(tmp_path, monkeypatch):
+    from backend.api.routes_md import _dcd_first_step
+    from MDAnalysis.coordinates import DCD
+
+    dcd = _write_dcd(tmp_path / "continued.dcd", 2, 1200.0, dt=40.0)
+    with DCD.DCDReader(str(dcd)) as reader:
+        expected = reader[0].time
+
+    def no_coordinate_reader(*args, **kwargs):
+        pytest.fail("Sorting segment headers must not read/allocate atom coordinates")
+
+    monkeypatch.setattr(DCD, "DCDReader", no_coordinate_reader)
+    assert _dcd_first_step(dcd) == pytest.approx(expected)
+
+
+def test_first_time_retains_reader_fallback_for_unsupported_layout(tmp_path, monkeypatch):
+    from backend.api.routes_md import _dcd_first_step
+    from backend.core import dcd_fast
+
+    dcd = _write_dcd(tmp_path / "uncommon.dcd", 2, 1200.0, dt=40.0)
+
+    def unsupported(path):
+        raise dcd_fast.UnsupportedDCD("uncommon layout")
+
+    monkeypatch.setattr(dcd_fast, "read_layout", unsupported)
+    assert _dcd_first_step(dcd) == pytest.approx(1200.0)
+
+
 def test_graphene_only_binary_trajectory_has_empty_cg_frames(tmp_path):
     """The scrubber may drive solvent/ions/box even when there are no DNA beads."""
     import json
