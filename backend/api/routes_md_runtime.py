@@ -124,7 +124,7 @@ def attach_runpod_quotes(rows, body, n_atoms, box_nm, volume):
         )
 
 
-async def live_stock():
+async def live_stock(*, force=False):
     from backend.api import routes_runpod as rp
 
     if not rp._SESSION.is_connected() or not rp._SESSION.api_key:
@@ -132,7 +132,7 @@ async def live_stock():
     # Do not publish credentials, or keep prices across account/session changes.
     key = id(rp._SESSION.require())
     if (
-        _stock_cache.get("session") == key
+        not force and _stock_cache.get("session") == key
         and time.monotonic() - _stock_cache.get("at", 0) < 60
     ):
         return _stock_cache.get("stock")

@@ -334,7 +334,7 @@ async def cluster_build_oxdna(req: OxdnaBuildRequest):
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from exc
         req.qos = ""
-        req.modules = req.modules or ["gcc-native/14", "cuda/12.9", "cmake/3.31.8"]
+        req.modules = req.modules or ["gcc-native/14", "cuda/13.2", "cmake/3.31.8"]
         req.architectures = req.architectures or [80, 86, 90]
         gpus = 1
     try:

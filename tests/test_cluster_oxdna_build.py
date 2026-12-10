@@ -83,9 +83,10 @@ def test_run_build_uses_base_cluster_upload_interface(tmp_path):
 def test_delta_build_requests_its_gpu_account_memory_and_cuda_architectures():
     script = build.build_sbatch(build_dir='/projects/example/build', source_name='source', tar_name='source.tar.gz',
         partition='gpuA40x4', account='example-delta-gpu', qos='', gpus=1, mem_gb=32,
-        modules=['gcc-native/14', 'cuda/12.9', 'cmake/3.31.8'], architectures=[80, 86, 90])
+        modules=['gcc-native/14', 'cuda/13.2', 'cmake/3.31.8'], architectures=[80, 86, 90])
     assert '--qos' not in script
     assert '--account=example-delta-gpu' in script
     assert '--gpus=1' in script and '--mem=32G' in script
     assert "-DCMAKE_CUDA_ARCHITECTURES='80;86;90'" in script
     assert 'namd/' not in script
+    assert 'module load gcc-native/14 cuda/13.2 cmake/3.31.8' in script

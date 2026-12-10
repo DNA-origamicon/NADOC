@@ -18,17 +18,28 @@ from pathlib import Path
 from backend.core.cluster_sessions import manager_for_job
 from backend.core.oxdna_job import OxdnaJob, OxdnaStatus
 
-_LOCK = threading.Lock()
+_LOCK = threading.RLock()
 _ACTIVE = set()
 _LAST = {}
 
 
 def schedule(job, workspace, action):
-    key = (str(workspace), job.job_id)
+    key = (str(Path(workspace).resolve()), job.job_id)
     with _LOCK:
         if key in _ACTIVE:
             return
         _ACTIVE.add(key)
+        if action is submit:
+            # Publish only after registering ownership, under the polling lock.
+            try:
+                job.remote_state = {**(job.remote_state or {}), "submission_in_progress": True}
+                job.remote_state.pop("last_error", None)
+                job.error = None
+                job.status = OxdnaStatus.preparing
+                job.save(workspace)
+            except BaseException:
+                _ACTIVE.discard(key)
+                raise
     def work():
         try:
             current = OxdnaJob.load(job.job_id, workspace)
@@ -37,14 +48,19 @@ def schedule(job, workspace, action):
             current = OxdnaJob.load(job.job_id, workspace)
             current.remote_state = {**(current.remote_state or {}), 'last_error': str(exc)}
             if action is submit and not current.slurm_job_id and not current.remote_state.get('submission_uncertain'):
-                current.status = OxdnaStatus.failed
-                current.error = str(exc)
+                from backend.core.oxdna_job_workflow import submission_failed
+                submission_failed(current, exc)
             current.save(workspace)
         finally:
             with _LOCK:
                 _ACTIVE.discard(key)
                 _LAST[key] = time.monotonic()
-    threading.Thread(target=work, daemon=True, name=f'oxdna-cluster-{job.job_id}').start()
+    try:
+        threading.Thread(target=work, daemon=True, name=f'oxdna-cluster-{job.job_id}').start()
+    except BaseException:
+        with _LOCK:
+            _ACTIVE.discard(key)
+        raise
 
 
 def start(job, workspace, specs):
@@ -56,8 +72,6 @@ def start(job, workspace, specs):
         raise ValueError('Unknown execution target')
     if job.slurm_job_id or (job.remote_state or {}).get('submission_uncertain'):
         raise ValueError('This cluster job has a submission receipt. Copy it to start a new run.')
-    job.status = OxdnaStatus.preparing
-    job.save(workspace)
     schedule(job, workspace, submit)
 
 
@@ -72,16 +86,27 @@ def reconcile(job, workspace):
     if os.environ.get('NADOC_DISABLE_MD_SUPERVISOR') == '1':
         return
     state = job.remote_state or {}
-    if job.status == OxdnaStatus.preparing and not job.slurm_job_id and not state.get('submission_uncertain'):
+    if job.status == OxdnaStatus.preparing and state.get('submission_in_progress') and not job.slurm_job_id and not state.get('submission_uncertain'):
         from backend.core.oxdna_remote import _SUBMITTING
-        key = (str(workspace), job.job_id)
-        if key not in _ACTIVE and key not in _SUBMITTING:
-            job.status = OxdnaStatus.failed
-            job.error = 'Cluster preparation was interrupted before submission. Retry this job.'
-            job.save(workspace)
+        key = (str(Path(workspace).resolve()), job.job_id)
+        from backend.core import simulation_runtime
+        with _LOCK:
+            if key in _ACTIVE or key in _SUBMITTING or simulation_runtime.is_owned(job.job_dir(workspace)):
+                return
+            # The caller may have read this manifest while the worker was active.
+            # Re-read after checking ownership; never write its stale snapshot back.
+            current = OxdnaJob.load(job.job_id, workspace)
+            latest = current.remote_state or {}
+            if (current.status != OxdnaStatus.preparing
+                    or not latest.get('submission_in_progress')
+                    or current.slurm_job_id or latest.get('submission_uncertain')):
+                return
+            from backend.core.oxdna_job_workflow import submission_failed
+            submission_failed(current, 'Cluster preparation was interrupted before submission')
+            current.save(workspace)
         return
     if (job.slurm_job_id or state.get('submission_uncertain')) and not state.get('results_collected'):
-        key = (str(workspace), job.job_id)
+        key = (str(Path(workspace).resolve()), job.job_id)
         if time.monotonic() - _LAST.get(key, 0) > 15:
             schedule(job, workspace, refresh)
 

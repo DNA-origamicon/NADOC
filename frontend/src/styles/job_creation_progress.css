@@ -1,0 +1,24 @@
+.job-creation-progress {
+  flex: 0 0 auto;
+  padding: 0 20px 14px;
+  font-size: 12px;
+}
+.job-creation-progress[hidden] { display: none; }
+.job-creation-progress progress { width: 100%; height: 8px; margin-top: 6px; accent-color: var(--accent, #58a6ff); }
+.job-creation-busy { position: relative; }
+.job-creation-busy::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 18px;
+  height: 18px;
+  border: 3px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: job-creation-spin .8s linear infinite;
+}
+.job-creation-busy > * { opacity: 0; }
+.btn.job-creation-busy { color: transparent; }
+.job-creation-busy::after { color: var(--text-primary, #fff); }
+@keyframes job-creation-spin { to { transform: rotate(360deg); } }

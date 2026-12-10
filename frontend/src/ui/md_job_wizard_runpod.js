@@ -93,7 +93,7 @@ export function initWizardRunpod({
     _error = ''
     paint()
     try {
-      const result = await getJobPreview?.({ ...(shape || {}), budget_usd: _budget })
+      const result = await getJobPreview?.({ ...(shape || {}), budget_usd: _budget, refresh_stock: force })
       if(key!==_key)return
       _preview=result
       if (!_preview) _error = 'Could not price this run on RunPod.'
@@ -115,7 +115,8 @@ export function initWizardRunpod({
   function _adoptDefaults() {
     const rows = _preview?.gpus || []
     if (!_gpuKey || !rows.some(r => r.key === _gpuKey && r.eligible !== false)) {
-      _gpuKey = rows.find(r => r.eligible !== false)?.key || null
+      _gpuKey = (rows.find(r => r.eligible !== false && r.available === true)
+        || rows.find(r => r.eligible !== false))?.key || null
     }
     if (!_volumeId) _volumeId = _preview?.volume?.id || null
   }

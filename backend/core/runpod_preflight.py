@@ -64,15 +64,24 @@ async def fetch_gpu_stock(
     api_key: str, *, transport: Optional[httpx.AsyncBaseTransport] = None
 ) -> dict[str, dict]:
     """Live Secure Cloud catalog, normalized to the existing UI contract."""
-    from backend.core.runpod_api import RunpodClient
+    from backend.core.runpod_api import RunpodClient, DEFAULT_ALLOWED_CUDA
 
     client = RunpodClient(api_key, transport=transport)
     try:
         body = await client._request("GET", "/catalog/gpus", params={
             "include": "AVAILABILITY", "product": "POD", "cloud": "SECURE",
+            "cudaVersions": ",".join(DEFAULT_ALLOWED_CUDA),
         })
     finally:
         await client.aclose()
+    return normalize_gpu_stock(body)
+
+
+def normalize_gpu_stock(body):
+    """Keep per-datacenter availability from the REST v2 GpuType catalog.
+
+    Contract: https://github.com/runpod/go-sdk/tree/main/lib/types
+    """
     return {
         str(row["id"]): {
             "stock": (row.get("availability") or "NONE").title(),
@@ -80,6 +89,8 @@ async def fetch_gpu_stock(
             "spot": None,
             "vram_gb": row.get("memory"),
             "display": row.get("name"),
+            "data_centers": {dc["id"]: dc.get("availability", "NONE")
+                             for dc in row.get("dataCenters", [])},
         }
         for row in (body or {}).get("gpus", [])
     }
