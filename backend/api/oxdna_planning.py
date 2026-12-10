@@ -55,14 +55,18 @@ async def runpod_preview(req):
     from backend.api.oxdna_vram_preview import preview
     vram = preview(req)
     size = system_size(req.oxdna_job_id)
-    stock = await live_stock()
+    stock = await live_stock(force=req.refresh_stock)
     volume = await routes._volume_info(routes._SESSION.network_volume_id)
+    from backend.core.runpod_volume_stock import volume_stock
+    stock = volume_stock(stock, volume)
     s3_ok, s3_detail = await routes._s3_preflight()
     pre = runpod_preflight.evaluate(
         connected=routes._SESSION.is_connected(),
         network_volume_id=routes._SESSION.network_volume_id,
         ssh_key_present=routes._ssh_key_present(), stock=stock,
         s3_transfer_ok=s3_ok, s3_transfer_detail=s3_detail, engine="oxdna")
+    # Creating a prepared job does not reserve capacity. Recheck stock on Submit.
+    pre.ok = all(c.ok for c in pre.checks if c.key != "gpu_stock")
     gpus = []
     for gpu in catalog(stock):
         entry = (stock or {}).get(gpu.key, {})
@@ -86,5 +90,7 @@ async def runpod_preview(req):
     return {"sized": True, "engine": "oxdna", **size,
             "connected": routes._SESSION.is_connected(), "gpus": gpus,
             "storage": None, "volume": volume, "balance": balance, "live_pods": live_pods,
-            "preflight": pre.to_dict(), "note": PLANNING_NOTE,
+            "preflight": pre.to_dict(), "note": PLANNING_NOTE + (
+                f" Availability: {(volume or {}).get('data_center_id') or 'volume location unknown'}."
+                " Capacity is rechecked on Submit; creating a job does not reserve hardware."),
             "budget": {"budget_usd": req.budget_usd, "estimated_usd": None, "over_budget": False}}

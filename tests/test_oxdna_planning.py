@@ -72,7 +72,8 @@ def test_runpod_dispatch_retains_operational_checks_without_namd_fit(monkeypatch
     assert all("memory" not in gpu and "total_cost" not in gpu for gpu in result["gpus"])
     checks = {c["key"]: c for c in result["preflight"]["checks"]}
     assert checks["oxdna_arch"]["ok"]
-    assert checks["gpu_stock"]["ok"]
+    # Global stock cannot establish capacity without a selected volume location.
+    assert not checks["gpu_stock"]["ok"]
     assert not checks["api_key"]["ok"]
     assert "sizing" not in checks
 

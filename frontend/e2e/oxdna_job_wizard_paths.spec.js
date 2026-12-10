@@ -106,20 +106,31 @@ test('invalid protocol values block creation and explain the first error', async
 })
 
 for (const target of ['alpine', 'runpod']) {
-  test(`${target} walks every wizard step and submits the prepared remote job`, async ({ page }) => {
+  test(`${target} walks every wizard step and creates without submitting`, async ({ page }) => {
     test.setTimeout(120_000)
     await stubRemotePaths(page)
     const requests = []
+    let savedJob = null
+    let submissions = 0
+    await page.route('**/api/oxdna/jobs/*/progress', route => route.fulfill({ json: {} }))
+    await page.route('**/api/oxdna/jobs/*/settings', route => route.fulfill({ json: savedJob }))
+    await page.route('**/api/oxdna/jobs/*/start', route => {
+      submissions++
+      savedJob = { ...savedJob, status: 'queued', error: 'Submission failed before execution: no host available. Retry Submit or edit hardware.' }
+      return route.fulfill({ json: { ok: true, status: 'queued' } })
+    })
     await page.route('**/api/oxdna/jobs/estimate-disk', route => route.fulfill({ json: {
       warn: false, free_bytes: 100 * 1024 ** 3, predicted_bytes: 1024,
       free_after_bytes: 100 * 1024 ** 3,
     } }))
     await page.route(/\/api\/oxdna\/jobs$/, async route => {
-      if (route.request().method() !== 'POST') return route.continue()
+      if (route.request().method() !== 'POST') return route.fulfill({ json: savedJob ? [savedJob] : [] })
       const body = route.request().postDataJSON()
       requests.push(body)
-      await route.fulfill({ status: 201, json: { job_id: `__e2e__remote-${target}`,
-        status: 'running', execution_target: target, stages: [], run_config: body } })
+      savedJob = { job_id: `__e2e__remote-${target}`, design_source_path: body.design_source_path,
+        design_name: GENERATED, backend: body.backend, cluster_name: body.cluster_name,
+        status: 'queued', execution_target: target, stages: [], run_config: body }
+      await route.fulfill({ status: 201, json: savedJob })
     })
 
     const driver = new OxdnaWizardDriver(page)
@@ -135,7 +146,7 @@ for (const target of ['alpine', 'runpod']) {
 
     await expect.poll(() => requests.length).toBe(1)
     expect(requests[0]).toMatchObject({
-      execution_target: target, autostart: true, salt_concentration: 0.3,
+      execution_target: target, autostart: false, salt_concentration: 0.3,
     })
     if (target === 'alpine') {
       expect(requests[0]).toMatchObject({ cluster_name: 'alpine', partition: 'ah200' })
@@ -143,5 +154,15 @@ for (const target of ['alpine', 'runpod']) {
       expect(requests[0]).toMatchObject({ runpod_gpu_key: 'NVIDIA H200',
         runpod_volume_id: 'vol-e2e', runpod_quoted_rate_usd_per_hour: 2 })
     }
+    expect(submissions).toBe(0)
+    await expect(driver.modal).toBeHidden()
+    const submit = page.locator('#oxdna-jobs-run-btn')
+    await expect(submit).toHaveText(`Submit to ${target === 'runpod' ? 'RunPod' : 'Alpine'}`)
+    await submit.click()
+    await expect.poll(() => submissions).toBe(1)
+    await expect(page.locator('#oxdna-jobs-detail')).toContainText('Submission failed before execution')
+    await expect(submit).toBeEnabled()
+    await submit.click()
+    await expect.poll(() => submissions).toBe(2)
   })
 }

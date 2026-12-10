@@ -174,8 +174,10 @@ class TestStockFetch:
         def handler(req):
             assert req.method == "GET"
             assert str(req.url).startswith("https://api.runpod.io/v2/catalog/gpus?")
+            from backend.core.runpod_api import DEFAULT_ALLOWED_CUDA
             assert dict(req.url.params) == {
                 "include": "AVAILABILITY", "product": "POD", "cloud": "SECURE",
+                "cudaVersions": ",".join(DEFAULT_ALLOWED_CUDA),
             }
             assert req.headers["Authorization"] == "Bearer SECRET"
             assert "SECRET" not in str(req.url)
@@ -185,7 +187,7 @@ class TestStockFetch:
             }, {"id": "empty", "availability": "NONE"}]})
         stock = asyncio.run(pf.fetch_gpu_stock("SECRET", transport=httpx.MockTransport(handler)))
         assert stock["g"] == {"stock": "Low", "on_demand": 0.34,
-                              "spot": None, "vram_gb": 24, "display": "GPU"}
+                              "spot": None, "vram_gb": 24, "display": "GPU", "data_centers": {}}
         assert not pf.in_stock(stock["empty"])
 
     @pytest.mark.parametrize("status", [None, "", "None", "NONE"])

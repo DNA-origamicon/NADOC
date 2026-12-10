@@ -1,3 +1,4 @@
+import { initJobCreationProgress } from './job_creation_progress.js'
 import { disclosureMarkup } from './primitives/disclosure.js'
 /**
  * md_job_wizard.js — the NAMD Job Wizard modal.
@@ -333,6 +334,7 @@ const PROVENANCE_TEXT = {
  */
 export function initJobWizard({ api, launch, spawnProduction, updateJob, getJobs, getPartPath,
   onJobCreated, onOptimizeMount, onTargetChange = () => {}, preparation = null, getPreparationContext = () => ({}) } = {}) {
+  let creationProgress
   let modal = null
   let presets = []
   let plan = null
@@ -1906,6 +1908,7 @@ export function initJobWizard({ api, launch, spawnProduction, updateJob, getJobs
     if (busy || createBtn?.disabled) return
     busy = true
     submitting = true
+    creationProgress.start()
     paintActions()
     try {
       if (state.mode === 'production') {
@@ -1920,11 +1923,13 @@ export function initJobWizard({ api, launch, spawnProduction, updateJob, getJobs
         // Step 1's answer, spread OVER the built body: productionPayload takes camelCase
         // args, so these snake_case API fields have to land on the result, not the args.
         const request = { ...body, ...targetStep.payloadFields() }
+        creationProgress.saving()
         const pendingJob = state.editJobId
           ? updateJob?.(state.editJobId, request)
           : spawnProduction?.(state.parentJobId, request)
         const job = await pendingJob
         if (job) {
+          creationProgress.complete()
           close()
           onJobCreated?.(job.job_id)
         }
@@ -1960,11 +1965,13 @@ export function initJobWizard({ api, launch, spawnProduction, updateJob, getJobs
           }
         }
         if(preparation)Object.assign(request,preparation.payload())
+        creationProgress.saving()
         const pendingJob = state.editJobId
           ? updateJob?.(state.editJobId, request)
           : launch?.(request, { draftId: state.draftId })
         const job = await pendingJob
         if (job) {
+          creationProgress.complete()
           close()
           onJobCreated?.(job.job_id)
         }
@@ -1972,6 +1979,7 @@ export function initJobWizard({ api, launch, spawnProduction, updateJob, getJobs
     } catch (error) {
       mounts.status.textContent = `Could not create job: ${error?.message || error}`
     } finally {
+      creationProgress.reset()
       submitting = false
       busy = false
       paintActions()
@@ -2206,6 +2214,7 @@ export function initJobWizard({ api, launch, spawnProduction, updateJob, getJobs
       actions: [cancelBtn, prevBtn, nextBtn, createBtn],
       onClose: () => { refetch.cancel(); unsubscribePreparation?.(); unsubscribePreparation=null },
     })
+    creationProgress = initJobCreationProgress({ modal, button: createBtn })
     // Ctrl+Z anywhere in the wizard except inside a text control, where the browser's own
     // undo is the one the user means.
     modal.root.addEventListener('keydown', e => {

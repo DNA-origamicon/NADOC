@@ -1,3 +1,5 @@
+import { requirePreparedOxdnaJob } from './oxdna_job_workflow.js'
+import { initJobCreationProgress } from './job_creation_progress.js'
 import {vmmcControls, vmmcRecorded} from './oxdna_vmmc.js'
 import { concentrationControl } from './oxdna_concentration.js'
 import { saltControl, recordedStageConditions, recordedOptions } from './oxdna_conditions.js'
@@ -96,6 +98,7 @@ export function initOxdnaJobWizard({ api = {}, launch = async () => null, spawnP
   getJobs = () => [], getPartPath = () => null, estimateRunSize = () => null,
   getParentLabels = () => new Map(),
   onParentChange = () => {}, onTargetChange = () => {} } = {}) {
+  let creationProgress
   let modal, targetStep, currentTab = 'target', values = oxdnaWizardDefaults(), busy = false
   let editJob = null, derivedEditor = null, derivedError = null
   let readOnly = false
@@ -618,6 +621,7 @@ export function initOxdnaJobWizard({ api = {}, launch = async () => null, spawnP
     submitError.hidden = true
     submitError.textContent = ''
     busy = true; paint()
+    creationProgress.start()
     try {
       let payload
       if (derivedEditor) {
@@ -635,17 +639,20 @@ export function initOxdnaJobWizard({ api = {}, launch = async () => null, spawnP
       } else {
         payload = oxdnaWizardPayload(values, targetStep.payloadFields())
       }
+      creationProgress.saving()
       const saved = editJob
         ? await updateJob(editJob.job_id, payload)
         : mode === 'production'
           ? await spawnProduction(parentJobId, payload)
           : await launch(payload)
-      if (saved) modal.close()
+      requirePreparedOxdnaJob(saved)
+      creationProgress.complete(); modal.close()
     } catch (error) {
       submitError.textContent = error?.message || 'Could not create the job. Review the settings and retry.'
       submitError.hidden = false
     }
     finally {
+      creationProgress.reset()
       busy = false; paint()
       if (!submitError.hidden) submitError.scrollIntoView?.({ block: 'start' })
     }
@@ -683,6 +690,7 @@ export function initOxdnaJobWizard({ api = {}, launch = async () => null, spawnP
     readOnlyPanel.hidden = true
     modal = createModal({ title: 'New oxDNA job', size: 'xl', className: 'modal--wizard modal--oxdna-wizard',
       body: [submitError, wizardShell, readOnlyPanel], actions: [closeBtn, previousBtn, nextBtn, createBtn] })
+    creationProgress = initJobCreationProgress({ modal, button: createBtn })
   }
 
   function open(initialMode = 'relax', { parentJobId: seedParentId = null } = {}) {

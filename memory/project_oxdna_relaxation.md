@@ -962,3 +962,98 @@ the assigned opposite strand too (362 candidates for 204 actual unknowns).
 These are diagnosed, not repaired. Evidence/screenshots/scripts under
 `.development-artifacts/nvidia-v10-undefined-20261208/`. Browser requests blocked
 all design writes, autosave disabled; temporary browser profiles cleaned on close.
+
+### Nvidia V10 wizard audit (2026-12-09)
+Current six V10 sessions report complete scaffold/staple sequences. The saved
+source exactly matches job fa86ee2221b1's captured design: 60 feature entries,
+22,058 nucleotides in its prepared topology, 329 strands. Its RTX 4090 RunPod
+allocation failed before any of three stages started; no pod id was recorded.
+The older 204-undefined-base diagnosis is historical, not this attempt's cause.
+Global stock is not checked against selected volume location; remote Create job
+also submits immediately. Capacity exceptions become failed/read-only jobs,
+preventing hardware edits despite no execution. Preparation failures separately
+return truthy failed records that the wizard treats as success. See ISSUE-349 in
+issues_ledger.md. Audit made no molecular/job/provider changes. Focused tests
+remained blocked on HC3's shared validation lock.
+
+### oxDNA create/submit workflow correction (2026-12-09; validation pending)
+UI creation always prepares without starting. Remote prepared jobs use Submit to
+RunPod/Alpine/Delta; local jobs use Run. Failed preparation records stay in the
+wizard with their error and retry. Remote allocation failure returns to queued
+with a visible error; old RunPod no-host failures are editable before any receipt
+or stage start. RunPod Stop cancels its remote task. Execution receipts freeze
+inputs. Availability uses provider per-datacenter stock for the selected volume
+and container CUDA versions; Submit refreshes capacity and checks the saved price.
+Creation remains possible while capacity is unavailable. Production creation no
+longer prompts about concurrent execution or stops Live; remote submits do not
+check local GPU concurrency. Explicit API autostart remains supported; default is
+false. ISSUE-349 remains unverified: static checks passed, but HC3 holds the shared
+validation lock. No live jobs or structures changed in this correction.
+
+Explicit Recheck bypasses the shared stock cache. Creation and submission carry
+distinct markers so cluster polling does not interrupt creation. Provider
+allocation uncertainty stays frozen with a visible message; known capacity
+refusal clears uncertainty and permits retry. Backend focused test invocation
+also timed out waiting for the same lock before execution. Final focused Ruff,
+JavaScript syntax and diff checks passed; browser/smoke remain unrun.
+
+### Submission interruption follow-up (2026-12-09)
+User job b6b3f6e1c9c3's generic interruption error masked a recorded Alpine
+physics-corrections=v3 check failure (16:14:50 local operation log). Installer
+and check both require v3. Remote update remains outstanding. Submission now
+registers ownership before preparing is saved; keys resolve workspace aliases;
+orphan detection reloads under the registration lock before changing status,
+preserving newer worker errors and scheduler receipts. Engine checks precede
+upload. Focused race/error tests added; Ruff/diff checks passed, suite blocked
+by HC3 lock. No source/job mutation or remote build/submission performed.
+
+## oxDNA engine maintenance — December 9, 2026
+
+User authorized all configured oxDNA installations. Alpine build `37357724`
+and Delta build `25145974` completed with physics v3, rigid-body Bussi v1 and
+CUDA RNG v1; oxDNA and DNAnalysis startup checks passed. Existing
+`oxdna-adaptive/install` paths now point to isolated `oxdna-physics-v3-20261209`
+installs; Alpine's old install is retained as `install.pre-20261209`.
+Delta CUDA 12.9 failed in CCCL headers (also with explicit C++17); CUDA 13.2
+succeeded. Delta oxDNA build/submission defaults now use CUDA 13.2; its A100
+driver 595.71.05 passed cudaGetDeviceCount. Local managed oxDNA and RunPod's
+cached sm89 build already carry the required fixes. RunPod inspected via S3,
+without renting a pod; no new runtime check there. No simulation submitted.
+Evidence: `.development-artifacts/engine-updates-20261209/` (logs, checksums,
+receipts, source revision and patch hashes). Ruff/diff checks passed; focused
+pytest blocked by the HC3 validation lock. The earlier missing-Alpine-engine
+blocker is resolved; wizard/submission regression debt remains separate.
+
+## Nvidia v10 Alpine submission — December 9, 2026
+
+Fixed oxDNA scheduler scripts to request `--nodes=1 --ntasks=1` and preserve
+the saved GPU/MIG `gres_type` when resolving resources. Retry clears obsolete
+submission errors before publishing its new preparing state. The UI now
+distinguishes prepared, submitting and scheduler-confirmed queued jobs, and
+refreshes the cluster receipt without requiring reselection.
+
+User explicitly authorized bounded browser/focused-test coexistence with HC3;
+checks used 2 GiB systemd scopes. Final focused results: 21 backend lifecycle
+tests and 7 frontend workflow tests passed; Ruff and diff checks passed.
+Through the live app, clicked Submit to Alpine for existing Nvidia v10 job
+`b6b3f6e1c9c3`. Scheduler receipt `37361462` was confirmed independently by
+`squeue` and `scontrol`: initially PENDING (Priority), then RUNNING on
+`c3gpu-e5-u13`, stage `1_mc_relax`. Request: ah200, one node/task, four CPU
+cores, 16 GB RAM, `gpu:h200_3g.71gb:1`, two-hour limit.
+
+Inspected the actual browser screenshot: running job, Stop Run, selected MIG
+and Slurm 37361462 visible; prior error absent. Evidence is retained in
+`.development-artifacts/nvidia-v10-alpine-submit-20261209/`. No new document
+IDs or session directories were created; browser closed. The authorized real
+job remains running. This verifies submission/start, not simulation completion.
+
+## Submission regression coverage and publication — December 9, 2026
+
+Reviewed all scheduler writers: NAMD and remote engine/preparation builders
+already request nodes explicitly; the oxDNA fix is shared by all cluster jobs.
+Added preflight rejection and lost-receipt regressions: rejected allocations
+remain editable, uncertain receipts forbid duplicate submission. Final focused
+checks passed: 70 backend tests, 84 frontend tests, two isolated Chromium wizard
+progress/retry checks. The latter loads production modules/styles without app
+startup and writes no documents, structures or jobs. Live Alpine submission and
+receipt were already verified in-app. No additional simulation was submitted.
