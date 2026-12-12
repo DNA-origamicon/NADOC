@@ -2444,6 +2444,9 @@ def stop_job(job_id: str, workspace_dir: Path) -> bool:
     running) finds the orphan via /proc (self-verifying) or the persisted ``oxdna_pid``,
     kills it, and marks the job stopped so it stays controllable."""
     job = OxdnaJob.load(job_id, workspace_dir)
+    if job.execution_target == "runpod":
+        from backend.core.oxdna_remote import stop_runpod
+        return stop_runpod(job_id)
     if job.execution_target == "alpine":
         from backend.core.oxdna_cluster_lifecycle import schedule, cancel
         schedule(job, workspace_dir, cancel)

@@ -690,6 +690,7 @@ class JobPreviewRequest(BaseModel):
     panel rather than a "load a design" message.
     """
 
+    refresh_stock: bool = False
     engine: Literal["namd", "oxdna"] = "namd"
     oxdna_job_id: str | None = Field(None, pattern=r"^[A-Za-z0-9_-]+$")
     engine_variant: str = "auto"
@@ -758,7 +759,7 @@ async def job_preview(body: JobPreviewRequest | None = None):
         }
 
     from backend.api.routes_md_runtime import live_stock
-    stock = await live_stock()
+    stock = await live_stock(force=body.refresh_stock)
 
     try:
         from backend.core.md_integrator import resident_decision

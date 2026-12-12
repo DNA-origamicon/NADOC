@@ -1,5 +1,21 @@
 # Manual Validation Debt — shift register
 
+- **MV-OXDNA-SUBMIT-20261209 — ALPINE VERIFIED IN APP:** Real Nvidia v10
+  Submit accepted as SLURM 37361462; independently confirmed PENDING then
+  RUNNING on ah200 with the saved H200 MIG slice. Screenshot shows the receipt,
+  Stop Run and no stale error. Local/RunPod/Delta full user flows and remote
+  cancellation remain separate manual coverage. 70 focused backend and 84
+  frontend tests passed under the user-authorized 2 GiB HC3 coexistence scope.
+  Evidence: `.development-artifacts/nvidia-v10-alpine-submit-20261209/`.
+
+- **MV-JOB-CREATION-PROGRESS-20261209 — BROWSER CONTROLS VERIFIED:** Both real
+  wizard implementations passed isolated Chromium checks for bottom progress,
+  spinning disabled button, failed save staying open, and successful retry.
+  Saves were deferred mocks; no documents, structures or jobs were created.
+  Full end-to-end backend preparation remains separate coverage. Percentage
+  counts creation steps (settings ready, save acknowledged), not server runtime.
+  Test: `frontend/e2e/job_creation_progress.spec.js` (2 passed).
+
 - **MV-PART-OPEN-GENERALITY-20261209 — VERIFIED IN APP (local RTX 3080 Ti):**
   Fourteen final cold starts across Nvidia v10/v8, VoltronCoreArmV2, D005,
   Tangential paired wheel, revolute_test and Brick-like passed. Display

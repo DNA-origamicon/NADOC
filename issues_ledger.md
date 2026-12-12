@@ -1,5 +1,100 @@
 # Issues & bugs ledger — "fix next issue" loop
 
+## ISSUE-349 — [ ] oxDNA creation conflates preparation, allocation and execution (2026-12-09 audit)
+
+**December 9 live submission follow-up:** Alpine and Delta engines were updated
+(see engine-maintenance evidence). GPU submission now specifies one node/one
+task and preserves the saved MIG resource type. The user authorized bounded
+2 GiB browser/focused-test coexistence with HC3. All 21 lifecycle tests passed.
+The real app submitted Nvidia v10 job `b6b3f6e1c9c3`; Alpine receipt `37361462`
+was independently confirmed PENDING/ah200 and then RUNNING on `c3gpu-e5-u13`,
+with `gpu:h200_3g.71gb:1`, one node, one task, four cores and 16 GB RAM.
+Prior missing-engine/no-nodes blockers are resolved. Broader workflow debt below
+is historical or separately outstanding. Evidence:
+`.development-artifacts/nvidia-v10-alpine-submit-20261209/`.
+
+**Submission interruption follow-up:** User job `b6b3f6e1c9c3` displayed the
+generic interruption message. The durable Alpine operation log at
+2026-12-09 16:14:50 America/Denver records the real prerequisite failure:
+`install/physics-corrections = v3` exited 1 before sbatch. The installer writes
+v3, so the remote marker check and installer agree; the remote installation
+requires updating, not a fabricated marker or weakened check.
+
+Fixed the save-before-worker-registration window, canonicalized workspace keys,
+and made orphan detection reload the manifest under the registration lock before
+writing. Stale polls now preserve newer receipts and specific worker errors.
+Remote engine checks run before uploading inputs. The physics error identifies
+the cluster and required v3 update without directing users to a local-only panel.
+Added deterministic window, stale receipt/error, workspace alias, and early
+engine-failure tests. Ruff/diff checks pass; focused tests again timed out on the
+HC3 validation lock. No live job/source modified, resubmission or engine build
+performed. The engine update remains necessary before this job can submit.
+
+**Implementation added; behavioral verification pending:** Create job now sends
+`autostart:false` for every UI target; API default also prepares only, preserving
+explicit automation opt-in. Remote primary controls say Submit to RunPod/Alpine/
+Delta. Truthy failed preparation responses are rejected in the panel and wizard;
+errors remain visible and retry is enabled. Production creation no longer checks
+execution concurrency or stops live display; remote submission avoids local GPU
+concurrency prompts.
+
+RunPod catalog retains per-datacenter stock, scoped to the selected volume and
+container CUDA versions. Submission rechecks the saved volume/GPU and price.
+Capacity remains distinct from GPU compatibility; unavailable hardware can be
+saved for later, but cannot be rented without current capacity. Pre-allocation
+failures return to queued with an actionable error; legacy no-host failures are
+editable without rewriting existing jobs. Allocation/uncertain-submission/stage
+receipts keep executed inputs frozen. RunPod Stop now cancels its remote task.
+Explicit availability Recheck bypasses the stock cache. Cluster polling only
+recovers interrupted submissions carrying the submission marker; it no longer
+mistakes in-progress job creation for an orphaned remote submission. Uncertain
+provider outcomes block a duplicate Submit and display that uncertainty.
+
+Focused Ruff and JavaScript syntax/diff checks passed. Focused Vitest remained
+blocked by HC3's shared validation lock and was cancelled before execution;
+backend behavioral and browser/smoke verification remain pending. Added focused
+workflow, provider-catalog, failed-preparation retry, remote allocation lifecycle,
+and create-then-submit browser regressions. `main.js` task LOC delta: 0. No
+existing design/job records changed and no provider resources rented.
+
+Read-only audit of Nvidia V10 job `fa86ee2221b1`: package prepared with 22,058
+nucleotides / 329 strands; all three stages pending, no pod receipt. Recorded error:
+`RunPod execution failed: RunPod has no host available for the requested specifications`.
+Requested RTX 4090, volume `77pnhye88p`, quoted $0.89/hour, $15 cap. Saved V10 and
+job `design.json` are identical parsed objects (60 feature entries, final feature
+index 59: Assign staple sequences). Six current V10 documents report complete
+scaffold and staple sequences via GET /design/readiness. This supersedes the
+December 8 undefined-base observation for current sessions; it does not establish
+physical convergence or explain the historical source changes.
+
+Confirmed process defects:
+- `oxdna_planning.runpod_preview` uses global Secure Cloud stock; the selected
+  volume is looked up separately. Allocation pins that volume. An in-stock badge
+  therefore does not establish capacity for the requested GPU/volume combination.
+  Picker eligibility and readiness also do not require the selected row's
+  `available` value; capacity is not architecture incompatibility.
+- `_launchRelax` autostarts remote jobs on Create job, whereas local jobs wait
+  for Run. It reports submitted as soon as asynchronous RunPod allocation starts.
+- `_runpod` marks every exception failed, including pre-allocation capacity
+  failure. Both UI/backend settings editability require queued status, locking
+  GPU/volume edits before any stage has run. Resume dispatches back to RunPod
+  correctly, but repeats the recorded allocation. Copy is the current edit route.
+- Preparation exceptions return a failed job record with HTTP success. The panel
+  treats any job_id as success and the wizard closes on a truthy result, so even
+  preparation failure can be announced as ready/submitted. This is a separate
+  confirmed code path, not the cause recorded for this Nvidia attempt.
+- Wizard validation checks protocol fields, not undefined-base/complementarity
+  prerequisites; those are checked only during POST /oxdna/jobs. No early exact
+  source/readiness summary guides correction before submission.
+
+Prioritize recoverable allocation state + editable hardware before execution,
+truthful creation/preparation/submission outcomes, and source/sequence preflight.
+Preserve supported GPU choices; do not convert transient capacity into an engine
+ban or geometry findings into job admission gates. No source designs, job records,
+provider resources or simulation runs changed in this audit. Focused frontend
+suite was blocked waiting for the unrelated HC3 validation lock; browser and
+live allocation behavior not exercised.
+
 ### ISSUE-348 generality evidence — December 9, 2026
 
 Fourteen final cold starts across seven existing designs passed the five-second

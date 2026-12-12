@@ -1,3 +1,5 @@
+import { oxdnaJobEditable, oxdnaTargetLabel, oxdnaRunControl, oxdnaSubmissionStatus, requirePreparedOxdnaJob } from './oxdna_job_workflow.js'
+export { oxdnaJobEditable } from './oxdna_job_workflow.js'
 import { syncWizardClusterSelection, paintClusterSelection } from './wizard_cluster_selection.js'
 import { initOxdnaVisualizationOptions } from './oxdna_visualization_options.js'
 import {umbrellaResultActions} from './oxdna_umbrella_results.js'
@@ -41,7 +43,7 @@ import { createModal } from './primitives/modal.js'
 import { createContextMenu } from './primitives/context_menu.js'
 import { createButton } from './primitives/button.js'
 import { runExclusive } from './primitives/button_busy.js'
-import { runControlState, RUN_ACTION } from './job_run_control.js'
+import { RUN_ACTION } from './job_run_control.js'
 import { el } from './primitives/dom.js'
 import { makeSpinner } from './job_status_symbol.js'
 import { buildJobListModel, jobListSignature } from './jobs_panel_model.js'
@@ -312,11 +314,7 @@ export function jobIsActive(job) {
 }
 
 /** Settings may change only before local execution or remote submission owns the job. */
-export function oxdnaJobEditable(job) {
-  return job?.status === 'queued'
-    && !job?.slurm_job_id && !job?.runpod_pod_id
-    && (job?.stages || []).every(stage => stage.status === 'pending')
-}
+
 
 /** Pure: is the job actively running a RELAXATION stage (mc/md_relax/equil)? */
 export function isRelaxRunning(job) {
@@ -398,6 +396,7 @@ export function startButtonLabel(job) {
 /** Pure: list/detail status label + color — derives "production ready" + production states. */
 export function jobListStatus(job) {
   const ps = productionState(job)
+  if (job?.status === 'queued' && job.error) return { label: 'submission failed — retry', color: _C.err }
   if (job?.status === 'completed' && ps === 'none') return { label: 'production ready', color: _C.accent }
   if (job?.status === 'running' && ps === 'running') return { label: 'production', color: _C.warn }
   if (job?.status === 'completed' && ps === 'done') return { label: 'production done', color: _C.ok }
@@ -1544,7 +1543,7 @@ export function initOxdnaJobsPanel({ submodel = null, oxdnaDisplay = null, lammp
   // already correct per-job; Full Sim's own button is gone, this is now the only
   // control that starts, stops, or resumes either kind.
   function _runControl() {
-    return runControlState(_selectedJob(), {
+    return oxdnaRunControl(_selectedJob(), {
       verb: 'Run',
       isActive: job => isRelaxRunning(job) || isProductionRunning(job),
       isResumable: job => isRelaxResumable(job) || isProductionResumable(job),
@@ -1582,13 +1581,13 @@ export function initOxdnaJobsPanel({ submodel = null, oxdnaDisplay = null, lammp
     const jobId = _selectedId
     return _withRunAction('Checking running jobs…', async () => {
       if (!jobId) return
-      if (!(await confirmNoConcurrentJob({
+      if (!oxdnaTargetLabel(_selectedJob()) && !(await confirmNoConcurrentJob({
         excludeJobId: jobId,
         usesGpu: !submodel?.capture('oxdna') && (_selectedJob()?.backend || 'CUDA') === 'CUDA',
       }))) return
       if (_selectedId !== jobId) return
       oxdnaLive?.stop()   // any job start/resume supersedes a live session (shared overlay)
-      _setRunActionLabel('Resuming…')
+      _setRunActionLabel(oxdnaTargetLabel(_selectedJob()) ? `Submitting to ${oxdnaTargetLabel(_selectedJob())}…` : 'Resuming…')
       await submodel?.flush?.('oxdna')
       const started = await api.startOxdnaJob(jobId)
       if (!started) throw new Error('Could not resume the oxDNA job.')
@@ -1600,7 +1599,7 @@ export function initOxdnaJobsPanel({ submodel = null, oxdnaDisplay = null, lammp
       const job = _selectedJob()
       if (!canStartJob(job)) return
       const jobId = job.job_id
-      if (!(await confirmNoConcurrentJob({
+      if (!oxdnaTargetLabel(job) && !(await confirmNoConcurrentJob({
         excludeJobId: _selectedId,
         usesGpu: !submodel?.capture('oxdna') && (job.backend || 'CUDA') === 'CUDA',
       }))) return
@@ -1619,21 +1618,21 @@ export function initOxdnaJobsPanel({ submodel = null, oxdnaDisplay = null, lammp
       if (_selectedId !== jobId) return
       oxdnaLive?.stop()   // any job start/resume supersedes a live session (shared overlay)
       if (_selectedId !== jobId) return
-      _setRunActionLabel('Starting…')
+      _setRunActionLabel(oxdnaTargetLabel(job) ? `Submitting to ${oxdnaTargetLabel(job)}…` : 'Starting…')
       await submodel?.flush?.('oxdna')
       const started = await api.startOxdnaJob(jobId)
       if (!started) {
         showToast(api.lastErrorMessage?.() || 'Could not start oxDNA job', 'error')
         return
       }
-      showToast('oxDNA run started', 'ok')
+      showToast(oxdnaTargetLabel(job) ? `Submission to ${oxdnaTargetLabel(job)} requested` : 'oxDNA run started', 'ok')
       await _fetchJobs()
     })
   }
   runBtn?.addEventListener('click', () => {
     const action = _runControl().action
     if (action === RUN_ACTION.STOP) return _stopSelected()
-    if (action === RUN_ACTION.RESUME) return _resumeSelected()
+    if (action === RUN_ACTION.RESUME || (action === RUN_ACTION.SUBMIT && isResumable(_selectedJob()))) return _resumeSelected()
     return _startSelected()
   })
   // Pre-seed the wizard's mode from the currently selected job: continuing a
@@ -1648,7 +1647,6 @@ export function initOxdnaJobsPanel({ submodel = null, oxdnaDisplay = null, lammp
   // ── Launch ─────────────────────────────────────────────────────────────────
   async function _launchRelax(wizardPayload = null) {
     if (_launching || !_available) return null
-    const remoteTarget = wizardPayload?.execution_target && wizardPayload.execution_target !== 'local'
     const selectedBackend = wizardPayload?.backend || backendSel?.value || 'CUDA'
     const selectedDevice = wizardPayload?.device || deviceInput?.value || '0'
     _launching = true
@@ -1664,10 +1662,8 @@ export function initOxdnaJobsPanel({ submodel = null, oxdnaDisplay = null, lammp
       md_relax_steps:     wizardPayload?.md_relax_steps ?? parseInt(mdStepsInput?.value || '1000000', 10),
       equil_steps:        wizardPayload?.equil_steps ?? parseInt(equilStepsInput?.value || '100000', 10),
       min_bp_retained:    wizardPayload?.min_bp_retained ?? parseFloat(bpGateInput?.value || '0.5'),
-      // Remote targets are submitted as part of this one transaction. In particular,
-      // Alpine keeps the existing long-lived Duo-authenticated connection instead of
-      // closing/reopening the wizard for a separate submit-review round trip.
-      autostart:          !!remoteTarget,
+      // Prepare first for every target; the selected job owns explicit submission.
+      autostart:          false,
       design_source_path: _currentPartPath(),
     }
     // Relax-on-a-surface: a structure relaxed free settles differently than one
@@ -1701,10 +1697,12 @@ export function initOxdnaJobsPanel({ submodel = null, oxdnaDisplay = null, lammp
     _launching = false
     _updateButtons(_selectedJob())
     if (job?.job_id) {
+      if (job.error) { _setStatus(job.error, _C.err); await _fetchJobs() }
+      requirePreparedOxdnaJob(job)
       await submodel?.created('oxdna', job.job_id, submodelBox)
       _selectedId = job.job_id
-      showToast(remoteTarget ? `oxDNA job submitted to ${wizardPayload.execution_target === 'runpod' ? 'RunPod' : wizardPayload.cluster_name === 'delta' ? 'Delta' : 'Alpine'}` : 'oxDNA job created — press Run when ready', 'ok')
-      _setStatus(remoteTarget ? 'Remote job submitted.' : 'Job ready to run.', _C.ok)
+      showToast(`oxDNA job created — ${oxdnaTargetLabel(job) ? 'press Submit to ' + oxdnaTargetLabel(job) : 'press Run'} when ready`, 'ok')
+      _setStatus('Job prepared. Submit or run when ready.', _C.ok)
       await _fetchJobs()
     } else {
       const detail = api.lastErrorMessage?.()
@@ -1838,7 +1836,7 @@ export function initOxdnaJobsPanel({ submodel = null, oxdnaDisplay = null, lammp
       sizeBytes: (job) => job.size_bytes ?? null,
       formatTime: formatJobTime,
       formatSize: formatBytes,
-      rowSig: (j) => `${j.job_id}:${j.status}:${productionState(j)}:${runIndicatorTags(j)}:${j.out_of_date ? 1 : 0}:${JSON.stringify(j.input_design_origin)}:${j.archived ? 1 : 0}:${j.storage_available}:${j.size_bytes ?? ''}`,
+      rowSig: (j) => `${j.job_id}:${j.status}:${j.error || ""}:${productionState(j)}:${runIndicatorTags(j)}:${j.out_of_date ? 1 : 0}:${JSON.stringify(j.input_design_origin)}:${j.archived ? 1 : 0}:${j.storage_available}:${j.size_bytes ?? ''}`,
       colors: { dim: _C.dim, warn: _C.warn },
     }
   }
@@ -2265,6 +2263,11 @@ export function initOxdnaJobsPanel({ submodel = null, oxdnaDisplay = null, lammp
 
   function _updateButtons(job) {
     torque.refresh(job, torqueEditable(job))
+    if (job?.execution_target === 'alpine' && job.slurm_job_id) {
+      paintClusterSelection({ target: job.cluster_name || 'alpine', partition: job.partition,
+        gresType: job.requested_resources?.gres_type,
+        walltime: job.resources?.walltime, slurmJobId: job.slurm_job_id }, { prefix: 'oxdna' })
+    }
     const ps = productionState(job)
     const prodRunning = job?.status === 'running' && ps === 'running'
     // Production is allowed whenever the job is completed — the first run starts
@@ -2295,12 +2298,12 @@ export function initOxdnaJobsPanel({ submodel = null, oxdnaDisplay = null, lammp
         runBtn.textContent = rc.label
       }
       const canStart = canStartJob(job)
-      const remoteRestart = job?.execution_target === 'alpine' &&
-        (job.slurm_job_id || job.remote_state?.submission_uncertain) &&
-        [RUN_ACTION.RUN, RUN_ACTION.RESUME].includes(rc.action)
+      const remoteRestart = ((job?.execution_target === 'alpine' && job.slurm_job_id) || job?.remote_state?.submission_uncertain) &&
+        [RUN_ACTION.RUN, RUN_ACTION.RESUME, RUN_ACTION.SUBMIT].includes(rc.action)
       runBtn.disabled = !!_runActionLabel || rc.disabled || !_available || _launching || remoteRestart ||
-        (rc.action === RUN_ACTION.RUN && (!canStart || prodRunning))
-      runBtn.title = remoteRestart ? 'Use Copy job (new seed) to start another cluster run.' : ''
+        ([RUN_ACTION.RUN, RUN_ACTION.SUBMIT].includes(rc.action) && (!canStart && !isResumable(job) || prodRunning))
+      runBtn.title = job?.remote_state?.submission_uncertain ? 'Check the remote allocation before retrying; submission outcome is uncertain.'
+        : remoteRestart ? 'Use Copy job (new seed) to start another cluster run.' : ''
       runBtn.dataset.runAction = rc.action
     }
     if (depositionBtn) {
@@ -2322,7 +2325,9 @@ export function initOxdnaJobsPanel({ submodel = null, oxdnaDisplay = null, lammp
     }
     _updateAutorefineButton()   // gate by lattice + availability + in-flight autorefine
 
-    if (prodRunning) _setProdStatus('Production running…', _C.warn)
+    const submissionStatus = oxdnaSubmissionStatus(job)
+    if (submissionStatus) _setProdStatus(submissionStatus, job.error ? _C.err : _C.dim)
+    else if (prodRunning) _setProdStatus('Production running…', _C.warn)
     else if (ps === 'failed') _setProdStatus('Production failed.', _C.err)
     else if (prodResume) _setProdStatus(`Production ${job.status} — press Resume Run to continue.`, _C.dim)
     else if (job?.status === 'queued') _setProdStatus('Prepared — press Run to start.', _C.dim)
@@ -2468,11 +2473,7 @@ export function initOxdnaJobsPanel({ submodel = null, oxdnaDisplay = null, lammp
       throw new Error(api.lastErrorMessage?.() || 'Select a completed oxDNA job to continue from')
     }
     if (!(await _ensureJobCurrent('a production run', parent))) return null
-    if (!(await confirmNoConcurrentJob({
-      excludeJobId: parentJobId,
-      usesGpu: (wizardPayload?.backend || parent.backend || 'CUDA') === 'CUDA',
-    }))) return null
-    oxdnaLive?.stop()   // a production run supersedes any live session (shared overlay)
+    // Creation prepares inputs only; concurrency checks belong to Run/Submit.
     const steps = Number(wizardPayload?.steps) || 5_000_000
     const stepsPerFrame = Number(wizardPayload?.steps_per_frame) || 10_000
 
@@ -2543,9 +2544,10 @@ export function initOxdnaJobsPanel({ submodel = null, oxdnaDisplay = null, lammp
     // queued — the wizard autoselects it and the single Run button starts it.
     const r = await api.appendOxdnaRun(parentJobId, body)
     if (r && r.job_id) {
+      requirePreparedOxdnaJob(r)
       await submodel?.created('oxdna', r.job_id, submodelBox)
-      showToast('oxDNA run created — press Run when ready', 'ok')
-      _setProdStatus(`Run created (${what}) — press Run to start it.`, _C.ok)
+      showToast(`oxDNA run created — ${oxdnaTargetLabel(r) ? 'press Submit to ' + oxdnaTargetLabel(r) : 'press Run'} when ready`, 'ok')
+      _setProdStatus(`Run created (${what}) — ${oxdnaTargetLabel(r) ? "submit when ready" : "press Run to start it"}.`, _C.ok)
       _selectedId = r.job_id
       await _fetchJobs()
       await _selectJob(r.job_id)

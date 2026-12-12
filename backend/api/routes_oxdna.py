@@ -155,13 +155,8 @@ def _fresh_oxdna_seed(requested: Optional[int] = None, *, exclude=()) -> int:
 
 def oxdna_job_settings_editable(job: OxdnaJob) -> bool:
     """A prepared job is editable only until a local/remote executor owns it."""
-    return (
-        job.status == OxdnaStatus.queued
-        and not is_running(job.job_id)
-        and not job.slurm_job_id
-        and not job.runpod_pod_id
-        and all(stage.status == "pending" for stage in job.stages)
-    )
+    from backend.core.oxdna_job_workflow import settings_editable
+    return settings_editable(job) and not is_running(job.job_id)
 
 
 def _wall_axis_position_nm(wall_meta: dict) -> float:
@@ -304,7 +299,7 @@ class CreateOxdnaJobRequest(BaseModel):
         "many times before failing. 0 → proceed straight to the "
         "capped equil.",
     )
-    autostart: bool = Field(True)
+    autostart: bool = Field(False)
     seed: Optional[int] = Field(
         None,
         ge=1,
@@ -1737,6 +1732,8 @@ async def update_oxdna_job_settings(job_id: str, updates: dict) -> dict:
             409,
             "Only prepared jobs that have not been submitted or started can be edited.",
         )
+    job.status = OxdnaStatus.queued
+    job.error = None
     recorded = dict(job.run_config or {})
     from backend.core.simulation_protocol_draft import draft_only_update
     try:
@@ -2139,7 +2136,9 @@ async def start_oxdna_job(job_id: str, body: ThermalResumeRequest | None = None)
         return {"ok": True, "message": "Job already running"}
     if job.status in (OxdnaStatus.preparing, OxdnaStatus.running, OxdnaStatus.completed):
         raise HTTPException(400, f"Job is {job.status.value} — cannot start")
-    if job.execution_target == "alpine" and (job.slurm_job_id or (job.remote_state or {}).get("submission_uncertain")):
+    if (job.remote_state or {}).get("submission_uncertain"):
+        raise HTTPException(409, "Submission outcome is uncertain. Check the remote allocation before retrying.")
+    if job.execution_target == "alpine" and job.slurm_job_id:
         raise HTTPException(409, "This cluster job already has a submission receipt. Copy it to start a new run.")
     if find_oxdna() is None:
         raise HTTPException(400, "oxDNA binary not found.")
@@ -2178,6 +2177,15 @@ async def start_oxdna_job(job_id: str, body: ThermalResumeRequest | None = None)
             raise HTTPException(422, str(exc)) from exc
         from backend.core.oxdna_runner import _persist_specs
         _persist_specs(job, _workspace(), specs)
+    if job.execution_target != "local":
+        try:
+            start_job(job, _workspace(), specs)
+        except (ValueError, RuntimeError) as exc:
+            from backend.core.oxdna_job_workflow import submission_failed
+            submission_failed(job, exc)
+            job.save(_workspace())
+            raise HTTPException(400, job.error) from exc
+        return {"ok": True, "job_id": job_id, "status": job.status.value}
     job.status = OxdnaStatus.running
     job.error = None
     job.save(_workspace())

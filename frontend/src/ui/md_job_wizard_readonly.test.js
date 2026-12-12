@@ -290,6 +290,9 @@ describe('live wizard commit', () => {
     expect(wiz.isOpen()).toBe(true)
     expect(create.disabled).toBe(true)
     expect(create.textContent).toContain('Creating job…')
+    expect(create.getAttribute('aria-busy')).toBe('true')
+    expect(modalRoot().querySelector('.job-creation-progress').hidden).toBe(false)
+    expect(modalRoot().querySelector('progress').value).toBe(50)
     expect(onJobCreated).not.toHaveBeenCalled()
 
     finishLaunch({ job_id: 'new' })
