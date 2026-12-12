@@ -34,7 +34,18 @@ def saved_ancestor(design, current, store):
     return True
 
 
-def reconcile(candidates, workspace, *, authoritative_ids=()):
+def observed_saved_file(design, known_heads, store):
+    """A session save cursor permits Undo, but only for exact saved content."""
+    try:
+        return (bool(design.loadouts)
+                and all(branch.head_revision_id in known_heads.get(branch.id, ())
+                        for branch in design.loadouts)
+                and saved_ancestor(design, design, store))
+    except (OSError, ValueError):
+        return False
+
+
+def reconcile(candidates, workspace, *, authoritative_ids=(), observed_heads=None):
     """Return one selected value per identity, or an explicit recovery conflict.
 
     Old cache bytes remain untouched. Only exact saved ancestors can be replaced
@@ -52,14 +63,22 @@ def reconcile(candidates, workspace, *, authoritative_ids=()):
                 alternatives.append(design)
         # A saved portable document includes all loadouts and document operations.
         paths = {d.metadata.identity_last_known_path for _, d in entries}
+        known_heads = defaultdict(set)
         if identity in authoritative_ids:
-            paths = set()  # The atomic owner record, not a per-window cache, owns current work.
+            for doc, _ in entries:
+                for branch, heads in (observed_heads or {}).get(doc, {}).get(identity, {}).items():
+                    known_heads[branch].update(heads)
         for path in paths - {None, ''}:
             try:
                 from backend.core.workspace import safe_workspace_path
                 file = safe_workspace_path(path, workspace)
                 saved = Design.from_json(file.read_text(encoding='utf-8'))
                 if saved.id == identity and not any(saved == other for other in alternatives):
+                    # The owner outranks stale per-window caches, not external
+                    # publications. Only its observed saves can be ignored for
+                    # an intentional unsaved Undo across a saved revision.
+                    if observed_saved_file(saved, known_heads, store):
+                        continue
                     alternatives.append(saved)
             except (OSError, ValueError):
                 continue

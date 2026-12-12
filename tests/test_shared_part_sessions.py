@@ -53,6 +53,59 @@ def test_reopening_part_joins_unsaved_edits_and_shared_undo():
         assert state.get_or_404().metadata.name == 'first edit'
 
 
+def test_open_refuses_external_revision_instead_of_silently_joining_old_owner(tmp_path, monkeypatch):
+    from fastapi import HTTPException
+    from backend.api import assembly
+    from backend.core.project_revisions import refresh_active_revision
+    from backend.core.document_operations import record
+    monkeypatch.setattr(assembly, '_WORKSPACE_DIR', tmp_path)
+    baseline = refresh_active_revision(tmp_path, initialize(Design(), identity='main', name='Main'))
+    with document('one'):
+        state.load_design(baseline.model_copy(deep=True))
+        rename('Unsaved edit')
+        working = state.get_or_404()
+    changed = baseline.model_copy(update={'metadata': baseline.metadata.model_copy(update={'name': 'External edit'})})
+    changed = record(baseline, changed, 'document-metadata',
+                     {'before': {'name': baseline.metadata.name}, 'changes': {'name': 'External edit'}})
+    published = refresh_active_revision(tmp_path, changed)
+    with document('fresh-browser'), pytest.raises(HTTPException) as error:
+        state.load_design(published)
+    assert error.value.status_code == 409
+    assert error.value.detail['code'] == 'part_recovery_conflict'
+    with document('one'):
+        assert state.get_or_404() is working
+        assert state.undo_depth() == 1
+
+
+def test_reopening_saved_part_retains_a_new_unsaved_loadout(tmp_path):
+    from backend.core.project_revisions import refresh_active_revision
+    baseline = refresh_active_revision(tmp_path, initialize(Design(), identity='main', name='Main'))
+    with document('one'):
+        state.load_design(baseline.model_copy(deep=True))
+        create_loadout(LoadoutCreateBody(name='Unsaved alternative'))
+        current = state.get_or_404()
+    with document('two'):
+        assert state.load_design(baseline) is current
+
+
+def test_reopening_after_unsaved_undo_keeps_session_observed_save_cursor(tmp_path, monkeypatch):
+    from backend.api import assembly
+    from backend.api.routes_assembly_workspace import save_design_to_workspace, SaveDesignWorkspaceRequest
+    monkeypatch.setattr(assembly, '_WORKSPACE_DIR', tmp_path)
+    with document('one'):
+        state.load_design(initialize(Design(), identity='main', name='Main'))
+        save = lambda: save_design_to_workspace(SaveDesignWorkspaceRequest(path='part.nadoc', overwrite=True))
+        save()
+        rename('Saved edit')
+        save()
+        disk = Design.from_json((tmp_path / 'part.nadoc').read_text())
+        state.undo()
+        current = state.get_or_404()
+    with document('two'):
+        assert state.load_design(disk) is current
+        assert current.metadata.name != 'Saved edit'
+
+
 def test_navigation_preserves_one_chain_across_loadouts():
     with document('one'):
         state.load_design(initialize(Design(), identity='main', name='Main'))

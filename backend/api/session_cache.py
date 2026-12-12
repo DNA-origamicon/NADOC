@@ -239,6 +239,7 @@ def restore() -> int:
     from backend.api.part_session_recovery import reconcile
     canonical, recovery_failures = shared_part_cache.read(_session_dir)
     candidates = {}
+    observed_heads = {}
     for sub in _session_dir.iterdir():
         file = sub / _DESIGN_FILE
         if sub.name in recovery_failures:
@@ -250,8 +251,22 @@ def restore() -> int:
                 candidates[sub.name] = Design.from_json(file.read_text(encoding='utf-8'))
             except Exception:
                 traceback.print_exc()
+        heads_path = sub / _WORKSPACE_HEADS_FILE
+        if sub.name in candidates and heads_path.is_file():
+            try:
+                heads = json.loads(heads_path.read_text(encoding='utf-8'))
+                if (isinstance(heads, dict)
+                        and all(isinstance(branches, dict)
+                                and all(isinstance(revisions, list)
+                                        and all(isinstance(revision, str) for revision in revisions)
+                                        for revisions in branches.values())
+                                for branches in heads.values())):
+                    observed_heads[sub.name] = heads
+            except (OSError, ValueError):
+                pass  # Unknown save cursors cannot authorize replacing disk content.
     candidates, conflicts = reconcile(candidates, _session_dir.parent,
-                                     authoritative_ids={design.id for design in canonical.values()})
+                                     authoritative_ids={design.id for design in canonical.values()},
+                                     observed_heads=observed_heads)
     for doc, error in recovery_failures.items():
         conflicts[doc] = {'code': 'part_recovery_conflict', 'design_id': None,
                           'documents': [doc], 'detail': error}
@@ -271,10 +286,9 @@ def restore() -> int:
                 design_state.restore_doc_design(
                     doc_id, candidates[doc_id]
                 )
-                heads_path = sub / _WORKSPACE_HEADS_FILE
-                if heads_path.is_file():
+                if doc_id in observed_heads:
                     design_state.restore_workspace_heads(
-                        doc_id, json.loads(heads_path.read_text(encoding="utf-8"))
+                        doc_id, observed_heads[doc_id]
                     )
                 restored += 1
             except Exception:

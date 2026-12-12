@@ -15,6 +15,28 @@ Reorganized October 17, 2026. Read the retained contracts here, then only the
 matching detail below. Dated results and old handoffs are not new verification
 or authorization; current user instructions and `CLAUDE.md` take precedence.
 
+## External repair versus recovered sessions — 2026-12-12
+
+The December 9 Plasmonic repair published a verified 14-command file while a
+shared recovery owner retained the older revision. A fresh server restored that
+owner; opening the file joined it, and later autosave reported branch divergence.
+The shared owner is authoritative over per-window caches, not external saved
+files. Startup now compares both: exact saved ancestors adopt the newer file;
+conflicting unsaved edits remain preserved and are refused before editing.
+An observed save cursor plus exact revision-content verification preserves
+intentional unsaved Undo. Invalid cursor files grant no such exception.
+Live reopening also refuses an unobserved conflicting saved revision instead of
+silently joining the stale owner. Ordinary shared editing, new loadouts and Undo
+remain supported. Regression coverage is in `test_shared_part_cache.py`,
+`test_shared_part_sessions.py`, and `test_part_session_recovery.py`.
+
+User explicitly chose the saved Plasmonic version and discarded recent attachment
+edits. All four live handles and their persisted recovery owner were restored to
+14 commands. Actual browser reopening and File → Save passed (HTTP 200, saved
+badge, no page errors); construction and molecular state remained unchanged.
+Compact evidence and the preserved original owner bytes are local under
+`.development-artifacts/plasmonic-save-recovery/`.
+
 ## File Settings — 2026-11-13
 
 `File → Settings…` adds browser-local autosave enablement and save-delay controls,

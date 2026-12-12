@@ -59,6 +59,28 @@ def bind(state, doc_id, design):
                 raise HTTPException(409, detail=conflict)
         for session in state._sessions.values():
             if not session.transient and session.design is not None and content_identity(session.design) == content_identity(design):
+                if design.loadouts and session.design.loadouts:
+                    incoming = {b.id: b.head_revision_id for b in design.loadouts}
+                    current = {b.id: b.head_revision_id for b in session.design.loadouts}
+                    if any(head is not None and head != current.get(branch)
+                           for branch, head in incoming.items()):
+                        from backend.api import assembly
+                        from backend.api.part_session_recovery import observed_saved_file, saved_ancestor
+                        from backend.core.project_revisions import ProjectRevisionStore
+                        store = ProjectRevisionStore(assembly._WORKSPACE_DIR)
+                        known = {branch: heads for (identity, branch), heads in session.workspace_heads.items()
+                                 if identity == design.id}
+                        try:
+                            compatible = (observed_saved_file(design, known, store)
+                                          or saved_ancestor(design, session.design, store))
+                        except (OSError, ValueError):
+                            compatible = False
+                        if not compatible:
+                            raise HTTPException(409, detail={
+                                'code': 'part_recovery_conflict', 'design_id': design.id,
+                                'detail': 'The saved part changed outside this editing session. '
+                                          'The open edits and saved file were preserved; resolve '
+                                          'which version to keep before reopening this part.'})
                 handle = previous if previous is not None and owner(previous) is owner(session) else PartHandle(session)
                 state._sessions[doc_id] = handle
                 return handle, False
