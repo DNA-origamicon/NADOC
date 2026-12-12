@@ -1935,6 +1935,7 @@ def build_atomistic_model(
     strand_loop_display: bool = False,
     _loop_fit_sites: set[tuple[str, int, str]] | None = None,
     _loop_fit_records: list[dict] | None = None,
+    _emit_nucleotide_keys: set[tuple[str, int, str]] | None = None,
 ) -> AtomisticModel:
     """
     Build the heavy-atom model for the entire design.
@@ -1985,6 +1986,10 @@ def build_atomistic_model(
     Molecular Placement Audit. When supplied, native placement records are copied into
     it before any authored residue transform is applied. It cannot alter the build.
 
+    ``_emit_nucleotide_keys`` restricts stamping for audited native endpoint
+    queries. Full sequence/phase context and all copies of each site are retained;
+    the caller must include complete residues needed by every relevant bridge.
+
     ``_two_base_phosphate_clearance`` is an internal regression switch. The production
     default is True (v7): native 2x-extra-base structures receive the symmetric,
     sine-tapered reciprocal-phosphate clearance after whole-design deformation. It is
@@ -2026,7 +2031,8 @@ def build_atomistic_model(
             and _terminal_t_motifs and _forced_tt_motifs and _extension_plane_motifs
             and all(value is None for value in (exclude_helix_ids,nuc_pos_override,
                 nuc_frame_override,axis_override,frame_override,xb_pos_override,
-                ext_pos_override,frame_sink,_extra_base_placement_sink,_emit_strand_ids))):
+                ext_pos_override,frame_sink,_extra_base_placement_sink,_emit_strand_ids,
+                _emit_nucleotide_keys))):
         from backend.library.corner_runtime_store import validated_model
         cached_corner = validated_model(design)
         if cached_corner is not None:
@@ -2320,6 +2326,9 @@ def build_atomistic_model(
                     # Internal native loop-fit scope. Sequence numbering and all
                     # placement/bridge code remain the same as the full build.
                     if _loop_fit_sites is not None and (h_id, bp, dir_str) not in _loop_fit_sites:
+                        continue
+                    if (_emit_nucleotide_keys is not None
+                            and (h_id, bp, dir_str) not in _emit_nucleotide_keys):
                         continue
                     _seq_key: tuple = (
                         (h_id, bp, dir_str)
@@ -2882,12 +2891,14 @@ def build_atomistic_model(
             from backend.core.corner_seam_placement import place_corner_seams
             from backend.core.scaffold_corner_preservation import fitting_source
             with fitting_source(preservation_design if (preserve_corners
-                    and exclude_helix_ids is None and _emit_strand_ids is None) else None):
+                    and exclude_helix_ids is None and _emit_strand_ids is None
+                    and _emit_nucleotide_keys is None) else None):
                 corner_restored = place_corner_seams(
                     design, AtomisticModel(atoms=atoms, bonds=bonds), corner_links) is True
         if preserve_corners and not corner_restored:
             preserve(preservation_design, AtomisticModel(atoms=atoms, bonds=bonds),
-                     partial=exclude_helix_ids is not None or _emit_strand_ids is not None,
+                     partial=(exclude_helix_ids is not None or _emit_strand_ids is not None
+                              or _emit_nucleotide_keys is not None),
                      include_proteins=include_proteins, strand_loop_display=strand_loop_display)
         # Saved residue poses are part of the authored design geometry too. A relaxed
         # CG frame already contains the final physical pose, so applying these deltas

@@ -26,6 +26,7 @@ def distal_poses(
     seed_poses=(),
     bundle_clearance=None,
     fixed_center=False,
+    _seed_indices=None,
 ):
     initial = np.asarray(initial, dtype=float)
     local = np.asarray(local_joints, dtype=float)
@@ -64,11 +65,16 @@ def distal_poses(
         lower = upper = initial[:3, 3].copy()
     max_distance = float(bounds_r.min())
 
-    def pose(x):
+    @lru_cache(maxsize=128)
+    def pose_at(coordinates):
+        x = np.asarray(coordinates)
         matrix = np.eye(4)
         matrix[:3, :3] = Rotation.from_rotvec(x[3:6]).as_matrix()
         matrix[:3, 3] = x[:3]
         return matrix
+
+    def pose(x):
+        return pose_at(tuple(x[:6]))
 
     def links(x):
         matrix = pose(x)
@@ -147,12 +153,19 @@ def distal_poses(
         if radius > 1e-10:
             extended = []
 
-            def extended_x(rotvec):
+            @lru_cache(maxsize=128)
+            def extended_at(coordinates):
+                rotvec = np.asarray(coordinates)
                 rotated = Rotation.from_rotvec(rotvec).apply(local[0])
                 center = roots[0] - (1 + lengths[0] / radius) * rotated
                 return np.r_[center, rotvec, max_distance]
 
-            for seed in seeds:
+            def extended_x(rotvec):
+                return extended_at(tuple(rotvec))
+
+            for index, seed in enumerate(seeds):
+                if _seed_indices is not None and index not in _seed_indices:
+                    continue
                 result = minimize(
                     lambda v: -bundle_clearance(pose(extended_x(v))),
                     seed[3:6],
@@ -189,8 +202,12 @@ def distal_poses(
                         np.linalg.norm(item["pose"] - initial),
                     ),
                 )
+            if _seed_indices is not None:
+                return []
             # Obstacles can prohibit full extension. Retain the general solver
             # for those cases, including its original acceptance thresholds.
+    if _seed_indices is not None:
+        return []  # Chunk workers never substitute a partial general search.
     accepted = []
     bound_reached = False
     # Explore every start with a bounded first pass. A long recovery pass is

@@ -170,6 +170,11 @@ def test_poll_does_not_recapture_and_captured_source_guards_survive_profile_sele
     for _ in range(3):
         assert jobs.inspect(identity)["result"]["status"] == "ready"
     state.load_design(original.model_copy(deep=True))
+    # Reopening an already live identity joins its current owner. A genuine
+    # close/reopen retires the handle and must invalidate the captured job.
+    assert not jobs.inspect(identity)["stale"]
+    state.load_design(None)
+    state.load_design(original.model_copy(deep=True))
     assert jobs.inspect(identity)["stale"]
     with pytest.raises(HTTPException) as error:
         jobs.commit(identity)
@@ -250,6 +255,9 @@ def test_all_publishable_operations_preserve_exact_recipe_transport(document, su
     # Append is a deliberately ordinary source here: no public coating append
     # has been admitted. The test double isolates the parent transport guard.
     if operation == "append":
+        # Detach first: loading the same identity intentionally preserves the
+        # existing live model rather than replacing it with this test fixture.
+        state.load_design(None)
         state.load_design(source(coated=False).copy_with(feature_log=[]))
         request = {"operation": "append", "kind": "duplex-relax", "params": {}}
     else:

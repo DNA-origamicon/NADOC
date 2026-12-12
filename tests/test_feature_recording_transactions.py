@@ -221,6 +221,7 @@ def test_first_feature_creates_one_revision_and_undoable_empty_root(session):
     from backend.core.part_history_contract import create_empty_part
 
     state.load_design(None)
+    session = state._session()  # Opening an empty document creates a new owner.
     initial = create_empty_part("Initial", "HONEYCOMB")
     revision = session.revision
     result, _, entry = state.mutate_with_feature_log("aptamer-import", "First feature", {},

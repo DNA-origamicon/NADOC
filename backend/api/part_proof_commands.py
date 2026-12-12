@@ -454,6 +454,11 @@ def _execute(kind, design, params, *, expensive):
 
 
 def _execute_candidate(kind, design, params, *, expensive):
+    if expensive:
+        from backend.api.pinned_np_engine import dispatch
+        archived = dispatch(kind, design, params)
+        if archived is not None:
+            return archived
     if not dependencies(kind, params).known:
         raise NotImplementedError("Command lacks a versioned proof contract")
     if kind == 'dimensions-change':
@@ -487,11 +492,9 @@ def _execute_candidate(kind, design, params, *, expensive):
         from backend.core.part_group_organization import build
         return build(kind, design, {key: value for key, value in params.items() if key != "_generator"})
     from backend.core.part_history_proof import ProofBudgetExceeded
-    # Admission is explicit-operation-only; never scan models on normal edits.
-    nucleotide_budget = sum(h.length_bp for h in design.helices)
-    multiplier = params.get("instances", 1) * (params.get("instances2", 1) if params.get("two_dimensional") else 1)
-    if nucleotide_budget * multiplier > 50_000:
-        raise ProofBudgetExceeded("Recipe command exceeds proof nucleotide budget")
+    # Native commands validate their inputs and ownership. A fixed model-size
+    # ceiling is not a production constraint; pattern counts also do not multiply
+    # the unselected DNA (e.g. overhang-only and nanoparticle-only patterns).
     if kind == "sweep":
         from math import dist
         points = params.get("points_nm", [])

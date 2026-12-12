@@ -72,6 +72,7 @@ export function installInstanceAlphaGeometry(mesh) {
   if (!mesh || mesh._instanceAlpha) return false
   const capacity = mesh.instanceMatrix.count
   mesh.geometry = mesh.geometry.clone()
+  mesh.geometry.userData = { ...mesh.geometry.userData, shared: false }
   const attr = new THREE.InstancedBufferAttribute(new Float32Array(capacity).fill(1), 1)
   attr.setUsage(THREE.DynamicDrawUsage)
   mesh.geometry.setAttribute('instanceAlpha', attr)

@@ -5,25 +5,36 @@ import { attachmentExclusions, attachmentSequenceChoice } from '../scene/nanopar
 export function initNanoparticleAttach({ store, api, selectionController, notify, confirm = showConfirm }) {
   let pending = null
   let busy = false
-  function cancel() {
+  let documentGeneration = 0
+  let operationSerial = 0
+  const now = () => globalThis.performance?.now?.() ?? Date.now()
+  const release = preparation => preparation?.then(value =>
+    api.cancelNanoparticleAttachmentPreparation?.(value)).catch(() => {})
+  function cancel(consume = false) {
     if (!pending) return
     const previous = pending
     pending = null
-    store.setState({ selectableTypes: previous.selectableTypes, toolFilters: previous.toolFilters })
+    if (!consume) release(previous.preparation)
+    store.setState({ selectableTypes: previous.selectableTypes, toolFilters: previous.toolFilters,
+      ...(!consume ? { nanoparticleAttachmentStatus: { busy: false, phase: 'idle', id: previous.id } } : {}) })
   }
   function begin(id) {
-    if (busy) return
+    if (busy) return false
+    const pickerOpenedAt = now()
     cancel()
     const state = store.getState()
     pending = { id, designId: state.currentDesign?.id,
-      selectableTypes: state.selectableTypes, toolFilters: state.toolFilters }
+      selectableTypes: state.selectableTypes, toolFilters: state.toolFilters,
+      preparation: Promise.resolve(api.prepareNanoparticleAttachment?.(id)).catch(() => null) }
     selectionController.clear()
     store.setState({
       selectableTypes: Object.fromEntries(Object.keys(state.selectableTypes).map(k => [k, ['overhangs', 'scaffold', 'staples'].includes(k)])),
       toolFilters: { ...state.toolFilters, overhangLocations: true,
         nanoparticleAttachmentExclusions: attachmentExclusions(state.currentDesign, id) },
+      nanoparticleAttachmentStatus: { busy: false, phase: 'picking', id, pickerOpenedAt },
     })
     notify('Select an overhang to attach this nanoparticle. Esc cancels.', 6000)
+    return true
   }
   const unsubscribe = store.subscribe((state, previous) => {
     if (!pending || busy) return
@@ -40,8 +51,14 @@ export function initNanoparticleAttach({ store, api, selectionController, notify
     }
     const id = pending.id
     const designId = pending.designId
+    const preparation = pending.preparation
+    const generation = documentGeneration
+    const serial = ++operationSerial, selectedAt = now()
+    let completed = false, failed = false
     busy = true
-    cancel()
+    cancel(true)
+    store.setState({ nanoparticleAttachmentStatus: { busy: true, phase: 'attaching', serial,
+      id, overhangId: target.id, selectedAt } })
     const source = state.currentDesign
     ;(async () => {
       const choice = attachmentSequenceChoice(source, id, target)
@@ -56,6 +73,10 @@ export function initNanoparticleAttach({ store, api, selectionController, notify
         if (store.getState().currentDesign?.id !== designId) return false
       }
       notify('Fitting nanoparticle attachment…', 6000)
+      // Wait for reservation, not readiness. An early pick can use a worker
+      // that is still importing; preparation failure keeps the ordinary path.
+      await preparation
+      if (generation !== documentGeneration || store.getState().currentDesign?.id !== designId) return false
       await api.attachNanoparticleToOverhang(id, target.id)
       return true
     })()
@@ -63,11 +84,20 @@ export function initNanoparticleAttach({ store, api, selectionController, notify
         if (!attached) return
         if (store.getState().currentDesign?.id !== designId) return
         selectionController.select({ kind: 'nanoparticle', id }); notify('Nanoparticle attached.')
+        completed = true
       })
-      .catch(error => notify(error.message, { severity: 'error', duration: 8000 }))
-      .finally(() => { busy = false })
+      .catch(error => { failed = true; notify(error.message, { severity: 'error', duration: 8000 }) })
+      .finally(() => {
+        release(preparation); busy = false
+        store.setState({ nanoparticleAttachmentStatus: { busy: false,
+          phase: completed ? 'ready' : failed ? 'failed' : 'idle', serial, id,
+          overhangId: target.id, selectedAt, inputReadyAt: now() } })
+      })
   })
   function onKey(event) { if (event.key === 'Escape' && pending) { cancel(); notify('Attachment cancelled.') } }
+  const onDocumentReset = () => { documentGeneration++; cancel() }
   document.addEventListener('keydown', onKey)
-  return { begin, cancel, dispose() { cancel(); unsubscribe?.(); document.removeEventListener('keydown', onKey) } }
+  window.addEventListener('nadoc:document-reset', onDocumentReset)
+  return { begin, cancel, isBusy: () => busy,
+    dispose() { cancel(); unsubscribe?.(); document.removeEventListener('keydown', onKey); window.removeEventListener('nadoc:document-reset', onDocumentReset) } }
 }

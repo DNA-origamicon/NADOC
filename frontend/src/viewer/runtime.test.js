@@ -9,6 +9,26 @@ vi.mock('three', async importOriginal => {
 import { initScene } from './runtime.js'
 import { requestTrajectoryFrame } from '../ui/trajectory_render_clock.js'
 afterEach(() => { vi.unstubAllGlobals(); document.body.innerHTML = '' })
+it('observes the complete native draw without requesting or suppressing frames', () => {
+  vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} })
+  document.body.innerHTML = '<div><canvas></canvas></div>'
+  const runtime = initScene(document.querySelector('canvas')), order = [], snapshot = {}
+  const observe = vi.fn(event => { order.push(event.phase); return snapshot })
+  vi.stubGlobal('__nadocObserveViewerDraw', observe)
+  runtime.setRenderFn(() => { order.push('scene'); order.push('silhouette') })
+  const frame = runtime.renderer.setAnimationLoop.mock.calls[0][0]
+  frame()
+  expect(order).toEqual(['start', 'scene', 'silhouette', 'complete'])
+  expect(observe.mock.calls[1][0]).toMatchObject({ snapshot, canvas: document.querySelector('canvas') })
+  expect(observe.mock.calls[1][0].completedAt).toBeGreaterThanOrEqual(observe.mock.calls[0][0].startedAt)
+  runtime.setRenderingPaused(true); frame()
+  expect(observe).toHaveBeenCalledTimes(2)
+  runtime.setRenderingPaused(false)
+  observe.mockImplementation(() => { throw new Error('broken observer') })
+  expect(frame).not.toThrow()
+  expect(order.slice(-2)).toEqual(['scene', 'silhouette'])
+  runtime.dispose()
+})
 it('stops rendering, controls, resize observer and pending camera animation on disposal', async () => {
   const disconnect = vi.fn()
   vi.stubGlobal('ResizeObserver', class { observe() {} disconnect = disconnect })

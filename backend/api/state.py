@@ -125,6 +125,10 @@ class _DesignSession:
     # included in undo. A recreated session cannot revive an old job's permit.
     identity: str = field(default_factory=lambda: str(uuid4()))
     transient: bool = False
+    # Disposable runtime evidence, never serialized or restored through Undo.
+    validation_ledger: object | None = None
+    occupancy_evidence: object | None = None
+    display_transition: object | None = None
 
 
 _lock = threading.Lock()
@@ -164,7 +168,7 @@ def create_empty_part(name="Untitled", lattice_type="HONEYCOMB"):
     return create(name, lattice_type)
 
 
-def _bump_revision(s: "_DesignSession") -> None:
+def _bump_revision(s: "_DesignSession", *, validation_changes=None) -> None:
     """Increment a session's revision and record it for the current request.
 
     The per-request value (read by ``_design_response`` via
@@ -175,6 +179,8 @@ def _bump_revision(s: "_DesignSession") -> None:
     a prior mutation's value. Lets the client drop out-of-order/stale design
     responses (rapid edits where freshly-added nicks "disappear" a moment later).
     """
+    from backend.api.part_validation_state import advance
+    advance(s, s.revision + 1, validation_changes)
     s.revision += 1
     set_request_revision(s.revision)
 
@@ -380,9 +386,13 @@ def capture_design_for_evaluation(request, *, include_session_identity=False, in
             source, revision = s.design, s.revision
             doc_id, generation = get_current_doc(), configuration.generation
         else:
-            captured = capture_for_evaluation(s.design, request=request, revision=s.revision,
-                **({'model_copies': model_copies} if model_copies is not None else {}),
-                **({'atom_copies': atom_copies} if atom_copies is not None else {}))
+            from backend.api.attachment_capture import prepared_for_request
+            captured = prepared_for_request(s, request, doc_id=get_current_doc(),
+                                            policy_generation=configuration.generation)
+            if captured is None:
+                captured = capture_for_evaluation(s.design, request=request, revision=s.revision,
+                    **({'model_copies': model_copies} if model_copies is not None else {}),
+                    **({'atom_copies': atom_copies} if atom_copies is not None else {}))
             result = (s.design, captured, s.revision)
             if include_admission:
                 from backend.api.part_publication_permit import admit_evaluation
@@ -680,7 +690,6 @@ def set_design(d: Design | StrictPartRevision, *, expected_revision: int | None 
         if not (_is_immutable(s.design) or _is_immutable(d)):
             _assert_active_loadout_editable(s.design, d)
             _assert_photoproduct_dependencies(d)
-            _assert_occupancy(d, s.design)
         from backend.api.part_replacement_transaction import publish_replacement
         return publish_replacement(s, d, publication_permit=publication_permit,
                                    atom_copies=atom_copies, model_copies=model_copies)
@@ -732,7 +741,8 @@ def redo_depth() -> int:
         return len(_session().redo)
 
 
-def _assert_occupancy(design: Design | None, before: Design | None = None, *, check_skips=True) -> None:
+def _assert_occupancy(design: Design | None, before: Design | None = None, *, check_skips=True,
+                      occupancy_result=None) -> None:
     """Reject duplicate nucleotide ownership and skips without a DNA domain.
 
     Every helix position + bp + direction is one nucleotide of one strand. A
@@ -754,7 +764,7 @@ def _assert_occupancy(design: Design | None, before: Design | None = None, *, ch
             })
     from backend.core.occupancy import occupancy_conflicts
 
-    conflicts, total = occupancy_conflicts(design, limit=5)
+    conflicts, total = occupancy_result if occupancy_result is not None else occupancy_conflicts(design, limit=5)
     if not total:
         return
     raise HTTPException(

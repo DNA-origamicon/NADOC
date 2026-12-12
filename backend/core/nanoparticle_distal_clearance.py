@@ -57,7 +57,17 @@ def pose_clearances(design, anchors, nanoparticle_id, margin=0.05, geometry=None
         tree = duplex_obstacles(static, v, a.root)
         rows.append((a, joint, points, tree))
 
-    def constraints(pose):
+    return PoseClearances(rows, free_tree, particle.diameter_nm, margin)
+
+
+class PoseClearances:
+    """Serializable prepared numerical inputs, with the original arithmetic."""
+    def __init__(self, rows, free_tree, diameter_nm, margin):
+        self.rows, self.free_tree = rows, free_tree
+        self.diameter_nm, self.margin = diameter_nm, margin
+
+    def __call__(self, pose):
+        rows, free_tree, margin = self.rows, self.free_tree, self.margin
         clouds, gaps = [], []
         for a, joint, points, tree in rows:
             target = pose[:3, :3] @ a.local_joint + pose[:3, 3]
@@ -98,7 +108,7 @@ def pose_clearances(design, anchors, nanoparticle_id, margin=0.05, geometry=None
             gaps.append(
                 float(
                     np.linalg.norm(cloud - pose[:3, 3], axis=1).min()
-                    - particle.diameter_nm / 2
+                    - self.diameter_nm / 2
                     - margin
                 )
             )
@@ -106,5 +116,3 @@ def pose_clearances(design, anchors, nanoparticle_id, margin=0.05, geometry=None
             for other in clouds[i + 1 :]:
                 gaps.append(float(cKDTree(other).query(cloud)[0].min() - 0.5 - margin))
         return np.asarray(gaps)
-
-    return constraints

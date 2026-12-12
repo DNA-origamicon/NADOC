@@ -5,6 +5,971 @@ description: Display-layer nanoparticle authoring and automation.
 
 # Nanoparticles
 
+**Current integration authorization:** the user accepted the stage22 result and
+authorized commit, pull, conflict resolution and push. This records permission,
+not completion of those steps; the one-second target remains unmet.
+
+**December 12 algebraic sphere-contact correction — native and app qualified:**
+User explicitly narrowed the next implementation to the algebraic contact
+correction. Two-link proposals with clear fixed duplexes can now rotate the NP
+about the line through its world graft points. The nearest contact exclusion
+angle is solved trigonometrically; both grafts remain fixed. Recheck every defined
+collision class after each proposal, at most four corrections, with the existing
+general fallback retained. Native emitted geometry and original saved engine pins
+remain authoritative. This does not add free-corona versus static collision coverage.
+
+Stage22 focused checks: 35 pure tests and 6 native tests passed, including changing
+contacts, degenerate/unreachable cases, fixed-center exclusion, other-class rejection,
+real Plasmonic root/geometry equivalence, existing 2/4-anchor replay and the real
+second attachment's independent replay. The second native command uses one contact
+correction, 18 global gap queries and no generic collision polish/derivatives.
+In one paired warmed numerical-only probe, disabling/enabling only this shortcut
+gave 433.38/85.21 ms (74/18 global queries; 126/0 contact derivatives). This is not
+app latency or a percentile guarantee.
+
+Stage22 D3D12 app runs through the ordinary selection controller and UI attachment
+handler passed: first 1609.9 ms, second 1819.6 ms to native final-frame checkpoint.
+The timed overhang selection used those application paths; only the following
+next-input probe used physical pointer input. Browser-observed prepared readiness was
+1086.4/970.1 ms. First worker/browser wall-clock drift was 2041.5 ms, making its
+exact cross-clock worker-ready estimate unusable; browser monotonic completion
+is unaffected. Both pass 16394 native records, NP poses, physical next input,
+visible/offscreen/restored/empty controls and independent 15-command replay.
+First also passes Undo/Redo, Revert/Undo and 16392 native sequence-label positions.
+Second preserves its original link and uses one contact correction, no generic
+polish; app numerical iterator 136.2 ms, worker evaluation 987.7 ms. The target
+remains unmet. Inactive-overlay and duplicate-footprint edits were included in the
+combined stage22 app run; their isolated timing benefit was not measured. Test-only
+host GC attribution adds observer overhead, so the whole app delta versus stage20
+is not isolated correction benefit. Final isolated smoke
+passed 29/29, including console/render, Close Session and assembly exit. All three
+owned launcher roots are absent; three reviewed PNGs (1048307 bytes) were removed
+after dependency/open-handle checks. Compact timing/replay/cleanup evidence and the
+4914-byte timing script are retained under `.development-artifacts/np-one-second/22-*`.
+All 73 numerical manifest files remained frozen throughout validation. Source SHA
+unchanged, no source design or historical pins changed, main.js delta0. No commit or
+push had occurred at this validation checkpoint; see the later authorization above.
+
+**December 12 NP attachment minimum-path target — not yet met:**
+User explicitly requested a new goal: at most1s picker/worker preparation and
+at most1s from the real overhang click to complete native feature resolution,
+correct NP/conjugate display and acceptance of the next input. Work is focused
+on this feature. Do not treat the older paused architecture goal below as current.
+The goal itself did not authorize commit/push or an authored derivative; the later
+explicit integration authorization is recorded above.
+
+Previous qualified unprofiled hardware samples (stage20, RTX2080SUPER/D3D12):
+first attachment complete1683.7ms; existing NP to second-nearest OH2820.0ms.
+Exact worker-prepared messages occurred952.4/1049.95ms after picker opening;
+browser-observed readiness was1175.6/1114.1ms. Cross-clock resolution/drift
+estimates are1.15/1.05ms, not bounds on unseen system-clock adjustments.
+Both pass the full16394-record native display
+oracle, rendered NP/strand poses, existing-link preservation, independent15-command
+replay and physical next-picker input. First also passes actual Undo/Redo,
+last-feature Revert/Undo and16392 native sequence-label positions. Source SHA remains
+c0d31366225ada056190e68a0f892520c04ba0dc4c9a26573777a4497144f20e.
+These are single samples, not a worst-case/percentile guarantee. Immediate OH
+selection and consecutive authored operations remain to qualify. The v2 stopwatch
+ends after the complete native CPU draw and next browser presentation opportunity;
+it is not a GPU fence and is not directly comparable to the older extra-frame clock.
+
+The production path now reuses the exact prepared source/worker/native geometry
+and obstacle index, scopes command-local source validation and root measurements,
+transfers a revision-owned native update, waits for actual completion without
+polling sleeps, and preserves the original history prefix and atomic Undo commit.
+Root/link/collision/native-emission checks still run; no history rows are repinned.
+Full DNA controller rebuild remains necessary until partial ownership is corrected.
+Stage14 profiling isolates751.8ms of an840ms final draw in GPU program first use.
+Stage15 batched capsule queries passed54pure+6native tests and reduced the second
+headless evaluation1200→1128ms; app timing was pending at that checkpoint and the
+change was included in the later combined app runs. Stage16 eliminates duplicate
+palette graph work and reuses the controller's map;101focused frontend tests pass.
+Stage17 identified deletion/recompilation of the identical crossover line shader;
+retaining its material cut the final draw to118.7/67.0ms in stage20. Endpoint-only
+native root emission, combined completion+atomic publication, fresh-normal mode
+initialization, hidden sequence work and exact incremental straight maps passed
+focused tests and native app checks. Stage20 client sync remains411.7/425.5ms,
+including213.6/211.9ms full DNA controller rebuilds. Worker evaluation681.8/1612.7ms;
+host commit102.0/378.9ms. Second local-update preparation338.1ms is unassigned
+variable cost; the203.3ms snapshot occurred before job start, not inside it.
+Stage22 host observations include thread/caller/clock/GC attribution; no GC policy
+is changed. Evidence is under `.development-artifacts/np-one-second/`;
+stage20-summary retains this earlier checkpoint and stage22-summary supersedes it
+as the current qualified report. Stage20's synchronous post-stop audit cost161.6ms
+in the first case before the physical next-input probe; do not call this production
+latency. Stage22 final smoke passed 29/29. Immediate/consecutive app cases remain
+unqualified. main.js delta0.
+
+**December 12 focused NP attachment — first-feasible placement qualified:**
+User narrowed work to the first two NP priorities; do not resume generic
+incremental architecture automatically. New operations stop at the first valid
+sphere/capsule pose. Single-link proposals are lazy; two-link proposals use
+exact tether-sphere intersection circles clipped by root-direction bands.
+Unresolved circle poses seed bounded collision polishing, with one extra repair
+if exact closure reopens overlap. Analytic closure/root Jacobians and a spatial
+capsule index replace repeated full molecular searches. No upper anchor-count
+admission limit in the new solver; eight-link pure cases pass. Native emitted
+geometry checks remain, and saved numerical rows retain original engine pins.
+
+Final actual-pointer app results on unchanged Plasmonic: first attachment
+7900.4ms (previous7445.8ms; no improvement); already-attached NP to second-nearest
+OH9313.1ms (previous15091.3ms;38.3% lower). These are single runs, not percentiles.
+Warmup20500/19307ms excluded, no predicted target solved. First geometry math
+50.6ms, preparation1020.8ms, emission/checking776.4ms; second math1398.0ms,
+preparation1513.5ms, emission/checking735.2ms. Second commit1025.3ms and client
+post-refresh tail2709.4ms remain. One-second completion NOT achieved.
+
+Both app runs verified all16394 native display records, NP/strand rendered poses,
+visible/offscreen/restored/empty controls and independent15-command replay after
+the stopwatch. Native second attachment preserves the original link. Final
+focused group33passed62.93s; capsule distance32passed; spatial index12passed;
+archive/history contracts also passed earlier. Ruff/diff checks clean. Initial
+second-case attempt exceeded60s; corrected with circle starts and bounded repair,
+not weakened tolerances. Final engine eb8ac28df8b91562ee2ed3087950d914c6cfd8e3c912b76bb539bd4fe4f0b9b4.
+Source SHA c0d31366225ada056190e68a0f892520c04ba0dc4c9a26573777a4497144f20e unchanged.
+
+Evidence: incremental-editing/12-summary.json,12-final-implementation.json,
+12-tests.json and append-only benchmarks.jsonl. Reviewed screenshots and owned
+scratch pruned per12-cleanup.json. No authored derivative delivered, no commit/push,
+main.js delta0. Broader persistent goal remains paused. Next bottlenecks are native
+geometry/index preparation, whole-model application/commit and browser refresh;
+limit subsequent work to the scope the user chooses. Bounded proposals can miss
+valid poses. Inherited free-corona/static exclusions and moving-coating semantics
+remain incomplete; virtual capsule acceptance plus final native point checks is
+not a certificate of every final capsule envelope or atomistic validity.
+
+**December 11 incremental architecture — archived NP engine dispatch qualified:**
+Stage11 installs the exact 63-file source archive under backend/engine_archives,
+with archive/member hashes verified before isolated interpreter execution. Only
+registered host-owned implementations dispatch; documents cannot supply code.
+Native runtime pin and source schema roundtrip checks remain mandatory. Native
+publication/occupancy/loop guards still run. Current unchanged pin takes ordinary
+path; tests force changed-current dispatch and replay all 14 saved Plasmonic rows.
+18 tests passed22.85s, including native jobs, exact authoring-result comparison,
+tampering/runtime refusal and timeout cleanup. Linux watchdog uses stable process
+start ticks (WSL wallclock-derived process timestamps caused an initial false death).
+Archived path has subprocess/full JSON costs and is not a performance shortcut.
+Future incompatible schemas fail explicitly; unpinned host helpers remain current.
+
+Actual app current-pin regression7445.8ms, warmup14015ms, baselineGET2381.668ms;
+16394-record display oracle and independent15-command replay passed, source hash
+unchanged, no gates skipped/deferred. No one-second claim or speedup inferred.
+Report11-archived-engine-app.json/log and append-only benchmark ledger retained;
+reviewedPNG removed, owned root absent. GoalACTIVE. Next numerical optimization
+can retain original saved pins through real archived execution. Generic scoped
+validation, persistent renderer and idle/manual audit integration remain pending.
+
+**December 11 incremental architecture — multi-anchor worker profile (no solver changes):**
+Stage10 actualsecond-nearest alreadyattachedNP with VARIANT_PROFILE=1 passed
+full16394recordoracle+15commandreplay, sourceunchanged. Profileinflated completion
+20823.9ms (NOT comparable directly to unprofiled15091ms). Warmup12711ms. New
+Playwright timing instrumentation works: baseline seedGET2461.188ms beforeselection.
+Worker16.081s: distal_poses11.784s;15SLSQP minimizations11.776s;6497molecular gap
+calls9.505s;PoseClearances6498calls8.686s. Numerical differentiation7.317s inclusive.
+fitting_geometry13calls1.492s;historyassessment0.246s;resume deep copy0.208s;
+resultencoding0.390s;fitting_source4calls0.306s. Do NOT sum inclusive numbers.
+Main multi-anchor bottleneck is iterative solver/clearance, not historyvalidation.
+Single-anchor algebraic path is not used for2+anchors; parallel distal transport
+is also currently limited by caller to1anchor (often algebraic succeeds first).
+
+Numerical changes require truthful engine-version handling: saved source fitting
+rows and current contract both pin implementation9e0cfc968b14755491f8eecfd0bf294aeff8c87e55802c7e8d9a61eec4051938,
+runtimea2f107c2592b6419ecdd41ceb2dd6ff2496d5f677150bd6965a838eac8ad1864.
+Changing any pinned source would invalidate saved history. Do not re-pin saved
+features, waive mismatches, or call a numerical change a schema-only equivalence.
+Existing part_numerical_schema_compatibility is ONLY reviewed nonnumerical schema
+transitions; no NP engine runtime dispatcher found. For reference, captured exact
+63pinnedsource/datafiles(1,687,651rawbytes) into local evidence ZIP
+incremental-editing/10-engine-source-9e0cfc968b14.zip (480641bytes), verified every
+filedigest and manifesthash. This is code evidence ONLY, not an installed legacy
+engine or executable dispatch. No authored structure created/delivered.
+
+Next: replay-compatible engine execution/version architecture before numerical
+optimizations; then explore exact/batched clearance or multi-anchor algebraic fit.
+Generic incrementalvalidation and persistent renderer still needed for scaling.
+Profiletop70 retained in10-second-anchor-profile-summary.json; rawprof191296bytes
+and reviewedPNGpruned, ownedrootverifiedabsent. Logs/manifestupdated; goalACTIVE.
+
+**December 11 incremental architecture — native geometry delta transport LIVE:**
+PreparedDisplay now carries a version1 geometry_delta with exact base/target
+DisplayResult keys, changed helices, scoped compact posed geometry/axes and straight
+geometry/axes. After native commit, adopt_transition retains it only on the exact
+live candidate/revision; it never recreates a closed session. Session revision
+advance/rollback retires it. GET /design?include_geometry=true&compact_geometry=true
+accepts optional geometry_base_key; exact matching current transition returns a
+complete design/validation response with changed geometry, otherwise full geometry.
+Full embedded responses expose geometry_key. No authoring or validation gate skipped.
+
+Frontend geometry_baseline.js keeps one private structuredClone of compact native
+geometry, owner/document/loadout/revision scoped; no mutable scene arrays are used
+as evidence. It validates delta scope/keys/version and reconstructs a complete owned
+projection; absent straight baseline or invalid delta triggers full GET fallback.
+Existing refreshCommitted doc/revision/loadout/job guards still run before remember
+or adoption. Full scene rebuild remains: this is wire incrementality, not persistent
+rendering. Cloning/merging all geometry stillO(model), deliberately isolates concurrent
+refreshes and animation. Client prepareNanoparticleAttachment seeds native baseline
+with a full private GET during picker warmup concurrently with worker preparation;
+late/failed preparation safely uses full refresh. Future initial-load baseline delivery
+should replace this extra preselection GET. Baseline context retains scalar IDs only.
+
+Tests26backend+46frontend pass; finalowner/frontend checks8+19 and closed-document/
+mixed-wire8+3 pass. Native app09 unattached:7953.4ms completion,13582ms warmup,
+delta23helices,GET164.2ms(server98.1),5,057,106decoded/885,928compressed bytes.
+Second-anchor case09-second:15091.3ms completion,12932ms warmup,delta23helices,
+GET148.3ms(server96.4),5,177,740decoded/905,621compressed. Existing binding retained;
+new target second nearest. Both full16394-record oracle +15-command independent
+replay pass. Second-anchor commit begins10769.9ms, lasts1355.1ms: multi-anchor
+execution is a major outstanding bottleneck. Unattached precommit3093ms,commit1189ms,
+then~3.4s after geometryHTTP completes. Wire is materially smaller, end-to-end not
+improved vs preceding single runs. No experimental performance bypasses enabled.
+
+Detailed baseline setup HTTP timing missing because browser startup resource buffer
+filled; overall warmup measured. E2E instrumentation now uses retained Playwright
+request timings for next run (not yet exercised). Native source unchanged; both
+screenshots reviewed/pruned, roots absent, logs/stages updated. Goal ACTIVE.
+Next: trusted command writes/incremental execution and persistent scene updates.
+All-command integration, background/manual full audits, scaling and reliable<1s
+remain incomplete. No commit/push. Current e2e source flag partial-selection only
+retains hidden-bead experiment; renderer ownership corrections are production.
+
+**December 11 incremental architecture — partial render ownership prerequisites:**
+DisplayGeometry now indexes native/bound/derived sites by helix and supports
+replaceHelices, removing stale pose bindings and derived keys while retaining
+unrelated live vectors. Rejects undeclared helix payloads and simulation-active
+partial replacement before mutation. Structural overlays use it, including fluoro
+bindings. structural_entry_ownership builds active backbone/slab/cone entries and
+routes selection color/scale/false-color writes to their actual controller; retired
+entries have no writer. Cross-helix cones check both endpoints. Hidden suppression
+now includes all changed IDs, including __np__ carriers, across hide/show.
+Matrix-only patch previously silently excluded synthetic IDs; it now declines
+mixed/synthetic changes. A second edit while an overlay exists also declines that
+path and rebuilds rather than writing the hidden base controller. Structural
+overlay still uses delayed consolidation: persistent chunk renderer NOT done.
+
+37 frontend tests passed3.00s, including real store subscriber with stubbed GPU
+allocation for replacement vs retained entries, native pose lookup, hidden NP
+carrier suppression and second-edit full fallback. CPU synthetic frame benchmark:
+100k records,10 changed, indexedpatch median0.0115ms vsfull187ms; excludes geometry
+generation, transport, mesh construction and GPUdraw. Actual native app08 full
+refresh7861.9ms, warmup13686ms; full16394-record oracle and15-command replay pass.
+This app run is a regression, NOT partial NP transport qualification or proof of a
+speedup. Sourceunchanged; screenshotreviewed/pruned; ownedrootabsent; logsmanifest
+updated. Removed obsolete renderer source replacements from e2e partial-selection
+flag (ownership nowproduction); its separate hidden-bead experiment remains.
+
+Goal ACTIVE. Next: canonical revision-owned geometry patch transport and persistent
+mesh chunks with complete presentation/picking coverage. In-place matrix patches
+still need canonical native frame refresh qualification; nativePoseBatch partial
+receipt remains test-only. Do not claim current partial overlay is scalable or
+fully qualified across simulations/representations/cluster gestures. No commit/push.
+
+**December 11 incremental architecture — native occupancy publication:**
+Common mutable `publish_replacement` now stages `part_occupancy_state` evidence,
+validates total conflicts, and adopts only after successful native publication.
+Removed duplicate earlier occupancy check in set_design; the publication-boundary
+gate remains mandatory. Skip coverage unchanged. Cold candidate builds an index;
+subsequent replacements call OccupancyIndex.prepare_complete: exact all-strand
+projection comparison establishes changed/deleted strands, only changed lanes
+are swept. This is still O(model) comparison; direct command-owned prepare patches
+remain the final target. No caller-provided partial scope is trusted here.
+Revision changes/rollback retire session evidence; Undo/Redo and other edit paths
+keep full native checks. Failed/rejected publication never adopts a patch. Cache
+adoption failure cannot undo an already successful publication. Duplicate-ID
+projection refusal retains native gate instead of silently coalescing IDs.
+
+71 collision/skip/job/transaction/ledger regressions passed6.20s; subsequent6
+focused tests passed4.54s including genuinely recorded native NP attachment reuse
+and rejected duplicate occupancy with unchanged source/index. Corrected one old
+import fixture to detach before same-ID load (shared-owner join preserves live data).
+Synthetic scaling stage07: 100k strand projection transaction237ms vsfull609ms;
+known local-delta path remains~0.02ms fromstage02. App07 actualpointer8339.6ms,
+warmup12026ms; commit1393.8ms,GET474.1ms. No observed end-to-end gain vsprior8026.3ms;
+single cold-index attachment does not exercise reuse benefit. Geometry16394records
+and independent15-command replay pass; sourceunchanged. Reports/log/manifest saved;
+screenshot reviewed/pruned and ownedroot verifiedabsent. Goal ACTIVE, notcomplete.
+Next: command-owned writes and revision-owned response/render deltas; current
+projectionbridge does not justify dropping other full checks or claiming O(changes).
+
+**December 11 incremental architecture — scoped display generation bridge:**
+Native NP attach append now stages affected geometry before publication and saves
+an exact derived display cache only after successful native commit. New modules
+`attachment_geometry_dependencies.py` and `attachment_display_transition.py`.
+Footprint includes old/new domains, child cluster and domain/base memberships,
+bound overhang/duplex hosts and every surface strand of affected NP owners.
+Unsupported/global providers or absent exact baseline retain native full generation.
+Pose and straight caches match full native geometry, including inverse attachment.
+Only host-admitted NP attach append attempts preparation; immutable models excluded.
+Cache failures cannot reject a valid edit or turn successful publication into failure.
+Provider identity includes the new adapter. This is a migration bridge: whole-model
+comparison/keys/packet merge remain O(model), and its dependency contract is a whole
+source barrier, NOT scoped validation evidence. Full validators and full browser
+transport/render remain. No experimental UI speedups promoted.
+
+43 focused tests passed (11.36s), including jobs/capture/geometry. Five existing
+capture failures were stale test setup: same-ID load joins the current live owner.
+Tests now explicitly detach for replacement and verify join vs real reopen behavior.
+Native actual pointer benchmark `06-scoped-cache-app.json`: 8026.3ms completion,
+12828ms warmup separately; commit1314.4ms(server1309.1), GET499.4ms(server388.2).
+23 changed helices,10040 generated records total across straight+posed. Compared
+16394 displayed records to full native oracle; rendered poses and independent
+15-command history replay passed after timing. Source SHA unchanged c0d31366...e20e.
+Single run vs previous9274.7ms; not a reliable percentile or subsecond result.
+Log/manifest updated, screenshot reviewed/pruned, owned root verified absent.
+Persistent architecture goal ACTIVE and far from complete. Next: trusted command
+write contracts, local validation adoption, canonical revision-owned geometry
+patches and persistent partial scene. Current bridge shifts work into commit;
+avoid presenting its cache hit as constant-time editing. No commit/push.
+
+**December 9 incremental architecture — production refresh wire improvements:**
+GET /design?include_geometry=true now directly encodes JSON-ready data through
+existing ORJSONResponse rather than a second recursive FastAPI conversion. Optional
+compact_geometry=true selects existing compact_deformed format; default unchanged
+for external clients. part_repair_endpoints.refreshCommitted requests compact,
+decodes privately with geometry_codec before adoption; retains design/loadout/job/
+revision guards, rejects missing geometry or malformed native placement and drops
+compact transport arrays from returned result after decoding. No other experimental
+speedups promoted. Full validators/providers, full-document transfer and fullscene
+rebuild remain; these wire changes are preparatory, not final incremental execution.
+Tests: 46 frontend (refresh, asset transaction, codec/native placement), 2 backend
+HTTP wire tests. Actual browser real mouse/full frame/native geometry and independent
+15-command replay pass with source unchanged. Step04 direct full JSON:9285.1ms,
+GET2547.2ms(server2395.9),24,459,617decoded bytes. Step05 compact:9274.7ms,
+GET2171.8ms(server2080.3),15,196,750decoded bytes. Warmup15.45/17.22s separately.
+Single runs; no meaningful end-to-end improvement from compact in this sample.
+Baseline beforewire10830.6ms. All logs in incremental-editing/benchmarks.jsonl;
+raw reports04-direct-wire-app and05-compact-app. Screenshots reviewed and pruned,
+ownedroots verifiedabsent. No authored parts delivered; main.jsdelta0.
+Benchmark now optional NADOC_ATTACHMENT_VERIFY_DISPLAY=1 independently compares
+native records for coordinates, native slab frames, ownership, ends, base/chemical
+metadata (normalizing explicit codec defaults), enabled in step05:16,394 records.
+Next: trusted command-produced affected entity manifest and scoped geometry endpoint
+with canonical baseline ownership. Existing crud partial path discards '__' helices,
+so cannot pass NP carriers through it blindly. Current repair transport requires a
+complete geometry response; any new partial protocol must verify exact baseline
+and preserve stale/job/source guards. Prior experimental partial-scene fixes are
+still test-only; do not promote partial refresh without their correctness work.
+
+**December 9 incremental architecture — native evidence ownership integrated:**
+`part_validation_state.py` manages lazy session-owned ValidationLedger. state
+_DesignSession gains disposable validation_ledger; _bump_revision accepts optional
+trusted validation_changes and advances existing ledger (unknown default is a
+barrier). No ledger allocated until a check requests it. Replacement and feature
+recording rollback explicitly retire it; revision mismatch lazily recreates it.
+accept() verifies the exact live document handle plus ledger/revision, preventing
+reopened handles adopting detached results. Same-part shared owner proxies forward
+the field; document handle checks still apply. No full validators removed yet.
+82 focused tests passed (5.15s), covering native publication, rollback, Undo/Redo,
+reopening, stale owner and explicit local changes. Existing first-feature test
+retained detached session after load_design(None); reproduced failure with prior
+revision behavior in memory, corrected test to acquire active owner.
+New benchmark script benchmark_part_validation_state logs boundary overhead:
+no evidence0.000584ms, unknown0.002239ms, local0.001636ms median. Actual browser
+baseline with ONLY complete-draw-gate,presented-frame,trace-http: 10830.6ms from
+mouse selection through handler/resolvedF15/finalframe; warmup15356ms separately.
+No speculative or geometry/response/render speedups. Native replay15commands and
+visible-pose audits passed; no progress dialog; source unchanged. Commit starts
+3761.8ms afterselection, HTTP123ms/server117.7; designGET HTTP3315.5/server3163.5ms.
+Remaining postrefresh/client/render work substantial; do not attribute entire10.8s
+to fitting or new ledger. Read 03-native-app.json/log under incremental-editing;
+benchmark JSONL contains compact summary. Screenshot reviewed visibleDNA/NP/F15,
+removed after lsof check; owned scratch root absent. main.js delta0. Goal ACTIVE.
+Next: native NP fitting dependencies currently barrier=True and global part
+resource; _source scans all grafts, identity_index and full snapshots remain.
+Need trusted affected-strand/occupancy manifests from native execution before
+using scoped validators; do not infer completeness from existing history refs.
+
+**December 9 incremental architecture continuation — occupancy component:**
+Added `backend/core/incremental_occupancy.py`, isolated from production gates until
+native transaction integration. It indexes immutable strand occupancy intervals by
+helix/direction, prepares candidate changed-strand patches without altering live
+state, exposes candidate conflicts, and commits only with matching owner/revision.
+Returns dependency writes for changed strands and both old/new occupancy lanes.
+Uses interval sweeps preserving native slot semantics including self overlap,
+reference exclusion, reversed domains and negative coordinates. No new model
+structures authored. Tests: native full-sweep equivalence for 150 deterministic
+randomized mutations; only changed lane visited among 1000; rejected/stale/cross-
+owner commits; 11 focused tests passed in 4.69 s (including validation ledger).
+Benchmark `scripts/benchmark_incremental_occupancy.py` logs to incremental-editing
+benchmarks.jsonl. Final staged code SHA starts96a787b9. 100/10000/100000 strands,
+one independent lane updated: medians0.0368/0.0406/0.0221ms; native full sweep
+0.742/63.36/810.93ms; native warm cache0.099/14.80/297.48ms. Initialization at100k
+1177ms. Pure synthetic projections, not in-app timings. Dense lanes still scale
+with domains per lane: finer interval indexing remains work. Native occupancy
+acceptance rejects all remaining conflicts, including pre-existing conflicts;
+do not accidentally introduce a grandfathering exception during integration.
+Next: integrate complete command-produced changed-strand scopes and owner-atomic
+index updates with successful native publication, including rollback and Undo.
+state._bump_revision spans mutable and StrictPartRevision hosts; replacement and
+feature_recording can roll back AFTER revision bump, so a naive ledger.advance
+hook there is unsafe. Their transaction finalization must own evidence adoption.
+NP fitting _source still scans all graft owners and application identity indexes;
+full authoring diffs and recovery snapshots remain further O(model) chokepoints.
+Persistent goal ACTIVE; main.js unchanged; no commit/push or browser run this stage.
+
+**December 9 — NEW ACTIVE GOAL: full incremental editing architecture approved.**
+User requests implementation entirely with per-step benchmark logs. Persistent goal
+covers command dependency/change contracts, incremental local validation, geometry,
+transport/render/picking, reusable idle background audits and explicit whole-part
+validation, all applicable part edit paths and scaling/Undo/Revert/persistence.
+No commit/push requested. Stage manifest and append-only benchmark journal:
+`.development-artifacts/incremental-editing/{stages.json,benchmarks.jsonl}`.
+Stage 01 foundation added `backend/core/incremental_validation.py`: revision-owned,
+thread-safe per-resource version evidence store, unknown/global epoch invalidation,
+exact read/rule identity, stale async-result refusal, tombstones and bounded evidence
+cache with recompute on eviction. Reuses existing part_dependencies.Resource.
+NOT wired into production validation yet, so no edit speedup claimed. Six focused
+tests passed. Pure-resource benchmark at 100/10,000/100,000 resources (8 reads,
+1 write, 2,000 samples each): medians 0.0128/0.0216/0.0129 ms; setup scales with
+resources and is logged separately. Reproduce with validation_guard.sh and
+`python -m scripts.benchmark_incremental_validation --log PATH.jsonl`.
+Next: capture native command read/write and spatial membership dependencies at
+transaction boundary, owner-scoped ledger integration, scoped validator equivalence.
+Existing geometry_impact scans whole authoring state; it is not constant local work.
+Existing history DependencyIndex is complementary, not a substitute for validation
+and display input dependencies. No molecular fixture generated in this stage.
+
+**December 9 — user approved removing normal attachment cancellation dialog:**
+`attachNanoparticleToOverhang` now passes `progress:false` to asset transactions.
+Normal evaluation/commit/refresh proceeds without creating a progress dialog;
+source/revision guards, save ownership and error propagation remain. An exceptional
+uncertain-publication failure creates a background Refresh result prompt so its
+existing transaction can recover without duplicate commit. Other asset tools keep
+their current progress UI. Focused API/transaction/picker tests: 28 passed. Browser no-dialog check passed
+with native progress UI (no skip-progress-dialog transform): observer saw zero
+dialogs, geometry audits and independent 15-command replay passed, source unchanged.
+With other experimental optimizations enabled the run took 1027.2 ms, underscoring
+that previous subsecond results are not a reliable latency guarantee. Owned test
+root removed, screenshot reviewed and deleted; compact no-dialog.json retained.
+User favors incremental validation/geometry/rendering and background or explicit
+full-part validation. Broader architectural implementation is still proposal work;
+no other experimental optimization promoted by this change. Desired scaling:
+work proportional to affected dependency closure, not total model/history size;
+constant time cannot hold for truly global edits or unbounded local density.
+
+**December 9 — subsecond attachment experiment achieved, NOT production promoted:**
+Actual hardware-rendered browser mouse selection through native handler completion,
+resolved feature row and final presented frame: `no-reselect.json` 978.3 ms,
+`no-reselect-repeat.json` 927.3 ms (unattached NP to nearest free complementary OH);
+`attached-one.json` 900.3 ms (already-attached NP to second-nearest OH, preserving
+its original attachment). Evidence under `.development-artifacts/np-attachment-one-second/`.
+All three passed strict <1000 ms acceptance, full native/straight geometry oracle
+(16,394 records), actual bead/slab pose audit and all 12 NP sphere poses. Independent
+15-command history replay passed AFTER timing, not included in the reported interval.
+Source SHA256 c0d31366225ada056190e68a0f892520c04ba0dc4c9a26573777a4497144f20e
+unchanged. No deliverable part authored; isolated native command copies cleaned.
+
+This is a warm predicted-target/static-scene result, not general subsecond work.
+Warmup 10.2–10.5 s plus native candidate preparation 12.6–17.3 s before click,
+plus display/scene/response staging. Two-target preparation for already-attached
+NP timed out before selection; nearest-free-only preparation passed. No arbitrary
+target, immediate click, animation/VR or repeated editing qualification claimed.
+Production architecture approval explicitly required by user; no goal prototype
+promoted. Best flags are preserved in each JSON report. Architectural proposal:
+revision-bound prepared native jobs/responses and scene patches, incremental
+consumers/GPU buffer updates, reduced whole-document allocations and independent
+candidate readiness. Preserve native commit/proof/source/loadout guards and
+fallback. Undo/Revert, save/reopen, stale/cancel and toggles require qualification
+before promotion. Longer-term all-work-under-one-second remains unsolved.
+
+Measurement correction: Playwright previously parsed the entire response through
+CDP during stopwatch. It now inspects response bodies only after final timing;
+older timings include observer interference. Server-Timing plus gc callbacks
+confirmed a 296 ms generation-2 Python collection inside one GET. Preselection
+collection (automatic GC stays enabled) removes that pause in successful runs.
+Browser forced GC did not improve timings (1042 ms); not in successful config.
+
+New test-only prepared-response cache uses full sorted model SHA256 (no excluded
+fields), DisplayResult provider identity, source/document/loadout/revision guards.
+Preselection browser fetch/parse holds private response; committed GET returns
+reference only after matching. Native refresh receipt and commit checks remain.
+Invisible feature highlights/sequence geometry deferred until requested; interim
+frames/callbacks deferred; no automatic NP reselection, progress dialog or delayed
+whole-scene consolidation. All these differences must be explicit in approval.
+No history validation disabled; native candidate evaluation moved before pick.
+Focused cache/geometry suite now 10 passed (19.47 s), including metadata, provider
+and revision invalidation for prepared JSON and client references. Screenshots
+reviewed: visible NP/DNA and resolved F15; raw captures pruned after review.
+
+Earlier staged-scene notes below describe intermediate results, superseded by the
+corrected observer and final combination above.
+
+**December 9 — staged native scene prototype and HTTP attribution, goal ACTIVE:**
+Added test-only `frontend/e2e/attachment_scene_preparation.js` transform, imported
+only by attachment Vite config. `prepare-scene` stages real buildHelixObjects
+controllers in private THREE.Scene holders for the two already native-evaluated
+candidates; never alters live scene/state before commit. Reuse requires exact
+geometry, entire projected design except serialized feature bodies (ordered IDs
+retained), colors, loops, axes AND strict previous source-object identity. Initial
+exact full-history-body key missed; diagnostic `scene-miss.json` proved ONLY
+feature_log bodies differed. Helix factory/helpers do not read those bodies;
+native jobs retain full history and commit/proof unchanged. All other inputs
+remain exact. Getter only returns staged renderer payload while server source
+identity/revision/document match. No authored history-free candidate is written.
+
+`prepared-scene.json`2092.1ms fell back; `scene-miss.json`1826.8ms diagnosed miss.
+`scene-reuse.json`2171.2ms confirmed1hit/0miss and all audits/replay. Initial
+staging10.6s was redundant full history+straight projection and Playwright payload
+transfer. Compact renderer projection omits unconsumed history bodies/straight
+positions and fetches directly in browser (same test headers/proxy):
+`scene-compact.json`2077.3ms, scene staging239ms, exact reuse1hit/0miss; native
+15-command replay and displayed/straight/full rendered audits pass. This staging
+architecture is NOT promoted and has no demonstrated end-to-end improvement yet.
+
+Strengthened rendered audit: every visible NP sphere actual matrixWorld vs native
+pose and radius, in addition to every16,394 bead/slab. All12NPs match (largest
+matrix component error3.33e-16, radii exact). Applied to scene-miss onward.
+`profile-commit` optional wrapper records compact cProfile rows via test endpoint;
+`commit-profile.json`2064.8ms. cProfile totals are not safely additive; no assertion
+that they explain wall time. `trace-http` optional middleware adds Server-Timing;
+benchmark now records requestStart/responseStart/end, encoded/decoded bytes.
+`http-phases.json`2041.5ms: commit113.8ms server, designGET446.4ms server,
+decoded8,107,785bytes/encoded1,568,775. The extra delay sometimes appears in commit
+and sometimes GET; browser network phase now proves this run's delay was server-side.
+`no-gzip` optional test removes only GZipMiddleware: `no-gzip.json`1926.8ms,
+commit99.9ms server, designGET370.8ms server, full8,107,782bytes transferred.
+Compression contributes but does not explain most of the read cost. Full native
+15-command proof and all NP/strand/straight geometry audits pass. Normal baseline
+without staging remains faster (~1.7s); no sub1s claim. Keep compression for normal
+baseline unless explicitly comparing; uncompressed local timing is not WAN advice.
+
+Next concrete action: profile wrapped GET /api/design response construction
+(include_geometry) separately with wall-time and cProfile, especially fresh
+validate_design/_design_response/DisplayResult key/serialization. Consider cached
+complete prepared response bound to exact full candidate content+source/revision,
+or per-entity design/straight-geometry deltas; do not confuse display-provider
+identity with complete metadata equality. These are proposals, not implemented
+production architecture. Native proof/commit remain mandatory; any moved validation
+must be explicitly reported. Still need <1s repeats, attached second-nearest case,
+Undo/Revert, controls, saved/reopened independent audit and stale-cache qualification.
+
+Six focused tests passed10.52s, including prepared-scene payload exclusion and
+source-object/revision rejection. Node syntax and diff whitespace checks pass.
+All isolated runs cleaned their owned roots. Source SHA remains c0d31366…144f20e;
+no source structures or production architecture changed. Latest screenshot viewed
+with F15/NPs/carriers visible; not visual-toggle qualification. Own completed
+screenshots pruned after summary/reference check; compact evidence retained.
+
+**December 9 — browser adoption profile; goal ACTIVE, no sub1s result:**
+Moved optional CDP CPU start after preparation. `labels-profile.json`1812.8ms;
+capture still includes setup/pointer dispatch (~2.82s captured vs1.81s stopwatch).
+Adoption475.5ms/subscribers433.3, renderer/frame337, shader diagnostic query156.
+New optional `NADOC_ATTACHMENT_TIMELINE=1` collects compact inclusive totals and
+45 longest events using CDP; discards raw trace in memory. `browser-timeline.json`
+1784.4ms: UpdateLayoutTree161.6, Layout13.8, Paint19.3, MinorGC55.2 ms; nested
+and background totals MUST NOT be summed as wall time. No independent history
+rerun for these profiling runs; native commit plus complete geometry audits pass.
+
+Test `render-final-only` gates intermediate 3D draws until binding/feature/NP
+selection/progress complete, still requires matching complete final frame:
+`final-frame.json`1643.8ms. Native replay all15commands and all geometry audits
+pass. Small gain only; normal intermediate frames retained in later comparisons.
+`idle-overlays` Vite experiment avoids viewport reads for zero annotations and
+defers invisible sequence-letter meshes until enabled, rebuilding on show:
+`idle-overlays.json`1696.8ms, full geometry and native replay pass. No clear gain;
+toggle/show qualification still outstanding, do not promote it.
+
+Found Three Material.clone omits onBeforeCompile/customProgramCacheKey. Optional
+`retain-shader-callbacks` preserves both on private cloned material owners used
+for compileAsync prewarm. `shader-callbacks.json`1695.5ms, same full geometry,
+rendered-pose and 15-command native replay success. Source unchanged. Latest
+screenshot reviewed (F15 + NP/carriers visible); not visual-toggle qualification.
+No production modifications, commits or source design writes. All five isolated
+browser runs exited and reported their owned roots absent. node --check passed.
+Next focus: repeated scene subscriber/adoption work (~475ms), possibly stage
+exact native candidate partial scene/compiled resources before click with strict
+identity invalidation, or incremental per-entity consumer updates. This is an
+architectural experiment/proposal only; user approval before production promotion.
+Still need repeated <1s, already-attached second-nearest case, Undo/Revert,
+view/sequence controls, native NP mesh pose audit, stale cache and saved/reopened
+independent guard audit. Prefer ordinary UI; minor bypasses have little benefit.
+Compact evidence in browser-adoption-comparison-summary.json and
+labels-profile-summary.json; completed captures pruned per cleanup policy.
+
+**December 9 — label canvas cache reaches 1707.4 ms; goal still ACTIVE:**
+Test-only Vite `cache-label-canvases` reuses immutable number-label canvases;
+each sprite still owns a fresh texture/material and ordinary disposal. Exact
+same label drawing/style; avoids repeated canvas rasterization on model refresh.
+`labels-only.json`: 1707.4 ms with normal progress/cancellation UI and selection.
+`labels-no-modal.json`: 1651.3 ms with progress dialog/interactive cancellation
+explicitly omitted (normal job commit/resolution still required). Both pass
+16,394-record displayed+straight oracles, actual instanced bead/slab pose audit,
+and independent native replay of all15commands. Source unchanged. These are
+single-run comparisons, not statistical acceptance; keep ordinary dialog next.
+Normal warmup10.5–11.6s plus candidate/display preparation~17.7s still precedes
+click. No sub1s result and no production promotion. Test shader-error-log query
+bypass `no-shader-log-rerun.json`2316.6ms did not help; normal diagnostics next.
+Initial `no-shader-log` attempt invalidated by Vite config editing/reload during
+run; no timing acceptance. Never edit watched benchmark sources during a run.
+
+Current preferred variants: fast-json,local-geometry,delta-response,
+retain-programs,reuse-straight,render-on-change,speculate-targets,prepare-display,
+complete-draw-gate,presented-frame,cull-zero-alpha,retain-partial-scene,
+partial-native-receipt,partial-selection,cache-label-canvases. Remaining skips:
+unchanged scene draws, invisible material draws, delayed whole-scene consolidation.
+Two-candidate solving/display shifted before click, not eliminated. No skipped
+native commit/proof claimed. Next: repeat/profile this configuration, move CDP
+profiler start after speculative preparation, investigate remaining adoption and
+shader presentation costs; then broaden to already-attached NP/second-nearest OH,
+Undo/Revert, view controls, stale-cache cases, save/reopen audit. Architectural
+approval required before production promotion. Exact current goal stays active.
+All browser runs serialized; owned temporary roots report cleanup absent.
+Latest screenshot reviewed: new F15 visible, NP/handles visible, no error popup;
+not a substitute for interactive view/Undo qualification. Completed screenshots
+and partial-profile raw CPU capture pruned after summary and no active refs.
+Compact evidence: render-audit-comparison-summary.json, partial-profile-summary.json,
+render-audit-cleanup.json under .development-artifacts/np-attachment-one-second/.
+
+**December 9 — rendered-pose audit and prepared display, goal ACTIVE:**
+Test-only `prepare-display` builds each speculative candidate's native displayed
+and straight projections before the click. Exact native display-provider key is
+rechecked after ordinary guarded commit; fresh metadata validation remains.
+Five focused experiment tests passed including invalidation. Preparation adds
+~17 s after ordinary ~14–16 s warmup. Selected candidate only is committed.
+`prepared-display.json` 2035.1 ms; `no-autoselect.json` 2459.7 ms (no benefit).
+
+Added actual instanced bead/slab matrix audit, not merely state-array comparison.
+Disabling native 750 ms whole-scene consolidation alone revealed old base poses
+resurrected by deform/selection updates (up to 24 nm). Test-only fixes:
+`partial-native-receipt` propagates native batch receipt after structural overlay;
+`partial-selection` binds composite entries, respects hidden base nucleotides,
+and dispatches overlay bead scaling to the owning overlay controller. Missing
+owner dispatch hid 170 beads. Failed reports retained; never accepted as correct.
+`partial-owner.json`: 2186.1 ms, all 16,394 beads/slabs match native poses,
+maximum positional error 6.54e-6 nm, slab angle 0.000298 rad. Both full display
+and straight geometry oracles match. Independent native replay verifies all 15
+commands and structural references (not scientific/physical integrity).
+`no-silhouette.json`: 2256.5 ms, same audits and replay pass; no benefit, do not
+enable silhouette bypass by default. Source SHA remains c0d31366…144f20e.
+
+`partial-profile.json`: 2066.5 ms, rendered/full geometry audits pass. CPU profile
+includes pre-click preparation; restricting to final ~2.1 s shows shader error-log
+query361 ms, design adoption537 ms (subscribers486), render/frame498, modal show54
+and close42 ms. Profiling endpoint includes small observer overhead; approximate
+window attribution only. Test-only `skip-shader-diagnostics` comparison underway;
+`cache-label-canvases` and `skip-progress-dialog` isolated variants prepared.
+All changes confined to benchmark/hooks; production architecture unpromoted.
+Still need <1 s, repeated/broader targets, Undo/Revert, save/reopen guarded audit,
+visual controls/animation and stale/early-pick fallbacks before any promotion.
+
+**December 9 — speculative native candidates: best 2075.8 ms, goal ACTIVE:**
+`ExactReadReuse`/`reuse-admission` added test-only with complete model JSON plus
+object identity/arguments as cache key, bounded two entries. Four focused tests
+passed including in-place mutation, new-object and argument invalidation. Actual
+worker 3 hits/1 miss, but end-to-end 4947.1 ms (no demonstrated benefit), so do
+not enable it in next comparison by default. Test-only render inventory reveals
+1656 draw calls, 3.36 million triangles, designDisplay 1063 meshes/66321 instances,
+an unnamed group 924 meshes (likely domain-end rings/hit planes), 12 NP spheres.
+
+New `tests/attachment_latency_speculation.py` installed only for
+`speculate-targets`: after ordinary warmup, test endpoint receives ONLY NP ID,
+selects two nearest compatible free ordinary overhangs, invokes ORIGINAL native
+attachment route sequentially, polls ordinary evaluation jobs ready, retains at
+most two native receipts (host MAX_RESULTS=2). No commit until actual mouse pick.
+Actual attachment route returns matching retained job only when full request and
+document match and normal inspect says ready/not stale/not busy; otherwise uses
+original route. Native commit guards unchanged. No fabricated candidate/log.
+`speculative.json`: actual mouse 2075.8 ms, precommit203.6, commit105.3,
+refresh343.4; BOTH targets ready, selected retained job used. Additional candidate
+prep14857.5 ms AFTER ordinary warmup15319 ms; this is shifted work, not overall
+speedup. Both 16,394-record geometry oracles passed. Production untouched.
+
+`cull-zero-alpha` test wrapper temporarily suppresses materials only when opacity
+zero, transparent, no depth/stencil writes, built-in (not ShaderMaterial), normal
+blending; restores visibility after every render so picking is preserved.
+`zero-alpha.json` 2162.8 ms,5556 material draw submissions omitted; no demonstrated
+end-to-end benefit. Domain ends use transparent opacity0 non-depth-writing ring
+and hit meshes, rebuilt wholesale each design/axes change; number sprites alone
+take ~104 ms in profile (total domain-end rebuild141 ms).
+
+Found previous render-on-change only suppressed base scene, not separate
+silhouette passes. `complete-draw-gate` test-only Vite injection gates _renderFn
+after callbacks, includes highlights; normal render callbacks still run. Exposes
+test-only complete-frame call. `complete-gate.json` 2463.1 ms (49 skipped frames,
+refresh605.6ms). No clear end-to-end benefit demonstrated yet.
+
+`presented-frame` strengthens render completion evidence while removing an
+unnecessary extra forced draw: runtime calls test hook AFTER complete _renderFn;
+captures geometry/design/selection object identities. Acceptance waits for a
+matching complete rendered state, native binding, resolved feature row, closed
+progress, restored NP selection, and next frame presentation. Current rendered
+state must match all three references. `presented.json` 2149.7 ms, both full
+geometry oracles passed; no <1 s claim. Test source changes all isolated, syntax
+and diff checks pass; global native placement gate clear.
+
+Remaining frontend costs from hardware profile: store adoption675ms;
+structural overlay146ms (host-axis change correctly rejects matrix patch),
+domain ends141ms, deform lerp104ms, NP rebuild86ms; complete scene+silhouette
+passes costly. NativePoseBatch receipt currently set ONLY after whole renderer
+rebuild, not successful partial overlay, so deform subscriber re-applies native
+poses redundantly (do not skip until actual rendered carrier oracle exists).
+Potential next experiments: prepare validated candidate display projections
+before selection (extra work must be reported); reuse label textures/ends;
+qualify local native-pose receipt; explicitly disable automatic post-attachment
+NP selection/highlight as an accounted UI bypass. No such last bypass exists yet;
+normal endpoint still requires restored NP selection. Goal remains active.
+
+**December 9 — next goal continuation: real mouse click 3961.2 ms, still ACTIVE:**
+`reuse-straight` now warms a second GeometryReuse on the source without cluster
+transforms/deformations. Refresh constructs full straight positions and axes
+from unchanged native records plus rebuilt changed carriers. Both displayed and
+straight projections independently compare all 16,394 records to full geometry
+endpoints after the timed operation. Software run `straight.json`: 5482.4 ms,
+extra display prep 1236 ms, shader prep 1596.9 ms, ordinary warmup 14651 ms.
+
+Hardware rendering breakthrough (no driver/system edits): host is WSL, exposes
+`/dev/dxg` only in escalated environment, Mesa has d3d12_dri.so. Set per process
+`GALLIUM_DRIVER=d3d12 MESA_D3D12_DEFAULT_ADAPTER_NAME=NVIDIA
+LD_LIBRARY_PATH=/usr/lib/wsl/lib`; existing Chromium --use-angle=gl now reports
+ANGLE (Microsoft Corporation, D3D12 (NVIDIA GeForce RTX 2080 SUPER), OpenGL 4.6).
+Disposable browser probe succeeded and closed. `hardware.json`: 5251.7 ms;
+both geometry oracles passed. Hardware shader warmup only 368.5 ms (display
+1242 ms, ordinary warmup 11886 ms). Keep software/hardware series separate.
+
+`hardware-profile.json/.cpuprofile` 5346.8 ms confirms renderer rejects matrix
+patch due changed host axis but SUCCEEDS structural overlay: 1 ordinary helix,
+280 native records. Prior assumption of whole-scene rebuild was wrong for this
+source. Test-only Vite wrapper records markOperationTiming calls regardless of
+active timing trace. Browser self time: getParameters 717 ms, getProgramInfoLog
+394 ms, getProgram 217 ms, annotation viewport 188 ms, program key 168 ms;
+main thread actively renders throughout worker wait (idle only 59 ms).
+
+Test-only `render-on-change` keeps animation callbacks running but suppresses
+renderer.render on the static test scene when store/camera haven't changed.
+Forces complete final render, lets following frame present, restores normal
+renderer before returning. This is a qualified STATIC experiment, not a general
+animation-ready implementation. Report skipped draw counts explicitly. First
+run `on-change.json` 4341.6 ms, 155 skipped draws. Removed a redundant final
+draw, then added `NADOC_ATTACHMENT_POINTER=1`: target is preflighted against real
+bead raycast and actual canvas visibility, actual page.mouse.click is used,
+clock starts at captured pointerdown (including actual pick). `pointer.json`
+passed: 3961.2 ms, 149 redundant draws suppressed, precommit 1899.8 ms, commit
+95.9 ms, refresh 564.9 ms, remaining ~1397 ms. No native validation/proof skipped.
+Source unchanged, all launcher roots absent, latest global gate check still to
+be run at final cleanup. Architectural changes remain confined to tests, no
+promotion/commit. Need repeated <1 s, multiple NP/overhang cases, replay/undo,
+rendered carrier comparisons and visual controls; goal nowhere near complete.
+
+Next useful work: inspect actual per-frame draw calls/object groups (rather than
+assume full rebuild); reduce exact duplicate source admission and atomic root
+construction in worker. Another explicitly disclosed architecture to explore is
+speculative native evaluation of several likely targets before selection,
+retaining normal jobs/feature recording/commit checks. Do not peek at the test's
+chosen target or fabricate ready results; evaluate a genuine bounded target set
+and report total preparation and misses. Current job host retains MAX_RESULTS=2
+and only one active slot, so native candidates must run sequentially or ownership
+architecture must be separately redesigned. No such prototype exists yet.
+
+**December 9 — one-second goal continuation, still ACTIVE:**
+New test-only response variants in `tests/attachment_latency_experiments.py`:
+`fast-response` bypasses redundant FastAPI conversion using ORJSONResponse;
+`delta-response` explicitly warms source display geometry before selection,
+reconstructs all changed native carriers (including synthetic NP helices), sends
+revision-bound partial geometry with complete metadata and full straight geometry.
+Test-only Vite config `frontend/e2e/attachment_latency_vite.js` accepts the delta
+only at the captured base revision, retaining other receipt/session guards.
+Server checks document, design, revision and loadout; unsupported cases use full
+response. No production transport relaxed. Last added document/loadout guard
+needs inclusion in next in-app run (preceding successful runs predate this guard).
+
+Single continuous-rendering samples: fast-json/local-geometry/fast-response
+7344.4 ms; delta-response 6685.3 ms (display prep 532 ms, refresh 1265.7 ms);
+delta-response plus `retain-programs` 5953.4 ms (worker precommit 2118.8 ms,
+commit 360.4 ms, refresh 971.6 ms, post-refresh ~2501 ms). `retain-programs`
+clones scene materials and compiles them before selection, retaining shader
+program owners through the ordinary rebuild. Extra shader prep 1410.1 ms,
+display prep 551 ms, ordinary worker prep 16142 ms, all excluded but reported.
+Scene clone is never displayed/authored and dies with owned browser context.
+Do not describe this as all work under one second or as repeatable acceptance.
+
+Both delta and shader-retention runs matched ALL 16,394 displayed nucleotide
+records to the subsequent independent full geometry endpoint exactly. Delta PNG
+visually inspected: model and F15 visible; still need offscreen/restored controls,
+rendered-carrier equality (state equality alone insufficient), Revert/Undo and
+saved/reopened independent replay before promotion. Renderer partial patch
+filters synthetic carriers and structural overlay rejects organizational designs;
+do not loosen those guards casually, since it could leave stale carrier meshes.
+
+Profile artifact `delta-profile-worker.prof`: 2.657 s profiled worker, attachment
+1.684 s, distal 1.287 s, problem construction 0.475 s, root bonds 0.475 s,
+atomistic builds 0.459 s, analytic capsule proposals 0.387 s, four source
+admissions 0.327 s, source history proof 0.249 s. Browser delta profile still
+spends ~1.596 s in getProgramInfoLog; operation timing list empty for this flow.
+CDP capture enabled by NADOC_ATTACHMENT_CLIENT_PROFILE=1; variant worker profile
+by NADOC_ATTACHMENT_VARIANT_PROFILE=1. Full runtime remains >1 second.
+Artifacts `fast-response`, `delta`, `delta-profile`, `programs` JSON/log/profile
+under existing goal directory. Failed first delta test was only route order
+(static mount intercepted test warmup); fixed and rerun. Every launcher reports
+owned root absent. Source SHA unchanged. No normal proof/validation skipped.
+Next: reduce full straight reconstruction, retain native GPU resources rather
+than rebuild, avoid repeated source/atomistic preparation with exact invalidation;
+then repeated in-app samples and full acceptance controls. Production architecture
+still requires user approval; goal is not complete.
+
+**December 9 — ACTIVE persistent one-second attachment goal:**
+User explicitly requested a persistent goal (created with goal tool), authorized
+isolated experiments/bypasses, and requires approval BEFORE production
+architectural changes/full promotion. Acceptance interval is overhang selection
+through completed attachment and resolved feature log, not API return alone.
+Document every omitted/deferred process; long-term intent is all processes <1 s.
+No production architecture was changed in this phase. Original Plasmonic hash
+remains `c0d31366225ada056190e68a0f892520c04ba0dc4c9a26573777a4497144f20e`.
+
+New isolated benchmark: `frontend/playwright.attachment-latency.config.js` and
+`frontend/e2e/nanoparticle_attachment_latency.spec.js`, run with existing isolated
+history launcher/validation guard. Uses real NP context-menu pointer gesture,
+asserts selected NP identity, warms before target, then ordinary selection
+controller + UI attachment handler. End checks committed new feature row with
+params/no failure badge, binding, operation dialog closed, NP selection restored,
+and following animation frame. Continuous rendering stays ON. Report renderer:
+llvmpipe with GL flags; default browser uses SwiftShader. NVML sees RTX2080SUPER,
+but tested browser GL paths use software. No hardware-renderer acceptance claim.
+Right-click from along pattern axis selected an obscuring NP; side camera and
+identity assertion fixed benchmark. Failed runs retained, no source mutations.
+
+Observation hooks: `tests/attachment_latency_profile.py`, enabled only by
+`NADOC_ATTACHMENT_PROFILE=1` in test factory; `NADOC_NP_AUDIT_DIR` existing
+absolute artifact dir, `NADOC_NP_AUDIT_PROFILE=1`. Worker profile: 4.06 s with
+profiler, attachment 2.88 s, prepared source proof 0.235 s, result JSON 0.392 s.
+Nine fitting-geometry calls, two full reconstructions, ZERO iterative searches.
+Server cProfile can include other async work; HTTP request timings are firmer.
+
+Unapproved test-only prototypes: `tests/attachment_latency_experiments.py`,
+`NADOC_ATTACHMENT_VARIANT=fast-json,local-geometry`; worker evidence destination
+`NADOC_ATTACHMENT_EXPERIMENT_REPORT` is required. Fast JSON uses C-backed
+json.dumps retaining nonfinite refusal/wire bytes/result caps, at higher peak
+allocation than streaming (not production-approved). GeometryReuse warms native
+source geometry before target; diffs helices/strands/overhangs/NP owners and
+cluster transforms (all affected carrier group helices!), reuses untouched
+records, and rebuilds changed helices via native pipeline. Falls back on unknown
+authoring changes/extensions/bridges/joints/atomistic references; ignores only
+identity path/timestamps for geometry. `NADOC_ATTACHMENT_VERIFY_REUSE=1` runs an
+independent full reconstruction for every reused result and checks exact keyed
+records. Plasmonic oracle: 2 reused, 2 verified, no fallback. Small fixture
+forward/reverse geometry and JSON semantics: 2 focused tests passed.
+
+Unprofiled continuous-rendering single samples (ms): baseline total 8778.9,
+precommit 3073.2, commit 98.9, refresh 2637.9, after-refresh 2966.8; fast-json
+8906.0 total (no demonstrated end-to-end benefit); fast-json+local-geometry
+8499.0 total, precommit 2588.3, commit 360.0, refresh 2619.8, after-refresh
+2929.2. Warmup 14.9–16.6 s excluded/reported. NOT <1 s; no goal completion.
+Timing mode omits the extra experimental oracle, not normal proof/validation.
+Evidence and failures: `.development-artifacts/np-attachment-one-second/` with
+`summary.json`, raw requests, logs and profiles. All printed launcher roots absent.
+Review PNGs cleaned; future acceptance still needs full visual controls and
+post-operation independent replay, repeated samples and broader attachment cases.
+
+Next: isolate post-commit full reconstruction/transport and frontend full rebuild.
+Potential architecture: revision-bound geometry delta including ALL NP carriers,
+overhang and conjugate dependencies, atomic metadata+geometry adoption, existing
+partial renderer. Current repair transport explicitly rejects partial geometry;
+do not remove this in production. Explore via test-only server/Vite injection,
+retain exact base/revision/session checks and full reconstruction oracle. Existing
+backend partial response drops `__` carriers, so do not reuse it unchanged.
+Geometry equality and Revert/Undo must pass before proposing promotion.
+
+**December 9 — upstream reconstruction integration and rebenchmark:**
+User approved stashing only `crud.py` and `client.js` for synchronization.
+Fast-forwarded to `2e2bdab9`; both local patches reapplied without conflicts.
+Upstream defers optional display reconstruction and removes GET-design history
+preparation; attachment proof and atomic full geometry refresh remain intact.
+Exact recovered Plasmonic source stayed SHA-256 `c0d31366225ada056190e68a0f892520c04ba0dc4c9a26573777a4497144f20e`.
+Two fresh isolated browser measurements: warmup 9.40/9.37 s; attachment API
+through state adoption 5.87/6.04 s; including one explicit frame 6.00/6.20 s.
+Continuous software rendering was paused; live-app background work was observed.
+Evaluation until commit: 2.62/2.84 s; commit 81/84 ms; combined design/geometry
+refresh 2.26/2.23 s; final checks/adoption ~0.9 s. Not a one-second result.
+Both new attachments passed authoritative pose comparison. Exact source Revert,
+Undo and all displayed poses passed; loaded/reverted/undone screenshots inspected
+then cleaned. 23 frontend and 4 backend focused tests passed. Small patterned
+comparison timed out twice before attachment waiting for Linear Pattern spacing
+controls; no comparable small-fixture timing, unresolved setup failure retained.
+Evidence: `.development-artifacts/np-attachment-upstream-20261209/summary.json`
+and raw logs/requests. Both launcher roots removed. Added opt-in full-part
+benchmark to `linear_pattern_selections.spec.js`; local work remains uncommitted.
+
+**December 9 — Plasmonic recovery and attachment history integrity:**
+User reported Revert leaving conjugates behind, then Undo triggering integrity.
+The saved 12-feature reverted topology replayed correctly; occupancy-only partial
+responses omitted moved free `__np__` carriers. NP history replacements now send
+complete authoritative records. A separate design-only GET could publish bound
+metadata over reverted geometry and trip the canonical handle-joint check;
+`getDesign` now applies NP metadata/geometry atomically, without mutation broadcasts.
+Strict endpoint/placement guards remain intact.
+
+Recovered `workspace/Plasmonic_strain_gauge.nadoc` from original 14-feature revision
+`b7334754…` using native numerical Repair, complete independent replay, destination
+revision reconciliation and `agent_structure_guard.publish`. Both attachments and
+all 14 construction features restored; earlier revisions retained. Saved SHA256
+`c0d31366225ada056190e68a0f892520c04ba0dc4c9a26573777a4497144f20e`.
+Bond audit measured 16,047 bonds with none above 1.2 nm. Analytic direction/distance
+loops were vectorized and unreachable clearance-defining obstacles culled using a
+Lipschitz bound; this addresses the large-file replay bottleneck, not a 1 s guarantee.
+
+Browser: patterned conjugate attachment/save/reopen/replay/Revert/Undo passed;
+exact recovered Plasmonic copy passed load/Revert/Undo/refresh with all native
+bead/base/slab positions and quaternions compared to fresh backend geometry.
+Full-file software rendering used explicit frames after continuous-render runs
+timed out; screenshots inspected and scratch cleanup verified. Focused placement,
+history, codec, NP endpoint and VR serialization tests pass. Original incident
+`20261209T171051-cb0cb138293b` explicitly reviewed and acknowledged; global review
+gate clear. Evidence and detailed scope/limits:
+`.development-artifacts/np-attachment-audit/placement-review.json`,
+`plasmonic-recovery.json`, `plasmonic-explicit-frames.log` and screenshots there.
+Reload/reopen required for the user's already-latched browser. No commit/push.
+
+**December 9 — cylinder placement enabled for user verification (uncommitted):**
+User explicitly requested in-app implementation of the demonstrated cylinder/sphere
+approach before committing. The kernel now lives in
+`backend/core/nanoparticle_capsule_placement.py`, covered by numerical engine pins.
+`place_distal` first tries analytic single-anchor poses with nonnegative static
+capsule/sphere gaps, native pose constraints, and exact tether closure. It retains
+emitted-geometry/root checks and lazily falls back to the existing solver only
+when fast proposals fail; fixed-center and multi-anchor placement retain their
+existing solver. Capsule construction reuses prepared geometry and reduced SVD
+(no quadratic-size unused singular-vector matrix). Experimental imports are a
+compatibility shim. Backend validation: 8 placement/replay, 6 algebra/capsule,
+5 worker/proof tests passed. Real browser patterned-NP independent attachments,
+save/reopen, numerical replay and visible screenshot inspection passed. Visible
+completion 2765/2209 ms; the one-second target remains unmet. Evidence:
+`.development-artifacts/np-attachment-audit/capsule-app.log`, `capsule-app.png`,
+and the offscreen control. Browser scratch cleanup verified; no commit/push.
+
+**December 9 — isolated cylinder/trigonometric proposal experiment:**
+`experiments/nanoparticle_capsule_placement.py` encloses static strand/overhang
+point clouds in finite capsules, generates obstacle-normal/end directions,
+projects directions onto an analytically derived native root-bond feasibility
+band, and closes the single tether at exact maximum extension. No iterative
+optimizer runs in this proposal path. Multiple-obstacle ranking is a finite
+candidate heuristic, not a proven global optimum. Production does not import it.
+`experiments/benchmark_nanoparticle_capsules.py` observes ordinary native Attach
+to Overhang execution on `source(2)` and compares numerical proposals only;
+it never materializes or publishes alternative candidate molecules. Two fixtures
+gave 45 proposals each, 25/32 passing native pose constraints, and 48/48 preferred
+NP-roll cases had a valid proposal (not a molecular helical-phase sweep).
+Final run: proposal 13.8/12.8 ms, all native checks 25.5/27.4 ms, additional
+capsule construction 101/193 ms; serial iterative reference 2987/2361 ms.
+Best candidate native clearance trails reference by 0.0053/0.1067 nm.
+Six focused algebra/enclosure tests pass. Evidence:
+`.development-artifacts/np-attachment-audit/capsule-experiment.json`.
+Not yet emitted-geometry, multi-anchor, browser completion, atom/bond comparison,
+or production-promotion evidence. Existing production placement remains unchanged.
+
+**December 9 — prepared attachment execution:** selecting Attach to Overhang now
+captures the exact source and starts its independent proof before target selection.
+The disposable worker can resume that actually executed prefix, while retaining
+complete source-state comparison, command coverage, session/revision and engine
+checks. Spawned helpers share prepared numerical inputs and split all independent
+single-anchor starts in deterministic seed order; general/multi-anchor search
+remains serial. The parent owns helper cleanup through claim, cancellation and
+shutdown. Exact operation-local bridge caching preserves native minimizer results.
+Whole-root endpoint caching was tested and discarded because it did not reliably
+reduce runtime. Browser publication coalesces its own invalidation refresh, reads
+combined design/geometry, and checks final revision/job state concurrently.
+The warmed native linear-pattern browser fixture improved from 6.33/7.32 s to
+3.38/2.50 s for two independent attachments, with save/reopen and numerical replay
+passing. These timings start after preparation is ready; the one-second goal is
+not achieved. Evidence: `.development-artifacts/np-attachment-audit/`.
+
 **December 5 — smooth assembly acceleration:** native phase/prefactor reuse plus
 completion-based bounded tiles and MeshPy 2026.1.1 Delaunay preparation reduced
 the Fine ten-mer sampling/connectivity benchmark from 646.4 s (profiled) to 91.6 s

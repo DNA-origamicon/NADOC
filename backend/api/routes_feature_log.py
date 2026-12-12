@@ -30,9 +30,9 @@ URLs are unchanged from their previous home in crud.py. Mounting is done in
 
 from __future__ import annotations
 
-from typing import Optional
+from typing import Annotated, Optional
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, HTTPException, Query, Request
 from backend.api.json_response import ORJSONResponse
 from pydantic import BaseModel
 
@@ -142,6 +142,12 @@ def get_part_evaluation(job_id: str):
     return inspect(job_id)
 
 
+@router.get("/design/features/evaluation/jobs/{job_id}/attachment-completion")
+def wait_part_attachment(job_id: str, wait_ms: int = Query(default=1000, ge=1, le=1000)):
+    from backend.api.part_evaluation_jobs import wait_attachment
+    return wait_attachment(job_id, wait_ms=wait_ms)
+
+
 @router.delete("/design/features/evaluation/jobs/{job_id}")
 def cancel_part_evaluation(job_id: str):
     from backend.api.part_evaluation_jobs import inspect
@@ -149,9 +155,19 @@ def cancel_part_evaluation(job_id: str):
 
 
 @router.post("/design/features/evaluation/jobs/{job_id}/commit")
-def commit_part_evaluation(job_id: str):
+def commit_part_evaluation(job_id: str, wait_ms: Annotated[int | None, Query(ge=1, le=1000)] = None):
     from backend.api.part_evaluation_jobs import commit
-    return commit(job_id)
+    if wait_ms is None:
+        result = commit(job_id)
+    else:
+        from backend.api.attachment_completion import complete_attachment
+        result = complete_attachment(job_id, wait_ms=wait_ms)
+    if 'local_update' in result:
+        # Native local projections are already JSON-ready; do not traverse
+        # every coordinate again through FastAPI's generic model converter.
+        from backend.api.json_response import ORJSONResponse
+        return ORJSONResponse(result)
+    return result
 
 
 @router.post("/design/features/evaluation/jobs/{job_id}/comparison")

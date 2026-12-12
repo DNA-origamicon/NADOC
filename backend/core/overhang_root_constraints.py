@@ -48,8 +48,10 @@ def overhang_root_bond(design, overhang_id, *, fast_bridges=True):
     moving_name, fixed_name = ("O3'", "P") if index == 0 else ("P", "O3'")
     helices = {domain.helix_id, parent.helix_id}
     # The two requested endpoints belong to this one strand. Retain the full
-    # design as placement context, but avoid stamping unrelated strands merely
-    # to read their neighbour's root. Coupled scaffold bows, insert clearance,
+    # design as placement context, but stamp only the two complete endpoint
+    # residues, including every insertion copy, to read their root. Both native
+    # bridge builders need only these residues' fixed sugar anchors. Coupled
+    # scaffold bows, insert clearance,
     # extension builders and physical references retain the established path.
     sparse = (
         not strand.is_scaffold
@@ -62,6 +64,10 @@ def overhang_root_bond(design, overhang_id, *, fast_bridges=True):
         fast_bridges=fast_bridges,
         exclude_helix_ids={h.id for h in design.helices} - helices,
         _emit_strand_ids={strand.id} if sparse else None,
+        _emit_nucleotide_keys={
+            (domain.helix_id, moving_bp, domain.direction.value),
+            (parent.helix_id, fixed_bp, parent.direction.value),
+        } if sparse else None,
     )
 
     def atoms(helix, bp, direction, name):

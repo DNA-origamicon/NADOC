@@ -12,8 +12,14 @@ SOURCE_PATHS = tuple(sorted(set(DNA_PATHS + tuple('backend/core/' + name + '.py'
     'part_np_fitting_contract', 'nanoparticle', 'nanoparticle_connections', 'nanoparticle_attachment_fit',
     'nanoparticle_distal_solver', 'nanoparticle_distal_clearance', 'nanoparticle_distal_placement',
     'nanoparticle_attachment_obstacles', 'nanoparticle_kinematics', 'nanoparticle_tether_move', 'protein', 'conjugation',
-    'part_saved_topology', 'part_scope_references')) + tuple('backend/api/' + name + '.py' for name in (
+    'part_saved_topology', 'part_scope_references', 'atomistic_minimisers',
+    'overhang_root_cache', 'nanoparticle_parallel', 'nanoparticle_capsule_placement',
+    'nanoparticle_primitive_placement', 'nanoparticle_capsule_clearance', 'nanoparticle_feasible_solver',
+    'nanoparticle_capsule_envelopes', 'nanoparticle_two_link_placement', 'nanoparticle_geometry_reuse',
+    'nanoparticle_attachment_preparation',
+    'attachment_geometry_dependencies', 'part_dependencies')) + tuple('backend/api/' + name + '.py' for name in (
     'nanoparticle_attachment', 'part_np_fitting_commands', 'part_np_application_commands',
+    'part_np_fitting_source_scope',
     'part_thiol_commands', 'part_nanoparticle_connection_commands', 'part_generated_np_fitting')))))
 Hash = Annotated[str, StringConstraints(pattern=r'^[0-9a-f]{64}$')]
 

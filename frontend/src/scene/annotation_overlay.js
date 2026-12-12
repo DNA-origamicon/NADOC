@@ -333,6 +333,9 @@ export function initAnnotationOverlay({
     if (!camera) return
     const list = controller.list()
     if (records.size !== list.length || list.some(e => records.get(e.id)?.entry !== e)) sync()
+    // Sync first so removed or hidden annotations release their visible objects.
+    // An empty overlay does not need a viewport measurement or scene scan.
+    if (!list.some(annotationIsRenderable)) { routeCache = null; return }
     const { width, height } = exportView?.width ? exportView : viewport()
     const src = getEntries() ?? []
     const design = getDesign()

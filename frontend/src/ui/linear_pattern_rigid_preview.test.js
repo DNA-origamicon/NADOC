@@ -33,6 +33,21 @@ it('falls back for conjugated, anchored, mixed DNA and invalid drafts', () => {
   d.protein_attachments[0].target.kind = 'overhang'
   expect(createRigidPatternDraft(d)(params)).toBeNull()
   d.protein_attachments[0].target.kind = 'free'
-  d.nanoparticle_conjugations = [{ nanoparticle_id: 'np' }]
+  d.nanoparticle_conjugations = [{ nanoparticle_id: 'np', surface_strands: [{strand_id:'s'}] }]
   expect(createRigidPatternDraft(d)(params)).toBeNull()
+})
+
+it('previews posed grafts with their particle and caches geometry across edits', () => {
+  const d=rigidDesign()
+  d.nanoparticle_conjugations=[{nanoparticle_id:'np',surface_strands:[{strand_id:'graft'}]}]
+  const read=vi.fn(()=>[1,2,3])
+  const geometry=[{strand_id:'graft',helix_id:'graft-h',bp_index:0,axis_tangent:[0,0,1],helical_site:{get axis_point(){return read()}}},
+    {strand_id:'graft',helix_id:'graft-h',bp_index:1,axis_tangent:[0,0,1],helical_site:{axis_point:[1,2,3.334]}}]
+  const draft=createRigidPatternDraft(d,geometry), result=draft({...params,strand_ids:['graft']})
+  expect(result.cylinders).toHaveLength(2)
+  expect(result.cylinders[0].start).toEqual([11,2,2.833])
+  expect(result.cylinders[0].end[2]).toBeCloseTo(3.501)
+  const reads=read.mock.calls.length
+  expect(draft({...params,spacing:20}).cylinders[0].start).toEqual([21,2,2.833])
+  expect(read).toHaveBeenCalledTimes(reads)
 })

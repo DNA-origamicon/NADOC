@@ -34,6 +34,7 @@ from __future__ import annotations
 
 import math as _math
 from typing import TYPE_CHECKING
+from backend.core.overhang_root_cache import cached_bridge
 
 import numpy as _np
 from scipy.optimize import minimize as _scipy_minimize
@@ -151,6 +152,7 @@ def _interpolate_backbone_bridge(
 # ── Minimisation-based backbone bridge ───────────────────────────────────────
 
 
+@cached_bridge
 def _minimize_backbone_bridge(
     atoms: list["Atom"],
     src_s: dict[str, int],

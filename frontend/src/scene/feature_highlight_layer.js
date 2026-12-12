@@ -6,8 +6,8 @@ import { clusterMemberFilter } from './cluster_entries.js'
 import { featureFootprints } from '../features/feature_footprints.js'
 import { baseKey } from './base_ref.js'
 
-/** Pre-index display entries. A feature click only changes object visibility;
- * it does not rebuild selection geometry or run the molecular selection tools. */
+/** Index display entries when a feature highlight is needed. Subsequent clicks
+ * reuse the geometry until the displayed design changes. */
 export function featureHighlightIndices(design, entries) {
   const groups = new Map(), bases = new Map()
   const add = (key, index) => {
@@ -46,14 +46,15 @@ export function createFeatureHighlightLayer({ scene, store, designRenderer, loop
   scene.add(root)
   const material = createSelectionHaloMaterial()
   const objects = new Map()
-  let active = new Set(), queued = false, disposed = false
+  let active = new Set(), queued = false, disposed = false, dirty = true
   let hasLoopHighlight = false
   function rebuild() {
     queued = false
-    if (disposed) return
+    if (disposed || !dirty || !active.size) return
     for (const child of root.children) child.geometry.dispose()
     root.clear(); objects.clear()
     const state = store.getState()
+    dirty = false
     if (state.assemblyActive) return
     const entries = designRenderer.getBackboneEntries()
     const array = new Float32Array(entries.length * 3), point = new THREE.Vector3()
@@ -71,13 +72,15 @@ export function createFeatureHighlightLayer({ scene, store, designRenderer, loop
       objects.set(key, points); root.add(points)
     }
   }
-  const schedule = () => { if (!queued) { queued = true; queueMicrotask(rebuild) } }
+  const schedule = () => {
+    dirty = true
+    if (!disposed && active.size && !queued) { queued = true; queueMicrotask(rebuild) }
+  }
   const unsubscribe = store.subscribe((next, previous) => {
     if (next.currentDesign !== previous.currentDesign || next.currentGeometry !== previous.currentGeometry
         || next.assemblyActive !== previous.assemblyActive) schedule()
   })
   for (const event of ['nadoc:display-rebuilt', 'nadoc:representation-change']) window.addEventListener(event, schedule)
-  rebuild()
   return {
     select(refs, context) {
       const hasMarks = !context.assembly && refs.some(ref => ref.kind === 'feature-loop-skip')
@@ -93,6 +96,7 @@ export function createFeatureHighlightLayer({ scene, store, designRenderer, loop
       }
       for (const key of active) { const object = objects.get(key); if (object) object.visible = false }
       active = new Set(context.featureKeys ?? [])
+      if (dirty) rebuild()
       for (const key of active) { const object = objects.get(key); if (object) object.visible = true }
     },
     dispose() {

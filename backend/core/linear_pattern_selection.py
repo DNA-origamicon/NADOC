@@ -66,7 +66,15 @@ def copy_selection(design, offsets, *, cluster_ids, strand_ids, domains,
         raise ValueError("Independent patterns cannot yet preserve chained overhang ownership")
     # An isolated overhang domain has no embedded attachment; it must use the
     # overhang placement mode instead of turning into a free strand.
+    # Conjugate endpoints are auxiliary overhangs owned by the selected NP.
+    # Copy their complete grafts with their owner, not as lattice-site overhangs.
+    particle_strands = {r.strand_id for c in design.nanoparticle_conjugations
+                        if c.nanoparticle_id in particles for r in c.surface_strands}
+    particle_strands.update(r.strand_id for p in design.nanoparticles
+                            if p.id in particles for r in p.biotin_dna)
     for strand in scoped.strands:
+        if strand.id in particle_strands:
+            continue
         if any(d.overhang_id for d in strand.domains) and all(d.overhang_id for d in strand.domains):
             raise ValueError("Select the overhang itself to pattern onto valid attachment sites")
     result = design

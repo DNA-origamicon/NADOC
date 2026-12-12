@@ -236,6 +236,10 @@ def capture_for_evaluation(design, *, request, revision, preserve_entry_types=Tr
     if coating_append and not COATING_APPEND_ENABLED:
         _reject("Coating append is disabled on this server",
                 code="coating_append_unavailable")
+    if request.operation == "append" and request.kind == "nanoparticle-attach-overhang":
+        from backend.api.attachment_capture import capture_source
+        return capture_source(design, preserve_entry_types=preserve_entry_types,
+                              model_copies=model_copies)
     gold_revert = False
     if request.operation in {"revert", "suppress"}:
         from backend.api.part_history_revert import retained_log

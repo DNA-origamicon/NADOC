@@ -312,13 +312,13 @@ def test_next_period_lattice_and_reverse(lattice, period, five):
     assert not out.extensions
 
 
-def native_period_source():
+def native_period_source(*, length_bp=110, periods=3):
     """Two sources built solely through recorded editor commands, for app/replay tests."""
     from backend.api import headless_build as build
     from backend.core.models import LatticeType, StrandType
     from backend.core.crossover_positions import crossover_neighbor
     with build.scratch_session(LatticeType.SQUARE):
-        d = build.create_bundle([(0, 0), (0, 2)], 110, lattice=LatticeType.SQUARE,
+        d = build.create_bundle([(0, 0), (0, 2)], length_bp, lattice=LatticeType.SQUARE,
                                 name='__e2e__linear-period')
         for h in list(d.helices):
             staple = next(s for s in d.strands if s.strand_type == StrandType.STAPLE
@@ -326,7 +326,7 @@ def native_period_source():
             direction = staple.domains[0].direction
             bp = next(i for i in range(4, 20) if crossover_neighbor(d.lattice_type, *h.grid_pos, i, is_scaffold=False))
             cell = crossover_neighbor(d.lattice_type, *h.grid_pos, bp, is_scaffold=False)
-            for end in [bp, bp+32, bp+64]:
+            for end in [bp + 32*i for i in range(periods)]:
                 d = build.nick(h.id, end, direction)
             d = build.overhang_extrude(h.id, bp, direction=direction, is_five_prime=False,
                                       neighbor_row=cell[0], neighbor_col=cell[1], length_bp=4)

@@ -1,4 +1,6 @@
 import { createDisplayGeometry } from './display_geometry.js'
+import { structuralEntryOwnership } from './structural_entry_ownership.js'
+import { retireAfterReplacementDraw } from './retire_render_resources.js'
 import { strandDisplayOverrides } from './strand_representation.js'
 import { createClusterSelection } from './selection_tint.js'
 /**
@@ -16,7 +18,7 @@ import { createClusterSelection } from './selection_tint.js'
 
 import * as THREE from 'three'
 import { createCpdSlabBonds } from './cpd_slab_bonds.js'
-import { buildHelixObjects, buildStapleColorMap } from './helix_renderer.js'
+import { buildHelixObjects } from './helix_renderer.js'
 import { resolveRepOverrides } from './representation_overrides.js'
 import { buildCrossoverConnections, updateExtraBaseInstances, setExtraBaseInstanceFromSim, simBeadIndex, partitionExtraBaseUpdates, setExtraBaseConnectors, setExtraBaseSlabConnectors, hideExtraBaseConnectors, extraBaseConnectorScalarColors } from './crossover_connections.js'
 import { buildCrossoverExtraPlacements, crossoverControlPoint as arcControlPoint } from './crossover_extra_placement.js'
@@ -44,6 +46,7 @@ export function initDesignRenderer(scene, storeRef, { addFrameCallback, removeFr
   let simulationGeometry = null, simulationDesign = null
   const notifySimulation = (...args) => { for (const fn of simulationListeners) fn(...args) }
   let _helixCtrl        = null
+  let _releaseRetiredRoot = null
   let _scalarArcUpdater = null   // unfold_view.applyFemArcColors — recolours arcs with the RMSF scalar map
   // Last simulation/FEM displacement applied to the shared design model.  Keeping
   // the source payload here lets non-rendering consumers (notably PDB export) use
@@ -165,7 +168,7 @@ export function initDesignRenderer(scene, storeRef, { addFrameCallback, removeFr
 
   function _disposeRoot(root) {
     root.traverse(obj => {
-      if (obj.geometry) obj.geometry.dispose()
+      if (obj.geometry && !obj.geometry.userData?.shared) obj.geometry.dispose()
       if (obj.material) {
         if (Array.isArray(obj.material)) obj.material.forEach(m => m.dispose())
         else obj.material.dispose()
@@ -558,7 +561,10 @@ export function initDesignRenderer(scene, storeRef, { addFrameCallback, removeFr
 
   // ── Geometric scene rebuild ───────────────────────────────────────────────
 
-  function _rebuild(geometry, design, helixAxes) {
+  function _rebuild(geometry, design, helixAxes, retainCompiledResources = false) {
+    _releaseRetiredRoot?.()
+    _releaseRetiredRoot = null
+    let retiredRoot = null
     simulationGeometry = geometry; simulationDesign = design
     _clearStructuralOverlay()
     markOperationTiming('scene-rebuild-start', { nucleotides: geometry?.length ?? 0 })
@@ -584,7 +590,12 @@ export function initDesignRenderer(scene, storeRef, { addFrameCallback, removeFr
         scene.add(_frozenRoot)
         _captureNextAsFrozen = false
       } else if (oldRoot !== _frozenRoot) {
-        _disposeRoot(oldRoot)
+        if (retainCompiledResources) {
+          retiredRoot = oldRoot
+          // Also owns cleanup if building the replacement fails or no frame
+          // occurs before another edit/teardown. At most one old root survives.
+          _releaseRetiredRoot = () => _disposeRoot(oldRoot)
+        } else _disposeRoot(oldRoot)
       }
     }
     markOperationTiming('old-scene-disposed')
@@ -616,6 +627,7 @@ export function initDesignRenderer(scene, storeRef, { addFrameCallback, removeFr
     _simXbByCrossover = null   // drop stale simulation-driven insert positions
 
     if (!geometry || !design || geometry.length === 0) {
+      _releaseRetiredRoot?.(); _releaseRetiredRoot = null
       _helixCtrl = null
       displayGeometry.beginGeneration()
       displayGeometry.invalidate('clear')
@@ -633,7 +645,9 @@ export function initDesignRenderer(scene, storeRef, { addFrameCallback, removeFr
     displayGeometry.bind(_helixCtrl.backboneEntries)
     displayGeometry.bind(_helixCtrl.getFluoroEntries?.())
     markOperationTiming('helix-meshes-built')
-    _helixCtrl.setMode(_currentMode)
+    // A fresh controller already contains normal colours and scales. Resetting
+    // them here rewrites every instance immediately after the native build.
+    if (_currentMode !== 'normal') _helixCtrl.setMode(_currentMode)
     if (!_axisArrowsVisible) _helixCtrl.setAxisArrowsVisible(false)
     if (coloringMode && coloringMode !== 'strand') {
       _helixCtrl.applyColoring(coloringMode, design, _eff, new Set(loopStrandIds ?? []))
@@ -645,7 +659,7 @@ export function initDesignRenderer(scene, storeRef, { addFrameCallback, removeFr
     // Extra-base beads + slabs for crossovers with extra bases.
     // Line rendering (straight + arc) is handled exclusively by unfold_view.js.
     // Hidden when unfold view is active.
-    const colorMap    = buildStapleColorMap(geometry, design)
+    const colorMap    = _helixCtrl.getPaletteColors()
     const effectiveCols = _effectiveColors(strandColors, strandGroups)
     const xoverResult = buildCrossoverConnections(design, geometry, colorMap, effectiveCols)
     markOperationTiming('crossovers-built')
@@ -724,6 +738,9 @@ export function initDesignRenderer(scene, storeRef, { addFrameCallback, removeFr
     }
     displayGeometry.bind(_insertBindings)
     displayGeometry.invalidate('rebuild')
+    if (retiredRoot) {
+      _releaseRetiredRoot = retireAfterReplacementDraw(_helixCtrl.root, () => _disposeRoot(retiredRoot))
+    }
     markOperationTiming('scene-postbuild-complete')
   }
 
@@ -806,6 +823,9 @@ export function initDesignRenderer(scene, storeRef, { addFrameCallback, removeFr
   }
 
   function _tryPatchInPlace(changedHelixIds, newGeo, prevGeo, newState, prevHelixAxes) {
+    // The base controller no longer owns every visible entry while an overlay
+    // exists. A second edit must consolidate until persistent chunk updates land.
+    if (_structuralOverlay) return false
     if (!_helixCtrl || _ghostOpacity !== null) {
       markOperationTiming('partial-patch-rejected', { reason: !_helixCtrl ? 'no-controller' : 'ghost-active' })
       return false
@@ -813,6 +833,12 @@ export function initDesignRenderer(scene, storeRef, { addFrameCallback, removeFr
     const realIds = changedHelixIds.filter(id => !id.startsWith('__'))
     if (realIds.length === 0) {
       markOperationTiming('partial-patch-rejected', { reason: 'synthetic-only' })
+      return false
+    }
+    if (realIds.length !== changedHelixIds.length) {
+      // Matrix-only patching below excludes synthetic carriers. Declaring a
+      // successful patch would silently leave their previous poses visible.
+      markOperationTiming('partial-patch-rejected', { reason: 'synthetic-carrier-changed' })
       return false
     }
 
@@ -905,7 +931,7 @@ export function initDesignRenderer(scene, storeRef, { addFrameCallback, removeFr
    * A delayed idle consolidation restores the single-controller steady state.
    */
   function _tryStructuralOverlay(changedHelixIds, newGeo, prevState, newState, coverageChanged = false) {
-    if (!_helixCtrl || _structuralOverlay || _ghostOpacity !== null) return false
+    if (!_helixCtrl || _structuralOverlay || _ghostOpacity !== null || displayGeometry.simulated) return false
     // The partial strand projection below renumbers domains. Organizational
     // membership uses original ordinals, so use the complete rebuild for it.
     if (hasOrganization(newState.currentDesign)) return false
@@ -961,8 +987,9 @@ export function initDesignRenderer(scene, storeRef, { addFrameCallback, removeFr
       patchGeometry, patchDesign, displayGeometry.root, customColors,
       newState.loopStrandIds ?? [], patchAxes,
     ))
-    displayGeometry.bind(ctrl.backboneEntries)
-    ctrl.setMode(_currentMode)
+    displayGeometry.replaceHelices(changedSet, patchGeometry,
+      [...ctrl.backboneEntries, ...(ctrl.getFluoroEntries?.() ?? [])])
+    if (_currentMode !== 'normal') ctrl.setMode(_currentMode)
     ctrl.setDetailLevel(_detailLevel)
     if (_slabThickness !== 0.06) ctrl.setSlabThickness(_slabThickness)
     if (newState.staplesHidden) ctrl.setStapleVisibility(false)
@@ -985,7 +1012,8 @@ export function initDesignRenderer(scene, storeRef, { addFrameCallback, removeFr
       )
     }
     if (!_designVisible) ctrl.root.visible = false
-    _structuralOverlay = { ctrl, geometry: newGeo, design: fullDesign, helixIds: realSet }
+    _structuralOverlay = { ctrl, geometry: newGeo, design: fullDesign, helixIds: realSet, changedSet,
+      entries: structuralEntryOwnership(_helixCtrl, ctrl, changedSet) }
     markOperationTiming('structural-partial-render', {
       helices: realIds.length, nucleotides: patchGeometry.length,
     })
@@ -1167,8 +1195,21 @@ export function initDesignRenderer(scene, storeRef, { addFrameCallback, removeFr
       }
     }
 
+    // Attachment can relocate a strand onto a different helix while changing
+    // the effective cluster pose. The overlay owns the new strand, but the
+    // deformation subscriber still writes the retained controller's old
+    // instances. Use a complete controller and its native-pose batch until
+    // that subscriber supports structural overlays. Bind the receipt to this
+    // exact state so it never suppresses later, unrelated partial updates.
+    const nativeAttachmentUpdate =
+      newState.nativeAttachmentUpdate?.geometry === newState.currentGeometry &&
+      newState.nativeAttachmentUpdate?.design === newState.currentDesign
+    if (geoChanged && nativeAttachmentUpdate) {
+      markOperationTiming('partial-patch-rejected', { reason: 'native-attachment-controller-ownership' })
+    }
+
     // Fix B part 2: try in-place patch before committing to full rebuild.
-    if (geoChanged && !residuePosesChanged && newState.lastPartialChangedHelixIds?.length) {
+    if (geoChanged && !nativeAttachmentUpdate && !residuePosesChanged && newState.lastPartialChangedHelixIds?.length) {
       const _changedSet = new Set(
         newState.lastPartialChangedHelixIds.filter(id => !id.startsWith('__')))
       const _coverageChanged = _scaffoldCoverageChanged(
@@ -1217,7 +1258,7 @@ export function initDesignRenderer(scene, storeRef, { addFrameCallback, removeFr
       geoChanged, designChanged, loopChanged,
       nucleotides: newState.currentGeometry?.length ?? 0,
     })
-    _rebuild(newState.currentGeometry, newState.currentDesign, newState.currentHelixAxes)
+    _rebuild(newState.currentGeometry, newState.currentDesign, newState.currentHelixAxes, nativeAttachmentUpdate)
     // Later subscribers in this same synchronous batch can retain the native
     // matrices just built. Never reuse this receipt for a later animation,
     // simulation frame, preview, or unfolded view.
@@ -1372,15 +1413,15 @@ export function initDesignRenderer(scene, storeRef, { addFrameCallback, removeFr
     },
 
     getBackboneEntries() {
-      return _helixCtrl?.backboneEntries ?? []
+      return _structuralOverlay?.entries.backboneEntries ?? _helixCtrl?.backboneEntries ?? []
     },
 
     getConeEntries() {
-      return _helixCtrl?.coneEntries ?? []
+      return _structuralOverlay?.entries.coneEntries ?? _helixCtrl?.coneEntries ?? []
     },
 
     getSlabEntries() {
-      return _helixCtrl?.slabEntries ?? []
+      return _structuralOverlay?.entries.slabEntries ?? _helixCtrl?.slabEntries ?? []
     },
 
     captureClusterBase(helixIds, domainIds = null) {
@@ -1402,12 +1443,12 @@ export function initDesignRenderer(scene, storeRef, { addFrameCallback, removeFr
     },
 
     // ── Instance update delegates (used by selection_manager) ─────────────
-    setEntryColor(entry, hex)  { _helixCtrl?.setEntryColor(entry, hex) },
+    setEntryColor(entry, hex)  { (_structuralOverlay ? _structuralOverlay.entries.owner(entry) : _helixCtrl)?.setEntryColor(entry, hex) },
     /** Named false-colour layer (heat maps): survives selection highlight/restore. */
-    paintFalseColor(layer, entry, hex) { _helixCtrl?.paintFalseColor?.(layer, entry, hex) },
-    clearFalseColors(layer)            { _helixCtrl?.clearFalseColors?.(layer) },
-    setBeadScale(entry, s)     { _helixCtrl?.setBeadScale(entry, s) },
-    setConeXZScale(entry, r)   { _helixCtrl?.setConeXZScale(entry, r) },
+    paintFalseColor(layer, entry, hex) { (_structuralOverlay ? _structuralOverlay.entries.owner(entry) : _helixCtrl)?.paintFalseColor?.(layer, entry, hex) },
+    clearFalseColors(layer) { _helixCtrl?.clearFalseColors?.(layer); _structuralOverlay?.ctrl.clearFalseColors?.(layer) },
+    setBeadScale(entry, s) { (_structuralOverlay ? _structuralOverlay.entries.owner(entry) : _helixCtrl)?.setBeadScale(entry, s) },
+    setConeXZScale(entry, r) { (_structuralOverlay ? _structuralOverlay.entries.owner(entry) : _helixCtrl)?.setConeXZScale(entry, r) },
 
     /**
      * Apply a custom colour to a strand and persist it in the store so it
@@ -2047,7 +2088,7 @@ export function initDesignRenderer(scene, storeRef, { addFrameCallback, removeFr
       // Rebuilds and structural overlays already inherit the current hide set.
       if (next.size === _hiddenNucKeys.size && [...next].every(key => _hiddenNucKeys.has(key))) return
       _hiddenNucKeys = new Set(next)
-      const suppressed = [..._previewHelices, ...(_structuralOverlay?.helixIds ?? [])]
+      const suppressed = [..._previewHelices, ...(_structuralOverlay?.changedSet ?? [])]
       _helixCtrl?.setHiddenNucs(new Set([...next, ...suppressed.map(id => `h:${id}`)]))
       _structuralOverlay?.ctrl.setHiddenNucs(next)
       this.refreshAllGlow()
@@ -2212,6 +2253,7 @@ export function initDesignRenderer(scene, storeRef, { addFrameCallback, removeFr
     },
 
     dispose() {
+      _releaseRetiredRoot?.(); _releaseRetiredRoot = null
       removeFrameCallback?.(_clusterSelection.refresh)
       _piercingMarkers.dispose()
       _clusterSelection.dispose()

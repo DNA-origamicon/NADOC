@@ -35,7 +35,8 @@ code changes, as it does for the geometry providers themselves.
     files = list((root / 'backend/core').rglob('*.py'))
     files += [p for p in (root / 'backend/data').rglob('*') if p.is_file()]
     files += [root / 'uv.lock', Path(__file__).resolve(), root / 'backend/api/crud.py',
-              root / 'backend/api/corner_projection_worker.py']
+              root / 'backend/api/corner_projection_worker.py',
+              root / 'backend/api/attachment_display_transition.py']
     digest = sha256(b'nadoc-display-result-v1')
     for path in sorted(files):
         digest.update(str(path.relative_to(root)).encode())

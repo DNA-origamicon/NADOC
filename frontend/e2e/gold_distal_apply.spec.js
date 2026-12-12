@@ -3,7 +3,7 @@ import { loadScaffoldedPart, trackConsoleErrors } from './helpers/scene_harness.
 
 // Native authoring creates only __e2e__gold-distal-apply and its revision store.
 // Configured global teardown removes both, including after failure. No custom artifacts.
-test('Conjugate Manager Apply and saved-version reapply use distal placement', async ({ page }, testInfo) => {
+test('Explicit attachment after Conjugate Manager Apply and saved-version reapply use distal placement', async ({ page }, testInfo) => {
   test.setTimeout(300000)
   const errors = trackConsoleErrors(page)
   page.on('pageerror', error => console.log('PAGE_ERROR', error.stack))
@@ -38,6 +38,14 @@ test('Conjugate Manager Apply and saved-version reapply use distal placement', a
   await page.locator('#np-conj-create-handle').click()
   await page.locator('#np-conj-apply').click()
   await expect(page.locator('#nanoparticle-conjugate-overlay')).toHaveCount(0, { timeout: 180000 })
+  await page.evaluate(async () => {
+    const api = await import('/src/api/client.js')
+    const design = window.__nadocTest.store.getState().currentDesign
+    if (design.nanoparticle_connection_versions.some(v => v.applied)) throw new Error('Manager unexpectedly attached a strand')
+    const owner = design.nanoparticle_conjugations[0]
+    if (!await api.attachNanoparticleToOverhang(owner.nanoparticle_id, design.overhangs[0].id,
+      { strand_id: owner.surface_strands[0].strand_id })) throw new Error('Explicit attachment failed')
+  })
   const design = await page.evaluate(() => window.__nadocTest.store.getState().currentDesign)
   expect(design.nanoparticle_connection_versions.filter(v=>v.applied)).toHaveLength(1)
   expect(design.feature_log.at(-1).op_kind).toBe('nanoparticle-attach-overhang')

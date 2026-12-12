@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { nanoparticleRenderInputsChanged as changed } from './nanoparticle_render_dependencies.js'
+import { nanoparticleRenderInputsChanged as changed, changedNanoparticleIds } from './nanoparticle_render_dependencies.js'
 
 it('keeps coating resources on autosave but rebuilds for molecular and placement edits', () => {
   const original = {
@@ -24,4 +24,16 @@ it('keeps coating resources on autosave but rebuilds for molecular and placement
     expect(changed(next, original)).toBe(true)
     expect(changed(original, next)).toBe(true) // undo
   }
+})
+
+it('restricts native geometry changes to their nanoparticle owner and ignores unrelated DNA', () => {
+  const particle = id => ({ id, diameter_nm: 10 })
+  const a = { currentDesign: { nanoparticles: [particle('a'), particle('b')],
+    nanoparticle_conjugations: ['a', 'b'].map(id => ({ nanoparticle_id: id, surface_strands: [{ strand_id: id, helix_id: id }] })) },
+  currentGeometry: ['a', 'b', 'other'].map(id => ({ strand_id: id, helix_id: id, backbone_position: [0, 0, 0] })) }
+  const replace = id => ({ ...a, currentGeometry: a.currentGeometry.map(n => n.strand_id === id
+    ? { ...n, backbone_position: [1, 0, 0] } : n) })
+  expect([...changedNanoparticleIds(replace('a'), a)]).toEqual(['a'])
+  expect([...changedNanoparticleIds(replace('other'), a)]).toEqual([])
+  expect([...changedNanoparticleIds(a, replace('a'))]).toEqual(['a'])
 })

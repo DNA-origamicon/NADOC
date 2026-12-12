@@ -6,7 +6,7 @@ export function conjugateTargetLength(design, target) {
     ?? (target.sub_domains?.reduce((sum, domain) => sum + domain.length_bp, 0) || target.sequence?.length || 0)
 }
 
-/** Compose recorded editor commands; never substitute a displayed binding flag. */
+/** Create recorded conjugate strands; overhang selection is only a sequence template. */
 export async function applyConjugateHandle({ api, store, designId, nanoparticleId, target, spec }) {
   const current = () => {
     const design = store.getState().currentDesign
@@ -21,17 +21,9 @@ export async function applyConjugateHandle({ api, store, designId, nanoparticleI
     const complement = reverseComplement(spec.sequence)
     if (live.sequence && live.sequence.toUpperCase() !== complement)
       throw new Error('Selected overhang sequence changed. Select it again.')
-    if (!live.sequence && !await api.patchOverhang(live.id, { sequence: complement }))
-      throw new Error('Could not assign the overhang sequence; conjugation was not created.')
   }
   current()
   const result = await api.putNanoparticleConjugation(nanoparticleId, spec)
   if (!result) throw new Error('Conjugation could not be created.')
-  if (target) {
-    current()
-    if (!result.strand_ids?.[0]) throw new Error('Conjugation returned no strand to attach.')
-    if (!await api.attachNanoparticleToOverhang(nanoparticleId, target.id, { strand_id: result.strand_ids[0] }))
-      throw new Error('Conjugate was created, but attachment failed. The overhang is not bound.')
-  }
   return result
 }

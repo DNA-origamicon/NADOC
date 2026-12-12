@@ -125,7 +125,10 @@ const _designRevisions = createDesignRevisionTracker()
 const _assetSaves = createAssetSaveCoordination()
 const _partRepairResponse = createPartRepairResponse({ store, revisions: _designRevisions, getDocId, syncDesign: _syncFromDesignResponse })
 export const partRepairAPI = createPartRepairEndpoints({ request: _request, headersFor: docHeadersFor,
-  acknowledge: _partRepairResponse.acknowledge, apply: _partRepairResponse.apply })
+  acknowledge: _partRepairResponse.acknowledge, apply: _partRepairResponse.apply,
+  attachmentState: () => ({ design: store.getState().currentDesign, geometry: store.getState().currentGeometry,
+    straightGeometry: store.getState().straightGeometry, straightHelixAxes: store.getState().straightHelixAxes,
+    docId: getDocId(), revision: currentRevisionWatermark() }) })
 export const assetOperationAPI = createAssetOperationRequests({ store, request: _request, transport: partRepairAPI,
   getDocId, currentRevision: currentRevisionWatermark, documentRequests: _documentRequests,
   syncDesign: _syncFromDesignResponse, showProgress: showAssetOperationProgress, saves: _assetSaves })
@@ -692,7 +695,7 @@ async function _performRequest(method, path, body, { signal, suppressBusy = fals
     onError?.(r.status, json?.detail ?? r.statusText)
     return null
   }
-  store.setState({ lastError: null })
+  if (store.getState().lastError !== null) store.setState({ lastError: null })
   if (operationTrace) {
     if (json && typeof json === 'object') _responseTimings.set(json, operationTrace)
     else finishOperationTiming(operationTrace, { status: 'Failed', phase: 'missing-response-payload' })
@@ -822,6 +825,7 @@ async function _applyDesignResponse(json, {
   if (!json) return null
   skipGeometry ||= json.geometry_unchanged === true
   if (_isStaleDesignResponse(json)) return json   // superseded by a newer response → skip (rapid-edit race)
+  if (json.native_attachment_update) receiveHistoryBodyDigests(json.design, json.history_body_digests)
   // A cold load (no prior design in this tab) has nothing to merge stripped bodies
   // from below — that's exactly when the background backfill after geometry (below)
   // is needed, rather than the merge silently leaving every body empty.
@@ -934,11 +938,9 @@ async function _applyDesignResponse(json, {
         ...existing.filter(n => !changedSet.has(n.helix_id)),
         ...json.nucleotides,
       ]
-      if (Object.keys(helixAxesMap).length) {
-        const retainedAxes = { ...(store.getState().currentHelixAxes ?? {}) }
-        for (const id of changedSet) delete retainedAxes[id]
-        updates.currentHelixAxes = { ...retainedAxes, ...helixAxesMap }
-      }
+      const retainedAxes = { ...(store.getState().currentHelixAxes ?? {}) }
+      for (const id of changedSet) delete retainedAxes[id]
+      updates.currentHelixAxes = { ...retainedAxes, ...helixAxesMap }
       // Signal design_renderer to try the in-place fast path (Fix B part 2).
       updates.lastPartialChangedHelixIds = json.changed_helix_ids
     } else {
@@ -960,6 +962,7 @@ async function _applyDesignResponse(json, {
     // (which iterate `for (const nuc of straightGeometry)`) keep working
     // unchanged. Retain the complete authoritative pose: dropping slab fields
     // here would force animation to invent another placement.
+    let attachmentStraightNucleotides, attachmentStraightAxes
     if (json.straight_positions_by_helix) {
       const straightGeo = [...positionUpdateLookup(json.straight_positions_by_helix).values()]
       const partialStraight = json.straight_geometry_partial && json.changed_helix_ids?.length
@@ -979,8 +982,20 @@ async function _applyDesignResponse(json, {
           residue_transformed: ax.residue_transformed === true, segments: ax.segments ?? null,
         }
       }
-      if (!partialStraight) updates.straightHelixAxes = Object.keys(straightAxesMap).length ? straightAxesMap : null
+      if (partialStraight) {
+        const retained = { ...(store.getState().straightHelixAxes ?? {}) }
+        for (const id of changedStraight) delete retained[id]
+        updates.straightHelixAxes = { ...retained, ...straightAxesMap }
+        attachmentStraightNucleotides = straightGeo
+        attachmentStraightAxes = straightAxesMap
+      } else updates.straightHelixAxes = Object.keys(straightAxesMap).length ? straightAxesMap : null
     }
+    updates.nativeAttachmentUpdate = json.native_attachment_update
+      ? { ...json.native_attachment_source, geometry: updates.currentGeometry, design: updates.currentDesign,
+        straightGeometry: updates.straightGeometry, straightHelixAxes: updates.straightHelixAxes,
+        changedHelixIds: json.changed_helix_ids,
+        straightNucleotides: attachmentStraightNucleotides, straightAxes: attachmentStraightAxes }
+      : null
     _setTimedState(updates, json)
     markOperationTiming('store-applied', undefined, _responseTimings.get(json) ?? null)
   } else {
@@ -1172,8 +1187,20 @@ export async function getDesign({ metadataOnly = false, resetHistory = false } =
   // and never fires the finishOperationAfterRender() that would close this trace —
   // exclude it rather than leave background polling deferred until an unrelated
   // later rebuild happens to finish it.
-  const json = await _request('GET', '/design', undefined, { excludeFromTiming: metadataOnly })
+  // Bound NP constraints consume both the attachment metadata and the canonical
+  // handle endpoint. Never publish new attachment metadata over old geometry
+  // during history refresh or cold load: that transient pair fails integrity.
+  const combined = !metadataOnly && !!store.getState().currentDesign?.nanoparticles?.length
+  let json = await _request('GET', combined ? '/design?include_geometry=true' : '/design', undefined, { excludeFromTiming: metadataOnly })
+  if (!metadataOnly && !combined && json?.design?.nanoparticles?.length)
+    json = await _request('GET', '/design?include_geometry=true')
   if (json && resetHistory) json.feature_log_reset = true
+  if (!metadataOnly && json && (Object.hasOwn(json, 'nucleotides') || Object.hasOwn(json, 'nucleotides_compact'))) {
+    // This is a read, so retain getDesign's no-mutation-broadcast behavior.
+    const result = await _syncFromDesignResponse(json, { simulationProjection: true })
+    persistDesign()
+    return result
+  }
   return _applyTimedResponse(json, () => _applyGetDesignResponse(json, metadataOnly))
 }
 
@@ -2502,12 +2529,31 @@ export async function bindNanoparticleStrand(id, strandId, overhangId) {
   return _syncFromDesignResponse(json)
 }
 
+export async function prepareNanoparticleAttachment(id) {
+  const docId = getDocId()
+  const source = store.getState().currentDesign
+  const context = { docId, designId: source?.id, loadoutId: source?.active_loadout_id ?? null,
+    revision: currentRevisionWatermark() }
+  // The host publishes changed native geometry with its committed receipt.
+  // Worker reservation does not need to fetch/clone the entire display model.
+  const result = await _request('POST', `/design/nanoparticles/${id}/attach-overhang/prepare`, {
+    expected_design_id: context.designId, expected_revision: context.revision,
+  }, { docId, suppressBusy: true, interactive: true, onError: () => {} })
+  return result ? { ...result, docId } : null
+}
+
+export function cancelNanoparticleAttachmentPreparation(prepared) {
+  if (!prepared?.warmup_id) return Promise.resolve()
+  return _request('DELETE', `/design/nanoparticle-attachment-warmup/${prepared.warmup_id}`,
+    undefined, { docId: prepared.docId, suppressBusy: true, onError: () => {} })
+}
+
 export async function attachNanoparticleToOverhang(id, overhangId, options = {}) {
   return assetOperationAPI.ordinary('POST', `/design/nanoparticles/${id}/attach-overhang`, context => ({
     overhang_id: overhangId, ...options,
     expected_design_id: context.designId,
     expected_revision: context.revision,
-  }), { label: 'Fit nanoparticle attachment' })
+  }), { label: 'Fit nanoparticle attachment', progress: false, completionWait: true })
 }
 
 export async function getNanoparticleConnectionVersions(id) {

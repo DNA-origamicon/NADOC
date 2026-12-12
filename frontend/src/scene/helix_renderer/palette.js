@@ -369,26 +369,31 @@ export function buildStapleColorMap(geometry, design) {
   let pinned = _pinnedByDesign.get(designId)
   if (!pinned) { pinned = new Map(); _pinnedByDesign.set(designId, pinned) }
 
-  const strandIdxOf = new Map(strands.map((s, i) => [s.id, i]))
+  // Existing colours are pinned regardless of later topology. Resolve the
+  // crossover graph only when a previously unseen strand needs a palette slot.
+  let newSlot = null
+  function newStrandSlots() {
+    const strandIdxOf = new Map(strands.map((s, i) => [s.id, i]))
+    const parent = Array.from({length: strands.length}, (_, i) => i)
+    function find(i) { return parent[i] === i ? i : (parent[i] = find(parent[i])) }
+    function union(a, b) { if (a >= 0 && b >= 0) parent[find(a)] = find(b) }
 
-  // Union-find over design.strands indices: strands joined by a non-ligated
-  // crossover share a palette color. In practice this fires rarely (server-side
-  // ligation collapses most crossovers into single strands), but the merge is
-  // preserved so the 3D view still groups topology-connected oligos visually.
-  const parent = Array.from({length: strands.length}, (_, i) => i)
-  function find(i) { return parent[i] === i ? i : (parent[i] = find(parent[i])) }
-  function union(a, b) { if (a >= 0 && b >= 0) parent[find(a)] = find(b) }
-
-  for (const xo of crossovers) {
-    const sA = strands.findIndex(s => s.strand_type === 'staple' && s.domains.some(d =>
-      d.helix_id  === xo.half_a.helix_id && d.direction === xo.half_a.strand &&
-      Math.min(d.start_bp, d.end_bp) <= xo.half_a.index &&
-      xo.half_a.index <= Math.max(d.start_bp, d.end_bp)))
-    const sB = strands.findIndex(s => s.strand_type === 'staple' && s.domains.some(d =>
-      d.helix_id  === xo.half_b.helix_id && d.direction === xo.half_b.strand &&
-      Math.min(d.start_bp, d.end_bp) <= xo.half_b.index &&
-      xo.half_b.index <= Math.max(d.start_bp, d.end_bp)))
-    union(sA, sB)
+    // Strands joined by a non-ligated crossover share their initial colour.
+    for (const xo of crossovers) {
+      const sA = strands.findIndex(s => s.strand_type === 'staple' && s.domains.some(d =>
+        d.helix_id  === xo.half_a.helix_id && d.direction === xo.half_a.strand &&
+        Math.min(d.start_bp, d.end_bp) <= xo.half_a.index &&
+        xo.half_a.index <= Math.max(d.start_bp, d.end_bp)))
+      const sB = strands.findIndex(s => s.strand_type === 'staple' && s.domains.some(d =>
+        d.helix_id  === xo.half_b.helix_id && d.direction === xo.half_b.strand &&
+        Math.min(d.start_bp, d.end_bp) <= xo.half_b.index &&
+        xo.half_b.index <= Math.max(d.start_bp, d.end_bp)))
+      union(sA, sB)
+    }
+    return id => {
+      const si = strandIdxOf.get(id) ?? -1
+      return si >= 0 ? find(si) : pinned.size
+    }
   }
 
   const map = new Map()   // strand_id → hex color (for strands present in geometry)
@@ -396,8 +401,8 @@ export function buildStapleColorMap(geometry, design) {
     if (!nuc.strand_id || nuc.strand_type === 'scaffold' || map.has(nuc.strand_id)) continue
     let color = pinned.get(nuc.strand_id)
     if (color === undefined) {
-      const si         = strandIdxOf.get(nuc.strand_id) ?? -1
-      const paletteIdx = si >= 0 ? find(si) : pinned.size
+      newSlot ??= newStrandSlots()
+      const paletteIdx = newSlot(nuc.strand_id)
       color = STAPLE_PALETTE[paletteIdx % STAPLE_PALETTE.length]
       pinned.set(nuc.strand_id, color)
     }

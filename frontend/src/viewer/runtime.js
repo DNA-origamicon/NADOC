@@ -236,7 +236,18 @@ export function initScene(canvas, { pixelRatioCap = 2, pauseWhenHidden = false, 
       if (displayPreferences.frameLimit && now - lastDraw < 1000 / displayPreferences.frameLimit) return
       lastDraw = now
     }
+    // Optional diagnostic observer surrounds the complete native draw,
+    // including overlays/silhouettes. It never requests or suppresses a draw.
+    const observe = globalThis.__nadocObserveViewerDraw
+    if (typeof observe !== 'function') { _renderFn(); return }
+    const startedAt = performance.now()
+    let snapshot
+    try { snapshot = observe({ phase: 'start', canvas, frame: _viewerFrame, startedAt }) } catch { /* observation only */ }
     _renderFn()
+    try {
+      observe({ phase: 'complete', canvas, frame: _viewerFrame, startedAt,
+        completedAt: performance.now(), snapshot })
+    } catch { /* diagnostics cannot interrupt the viewer */ }
   })
 
   // Resize to container

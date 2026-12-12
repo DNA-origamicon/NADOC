@@ -2,9 +2,9 @@
 
 from collections import OrderedDict
 from copy import deepcopy
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timezone
-from threading import Lock, Thread
+from threading import Event, Lock, Thread
 from time import monotonic
 from uuid import uuid4
 from weakref import ref
@@ -37,9 +37,12 @@ class EvaluationJob(Job):
     # Set only from the host-validated request. Worker output and saved Design
     # JSON cannot supply publication authority; absent admission fails closed.
     admitted_operation: str | None = None
+    admitted_kind: str | None = None
     session_identity: str | None = None
     admission: object | None = None
     request_sha256: str | None = None
+    attachment_feature_id: str | None = None
+    completion: Event = field(default_factory=Event, repr=False, compare=False)
 
     @property
     def policy_generation(self):
@@ -75,6 +78,9 @@ def _discard_candidate(job):
     from backend.api.part_immutable_recovery import discard_candidate
 
     discard_candidate(job)
+    # Both evaluation and recovery hosts evict through this helper. Readers
+    # must re-check the registry/cancellation instead of sleeping on an orphan.
+    job.completion.set()
 
 
 def _has_session_context(job):
@@ -120,6 +126,11 @@ def _run(job, captured, operation):
             if design.source is not job.source():
                 raise ValueError("Immutable worker input differs from the admitted source")
             return ImmutableEvaluationWorker(design, operation)
+        request = operation['request']
+        if request.get('operation') == 'append' and request.get('kind') == 'nanoparticle-attach-overhang':
+            key = (job.doc, job.session_identity, job.revision,
+                   request['params'].get('nanoparticle_id'))
+            return EvaluationWorker(design, operation, attachment_key=key)
         return EvaluationWorker(design, operation)
 
     result = supervise(job, captured, worker,
@@ -142,6 +153,9 @@ def _run(job, captured, operation):
     with _lock:
         job.result = result
         job.status = "complete"
+        # supervise has finished child/buffer cleanup before returning. Wake
+        # readers only after the final guarded result is available.
+        job.completion.set()
 
 
 def _submit(job, captured, operation):
@@ -178,13 +192,20 @@ def start(request, *, expected_source=None, expected_session_identity=None, expe
                 raise HTTPException(409, detail={"code": f"{request.operation}_conflict",
                     "detail": f"The {request.operation} belongs to a different part or revision."})
         job = EvaluationJob(get_current_doc(), ref(source), revision, created=monotonic(),
-                            admitted_operation=request.operation, session_identity=session_identity, admission=admission,
+                            admitted_operation=request.operation, admitted_kind=request.kind,
+                            session_identity=session_identity, admission=admission,
                             request_sha256=permits.admission_context(admission).request_sha256)
         identity = str(uuid4())
         operation = {"request": request.model_dump(mode="json"), "header": {
             "identity": str(uuid4()), "timestamp": datetime.now(timezone.utc).isoformat(),
             "source_revision": revision, "source_design_id": captured.id,
         }}
+        if request.operation == 'append' and request.kind == 'nanoparticle-attach-overhang':
+            operation['header']['attachment_recording_version'] = 1
+            job.attachment_feature_id = operation['header']['identity']
+            from backend.core.models import Design
+            if type(source) is Design:
+                operation['header']['attachment_native_result_version'] = 1
         with _lock:
             while len(_jobs) >= MAX_RESULTS:
                 _key, evicted = _jobs.popitem(last=False)
@@ -199,7 +220,9 @@ def start(request, *, expected_source=None, expected_session_identity=None, expe
     except BaseException:
         if identity is not None:
             with _lock:
-                _jobs.pop(identity, None)
+                removed = _jobs.pop(identity, None)
+                if removed is not None:
+                    removed.completion.set()
         _slot.release()
         raise
 
@@ -248,6 +271,29 @@ def inspect(identity, *, cancel=False):
     return {"job_id": identity, "status": status, "stale": stale, "source_busy": busy, "result": result}
 
 
+def wait_attachment(identity, *, wait_ms=1000):
+    """Bound one attachment completion read without owning publication/locks."""
+    if type(wait_ms) is not int or not 1 <= wait_ms <= 1000:
+        raise HTTPException(422, detail="Attachment completion wait must be between 1 and 1000 milliseconds")
+    with _lock:
+        job = _lookup(identity)
+        if (job.admitted_operation != "append" or job.admitted_kind != "nanoparticle-attach-overhang"
+                or not _has_session_context(job) or _admission_context(job) is None):
+            raise HTTPException(422, detail="Completion waiting requires a host-admitted nanoparticle attachment")
+        completion = job.completion
+    snapshot = inspect(identity)
+    if snapshot["status"] == "running" and not snapshot["stale"]:
+        # This sync HTTP handler uses a request thread. Never retain either the
+        # jobs lock or the document lock while waiting for the supervisor.
+        completion.wait(wait_ms / 1000)
+        snapshot = inspect(identity)
+    if job.cancelled.is_set():
+        # Cancellation can wake before child cleanup finishes. Do not label
+        # that state complete or make its candidate publishable.
+        raise HTTPException(409, detail="Nanoparticle attachment evaluation was cancelled")
+    return snapshot
+
+
 def commit(identity):
     """Publish the exact evaluated candidate once, without rerunning its solver."""
     if not _slot.acquire(blocking=False):
@@ -280,7 +326,18 @@ def commit(identity):
         # the state lock, without retaining another full molecular graph.
         from backend.api.part_evaluation_candidate import CandidateDecodeError, decode_candidate
         try:
-            candidate, expected_authoring, expected_recipe = decode_candidate(data)
+            from backend.core.models import Design
+            if (job.attachment_feature_id is not None
+                    and job.admitted_operation == 'append'
+                    and job.admitted_kind == 'nanoparticle-attach-overhang'
+                    and type(data) is Design):
+                # Private typed IPC preserves the exact native validated model;
+                # there is no JSON/schema conversion to fingerprint a second
+                # time. Only this host-admitted attachment may use that path.
+                candidate = data
+                expected_authoring = expected_recipe = None
+            else:
+                candidate, expected_authoring, expected_recipe = decode_candidate(data)
         except CandidateDecodeError as error:
             with _lock:
                 job.result.pop("candidate", None)
@@ -303,6 +360,18 @@ def commit(identity):
             from backend.core.part_recipe_publication import preserve_document_state
 
             candidate = preserve_document_state(source, candidate)
+        local_update = None
+        if (job.attachment_feature_id is not None and job.admitted_operation == 'append'
+                and job.admitted_kind == 'nanoparticle-attach-overhang'
+                and not is_immutable(source) and not is_immutable(candidate)):
+            from backend.api.attachment_local_update import restore_prefix, prepare
+            try:
+                candidate = restore_prefix(source, candidate, feature_id=job.attachment_feature_id)
+            except CommandContractError as error:
+                raise HTTPException(409, detail=error.as_issue()) from error
+            local_update = prepare(source, candidate, doc_id=job.doc, base_revision=job.revision)
+            if local_update is not None:
+                local_update['validation'] = job.result.get('validation')
         with _lock:
             _lookup(identity)  # expiration is checked again after candidate decoding
             _assert_publishable(job)
@@ -330,6 +399,8 @@ def commit(identity):
                 response["placement_warnings"] = [
                     f"Removed {len(removed)} fine-routing feature(s) whose positions are no longer "
                     "occupied by a strand: " + ", ".join(r["label"] for r in removed)]
+            if local_update is not None:
+                response['local_update'] = local_update
             return response
     finally:
         _slot.release()

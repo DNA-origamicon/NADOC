@@ -210,6 +210,7 @@ def test_sparse_root_query_matches_full_context_before_and_after_move(rooted, fa
         sparse = overhang_root_bond(design, oid, fast_bridges=fast)
         def full(*args, **kwargs):
             kwargs.pop('_emit_strand_ids', None)
+            kwargs.pop('_emit_nucleotide_keys', None)
             return native(*args, **kwargs)
         with monkeypatch.context() as patch:
             patch.setattr(atomistic, 'build_atomistic_model', full)

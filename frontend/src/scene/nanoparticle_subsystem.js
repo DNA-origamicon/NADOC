@@ -9,7 +9,7 @@ import { deferrableContextMenu } from './right_click_menu.js'
 import { patchNanoparticle, deleteNanoparticle } from '../api/client.js'
 import { promptGoldNanosphereDiameter } from '../ui/nanoparticle_dialog.js'
 import { addStreptavidinCoating, addBiotinMarkers, applyCoatingTransforms } from './streptavidin_renderer.js'
-import { nanoparticleRenderInputsChanged } from './nanoparticle_render_dependencies.js'
+import { changedNanoparticleIds } from './nanoparticle_render_dependencies.js'
 import { createStreptavidinAtomicRenderer } from './streptavidin_atomic_renderer.js'
 import { openStreptavidinDialog } from '../ui/streptavidin_dialog.js'
 import { createNanoparticleMaterial, createNanoparticleMesh, nanoparticleSurfaceConnector, nanoparticlePoseMatrix as poseMatrix } from './nanoparticle_display.js'
@@ -21,6 +21,7 @@ export function initNanoparticleSubsystem({ scene, store, controls, camera, canv
   const connectorRoot = new THREE.Group(); connectorRoot.name = 'nanoparticle-connections'; scene.add(connectorRoot)
   const linkerAtomRoot = new THREE.Group(); linkerAtomRoot.name = 'nanoparticle-linker-atoms'; linkerAtomRoot.visible = false; scene.add(linkerAtomRoot)
   const meshes = new Map()
+  const renderedParticles = new Map()
   let representation = 'full'
   let coatingTransforms = {}
   let oxdnaPoses = new Map()
@@ -89,24 +90,43 @@ export function initNanoparticleSubsystem({ scene, store, controls, camera, canv
   // here races its commit and can close the session before the request finishes.
 
   let externalView = null
-  function rebuild() {
+  function rebuild(changedIds = null) {
     tetherLoad = null; tetherDesign = null
     const view = externalView ?? store.getState()
-    for (const glow of dotGlows.values()) glow.clear()
-    dotGlows.clear()
-    for (const mesh of meshes.values()) {
+    const affected = id => !changedIds || changedIds.has(id)
+    const particlesById = new Map((view.currentDesign?.nanoparticles ?? []).map(p => [p.id, p]))
+    const equal = (a, b) => a === b || JSON.stringify(a) === JSON.stringify(b)
+    for (const [id, glow] of dotGlows) if (affected(id)) { glow.clear(); dotGlows.delete(id) }
+    for (const [id, mesh] of meshes) {
+      if (!affected(id)) continue
+      const before = renderedParticles.get(id), particle = particlesById.get(id)
+      // A rigid pose update retains the sphere and its compiled coating. DNA
+      // markers carry native geometry and are rebuilt when they are present.
+      if (before && particle?.visible && before.kind === particle.kind &&
+          before.diameter_nm === particle.diameter_nm && equal(before.coating, particle.coating) &&
+          !before.biotin_dna?.length && !particle.biotin_dna?.length) {
+        mesh.matrix.copy(poseMatrix(particle)); mesh.matrixAutoUpdate = false
+        if (oxdnaPoses.has(id)) mesh.matrix.fromArray(oxdnaPoses.get(id)).transpose()
+        mesh.updateMatrixWorld(true)
+        renderedParticles.set(id, particle)
+        continue
+      }
       mesh.userData.strepAtoms?.dispose()
       root.remove(mesh); mesh.geometry.dispose()
       for (const child of mesh.children) if (['streptavidin-coating', 'biotin-pockets'].includes(child.name)) child.traverse(obj => { obj.geometry?.dispose(); obj.material?.dispose() })
+      meshes.delete(id); renderedParticles.delete(id)
     }
-    meshes.clear()
     const ids = new Set((view.currentDesign?.nanoparticles ?? []).map(p => p.id))
     for (const [id, mat] of dotMaterials) {
       if (!ids.has(id)) { mat.dispose(); dotMaterials.delete(id) }
     }
-    connectorRoot.clear(); linkerAtomRoot.clear()
+    for (const layer of [connectorRoot, linkerAtomRoot]) for (const object of [...layer.children]) {
+      if (!affected(object.userData.nanoparticleId)) continue
+      object.removeFromParent()
+      object.traverse(child => { child.geometry?.dispose(); child.material?.dispose() })
+    }
     for (const particle of view.currentDesign?.nanoparticles ?? []) {
-      if (!particle.visible) continue
+      if (!affected(particle.id) || !particle.visible || meshes.has(particle.id)) continue
       const mesh = createNanoparticleMesh(particle, particleMaterial(particle, particle.id === highlighted))
       if (oxdnaPoses.has(particle.id)) {
         mesh.matrix.copy(new THREE.Matrix4().fromArray(oxdnaPoses.get(particle.id)).transpose())
@@ -122,18 +142,29 @@ export function initNanoparticleSubsystem({ scene, store, controls, camera, canv
       if (particle.coating) applyCoatingTransforms(mesh, particle, coatingTransforms)
       root.add(mesh)
       meshes.set(particle.id, mesh)
+      renderedParticles.set(particle.id, particle)
     }
     const design = view.currentDesign
     const geometry = view.currentGeometry ?? []
-    const particlesById = new Map((design?.nanoparticles ?? []).map(p => [p.id, p]))
-    movementConstraints = new Map()
+    const geometryByStrand = new Map(), geometryByOverhang = new Map()
+    for (const nuc of geometry) {
+      if (!geometryByStrand.has(nuc.strand_id)) geometryByStrand.set(nuc.strand_id, [])
+      geometryByStrand.get(nuc.strand_id).push(nuc)
+      if (nuc.overhang_id) {
+        if (!geometryByOverhang.has(nuc.overhang_id)) geometryByOverhang.set(nuc.overhang_id, [])
+        geometryByOverhang.get(nuc.overhang_id).push(nuc)
+      }
+    }
+    if (!changedIds) movementConstraints = new Map()
+    else for (const id of changedIds) movementConstraints.delete(id)
     for (const particle of design?.nanoparticles ?? []) {
+      if (!affected(particle.id)) continue
       const applied = (design.nanoparticle_connection_versions ?? []).filter(v => v.nanoparticle_id === particle.id && v.applied)
       if (applied.length !== 1) continue
       const version = applied[0]
       const conjugation = (design.nanoparticle_conjugations ?? []).find(c => c.nanoparticle_id === particle.id)
       const record = conjugation?.surface_strands?.find(r => r.strand_id === version.strand_id)
-      const ohNucs = geometry.filter(n => n.overhang_id === version.overhang_id)
+      const ohNucs = geometryByOverhang.get(version.overhang_id) ?? []
       const tip = ohNucs.find(n => n.is_five_prime || n.is_three_prime) ?? ohNucs[0]
       const rootNuc = tip && ohNucs.reduce((best, n) =>
         Math.abs((n.bp_index ?? 0) - (tip.bp_index ?? 0)) > Math.abs((best.bp_index ?? 0) - (tip.bp_index ?? 0)) ? n : best, tip)
@@ -145,7 +176,7 @@ export function initNanoparticleSubsystem({ scene, store, controls, camera, canv
           'Nanoparticle movement requires its exact saved native backbone attachment; reapply the connection')
       }
       const jointPoint = new THREE.Vector3(...attachment).applyMatrix4(poseMatrix(particle))
-      const handleNucs = geometry.filter(n => n.strand_id === version.strand_id)
+      const handleNucs = geometryByStrand.get(version.strand_id) ?? []
       const handleJointNuc = handleNucs.find(n => conjugation.attach_end === '3p' ? n.is_three_prime : n.is_five_prime)
       if (handleJointNuc?.backbone_position?.length !== 3 || !handleJointNuc.backbone_position.every(Number.isFinite)) {
         placementIntegrityFailure(handleJointNuc ?? { strand_id: version.strand_id }, 'backbone_position', null,
@@ -162,9 +193,11 @@ export function initNanoparticleSubsystem({ scene, store, controls, camera, canv
     }
     for (const conjugation of design?.nanoparticle_conjugations ?? []) {
       const particle = particlesById.get(conjugation.nanoparticle_id); if (!particle?.visible) continue
+      if (!affected(particle.id)) continue
       const matrix = poseMatrix(particle), radius = particle.diameter_nm / 2
       for (const record of conjugation.surface_strands ?? []) {
-        const { sulfur, dna, dir } = nanoparticleSurfaceConnector(particle, conjugation, record, geometry)
+        const { sulfur, dna, dir } = nanoparticleSurfaceConnector(particle, conjugation, record,
+          geometryByStrand.get(record.strand_id) ?? [])
         const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([sulfur, dna]), new THREE.LineBasicMaterial({ color: 0x66c7ff }))
         line.userData = { nanoparticleId: particle.id, strandId: record.strand_id,
           sulfurPosition: sulfur.toArray(), backbonePosition: dna.toArray(),
@@ -175,7 +208,7 @@ export function initNanoparticleSubsystem({ scene, store, controls, camera, canv
           const t = i / steps, isSulfur = i === 0
           const atom = new THREE.Mesh(new THREE.SphereGeometry(isSulfur ? .18 : .12, 10, 7), new THREE.MeshStandardMaterial({ color: isSulfur ? 0xffd43b : (conjugation.scheme.includes('peg') && i % 3 === 0 ? 0xff4040 : 0x777777) }))
           atom.name = isSulfur ? `np-thiol-sulfur:${record.strand_id}` : `np-linker-atom:${record.strand_id}:${i}`
-          atom.position.lerpVectors(sulfur, dna, t); atom.userData = { element: isSulfur ? 'S' : (conjugation.scheme.includes('peg') && i % 3 === 0 ? 'O' : 'C'), strandId: record.strand_id }
+          atom.position.lerpVectors(sulfur, dna, t); atom.userData = { nanoparticleId: particle.id, element: isSulfur ? 'S' : (conjugation.scheme.includes('peg') && i % 3 === 0 ? 'O' : 'C'), strandId: record.strand_id }
           atomPositions.push(atom.position.clone()); linkerAtomRoot.add(atom)
         }
         const surfaceInside = dir.clone().multiplyScalar(Math.max(0, radius - .22)).applyMatrix4(matrix)
@@ -183,7 +216,7 @@ export function initNanoparticleSubsystem({ scene, store, controls, camera, canv
         for (let i = 1; i < atomPositions.length; i++) bondPoints.push(atomPositions[i - 1], atomPositions[i])
         const bonds = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(bondPoints), new THREE.LineBasicMaterial({ color: 0xd8d8d8 }))
         bonds.name = `np-thiol-linker-bonds:${record.strand_id}`
-        bonds.userData = { strandId: record.strand_id, surfaceAttachment: true }
+        bonds.userData = { nanoparticleId: particle.id, strandId: record.strand_id, surfaceAttachment: true }
         linkerAtomRoot.add(bonds)
       }
     }
@@ -424,7 +457,8 @@ export function initNanoparticleSubsystem({ scene, store, controls, camera, canv
     if (externalView) return
     // Persisted metadata and identical geometry responses must retain the PDB
     // prototype and compiled materials. Actual placement/topology edits rebuild.
-    if (nanoparticleRenderInputsChanged(next, prev)) rebuild()
+    const changed = changedNanoparticleIds(next, prev)
+    if (changed.size) rebuild(changed)
     else if (next.selection !== prev.selection
         || next.translateRotateActive !== prev.translateRotateActive) syncSelection()
   })

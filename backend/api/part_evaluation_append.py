@@ -60,6 +60,9 @@ def append_features(source, request, header, executor, dependencies, *, metadata
     Combined coating creation/deletion publishes no intermediate state. Existing
     prefix execution and new rows share one cumulative recovery budget.
     """
+    if 'attachment_recording_version' in header:
+        from backend.api.part_attachment_append import append_live_attachment
+        return append_live_attachment(source, request, header, executor, metadata=metadata)
     if request.kind in EXTRUSIONS:
         if (type(header.get("extrusion_recording_version")) is not int
                 or header["extrusion_recording_version"] != 1
@@ -108,6 +111,17 @@ def append_features(source, request, header, executor, dependencies, *, metadata
         nonlocal last
         last = prefix.execute(executor, kind, current, params)
         return last
+
+    if request.kind == 'nanoparticle-attach-overhang':
+        def resume_proof():
+            nonlocal last
+            from backend.api.part_attachment_preparation import resume
+            restored = resume(source, executor)
+            if restored is None:
+                return None
+            last, count, prefix.log = restored
+            return last, count
+        run.resume_prefix = resume_proof
 
     proof = assess_part_history(source, execute=run, dependencies=dependencies)
     if proof["status"] not in {"verified", "reproduced_import"}:

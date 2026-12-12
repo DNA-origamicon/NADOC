@@ -224,7 +224,7 @@ export function initNanoparticleConjugateManager({ api, store } = {}) {
       if (!selectedOverhang) list.querySelectorAll('.ohc-list-row').forEach(r => r.classList.remove('is-selected'))
       handleReady = false; apply.disabled = true
       createHandle.disabled = !/^[ACGT]{1,500}$/.test(sequence.value)
-      status.textContent = createHandle.disabled && sequence.value ? 'Enter 1–500 DNA bases (A, C, G, T).' : selectedOverhang ? 'Apply will assign the complementary sequence to the selected overhang and attach the handle.' : 'Standalone handle: no overhang binding will be created.'
+      status.textContent = createHandle.disabled && sequence.value ? 'Enter 1–500 DNA bases (A, C, G, T).' : 'Apply creates strands on the nanoparticle. Use Attach to overhang later to connect them.'
       summary()
     }
     sequence.oninput = editedSequence

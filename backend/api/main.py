@@ -368,6 +368,10 @@ async def lifespan(app: FastAPI):
     library_events.start(_WORKSPACE_DIR)
     # Restore any cached in-progress document, then start the autosave thread.
     session_cache.start(_WORKSPACE_DIR)
+    # Import numerical code once in a source-free attachment worker. Picker
+    # preparation only reserves this process; it never reconstructs a part.
+    from backend.api.nanoparticle_attachment_warmup import prime as prime_attachment_worker
+    prime_attachment_worker()
     # Resume any NAMD jobs interrupted by a previous shutdown, then keep watching.
     md_supervisor = asyncio.create_task(_md_supervisor_loop())
     # Connect RunPod from the stored key ($RUNPOD_API_KEY / ~/.runpod_key). Backgrounded:
@@ -388,6 +392,8 @@ async def lifespan(app: FastAPI):
     from backend.api.vr_lifecycle import shutdown as shutdown_vr
     await asyncio.to_thread(shutdown_vr)
     await asyncio.to_thread(shutdown_tours)
+    from backend.api.nanoparticle_attachment_warmup import shutdown as shutdown_attachment_warmup
+    await asyncio.to_thread(shutdown_attachment_warmup)
     from backend.api.corner_background import shutdown as shutdown_corners
     await asyncio.to_thread(shutdown_corners)
     runpod_connect.cancel()

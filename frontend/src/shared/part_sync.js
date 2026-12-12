@@ -1,3 +1,4 @@
+import { waitForPartRefresh } from './part_refresh_ownership.js'
 /** Server invalidations also reach other browsers and headless/API writers. */
 export function initPartSync({ getDocId, getDesignId, getRevision, resetRevision, refresh,
   onError = console.warn, EventSourceClass = globalThis.EventSource }) {
@@ -13,6 +14,8 @@ export function initPartSync({ getDocId, getDesignId, getRevision, resetRevision
         receipt = pending
         pending = null
         if (receipt.design_id !== getDesignId()) continue
+        await waitForPartRefresh(requestedDoc, receipt.design_id)
+        if (disposed || requestedDoc !== doc || receipt.design_id !== getDesignId()) return
         const changedOwner = (owner !== null && owner !== receipt.owner_id)
           || (owner === null && receipt.revision < (getRevision() ?? -1))
         owner = receipt.owner_id

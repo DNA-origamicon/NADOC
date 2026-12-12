@@ -147,3 +147,39 @@ def test_blocked_full_extension_falls_back_to_shorter_feasible_pose():
     )
     assert result
     assert result[0]["nearest_anchor_nm"] == pytest.approx(2.5, abs=3e-5)
+
+
+def test_extended_pose_reuses_exact_rotations_without_merging_perturbations(monkeypatch):
+    original = solver.Rotation
+    calls = []
+
+    class CountRotations:
+        from_matrix = staticmethod(original.from_matrix)
+        random = staticmethod(original.random)
+
+        @staticmethod
+        def from_rotvec(value):
+            calls.append(tuple(value))
+            return original.from_rotvec(value)
+
+    def minimize(fun, x, *, constraints, **kwargs):
+        fun(x)
+        constraints[0]['fun'](x)
+        count = len(calls)
+        fun(x.copy())
+        constraints[0]['fun'](x.copy())
+        assert len(calls) == count
+        changed = x.copy()
+        changed[0] += 1e-8
+        fun(changed)
+        assert len(calls) > count
+        return SimpleNamespace(x=x, success=True)
+
+    monkeypatch.setattr(solver, 'Rotation', CountRotations)
+    monkeypatch.setattr(solver, 'minimize', minimize)
+    for _ in range(2):
+        calls.clear()
+        result = solver.distal_poses(np.eye(4), [[1, 0, 0]], [[0, 0, 0]], [2],
+            starts=1, bundle_clearance=lambda p: float(p[2, 3]),
+            pose_constraints=lambda p: [1.0])
+        assert result and calls  # cache belongs to this solve only

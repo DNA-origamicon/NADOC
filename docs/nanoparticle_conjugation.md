@@ -147,50 +147,102 @@ Focused coverage lives in:
 - `frontend/src/ui/nanoparticle_conjugate_logic.test.js`; and
 - `frontend/e2e/nanoparticle*.spec.js`.
 
-### Automatic distal placement
+### Automatic attachment placement
 
-A design may contain multiple uncoated gold nanoparticles and their conjugation
-layers. Fitting selects one particle's graft layer and up to four of its anchors;
-other particles, their bound DNA and their coronas remain stationary obstacles.
-Ownership checks still cover the complete document: duplicate target/handle
-ownership, unowned duplexes and multiple graft layers on one particle are refused.
-The 128-version and total geometry-work limits remain document-wide.
+Attach to Overhang and applying a saved numerical connection now seek the first
+valid rigid placement, rather than optimizing maximum distance and clearance.
+Conjugate Manager Apply creates the conjugate strands; attachment is a separate
+action. All existing applied links participate in a new attachment solve.
 
-Apply in Conjugate Manager, Attach to Overhang, and applying a saved connection
-version use the shared distal-placement kernel. It maximizes the minimum
-covalent-root-to-particle-center distance over all applied attachments, then
-maximizes the nearest surrounding DNA surface gap within 0.00002 nm of the best
-sampled distal distance. Root bonds and rigid duplexes are preserved. Core,
-duplex/host, duplex/corona and mutual duplex contacts constrain the search;
-failed placement leaves the source unchanged. Clearance uses nucleotide landmarks
-with a 0.25 nm envelope, not an atomistic force field or simulation qualification.
+The placement collision model uses a sphere for the NP and conservative finite
+capsules around strand landmarks. Nearby envelopes are subdivided to avoid
+rejecting valid joints merely because a long cylinder is too broad. Excluded
+volume covers the NP versus stationary strands/proteins/other particles, and the
+moving duplexes versus their stationary obstacles, free corona, NP and each other.
+Only the selected covalent host gets the existing near-root contact exemption.
+These volumes describe authoring geometry, not an atomistic energy calculation.
 
-Explicit fixed-center generator fits keep their center and solve the remaining
-orientation constraints. Native generators select roots near each particle’s
-transverse station as well as its axial station, preventing a corner attachment
-from being pulled through the host bundle. Already-feasible fixed-center poses
-need no further search because both distance objectives are constant there. Unapply, rename and manual Move/Rotate do not trigger this
-automatic placement. New saved-version applications refresh restored free carriers at the current
-particle pose before measuring their graft joints and record a numerical engine
-pin; historical topology-only application commands retain their recorded behavior.
-The fitting engine fingerprint still protects historical numerical results: this
-change does not silently migrate features authored under an older engine.
+A single link first tries analytic rigid placements. Two links first use the
+intersection circle of their tether spheres, clipped by root-direction bands.
+If a two-link proposal has clear duplexes but its NP sphere intersects a static
+capsule, a contact correction rotates the NP about the line through its two
+world graft points. Both grafts remain fixed. The NP center follows a circle;
+its distance from the current capsule contact gives an algebraic angle at the
+exclusion boundary, with a small interior clearance margin. The contact can
+change during rotation, so every proposal is checked against all collision
+classes, with at most four corrections before fallback. This shortcut does not
+apply to fixed-center placement or other link counts.
+Nearby strand capsules are queried through a spatial index. When these exact
+proposals still overlap obstacles, the least-penetrating starts seed a bounded
+rigid solve with analytic closure and root-direction Jacobians. Other link
+counts use that general solve directly. Collision polishing uses the prepared
+capsules; if exact closure reopens a collision, one additional bounded correction
+is permitted. Both closure and clearance must pass before acceptance. There is no
+maximum-distance or clearance refinement after a valid pose is found. Exhausting
+the bounded solve reports that no placement was found, not that none exists.
 
-The bounded deterministic multistart search returns a feasible sampled optimum,
-not a proof of the global maximum. Dense or incompatible graft/anchor layouts can
-fail without committing a partial connection. Exact molecular-clearance results
-are memoized within each search (128 poses, no rounding or reuse across edits).
-Once a feasible solution reaches the geometric distance upper bound, remaining
-starts optimize clearance directly in the same distal band. Optimizer convergence
-uses 1e-8; the independent closure, contact and covalent-root acceptance thresholds
-are unchanged. For a single tether, the fully extended center is constructed
-exactly from the graft rotation; only rotation and clearance need numerical
-optimization. If full extension is obstructed, the general solver remains the
-fallback. General searches first spend at most 100 iterations on every start;
-if none yields a feasible placement, a recovery pass retains the original
-500-iteration distance / 200-iteration clearance budgets. Clearance refinement
-still follows accepted distance searches. History replay executes the recorded
-operations. The bounded search can select a different feasible local optimum.
+Root bond lengths, rigid duplex geometry, ownership, sequence and fixed-center
+constraints remain enforced. The native emitted geometry is checked before
+publication, and failed operations leave the source unchanged. Existing saved
+numerical features keep their original engine pins and execute through the
+registered exact-source archive; the new algorithm applies to new operations.
+No history is silently repinned to a different placement algorithm.
+
+The collision scope does not establish free-corona clearance against every
+stationary strand or protein. Automatic free-corona phase handling can also
+differ from rigid virtual transport, so the final native emitted-point checks
+remain necessary. Protein coatings retain the existing stationary-obstacle
+assumption; moving-coating semantics are not qualified by these benchmarks.
+
+The current target is one second for worker preparation after selecting Attach
+to Overhang, followed by one second from overhang selection to complete feature
+resolution and a drawn, responsive scene. Prepared work is bound to the exact
+document, revision and NP; stale preparation cannot authorize a changed source.
+The ordinary recorded command, root/link checks, native geometry verification
+and atomic Undo commit remain in use. Attachment sends a native geometry update
+and waits for completion directly instead of sleeping between status polls.
+
+December 12 stage22 hardware samples on unchanged Plasmonic measured 1.610 s and
+1.820 s from overhang selection through the ordinary selection controller and UI
+attachment handler to completion, for first attachment and adding a second link
+respectively. The timed selection was invoked through those application paths;
+only the following next-input probe used physical pointer input.
+Browser-observed prepared readiness was 1086 ms and 970 ms.
+The first sample's worker/browser wall-clock correlation drifted substantially;
+its exact worker-ready estimate is unusable. The browser completion stopwatch
+uses its monotonic clock and is unaffected. Both cases passed the full native
+display comparison, independent 15-command
+replay and a physical next-picker input. First attachment also passed native
+Undo/Redo, last-feature Revert/Undo and sequence-label positions. The stopwatch
+includes the complete native CPU draw and next browser
+presentation opportunity; it is not a GPU completion fence. These are single
+samples, not percentile guarantees. Immediate overhang selection and consecutive
+authored operations remain to qualify. The one-second click target is still unmet;
+evidence is under `.development-artifacts/np-one-second/22-summary.json`.
+The synchronous post-stop
+display audit delays the test's next physical input; its time is reported separately.
+Stage22 supersedes the stage20 qualification checkpoint, and final isolated smoke
+passed 29/29, including console/render, Close Session and assembly exit checks.
+The user accepted this result and authorized commit, pull, conflict resolution and
+push; this note records that authorization, not completion of those steps.
+
+The second attachment used 17 analytic proposals and one algebraic contact
+correction, with 18 global clearance queries and no general collision polishing.
+A paired warmed numerical-only probe of the same input, changing only whether
+the contact shortcut is available, measured 433 ms without it and 85 ms with it;
+global queries fell from 74 to 18 and contact derivative evaluations from 126 to
+zero. The app's numerical iterator measured 136 ms. Full native emission and
+other worker stages remain outside these numerical-only figures. The previous
+stage20 app samples were 1.684 s and 2.820 s; stage22 also includes previously
+pending inactive-overlay and duplicate-footprint changes, so that whole app
+difference is not an isolated measurement of the algebraic correction. The overlay
+changes' isolated timing benefit was not measured.
+Earlier results in
+`incremental-editing/12-summary.json` used an extra-frame completion observer
+and are not directly comparable with this stopwatch.
+
+The following timings describe earlier distal-optimization implementations, not
+measurements of the new first-feasible path:
 
 On the 20 nm, 63-handle `Plasmonic_test.nadoc` inputs, complete backend append
 evaluations fell from about 42 to 8 seconds for the first attachment and 83 to

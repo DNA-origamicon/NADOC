@@ -118,6 +118,24 @@ describe('buildStapleColorMap', () => {
     expect(m2.get('A')).toBe(m1.get('A'))   // both slot 0, but independently pinned
     expect(m2.get('B')).toBe(m1.get('B'))
   })
+
+  it('retains existing colours while new connected strands use the current crossover graph', () => {
+    const at = (id, helix) => ({ ...strand(id), domains: [
+      { helix_id: helix, start_bp: 0, end_bp: 4, direction: 'FORWARD' },
+    ] })
+    const A = at('A', 'a'), B = at('B', 'b'), C = at('C', 'c')
+    const design = { id: 'new-connected', strands: [A, B], crossovers: [] }
+    const initial = buildStapleColorMap(geomFor([A, B]), design)
+    const joined = { ...design, strands: [C, B, A], crossovers: [{
+      half_a: { helix_id: 'c', index: 4, strand: 'FORWARD' },
+      half_b: { helix_id: 'b', index: 0, strand: 'FORWARD' },
+    }] }
+    const result = buildStapleColorMap(geomFor(joined.strands), joined)
+    expect([...result]).toEqual([['C', STAPLE_PALETTE[1]], ['B', initial.get('B')], ['A', initial.get('A')]])
+    const detached = { ...joined, crossovers: [], strands: [A, C, B] }
+    expect([...buildStapleColorMap(geomFor([C, A]), detached)])
+      .toEqual([['C', result.get('C')], ['A', initial.get('A')]])
+  })
 })
 
 // ── buildClusterColorLookup ───────────────────────────────────────────────────

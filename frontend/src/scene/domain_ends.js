@@ -371,22 +371,33 @@ export function initDomainEnds(scene, camera, canvas, {
 
   // ── Rebuild ──────────────────────────────────────────────────────────────────
 
-  function _rebuild(design, helixAxes) {
-    for (const e of _ends) {
-      e.ringMesh.material.dispose()
-      e.hitMesh.material.dispose()
-      if (e.labelSprite) {
-        e.labelSprite.material.map?.dispose()
-        e.labelSprite.material.dispose()
-        _group.remove(e.labelSprite)
-      }
-      _group.remove(e.ringMesh)
-      _group.remove(e.hitMesh)
+  function _disposeEnd(e) {
+    e.ringMesh.material.dispose()
+    e.hitMesh.material.dispose()
+    if (e.labelSprite) {
+      e.labelSprite.material.map?.dispose()
+      e.labelSprite.material.dispose()
+      _group.remove(e.labelSprite)
     }
+    _group.remove(e.ringMesh)
+    _group.remove(e.hitMesh)
+  }
+
+  function _rebuild(design, helixAxes, reuseResources = false) {
+    // Native attachment changes a few end poses. Keep each retained end's
+    // GPU objects and label texture, while recomputing exact owners and bases.
+    const retained = reuseResources
+      ? new Map(_ends.map(e => [JSON.stringify([e.helixId, e.diskBp, e.helixLabel]), e]))
+      : new Map()
+    if (!reuseResources) for (const e of _ends) _disposeEnd(e)
     _ends = []; _cbEnds.clear()
     _hoveredIdx = -1; _pendingIdx = -1; _pendingPos = null
+    _pendingRightIdx = -1; _pendingRightPos = null
 
-    if (!design?.helices?.length) return
+    if (!design?.helices?.length) {
+      for (const e of retained.values()) _disposeEnd(e)
+      return
+    }
 
     const helixById  = new Map(design.helices.map(h => [h.id, h]))
     const showLabels = store.getState().showHelixLabels
@@ -399,25 +410,33 @@ export function initDomainEnds(scene, camera, canvas, {
 
       const plane    = _planeFromHelixId(rec.helixId)
       const offsetNm = _offsetFromPos(pose.diskPos, plane)
+      const key = JSON.stringify([rec.helixId, rec.diskBp, rec.helixLabel])
+      const previous = retained.get(key)
+      retained.delete(key)
 
       // Ring mesh
-      const ringMat = new THREE.MeshBasicMaterial({
+      const ringMat = previous?.ringMesh.material ?? new THREE.MeshBasicMaterial({
         color: RING_COLOR, transparent: true, opacity: 0,
         side: THREE.DoubleSide, depthWrite: false,
       })
-      const ringMesh = new THREE.Mesh(_ringGeo, ringMat)
+      const ringMesh = previous?.ringMesh ?? new THREE.Mesh(_ringGeo, ringMat)
+      ringMat.opacity = 0
+      ringMesh.visible = true
       ringMesh.position.copy(pose.diskPos)
       ringMesh.quaternion.copy(pose.quat)
 
       // Hit mesh
-      const hitMat = new THREE.MeshBasicMaterial({
+      const hitMat = previous?.hitMesh.material ?? new THREE.MeshBasicMaterial({
         transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false,
       })
-      const hitMesh = new THREE.Mesh(_hitGeo, hitMat)
+      const hitMesh = previous?.hitMesh ?? new THREE.Mesh(_hitGeo, hitMat)
+      hitMat.opacity = 0
+      hitMesh.visible = true
       hitMesh.position.copy(pose.diskPos)
       hitMesh.quaternion.copy(pose.quat)
 
-      const labelSprite = _makeNumberSprite(rec.helixLabel)
+      const labelSprite = previous?.labelSprite ?? _makeNumberSprite(rec.helixLabel)
+      labelSprite.visible = true
       labelSprite.position.copy(pose.labelPos)
       labelSprite.material.depthTest = false
       labelSprite.renderOrder = 5
@@ -439,6 +458,7 @@ export function initDomainEnds(scene, camera, canvas, {
         _cbPos: null, _cbLabelPos: null, _cbQuat: null,
       })
     }
+    for (const e of retained.values()) _disposeEnd(e)
   }
 
   // ── Hover / click ─────────────────────────────────────────────────────────────
@@ -585,7 +605,9 @@ export function initDomainEnds(scene, camera, canvas, {
               return nh && ph.length_bp === nh.length_bp && ph.bp_start === nh.bp_start
             })) return
       }
-      _rebuild(newState.currentDesign, newState.currentHelixAxes)
+      const nativeAttachment = newState.nativeAttachmentUpdate?.design === newState.currentDesign
+        && newState.nativeAttachmentUpdate?.geometry === newState.currentGeometry
+      _rebuild(newState.currentDesign, newState.currentHelixAxes, nativeAttachment)
       getUnfoldView?.()?.reapplyIfActive()
     } else if (
       newState.toolFilters     !== prevState.toolFilters ||

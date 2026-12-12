@@ -91,6 +91,10 @@ export function initSequenceOverlay(scene, storeRef) {
   let _debugPanel   = null
   let _lastStats    = null
   let _instanceData = null   // per-instance unfold data
+  let _dirty = true
+  let _builtGeometry = null
+  let _displayOffsets = null
+  let _disposed = false
 
   // ── Debug panel ─────────────────────────────────────────────────────────────
 
@@ -147,7 +151,8 @@ export function initSequenceOverlay(scene, storeRef) {
     if (!_group) return
     scene.remove(_group)
     _group.traverse(obj => {
-      if (obj.geometry) obj.geometry.dispose()
+      if (obj.geometry && obj.geometry !== GEO_PLANE) obj.geometry.dispose()
+      if (obj.isInstancedMesh) obj.dispose()
       if (obj.material) {
         if (obj.material.map) obj.material.map.dispose()
         obj.material.dispose()
@@ -159,7 +164,11 @@ export function initSequenceOverlay(scene, storeRef) {
   }
 
   function dispose() {
+    _disposed = true
+    unsubscribe()
     _disposeGroup()
+    _displayOffsets = null
+    _builtGeometry = null
     if (_debugPanel) { _debugPanel.remove(); _debugPanel = null }
   }
 
@@ -307,8 +316,26 @@ export function initSequenceOverlay(scene, storeRef) {
   function orientToCamera(_camera) {}
 
   function setVisible(visible) {
-    _visible = visible
-    if (_group) _group.visible = visible
+    if (_disposed) return
+    _visible = !!visible
+    if (_visible) ensureCurrent()
+    if (_group) _group.visible = _visible
+  }
+
+  function offsetsMatch(state) {
+    return _displayOffsets?.geometry === state.currentGeometry
+      && _displayOffsets.axes === state.currentHelixAxes
+      && _displayOffsets.designId === state.currentDesign?.id
+  }
+
+  function ensureCurrent() {
+    if (!_dirty) return
+    const state = storeRef.getState()
+    if (!offsetsMatch(state)) _displayOffsets = null
+    rebuild(state.currentGeometry, state.currentDesign, state.currentHelixAxes)
+    _builtGeometry = state.currentGeometry
+    _dirty = false
+    if (_displayOffsets) applyOffsets(_displayOffsets)
   }
 
   /**
@@ -322,6 +349,18 @@ export function initSequenceOverlay(scene, storeRef) {
    *   If omitted, falls back to the stored geometry position in each _instanceData entry.
    */
   function applyUnfoldOffsets(helixOffsets, t, straightPosMap) {
+    if (_disposed) return
+    const state = storeRef.getState()
+    // The view controllers subscribe before this overlay. Retain their latest
+    // layout even while hidden, and apply it after any deferred label rebuild.
+    _displayOffsets = { helixOffsets, t, straightPosMap,
+      geometry: state.currentGeometry, axes: state.currentHelixAxes,
+      designId: state.currentDesign?.id }
+    if (!_visible || _dirty || _builtGeometry !== state.currentGeometry) return
+    applyOffsets(_displayOffsets)
+  }
+
+  function applyOffsets({ helixOffsets, t, straightPosMap }) {
     if (!_letterMeshes || !_instanceData) return
 
     // Build a letter → mesh lookup.
@@ -362,17 +401,18 @@ export function initSequenceOverlay(scene, storeRef) {
 
   // ── Store subscription ──────────────────────────────────────────────────────
 
-  storeRef.subscribe((newState, prevState) => {
+  const unsubscribe = storeRef.subscribe((newState, prevState) => {
     const geomChanged  = newState.currentGeometry  !== prevState.currentGeometry
     const axesChanged  = newState.currentHelixAxes !== prevState.currentHelixAxes
     const designChanged= newState.currentDesign    !== prevState.currentDesign
     if (geomChanged || axesChanged || designChanged) {
-      rebuild(newState.currentGeometry, newState.currentDesign, newState.currentHelixAxes)
+      _dirty = true
+      if (!offsetsMatch(newState)) _displayOffsets = null
     }
 
     if (newState.showSequences !== prevState.showSequences) {
       setVisible(newState.showSequences)
-    }
+    } else if (_visible) ensureCurrent()
 
     const showDebug = newState.showSequences && newState.debugOverlayActive
     const wasDebug  = prevState.showSequences && prevState.debugOverlayActive
@@ -381,6 +421,8 @@ export function initSequenceOverlay(scene, storeRef) {
       _updateDebugPanel(showDebug)
     }
   })
+
+  setVisible(storeRef.getState().showSequences)
 
   return { setVisible, orientToCamera, applyUnfoldOffsets, dispose }
 }

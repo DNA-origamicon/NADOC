@@ -64,6 +64,10 @@ def attachment_candidates(design, nanoparticle_id, overhang_id, strand_id=None):
     return candidates
 
 
+from backend.core.overhang_root_cache import root_cache_scope
+
+
+@root_cache_scope
 def attach_nanoparticle(
     design,
     nanoparticle_id,
@@ -329,7 +333,9 @@ def attach_nanoparticle(
                 checked_geometry=checked_geometry)
             geometry = (checked_geometry['nucleotides']
                         if checked_geometry.get('design') is out else obstacle_geometry(out))
-            clearance = particle_clearance(out, geometry, nanoparticle_id)
+            clearance = (checked_geometry['clearance_nm']
+                         if checked_geometry.get('design') is out
+                         else particle_clearance(out, geometry, nanoparticle_id))
             warnings = []
             if clearance < -1e-6:
                 warnings.append(

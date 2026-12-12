@@ -121,6 +121,7 @@ runs/
 # ── Literature and large binary assets ───────────────────────────────────────
 Literature/
 *.zip
+!backend/engine_archives/np-fitting-9e0cfc968b147.zip
 *.tar.gz
 *.tgz
 

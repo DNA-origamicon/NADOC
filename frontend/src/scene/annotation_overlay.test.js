@@ -41,6 +41,38 @@ const callout = id => container.querySelector(`[data-annotation-id="${id}"]`)
 const highlight = id => scene.getObjectByName(`Annotation highlight ${id}`)
 
 describe('annotation overlay', () => {
+  it('skips empty or hidden annotation layout, cleans removals, and resumes with the latest live positions', () => {
+    overlay.dispose()
+    const getViewport = vi.fn(() => VIEW), getEntries = vi.fn(() => entries), getOccluders = vi.fn(() => [])
+    overlay = initAnnotationOverlay({ container, scene, controller, getCamera: () => camera,
+      getEntries, getOccluders, getDesign: () => ({}), getViewport })
+    overlay.update(); overlay.update()
+    expect(getViewport).not.toHaveBeenCalled()
+    expect(getEntries).not.toHaveBeenCalled()
+    expect(getOccluders).not.toHaveBeenCalled()
+    const a = controller.add({ text: 'Live', highlight: true, refs: [{ kind: 'strand', id: 's1' }] })
+    overlay.update()
+    expect(getViewport).toHaveBeenCalledTimes(1)
+    expect(highlight(a.id)).toBeTruthy()
+    controller.update(a.id, { visible: false }); overlay.update()
+    expect(callout(a.id).hidden).toBe(true)
+    expect(getViewport).toHaveBeenCalledTimes(1)
+    entries = [mk(nuc('s1', 'h0', 0), 8)]
+    controller.update(a.id, { visible: true }); overlay.update()
+    expect([...highlight(a.id).geometry.attributes.position.array]).toEqual([8, 0, 0])
+    expect(getViewport).toHaveBeenCalledTimes(2)
+    controller.remove(a.id); overlay.update(); overlay.update()
+    expect(callout(a.id)).toBeNull()
+    expect(highlight(a.id)).toBeUndefined()
+    expect(scene.getObjectByName(`Annotation glow ${a.id}`)).toBeUndefined()
+    expect(getViewport).toHaveBeenCalledTimes(2)
+    expect(getEntries).toHaveBeenCalledTimes(2)
+    const b = controller.add({ text: 'Fresh', refs: [{ kind: 'strand', id: 's1' }] })
+    entries[0].pos.x = 9
+    overlay.update()
+    expect([...highlight(b.id).geometry.attributes.position.array]).toEqual([9, 0, 0])
+  })
+
   it('uses cluster glow geometry, configurable style and live target positions', () => {
     const a = controller.add({ text: 'Glow', highlight: true, glowColor: '#00ff00', glowIntensity: 1.5,
       refs: [{ kind: 'strand', id: 's1' }] })

@@ -27,6 +27,7 @@ def publish_replacement(session, candidate, *, publication_permit=None, atom_cop
 
     before = session.design
     immutable = is_immutable(before) or is_immutable(candidate)
+    occupancy = None
     # Publication chokepoint: no mutable candidate may add a second base to any
     # (helix, bp, direction) slot. Sealed revisions are never decoded in the parent
     # (immutable host invariant); that gated path is parked (re-plan R3) and must
@@ -34,7 +35,15 @@ def publish_replacement(session, candidate, *, publication_permit=None, atom_cop
     if not immutable:
         from backend.api.assembly_edit_context import stamp_features
         stamp_features(before, candidate)
-        state._assert_occupancy(candidate, before)
+        from backend.api.part_occupancy_state import prepare
+        try:
+            occupancy = prepare(session, candidate)
+        except ValueError:
+            # Duplicate identities are handled by native structural checks;
+            # never collapse them into an incremental ownership projection.
+            occupancy = None
+        state._assert_occupancy(candidate, before,
+                                occupancy_result=occupancy.conflicts if occupancy else None)
     if immutable and checked is None:
         from fastapi import HTTPException
         raise HTTPException(409, detail={"code": "immutable_publication_scope", "detail": "Immutable content requires a registered publication permit"})
@@ -61,8 +70,12 @@ def publish_replacement(session, candidate, *, publication_permit=None, atom_cop
             if session.revision != revision + 1 or doc_context.current_request_revision() != session.revision:
                 raise RuntimeError("Registered publication did not assign exactly one revision")
             permits.consume_publication(publication_permit, checked)
+        if occupancy is not None:
+            occupancy.adopt(session)
         return session.revision
     except BaseException:
+        from backend.api.part_validation_state import invalidate
+        invalidate(session)
         session.design = before
         session.history.clear()
         session.history.extend(history)

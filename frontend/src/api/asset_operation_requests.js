@@ -1,6 +1,7 @@
 import { quietHistoryRequest } from './history_request_policy.js'
 import { assetOperationIssue } from './asset_operation_error.js'
 import { attributeFailure } from '../features/feature_history_failure.js'
+import { holdPartRefresh } from '../shared/part_refresh_ownership.js'
 
 /** Ordinary asset commands and history edits share the existing recipe jobs. */
 export function createAssetOperationRequests({ store, request, transport, getDocId, currentRevision,
@@ -23,7 +24,7 @@ export function createAssetOperationRequests({ store, request, transport, getDoc
       && !design?.loadouts?.find(item => item.id === context.loadoutId)?.protected
   }
   const discard = operation => {
-    if (operation.jobId && !operation.publishing)
+    if (operation.jobId && (!operation.publishing || operation.waitingToPublish))
       Promise.resolve(transport.cancel(operation.jobId, { context: operation.context })).catch(() => {})
   }
   function guard(context) {
@@ -66,7 +67,45 @@ export function createAssetOperationRequests({ store, request, transport, getDoc
     return { ...result, ...(operation.generation ? { generation: operation.generation } : {}),
       ...(operation.append?.nanoparticle_id ? { nanoparticle_id: operation.append.nanoparticle_id } : {}) }
   }
-  async function run(start, { label = 'Updating nanoparticle', context, featureId, background = false } = {}) {
+  async function completeAttachment(operation) {
+    operation.releaseRefresh = holdPartRefresh(operation.context.docId, operation.context.designId)
+    operation.publishing = true
+    operation.waitingToPublish = true
+    while (true) {
+      check(operation)
+      let response
+      try { response = await transport.completeAttachment(operation.jobId, { context: operation.context }) }
+      catch (error) {
+        if ([403, 404, 409, 410, 413, 422, 429].includes(error.status)) {
+          operation.publishing = false
+          throw error
+        }
+        // The same known job resolves a lost reply; never resubmit the intent.
+        operation.waitingToPublish = false
+        return refresh(operation)
+      }
+      check(operation)
+      if (response.job_id !== operation.jobId || response.stale) {
+        if (response.status !== 'committed') operation.publishing = false
+        throw stale()
+      }
+      if (response.status === 'running') continue
+      operation.waitingToPublish = false
+      if (response.status === 'committed') {
+        operation.append = response.append
+        // An idempotent retry may carry only status/revision. The existing
+        // publication observer reconstructs its receipt before adoption.
+        if (response.design_id) operation.receipt = response
+        return refresh(operation)
+      }
+      operation.publishing = false
+      const detail = assetOperationIssue(response.result, response.source_busy)
+      throw Object.assign(new Error(detail.detail),
+        { detail: { assessment: response.result, feature_id: detail?.feature_id }, code: detail?.code })
+    }
+  }
+  async function run(start, { label = 'Updating nanoparticle', context, featureId, background = false,
+    progress = true, completionWait = false } = {}) {
     if (active) throw new Error('Finish or refresh the current asset operation first.')
     const initial = capture(), saveHold = context?.editorSaveHold ?? saves?.hold()
     const releaseSave = () => { if (!context?.editorSaveHold) saveHold?.release() }
@@ -101,8 +140,9 @@ export function createAssetOperationRequests({ store, request, transport, getDoc
         return started
       }
       if (started.source_revision !== context.revision) throw stale()
-      operation.view = showProgress({ title: label, background, cancel: () => { operation.cancelled = true; discard(operation) } })
-      operation.view.update('Regenerating from saved inputs…')
+      if (completionWait) return await completeAttachment(operation)
+      if (progress) operation.view = showProgress({ title: label, background, cancel: () => { operation.cancelled = true; discard(operation) } })
+      operation.view?.update('Regenerating from saved inputs…')
       let response
       do {
         check(operation)
@@ -119,7 +159,8 @@ export function createAssetOperationRequests({ store, request, transport, getDoc
       operation.append = response.result.append
       operation.generation = response.result.generation
       check(operation); operation.publishing = true
-      operation.view.update('Applying…', { committing: true })
+      operation.releaseRefresh = holdPartRefresh(context.docId, context.designId)
+      operation.view?.update('Applying…', { committing: true })
       try { operation.receipt = await transport.commit(operation.jobId, { context }) }
       catch (error) {
         if ([403, 404, 409, 410, 413, 422, 429].includes(error.status)) { operation.publishing = false; throw error }
@@ -128,6 +169,9 @@ export function createAssetOperationRequests({ store, request, transport, getDoc
       return await refresh(operation)
     } catch (error) {
       if (operation.publishing && !operation.cancelled && operationCurrent(operation)) {
+        // A lost publication reply still needs an explicit recovery action.
+        // This is an exceptional refresh prompt, not normal attachment progress.
+        operation.view ??= showProgress({ title: label, background: true, cancel: () => {} })
         const retry = async () => {
           try { await refresh(operation) }
           catch (next) { operation.view.update(next.message, { committing: true, refresh: retry }) }
@@ -136,6 +180,7 @@ export function createAssetOperationRequests({ store, request, transport, getDoc
       } else { discard(operation); operation.view?.close() }
       throw attributeFailure(error, context.source, featureId)
     } finally {
+      operation.releaseRefresh?.()
       if (!operation.publishing || operation.finished || operation.cancelled || !operationCurrent(operation)) {
         operation.unsubscribe?.(); events?.removeEventListener('nadoc:document-reset', operation.invalidate)
         if (active === operation) active = null
@@ -168,6 +213,7 @@ export function createAssetOperationRequests({ store, request, transport, getDoc
         const payload = typeof body === 'function' ? body(context) : body
         const result = await request(method, `${path}${path.includes('?') ? '&' : '?'}${query}`, payload, { docId: context.docId,
           protectedRetry: false, skipSimulationPrepare: true,
+          ...(options?.completionWait ? { interactive: true } : {}),
           onError: (status, detail) => { failure = Object.assign(new Error(typeof detail === 'string' ? detail : detail?.detail ?? 'Asset operation failed.'), { status, detail }) } })
         if (failure) throw failure
         return result

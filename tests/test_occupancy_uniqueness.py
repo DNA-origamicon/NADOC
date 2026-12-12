@@ -101,6 +101,7 @@ def test_existing_violation_requires_completely_collision_free_edit(document):
     domain = scaffold.domains[0]
     lo, hi = sorted((domain.start_bp, domain.end_bp))
     bad = _strand("old-import-overlap", domain.helix_id, lo, lo + 4, domain.direction)
+    state.load_design(None)  # Detach: same-ID load otherwise joins the live owner.
     state.load_design(design.copy_with(strands=[*design.strands, bad]))  # e.g. an old import
     assert occupancy_conflicts(state.get_or_404())[1] == 5
     before, revision = state.get_design_with_revision()

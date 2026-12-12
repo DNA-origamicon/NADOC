@@ -1,5 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import { initPartSync } from './part_sync.js'
+import { holdPartRefresh } from './part_refresh_ownership.js'
 
 const controllers = []
 afterEach(() => { controllers.splice(0).forEach(c => c.dispose()); vi.useRealTimers() })
@@ -32,6 +33,20 @@ it('refreshes an API edit without another browser broadcast and skips acknowledg
   await vi.advanceTimersByTimeAsync(150)
   expect(h.refresh).toHaveBeenCalledOnce()
   h.send(4)
+  await vi.advanceTimersByTimeAsync(150)
+  expect(h.refresh).toHaveBeenCalledOnce()
+})
+
+it('coalesces owned publication reads and still refreshes a newer external edit', async () => {
+  const h = setup(), release = holdPartRefresh('window-one', 'part')
+  h.send(4)
+  await vi.advanceTimersByTimeAsync(150)
+  expect(h.refresh).not.toHaveBeenCalled()
+  h.state.revision = 4
+  release()
+  await vi.advanceTimersByTimeAsync(1)
+  expect(h.refresh).not.toHaveBeenCalled()
+  h.send(5)
   await vi.advanceTimersByTimeAsync(150)
   expect(h.refresh).toHaveBeenCalledOnce()
 })

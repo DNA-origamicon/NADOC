@@ -23,6 +23,12 @@ export function createDisplayGeometry(scene) {
   root.name = 'designDisplay'
   scene?.add(root)
   const native = new Map(), bindings = new Map(), derived = new Map(), layers = new Map()
+  const helixKeys = new Map()
+  const derivedHelices = new Map()
+  const retain = (key, nuc) => {
+    if (!helixKeys.has(nuc.helix_id)) helixKeys.set(nuc.helix_id, new Set())
+    helixKeys.get(nuc.helix_id).add(key)
+  }
   let simulation = null, depth = 0, flushing = false, revision = 0
   const pending = new Set(), operations = new Map()
   let mutations = new Set()
@@ -35,20 +41,51 @@ export function createDisplayGeometry(scene) {
     changed(operation) { return mutations.has(operation) },
     get simulated() { return simulation !== null },
     beginGeneration(nucleotides = []) {
-      native.clear(); bindings.clear(); derived.clear(); simulation = null
-      for (const n of nucleotides ?? []) if (n.backbone_position) native.set(displayKey(n), n)
+      native.clear(); bindings.clear(); derived.clear(); derivedHelices.clear(); helixKeys.clear(); simulation = null
+      for (const n of nucleotides ?? []) if (n.backbone_position) {
+        const key = displayKey(n); native.set(key, n); retain(key, n)
+      }
+    },
+    replaceHelices(helixIds, nucleotides, entries = []) {
+      const changed = new Set(helixIds)
+      if (simulation !== null) throw new Error('Cannot replace native geometry during a simulation frame')
+      if (nucleotides.some(n => !changed.has(n.helix_id))
+          || entries.some(e => !changed.has(e.nuc?.helix_id))) {
+        throw new Error('Geometry patch contains an undeclared helix')
+      }
+      for (const helix of changed) {
+        for (const key of helixKeys.get(helix) ?? []) {
+          native.delete(key); bindings.delete(key)
+        }
+        for (const [owner, byHelix] of derivedHelices) {
+          for (const key of byHelix.get(helix) ?? []) derived.get(owner)?.delete(key)
+          byHelix.delete(helix)
+        }
+        helixKeys.delete(helix)
+      }
+      for (const n of nucleotides) if (n.backbone_position) {
+        const key = displayKey(n); native.set(key, n); retain(key, n)
+      }
+      api.bind(entries)
     },
     bind(entries) {
       for (const e of entries ?? []) {
         const key = baseKey(e.nuc, e._copy ?? e.nuc?.copy ?? e.nuc?.copy_k ?? 0)
         if (!key || !e.pos) continue
         bindings.set(key, e.pos)
+        retain(key, e.nuc)
         if (!native.has(key)) native.set(key, { ...e.nuc, copy_k: e._copy ?? e.nuc.copy ?? e.nuc.copy_k ?? 0, backbone_position: e.nuc.backbone_position ?? e.pos.toArray() })
       }
     },
     // Derived producers publish the same vectors they upload to their meshes.
     publishDerived(owner, entries) {
       derived.set(owner, new Map(entries.map(([nuc, pos]) => [displayKey(nuc), pos])))
+      const byHelix = new Map()
+      for (const [nuc] of entries) {
+        if (!byHelix.has(nuc.helix_id)) byHelix.set(nuc.helix_id, new Set())
+        byHelix.get(nuc.helix_id).add(displayKey(nuc))
+      }
+      derivedHelices.set(owner, byHelix)
     },
     position(nuc, out = new THREE.Vector3()) {
       const key = displayKey(nuc), live = bindings.get(key)
@@ -96,7 +133,7 @@ export function createDisplayGeometry(scene) {
       if (group) root.add(group)
       const layer = { group, update, phase }
       layers.set(id, layer)
-      return () => { if (layers.get(id) === layer) { layers.delete(id); derived.delete(id); group?.removeFromParent() } }
+      return () => { if (layers.get(id) === layer) { layers.delete(id); derived.delete(id); derivedHelices.delete(id); group?.removeFromParent() } }
     },
     transaction(nextReason, mutate) {
       depth++
@@ -127,7 +164,7 @@ export function createDisplayGeometry(scene) {
         },
       })
     },
-    dispose() { disposed = true; layers.clear(); native.clear(); bindings.clear(); derived.clear(); simulation = null; root.removeFromParent() },
+    dispose() { disposed = true; layers.clear(); native.clear(); bindings.clear(); derived.clear(); derivedHelices.clear(); helixKeys.clear(); simulation = null; root.removeFromParent() },
   }
   return api
 }

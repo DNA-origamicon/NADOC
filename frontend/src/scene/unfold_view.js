@@ -21,7 +21,7 @@
  */
 
 import * as THREE from 'three'
-import { ARC_SEGS, buildNativeConnectionLines, writeNativeConnectionArc } from './native_connection_lines.js'
+import { ARC_SEGS, buildNativeConnectionLines, createNativeConnectionMaterial, writeNativeConnectionArc } from './native_connection_lines.js'
 import { store } from '../state/store.js'
 import { createGlowLayer } from './glow_layer.js'
 import { crossoverControlPoint as arcControlPoint } from './crossover_extra_placement.js'
@@ -31,7 +31,7 @@ import { baseKey } from './base_ref.js'
 import { selectedStrandIds } from './selection_model.js'
 import { crossoverArcHiddenForRepresentations } from './view_volume_rules.js'
 import { sameConnectionTopology } from './connection_topology.js'
-import { setNativePoseMap } from '../viewer/native_placement.js'
+import { createStraightPoseCache } from './straight_pose_cache.js'
 
 const ANIM_DURATION_MS = 500   // linear lerp duration
 const MAX_BOW_FRAC     = 0.15  // control point bows dist × frac at full unfold
@@ -66,37 +66,17 @@ export function initUnfoldView(scene, designRenderer, getBluntEnds, getLoopSkipH
   let _straightAxesMap = null   // Map<helixId, {start: THREE.Vector3, end: THREE.Vector3}>
 
   let _mappedGeometry, _mappedAxes
-  function _buildStraightMaps(force = true) {
-    const { straightGeometry, straightHelixAxes } = store.getState()
+  const _straightCache = createStraightPoseCache()
+  function _buildStraightMaps(force = true, state = store.getState(), previousState) {
+    const { straightGeometry, straightHelixAxes } = state
     if (!force && straightGeometry === _mappedGeometry && straightHelixAxes === _mappedAxes) return false
+    const context = { state, previousState, force: force && !previousState }
+    _straightCache.updateGeometry(straightGeometry, context)
+    _straightCache.updateAxes(straightHelixAxes, context)
     _mappedGeometry = straightGeometry
     _mappedAxes = straightHelixAxes
-    _straightPosMap = null
-    _straightAxesMap = null
-    if (straightGeometry) {
-      _straightPosMap = new Map()
-      for (const nuc of straightGeometry) {
-        const bp = nuc.backbone_position
-        setNativePoseMap(_straightPosMap, new THREE.Vector3(...bp), nuc)
-      }
-    }
-    if (straightHelixAxes) {
-      _straightAxesMap = new Map()
-      for (const [helixId, ax] of Object.entries(straightHelixAxes)) {
-        _straightAxesMap.set(helixId, {
-          start: new THREE.Vector3(...ax.start),
-          end:   new THREE.Vector3(...ax.end),
-          // Per-segment straight endpoints (raw arrays as the backend ships them).
-          // helix_renderer.applyUnfoldOffsets uses these for multi-segment curved
-          // helices so each domain's axis stick lands at its own straight
-          // position with the unfold offset added — otherwise the
-          // applyUnfoldOffsets fallback would reuse the stored deformed segment
-          // endpoints, producing axis cylinders that lie at the bend angle
-          // while beads are at straight positions.
-          segments: ax.segments ?? null,
-        })
-      }
-    }
+    _straightPosMap = straightGeometry ? _straightCache.positions : null
+    _straightAxesMap = straightHelixAxes ? _straightCache.axes : null
     return true
   }
 
@@ -163,6 +143,11 @@ export function initUnfoldView(scene, designRenderer, getBluntEnds, getLoopSkipH
   let _scaffoldMerged = null
   /** @type {{geo: THREE.BufferGeometry, line: THREE.LineSegments, positions: Float32Array, colors: Float32Array}|null} */
   let _stapleMerged   = null
+  // These two materials belong to this controller, not to replaceable buffers.
+  // Destroying both on every edit drops the last compiled RGBA line program
+  // reference and stalls the next frame recompiling the identical shader.
+  const _arcMaterials = new Map()
+  let _disposed = false
 
   /**
    * Build a merged LineSegments object for the given arc metadata array.
@@ -170,7 +155,9 @@ export function initUnfoldView(scene, designRenderer, getBluntEnds, getLoopSkipH
    * Returns null when arcs is empty.
    */
   function _buildMerged(arcs, arcType = 'unknown') {
-    return buildNativeConnectionLines(arcs, arcType, _arcModeColor, _arcAlpha)
+    if (!arcs.length) return null
+    if (!_arcMaterials.has(arcType)) _arcMaterials.set(arcType, createNativeConnectionMaterial())
+    return buildNativeConnectionLines(arcs, arcType, _arcModeColor, _arcAlpha, _arcMaterials.get(arcType))
   }
 
   // ── Per-cluster display (colour + opacity) ──────────────────────────────────
@@ -334,7 +321,6 @@ export function initUnfoldView(scene, designRenderer, getBluntEnds, getLoopSkipH
       if (!m) continue
       _arcGroup.remove(m.line)
       m.geo.dispose()
-      m.line.material.dispose()
     }
     _scaffoldMerged = null
     _stapleMerged   = null
@@ -858,7 +844,12 @@ export function initUnfoldView(scene, designRenderer, getBluntEnds, getLoopSkipH
   }
 
   let _timingSubscriber = 0
-  const subscribe = fn => store.subscribe(fn, `unfold-view:${++_timingSubscriber}`)
+  const _subscriptions = []
+  const subscribe = fn => {
+    const release = store.subscribe(fn, `unfold-view:${++_timingSubscriber}`)
+    _subscriptions.push(release)
+    return release
+  }
 
   // Rebuild arcs whenever geometry or design changes.
   // design_renderer subscribes before this, so _helixCtrl is already rebuilt.
@@ -895,7 +886,7 @@ export function initUnfoldView(scene, designRenderer, getBluntEnds, getLoopSkipH
     // that undo/redo and topology mutations stay in whatever view mode is active.
     // New-design loads are handled externally: main.js sets unfoldActive: false
     // explicitly, which triggers deactivate() via the unfoldActive listener below.
-    _buildStraightMaps()
+    _buildStraightMaps(true, newState, prevState)
     const conns   = designRenderer.getCrossHelixConnections()
     const offsets = _buildOffsets(newState.unfoldSpacing)
     _initArcs(conns, _straightPosMap)
@@ -949,7 +940,7 @@ export function initUnfoldView(scene, designRenderer, getBluntEnds, getLoopSkipH
   subscribe((newState, prevState) => {
     if (newState.straightGeometry  === prevState.straightGeometry &&
         newState.straightHelixAxes === prevState.straightHelixAxes) return
-    if (!_buildStraightMaps(false)) return
+    if (!_buildStraightMaps(false, newState, prevState)) return
     _refreshArcStraightPositions(_straightPosMap)
     // Re-draw arcs at current t using the fresh straight anchors.
     _updateArcPositions(_currentT)
@@ -1372,10 +1363,15 @@ export function initUnfoldView(scene, designRenderer, getBluntEnds, getLoopSkipH
     refreshClusterDisplay(design = null) { _refreshClusterDisplay(design) },
 
     dispose() {
+      if (_disposed) return
+      _disposed = true
+      for (const release of _subscriptions) release?.()
       releaseDisplayLayer?.()
       releaseExtensionLayout?.()
       if (_animFrame) cancelAnimationFrame(_animFrame)
       _clearArcs()
+      for (const material of _arcMaterials.values()) material.dispose()
+      _arcMaterials.clear()
       _arcGlowLayer.dispose()
       _arcGroup.removeFromParent()
     },

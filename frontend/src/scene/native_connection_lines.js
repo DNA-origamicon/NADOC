@@ -3,6 +3,11 @@ import * as THREE from 'three'
 
 export const ARC_SEGS = 20
 
+/** A live controller may own this material independently of its geometry buffers. */
+export function createNativeConnectionMaterial() {
+  return new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.85 })
+}
+
 /** Exact native quadratic sampling; callers own control points and updates. */
 export function writeNativeConnectionArc(buf, base, from, control, to) {
   for (let j = 0; j <= ARC_SEGS; j++) {
@@ -16,7 +21,9 @@ export function writeNativeConnectionArc(buf, base, from, control, to) {
   }
 }
 
-export function buildNativeConnectionLines(arcs, arcType = 'unknown', colorFor = arc => arc.color, alphaFor = () => 1) {
+// Supplied materials are borrowed. Otherwise the returned line owns a fresh one,
+// preserving the standalone preview/export callers' existing disposal contract.
+export function buildNativeConnectionLines(arcs, arcType = 'unknown', colorFor = arc => arc.color, alphaFor = () => 1, material = null) {
   if (!arcs.length) return null
   const N         = arcs.length
   const vertCount = N * (ARC_SEGS + 1)
@@ -51,7 +58,7 @@ export function buildNativeConnectionLines(arcs, arcType = 'unknown', colorFor =
   geo.setAttribute('position', new THREE.BufferAttribute(positions, 3))
   geo.setAttribute('color',    new THREE.BufferAttribute(colors,    4))
   geo.setIndex(new THREE.BufferAttribute(idx, 1))
-  const mat  = new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.85 })
+  const mat  = material ?? createNativeConnectionMaterial()
   const line = new THREE.LineSegments(geo, mat)
   line.frustumCulled = false
   // DEBUG IDs — searchable via scene.traverse() or window.__nadocDebugXovers()

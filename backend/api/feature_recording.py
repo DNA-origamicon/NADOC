@@ -26,6 +26,8 @@ def _transaction(session, state):
     try:
         yield before
     except BaseException:
+        from backend.api.part_validation_state import invalidate
+        invalidate(session)
         # Restore even cancellation, and even after the history append evicted
         # the oldest bounded-deque item or request publication partially ran.
         session.design = before

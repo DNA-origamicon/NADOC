@@ -1,4 +1,4 @@
-import { setNativePoseMap } from '../viewer/native_placement.js'
+import { createStraightPoseCache } from './straight_pose_cache.js'
 /**
  * Deformed Geometry View — lerps helices between straight (t=0) and deformed (t=1).
  *
@@ -17,7 +17,6 @@ import { setNativePoseMap } from '../viewer/native_placement.js'
  *   deformView.dispose()
  */
 
-import * as THREE from 'three'
 import { store } from '../state/store.js'
 import { getStraightGeometry } from '../api/client.js'
 import { geometryLoads } from './geometry_loads.js'
@@ -60,6 +59,7 @@ export function initDeformView(designRenderer, getBluntEnds, _getCrossoverMarker
   let _straightBaseMap = new Map()
   // Map<helix_id, {start: THREE.Vector3, end: THREE.Vector3}> — straight axis anchors.
   let _straightAxesMap = new Map()
+  const _straightCache = createStraightPoseCache({ baseVectors: true })
 
   // ── Topology comparison (fast invariant for straight-geometry cache) ────────
   //
@@ -120,36 +120,17 @@ export function initDeformView(designRenderer, getBluntEnds, _getCrossoverMarker
   // ── Map builders ────────────────────────────────────────────────────────────
 
   let _pendingStraightGeometry = null
-  function _buildStraightNucleotideMaps(geometry) {
+  function _buildStraightNucleotideMaps(geometry, state, previousState) {
     _pendingStraightGeometry = null
-    _straightPosMap = new Map()
-    _straightBnMap = new Map()
-    _straightBaseMap = new Map()
-    for (const nuc of geometry ?? []) {
-      const key = `${nuc.helix_id}:${nuc.bp_index}:${nuc.direction}`
-      setNativePoseMap(_straightPosMap, new THREE.Vector3(...nuc.backbone_position), nuc)
-      _straightBnMap.set(key, new THREE.Vector3(...nuc.base_normal))
-      if (nuc.base_position) _straightBaseMap.set(key, new THREE.Vector3(...nuc.base_position))
-    }
+    _straightCache.updateGeometry(geometry, { state, previousState })
+    _straightPosMap = _straightCache.positions
+    _straightBnMap = _straightCache.normals
+    _straightBaseMap = _straightCache.bases
   }
 
-  function _buildStraightAxesMap(straightHelixAxes) {
-    const m = new Map()
-    if (!straightHelixAxes) return m
-    for (const [helixId, ax] of Object.entries(straightHelixAxes)) {
-      m.set(helixId, {
-        start: new THREE.Vector3(...ax.start),
-        end:   new THREE.Vector3(...ax.end),
-        // Per-segment straight endpoints. Multi-segment curved helices
-        // (e.g. compliant joints) use these so their per-segment axis
-        // sticks lerp correctly between straight and deformed positions
-        // without filling the gap between domains. Non-curved helices
-        // also have segments, but the renderer keeps using the legacy
-        // single-line lerp for them via _layStraightSegments.
-        segments: ax.segments ?? null,
-      })
-    }
-    return m
+  function _buildStraightAxesMap(straightHelixAxes, state, previousState) {
+    _straightCache.updateAxes(straightHelixAxes, { state, previousState })
+    return _straightCache.axes
   }
 
   function _applyLerp(t, nativeAlreadyBuilt = false) {
@@ -262,10 +243,10 @@ export function initDeformView(designRenderer, getBluntEnds, _getCrossoverMarker
     if (!geoChanged && !axesChanged) return
 
     if (geoChanged)  {
-      if (hasEffectiveDisplayPose(newState.currentDesign)) _buildStraightNucleotideMaps(newState.straightGeometry)
+      if (hasEffectiveDisplayPose(newState.currentDesign)) _buildStraightNucleotideMaps(newState.straightGeometry, newState, prevState)
       else _pendingStraightGeometry = newState.straightGeometry
     }
-    if (axesChanged) _straightAxesMap = _buildStraightAxesMap(newState.straightHelixAxes)
+    if (axesChanged) _straightAxesMap = _buildStraightAxesMap(newState.straightHelixAxes, newState, prevState)
 
     // Identity-pose geometry is already authoritative in the renderer. Avoid
     // rewriting every instance twice when a response updates both geometry maps.

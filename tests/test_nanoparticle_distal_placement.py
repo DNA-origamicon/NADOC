@@ -12,6 +12,47 @@ from experiments.nanoparticle_distal_review import append_fit
 pytestmark = [pytest.mark.headless, pytest.mark.slow]
 
 
+def test_single_attachment_uses_capsules_without_iterative_search_and_replays(monkeypatch):
+    from backend.core import nanoparticle_feasible_solver as feasibility
+    def unexpected(*args, **kwargs):
+        raise AssertionError('Single attachment fell back to iterative fitting')
+    monkeypatch.setattr(feasibility, 'feasible_poses', unexpected)
+    base, selections = source(2)
+    for target, strand in selections:
+        out = append_fit(base, 'nanoparticle-attach-overhang',
+                         {'nanoparticle_id': 'gold', 'overhang_id': target, 'strand_id': strand})
+        reopened = Design.model_validate_json(out.model_dump_json())
+        assert assess_part_history(reopened, execute=execute_long, dependencies=dependencies)['status'] == 'verified'
+
+
+def test_coarse_overlap_cannot_veto_valid_native_analytic_placement(monkeypatch):
+    from backend.core import nanoparticle_capsule_placement as capsules
+    from backend.core import nanoparticle_feasible_solver as feasibility
+
+    native_proposals = capsules.iter_proposals
+
+    def conservative_proposals(*args, **kwargs):
+        for proposal in native_proposals(*args, **kwargs):
+            # A coarse enclosure can overlap where its fine constituent
+            # capsules are clear. Change only that advisory measurement.
+            yield {**proposal, 'capsule_gap_nm': -1.0}
+
+    def unexpected(*args, **kwargs):
+        raise AssertionError('Coarse overlap forced an unnecessary iterative solve')
+
+    base, selections = source(2)
+    target, strand = selections[0]
+    with monkeypatch.context() as scoped:
+        scoped.setattr(capsules, 'iter_proposals', conservative_proposals)
+        scoped.setattr(feasibility, 'feasible_poses', unexpected)
+        out = append_fit(base, 'nanoparticle-attach-overhang',
+                         {'nanoparticle_id': 'gold', 'overhang_id': target, 'strand_id': strand})
+    # The result must replay with the actual unmodified numerical engine;
+    # pessimistic coarse diagnostics cannot change recorded molecular geometry.
+    reopened = Design.model_validate_json(out.model_dump_json())
+    assert assess_part_history(reopened, execute=execute_long, dependencies=dependencies)['status'] == 'verified'
+
+
 def test_clearance_breaks_distal_ties_without_shortening_link():
     # Center can lie anywhere on radius 3. An obstacle on +X should send it -X.
     obstacle = np.array([5.,0.,0.])

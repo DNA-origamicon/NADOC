@@ -31,7 +31,7 @@ function setup(bound = false) {
   const renderer = { captureClusterBase: vi.fn(), applyClusterTransform: vi.fn(), getHelixCtrl:()=>ctrl }
   const scene = new THREE.Scene()
   const sub = initNanoparticleSubsystem({scene,store,controls:{},camera:new THREE.PerspectiveCamera(),canvas:document.createElement('canvas'),selectionController:{},designRenderer:renderer})
-  return {sub,ctrl,renderer,scene}
+  return {sub,ctrl,renderer,scene,store}
 }
 it('moves the free corona and its surface connectors with the particle in preview', () => {
   const {sub,renderer} = setup()
@@ -59,6 +59,29 @@ it('reports the actual constrained transform back to the numeric panel', () => {
   callbacks.onTransform([1,2,3], [0,0,Math.sin(Math.PI/4),Math.cos(Math.PI/4)])
   expect(panel.setTransformValues.mock.lastCall.slice(0,3)).toEqual([1,2,3])
   expect(panel.setTransformValues.mock.lastCall[5]).toBeCloseTo(90)
+})
+
+it('retains unchanged nanoparticle resources and updates the moved native sphere and connector', () => {
+  const { sub, store } = setup()
+  const first = store.getState(), np = first.currentDesign.nanoparticles[0]
+  const other = { ...np, id: 'other' }
+  store.setState({ currentDesign: { ...first.currentDesign, nanoparticles: [np, other] } })
+  const movingMesh = sub.meshes.get('np'), keepMesh = sub.meshes.get('other')
+  const keepGeometry = keepMesh.geometry, movingGeometry = movingMesh.geometry
+  const oldConnector = sub.connectorRoot.children[0], disposed = vi.spyOn(oldConnector.geometry, 'dispose')
+  const live = store.getState(), values = [...np.pose.values]; values[3] = 2
+  store.setState({ currentDesign: { ...live.currentDesign,
+    nanoparticles: [{ ...np, pose: { values } }, other] },
+  currentGeometry: live.currentGeometry.map(n => n.strand_id === 'free'
+    ? { ...n, backbone_position: [7.7, 0, 0] } : n) })
+  expect(sub.meshes.get('np')).toBe(movingMesh)
+  expect(movingMesh.geometry).toBe(movingGeometry)
+  expect(movingMesh.getWorldPosition(new THREE.Vector3()).toArray()).toEqual([2, 0, 0])
+  expect(sub.meshes.get('other')).toBe(keepMesh)
+  expect(keepMesh.geometry).toBe(keepGeometry)
+  expect(disposed).toHaveBeenCalledOnce()
+  expect(sub.connectorRoot.children).toHaveLength(1)
+  expect(sub.connectorRoot.children[0].userData.backbonePosition).toEqual([7.7, 0, 0])
 })
 
 it('uses compact recorded gold centers and restores native positions without changing the document', () => {

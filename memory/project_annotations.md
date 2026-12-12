@@ -12,6 +12,14 @@ metadata:
 
 # Annotations (right sidebar → "Annotations")
 
+December 12 attachment performance follow-up: empty or entirely hidden annotation
+overlays now return before viewport measurement, scene-entry scans and layout.
+Record synchronization still removes deleted highlights and hides inactive entries;
+showing an annotation resolves its latest live positions on the next ordinary frame.
+Focused overlay tests pass. The inactive path was included in the combined stage22
+NP attachment app runs and final 29/29 smoke; its isolated timing benefit was not
+measured. See [the attachment qualification](project_nanoparticles.md).
+
 November 14 follow-up: multi-anchor detection/routing is **opt-in per annotation**
 through the **Multiple anchors** checkbox beneath Callout. `multi_anchor` persists
 in part/assembly metadata and checkpoints; `multiAnchor` travels in prepared

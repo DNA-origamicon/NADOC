@@ -113,6 +113,11 @@ def _reference(identity, detail, path, kind='nanoparticle'):
 
 
 def _source(design, nanoparticle_id):
+    from backend.api.part_np_fitting_source_scope import validated_source
+    return validated_source(design, nanoparticle_id, _validate_source)
+
+
+def _validate_source(design, nanoparticle_id):
     prepared = application._prepare_source(design)
     pending._resolve(prepared.index, 'nanoparticle', nanoparticle_id, 'nanoparticle_id')
     owners = {owner.nanoparticle_id: owner for owner in design.nanoparticle_conjugations}
@@ -225,6 +230,8 @@ def evaluate(kind, design, params):
         from backend.api.part_generated_np_fitting import evaluate as generated_evaluate
         return generated_evaluate(design, params)
     command = validate_inputs(kind, design, params)
+    from backend.api.part_np_fitting_source_scope import consume_source_validation
+    consume_source_validation(design)
     validate_environment(command.engine)
     if isinstance(command, FitRequest):
         from backend.api.nanoparticle_attachment import attach_nanoparticle

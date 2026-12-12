@@ -7,7 +7,8 @@ function setup() {
   const store = createMockStore({ currentDesign: { id: 'd', overhangs: [{ id: 'o', sequence: 'ACGT' }],
     nanoparticle_conjugations: [{ nanoparticle_id: 'np', sequence: 'ACGT', surface_strands: [{ strand_id: 'handle' }] }] },
     selectableTypes: filters, toolFilters: { overhangLocations: false }, selection: { items: [] } })
-  const api = { attachNanoparticleToOverhang: vi.fn().mockResolvedValue({}), patchOverhang: vi.fn().mockResolvedValue({}) }
+  const api = { prepareNanoparticleAttachment: vi.fn().mockResolvedValue({warmup_id:'warm'}),
+    cancelNanoparticleAttachmentPreparation: vi.fn().mockResolvedValue({}), attachNanoparticleToOverhang: vi.fn().mockResolvedValue({}), patchOverhang: vi.fn().mockResolvedValue({}) }
   const confirm = vi.fn().mockResolvedValue(true)
   const selectionController = { clear: () => store.setState({ selection: { items: [] } }), select: vi.fn() }
   const notify = vi.fn()
@@ -16,6 +17,61 @@ function setup() {
 }
 
 describe('Attach nanoparticle picker', () => {
+  it('accepts an immediate pick and reports readiness only after native application and reselection', async () => {
+    const t = setup()
+    let prepared, attached
+    t.api.prepareNanoparticleAttachment.mockImplementation(() => new Promise(resolve => { prepared = resolve }))
+    t.api.attachNanoparticleToOverhang.mockImplementation(() => new Promise(resolve => { attached = resolve }))
+    expect(t.tool.begin('np')).toBe(true)
+    t.store.setState({ selection: { items: [{ kind: 'overhang', id: 'o' }] } })
+    expect(t.tool.isBusy()).toBe(true)
+    expect(t.tool.begin('np')).toBe(false)
+    expect(t.store.getState().nanoparticleAttachmentStatus).toMatchObject({ busy: true, phase: 'attaching' })
+    expect(t.api.attachNanoparticleToOverhang).not.toHaveBeenCalled()
+    prepared({ warmup_id: 'ready' })
+    await vi.waitFor(() => expect(attached).toBeTypeOf('function'))
+    expect(t.tool.isBusy()).toBe(true)
+    attached({})
+    await vi.waitFor(() => expect(t.store.getState().nanoparticleAttachmentStatus.phase).toBe('ready'))
+    expect(t.selectionController.select).toHaveBeenCalledExactlyOnceWith({ kind: 'nanoparticle', id: 'np' })
+    expect(t.tool.isBusy()).toBe(false)
+    expect(t.store.getState().nanoparticleAttachmentStatus.inputReadyAt)
+      .toBeGreaterThanOrEqual(t.store.getState().nanoparticleAttachmentStatus.selectedAt)
+    expect(t.tool.begin('np')).toBe(true)
+    t.tool.dispose()
+  })
+  it('prepares before picking and cleans up a reservation returned after Escape', async () => {
+    const t = setup()
+    let prepared
+    t.api.prepareNanoparticleAttachment.mockImplementation(()=>new Promise(resolve=>{prepared=resolve}))
+    t.tool.begin('np')
+    expect(t.api.prepareNanoparticleAttachment).toHaveBeenCalledExactlyOnceWith('np')
+    expect(t.api.attachNanoparticleToOverhang).not.toHaveBeenCalled()
+    document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}))
+    prepared({warmup_id:'late'})
+    await vi.waitFor(()=>expect(t.api.cancelNanoparticleAttachmentPreparation).toHaveBeenCalledWith({warmup_id:'late'}))
+    t.tool.dispose()
+  })
+  it('does not submit into a reopened document while reservation is pending', async () => {
+    const t = setup()
+    let prepared
+    t.api.prepareNanoparticleAttachment.mockImplementation(()=>new Promise(resolve=>{prepared=resolve}))
+    t.tool.begin('np')
+    t.store.setState({selection:{items:[{kind:'overhang',id:'o'}]}})
+    window.dispatchEvent(new Event('nadoc:document-reset'))
+    prepared({warmup_id:'old-document'})
+    await vi.waitFor(()=>expect(t.api.cancelNanoparticleAttachmentPreparation).toHaveBeenCalledWith({warmup_id:'old-document'}))
+    expect(t.api.attachNanoparticleToOverhang).not.toHaveBeenCalled()
+    t.tool.dispose()
+  })
+  it('keeps ordinary attachment available if preparation fails', async () => {
+    const t = setup()
+    t.api.prepareNanoparticleAttachment.mockRejectedValue(new Error('No warm worker'))
+    t.tool.begin('np')
+    t.store.setState({selection:{items:[{kind:'overhang',id:'o'}]}})
+    await vi.waitFor(()=>expect(t.api.attachNanoparticleToOverhang).toHaveBeenCalledExactlyOnceWith('np','o'))
+    t.tool.dispose()
+  })
   it.each([true, false])('asks before overriding sequence: consent=%s', async yes => {
     const t = setup()
     t.confirm.mockResolvedValue(yes)

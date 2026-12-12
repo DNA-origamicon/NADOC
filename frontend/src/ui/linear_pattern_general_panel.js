@@ -11,7 +11,7 @@ import { createLinearSourceControls } from './linear_pattern_sources.js'
 export function createGeneralLinearPanel({ panel, state, store, scene, validatePattern, commitPattern, context, onClose, onBusy }) {
   let params = { ...linearPatternDefaults }, generation = 0, disposed = false, validated = false, busy = false
   const preview = createLinearPatternPreview(scene)
-  const rigidDraft = createRigidPatternDraft(state.currentDesign)
+  const rigidDraft = createRigidPatternDraft(state.currentDesign, state.currentGeometry ?? [])
   const overhangDraft = createOverhangPatternDraft(state.currentDesign)
   let timer, overhangKey = null
   const readout = el('p', { className: 'lp-help', attrs: { 'aria-live': 'polite' } })

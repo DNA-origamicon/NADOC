@@ -57,7 +57,8 @@ def _terminal(geometry: list[dict], strand_id: str, attach_end: str):
     )
 
 
-def _collect_anchors(design: Design, nanoparticle_id: str, *, geometry=None) -> list[_Anchor]:
+def _collect_anchors(design: Design, nanoparticle_id: str, *, geometry=None,
+                     checked_roots=None) -> list[_Anchor]:
     particle = next(p for p in design.nanoparticles if p.id == nanoparticle_id)
     anchors: list[_Anchor] = []
     versions = sorted(
@@ -83,7 +84,9 @@ def _collect_anchors(design: Design, nanoparticle_id: str, *, geometry=None) -> 
         if root is None or handle is None:
             continue
         root = np.asarray(root, dtype=float)
-        root_bond = overhang_root_bond(design, version.overhang_id)
+        measured = (checked_roots or {}).get(version.overhang_id)
+        measured = measured if measured is not None and measured[0] is design else None
+        root_bond = measured[1] if measured is not None else overhang_root_bond(design, version.overhang_id)
         if root_bond is not None:
             root = root_bond.fixed
         endpoint = np.asarray(handle["backbone_position"], dtype=float)
@@ -104,7 +107,8 @@ def _collect_anchors(design: Design, nanoparticle_id: str, *, geometry=None) -> 
                     root,
                     radius,
                     root_bond,
-                    overhang_root_bond(design, version.overhang_id, fast_bridges=False)
+                    (measured[2] if measured is not None else
+                     overhang_root_bond(design, version.overhang_id, fast_bridges=False))
                     if root_bond is not None
                     else None,
                 )
@@ -215,6 +219,8 @@ def _swing_duplexes(
     nanoparticle_id: str,
     anchors: list[_Anchor],
     pose: np.ndarray,
+    *,
+    checked_roots=None,
 ) -> tuple[Design, list[str]]:
     """Swing every rigid link to its solved NP joint, preserving internal geometry."""
     out = design
@@ -247,16 +253,22 @@ def _swing_duplexes(
             roll = min(rolls, key=abs)
             swing = Rotation.from_rotvec(axis * roll).as_matrix() @ swing
         out = rotate_overhang_about(out, anchor.overhang_id, swing, root)
+        measured = {True: None, False: None}
         for fast, before in (
             (True, anchor.root_bond),
             (False, anchor.export_root_bond),
         ):
             if before is not None:
                 after = overhang_root_bond(out, anchor.overhang_id, fast_bridges=fast)
+                measured[fast] = after
                 if abs(after.length_nm - before.length_nm) > 1e-7:
                     raise ValueError(
                         "Automatic fitting would change a covalent overhang-root bond length."
                     )
+        if checked_roots is not None:
+            # Only this exact emitted object owns the measurements. A later
+            # swing produces another Design and invalidates this entry's reuse.
+            checked_roots[anchor.overhang_id] = (out, measured[True], measured[False])
         moved.append(anchor.version_id)
     return out, moved
 

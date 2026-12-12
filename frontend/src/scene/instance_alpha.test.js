@@ -131,10 +131,13 @@ describe('installInstanceAlpha', () => {
     // Without the clone, installing on one mesh leaks the attribute into every
     // other mesh built from the same template.
     const shared = new THREE.BoxGeometry(1, 1, 1)
+    shared.userData.shared = true
     const a = new THREE.InstancedMesh(shared, new THREE.MeshPhongMaterial(), 4)
     const b = new THREE.InstancedMesh(shared, new THREE.MeshPhongMaterial(), 4)
     installInstanceAlpha(a)
     expect(a.geometry).not.toBe(shared)
+    expect(a.geometry.userData.shared).toBe(false)
+    expect(shared.userData.shared).toBe(true)
     expect(b.geometry.getAttribute('instanceAlpha')).toBeUndefined()
   })
 

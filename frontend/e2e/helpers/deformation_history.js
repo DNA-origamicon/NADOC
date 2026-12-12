@@ -35,7 +35,7 @@ export async function withHeldResponse(page, pathname, action, { loseReply = fal
   }
 }
 
-export async function withHistoryFixture({ page, request }, kind, run, seed = kind, { pauseRendering = false } = {}) {
+export async function withHistoryFixture({ page, request }, kind, run, seed = kind, { pauseRendering = false, waitForReadiness = true } = {}) {
   const root = process.env.NADOC_HISTORY_E2E_ROOT
   if (!root) throw new Error('Use the isolated history launcher')
   const doc = `__e2e__history-${kind}`, headers = { 'X-NADOC-Doc': doc }
@@ -107,7 +107,7 @@ export async function withHistoryFixture({ page, request }, kind, run, seed = ki
       })
     }
     await page.waitForFunction(() => window.__nadocTest?.store.getState().currentGeometry?.length > 0)
-    await page.waitForFunction(() => !new URL(location.href).searchParams.has('readiness'))
+    if (waitForReadiness) await page.waitForFunction(() => !new URL(location.href).searchParams.has('readiness'))
     const file = path.join(root, 'workspace', `${doc}-release.nadoc`)
     await page.evaluate(async file => {
       const api = await import('/src/api/client.js')
@@ -121,7 +121,12 @@ export async function withHistoryFixture({ page, request }, kind, run, seed = ki
     // Failure-injection cases must assert exact diagnostic identity before returning
     // their expected list. Normal cases still require an empty console.
     expect(errors).toEqual(result?.expectedConsoleErrors ?? [])
-  } catch (error) { primary = true; throw error }
+  } catch (error) {
+    primary = true
+    console.log('History placement failure:', await page.evaluate(() => window.__nadocTest?.store.getState().placementIntegrityFailure).catch(() => null))
+    console.log('History console errors:', errors)
+    throw error
+  }
   finally {
     const failures = []
     try { await page.close() } catch (error) { failures.push(error) }

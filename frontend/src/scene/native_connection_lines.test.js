@@ -1,9 +1,27 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import * as THREE from 'three'
-import { ARC_SEGS, buildNativeConnectionLines, writeNativeConnectionArc } from './native_connection_lines.js'
+import { ARC_SEGS, buildNativeConnectionLines, createNativeConnectionMaterial, writeNativeConnectionArc } from './native_connection_lines.js'
 
 describe('shared native ordinary connection buffers', () => {
+  it('borrows a controller material across independent geometry replacements without changing its shader state', () => {
+    const material = createNativeConnectionMaterial(), disposed = []
+    material.addEventListener('dispose', () => disposed.push('material'))
+    const first = buildNativeConnectionLines([{ color: 0xff0000 }], 'scaffold', undefined, undefined, material)
+    const version = material.version
+    first.geo.dispose()
+    const second = buildNativeConnectionLines([{ color: 0x00ff00 }], 'scaffold', undefined, undefined, material)
+    try {
+      expect(second.line.material).toBe(first.line.material)
+      expect(second.geo).not.toBe(first.geo)
+      expect(second.geo.attributes.color.itemSize).toBe(4)
+      expect(material).toMatchObject({ vertexColors: true, transparent: true, opacity: .85, version })
+      expect(disposed).toEqual([])
+      expect([...second.colors.slice(0, 4)]).toEqual([0, 1, 0, 1])
+    } finally { second.geo.dispose(); material.dispose() }
+    expect(disposed).toEqual(['material'])
+  })
+
   it.each([0, .3, 1])('preserves every original Float32 quadratic sample at unfold fraction %s', t => {
     const from = new THREE.Vector3(-2, 3, 1), to = new THREE.Vector3(8, -4, 2)
     const control = from.clone().add(to).multiplyScalar(.5)

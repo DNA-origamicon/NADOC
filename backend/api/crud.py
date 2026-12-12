@@ -568,7 +568,8 @@ def _design_response_with_geometry(
     if cached is not None:
         return {**_design_response(design, report,
                     preserve_feature_log_id=preserve_feature_log_id,
-                    full_feature_log=full_feature_log, normalize_legacy=normalize_legacy), **cached}
+                    full_feature_log=full_feature_log, normalize_legacy=normalize_legacy), **cached,
+                'geometry_key': display_cache.key}
     # Full path — compute nucleotides first, then derive axis positions using
     # nucleotide-derived pivots so axis arrows stay consistent with backbone beads.
     from backend.core import bevel_geometry_cache
@@ -637,6 +638,8 @@ def _design_response_with_geometry(
         out["straight_positions_by_helix"] = straight_positions
         out["straight_helix_axes"] = straight_axes
     display_cache.save(out)
+    if display_cache.key is not None:
+        out['geometry_key'] = display_cache.key
     return out
 
 
@@ -970,7 +973,8 @@ class NickBatchRequest(BaseModel):
 
 
 @router.get("/design")
-def get_active_design() -> dict:
+def get_active_design(include_geometry: bool = False, compact_geometry: bool = False,
+                      geometry_base_key: str | None = None) -> dict:
     """Return the active design and its current validation report."""
     from backend.core.validator import validate_design
 
@@ -980,6 +984,18 @@ def get_active_design() -> dict:
     # bodies from (fresh tab, restart recovery). Ship the slim response so the design
     # and geometry render immediately; GET /design/feature-log/full backfills the real
     # bodies once the client is idle (see client.js's post-geometry background fetch).
+    if include_geometry:
+        if compact_geometry and geometry_base_key:
+            from backend.api.attachment_display_transition import transition_for
+            patch = transition_for(design, geometry_base_key)
+            if patch is not None:
+                return ORJSONResponse({**_design_response(design, report, full_feature_log=False),
+                                       **patch, 'design_id': design.id})
+        # Geometry providers already return JSON-ready arrays. Avoid a second
+        # recursive FastAPI conversion of the complete nucleotide packet.
+        return ORJSONResponse({**_design_response_with_geometry(design, report, full_feature_log=False,
+                                                               compact_deformed=compact_geometry),
+                               'design_id': design.id})
     return _design_response(design, report, full_feature_log=False)
 
 
@@ -1059,6 +1075,16 @@ def _design_replace_response(
     this path is excluded from FL-01's default until that's addressed on its
     own (see memory/project_response_diffing.md, deferred FL item).
     """
+    # Nanoparticle poses move every owned free carrier, even when its strand
+    # occupancy is unchanged. Attachment undo also restores duplex metadata.
+    # An occupancy-only partial patch would leave the corona at its old pose;
+    # send complete authoritative nucleotide records in both directions.
+    if any(getattr(prev_design, name) != getattr(design, name) for name in (
+            "nanoparticles", "nanoparticle_conjugations", "nanoparticle_connection_versions")):
+        return _design_response_with_geometry(
+            design, report, embed_straight=None, compact_deformed=False,
+            full_feature_log=full_feature_log,
+        )
     from backend.api.part_edit_geometry import replacement_geometry
     incremental = replacement_geometry(prev_design, design, report, full_feature_log=full_feature_log)
     if incremental is not None:

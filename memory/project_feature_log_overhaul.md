@@ -9,6 +9,19 @@ originSessionId: 9f1bf930-958e-498b-bcf5-3b65f7fbdd52
 
 ## Current state and navigation
 
+December 8 pattern replay correction: removed the generic 50,000-nucleotide
+command refusal in `part_proof_commands`. It incorrectly multiplied all source
+helix spans by pattern instances, including unselected DNA for overhang-only and
+nanoparticle-only patterns, and was an unsupported production-size limit.
+`Plasmonic_strain_gauge.nadoc` failed at F8 with 7,270 × 12 = 87,240; after the
+fix all 12 saved commands independently reproduce. An isolated native attachment
+of the first nanoparticle's first handle to the original OH1 succeeded (4.46 s),
+and the resulting 13-command recipe independently replayed after JSON reopen.
+The workspace source was unchanged; no candidate design was published. Native
+input/reference/occupancy validation remains. Regression coverage includes
+recorded 12-instance overhang and nanoparticle patterns beyond the old estimate.
+Local evidence: `.development-artifacts/plasmonic-pattern-proof-budget.json`.
+
 December 6 linear-pattern stage: ordinary parts accept clusters, strands, indexed
 domains, proteins, nanoparticles and native overhangs. Shared tool sections expose
 an accumulated, scrollable selected-source table with retained canonical highlights
@@ -71,9 +84,15 @@ limits: [feature selection report](../docs/performance/feature_selection.md).
 
 
 December 8 feature selection: click/Ctrl/Meta/Shift selection is isolated from
-history seeking in `ui/feature_log_selection.js`. Live footprints are precomputed
-on document changes; `scene/feature_highlight_layer.js` toggles cached 3D point
-objects, and cadnano uses cached element keys. Clicking outside the feature rows
+history seeking in `ui/feature_log_selection.js`. `scene/feature_highlight_layer.js`
+toggles cached 3D point objects, and cadnano uses cached element keys. December 12:
+inactive 3D highlights now invalidate without scanning live geometry; the next
+selection builds immediately from current display entries. Active selections still
+refresh after document/display changes, with duplicate events coalesced. Focused
+overlay and loop/skip checks pass. The inactive path was included in the combined
+stage22 NP attachment app runs and final 29/29 smoke; its isolated timing benefit
+was not measured. See [the attachment qualification](project_nanoparticles.md).
+Clicking outside the feature rows
 clears selection/highlights and resets the Shift anchor; row controls remain usable.
 Delete submits all selected rows
 and routing children to one native replay transaction, preserving dependencies,

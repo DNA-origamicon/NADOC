@@ -395,6 +395,12 @@ def cold_replay(source):
 
 
 def create_app():
+    if os.environ.get("NADOC_ATTACHMENT_VARIANT"):
+        from tests.attachment_latency_experiments import install
+        install()
+    if os.environ.get("NADOC_ATTACHMENT_PROFILE") == "1":
+        from tests.attachment_latency_profile import install
+        install()
     if os.environ.get("NADOC_CONTEXT_PROFILE") == "1":
         from tests.context_benchmark_profile import install
         install()
@@ -426,10 +432,21 @@ def create_app():
         routes.DEFORMATION_PREVIEW_ENABLED = True
         if transforms:
             group_gate.GROUP_ORGANIZATION_ENABLED = True
+        from unittest.mock import patch
+        from backend.api.nanoparticle_search_workers import SearchWorkers
+        serial_attachment = (patch('backend.api.nanoparticle_search_workers.SearchWorkers',
+                                   lambda: SearchWorkers(count=0))
+                             if os.environ.get('NADOC_NP_SERIAL_SEARCH') == '1' else nullcontext())
         try:
-            with (sealed_fixture.enabled() if sealed else nullcontext()):
+            with (sealed_fixture.enabled() if sealed else nullcontext()), serial_attachment:
+                # Mirror production's source-free interpreter startup. No
+                # fixture design, target or candidate is prepared here.
+                from backend.api.nanoparticle_attachment_warmup import prime
+                prime()
                 yield
         finally:
+            from backend.api.nanoparticle_attachment_warmup import shutdown as shutdown_attachment_warmup
+            shutdown_attachment_warmup()
             from backend.api.corner_background import shutdown
             shutdown()
             host.clear_for_testing()
@@ -546,4 +563,7 @@ def create_app():
 
     # Production has a final static mount: fixture routes must precede it.
     app.router.routes.extend(main.app.routes)
+    if os.environ.get("NADOC_ATTACHMENT_VARIANT"):
+        from tests.attachment_latency_experiments import install_routes
+        install_routes(app)
     return app

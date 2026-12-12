@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { createAssetOperationRequests } from './asset_operation_requests.js'
 import { createAssetSaveCoordination } from './asset_save_coordination.js'
 
-function harness() {
+function harness({ pollMs = 0 } = {}) {
   let revision = 7
   let state = { currentDesign: { id: 'part', feature_log: [{ id: 'feature' }] } }
   const subscribers = new Set(), store = { getState: () => state,
@@ -13,7 +13,7 @@ function harness() {
   const ready = { job_id: 'job', status: 'complete', stale: false, source_busy: false,
     result: { status: 'ready', append: { nanoparticle_id: 'gold' } } }
   const transport = { start: vi.fn(async () => ({ job_id: 'job', source_revision: 7 })),
-    poll: vi.fn(async () => ready), cancel: vi.fn(async () => ({})),
+    poll: vi.fn(async () => ready), completeAttachment: vi.fn(async () => receipt), cancel: vi.fn(async () => ({})),
     commit: vi.fn(async () => receipt), refreshCommitted: vi.fn(async () => result),
     apply: vi.fn(async value => store.setState({ currentDesign: value.design })) }
   const request = vi.fn(async () => ({ job_id: 'job', source_revision: 7 }))
@@ -21,13 +21,92 @@ function harness() {
   const view = { update: vi.fn(), close: vi.fn() }, showProgress = vi.fn(() => view)
   const api = createAssetOperationRequests({ store, request, transport, getDocId: () => 'doc',
     currentRevision: () => revision, documentRequests: { capture: () => 1, isCurrent: () => true },
-    syncDesign: transport.apply, showProgress, saves, pollMs: 0, events: new EventTarget() })
+    syncDesign: transport.apply, showProgress, saves, pollMs, events: new EventTarget() })
   return { api, transport, request, store, showProgress, view, subscribers, receipt, ready,
     setRevision: value => { revision = value }, saves }
 }
 const run = h => h.api.ordinary('POST', '/design/nanoparticles/gold/biotin-dna', { sequence: 'ACGT' })
 
 describe('ordinary asset transactions', () => {
+  it('awaits attachment publication without polling timers or a separate commit roundtrip', async () => {
+    const h = harness({ pollMs: 60000 })
+    h.transport.completeAttachment.mockResolvedValueOnce({ job_id: 'job', status: 'running', stale: false, result: null })
+    await h.api.ordinary('POST', '/design/nanoparticles/gold/attach-overhang', {},
+      { progress: false, completionWait: true })
+    expect(h.transport.completeAttachment).toHaveBeenCalledTimes(2)
+    expect(h.transport.poll).not.toHaveBeenCalled()
+    expect(h.transport.commit).not.toHaveBeenCalled()
+    expect(h.request.mock.calls[0][3].interactive).toBe(true)
+    expect(h.transport.apply).toHaveBeenCalledTimes(1)
+  })
+  it('discards a bounded attachment wait after the document changes', async () => {
+    const h = harness()
+    h.transport.completeAttachment.mockImplementation(async () => {
+      h.store.setState({ currentDesign: { id: 'other' } })
+      return h.ready
+    })
+    await expect(h.api.ordinary('POST', '/design/nanoparticles/gold/attach-overhang', {},
+      { progress: false, completionWait: true })).rejects.toThrow('part changed')
+    expect(h.transport.cancel).toHaveBeenCalledWith('job', expect.anything())
+    expect(h.transport.commit).not.toHaveBeenCalled()
+    expect(h.transport.apply).not.toHaveBeenCalled()
+  })
+  it('recovers a lost attachment publication response through the same known job', async () => {
+    const h = harness()
+    h.transport.completeAttachment.mockRejectedValue(new Error('Connection lost'))
+    h.transport.poll.mockResolvedValue({ ...h.receipt, stale: false, source_busy: false })
+    await h.api.ordinary('POST', '/design/nanoparticles/gold/attach-overhang', {},
+      { progress: false, completionWait: true })
+    expect(h.request).toHaveBeenCalledTimes(1)
+    expect(h.transport.completeAttachment).toHaveBeenCalledTimes(1)
+    expect(h.transport.commit).not.toHaveBeenCalled()
+    expect(h.transport.apply).toHaveBeenCalledTimes(1)
+    expect(h.showProgress).not.toHaveBeenCalled()
+  })
+  it('keeps recovery ownership when attachment publication is uncertain', async () => {
+    const h = harness()
+    h.transport.completeAttachment.mockRejectedValue(new Error('Connection lost'))
+    await expect(h.api.ordinary('POST', '/design/nanoparticles/gold/attach-overhang', {},
+      { progress: false, completionWait: true })).rejects.toThrow('Publication is not confirmed')
+    expect(h.transport.apply).not.toHaveBeenCalled()
+    expect(h.showProgress).toHaveBeenCalledTimes(1)
+    h.transport.poll.mockResolvedValue({ ...h.receipt, stale: false, source_busy: false })
+    await h.view.update.mock.calls.at(-1)[1].refresh()
+    expect(h.transport.apply).toHaveBeenCalledTimes(1)
+    expect(h.request).toHaveBeenCalledTimes(1)
+    expect(h.subscribers.size).toBe(0)
+  })
+  it('does not report a failed attachment evaluation as uncertain publication', async () => {
+    const h = harness()
+    h.transport.completeAttachment.mockResolvedValue({ ...h.ready,
+      result: { status: 'failed', issues: [{ code: 'invalid_selection', detail: 'Overhang occupied' }] } })
+    await expect(h.api.ordinary('POST', '/design/nanoparticles/gold/attach-overhang', {},
+      { progress: false, completionWait: true })).rejects.toThrow('Overhang occupied')
+    expect(h.transport.cancel).toHaveBeenCalled()
+    expect(h.transport.apply).not.toHaveBeenCalled()
+    expect(h.showProgress).not.toHaveBeenCalled()
+    expect(h.subscribers.size).toBe(0)
+  })
+  it('completes without a progress dialog when requested', async () => {
+    const h = harness()
+    await h.api.ordinary('POST', '/design/nanoparticles/gold/attach-overhang', {}, { progress: false })
+    expect(h.showProgress).not.toHaveBeenCalled()
+    expect(h.transport.commit).toHaveBeenCalledTimes(1)
+    expect(h.transport.commit.mock.calls[0][1].interactive).not.toBe(true)
+    expect(h.request.mock.calls[0][3].interactive).not.toBe(true)
+    expect(h.transport.apply).toHaveBeenCalledTimes(1)
+    expect(h.subscribers.size).toBe(0)
+  })
+  it('keeps publication recovery available without normal progress', async () => {
+    const h = harness()
+    h.transport.refreshCommitted.mockRejectedValueOnce(new Error('Offline'))
+    await expect(h.api.ordinary('POST', '/design/nanoparticles/gold/attach-overhang', {}, { progress: false })).rejects.toThrow('Offline')
+    expect(h.showProgress).toHaveBeenCalledTimes(1)
+    await h.view.update.mock.calls.at(-1)[1].refresh()
+    expect(h.transport.commit).toHaveBeenCalledTimes(1)
+    expect(h.transport.apply).toHaveBeenCalledTimes(1)
+    expect(h.subscribers.size).toBe(0)
+  })
   it('preserves the child index when adding revision guards to revert', async () => {
     const h = harness()
     await h.api.ordinary('POST', '/design/features/4/revert?sub_index=2')

@@ -311,7 +311,8 @@ def _evaluate(source, operation, *, executor=None, dependency_resolver=None, inp
                 return {"status": "preview", "issues": [], "preview": result}
             candidate, validation = result
         removed = list(getattr(validation, "auto_removed_features", []) or [])
-        return {"status": "ready", "issues": [], "candidate": candidate.model_dump(mode="json"),
+        from backend.api.part_attachment_transport import candidate_output
+        return {"status": "ready", "issues": [], "candidate": candidate_output(candidate, operation),
                 "validation": {"passed": validation.passed, **asdict(validation)}, **metadata,
                 **({"removed_features": removed} if removed else {})}
     except ProofBudgetExceeded as exc:

@@ -71,6 +71,34 @@ function dispose(ctrl) {
   })
 }
 
+it('builds the same normal display as an explicit reset, including custom colours and curved axes', () => {
+  const f = fixture(), ctrl = f.build({ staple: 0x885511 })
+  const appearance = () => {
+    const rows = []
+    ctrl.root.traverse(object => {
+      if (!object.material) return
+      rows.push({ name: object.name, visible: object.visible,
+        matrix: object.instanceMatrix ? Array.from(object.instanceMatrix.array) : null,
+        colors: object.instanceColor ? Array.from(object.instanceColor.array) : null,
+        materials: (Array.isArray(object.material) ? object.material : [object.material]).map(material => ({
+          color: material.color?.getHex(), opacity: material.opacity,
+          transparent: material.transparent, depthWrite: material.depthWrite,
+        })),
+      })
+    })
+    return rows
+  }
+  try {
+    const built = appearance()
+    ctrl.setMode('normal')
+    expect(appearance()).toEqual(built)
+    ctrl.setMode('V1.1')
+    expect(appearance()).not.toEqual(built)
+    ctrl.setMode('normal')
+    expect(appearance()).toEqual(built)
+  } finally { dispose(ctrl) }
+})
+
 describe('assembly color texture parity', () => {
   it.each(['strand', 'base', 'cluster', 'overhang-only'])('matches the actual helix renderer in %s mode without rewriting meshes', mode => {
     const f = fixture(), custom = { staple: 0x885511 }

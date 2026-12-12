@@ -2,6 +2,35 @@ import { expect, it } from 'vitest'
 import * as THREE from 'three'
 import { createDisplayGeometry } from './display_geometry.js'
 const n = (copy = 0, x = 0) => ({ helix_id: 'h', bp_index: 1, direction: 'FORWARD', copy_k: copy, backbone_position: [x, 0, 0] })
+it('replaces native helix poses and bindings without losing unrelated live vectors', () => {
+  const d = createDisplayGeometry(), a = n(), other = { ...n(), helix_id: 'other' }
+  const removed = n(1, 4), pos = new THREE.Vector3(2, 0, 0), retained = new THREE.Vector3(8, 0, 0)
+  d.beginGeneration([a, removed, other]); d.bind([{ nuc: a, pos }, { nuc: other, pos: retained }])
+  d.publishDerived('old', [[removed, new THREE.Vector3(20, 0, 0)]])
+  const derivedOnly = n(2, 6)
+  d.publishDerived('derived-only', [[derivedOnly, new THREE.Vector3(30, 0, 0)]])
+  const replacement = new THREE.Vector3(10, 0, 0)
+  d.replaceHelices(['h'], [n(0, 9)], [{ nuc: n(), pos: replacement }])
+  expect(d.position(removed)).toBeNull()
+  expect(d.position(derivedOnly)).toBeNull()
+  expect(d.position(a).x).toBe(10)
+  retained.x = 15
+  expect(d.position(other).x).toBe(15)
+  d.setSimulation(null)
+  expect(d.position(a).x).toBe(9)
+  expect(pos.x).toBe(2) // retired mesh is no longer a pose writer
+  d.replaceHelices(['h'], [])
+  expect(d.position(a)).toBeNull()
+})
+
+it('rejects a malformed or simulated partial frame before changing any binding', () => {
+  const d = createDisplayGeometry(); d.beginGeneration([n(0, 3)])
+  expect(() => d.replaceHelices(['other'], [n()])).toThrow('undeclared helix')
+  expect(d.position(n()).x).toBe(3)
+  d.setSimulation([{ ...n(), backbone_position: [7, 0, 0] }])
+  expect(() => d.replaceHelices(['h'], [])).toThrow('simulation frame')
+  expect(d.position(n()).x).toBe(7)
+})
 it('resolves exact copies, synthetic identities, amplification and missing sites consistently', () => {
   const d = createDisplayGeometry()
   const ext = { ...n(), helix_id: '__ext_tail' }, xb = { helix_id: '__xb__', bp_index: 'xo', direction: 0, backbone_position: [2,0,0] }

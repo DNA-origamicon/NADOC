@@ -90,6 +90,26 @@ it('retires a completed request popup during its minimum-visible delay without h
   hideOpProgress(other)
 })
 
+it.each([false, true])('refreshes nanoparticle metadata and handle geometry atomically (warm=%s)', async warm => {
+  store.setState({ currentDesign: warm ? { id: 'old', nanoparticles: [{ id: 'np' }] } : null,
+    currentGeometry: [{ strand_id: 'old-handle' }] })
+  const design = { id: 'old', nanoparticles: [{ id: 'np' }], strands: [] }
+  const geometry = [{ strand_id: 'new-handle' }]
+  const seen = []
+  const unsubscribe = store.subscribe(next => {
+    if (next.currentDesign === design) seen.push(next.currentGeometry)
+  })
+  const fetch = vi.fn(async url => response(url.includes('include_geometry=true')
+    ? { design, nucleotides: geometry, helix_axes: [] } : { design }))
+  vi.stubGlobal('fetch', fetch)
+  try {
+    await getDesign()
+    expect(seen.length).toBeGreaterThan(0)
+    expect(seen.every(value => value === geometry)).toBe(true)
+    expect(fetch.mock.calls.filter(([url]) => url.includes('include_geometry=true'))).toHaveLength(1)
+  } finally { unsubscribe() }
+})
+
 it('retires mutation progress immediately on reset without aborting the mutation', async () => {
   let resolve, signal
   vi.stubGlobal('fetch', vi.fn((url, opts) => { signal = opts.signal; return new Promise(r => { resolve = r }) }))
