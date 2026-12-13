@@ -22,7 +22,7 @@ it('keeps the outside pivot fixed and intersects both arm axes at the bisector',
 it('declines unsupported cases instead of showing a stale or truncated guide', () => {
   for (const options of [{ angleDeg: 87 }, { positionBp: 1 }, { angleDeg: 155 }])
     expect(() => phaseMiterGuide(bundle, cluster, { ...params, ...options })).toThrow()
-  expect(() => phaseMiterGuide({ ...bundle, lattice_type: 'HONEYCOMB' }, cluster, params)).toThrow(/square/)
+  expect(() => phaseMiterGuide({ ...bundle, lattice_type: 'OTHER' }, cluster, params)).toThrow(/square/)
   expect(() => phaseMiterGuide(bundle, { ...cluster, translation: [1, 0, 0] }, params)).toThrow()
 })
 
@@ -89,4 +89,31 @@ it('uses absolute bp positions when an arm has loop or skip marks', () => {
   const source = structuredClone(bundle)
   source.helices[1].loop_skips = [{ bp_index: 20, delta: 2 }, { bp_index: 130, delta: -1 }]
   expect(phaseMiterGuide(source, cluster, params).cuts).toEqual(phaseMiterGuide(bundle, cluster, params).cuts)
+})
+
+it('reads production honeycomb trims beyond 255 bp, retaining the stagger on a sparse outer row', async () => {
+  const { vi } = await import('vitest')
+  const { phaseMiterReviewPlugin } = await import('../../phase_miter_review_server.js')
+  const plugin = phaseMiterReviewPlugin(process.cwd())
+  const { define } = plugin.config({}, { command: 'build' })
+  vi.stubGlobal('__PHASE_MITER_HC_CUTS__', JSON.parse(define.__PHASE_MITER_HC_CUTS__))
+  try {
+    const axes = [[-3, 4], [4, 3]].map(([r, c], i) => {
+      const point = z => ({ x: c * 1.125 * Math.sqrt(3), y: 3.375 * r + 1.125, z })
+      return { id: String(i), grid_pos: [r, c], bp_start: 0, length_bp: 673,
+        axis_start: point(0), axis_end: point(673 * .334), direction: 'REVERSE',
+        twist_per_bp_rad: 4 * Math.PI / 21, phase_offset: 77.15 * Math.PI / 180 }
+    })
+    const run = positionBp => phaseMiterGuide({ lattice_type: 'HONEYCOMB', helices: axes },
+      cluster, { ...params, angleDeg: 150, positionBp })
+    const ref = run(326)
+    expect(ref.span).toBe(8)
+    expect(ref.trim[1]).toMatchObject({ fixed: 287, moving: 288 })
+    expect(ref.cuts[1].incoming_nm[2]).toBeCloseTo((326 - 287) * .334)
+    expect(ref.cuts[0].incoming_path_nm[2][2]).toBeCloseTo(326 * .334 - 1.125 * Math.tan(75 * Math.PI / 180))
+    expect(run(305).trim).toEqual(ref.trim)
+    expect(() => run(263)).toThrow(/length/i)
+    axes[0].phase_offset += .01
+    expect(run(326).trim).toBeNull()
+  } finally { vi.unstubAllGlobals() }
 })

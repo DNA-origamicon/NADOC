@@ -1,12 +1,15 @@
 """Absolute bp stations at a phase-aware cut. Geometry never determines adjacency."""
 from functools import lru_cache
 
+from backend.core import phase_miter_honeycomb as hc
 from backend.core.phase_miter import grid_index, table
 from backend.core.phase_miter_depth import correction
 
 
 @lru_cache(maxsize=8192)
-def cuts(angle, pivot, depth, parity):
+def cuts(angle, pivot, depth, parity, honeycomb=False):
+    if honeycomb:
+        return tuple(map(int, hc.table().cuts[grid_index(angle, pivot, honeycomb=True), depth, parity]))
     if depth >= 8:
         return tuple(correction(angle, pivot, depth, parity)[:4])
     return tuple(map(int, table().cuts[grid_index(angle, pivot), depth, parity]))
@@ -17,7 +20,7 @@ def port_bounds(helix):
     lane = helix.phase_miter
     depth, col = divmod(lane.lane, 8)
     parity = (depth + col) % 2
-    left, right, *counts = cuts(lane.angle_deg, lane.position_bp, depth, parity)
+    left, right, *counts = cuts(lane.angle_deg, lane.position_bp, depth, parity, lane.version == 3)
     pivot = lane.position_bp + (lane.grid_shift or (0, 0, 0))[2]
     if lane.moving:
         return pivot + right - counts[1 - parity], pivot + right

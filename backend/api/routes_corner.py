@@ -209,14 +209,14 @@ def apply_phase_miter(body: ApplyMiter):
 
     if body.preview_token:
         return _commit_miter_preview(body)
-    params = dict(command_inputs(body), assignment=body.assignment)
     start = perf_counter()
+    source, revision = state.copy_for_persist()
+    _check_miter_source(source, body)
+    if revision != body.expected_revision:
+        raise HTTPException(409, detail="The part changed. Reopen Corner.")
+    params = dict(command_inputs(body, source), assignment=body.assignment)
     contacts = None
     if body.assignment == "adaptive":
-        source, revision = state.copy_for_persist()
-        _check_miter_source(source, body)
-        if revision != body.expected_revision:
-            raise HTTPException(409, detail="The part changed. Reopen Corner.")
         try:
             params["corrections"], contacts = miter.fit_sequences(source, body)
         except ValueError as error:

@@ -1,4 +1,4 @@
-import { phaseMiterGuide } from './phase_miter_guide.js'
+import { phaseMiterGuide, miterPeriod } from './phase_miter_guide.js'
 import { createCornerPopup } from './corner_popup.js'
 import { beginClusterSelection } from './tool_cluster_selection.js'
 import { createCornerPreview } from '../scene/corner_preview.js'
@@ -83,7 +83,7 @@ export function initCornerTool({ store, selectionManager, scene, designRenderer,
       angle_deg: values.angleDeg, direction_deg: values.directionDeg }
   }
   function phasePreview(next, epoch) {
-    const message = `${next.angleDeg}° · offset ${next.positionBp % 32} bp`
+    const message = `${next.angleDeg}° · offset ${next.positionBp % miterPeriod(sourceDesign.lattice_type)} bp`
     const current = () => opened && epoch === generation
     popup.guide('Preparing miter guide…')
     // An edit starts from the recorded input axes returned by the first proof.
@@ -98,7 +98,10 @@ export function initCornerTool({ store, selectionManager, scene, designRenderer,
         preview.guide(guide)
         if (!guide.trim && !source.featureId) {
           clearTimeout(timer)
-          const reason = guide.span > 16 ? 'This footprint spans more than 16 rows.'
+          const reason = sourceDesign.lattice_type === 'HONEYCOMB'
+            ? (guide.span > 8 ? 'Honeycomb supports up to eight rows.'
+              : 'Select a straight honeycomb grid with the original phases, or use Routed Corner.')
+            : guide.span > 16 ? 'This footprint spans more than 16 rows.'
             : guide.span > 8 ? 'For deeper TT bundles, use 5° at offset 1, 90° at offset 0 or 150° at offset 15.'
             : 'Select a straight square grid with the original phases, or use Routed Corner.'
           popup.guide(message, `Guide only. ${reason}`)

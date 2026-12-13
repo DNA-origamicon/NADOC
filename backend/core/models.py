@@ -169,9 +169,9 @@ class PhaseMiterFit(BaseModel):
 
 class PhaseMiterLane(BaseModel):
     """Rest-frame attachment retained on the corresponding half-helix."""
-    version: Literal[1, 2]
+    version: Literal[1, 2, 3]  # square, deep square, honeycomb
     angle_deg: int = Field(strict=True, ge=5, le=150, multiple_of=5)
-    position_bp: int = Field(strict=True, ge=256, le=287)
+    position_bp: int = Field(strict=True, ge=256, le=335)
     assignment: Literal["TT", "AT", "TA", "CG", "GC", "mixed", "adaptive"]
     fit: PhaseMiterFit | None = Field(default=None, exclude_if=lambda v: v is None)
     lane: int = Field(strict=True, ge=0, lt=128)  # depth times eight plus reference column
@@ -184,13 +184,19 @@ class PhaseMiterLane(BaseModel):
 
     @model_validator(mode="after")
     def validate_miter_lane(self):
+        honeycomb = self.version == 3
+        if honeycomb:
+            if self.position_bp < 315 or self.assignment == "adaptive":
+                raise ValueError("Honeycomb miter requires a calibrated 21-bp phase and sequence.")
+        elif self.position_bp > 287:
+            raise ValueError("Square miter requires a calibrated 32-bp phase.")
         if (self.assignment == "adaptive") != (self.fit is not None):
             raise ValueError("The miter sequence correction is missing or unexpected.")
         if (self.version == 2) != (self.lane >= 64) or (self.version == 2 and self.assignment != "TT"):
             raise ValueError("The miter lane is incompatible with the placement version.")
         if self.grid_shift:
             dr, dc, db = self.grid_shift
-            if (dr + dc) % 2 or db % 32:
+            if (dr + dc) % 2 or db % (21 if honeycomb else 32):
                 raise ValueError("Miter translation must preserve parity and helical phase.")
         return self
 

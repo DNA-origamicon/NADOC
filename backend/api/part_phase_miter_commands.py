@@ -7,9 +7,11 @@ from typing import Literal
 import numpy as np
 from pydantic import BaseModel, ConfigDict, Field, StrictInt
 
+from backend.core import phase_miter_honeycomb as hc
+from backend.core.constants import HONEYCOMB_ROW_PITCH
 from backend.core.phase_miter_ports import check_marks, station_sequence, strand_slice
-from backend.core.lattice import reconcile_all_inline_overhangs
-from backend.core.models import ClusterRigidTransform, PhaseMiterFit, PhaseMiterLane
+from backend.core.lattice import helix_canonical_axis, reconcile_all_inline_overhangs
+from backend.core.models import ClusterRigidTransform, LatticeType, PhaseMiterFit, PhaseMiterLane
 from backend.core.phase_miter_depth import DEPTH_DIGEST, check_coverage, correction, deep_chain
 from backend.core.phase_miter import (
     ASSIGNMENTS,
@@ -45,7 +47,7 @@ class Command(Parameters):
     proof_version: Literal[1, 2, 3] = Field(alias="_proof_version")
     operation_id: str = Field(pattern="^[a-f0-9]{32}$")
     assignment: Assignment
-    table_sha256: Literal[DIGEST]
+    table_sha256: Literal[DIGEST, hc.DIGEST]
     corrections: dict[str, tuple[PhaseMiterFit, PhaseMiterFit]] | None = None
     depth_sha256: Literal[DEPTH_DIGEST] | None = None
 
@@ -65,9 +67,9 @@ def dependencies(params):
 
 def inspect_source(design, cluster_id, position_bp=256):
     """Check the native topology and prefer an exact precomputed assignment."""
+    honeycomb = design.lattice_type == LatticeType.HONEYCOMB
     if (
-        design.lattice_type.value != "SQUARE"
-        or not design.helices
+        not design.helices
         or len(design.cluster_transforms) != 1
         or len(design.strands) != 2 * len(design.helices)
         or design.group_organization is not None
@@ -92,7 +94,7 @@ def inspect_source(design, cluster_id, position_bp=256):
         or design.crossover_constraints
         or design.forced_ligations
     ):
-        raise ValueError("Apply requires one unrouted native square bundle with no other geometry.")
+        raise ValueError("Apply requires one unrouted native square or honeycomb bundle with no other geometry.")
     cluster = design.cluster_transforms[0]
     axes = {h.id: h for h in design.helices}
     if (
@@ -106,13 +108,15 @@ def inspect_source(design, cluster_id, position_bp=256):
         or set(cluster.helix_ids) != set(axes)
         or len(cluster.helix_ids) != len(axes)
     ):
-        raise ValueError("Select the entire straight, untransformed square cluster.")
+        raise ValueError("Select the entire straight, untransformed cluster.")
     if any(h.grid_pos is None for h in axes.values()) or len(
         {tuple(h.grid_pos) for h in axes.values()}
     ) != len(axes):
-        raise ValueError("Each helix must occupy a distinct square lattice cell.")
+        raise ValueError("Each helix must occupy a distinct lattice cell.")
     outside = min(h.grid_pos[0] for h in axes.values())
     span = max(h.grid_pos[0] for h in axes.values()) - outside
+    if honeycomb and span >= 8:
+        raise ValueError("Honeycomb Phase-Aware Miter supports up to eight row positions.")
     if span >= 16:
         raise ValueError("The reviewed square placements span up to 16 row positions.")
     for h in axes.values():
@@ -122,6 +126,7 @@ def inspect_source(design, cluster_id, position_bp=256):
         ):
             raise ValueError("Each loop/skip needs a unique, in-range bp.")
         odd = (r + c) % 2
+        x, y, phase, twist = helix_canonical_axis(h, design.lattice_type)
         if (
             h.direction is None
             or h.direction.value != ("REVERSE" if odd else "FORWARD")
@@ -130,15 +135,15 @@ def inspect_source(design, cluster_id, position_bp=256):
             or h.native_source
             or h.phase_miter
             or h.axis_start.z != 0
-            or h.axis_start.x != c * PITCH
-            or h.axis_start.y != r * PITCH
+            or h.axis_start.x != x
+            or h.axis_start.y != y
             or h.axis_end.x != h.axis_start.x
             or h.axis_end.y != h.axis_start.y
             or abs(h.axis_end.z - h.length_bp * RISE) > 1e-8
-            or abs(h.phase_offset - (4.777838827334477 if odd else 5.301437602932776)) > 1e-10
-            or abs(h.twist_per_bp_rad - 3 * math.pi / 16) > 1e-12
+            or abs(h.phase_offset - phase) > 1e-10
+            or abs(h.twist_per_bp_rad - twist) > 1e-12
         ):
-            raise ValueError("Apply requires straight native square axes and phases starting at bp 0.")
+            raise ValueError("Apply requires straight native lattice axes and phases starting at bp 0.")
     assigned = {
         role: {bool(s.sequence) for s in design.strands if s.is_scaffold == role} for role in (False, True)
     }
@@ -186,7 +191,7 @@ def inspect_source(design, cluster_id, position_bp=256):
         for assignment in tuple(options):
             if assignment == "mixed":
                 lane = reference_lane(*h.grid_pos, outside)
-                indices = np.arange(length) + reference_bp(position_bp) - position_bp
+                indices = np.arange(length) + reference_bp(position_bp, honeycomb=honeycomb) - position_bp
                 expected = "".join(letters[codes(assignment, role, indices, *lane)])
             else:
                 expected = assignment[role] * length
@@ -196,6 +201,9 @@ def inspect_source(design, cluster_id, position_bp=256):
                 options.remove(assignment)
     if options:
         return options.pop()
+    if honeycomb:
+        raise ValueError("Honeycomb Phase-Aware Miter requires unassigned strands or a matching "
+                         "TT, AT, TA, CG, GC or mixed template. Use Routed Corner for other sequences.")
     if span >= 8:
         raise ValueError("Deeper placements require unassigned strands or TT templates.")
     if assigned[False] == {True}:
@@ -236,7 +244,7 @@ def fit_sequences(design, body):
         fixed, moving, *counts = map(int, cuts[row - outside, (row + col) % 2])
         check_marks(h, body.position_bp, fixed, moving, counts)
         if body.position_bp < fixed or body.position_bp + moving >= h.length_bp:
-            raise ValueError(f"Insufficient length for the exact cuts at cell ({row}, {col}).")
+            raise ValueError("Insufficient length for the exact cuts. Move the plane or reduce the turn.")
         block, lane = divmod(col + outside, 8)
         blocks.setdefault(block, []).append((row - outside, lane, h.id))
     sequences = _sequences(design, body.position_bp)
@@ -254,13 +262,20 @@ def build(design, params):
     if inspect_source(design, cmd.cluster_id, cmd.position_bp) != cmd.assignment:
         raise ValueError("The sequence assignment has changed.")
     bp = cmd.position_bp
-    ref = reference_bp(bp)
+    honeycomb = design.lattice_type == LatticeType.HONEYCOMB
+    if honeycomb != (cmd.table_sha256 == hc.DIGEST):
+        raise ValueError("The miter table does not match the source lattice.")
+    if honeycomb and (cmd.proof_version != 3 or cmd.depth_sha256 is not None):
+        raise ValueError("Honeycomb miter requires the connected command and its own table.")
+    ref = reference_bp(bp, honeycomb=honeycomb)
     outside = min(h.grid_pos[0] for h in design.helices)
     cells = [h.grid_pos for h in design.helices]
-    check_coverage(cells, cmd.angle_deg, bp)
+    if not honeycomb:
+        check_coverage(cells, cmd.angle_deg, bp)
     if any(r - outside >= 8 for r, c in cells) and cmd.depth_sha256 != DEPTH_DIGEST:
         raise ValueError("Missing miter depth table identifier.")
-    cuts = table().cuts[grid_index(cmd.angle_deg, ref)]
+    bank = hc.table() if honeycomb else table()
+    cuts = bank.cuts[grid_index(cmd.angle_deg, ref, honeycomb=honeycomb)]
     if cmd.assignment == "adaptive":
         if cmd.proof_version < 2 or set(cmd.corrections or {}) != {h.id for h in design.helices}:
             raise ValueError("Missing or incomplete sequence correction.")
@@ -268,7 +283,7 @@ def build(design, params):
     elif cmd.corrections is not None:
         raise ValueError("Unexpected sequence correction for a calibrated assignment.")
     else:
-        reconstruct(cmd.angle_deg, ref, cmd.assignment)
+        reconstruct(cmd.angle_deg, ref, cmd.assignment, honeycomb=honeycomb)
     namespace = uuid.UUID(hex=cmd.operation_id)
 
     def identity(kind, source):
@@ -289,7 +304,7 @@ def build(design, params):
             for di in (0, 1):
                 deep_chain(cmd.angle_deg, ref, depth, donor_col, di)
         if bp - fixed < 0 or bp + moving >= h.length_bp:
-            raise ValueError(f"Insufficient length for the exact cuts at cell ({row}, {col}).")
+            raise ValueError("Insufficient length for the exact cuts. Move the plane or reduce the turn.")
         check_marks(h, bp, fixed, moving, counts)
         shift = (outside, col - donor_col, bp - ref)
         halves = ([], [])
@@ -331,7 +346,7 @@ def build(design, params):
                     raise ValueError("Recorded miter sequence does not match the source.")
             lane = PhaseMiterLane(
                 fit=fit,
-                version=1 if depth < 8 else 2,
+                version=3 if honeycomb else (1 if depth < 8 else 2),
                 angle_deg=cmd.angle_deg,
                 position_bp=ref,
                 assignment=cmd.assignment,
@@ -377,7 +392,7 @@ def build(design, params):
         id=identity("moving", cmd.cluster_id),
         name="Moving arm",
         helix_ids=moving_ids,
-        pivot=[0, outside * PITCH, bp * RISE],
+        pivot=[0, outside * (HONEYCOMB_ROW_PITCH if honeycomb else PITCH), bp * RISE],
         rotation=[-math.sin(half), 0, 0, math.cos(half)],
     )
     result = reconcile_all_inline_overhangs(

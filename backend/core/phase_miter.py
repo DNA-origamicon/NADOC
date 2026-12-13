@@ -1,4 +1,4 @@
-"""Square miter. Reconstruct the two fitted 3′ tails per lane.
+"""Square and honeycomb miters. Reconstruct the two fitted 3′ tails per lane.
 
 All lengths are nm. Coordinates here precede NADOC's cluster and pose passes.
 The source table contains native residue frames and joint angles, never a
@@ -10,6 +10,9 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
+
+from backend.core import phase_miter_honeycomb as hc
+from backend.core.constants import HONEYCOMB_COL_PITCH, HONEYCOMB_LATTICE_RADIUS, HONEYCOMB_ROW_PITCH
 
 DIGEST = "6f4db082d1a6607226cd6a391ad420fbd47fc37ad3e45e90979479205ee19e4c"
 RISE, PITCH = 0.334, 2.25
@@ -43,10 +46,11 @@ def table():
                            index=take(960, 128, 6).astype(int), torsions=data[offset:])
 
 
-def grid_index(angle, bp):
-    if angle % 5 or not 5 <= angle <= 150 or not 256 <= bp <= 287:
+def grid_index(angle, bp, *, honeycomb=False):
+    period, start = (hc.PERIOD, hc.REFERENCE) if honeycomb else (32, 256)
+    if angle % 5 or not 5 <= angle <= 150 or not start <= bp < start + period:
         raise ValueError("No exact miter lookup for this angle and plane.")
-    return 32 * (angle // 5 - 1) + bp - 256
+    return period * (angle // 5 - 1) + bp - start
 
 
 def codes(assignment, role, bp, row, col):
@@ -86,11 +90,11 @@ def _articulate(chain, root, direction, angles):
 
 
 @lru_cache(maxsize=8)
-def reconstruct(angle, pivot, assignment):
-    return _paths(angle, pivot, assignment)
+def reconstruct(angle, pivot, assignment, *, honeycomb=False):
+    return _paths(angle, pivot, assignment, honeycomb=honeycomb)
 
 
-def _paths(angle, pivot, assignment, lanes=None, sequences=None, offsets=None):
+def _paths(angle, pivot, assignment, lanes=None, sequences=None, offsets=None, *, honeycomb=False):
     """Use one kinematic chain for lookup, sequence fitting and recorded replay.
 
     Adaptive sequences include both ports in chemical traversal order.
@@ -98,8 +102,8 @@ def _paths(angle, pivot, assignment, lanes=None, sequences=None, offsets=None):
     """
     if lanes is None:
         lanes = np.arange(128)
-    t = table()
-    key = grid_index(angle, pivot)
+    t = hc.table() if honeycomb else table()
+    key = grid_index(angle, pivot, honeycomb=honeycomb)
     idx = t.index[key, lanes]
     r, c = np.divmod(lanes // 2, 8)
     parity, role = (r + c) % 2, lanes % 2
@@ -119,10 +123,15 @@ def _paths(angle, pivot, assignment, lanes=None, sequences=None, offsets=None):
                 raise ValueError("Unexpected miter tail length.")
             letters[i, :len(seq)] = [BASES.index(b) for b in seq]
 
+    x, y = c * PITCH, r * PITCH
+    if honeycomb:
+        x = c * HONEYCOMB_COL_PITCH
+        y = r * HONEYCOMB_ROW_PITCH + parity * HONEYCOMB_LATTICE_RADIUS
+
     def site(bp, moving, step):
         seq = letters[np.arange(len(n)), step] if adaptive else codes(assignment, role, bp, r, c)
-        xyz = t.master[parity, di, bp % 32, seq]
-        xyz += np.column_stack((c * PITCH, r * PITCH, (bp - pivot) * RISE))[:, None]
+        xyz = t.master[parity, di, bp % t.master.shape[2], seq]
+        xyz += np.column_stack((x, y, (bp - pivot) * RISE))[:, None]
         xyz[moving] = xyz[moving] @ turn
         return xyz
 
@@ -135,7 +144,7 @@ def _paths(angle, pivot, assignment, lanes=None, sequences=None, offsets=None):
     gamma = np.deg2rad(104)
     target = p + 0.1607 * (np.cos(gamma) * e - np.sin(gamma) * v)
     mode = 0 if adaptive else ASSIGNMENTS.index(assignment)
-    correction = idx[:, mode] if mode else np.full(len(n), -1)
+    correction = idx[:, mode] if honeycomb or mode else np.full(len(n), -1)
     chains = np.zeros((len(n), n.max(), 22, 3))
     a, d = root.copy(), direction.copy()
     for j in range(n.max()):
@@ -148,7 +157,10 @@ def _paths(angle, pivot, assignment, lanes=None, sequences=None, offsets=None):
         body = t.body[di[keep], seq[keep]]
         frame = _frame(_unit(body[:, 0]), [1, 0, 0]).transpose(0, 2, 1) @ _frame(u, axis)
         z = origin[:, None] + body @ frame
-        _articulate(z, origin, axis, t.torsions[idx[keep, 0, None] + 6*j + np.arange(6)])
+        # Square stores a fitted seed plus corrections. Honeycomb stores the
+        # total rotation applied to the full downstream chain in the next pass.
+        if not honeycomb:
+            _articulate(z, origin, axis, t.torsions[idx[keep, 0, None] + 6*j + np.arange(6)])
         chains[keep, j] = z
         a[keep], d[keep] = z[:, 8], _unit(z[:, 7] - z[:, 8])
 
@@ -187,8 +199,8 @@ def reference_lane(row, column, outside):
     return depth, (column + outside) % 8
 
 
-def reference_bp(bp):
-    return 256 + bp % 32
+def reference_bp(bp, *, honeycomb=False):
+    return hc.REFERENCE + bp % hc.PERIOD if honeycomb else 256 + bp % 32
 
 
 @lru_cache(maxsize=16)
@@ -229,11 +241,13 @@ def tail_sites(design):
             chain, root = deep_chain(spec.angle_deg, spec.position_bp, row, col, di)
         else:
             lane = 2 * spec.lane + role
-            xyz, start, n = reconstruct(spec.angle_deg, spec.position_bp, spec.assignment)
+            xyz, start, n = reconstruct(spec.angle_deg, spec.position_bp, spec.assignment,
+                                        honeycomb=spec.version == 3)
             chain, root = xyz[lane, :n[lane]], int(start[lane])
         dr, dc, db = spec.grid_shift or (0, 0, 0)
         if spec.grid_shift:
-            chain = chain + [dc * PITCH, dr * PITCH, db * RISE]
+            dx, dy = (HONEYCOMB_COL_PITCH, HONEYCOMB_ROW_PITCH) if spec.version == 3 else (PITCH, PITCH)
+            chain = chain + [dc * dx, dr * dy, db * RISE]
         for j in range(len(chain)):
             bp = root + (1 - 2 * di) * (j + 1)
             code = (BASES.index(spec.fit.sequence[j+1]) if spec.fit else

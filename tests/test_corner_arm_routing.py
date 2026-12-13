@@ -124,15 +124,16 @@ def test_periodic_marks_stay_on_their_own_arm_and_avoid_ports():
                        and not lo <= m.bp_index <= hi for m in h.loop_skips)
 
 
-def test_moving_copies_follow_rigid_pose_and_sequence_order():
+@pytest.mark.parametrize("lattice", [LatticeType.SQUARE, LatticeType.HONEYCOMB])
+def test_moving_copies_follow_rigid_pose_and_sequence_order(lattice):
     import numpy as np
     from backend.core.design_geometry import _geometry_for_design
     from backend.core.phase_miter import RISE
     from backend.core.sequences import strand_sequence_length
     from backend.api.routes_assign_sequences import _ScaffoldSeqBody, assign_scaffold_sequence_endpoint
 
-    with editor.scratch_session(LatticeType.SQUARE):
-        d = editor.create_bundle([(0, 0), (0, 1)], 129, lattice=LatticeType.SQUARE, ligate_adjacent=False)
+    with editor.scratch_session(lattice):
+        d = editor.create_bundle([(0, 0), (0, 1)], 129, lattice=lattice, ligate_adjacent=False)
         for h in d.helices:
             editor.loop_skip(h.id, 100, 2)
             editor.loop_skip(h.id, 110, -1)
@@ -166,14 +167,19 @@ def test_moving_copies_follow_rigid_pose_and_sequence_order():
 
 
 @pytest.mark.slow
-def test_honeycomb_corner_clearance():
+@pytest.mark.parametrize("method", ["routed", "phase"])
+def test_honeycomb_corner_clearance(method):
     from tests.conftest import SIX_HB_CELLS
 
     with editor.scratch_session(LatticeType.HONEYCOMB):
         editor.create_bundle(SIX_HB_CELLS, 168, lattice=LatticeType.HONEYCOMB, ligate_adjacent=False)
         d, revision = state.copy_for_persist()
-        create_corner(CreateCornerRequest(cluster_id=d.cluster_transforms[0].id, position_bp=84,
-            angle_deg=60, direction_deg=0, expected_design_id=d.id, expected_revision=revision))
+        args = dict(cluster_id=d.cluster_transforms[0].id, position_bp=84,
+                    angle_deg=60, direction_deg=0, expected_design_id=d.id, expected_revision=revision)
+        if method == "phase":
+            apply_phase_miter(ApplyMiter(**args, assignment="TT"))
+        else:
+            create_corner(CreateCornerRequest(**args))
         initial = seams(state.get_or_404())
         assert len(initial) == 12
         editor.auto_scaffold(seamless=False)

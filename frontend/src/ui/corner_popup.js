@@ -48,7 +48,7 @@ export function createCornerPopup({ onChange, onCancel, onApply, onSelect, onInv
   let hasSelection = false, setting = false, valid = false, editing = false, busy = false
 
   const isPhase = () => method.value === 'phase'
-  let routedDirection = 0
+  let routedDirection = 0, honeycomb = false
   function angleLimits() {
     score.button.hidden = isPhase()
     if (isPhase()) {
@@ -58,7 +58,7 @@ export function createCornerPopup({ onChange, onCancel, onApply, onSelect, onInv
     inputs.directionDeg.disabled = isPhase()
     inputs.directionDeg.title = isPhase() ? 'Phase-Aware Miter uses the 0° direction.' : ''
     if (isPhase()) inputs.directionDeg.value = '0'
-    lab?.setActive(isPhase())
+    lab?.setActive(isPhase() && !honeycomb)
     Object.assign(slider, isPhase() ? { min: '5', max: '150', step: '5' } : { min: '0', max: '179', step: '1' })
     inputs.angleDeg.step = isPhase() ? '5' : '15'
     inputs.angleDeg.max = isPhase() ? '150' : '179.999'
@@ -150,6 +150,8 @@ export function createCornerPopup({ onChange, onCancel, onApply, onSelect, onInv
     },
     selected(label, lattice, values) {
       hasSelection = true
+      honeycomb = lattice === 'HONEYCOMB'
+      lab?.setActive(isPhase() && !honeycomb)
       setting = true
       const step = cornerPositionStep(lattice)
       inputs.positionBp.step = String(step)

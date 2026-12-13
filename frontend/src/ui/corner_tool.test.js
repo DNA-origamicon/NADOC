@@ -343,3 +343,20 @@ it('edits phase history using its original feature ID and drops obsolete Full re
   expect(commitPhase).toHaveBeenCalledWith(pending[1].source,
     expect.objectContaining({ angle_deg: 80, preview_token: 'new' }))
 })
+
+it('uses the honeycomb repeat when editing a connected Phase-Aware Miter', async () => {
+  const calculatePhase = vi.fn(async () => ({ assignment: 'TT', preview_token: 'hc-edit',
+    candidate: { representation: 'native-full-v1' } }))
+  const d = setup({ calculatePhase })
+  const entry = { id: 'hc', feature_type: 'snapshot', op_kind: 'phase-miter',
+    params: { _proof_version: 3, operation_id: 'hc-op', cluster_id: 'c',
+      position_bp: 326, angle_deg: 150, direction_deg: 0 } }
+  d.store.setState({ currentDesign: { ...d.store.getState().currentDesign,
+    lattice_type: 'HONEYCOMB', feature_log: [entry] } })
+  tool.openEdit(entry)
+  await vi.advanceTimersByTimeAsync(100)
+  expect(document.querySelector('#corner-panel [role=status]').textContent).toContain('150° · offset 11 bp')
+  expect(document.querySelector('#corner-positionBp').step).toBe('7')
+  expect(d.preview.full).toHaveBeenCalledWith({ representation: 'native-full-v1' })
+  expect(document.querySelector('.def-btn.primary').disabled).toBe(false)
+})

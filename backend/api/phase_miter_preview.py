@@ -10,6 +10,8 @@ from backend.api.corner_preview_projection import display_topology
 from backend.api.doc_context import requested_measured_positioning
 from backend.api.feature_recording import record_feature
 from backend.api.part_recipe_edit import prepare_change
+from backend.core import phase_miter_honeycomb as hc
+from backend.core.models import LatticeType
 from backend.core.deformation import deformed_helix_axes
 from backend.core.design_geometry import (
     _apply_ovhg_rotations_to_axes,
@@ -19,9 +21,12 @@ from backend.core.design_geometry import (
 from backend.core.display_placement import measured_display_placement
 
 
-def command_inputs(body):
-    return dict(body.model_dump(include=set(miter.Parameters.model_fields)), operation_id=uuid4().hex,
-                table_sha256=miter.DIGEST, depth_sha256=miter.DEPTH_DIGEST, _proof_version=3)
+def command_inputs(body, source):
+    params = dict(body.model_dump(include=set(miter.Parameters.model_fields)),
+                  operation_id=uuid4().hex, _proof_version=3)
+    if source.lattice_type == LatticeType.HONEYCOMB:
+        return dict(params, table_sha256=hc.DIGEST)
+    return dict(params, table_sha256=miter.DIGEST, depth_sha256=miter.DEPTH_DIGEST)
 
 
 def label(params):
@@ -62,7 +67,7 @@ def evaluate(source, owner, body, feature_id):
         return params
 
     if feature_id is None:
-        params = bind("phase-miter", command_inputs(body), source)
+        params = bind("phase-miter", command_inputs(body, source), source)
         session = state._DesignSession(design=source)
         candidate, report, entry = copy_context().run(
             record_feature, session, "phase-miter", label(params), params,
