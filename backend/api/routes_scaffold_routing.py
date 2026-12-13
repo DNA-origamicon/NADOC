@@ -55,7 +55,11 @@ def _routing_params(kind, design, seed=None):
         params.update(inherit_scaffold_end_deformations=1, revolute_periodic=1)
     if kind in {"auto-scaffold-seamed", "auto-scaffold-seamless"}:
         from backend.core.corner_scaffold_policy import native_corner_links
-        params.update(connection_routing=1, corner_routing=7, corner_connection_ids=[link.id for link in native_corner_links(design)])
+        links = native_corner_links(design)
+        has_corner = any(h.phase_miter for h in design.helices) or (
+            links and native_corner_links(design, include_joins=False))
+        version = 2 if has_corner else 1
+        params.update(connection_routing=version, corner_routing=7, corner_connection_ids=[link.id for link in links])
         from backend.api.part_scaffold_join_geometry import honeycomb_join_groups
         if honeycomb_join_groups(design) is not None:
             params.update(join_geometry_validation=1, join_corner_preservation=1)

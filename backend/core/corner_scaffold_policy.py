@@ -35,7 +35,7 @@ def corner_routing_links(design):
     return native_corner_links(design)
 
 
-def native_corner_links(design):
+def native_corner_links(design, *, include_joins=True):
     """Resolve the public operation selection from its native construction history."""
     # Routing clusters count both the parent and its native child commands.
     # Recognition scans existing history; it must not truncate a valid long part.
@@ -47,7 +47,7 @@ def native_corner_links(design):
             continue
         if kind == "corner" and version in (1, 2, 3, 4):
             operations.add(params.get("operation_id"))
-        elif (kind == "cluster-join" and version == 1
+        elif (include_joins and kind == "cluster-join" and version == 1
               and params.get("method") in ("corner", "corner_t", "end_to_side")
               and "fixed_cluster_id" in params and params.get("mode") != "free"):
             # These joins author the same reciprocal Corner seams, including

@@ -1,0 +1,59 @@
+"""Absolute bp stations at a phase-aware cut. Geometry never determines adjacency."""
+from functools import lru_cache
+
+from backend.core.phase_miter import grid_index, table
+from backend.core.phase_miter_depth import correction
+
+
+@lru_cache(maxsize=8192)
+def cuts(angle, pivot, depth, parity):
+    if depth >= 8:
+        return tuple(correction(angle, pivot, depth, parity)[:4])
+    return tuple(map(int, table().cuts[grid_index(angle, pivot), depth, parity]))
+
+
+def port_bounds(helix):
+    """Inclusive seam interval on this half, from duplex anchor through the last tail base."""
+    lane = helix.phase_miter
+    depth, col = divmod(lane.lane, 8)
+    parity = (depth + col) % 2
+    left, right, *counts = cuts(lane.angle_deg, lane.position_bp, depth, parity)
+    pivot = lane.position_bp + (lane.grid_shift or (0, 0, 0))[2]
+    if lane.moving:
+        return pivot + right - counts[1 - parity], pivot + right
+    return pivot - left, pivot - left + counts[parity]
+
+
+def check_marks(helix, pivot, left, right, counts):
+    """Keep both fitted tails and duplex anchors at ordinary single-copy sites."""
+    parity = sum(helix.grid_pos) % 2
+    a, b = pivot - left, pivot + right
+    for mark in helix.loop_skips:
+        if a <= mark.bp_index <= a + counts[parity] or b - counts[1 - parity] <= mark.bp_index <= b:
+            raise ValueError(f"Loop/skip at bp {mark.bp_index} overlaps a fitted miter port. "
+                             "Move the mark or the corner plane.")
+
+
+def strand_slice(sequence, helix, reverse, first, last):
+    """Slice in chemical order, including every insertion and omitting every deletion."""
+    if not sequence:
+        return sequence
+    start = first + sum(m.delta for m in helix.loop_skips if m.bp_index < first)
+    stop = last + 1 + sum(m.delta for m in helix.loop_skips if m.bp_index <= last)
+    if reverse:
+        start, stop = len(sequence) - stop, len(sequence) - start
+    return sequence[start:stop]
+
+
+def station_sequence(sequence, helix):
+    """Return the ordinary copy at each global station for table matching and fitting."""
+    if not helix.loop_skips:
+        return sequence
+    deltas = {m.bp_index: m.delta for m in helix.loop_skips}
+    index = 0
+    bases = []
+    for bp in range(helix.length_bp):
+        copies = 1 + deltas.get(bp, 0)
+        bases.append(sequence[index] if copies else "-")
+        index += copies
+    return "".join(bases)

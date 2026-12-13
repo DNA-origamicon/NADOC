@@ -90,9 +90,9 @@ def _route_component_impl(design, result_type, *, seams=True, centered=False, bo
                   "auto_scaffold_corner_v4" if single_seam else
                   "auto_scaffold_corner_v3" if distributed else
                   "auto_scaffold_corner_v2" if optimized else "auto_scaffold_join")
-    from backend.core.scaffold_connections import enabled, scaffold_connections
+    from backend.core.scaffold_connections import enabled, protect_miter_ports, scaffold_connections
     if enabled():
-        process_id = "auto_scaffold_connections_v1"
+        process_id = "auto_scaffold_connections_v2" if protect_miter_ports() else "auto_scaffold_connections_v1"
     bond_label = "authored connection" if enabled() else "Corner" if corner_routing_links(design) else "Join"
     scaffolds = [s for s in design.scaffolds() if not s.is_reference]
     originals = {
@@ -158,6 +158,24 @@ def _route_component_impl(design, result_type, *, seams=True, centered=False, bo
         for a, b in fixed:
             for hid, bp, _ in (a, b):
                 protected_ends.setdefault(hid, set()).add(bp)
+    blocked = defaultdict(set)
+    if protect_miter_ports():
+        from backend.core.phase_miter_ports import port_bounds
+        margin = 14 if honeycomb else 16
+        seam_edges = {forced_edge(link) for link in corner_routing_links(design)}
+        for h in design.helices:
+            blocked[h.id].update(m.bp_index for m in h.loop_skips)
+        # Extend the exclusion from the duplex anchor, including the unpaired tail.
+        for pair in fixed:
+            for hid, bp, _ in pair:
+                h = helices[hid]
+                if h.phase_miter and h.phase_miter.scaffold_join:
+                    lo, hi = port_bounds(h)
+                elif pair in seam_edges:
+                    lo = hi = bp
+                else:
+                    continue
+                blocked[hid].update(range(lo - margin, hi + margin + 1))
     nodes = dict(originals)
     # At most one local crossover period of end extension. Disconnected sections
     # and authored connector helices are never filled or extended.
@@ -224,6 +242,8 @@ def _route_component_impl(design, result_type, *, seams=True, centered=False, bo
         for hid, direction in grid.get((owner.get(h.id), h.lattice_frame_id, nb), []):
             b = (hid, a[1], direction)
             if direction == a[2] or not crossover_allowed(design, a[0], b[0], a[1]):
+                continue
+            if a[1] in blocked[a[0]] or b[1] in blocked[b[0]]:
                 continue
             if not all(crossover_clear(protected_ends, k[0], k[1]) for k in (a, b)):
                 continue
@@ -333,9 +353,17 @@ def _route_component_impl(design, result_type, *, seams=True, centered=False, bo
         for coefficients in incident.values():
             seam_cap_rows.append(len(rows))
             constraint(coefficients, 0, 2)
+    direct = None
+    if protect_miter_ports() and not honeycomb and distributed:
+        from backend.core.phase_miter_scaffold import rectangular_route
+        direct = rectangular_route(helices, originals, edges, pairs, fixed_indices, head, tail, seams,
+                                   seam_indices, rows, lower, upper)
+        if direct is not None:
+            selected, path = direct
+            visited = set(path)
     variable_count = len(edges)
     flow_bound = 0
-    if optimized:
+    if optimized and direct is None:
         from backend.core.scaffold_connectivity import add_connectivity
         variable_count, flow_bound = add_connectivity(
             nodes, originals, edges, incoming, outgoing, head, tail, constraint,
@@ -356,7 +384,7 @@ def _route_component_impl(design, result_type, *, seams=True, centered=False, bo
     bounds = Bounds(np.zeros(variable_count),
                     np.r_[np.ones(len(edges)), np.full(variable_count - len(edges), flow_bound)])
     deadline = time.monotonic() + 30
-    while True:
+    while direct is None:
         rr, cc, vv = [], [], []
         for r, row in enumerate(rows):
             for c, v in row.items():

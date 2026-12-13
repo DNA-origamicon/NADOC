@@ -57,12 +57,14 @@ export function ordinaryBackboneContinuations(design) {
       // A miter can remove or duplicate global indices along the same track.
       // Only draw the directed pair retained in the actual strand path.
       const src = ha.phase_miter, dst = hb.phase_miter
-      if (src?.staple_join && dst?.staple_join && strand.strand_type === 'staple' &&
-          a.direction !== ha.direction && src.moving === (a.direction === 'REVERSE') &&
+      const scaffold = strand.strand_type === 'scaffold'
+      const ports = scaffold ? 'scaffold_join' : 'staple_join'
+      if (src?.[ports] && dst?.[ports] && (scaffold || strand.strand_type === 'staple') &&
+          (a.direction === ha.direction) === scaffold && src.moving === (a.direction === 'REVERSE') &&
           src.moving !== dst.moving && src.lane === dst.lane && src.version === dst.version &&
           src.angle_deg === dst.angle_deg && src.position_bp === dst.position_bp &&
           src.assignment === dst.assignment && String(src.grid_shift) === String(dst.grid_shift) &&
-          [src, dst].every(m => m.staple_join[0] === a.end_bp && m.staple_join[1] === b.start_bp)) {
+          [src, dst].every(m => m[ports][0] === a.end_bp && m[ports][1] === b.start_bp)) {
         pairs.add(key)
         continue
       }

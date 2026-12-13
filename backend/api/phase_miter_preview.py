@@ -21,11 +21,11 @@ from backend.core.display_placement import measured_display_placement
 
 def command_inputs(body):
     return dict(body.model_dump(include=set(miter.Parameters.model_fields)), operation_id=uuid4().hex,
-                table_sha256=miter.DIGEST, depth_sha256=miter.DEPTH_DIGEST, _proof_version=2)
+                table_sha256=miter.DIGEST, depth_sha256=miter.DEPTH_DIGEST, _proof_version=3)
 
 
 def label(params):
-    suffix = " · Connect staples" if params["_proof_version"] == 2 else ""
+    suffix = {1: "", 2: " · Connect staples", 3: " · Connect scaffold and staples"}[params["_proof_version"]]
     return f"Phase-Aware Miter {params['angle_deg']}° at {params['position_bp']} bp{suffix}"
 
 
@@ -84,6 +84,7 @@ def evaluate(source, owner, body, feature_id):
             candidate.feature_log[index] = edited.model_copy(update={"label": label(edited.params)})
         packet["feature_id"] = feature_id
         result["legacy_open"] = command.proof_version == 1
+        result["legacy_scaffold_open"] = command.proof_version == 2
     packet["_validation"] = report
     component = _component(candidate)
     token = corner_prepared.retain(owner, body, feature_id, candidate, packet, assignment=result["assignment"])

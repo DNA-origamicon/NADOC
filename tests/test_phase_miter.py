@@ -84,11 +84,11 @@ def test_apply_sequence_and_replay(tmp_path):
         assert data["validation"]["passed"]
         assert len(state.undo()[0].helices) == 64
         d, _ = state.redo()
-        assert len(d.helices) == 128 and len(d.strands) == 192
+        assert len(d.helices) == 128 and len(d.strands) == 128
         assert not d.forced_ligations and not d.crossovers and not d.atomistic_reference
         assert len(d.cluster_transforms) == 2
         assert d.feature_log[-1].op_kind == "phase-miter"
-        assert d.feature_log[-1].params["_proof_version"] == 2
+        assert d.feature_log[-1].params["_proof_version"] == 3
         assert Command.model_validate(d.feature_log[-1].params).table_sha256 == DIGEST
         sites = tail_sites(d)
         assert len(sites) == 504
@@ -132,7 +132,7 @@ def test_reference_preserves_depth_checkerboard_and_phase():
         assert (reference_bp(bp) - bp) % 32 == 0
 
 
-def assert_staple_connections(doc, model):
+def assert_miter_connections(doc, model):
     atoms = {(a.helix_id, a.bp_index, a.direction, a.name): a
              for a in model.atoms if a.name in ("P", "O3'")}
     bonds = set(model.bonds)
@@ -152,8 +152,8 @@ def assert_staple_connections(doc, model):
     assert len(ports) == len(doc.helices)
     for (_, scaffold), pair in ports.items():
         a, b = pair[True], pair[False]
-        assert (a.strand_id == b.strand_id) == (not scaffold)
-        assert ((a.serial, b.serial) in bonds) == (not scaffold)
+        assert a.strand_id == b.strand_id
+        assert (a.serial, b.serial) in bonds
         assert abs(np.linalg.norm([a.x-b.x, a.y-b.y, a.z-b.z]) - .1607) < 1e-8
 
 
@@ -171,14 +171,14 @@ def test_shifted_sparse_footprint_closes_on_native_atoms(tmp_path):
         apply_phase_miter(ApplyMiter(**selection, position_bp=64, angle_deg=70,
                                      direction_deg=0, assignment="TT"))
         d, _ = state.copy_for_persist()
-        assert len(d.strands) == 3 * len(cells)
+        assert len(d.strands) == 2 * len(cells)
         assert d.cluster_transforms[-1].pivot == [0, -3 * 2.25, 64 * RISE]
         path = tmp_path / "__e2e__sparse_miter.nadoc"
         publish(d, path)
         reopened = Design.model_validate_json(path.read_bytes())
         assert audit(reopened)["status"] == "verified"
         model = build_atomistic_model(reopened)
-        assert_staple_connections(reopened, model)
+        assert_miter_connections(reopened, model)
         assert atomistic_clash_report(model)["count"] == 0
         assert piercing_report(reopened, model=model)["ok"]
 
@@ -247,7 +247,7 @@ def test_replayed_deep_footprint_preserves_approved_correction(tmp_path):
         assert restored.feature_log[-1].params["depth_sha256"] == DEPTH_DIGEST
         assert sum(h.phase_miter.version == 2 for h in restored.helices) == 6
         model = build_atomistic_model(restored)
-        assert_staple_connections(restored, model)
+        assert_miter_connections(restored, model)
         assert atomistic_clash_report(model)["count"] == 0
         assert piercing_report(restored, model=model)["ok"]
 
@@ -265,27 +265,27 @@ def test_equal_bp_staple_is_a_continuation_in_full_and_surface():
         assert "geometry;dur=" in response.headers["server-timing"]
         doc, _ = state.copy_for_persist()
         edges = backbone_continuation_edges(doc)
-        assert len(edges) == 2 and any(a[1] == b[1] for a, b in edges)
+        assert len(edges) == 4 and any(a[1] == b[1] for a, b in edges)
         cloud, *_ = surface_atom_cloud(doc)
         for fast in (False, True):
             model = build_atomistic_model(doc, fast_bridges=fast)
-            assert_staple_connections(doc, model)
+            assert_miter_connections(doc, model)
             coords = [(a.x, a.y, a.z) for a in model.atoms]
             assert len(cloud) == len(coords)
             assert cKDTree(cloud).query(coords)[0].max() < 1e-5
-        assert all(s.is_scaffold or len(s.domains) == 2 for s in doc.strands)
+        assert all(len(s.domains) == 2 for s in doc.strands)
 
 
 def test_legacy_open_and_connected_proof_versions():
     from backend.api.part_phase_miter_commands import dependencies
     from backend.core.part_overlay_commands import proof_version_supported
 
-    for version in (1, 2):
+    for version in (1, 2, 3):
         params = dict(_proof_version=version, operation_id="0" * 32, table_sha256=DIGEST,
                       angle_deg=10, position_bp=32, assignment="TT", direction_deg=0, cluster_id="bundle")
         assert Command.model_validate(params).proof_version == version
         assert dependencies(params).known and proof_version_supported("phase-miter", version)
-    assert not proof_version_supported("phase-miter", 3)
+    assert not proof_version_supported("phase-miter", 4)
 
 
 @pytest.mark.parametrize("paired", [False, True])
@@ -331,7 +331,7 @@ def test_adaptive_mixed_sequence_staples_and_replay(tmp_path, paired, monkeypatc
             else:
                 assert not s.sequence
         model = build_atomistic_model(reopened)
-        assert_staple_connections(reopened, model)
+        assert_miter_connections(reopened, model)
         assert atomistic_clash_report(model)["count"] == 0
         assert piercing_report(reopened, model=model)["ok"]
 
@@ -356,7 +356,7 @@ def test_contact_findings_are_advisory(monkeypatch):
         payload = json.loads(response.body)
         assert "viewport toggle" in payload["placement_warnings"][-1]
         assert payload["validation"]["passed"]
-        assert len(payload["design"]["strands"]) == 3
+        assert len(payload["design"]["strands"]) == 2
 
 
 @pytest.mark.parametrize("adaptive", [False, True])
@@ -374,7 +374,7 @@ def test_full_preview_and_feature_edit(tmp_path, monkeypatch, adaptive):
         preview = json.loads(preview_phase_miter(PreviewMiter(**args)).body)
         assert source() == original
         assert preview["assignment"] == ("adaptive" if adaptive else "TT")
-        assert len(preview["candidate"]["display_topology"]["strands"]) == 6
+        assert len(preview["candidate"]["display_topology"]["strands"]) == 4
         body = ApplyMiter(**args, assignment=preview["assignment"], preview_token=preview["preview_token"])
         with pytest.raises(HTTPException, match="preview"):
             apply_phase_miter(body.model_copy(update={"angle_deg": 75}))

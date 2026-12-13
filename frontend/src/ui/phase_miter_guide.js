@@ -65,8 +65,8 @@ export function phaseMiterGuide(design, cluster, { angleDeg, positionBp, directi
   const lanes = axes.map(h => {
     const start = vec(h.axis_start), end = vec(h.axis_end)
     const axis = end.clone().sub(start)
-    if (axis.lengthSq() < 1e-10 || axis.normalize().dot(forward) < 1 - 1e-8 || h.loop_skips?.length)
-      throw Error('The guide requires parallel straight axes without insertions or deletions.')
+    if (axis.lengthSq() < 1e-10 || axis.normalize().dot(forward) < 1 - 1e-8)
+      throw Error('The guide requires parallel straight axes.')
     const at = start.clone().addScaledVector(forward, (positionBp - (h.bp_start ?? 0)) * rise)
     return { start, end, at, depth: at.dot(inward) }
   })

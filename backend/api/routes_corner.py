@@ -71,7 +71,7 @@ def create_corner(body: CreateCornerRequest):
         return commit(body)
     from backend.api.crud import _design_response_with_geometry
 
-    command = CornerCommand(**{key: getattr(body, key) for key in CornerRequest.model_fields},
+    command = CornerCommand(partition_marks=True, **{key: getattr(body, key) for key in CornerRequest.model_fields},
                             operation_id=uuid.uuid4().hex)
     params = command.model_dump(mode='json', by_alias=True)
 

@@ -131,7 +131,8 @@ export function initCornerTool({ store, selectionManager, scene, designRenderer,
         const copies = trim?.reduce((sum, lane) => sum + [lane.scaffold, lane.staple]
           .filter(n => n === lane.fixed + lane.moving).length, 0)
         const info = result.legacy_open ? 'This legacy miter leaves both strands open.'
-          : `Apply connects staples and leaves ${trim?.length ?? ''} scaffold gaps open.`
+          : result.legacy_scaffold_open ? 'This legacy miter connects staples only.'
+          : 'Apply connects the scaffold and staples across the miter.'
         popup.guide(`Full preview · ${message} · ${label}` + (trim ? ` · ${count} unpaired bases` : ''),
           `${info} Check clashes and piercing with the viewport toggle.` +
           (copies ? ` ${copies} terminal bases are copied onto both halves.` : ''), true)

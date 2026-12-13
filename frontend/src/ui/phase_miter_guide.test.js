@@ -84,3 +84,9 @@ it('uses exact deep records and rejects an unverified neighbor in a two-helix co
     expect(run([0, 16], 431, 150).trim).toBeNull()
   } finally { vi.unstubAllGlobals() }
 })
+
+it('uses absolute bp positions when an arm has loop or skip marks', () => {
+  const source = structuredClone(bundle)
+  source.helices[1].loop_skips = [{ bp_index: 20, delta: 2 }, { bp_index: 130, delta: -1 }]
+  expect(phaseMiterGuide(source, cluster, params).cuts).toEqual(phaseMiterGuide(bundle, cluster, params).cuts)
+})

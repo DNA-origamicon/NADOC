@@ -43,6 +43,7 @@ def record_loop_skip(kind, params):
     """Compute once on the locked source; retain the native generated summary."""
     from backend.api.crud import _helix_label
     from backend.api.part_native_commands import build_loop
+    from backend.core.corner_mark_sequences import mark_policy, retain_bases
     from backend.core.loop_skip_calculator import (
         apply_loop_skips, bend_loop_skips, twist_loop_skips,
     )
@@ -51,6 +52,7 @@ def record_loop_skip(kind, params):
         raise ValueError("Unsupported ordinary loop/skip recording operation")
     with state._lock:
         session, source, require_current = _owned_source(kind)
+        params = {**params, **mark_policy(source)}
         if kind == "loop-skip-insert":
             hid, bp, delta = params["helix_id"], params["bp_index"], params["delta"]
             helix = source.find_helix(hid)
@@ -91,7 +93,7 @@ def record_loop_skip(kind, params):
             require_current(design)
             if kind == "loop-skip-insert":
                 try:
-                    return build_loop(kind, design, params)
+                    return retain_bases(design, build_loop(kind, design, params), params)
                 except ValueError as exc:
                     raise HTTPException(422, detail=str(exc)) from exc
             try:
@@ -101,7 +103,7 @@ def record_loop_skip(kind, params):
             except ValueError as exc:
                 raise HTTPException(422, detail=str(exc)) from exc
             try:
-                return apply_loop_skips(design, modifications)
+                return retain_bases(design, apply_loop_skips(design, modifications), params)
             except ValueError as exc:
                 raise HTTPException(422, detail=str(exc)) from exc
 

@@ -293,7 +293,7 @@ it('defaults to the phase guide then Full and commits only the last prepared pre
     expect(d.preview.full).toHaveBeenCalledTimes(1)
     const button = document.querySelector('#corner-panel .def-btn.primary')
     expect(button.disabled).toBe(false)
-    expect(document.getElementById('corner-panel').textContent).toContain('Apply connects staples')
+    expect(document.getElementById('corner-panel').textContent).toContain('Apply connects the scaffold and staples across the miter')
     const bp = document.getElementById('corner-positionBp')
     for (const value of [1, 287]) {
       bp.value = String(value)

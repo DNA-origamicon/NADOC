@@ -113,7 +113,7 @@ def capabilities():
     return {**part_replay_capabilities(), **editing_capabilities(kinds), "proof_version": PROOF_VERSION,
             "proof_version_overrides": {"cluster_create": {"supported": [1, 2, GROUP_CREATE_VERSION],
                                                             "authoring": GROUP_CREATE_VERSION},
-                                        "phase-miter": {"supported": [1, 2], "authoring": 2},
+                                        "phase-miter": {"supported": [1, 2, 3], "authoring": 3},
                                         "helix-update": {"supported": [1, 2], "authoring": 2},
                                         "extension-upsert": {"supported": [1, EXTENSION_UPSERT_VERSION],
                                                              "authoring": EXTENSION_UPSERT_VERSION}},
@@ -722,7 +722,8 @@ def _execute_candidate(kind, design, params, *, expensive):
         updated = build_annotation_with_reference_diagnostics(kind, design, params)
     elif kind == "apply-loop-skips":
         from backend.api.part_loop_commands import build, LEGACY_ALGORITHM
-        updated = build(design, algorithm=params.get("algorithm", LEGACY_ALGORITHM))
+        from backend.core.corner_mark_sequences import retain_bases
+        updated = retain_bases(design, build(design, algorithm=params.get("algorithm", LEGACY_ALGORITHM)), params)
     elif kind in {"strand-sequence", "strand-patch"}:
         from backend.api.part_strand_patch import build
         from backend.api.crud import StrandPatchRequest
@@ -735,7 +736,8 @@ def _execute_candidate(kind, design, params, *, expensive):
         updated = build(kind, design, params)
     elif kind in LOOP_COMMANDS:
         from backend.api.part_native_commands import build_loop
-        updated = build_loop(kind, design, params)
+        from backend.core.corner_mark_sequences import retain_bases
+        updated = retain_bases(design, build_loop(kind, design, params), params)
     elif kind in SEQUENCE_COMMANDS:
         from backend.api.part_native_commands import build_sequence
         updated = build_sequence(kind, design, params)

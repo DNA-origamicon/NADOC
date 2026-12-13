@@ -177,11 +177,12 @@ def test_kept_staples_keep_typed_sequences_and_regain_cleared_ones(part):
     outside = [s for sid, s in _staples(design).items() if sid not in inside]
     typed, cleared = outside[0], outside[1]
     custom = "T" * len(typed.sequence)
-    patched = design.copy_with(strands=[
-        s.model_copy(update={"sequence": custom}) if s.id == typed.id
-        else s.model_copy(update={"sequence": None}) if s.id == cleared.id else s
-        for s in design.strands])
-    state.load_design(patched)
+    # Loading another copy of the same part rejoins its live session. Use the
+    # editor commands so both changes actually reach the regional routing input.
+    for strand, value in ((typed, custom), (cleared, None)):
+        response = http.patch(f"/api/design/strand/{strand.id}", headers=headers, json={"sequence": value})
+        assert response.status_code == 200, response.text
+        assert _staples(state.get_or_404())[strand.id].sequence == value
     assert http.post("/api/design/full-autostaple", headers=headers, json={"region": region}).status_code == 200
     after = _staples(state.get_or_404())
     assert after[typed.id].sequence == custom

@@ -25,8 +25,9 @@ def fitted_miter_join(helices, src, dst):
     if not (a and b and a.phase_miter and b.phase_miter and a.grid_pos == b.grid_pos):
         return False
     left, right = a.phase_miter, b.phase_miter
-    return (src.direction == dst.direction and a.direction == b.direction != src.direction
-            and left.staple_join == (src.end_bp, dst.start_bp)
+    ports = left.scaffold_join if a.direction == src.direction else left.staple_join
+    return (src.direction == dst.direction and a.direction == b.direction
+            and ports == (src.end_bp, dst.start_bp)
             and left.moving != right.moving and left.moving == (src.direction.value == "REVERSE")
             and left.model_copy(update={"moving": right.moving, "fit": right.fit}) == right)
 
@@ -94,8 +95,8 @@ def backbone_continuation_edges(design) -> set[BackboneEdge]:
                 continue
             a = _slot(first.helix_id, first.end_bp, first.direction)
             b = _slot(second.helix_id, second.start_bp, second.direction)
-            if (strand.strand_type.value == "staple" and (a, b) not in forced
-                    and fitted_miter_join(helices, first, second)):
+            if ((a, b) not in forced and fitted_miter_join(helices, first, second)
+                    and strand.is_scaffold == (helices[a[0]].direction == first.direction)):
                 edges.add((a, b))
                 continue
             if a[0] == b[0] or a[2] != b[2] or b[1] != a[1] + (1 if a[2] == "FORWARD" else -1):

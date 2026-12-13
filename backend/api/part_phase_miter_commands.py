@@ -1,4 +1,4 @@
-"""Author and replay a phase-aware miter with continuous staples (v1 preserves open ends)."""
+"""Author and replay a phase-aware miter with versioned backbone continuity."""
 
 import math
 import uuid
@@ -7,6 +7,7 @@ from typing import Literal
 import numpy as np
 from pydantic import BaseModel, ConfigDict, Field, StrictInt
 
+from backend.core.phase_miter_ports import check_marks, station_sequence, strand_slice
 from backend.core.lattice import reconcile_all_inline_overhangs
 from backend.core.models import ClusterRigidTransform, PhaseMiterFit, PhaseMiterLane
 from backend.core.phase_miter_depth import DEPTH_DIGEST, check_coverage, correction, deep_chain
@@ -41,7 +42,7 @@ Assignment = Literal["TT", "AT", "TA", "CG", "GC", "mixed", "adaptive"]
 
 
 class Command(Parameters):
-    proof_version: Literal[1, 2] = Field(alias="_proof_version")
+    proof_version: Literal[1, 2, 3] = Field(alias="_proof_version")
     operation_id: str = Field(pattern="^[a-f0-9]{32}$")
     assignment: Assignment
     table_sha256: Literal[DIGEST]
@@ -116,12 +117,15 @@ def inspect_source(design, cluster_id, position_bp=256):
         raise ValueError("The reviewed square placements span up to 16 row positions.")
     for h in axes.values():
         r, c = h.grid_pos
+        if any(not 0 <= m.bp_index < h.length_bp for m in h.loop_skips) or (
+            len({m.bp_index for m in h.loop_skips}) != len(h.loop_skips)
+        ):
+            raise ValueError("Each loop/skip needs a unique, in-range bp.")
         odd = (r + c) % 2
         if (
             h.direction is None
             or h.direction.value != ("REVERSE" if odd else "FORWARD")
             or h.bp_start
-            or h.loop_skips
             or h.native_residues
             or h.native_source
             or h.phase_miter
@@ -171,12 +175,14 @@ def inspect_source(design, cluster_id, position_bp=256):
         ):
             raise ValueError("Apply requires full-length, antiparallel, unrouted strands.")
         seen.add((h.id, role))
-        seq = (s.sequence or "T" * length).upper()
+        nt = length + sum(mark.delta for mark in h.loop_skips)
+        seq = (s.sequence or "T" * nt).upper()
         if reverse:
             seq = seq[::-1]
-        if len(seq) != length or set(seq) - set(BASES):
+        if len(seq) != nt or set(seq) - set(BASES):
             raise ValueError("Each assigned strand needs a complete A/C/G/T sequence.")
         sequences[h.id, role] = seq
+        seq = station_sequence(seq, h)
         for assignment in tuple(options):
             if assignment == "mixed":
                 lane = reference_lane(*h.grid_pos, outside)
@@ -184,7 +190,9 @@ def inspect_source(design, cluster_id, position_bp=256):
                 expected = "".join(letters[codes(assignment, role, indices, *lane)])
             else:
                 expected = assignment[role] * length
-            if seq != expected:
+            if seq != expected and ("-" not in seq or any(
+                actual not in ("-", want) for actual, want in zip(seq, expected, strict=True)
+            )):
                 options.remove(assignment)
     if options:
         return options.pop()
@@ -199,14 +207,17 @@ def inspect_source(design, cluster_id, position_bp=256):
 
 def _sequences(design, bp):
     shift = reference_bp(bp) - bp
-    lengths = {h.id: h.length_bp for h in design.helices}
+    axes = {h.id: h for h in design.helices}
     result = {}
     for strand in design.strands:
         dom = strand.domains[0]
-        seq = (strand.sequence or "T" * lengths[dom.helix_id]).upper()
+        h = axes[dom.helix_id]
+        seq = (strand.sequence or "T" * (h.length_bp + sum(m.delta for m in h.loop_skips))).upper()
         if dom.direction.value == "REVERSE":
             seq = seq[::-1]
-        result[dom.helix_id, int(not strand.is_scaffold)] = dict(enumerate(seq, shift))
+        result[dom.helix_id, int(not strand.is_scaffold)] = {
+            i: base for i, base in enumerate(station_sequence(seq, h), shift) if base != "-"
+        }
     return result
 
 
@@ -222,7 +233,8 @@ def fit_sequences(design, body):
     blocks = {}
     for h in design.helices:
         row, col = h.grid_pos
-        fixed, moving = cuts[row - outside, (row + col) % 2, :2]
+        fixed, moving, *counts = map(int, cuts[row - outside, (row + col) % 2])
+        check_marks(h, body.position_bp, fixed, moving, counts)
         if body.position_bp < fixed or body.position_bp + moving >= h.length_bp:
             raise ValueError(f"Insufficient length for the exact cuts at cell ({row}, {col}).")
         block, lane = divmod(col + outside, 8)
@@ -250,7 +262,7 @@ def build(design, params):
         raise ValueError("Missing miter depth table identifier.")
     cuts = table().cuts[grid_index(cmd.angle_deg, ref)]
     if cmd.assignment == "adaptive":
-        if cmd.proof_version != 2 or set(cmd.corrections or {}) != {h.id for h in design.helices}:
+        if cmd.proof_version < 2 or set(cmd.corrections or {}) != {h.id for h in design.helices}:
             raise ValueError("Missing or incomplete sequence correction.")
         sequences = _sequences(design, bp)
     elif cmd.corrections is not None:
@@ -278,8 +290,9 @@ def build(design, params):
                 deep_chain(cmd.angle_deg, ref, depth, donor_col, di)
         if bp - fixed < 0 or bp + moving >= h.length_bp:
             raise ValueError(f"Insufficient length for the exact cuts at cell ({row}, {col}).")
+        check_marks(h, bp, fixed, moving, counts)
         shift = (outside, col - donor_col, bp - ref)
-        staples = []
+        halves = ([], [])
         for mobile in (False, True):
             hid = identity("helix", h.id) if mobile else h.id
             if mobile:
@@ -296,17 +309,14 @@ def build(design, params):
                 lo, hi = min(lo, first), max(hi, last)
                 start, end = (last, first) if reverse else (first, last)
                 dom = original.model_copy(update={"helix_id": hid, "start_bp": start, "end_bp": end})
-                offset = abs(start - original.start_bp)
-                pieces = staples if role and cmd.proof_version == 2 else strands
+                pieces = halves[role] if cmd.proof_version >= 3 - role else strands
                 pieces.append(
                     s.model_copy(
                         update={
                             "id": identity("strand", s.id) if mobile else s.id,
                             "domains": [dom],
                             "routing_seed": [dom.model_copy()],
-                            "sequence": s.sequence[offset : offset + last - first + 1]
-                            if s.sequence
-                            else s.sequence,
+                            "sequence": strand_slice(s.sequence, h, reverse, first, last),
                         }
                     )
                 )
@@ -334,6 +344,7 @@ def build(design, params):
                     update={
                         "id": hid,
                         "phase_miter": lane,
+                        "loop_skips": [m for m in h.loop_skips if lo <= m.bp_index <= hi],
                         "length_bp": hi - lo + 1,
                         "bp_start": lo,
                         "phase_offset": h.phase_offset + lo * h.twist_per_bp_rad,
@@ -342,28 +353,25 @@ def build(design, params):
                     }
                 )
             )
-        if cmd.proof_version == 2:
-            # Each original staple is one strand. Connect its fitted 3′ tail
-            # directly to the other half's 5′ port in chemical traversal order.
-            original = domains[h.id, 1]
+        for role, pieces in enumerate(halves):
+            if not pieces:
+                continue
+            # Join only ports recorded by this command version, in 5′ to 3′ order.
+            original = domains[h.id, role]
             if original.domains[0].direction.value == "REVERSE":
-                staples.reverse()
-            joined = [piece.domains[0] for piece in staples]
-            strands.append(
-                original.model_copy(
-                    update={
-                        "domains": joined,
-                        "routing_seed": [],
-                        "sequence": (
-                            "".join(piece.sequence for piece in staples)
-                            if original.sequence
-                            else original.sequence
-                        ),
-                    }
-                )
-            )
+                pieces.reverse()
+            joined = [piece.domains[0] for piece in pieces]
+            strands.append(original.model_copy(update={
+                "domains": joined,
+                "routing_seed": [],
+                "sequence": "".join(p.sequence for p in pieces) if original.sequence else original.sequence,
+            }))
+            ports = joined[0].end_bp, joined[1].start_bp
             for segment in helices[-2:]:
-                segment.phase_miter.staple_join = (joined[0].end_bp, joined[1].start_bp)
+                if role:
+                    segment.phase_miter.staple_join = ports
+                else:
+                    segment.phase_miter.scaffold_join = ports
     half = math.radians(cmd.angle_deg) / 2
     arm = ClusterRigidTransform(
         id=identity("moving", cmd.cluster_id),

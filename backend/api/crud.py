@@ -3538,6 +3538,7 @@ def _place_auto_crossovers(
     *,
     tip_only_strand_ids: frozenset[str] = frozenset(),
     kept_strand_ids: frozenset[str] = frozenset(),
+    avoid_loop_skips: bool = False,
     frame_scoped: bool = True,
     experimental=None,
 ) -> tuple[Design, dict]:
@@ -3619,6 +3620,9 @@ def _place_auto_crossovers(
 
     helix_map = {h.id: h for h in design.helices if h.grid_pos is not None}
 
+    if avoid_loop_skips:
+        protected_pos.update((h.id, mark.bp_index, direction) for h in helix_map.values()
+                             for mark in h.loop_skips for direction in ("FORWARD", "REVERSE"))
     kept_pos = {
         (d.helix_id, b, d.direction.value)
         for s in design.strands if s.id in kept_strand_ids
@@ -8050,9 +8054,12 @@ def clear_all_loop_skips_endpoint() -> dict:
     re-running Update Routing.
     """
     from backend.core.loop_skip_calculator import clear_all_loop_skips
+    from backend.core.corner_mark_sequences import mark_policy, retain_bases
 
+    params = mark_policy(design_state.get_or_404())
     updated, report, _entry = design_state.mutate_with_minor_log(
-        op_subtype="loop-skip-clear-all", label="Clear all loops/skips", params={}, fn=clear_all_loop_skips)
+        op_subtype="loop-skip-clear-all", label="Clear all loops/skips", params=params,
+        fn=lambda d: retain_bases(d, clear_all_loop_skips(d), params))
     return _design_response(updated, report)
 
 
@@ -8075,6 +8082,8 @@ def apply_loop_skips_from_deformations() -> dict:
     design, revision = design_state.copy_for_persist()
     if design is None:
         raise HTTPException(404, detail="No active design.")
+    from backend.core.corner_mark_sequences import mark_policy, retain_bases
+    policy = mark_policy(design)
     all_mods, active_helix_ids = plan(design)
 
     n_helices = len(all_mods)
@@ -8086,12 +8095,13 @@ def apply_loop_skips_from_deformations() -> dict:
         params={
             "helix_count": n_helices,
             "mark_count": n_marks,
+            **policy,
             "sq_periodic": design.lattice_type == LatticeType.SQUARE,
             "algorithm": CURRENT_ALGORITHM,
             "deformation_count": len(design.deformations),
         },
         expected_revision=revision,
-        fn=lambda d: apply(d, all_mods, active_helix_ids),
+        fn=lambda d: retain_bases(d, apply(d, all_mods, active_helix_ids), policy),
     )
     response = _design_response(updated, report)
     response["loop_skips"] = {hid: len(ls) for hid, ls in all_mods.items()}

@@ -176,8 +176,9 @@ class PhaseMiterLane(BaseModel):
     fit: PhaseMiterFit | None = Field(default=None, exclude_if=lambda v: v is None)
     lane: int = Field(strict=True, ge=0, lt=128)  # depth times eight plus reference column
     moving: bool
-    # Same-track 3′ and 5′ staple ports, in absolute bp order of traversal.
+    # Same-track 3′ and 5′ ports for each strand, in absolute bp order of traversal.
     staple_join: tuple[int, int] | None = Field(default=None, exclude_if=lambda v: v is None)
+    scaffold_join: tuple[int, int] | None = Field(default=None, exclude_if=lambda v: v is None)
     # Exact integer translation from the reference frame. Absent on v1 originals.
     grid_shift: tuple[int, int, int] | None = Field(default=None, exclude_if=lambda v: v is None)
 

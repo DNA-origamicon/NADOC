@@ -3,7 +3,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { initFeatureLogPanel } from './feature_log_panel.js'
 
 afterEach(() => { document.body.replaceChildren(); vi.unstubAllGlobals() })
-it.each([['corner', 1], ['phase-miter', 1], ['phase-miter', 2]])(
+it.each([['corner', 1], ['phase-miter', 1], ['phase-miter', 2], ['phase-miter', 3]])(
   'opens an earlier %s v%i even when recovery snapshots were evicted', async (kind, version) => {
   vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} })
   vi.stubGlobal('requestAnimationFrame', () => 1)
