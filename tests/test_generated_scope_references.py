@@ -6,7 +6,7 @@ from backend.api.generated_native_scope import execute, merge_changes, namespace
 from backend.core.models import (
     ClusterRigidTransform, Crossover, Design, Direction, Domain, HalfCrossover,
     Helix, LatticeFrame, Nanoparticle, OverhangConnection, OverhangSpec,
-    PhotoproductJunction, ProteinAsset, ProteinAttachment, Strand, SubDomain, Vec3,
+    PhaseMiterFit, PhaseMiterLane, PhotoproductJunction, ProteinAsset, ProteinAttachment, Strand, SubDomain, Vec3,
 )
 from backend.core.part_command_errors import ReferenceResolutionError
 from backend.core.part_history_proof import AUTHORING_FIELDS
@@ -40,6 +40,27 @@ def scoped(source, builder, inputs=(), version=2):
 def test_schema_inventory_requires_explicit_classification_of_new_fields():
     for model, schema in SCHEMAS.items():
         assert set(model.model_fields) == schema.fields, model.__name__
+
+
+@pytest.mark.parametrize("miter", [None,
+    PhaseMiterLane(version=1, angle_deg=90, position_bp=256, assignment="TT",
+                   lane=0, moving=False, staple_join=(256, 257), grid_shift=(1, 1, 32)),
+    PhaseMiterLane(version=1, angle_deg=90, position_bp=256, assignment="adaptive",
+                   lane=0, moving=True, fit=PhaseMiterFit(sequence="ACGT", rotations=((0.,)*6,)*2)),
+    PhaseMiterLane(version=3, angle_deg=90, position_bp=315, assignment="TT",
+                   lane=0, moving=True, scaffold_join=(315, 316), grid_shift=(2, 0, 21)),
+])
+def test_namespace_preserves_miter_geometry_and_remaps_actual_references(miter):
+    source = Design(helices=[helix("h", lattice_frame_id="frame", grid_pos=(0, 0), phase_miter=miter)],
+                    lattice_frames=[LatticeFrame(id="frame", placement_cluster_id="cluster")],
+                    cluster_transforms=[ClusterRigidTransform(id="cluster", helix_ids=["h"])])
+    before = source.model_dump_json()
+    result = namespace_design(source, GROUP)
+    assert result.helices[0].id == namespaced("h", GROUP)
+    assert result.helices[0].lattice_frame_id == result.lattice_frames[0].id == namespaced("frame", GROUP)
+    assert result.lattice_frames[0].placement_cluster_id == result.cluster_transforms[0].id == namespaced("cluster", GROUP)
+    assert result.helices[0].phase_miter == miter
+    assert source.model_dump_json() == before
 
 
 def test_version_two_preserves_text_equal_to_object_identity():

@@ -22,7 +22,12 @@ def _unsupported(detail):
 
 
 def _model(model, value):
-    if not isinstance(value, dict) or set(value) != set(model.model_fields):
+    fields = set(model.model_fields)
+    # Native Helix serialization omits a None miter, matching saved definitions
+    # from before miters existed. Every other declared field remains required.
+    if model is models.Helix and isinstance(value, dict) and "phase_miter" not in value:
+        fields.remove("phase_miter")
+    if not isinstance(value, dict) or set(value) != fields:
         _unsupported(f"incomplete or unknown {model.__name__} fields")
     try:
         parsed = model.model_validate(value)

@@ -116,7 +116,8 @@ def test_saved_binding_uses_the_same_typed_codec_as_duplex():
     assert ("helix", "b") not in refs
 
 
-@pytest.mark.parametrize("mutation", ["unknown", "nested_unknown", "duplicate", "mismatched_helix"])
+@pytest.mark.parametrize("mutation", ["unknown", "nested_unknown", "duplicate", "mismatched_helix",
+                                     "missing_helix_field", "unknown_helix_field"])
 def test_unsupported_saved_shapes_fail_without_altering_design(mutation):
     design = connected()
     snapshot = deepcopy(design.duplexes[0].prior_driven_topology)
@@ -126,6 +127,10 @@ def test_unsupported_saved_shapes_fail_without_altering_design(mutation):
         snapshot["driven_helix"]["axis_start"]["unexpected"] = 1
     elif mutation == "duplicate":
         snapshot["crossovers"].append(deepcopy(snapshot["crossovers"][0]))
+    elif mutation == "missing_helix_field":
+        snapshot["driven_helix"].pop("native_source")
+    elif mutation == "unknown_helix_field":
+        snapshot["driven_helix"]["future_owner"] = "unknown"
     else:
         snapshot["prior_ovhg_helix_id"] = "different"
     design = design.copy_with(duplexes=[design.duplexes[0].model_copy(update={

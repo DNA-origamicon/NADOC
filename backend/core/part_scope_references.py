@@ -43,8 +43,11 @@ def _schema(name, identity=None, *, refs=None, children="", plain="", special=""
 
 _schema("Dimension", "dimension", plain="name a b visible")
 _schema("LatticeFrame", "lattice_frame", refs={"placement_cluster_id": "cluster"}, plain="plane")
-_schema("Helix", "helix", refs={"lattice_frame_id": "lattice_frame"},
+_schema("Helix", "helix", refs={"lattice_frame_id": "lattice_frame"}, children="phase_miter",
         plain="axis_start axis_end native_residues native_source phase_offset twist_per_bp_rad length_bp bp_start loop_skips label grid_pos direction")
+_schema("PhaseMiterLane", children="fit",
+        plain="version angle_deg position_bp assignment lane moving staple_join scaffold_join grid_shift")
+_schema("PhaseMiterFit", plain="sequence rotations")
 _schema("Strand", "strand", children="domains routing_seed loops",
         plain="strand_type sequence custom_scaffold_length color name notes is_reference")
 _schema("StrandLoop", refs={"helix_id": "helix"}, plain="bp_index direction length aspect_ratio rotation_deg")
@@ -372,6 +375,8 @@ def remap_design(design, mapping):
                              if isinstance(value, list) else resolve(kind, value))
         for field in schema.children:
             value = getattr(model, field)
+            if value is None and field not in result:
+                continue  # Keep native exclude-if-None fields omitted in saved definitions.
             result[field] = ([mapped(item, resolve) for item in value] if isinstance(value, list)
                              else mapped(value, resolve) if value is not None else None)
         if isinstance(model, models.DeformationOp):
