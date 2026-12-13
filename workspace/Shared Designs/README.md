@@ -6,6 +6,7 @@ clone/pull of NADOC includes the committed designs and portable dependencies.
 
 | Design | Saved document / status |
 | --- | --- |
+| Plasmonic strain gauge — paired nanoparticles | [Plasmonic_strain_gauge_paired.nadoc](Plasmonic_strain_gauge_paired.nadoc); 12 particles, 24 attachments to their nearest matched OH1/OH2 pattern pairs, including OH111; 85 independently replayed native commands. [Review and contact limits](.provenance/Plasmonic_strain_gauge_paired/current-saved-audit.json). |
 | D003 — corner motif | [D003.nadoc](D003.nadoc); current bond review and 1,692-command replay verified; long-junction limitations retained |
 | Dietz Pointer v1.12 — mrDNA reference | [Dietz_Pointer_v1_12_mrDNA.nadoc](Dietz_Pointer_v1_12_mrDNA.nadoc); reference import and scaffold assignment; not a publication-image reconstruction |
 | HC24 — periodic part | [HC24-polymerization.nadoc](HC24-polymerization.nadoc); upstream part for the 30-mer |
@@ -17,6 +18,16 @@ clone/pull of NADOC includes the committed designs and portable dependencies.
 | D008 — square nut | [D008.nadoc](D008.nadoc); 148 table staples plus one drawn 38-base staple with derived sequence; 1,186 replayed commands |
 | D009 — railed bridge (partial) | [D009.nadoc](D009.nadoc); 194/197 table staples; 1,592 replayed commands; [completion report](D009.reconstruction.json) |
 | D012 — genie bottle, pEGFP variant | [D012.nadoc](D012.nadoc); 54 helices, 121/121 published staple routes, one 71-base scaffold loop and 1,197 replayed commands; [completion report](D012.reconstruction.json) |
+
+The paired Plasmonic strain gauge preserves the source's 20 commands and six
+original attachments, with 85 native commands in total. All 12 particles bind
+their nearest matched overhang pair, including OH111. Gold cores remain separate
+(minimum gap 0.377 nm), but DNA contacts remain: eight particles have DNA-to-core
+penetrations, up to 2.834 nm, and five have duplex contact violations. The source
+already had seven particles with DNA-to-core penetrations, up to 1.651 nm. This
+copy is not sterically resolved or physically relaxed. Native root/graft checks,
+independent saved-file replay, rendered poses, picking and save/reload pass; the
+original source file is unchanged. Details are in its linked review receipt.
 
 D005 was authored from the published figure/table using native editor operations,
 without a caDNAno reference as a construction input. Its original supplement,

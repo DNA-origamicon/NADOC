@@ -1,0 +1,2429 @@
+{
+  "schema": "nadoc-agent-paired-nanoparticles-review-v1",
+  "document": "../../Plasmonic_strain_gauge_paired.nadoc",
+  "document_sha256": "4d265a67819f7a630628296e6a4208ed702b98782446d1e5a543705c32f95c5c",
+  "source_filename": "Plasmonic_strain_gauge.nadoc",
+  "source_sha256": "c8c0d6037d5e9d49a523d23f5bf0322a47ca302e9a3bc81e34db63144e5e7ec0",
+  "source_unchanged": true,
+  "document_identity": {
+    "disposition": "save_as",
+    "previous_path": "Plasmonic_strain_gauge.nadoc",
+    "source_document_id": "735307c6-3c44-47c6-b0c5-86570f897e57",
+    "document_id": "659ee5b6-122c-404c-a020-297d11cd3559",
+    "confirmed_at": "2026-12-13T19:09:14.007628+00:00"
+  },
+  "source_commands_preserved": 20,
+  "recorded_commands": 85,
+  "nearest_definition": "Nearest matched OH1/OH2 linear-pattern repeat (last OH1 renamed OH111), ranked by the sum of particle-center to both native target-root distances in the original posed source. Repeat membership follows the recorded pattern direction and equal original pivot projection. Existing attachments must be contained in those pairs. Each target used once.",
+  "assignment": [
+    {
+      "particle": 1,
+      "nanoparticle_id": "b888ceb6-a433-40fd-b176-0338f6968d2c",
+      "initial_center_nm": [
+        1.5064198720333883,
+        13.482099663207077,
+        -2.3459100817463487
+      ],
+      "pair": [
+        {
+          "overhang_id": "ovhg_h_XY_2_1_7_3p",
+          "label": "OH1",
+          "root_nm": [
+            2.067147474384507,
+            5.88871147908951,
+            2.5676653837336625
+          ],
+          "initial_distance_nm": 9.061853199743517,
+          "already_attached": true
+        },
+        {
+          "overhang_id": "ovhg_h_XY_2_3_7_3p",
+          "label": "OH2",
+          "root_nm": [
+            6.595737145724711,
+            5.916047614194407,
+            2.3536
+          ],
+          "initial_distance_nm": 10.258249798532752,
+          "already_attached": false
+        }
+      ]
+    },
+    {
+      "particle": 2,
+      "nanoparticle_id": "88761ad4-9f73-5d87-9c2e-d404577a71a2",
+      "initial_center_nm": [
+        5.473202249501092,
+        13.05450513401036,
+        8.655714489535736
+      ],
+      "pair": [
+        {
+          "overhang_id": "ovhg_h_XY_2_1_39_3p",
+          "label": "OH1",
+          "root_nm": [
+            2.158092474485383,
+            5.940770612539529,
+            13.185178786008938
+          ],
+          "initial_distance_nm": 9.061524070232117,
+          "already_attached": true
+        },
+        {
+          "overhang_id": "ovhg_h_XY_2_3_39_3p",
+          "label": "OH2",
+          "root_nm": [
+            6.59573714572471,
+            5.916047614194407,
+            13.041599999999999
+          ],
+          "initial_distance_nm": 8.453026207599091,
+          "already_attached": false
+        }
+      ]
+    },
+    {
+      "particle": 3,
+      "nanoparticle_id": "04e5b741-253d-5c0b-aaad-285bdb8e9445",
+      "initial_center_nm": [
+        5.760499170254333,
+        13.047455097043072,
+        22.41278061726379
+      ],
+      "pair": [
+        {
+          "overhang_id": "ovhg_h_XY_2_1_71_3p",
+          "label": "OH1",
+          "root_nm": [
+            2.2075808046888636,
+            5.944086497268015,
+            23.807370784632933
+          ],
+          "initial_distance_nm": 8.06386731733387,
+          "already_attached": true
+        },
+        {
+          "overhang_id": "ovhg_h_XY_2_3_71_3p",
+          "label": "OH2",
+          "root_nm": [
+            6.704128360435223,
+            5.947352809908031,
+            23.806437511366255
+          ],
+          "initial_distance_nm": 7.296860151792757,
+          "already_attached": true
+        }
+      ]
+    },
+    {
+      "particle": 4,
+      "nanoparticle_id": "f0be90ea-d195-5fb3-9928-9bfb95e4ae91",
+      "initial_center_nm": [
+        -2.750901076876505,
+        11.112567557372904,
+        31.941127637443387
+      ],
+      "pair": [
+        {
+          "overhang_id": "ovhg_h_XY_2_1_103_3p",
+          "label": "OH1",
+          "root_nm": [
+            2.0296427770301158,
+            5.87056998096241,
+            34.65379587627416
+          ],
+          "initial_distance_nm": 7.59543988878716,
+          "already_attached": true
+        },
+        {
+          "overhang_id": "ovhg_h_XY_2_3_103_3p",
+          "label": "OH2",
+          "root_nm": [
+            6.5957371457247085,
+            5.916047614194407,
+            34.4176
+          ],
+          "initial_distance_nm": 10.97708435544469,
+          "already_attached": false
+        }
+      ]
+    },
+    {
+      "particle": 5,
+      "nanoparticle_id": "39b5e44f-4820-558b-bad1-80e06aa5c263",
+      "initial_center_nm": [
+        5.619805551039958,
+        14.134612408111268,
+        44.774569643227885
+      ],
+      "pair": [
+        {
+          "overhang_id": "ovhg_h_XY_2_1_135_3p",
+          "label": "OH1",
+          "root_nm": [
+            2.0957371457247143,
+            5.916047614194406,
+            45.1056
+          ],
+          "initial_distance_nm": 8.948376751917383,
+          "already_attached": false
+        },
+        {
+          "overhang_id": "ovhg_h_XY_2_3_135_3p",
+          "label": "OH2",
+          "root_nm": [
+            6.595737145724715,
+            5.916047614194406,
+            45.1056
+          ],
+          "initial_distance_nm": 8.282924051711348,
+          "already_attached": false
+        }
+      ]
+    },
+    {
+      "particle": 6,
+      "nanoparticle_id": "1050f3ea-8110-5521-8402-354833182997",
+      "initial_center_nm": [
+        5.619805551039958,
+        14.134612408111268,
+        55.274569643227885
+      ],
+      "pair": [
+        {
+          "overhang_id": "ovhg_h_XY_2_1_167_3p",
+          "label": "OH1",
+          "root_nm": [
+            2.0957371457247076,
+            5.916047614194407,
+            55.793600000000005
+          ],
+          "initial_distance_nm": 8.957301932412564,
+          "already_attached": false
+        },
+        {
+          "overhang_id": "ovhg_h_XY_2_3_167_3p",
+          "label": "OH2",
+          "root_nm": [
+            6.595737145724708,
+            5.916047614194407,
+            55.793600000000005
+          ],
+          "initial_distance_nm": 8.292565481234659,
+          "already_attached": false
+        }
+      ]
+    },
+    {
+      "particle": 7,
+      "nanoparticle_id": "8c22bf9b-6536-5a56-98a8-0d0b8bf40d0d",
+      "initial_center_nm": [
+        5.619805551039958,
+        14.134612408111268,
+        65.77456964322789
+      ],
+      "pair": [
+        {
+          "overhang_id": "ovhg_h_XY_2_1_199_3p",
+          "label": "OH1",
+          "root_nm": [
+            2.095737145724713,
+            5.916047614194406,
+            66.4816
+          ],
+          "initial_distance_nm": 8.970159269631065,
+          "already_attached": false
+        },
+        {
+          "overhang_id": "ovhg_h_XY_2_3_199_3p",
+          "label": "OH2",
+          "root_nm": [
+            6.595737145724713,
+            5.916047614194406,
+            66.4816
+          ],
+          "initial_distance_nm": 8.306451810172074,
+          "already_attached": false
+        }
+      ]
+    },
+    {
+      "particle": 8,
+      "nanoparticle_id": "d73ecc3e-ab5c-556b-970f-fb223a140ce1",
+      "initial_center_nm": [
+        5.619805551039958,
+        14.134612408111268,
+        76.27456964322789
+      ],
+      "pair": [
+        {
+          "overhang_id": "ovhg_h_XY_2_1_231_3p",
+          "label": "OH1",
+          "root_nm": [
+            2.0957371457246947,
+            5.91604761419441,
+            77.1696
+          ],
+          "initial_distance_nm": 8.986931886728335,
+          "already_attached": false
+        },
+        {
+          "overhang_id": "ovhg_h_XY_2_3_231_3p",
+          "label": "OH2",
+          "root_nm": [
+            6.595737145724694,
+            5.91604761419441,
+            77.1696
+          ],
+          "initial_distance_nm": 8.324561795605648,
+          "already_attached": false
+        }
+      ]
+    },
+    {
+      "particle": 9,
+      "nanoparticle_id": "9edaf0b4-d5a2-522e-a9b6-0757c3fb0218",
+      "initial_center_nm": [
+        5.619805551039958,
+        14.134612408111268,
+        86.77456964322789
+      ],
+      "pair": [
+        {
+          "overhang_id": "ovhg_h_XY_2_1_263_3p",
+          "label": "OH1",
+          "root_nm": [
+            2.095737145724688,
+            5.916047614194411,
+            87.8576
+          ],
+          "initial_distance_nm": 9.007597912364922,
+          "already_attached": false
+        },
+        {
+          "overhang_id": "ovhg_h_XY_2_3_263_3p",
+          "label": "OH2",
+          "root_nm": [
+            6.595737145724688,
+            5.916047614194411,
+            87.8576
+          ],
+          "initial_distance_nm": 8.346867945702954,
+          "already_attached": false
+        }
+      ]
+    },
+    {
+      "particle": 10,
+      "nanoparticle_id": "cf5baf9f-2ac0-5df4-8588-e8bbd8cdfdf0",
+      "initial_center_nm": [
+        5.619805551039958,
+        14.134612408111268,
+        97.27456964322789
+      ],
+      "pair": [
+        {
+          "overhang_id": "ovhg_h_XY_2_1_295_3p",
+          "label": "OH1",
+          "root_nm": [
+            2.0957371457247054,
+            5.916047614194408,
+            98.54560000000001
+          ],
+          "initial_distance_nm": 9.032130621563615,
+          "already_attached": false
+        },
+        {
+          "overhang_id": "ovhg_h_XY_2_3_295_3p",
+          "label": "OH2",
+          "root_nm": [
+            6.595737145724705,
+            5.916047614194408,
+            98.54560000000001
+          ],
+          "initial_distance_nm": 8.373336725412985,
+          "already_attached": false
+        }
+      ],
+      "preferred_first_handle": 1
+    },
+    {
+      "particle": 11,
+      "nanoparticle_id": "8a8b9757-7df8-50f5-a0b9-464924cbfd04",
+      "initial_center_nm": [
+        5.619805551039958,
+        14.134612408111268,
+        107.77456964322789
+      ],
+      "pair": [
+        {
+          "overhang_id": "ovhg_h_XY_2_1_327_3p",
+          "label": "OH1",
+          "root_nm": [
+            2.0957371457246987,
+            5.916047614194409,
+            109.23360000000001
+          ],
+          "initial_distance_nm": 9.06049860543742,
+          "already_attached": false
+        },
+        {
+          "overhang_id": "ovhg_h_XY_2_3_327_3p",
+          "label": "OH2",
+          "root_nm": [
+            6.595737145724699,
+            5.916047614194409,
+            109.23360000000001
+          ],
+          "initial_distance_nm": 8.403928803321463,
+          "already_attached": false
+        }
+      ],
+      "preferred_first_handle": 1
+    },
+    {
+      "particle": 12,
+      "nanoparticle_id": "d5476976-ed52-5ee4-a7a2-8318a1b598b3",
+      "initial_center_nm": [
+        4.652802955969582,
+        14.573615050826387,
+        120.2486826918154
+      ],
+      "pair": [
+        {
+          "overhang_id": "ovhg_h_XY_2_1_359_3p",
+          "label": "OH111",
+          "root_nm": [
+            2.095737145724692,
+            5.916047614194411,
+            119.92160000000001
+          ],
+          "initial_distance_nm": 9.033218837437678,
+          "already_attached": false
+        },
+        {
+          "overhang_id": "ovhg_h_XY_2_3_359_3p",
+          "label": "OH2",
+          "root_nm": [
+            6.448137482168086,
+            5.686925563168205,
+            120.30097488053357
+          ],
+          "initial_distance_nm": 9.06637803006337,
+          "already_attached": true
+        }
+      ]
+    }
+  ],
+  "actual_attachment_order": [
+    12,
+    11,
+    11,
+    10,
+    10,
+    1,
+    2,
+    4,
+    10,
+    10,
+    9,
+    9,
+    8,
+    8,
+    7,
+    7,
+    6,
+    6,
+    5,
+    5
+  ],
+  "particles": 12,
+  "applied_connections": 24,
+  "original_applied_connections_preserved": 6,
+  "each_final_particle_uses_its_two_individually_nearest_targets": true,
+  "preserved_molecular_parameters": [
+    "all target and graft sequences",
+    "16 ten-nucleotide graft strands per particle",
+    "10 nm gold diameter",
+    "graft site coordinates",
+    "thiol conjugation chemistry"
+  ],
+  "native_checks": [
+    {
+      "particle": 1,
+      "attached_overhangs": [
+        "OH1",
+        "OH2"
+      ],
+      "max_joint_residual_nm": 2.5995582295586172e-15,
+      "max_native_export_root_bond_change_nm": 1.1657341758564144e-15,
+      "coarse_particle_clearance_nm": -0.23715463739874743
+    },
+    {
+      "particle": 2,
+      "attached_overhangs": [
+        "OH1",
+        "OH2"
+      ],
+      "max_joint_residual_nm": 6.948795171630432e-08,
+      "max_native_export_root_bond_change_nm": 2.8033131371785203e-15,
+      "coarse_particle_clearance_nm": 0.7411712846770202
+    },
+    {
+      "particle": 3,
+      "attached_overhangs": [
+        "OH1",
+        "OH2"
+      ],
+      "max_joint_residual_nm": 2.3662048508993737e-07,
+      "max_native_export_root_bond_change_nm": 3.083644450896372e-14,
+      "coarse_particle_clearance_nm": -1.2642119134910614
+    },
+    {
+      "particle": 4,
+      "attached_overhangs": [
+        "OH1",
+        "OH2"
+      ],
+      "max_joint_residual_nm": 3.5935474581435384e-07,
+      "max_native_export_root_bond_change_nm": 4.116151863797768e-14,
+      "coarse_particle_clearance_nm": -1.0186340851598215
+    },
+    {
+      "particle": 5,
+      "attached_overhangs": [
+        "OH1",
+        "OH2"
+      ],
+      "max_joint_residual_nm": 4.502417984580852e-07,
+      "max_native_export_root_bond_change_nm": 1.1157741397482823e-14,
+      "coarse_particle_clearance_nm": 0.36301795933731906
+    },
+    {
+      "particle": 6,
+      "attached_overhangs": [
+        "OH1",
+        "OH2"
+      ],
+      "max_joint_residual_nm": 8.140289677804162e-15,
+      "max_native_export_root_bond_change_nm": 2.020605904817785e-14,
+      "coarse_particle_clearance_nm": -1.9412440533983912
+    },
+    {
+      "particle": 7,
+      "attached_overhangs": [
+        "OH1",
+        "OH2"
+      ],
+      "max_joint_residual_nm": 1.549228615839163e-14,
+      "max_native_export_root_bond_change_nm": 1.734723475976807e-14,
+      "coarse_particle_clearance_nm": -2.8344734862702317
+    },
+    {
+      "particle": 8,
+      "attached_overhangs": [
+        "OH1",
+        "OH2"
+      ],
+      "max_joint_residual_nm": 1.1313388084747268e-07,
+      "max_native_export_root_bond_change_nm": 2.5618396293225487e-14,
+      "coarse_particle_clearance_nm": -0.35244225893014125
+    },
+    {
+      "particle": 9,
+      "attached_overhangs": [
+        "OH1",
+        "OH2"
+      ],
+      "max_joint_residual_nm": 1.3203721447146771e-14,
+      "max_native_export_root_bond_change_nm": 5.2735593669694936e-14,
+      "coarse_particle_clearance_nm": -0.4875617929916194
+    },
+    {
+      "particle": 10,
+      "attached_overhangs": [
+        "OH1",
+        "OH2"
+      ],
+      "max_joint_residual_nm": 2.3393747854791321e-07,
+      "max_native_export_root_bond_change_nm": 1.1046719095020308e-14,
+      "coarse_particle_clearance_nm": -0.9643464540862325
+    },
+    {
+      "particle": 11,
+      "attached_overhangs": [
+        "OH1",
+        "OH2"
+      ],
+      "max_joint_residual_nm": 3.2374103398069565e-13,
+      "max_native_export_root_bond_change_nm": 3.49442697000768e-14,
+      "coarse_particle_clearance_nm": 3.012886507391954e-06
+    },
+    {
+      "particle": 12,
+      "attached_overhangs": [
+        "OH2",
+        "OH111"
+      ],
+      "max_joint_residual_nm": 1.6062706720276765e-12,
+      "max_native_export_root_bond_change_nm": 4.063416270128073e-14,
+      "coarse_particle_clearance_nm": 0.6648081031883866
+    }
+  ],
+  "publication": {
+    "status": "verified",
+    "commands": 85,
+    "physical_reference_checked": true,
+    "recovery_snapshots_used": false,
+    "document_operations": 1,
+    "loadouts_checked": 1,
+    "bond_review": {
+      "schema": "nadoc-design-bond-report-v1",
+      "design_sha256": "ba8337a8a539cb1c559ea78c5e0d8582c9bff191da99a81e31cd1f522ae5e3c8",
+      "report_sha256": "cf17d91662639e4294e7c7aa8d96d629780a80f73d7adcf13c2a2aa51d2bc94e",
+      "report": {
+        "schema_version": 1,
+        "review_required": false,
+        "reason_codes": [],
+        "threshold_fraction": 0.2,
+        "counts": {
+          "backbone_bonds": 16047,
+          "interhelix_bonds": 698,
+          "matched_forced_bonds": 0,
+          "matched_forced_interhelix_bonds": 0,
+          "unmatched_forced_records": 0,
+          "matched_forced_records": 0,
+          "nucleotides": 16394
+        },
+        "ratios": {
+          "forced_all": 0.0,
+          "forced_interhelix": 0.0
+        },
+        "geometry": {
+          "requested": true,
+          "complete": true,
+          "status": "complete",
+          "threshold_nm": 1.2,
+          "long_all": 0,
+          "long_interhelix": 0,
+          "fraction_all": 0.0,
+          "fraction_interhelix": 0.0,
+          "measured_bonds": 16047,
+          "missing_bonds": 0,
+          "worst_edges": [
+            {
+              "from": {
+                "kind": "nucleotide",
+                "helix_label": 17,
+                "bp": -5,
+                "direction": "REVERSE",
+                "copy_index": 0
+              },
+              "to": {
+                "kind": "nucleotide",
+                "helix_label": 16,
+                "bp": -5,
+                "direction": "FORWARD",
+                "copy_index": 0
+              },
+              "interhelix": true,
+              "forced_ligation": false,
+              "distance_nm": 1.1449518605774616
+            },
+            {
+              "from": {
+                "kind": "nucleotide",
+                "helix_label": 13,
+                "bp": -5,
+                "direction": "REVERSE",
+                "copy_index": 0
+              },
+              "to": {
+                "kind": "nucleotide",
+                "helix_label": 12,
+                "bp": -5,
+                "direction": "FORWARD",
+                "copy_index": 0
+              },
+              "interhelix": true,
+              "forced_ligation": false,
+              "distance_nm": 1.1449518605774613
+            },
+            {
+              "from": {
+                "kind": "nucleotide",
+                "helix_label": 15,
+                "bp": -5,
+                "direction": "REVERSE",
+                "copy_index": 0
+              },
+              "to": {
+                "kind": "nucleotide",
+                "helix_label": 14,
+                "bp": -5,
+                "direction": "FORWARD",
+                "copy_index": 0
+              },
+              "interhelix": true,
+              "forced_ligation": false,
+              "distance_nm": 1.144951860577461
+            },
+            {
+              "from": {
+                "kind": "nucleotide",
+                "helix_label": 9,
+                "bp": -5,
+                "direction": "REVERSE",
+                "copy_index": 0
+              },
+              "to": {
+                "kind": "nucleotide",
+                "helix_label": 10,
+                "bp": -5,
+                "direction": "FORWARD",
+                "copy_index": 0
+              },
+              "interhelix": true,
+              "forced_ligation": false,
+              "distance_nm": 1.1449518605774607
+            },
+            {
+              "from": {
+                "kind": "nucleotide",
+                "helix_label": 7,
+                "bp": -5,
+                "direction": "REVERSE",
+                "copy_index": 0
+              },
+              "to": {
+                "kind": "nucleotide",
+                "helix_label": 8,
+                "bp": -5,
+                "direction": "FORWARD",
+                "copy_index": 0
+              },
+              "interhelix": true,
+              "forced_ligation": false,
+              "distance_nm": 1.1449518605774602
+            },
+            {
+              "from": {
+                "kind": "nucleotide",
+                "helix_label": 12,
+                "bp": 396,
+                "direction": "FORWARD",
+                "copy_index": 0
+              },
+              "to": {
+                "kind": "nucleotide",
+                "helix_label": 11,
+                "bp": 396,
+                "direction": "REVERSE",
+                "copy_index": 0
+              },
+              "interhelix": true,
+              "forced_ligation": false,
+              "distance_nm": 1.144209733715676
+            },
+            {
+              "from": {
+                "kind": "nucleotide",
+                "helix_label": 16,
+                "bp": 396,
+                "direction": "FORWARD",
+                "copy_index": 0
+              },
+              "to": {
+                "kind": "nucleotide",
+                "helix_label": 7,
+                "bp": 396,
+                "direction": "REVERSE",
+                "copy_index": 0
+              },
+              "interhelix": true,
+              "forced_ligation": false,
+              "distance_nm": 1.1442097337156518
+            },
+            {
+              "from": {
+                "kind": "nucleotide",
+                "helix_label": 14,
+                "bp": 396,
+                "direction": "FORWARD",
+                "copy_index": 0
+              },
+              "to": {
+                "kind": "nucleotide",
+                "helix_label": 9,
+                "bp": 396,
+                "direction": "REVERSE",
+                "copy_index": 0
+              },
+              "interhelix": true,
+              "forced_ligation": false,
+              "distance_nm": 1.1442097337156518
+            },
+            {
+              "from": {
+                "kind": "nucleotide",
+                "helix_label": 5,
+                "bp": -8,
+                "direction": "REVERSE",
+                "copy_index": 0
+              },
+              "to": {
+                "kind": "nucleotide",
+                "helix_label": 6,
+                "bp": -8,
+                "direction": "FORWARD",
+                "copy_index": 0
+              },
+              "interhelix": true,
+              "forced_ligation": false,
+              "distance_nm": 0.8863282710466734
+            },
+            {
+              "from": {
+                "kind": "nucleotide",
+                "helix_label": 4,
+                "bp": 399,
+                "direction": "FORWARD",
+                "copy_index": 0
+              },
+              "to": {
+                "kind": "nucleotide",
+                "helix_label": 5,
+                "bp": 399,
+                "direction": "REVERSE",
+                "copy_index": 0
+              },
+              "interhelix": true,
+              "forced_ligation": false,
+              "distance_nm": 0.8857379174635001
+            },
+            {
+              "from": {
+                "kind": "nucleotide",
+                "helix_label": 2,
+                "bp": 399,
+                "direction": "FORWARD",
+                "copy_index": 0
+              },
+              "to": {
+                "kind": "nucleotide",
+                "helix_label": 3,
+                "bp": 399,
+                "direction": "REVERSE",
+                "copy_index": 0
+              },
+              "interhelix": true,
+              "forced_ligation": false,
+              "distance_nm": 0.8857379174634983
+            },
+            {
+              "from": {
+                "kind": "nucleotide",
+                "helix_label": 6,
+                "bp": 391,
+                "direction": "FORWARD",
+                "copy_index": 0
+              },
+              "to": {
+                "kind": "nucleotide",
+                "helix_label": 17,
+                "bp": 391,
+                "direction": "REVERSE",
+                "copy_index": 0
+              },
+              "interhelix": true,
+              "forced_ligation": false,
+              "distance_nm": 0.8857379174634901
+            },
+            {
+              "from": {
+                "kind": "nucleotide",
+                "helix_label": 0,
+                "bp": 399,
+                "direction": "FORWARD",
+                "copy_index": 0
+              },
+              "to": {
+                "kind": "nucleotide",
+                "helix_label": 1,
+                "bp": 399,
+                "direction": "REVERSE",
+                "copy_index": 0
+              },
+              "interhelix": true,
+              "forced_ligation": false,
+              "distance_nm": 0.8857379174634885
+            },
+            {
+              "from": {
+                "kind": "nucleotide",
+                "helix_label": 8,
+                "bp": 391,
+                "direction": "FORWARD",
+                "copy_index": 0
+              },
+              "to": {
+                "kind": "nucleotide",
+                "helix_label": 15,
+                "bp": 391,
+                "direction": "REVERSE",
+                "copy_index": 0
+              },
+              "interhelix": true,
+              "forced_ligation": false,
+              "distance_nm": 0.8857379174634802
+            },
+            {
+              "from": {
+                "kind": "nucleotide",
+                "helix_label": 10,
+                "bp": 391,
+                "direction": "FORWARD",
+                "copy_index": 0
+              },
+              "to": {
+                "kind": "nucleotide",
+                "helix_label": 13,
+                "bp": 391,
+                "direction": "REVERSE",
+                "copy_index": 0
+              },
+              "interhelix": true,
+              "forced_ligation": false,
+              "distance_nm": 0.8857379174634801
+            },
+            {
+              "from": {
+                "kind": "nucleotide",
+                "helix_label": 15,
+                "bp": 199,
+                "direction": "FORWARD",
+                "copy_index": 0
+              },
+              "to": {
+                "kind": "nucleotide",
+                "helix_label": 19,
+                "bp": 199,
+                "direction": "REVERSE",
+                "copy_index": 0
+              },
+              "interhelix": true,
+              "forced_ligation": false,
+              "distance_nm": 0.8856807054711312
+            },
+            {
+              "from": {
+                "kind": "nucleotide",
+                "helix_label": 15,
+                "bp": 135,
+                "direction": "FORWARD",
+                "copy_index": 0
+              },
+              "to": {
+                "kind": "nucleotide",
+                "helix_label": 19,
+                "bp": 135,
+                "direction": "REVERSE",
+                "copy_index": 0
+              },
+              "interhelix": true,
+              "forced_ligation": false,
+              "distance_nm": 0.8516722217953081
+            },
+            {
+              "from": {
+                "kind": "nucleotide",
+                "helix_label": 15,
+                "bp": 359,
+                "direction": "FORWARD",
+                "copy_index": 0
+              },
+              "to": {
+                "kind": "nucleotide",
+                "helix_label": 19,
+                "bp": 359,
+                "direction": "REVERSE",
+                "copy_index": 0
+              },
+              "interhelix": true,
+              "forced_ligation": false,
+              "distance_nm": 0.8325441026047313
+            },
+            {
+              "from": {
+                "kind": "nucleotide",
+                "helix_label": 15,
+                "bp": 71,
+                "direction": "FORWARD",
+                "copy_index": 0
+              },
+              "to": {
+                "kind": "nucleotide",
+                "helix_label": 19,
+                "bp": 71,
+                "direction": "REVERSE",
+                "copy_index": 0
+              },
+              "interhelix": true,
+              "forced_ligation": false,
+              "distance_nm": 0.8285796318134525
+            },
+            {
+              "from": {
+                "kind": "nucleotide",
+                "helix_label": 13,
+                "bp": 199,
+                "direction": "FORWARD",
+                "copy_index": 0
+              },
+              "to": {
+                "kind": "nucleotide",
+                "helix_label": 18,
+                "bp": 199,
+                "direction": "REVERSE",
+                "copy_index": 0
+              },
+              "interhelix": true,
+              "forced_ligation": false,
+              "distance_nm": 0.827138950289046
+            }
+          ],
+          "missing_edge_examples": []
+        }
+      },
+      "review_status": "not_required"
+    },
+    "path": "/home/joshua/NADOC/workspace/Shared Designs/Plasmonic_strain_gauge_paired.nadoc",
+    "sha256": "4d265a67819f7a630628296e6a4208ed702b98782446d1e5a543705c32f95c5c"
+  },
+  "saved_reopened_independent_audit": {
+    "status": "verified",
+    "commands": 85,
+    "physical_reference_checked": true,
+    "recovery_snapshots_used": false,
+    "document_operations": 1,
+    "loadouts_checked": 1,
+    "bond_review": {
+      "schema": "nadoc-design-bond-report-v1",
+      "design_sha256": "ba8337a8a539cb1c559ea78c5e0d8582c9bff191da99a81e31cd1f522ae5e3c8",
+      "report_sha256": "cf17d91662639e4294e7c7aa8d96d629780a80f73d7adcf13c2a2aa51d2bc94e",
+      "report": {
+        "schema_version": 1,
+        "review_required": false,
+        "reason_codes": [],
+        "threshold_fraction": 0.2,
+        "counts": {
+          "backbone_bonds": 16047,
+          "interhelix_bonds": 698,
+          "matched_forced_bonds": 0,
+          "matched_forced_interhelix_bonds": 0,
+          "unmatched_forced_records": 0,
+          "matched_forced_records": 0,
+          "nucleotides": 16394
+        },
+        "ratios": {
+          "forced_all": 0.0,
+          "forced_interhelix": 0.0
+        },
+        "geometry": {
+          "requested": true,
+          "complete": true,
+          "status": "complete",
+          "threshold_nm": 1.2,
+          "long_all": 0,
+          "long_interhelix": 0,
+          "fraction_all": 0.0,
+          "fraction_interhelix": 0.0,
+          "measured_bonds": 16047,
+          "missing_bonds": 0,
+          "worst_edges": [
+            {
+              "from": {
+                "kind": "nucleotide",
+                "helix_label": 17,
+                "bp": -5,
+                "direction": "REVERSE",
+                "copy_index": 0
+              },
+              "to": {
+                "kind": "nucleotide",
+                "helix_label": 16,
+                "bp": -5,
+                "direction": "FORWARD",
+                "copy_index": 0
+              },
+              "interhelix": true,
+              "forced_ligation": false,
+              "distance_nm": 1.1449518605774616
+            },
+            {
+              "from": {
+                "kind": "nucleotide",
+                "helix_label": 13,
+                "bp": -5,
+                "direction": "REVERSE",
+                "copy_index": 0
+              },
+              "to": {
+                "kind": "nucleotide",
+                "helix_label": 12,
+                "bp": -5,
+                "direction": "FORWARD",
+                "copy_index": 0
+              },
+              "interhelix": true,
+              "forced_ligation": false,
+              "distance_nm": 1.1449518605774613
+            },
+            {
+              "from": {
+                "kind": "nucleotide",
+                "helix_label": 15,
+                "bp": -5,
+                "direction": "REVERSE",
+                "copy_index": 0
+              },
+              "to": {
+                "kind": "nucleotide",
+                "helix_label": 14,
+                "bp": -5,
+                "direction": "FORWARD",
+                "copy_index": 0
+              },
+              "interhelix": true,
+              "forced_ligation": false,
+              "distance_nm": 1.144951860577461
+            },
+            {
+              "from": {
+                "kind": "nucleotide",
+                "helix_label": 9,
+                "bp": -5,
+                "direction": "REVERSE",
+                "copy_index": 0
+              },
+              "to": {
+                "kind": "nucleotide",
+                "helix_label": 10,
+                "bp": -5,
+                "direction": "FORWARD",
+                "copy_index": 0
+              },
+              "interhelix": true,
+              "forced_ligation": false,
+              "distance_nm": 1.1449518605774607
+            },
+            {
+              "from": {
+                "kind": "nucleotide",
+                "helix_label": 7,
+                "bp": -5,
+                "direction": "REVERSE",
+                "copy_index": 0
+              },
+              "to": {
+                "kind": "nucleotide",
+                "helix_label": 8,
+                "bp": -5,
+                "direction": "FORWARD",
+                "copy_index": 0
+              },
+              "interhelix": true,
+              "forced_ligation": false,
+              "distance_nm": 1.1449518605774602
+            },
+            {
+              "from": {
+                "kind": "nucleotide",
+                "helix_label": 12,
+                "bp": 396,
+                "direction": "FORWARD",
+                "copy_index": 0
+              },
+              "to": {
+                "kind": "nucleotide",
+                "helix_label": 11,
+                "bp": 396,
+                "direction": "REVERSE",
+                "copy_index": 0
+              },
+              "interhelix": true,
+              "forced_ligation": false,
+              "distance_nm": 1.144209733715676
+            },
+            {
+              "from": {
+                "kind": "nucleotide",
+                "helix_label": 16,
+                "bp": 396,
+                "direction": "FORWARD",
+                "copy_index": 0
+              },
+              "to": {
+                "kind": "nucleotide",
+                "helix_label": 7,
+                "bp": 396,
+                "direction": "REVERSE",
+                "copy_index": 0
+              },
+              "interhelix": true,
+              "forced_ligation": false,
+              "distance_nm": 1.1442097337156518
+            },
+            {
+              "from": {
+                "kind": "nucleotide",
+                "helix_label": 14,
+                "bp": 396,
+                "direction": "FORWARD",
+                "copy_index": 0
+              },
+              "to": {
+                "kind": "nucleotide",
+                "helix_label": 9,
+                "bp": 396,
+                "direction": "REVERSE",
+                "copy_index": 0
+              },
+              "interhelix": true,
+              "forced_ligation": false,
+              "distance_nm": 1.1442097337156518
+            },
+            {
+              "from": {
+                "kind": "nucleotide",
+                "helix_label": 5,
+                "bp": -8,
+                "direction": "REVERSE",
+                "copy_index": 0
+              },
+              "to": {
+                "kind": "nucleotide",
+                "helix_label": 6,
+                "bp": -8,
+                "direction": "FORWARD",
+                "copy_index": 0
+              },
+              "interhelix": true,
+              "forced_ligation": false,
+              "distance_nm": 0.8863282710466734
+            },
+            {
+              "from": {
+                "kind": "nucleotide",
+                "helix_label": 4,
+                "bp": 399,
+                "direction": "FORWARD",
+                "copy_index": 0
+              },
+              "to": {
+                "kind": "nucleotide",
+                "helix_label": 5,
+                "bp": 399,
+                "direction": "REVERSE",
+                "copy_index": 0
+              },
+              "interhelix": true,
+              "forced_ligation": false,
+              "distance_nm": 0.8857379174635001
+            },
+            {
+              "from": {
+                "kind": "nucleotide",
+                "helix_label": 2,
+                "bp": 399,
+                "direction": "FORWARD",
+                "copy_index": 0
+              },
+              "to": {
+                "kind": "nucleotide",
+                "helix_label": 3,
+                "bp": 399,
+                "direction": "REVERSE",
+                "copy_index": 0
+              },
+              "interhelix": true,
+              "forced_ligation": false,
+              "distance_nm": 0.8857379174634983
+            },
+            {
+              "from": {
+                "kind": "nucleotide",
+                "helix_label": 6,
+                "bp": 391,
+                "direction": "FORWARD",
+                "copy_index": 0
+              },
+              "to": {
+                "kind": "nucleotide",
+                "helix_label": 17,
+                "bp": 391,
+                "direction": "REVERSE",
+                "copy_index": 0
+              },
+              "interhelix": true,
+              "forced_ligation": false,
+              "distance_nm": 0.8857379174634901
+            },
+            {
+              "from": {
+                "kind": "nucleotide",
+                "helix_label": 0,
+                "bp": 399,
+                "direction": "FORWARD",
+                "copy_index": 0
+              },
+              "to": {
+                "kind": "nucleotide",
+                "helix_label": 1,
+                "bp": 399,
+                "direction": "REVERSE",
+                "copy_index": 0
+              },
+              "interhelix": true,
+              "forced_ligation": false,
+              "distance_nm": 0.8857379174634885
+            },
+            {
+              "from": {
+                "kind": "nucleotide",
+                "helix_label": 8,
+                "bp": 391,
+                "direction": "FORWARD",
+                "copy_index": 0
+              },
+              "to": {
+                "kind": "nucleotide",
+                "helix_label": 15,
+                "bp": 391,
+                "direction": "REVERSE",
+                "copy_index": 0
+              },
+              "interhelix": true,
+              "forced_ligation": false,
+              "distance_nm": 0.8857379174634802
+            },
+            {
+              "from": {
+                "kind": "nucleotide",
+                "helix_label": 10,
+                "bp": 391,
+                "direction": "FORWARD",
+                "copy_index": 0
+              },
+              "to": {
+                "kind": "nucleotide",
+                "helix_label": 13,
+                "bp": 391,
+                "direction": "REVERSE",
+                "copy_index": 0
+              },
+              "interhelix": true,
+              "forced_ligation": false,
+              "distance_nm": 0.8857379174634801
+            },
+            {
+              "from": {
+                "kind": "nucleotide",
+                "helix_label": 15,
+                "bp": 199,
+                "direction": "FORWARD",
+                "copy_index": 0
+              },
+              "to": {
+                "kind": "nucleotide",
+                "helix_label": 19,
+                "bp": 199,
+                "direction": "REVERSE",
+                "copy_index": 0
+              },
+              "interhelix": true,
+              "forced_ligation": false,
+              "distance_nm": 0.8856807054711312
+            },
+            {
+              "from": {
+                "kind": "nucleotide",
+                "helix_label": 15,
+                "bp": 135,
+                "direction": "FORWARD",
+                "copy_index": 0
+              },
+              "to": {
+                "kind": "nucleotide",
+                "helix_label": 19,
+                "bp": 135,
+                "direction": "REVERSE",
+                "copy_index": 0
+              },
+              "interhelix": true,
+              "forced_ligation": false,
+              "distance_nm": 0.8516722217953081
+            },
+            {
+              "from": {
+                "kind": "nucleotide",
+                "helix_label": 15,
+                "bp": 359,
+                "direction": "FORWARD",
+                "copy_index": 0
+              },
+              "to": {
+                "kind": "nucleotide",
+                "helix_label": 19,
+                "bp": 359,
+                "direction": "REVERSE",
+                "copy_index": 0
+              },
+              "interhelix": true,
+              "forced_ligation": false,
+              "distance_nm": 0.8325441026047313
+            },
+            {
+              "from": {
+                "kind": "nucleotide",
+                "helix_label": 15,
+                "bp": 71,
+                "direction": "FORWARD",
+                "copy_index": 0
+              },
+              "to": {
+                "kind": "nucleotide",
+                "helix_label": 19,
+                "bp": 71,
+                "direction": "REVERSE",
+                "copy_index": 0
+              },
+              "interhelix": true,
+              "forced_ligation": false,
+              "distance_nm": 0.8285796318134525
+            },
+            {
+              "from": {
+                "kind": "nucleotide",
+                "helix_label": 13,
+                "bp": 199,
+                "direction": "FORWARD",
+                "copy_index": 0
+              },
+              "to": {
+                "kind": "nucleotide",
+                "helix_label": 18,
+                "bp": 199,
+                "direction": "REVERSE",
+                "copy_index": 0
+              },
+              "interhelix": true,
+              "forced_ligation": false,
+              "distance_nm": 0.827138950289046
+            }
+          ],
+          "missing_edge_examples": []
+        }
+      },
+      "review_status": "not_required"
+    }
+  },
+  "contact_screen": {
+    "kind": "read-only native geometric screening; not a physical simulation",
+    "particles": [
+      {
+        "particle": 1,
+        "anchors": 2,
+        "center_nm": [
+          4.4534913177916895,
+          11.201862783661854,
+          -4.560793741964657
+        ],
+        "core_clearance_nm": -0.23715463739874743,
+        "native_duplex_clearances": [
+          0.01495874475586936,
+          0.12557167461937035,
+          3.3421054469146116,
+          0.747862372221519,
+          0.018173299493747717,
+          0.1555594484444206,
+          2.4135252884137772,
+          0.7478623722215163,
+          1.7129206569607787
+        ],
+        "minimum_duplex_clearance": 0.01495874475586936
+      },
+      {
+        "particle": 2,
+        "anchors": 2,
+        "center_nm": [
+          4.872861349011617,
+          13.232497264885787,
+          8.76227710083675
+        ],
+        "core_clearance_nm": 0.7411712846770202,
+        "native_duplex_clearances": [
+          0.01957867452615442,
+          0.1466624006220737,
+          2.194896360102551,
+          0.7478623055372022,
+          0.019690428394284823,
+          0.10226932215772477,
+          3.1711745053548026,
+          0.7478624306588744,
+          1.4888468818197806
+        ],
+        "minimum_duplex_clearance": 0.01957867452615442
+      },
+      {
+        "particle": 3,
+        "anchors": 2,
+        "center_nm": [
+          3.0512157893715948,
+          12.38669064392721,
+          21.414347742569515
+        ],
+        "core_clearance_nm": -1.2642119134910614,
+        "native_duplex_clearances": [
+          0.008850734387885254,
+          0.04393628935754346,
+          2.5090389275354785,
+          0.14669927192764476,
+          0.019659444084593563,
+          0.09867606087883019,
+          1.9874550950196164,
+          0.7478624457245342,
+          2.085937248117267
+        ],
+        "minimum_duplex_clearance": 0.008850734387885254
+      },
+      {
+        "particle": 4,
+        "anchors": 2,
+        "center_nm": [
+          6.719504453955863,
+          12.755291864265589,
+          32.24034953842313
+        ],
+        "core_clearance_nm": -1.0186340851598215,
+        "native_duplex_clearances": [
+          0.018697461244666307,
+          0.18673979077960234,
+          3.0313085565489417,
+          0.6254416917627852,
+          0.020330455025732438,
+          0.17828511095670585,
+          2.979425775410788,
+          0.7478625426005872,
+          1.5206024711740551
+        ],
+        "minimum_duplex_clearance": 0.018697461244666307
+      },
+      {
+        "particle": 5,
+        "anchors": 2,
+        "center_nm": [
+          2.649191705568373,
+          12.973543936248882,
+          43.824424062572945
+        ],
+        "core_clearance_nm": 0.36301795933731906,
+        "native_duplex_clearances": [
+          0.017005712771953004,
+          0.03947766148348075,
+          1.3966399368035773,
+          0.7478620577267465,
+          0.014621440909278128,
+          0.250374180091102,
+          1.7878559277801833,
+          0.6192171648000953,
+          3.0598426861095755
+        ],
+        "minimum_duplex_clearance": 0.014621440909278128
+      },
+      {
+        "particle": 6,
+        "anchors": 2,
+        "center_nm": [
+          6.26789449647162,
+          12.01275179223647,
+          55.823479839777164
+        ],
+        "core_clearance_nm": -1.9412440533983912,
+        "native_duplex_clearances": [
+          0.01836018017788881,
+          0.19728044473287087,
+          1.6390141293226037,
+          0.18298116215367255,
+          0.019212806401216184,
+          0.19973756257755937,
+          1.1251729438211573,
+          -0.38732431595887284,
+          1.607914616531299
+        ],
+        "minimum_duplex_clearance": -0.38732431595887284
+      },
+      {
+        "particle": 7,
+        "anchors": 2,
+        "center_nm": [
+          1.9950542141519207,
+          12.50240852163271,
+          65.39892362420557
+        ],
+        "core_clearance_nm": -2.8344734862702317,
+        "native_duplex_clearances": [
+          0.006582441217445216,
+          -0.11675383749007312,
+          2.5079246027947355,
+          -0.3674135867486932,
+          0.003998096946169654,
+          -0.05789777808836888,
+          0.2996424492827182,
+          0.7392109104403062,
+          2.14602556757232
+        ],
+        "minimum_duplex_clearance": -0.3674135867486932
+      },
+      {
+        "particle": 8,
+        "anchors": 2,
+        "center_nm": [
+          7.037356729493288,
+          11.241841931494912,
+          74.38009174200405
+        ],
+        "core_clearance_nm": -0.35244225893014125,
+        "native_duplex_clearances": [
+          0.011372351457852453,
+          0.12557415771574298,
+          1.994061883271618,
+          0.18767069212682763,
+          0.015921293756465546,
+          -0.42721132747900636,
+          2.661659343998348,
+          0.7269570099394738,
+          1.1409598928084714
+        ],
+        "minimum_duplex_clearance": -0.42721132747900636
+      },
+      {
+        "particle": 9,
+        "anchors": 2,
+        "center_nm": [
+          2.5622033310783525,
+          11.535252677231774,
+          85.25045347609968
+        ],
+        "core_clearance_nm": -0.4875617929916194,
+        "native_duplex_clearances": [
+          0.014098042361349677,
+          0.1483179987227985,
+          0.2652631091526697,
+          0.6029808503509138,
+          0.006174533061027273,
+          0.04657057957913324,
+          1.0300231573495804,
+          -0.4634284771925472,
+          2.7395877873218266
+        ],
+        "minimum_duplex_clearance": -0.4634284771925472
+      },
+      {
+        "particle": 10,
+        "anchors": 2,
+        "center_nm": [
+          6.496083528046492,
+          11.873826549051486,
+          96.72443357919668
+        ],
+        "core_clearance_nm": -0.9643464540862325,
+        "native_duplex_clearances": [
+          0.01669177115239682,
+          0.1279673383844263,
+          1.1271632790866901,
+          -0.38450901387257996,
+          0.01722908374440325,
+          0.12867990977660004,
+          1.7374165219401352,
+          0.08984295487604843,
+          2.499865264111287
+        ],
+        "minimum_duplex_clearance": -0.38450901387257996
+      },
+      {
+        "particle": 11,
+        "anchors": 2,
+        "center_nm": [
+          3.1351565390363145,
+          12.36707340364572,
+          108.07196292584322
+        ],
+        "core_clearance_nm": 3.012886507391954e-06,
+        "native_duplex_clearances": [
+          0.011584409305496281,
+          9.234699890892095e-06,
+          1.6573541369649756,
+          3.012886507391954e-06,
+          0.018399316468543158,
+          0.10590936598938994,
+          1.0014307506338735,
+          0.7478623291266757,
+          2.1235851576367617
+        ],
+        "minimum_duplex_clearance": 3.012886507391954e-06
+      },
+      {
+        "particle": 12,
+        "anchors": 2,
+        "center_nm": [
+          5.248877118020757,
+          13.074168504230109,
+          122.32849391590018
+        ],
+        "core_clearance_nm": 0.6648081031883866,
+        "native_duplex_clearances": [
+          0.021458738912161286,
+          0.04582721236124376,
+          3.1394602496574486,
+          0.694218126178038,
+          0.018858728030273542,
+          0.054097443665919176,
+          1.8035791454098864,
+          0.6648081031883866,
+          1.6725099531519394
+        ],
+        "minimum_duplex_clearance": 0.018858728030273542
+      }
+    ],
+    "negative_core_clearances": [
+      1,
+      3,
+      4,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "negative_duplex_clearances": [
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "gold_core_pairs": [
+      {
+        "particles": [
+          1,
+          2
+        ],
+        "gap_nm": 3.4834552063529305
+      },
+      {
+        "particles": [
+          1,
+          3
+        ],
+        "gap_nm": 16.03993411776679
+      },
+      {
+        "particles": [
+          1,
+          4
+        ],
+        "gap_nm": 26.903551376329155
+      },
+      {
+        "particles": [
+          1,
+          5
+        ],
+        "gap_nm": 38.45125027478284
+      },
+      {
+        "particles": [
+          1,
+          6
+        ],
+        "gap_nm": 50.41696860877475
+      },
+      {
+        "particles": [
+          1,
+          7
+        ],
+        "gap_nm": 60.01497972693791
+      },
+      {
+        "particles": [
+          1,
+          8
+        ],
+        "gap_nm": 68.98317137081234
+      },
+      {
+        "particles": [
+          1,
+          9
+        ],
+        "gap_nm": 79.83177748399555
+      },
+      {
+        "particles": [
+          1,
+          10
+        ],
+        "gap_nm": 91.30804998487889
+      },
+      {
+        "particles": [
+          1,
+          11
+        ],
+        "gap_nm": 102.64649837863324
+      },
+      {
+        "particles": [
+          1,
+          12
+        ],
+        "gap_nm": 116.90559282239239
+      },
+      {
+        "particles": [
+          2,
+          3
+        ],
+        "gap_nm": 2.8104907364397924
+      },
+      {
+        "particles": [
+          2,
+          4
+        ],
+        "gap_nm": 13.555417659977348
+      },
+      {
+        "particles": [
+          2,
+          5
+        ],
+        "gap_nm": 25.133543986850654
+      },
+      {
+        "particles": [
+          2,
+          6
+        ],
+        "gap_nm": 37.097671914185035
+      },
+      {
+        "particles": [
+          2,
+          7
+        ],
+        "gap_nm": 46.714412038665266
+      },
+      {
+        "particles": [
+          2,
+          8
+        ],
+        "gap_nm": 55.68367641348247
+      },
+      {
+        "particles": [
+          2,
+          9
+        ],
+        "gap_nm": 66.54188987005409
+      },
+      {
+        "particles": [
+          2,
+          10
+        ],
+        "gap_nm": 77.98762304256238
+      },
+      {
+        "particles": [
+          2,
+          11
+        ],
+        "gap_nm": 89.32865787439043
+      },
+      {
+        "particles": [
+          2,
+          12
+        ],
+        "gap_nm": 103.56694967084829
+      },
+      {
+        "particles": [
+          3,
+          4
+        ],
+        "gap_nm": 1.436543335736463
+      },
+      {
+        "particles": [
+          3,
+          5
+        ],
+        "gap_nm": 12.421363491523994
+      },
+      {
+        "particles": [
+          3,
+          6
+        ],
+        "gap_nm": 24.56118088047051
+      },
+      {
+        "particles": [
+          3,
+          7
+        ],
+        "gap_nm": 33.99740655297299
+      },
+      {
+        "particles": [
+          3,
+          8
+        ],
+        "gap_nm": 43.12786496352463
+      },
+      {
+        "particles": [
+          3,
+          9
+        ],
+        "gap_nm": 53.843656497869375
+      },
+      {
+        "particles": [
+          3,
+          10
+        ],
+        "gap_nm": 65.3905774751522
+      },
+      {
+        "particles": [
+          3,
+          11
+        ],
+        "gap_nm": 76.65765805823465
+      },
+      {
+        "particles": [
+          3,
+          12
+        ],
+        "gap_nm": 90.94041429980459
+      },
+      {
+        "particles": [
+          4,
+          5
+        ],
+        "gap_nm": 2.2803038406086458
+      },
+      {
+        "particles": [
+          4,
+          6
+        ],
+        "gap_nm": 13.599138800450127
+      },
+      {
+        "particles": [
+          4,
+          7
+        ],
+        "gap_nm": 23.4944087193025
+      },
+      {
+        "particles": [
+          4,
+          8
+        ],
+        "gap_nm": 32.16810920295487
+      },
+      {
+        "particles": [
+          4,
+          9
+        ],
+        "gap_nm": 43.18686649660278
+      },
+      {
+        "particles": [
+          4,
+          10
+        ],
+        "gap_nm": 54.49049536629104
+      },
+      {
+        "particles": [
+          4,
+          11
+        ],
+        "gap_nm": 65.91726979078939
+      },
+      {
+        "particles": [
+          4,
+          12
+        ],
+        "gap_nm": 80.10071134264071
+      },
+      {
+        "particles": [
+          5,
+          6
+        ],
+        "gap_nm": 2.5696249338373214
+      },
+      {
+        "particles": [
+          5,
+          7
+        ],
+        "gap_nm": 11.589555247189978
+      },
+      {
+        "particles": [
+          5,
+          8
+        ],
+        "gap_nm": 20.917690913881295
+      },
+      {
+        "particles": [
+          5,
+          9
+        ],
+        "gap_nm": 31.45108155034611
+      },
+      {
+        "particles": [
+          5,
+          10
+        ],
+        "gap_nm": 43.0510976501376
+      },
+      {
+        "particles": [
+          5,
+          11
+        ],
+        "gap_nm": 54.25223901401186
+      },
+      {
+        "particles": [
+          5,
+          12
+        ],
+        "gap_nm": 68.54716718687875
+      },
+      {
+        "particles": [
+          6,
+          7
+        ],
+        "gap_nm": 0.4969543897077795
+      },
+      {
+        "particles": [
+          6,
+          8
+        ],
+        "gap_nm": 8.58855076199605
+      },
+      {
+        "particles": [
+          6,
+          9
+        ],
+        "gap_nm": 19.663225209186617
+      },
+      {
+        "particles": [
+          6,
+          10
+        ],
+        "gap_nm": 30.90182620924719
+      },
+      {
+        "particles": [
+          6,
+          11
+        ],
+        "gap_nm": 42.34351512565046
+      },
+      {
+        "particles": [
+          6,
+          12
+        ],
+        "gap_nm": 56.52128906687997
+      },
+      {
+        "particles": [
+          7,
+          8
+        ],
+        "gap_nm": 0.3766672657722605
+      },
+      {
+        "particles": [
+          7,
+          9
+        ],
+        "gap_nm": 9.883165895018642
+      },
+      {
+        "particles": [
+          7,
+          10
+        ],
+        "gap_nm": 21.653466699889922
+      },
+      {
+        "particles": [
+          7,
+          11
+        ],
+        "gap_nm": 32.68848125834977
+      },
+      {
+        "particles": [
+          7,
+          12
+        ],
+        "gap_nm": 47.02534740415388
+      },
+      {
+        "particles": [
+          8,
+          9
+        ],
+        "gap_nm": 1.7591603456687768
+      },
+      {
+        "particles": [
+          8,
+          10
+        ],
+        "gap_nm": 12.359829904825965
+      },
+      {
+        "particles": [
+          8,
+          11
+        ],
+        "gap_nm": 23.935755421984247
+      },
+      {
+        "particles": [
+          8,
+          12
+        ],
+        "gap_nm": 38.01671949456242
+      },
+      {
+        "particles": [
+          9,
+          10
+        ],
+        "gap_nm": 2.134342383377973
+      },
+      {
+        "particles": [
+          9,
+          11
+        ],
+        "gap_nm": 12.843850259186496
+      },
+      {
+        "particles": [
+          9,
+          12
+        ],
+        "gap_nm": 27.207090195492462
+      },
+      {
+        "particles": [
+          10,
+          11
+        ],
+        "gap_nm": 1.8450641601482491
+      },
+      {
+        "particles": [
+          10,
+          12
+        ],
+        "gap_nm": 15.662506704609445
+      },
+      {
+        "particles": [
+          11,
+          12
+        ],
+        "gap_nm": 4.429708037162333
+      }
+    ],
+    "minimum_gold_core_gap_nm": 0.3766672657722605,
+    "original_source_baseline": [
+      {
+        "particle": 1,
+        "core_clearance_nm": 0.6588732381169509,
+        "minimum_duplex_clearance": 0.018560531647613433
+      },
+      {
+        "particle": 2,
+        "core_clearance_nm": 0.7411712846770202,
+        "minimum_duplex_clearance": 0.02087010825392915
+      },
+      {
+        "particle": 3,
+        "core_clearance_nm": 0.4781330585506893,
+        "minimum_duplex_clearance": 0.015023322903105256
+      },
+      {
+        "particle": 4,
+        "core_clearance_nm": 0.7411712846770158,
+        "minimum_duplex_clearance": 0.019105096318104333
+      },
+      {
+        "particle": 5,
+        "core_clearance_nm": -1.650818422539679,
+        "minimum_duplex_clearance": null
+      },
+      {
+        "particle": 6,
+        "core_clearance_nm": -1.650818422539679,
+        "minimum_duplex_clearance": null
+      },
+      {
+        "particle": 7,
+        "core_clearance_nm": -1.6508184225396865,
+        "minimum_duplex_clearance": null
+      },
+      {
+        "particle": 8,
+        "core_clearance_nm": -1.6508184225396865,
+        "minimum_duplex_clearance": null
+      },
+      {
+        "particle": 9,
+        "core_clearance_nm": -1.6508184225396865,
+        "minimum_duplex_clearance": null
+      },
+      {
+        "particle": 10,
+        "core_clearance_nm": -1.6508184225396865,
+        "minimum_duplex_clearance": null
+      },
+      {
+        "particle": 11,
+        "core_clearance_nm": -1.5726424906270098,
+        "minimum_duplex_clearance": null
+      },
+      {
+        "particle": 12,
+        "core_clearance_nm": 0.6119101607143973,
+        "minimum_duplex_clearance": -0.11085803043257414
+      }
+    ],
+    "baseline_negative_core_clearances": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ]
+  },
+  "application_review": {
+    "sourceSha256": "4d265a67819f7a630628296e6a4208ed702b98782446d1e5a543705c32f95c5c",
+    "attachmentCounts": [
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2
+    ],
+    "nativePose": {
+      "overlay": false,
+      "backbone": {
+        "count": 16394,
+        "maxPosition": 7.367514621224471e-06,
+        "maxRotation": 0,
+        "errors": [],
+        "missingCarriers": [],
+        "missingNativeRecords": []
+      },
+      "slabs": {
+        "count": 16394,
+        "maxPosition": 7.176014083967995e-06,
+        "maxRotation": 0.0002939930875756,
+        "errors": [],
+        "missingCarriers": [],
+        "missingNativeRecords": []
+      },
+      "nanoparticles": [
+        {
+          "id": "b888ceb6-a433-40fd-b176-0338f6968d2c",
+          "present": true,
+          "matrixError": 0,
+          "radiusError": 0
+        },
+        {
+          "id": "88761ad4-9f73-5d87-9c2e-d404577a71a2",
+          "present": true,
+          "matrixError": 0,
+          "radiusError": 0
+        },
+        {
+          "id": "04e5b741-253d-5c0b-aaad-285bdb8e9445",
+          "present": true,
+          "matrixError": 0,
+          "radiusError": 0
+        },
+        {
+          "id": "f0be90ea-d195-5fb3-9928-9bfb95e4ae91",
+          "present": true,
+          "matrixError": 0,
+          "radiusError": 0
+        },
+        {
+          "id": "39b5e44f-4820-558b-bad1-80e06aa5c263",
+          "present": true,
+          "matrixError": 0,
+          "radiusError": 0
+        },
+        {
+          "id": "1050f3ea-8110-5521-8402-354833182997",
+          "present": true,
+          "matrixError": 0,
+          "radiusError": 0
+        },
+        {
+          "id": "8c22bf9b-6536-5a56-98a8-0d0b8bf40d0d",
+          "present": true,
+          "matrixError": 0,
+          "radiusError": 0
+        },
+        {
+          "id": "d73ecc3e-ab5c-556b-970f-fb223a140ce1",
+          "present": true,
+          "matrixError": 0,
+          "radiusError": 0
+        },
+        {
+          "id": "9edaf0b4-d5a2-522e-a9b6-0757c3fb0218",
+          "present": true,
+          "matrixError": 0,
+          "radiusError": 0
+        },
+        {
+          "id": "cf5baf9f-2ac0-5df4-8588-e8bbd8cdfdf0",
+          "present": true,
+          "matrixError": 0,
+          "radiusError": 0
+        },
+        {
+          "id": "8a8b9757-7df8-50f5-a0b9-464924cbfd04",
+          "present": true,
+          "matrixError": 0,
+          "radiusError": 0
+        },
+        {
+          "id": "d5476976-ed52-5ee4-a7a2-8318a1b598b3",
+          "present": true,
+          "matrixError": 0,
+          "radiusError": 0
+        }
+      ]
+    },
+    "picking": [
+      {
+        "kind": "attachment",
+        "picked": true,
+        "selected": true
+      },
+      {
+        "kind": "host",
+        "picked": true,
+        "selected": true
+      }
+    ],
+    "straight": {
+      "beads": 16394,
+      "slabs": 16394,
+      "errors": []
+    },
+    "reopened": {
+      "features": 85,
+      "attached": 24,
+      "preserved": true,
+      "changedFields": [
+        "design_snapshot_gz_b64",
+        "post_state_gz_b64"
+      ],
+      "substantiveChanges": []
+    },
+    "visualControls": {
+      "statuses": [
+        "visible",
+        "out-of-view",
+        "restored-visible",
+        "empty-model"
+      ],
+      "modelPoints": 16394,
+      "unobscuredPoints": 16394,
+      "supportedPixels": 16804
+    },
+    "status": "verified",
+    "sourceUnchanged": true
+  },
+  "limitations": [
+    "Rigid native fitting and manual coupled poses; not a physical relaxation or simulation.",
+    "DNA contact findings are advisory and retained below; separate gold cores do not establish collision-free DNA."
+  ],
+  "replay_engine_dependencies": [
+    {
+      "implementation_sha256": "2c925a029148a9755b1d1686e5dd5dbd72b16128e53fd4dbbd2cfdc8da877212",
+      "archive": "backend/engine_archives/np-fitting-2c925a029148.zip",
+      "archive_sha256": "3b36cb1027c3ae1004940cd73800b0dd8b146d71bfe411ceee5ba9bbf82b6239"
+    },
+    {
+      "implementation_sha256": "9e0cfc968b14755491f8eecfd0bf294aeff8c87e55802c7e8d9a61eec4051938",
+      "archive": "backend/engine_archives/np-fitting-9e0cfc968b147.zip",
+      "archive_sha256": "d61564c83163de9740b0e5489a3e41faffa9c8f1ff6d02edfde35d0ce11b0d05"
+    },
+    {
+      "implementation_sha256": "a4fe0a0b11952d863d16e2758b0b7bb2bf15e511152be29d52004703cec8d301",
+      "archive": "backend/engine_archives/np-fitting-a4fe0a0b1195.zip",
+      "archive_sha256": "c600c9278f9e977d179bcda667e13638e1245001c208241097cf65a36255b49a"
+    },
+    {
+      "implementation_sha256": "c0fbbd9657db607eba37bf531b875f254bebb151392ebd29f8b44e62a14dee73",
+      "archive": "backend/engine_archives/np-fitting-c0fbbd9657db.zip",
+      "archive_sha256": "f0abcd6b1b7b705a51786d0fe70ab82ee80a5485081504942fecc3c88cccd731"
+    }
+  ]
+}
