@@ -49,8 +49,8 @@ def require_occupied_skips(design):
         raise ValueError(f"Skip on empty location: {where}. Each skip requires at least one scaffold or staple domain.")
 
 
-def prune_cut_skips(design, helix_ids):
-    """Drop deletion marks whose material was removed by a scoped native cut.
+def prune_cut_skips(design, helix_ids, *, include_loops=False):
+    """Drop deletion marks and optionally insertions whose material was removed by a scoped native cut.
 
     This is part of Corner/Bevel construction, before their output is accepted.
     It never repairs unrelated helices or alters retained domain/sequence data.
@@ -64,7 +64,7 @@ def prune_cut_skips(design, helix_ids):
             helices.append(helix)
             continue
         marks = [mark for mark in helix.loop_skips
-                 if mark.delta >= 0 or covered(helix.id, mark.bp_index)]
+                 if (not include_loops and mark.delta >= 0) or covered(helix.id, mark.bp_index)]
         changed |= len(marks) != len(helix.loop_skips)
         helices.append(helix if len(marks) == len(helix.loop_skips)
                        else helix.model_copy(update={'loop_skips': marks}))

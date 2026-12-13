@@ -147,6 +147,7 @@ def build(kind, design, params):
 
         return build_full_autostaple(
             design, _FullAutostapleBody.model_validate({"frame_scoped_crossovers": False, **params}),
+            corner_links=params.get("preserve_corner_bridges"),
             avoid_single_base_staples=params.get("avoid_single_base_staples", False),
         )[0]
     from backend.core.lattice import make_autobreak, make_merge_short_staples

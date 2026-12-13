@@ -31,6 +31,8 @@ class CornerRequest(BaseModel):
 
 class CornerCommand(CornerRequest):
     proof_version: Annotated[StrictInt, Field(ge=1, le=4)] = Field(default=4, alias='_proof_version')
+    # Absent on historical commands, which copied insertions onto both axes.
+    partition_marks: bool = Field(default=False, strict=True, exclude_if=lambda value: not value)
     operation_id: Annotated[str, Field(min_length=1, max_length=64, strict=True)]
 
     def inputs(self):

@@ -1,7 +1,8 @@
+import { phaseMiterGuide, miterPeriod } from './phase_miter_guide.js'
 import { createCornerPopup } from './corner_popup.js'
 import { beginClusterSelection } from './tool_cluster_selection.js'
 import { createCornerPreview } from '../scene/corner_preview.js'
-import { captureCornerSource, previewCorner, applyCorner } from '../api/corner.js'
+import { captureCornerSource, previewCorner, applyCorner, previewPhaseMiter, applyPhaseMiter } from '../api/corner.js'
 import { holdFeatureEditSaves } from '../api/client.js'
 import { isNativeCornerFeature } from './corner_parameters.js'
 
@@ -9,16 +10,20 @@ import { isNativeCornerFeature } from './corner_parameters.js'
 export function initCornerTool({ store, selectionManager, scene, designRenderer, showToast,
   makePopup = createCornerPopup, makePreview = createCornerPreview,
   capture = captureCornerSource, calculate = previewCorner, commit = applyCorner,
+  calculatePhase = previewPhaseMiter, commitPhase = applyPhaseMiter,
   pick = beginClusterSelection, debounceMs = 80, holdSaves = holdFeatureEditSaves,
 }) {
   let picker = null, source = null, sourceDesign = null, cluster = null, values = null
+  let frame = null, guideSource = null, assignment = null
   let controller = null, timer = null, generation = 0, ready = false, applying = false, opened = false
   let previewToken = null, saveHold = null, committing = false, lastProgress = null
   const preview = makePreview({ scene, getLiveRoot: () => designRenderer.getDisplayGeometry()?.root })
   const popup = makePopup({ onChange: change, onInvalid: invalidate, onSelect: select,
     onCancel: cancel, onApply: apply })
   function invalidate() {
-    popup.score?.();
+    if (frame != null) cancelAnimationFrame(frame)
+    frame = null; assignment = null
+    popup.score?.()
     generation++; ready = false; previewToken = null; lastProgress = null; clearTimeout(timer); timer = null
     controller?.abort(); controller = null; preview.clear()
   }
@@ -26,6 +31,7 @@ export function initCornerTool({ store, selectionManager, scene, designRenderer,
     if (applying && !force) return
     if (!committing) applying = false
     invalidate(); picker?.cancel(); picker = null; opened = false
+    guideSource = null
     source = null; sourceDesign = null; cluster = null; popup.hide(); popup.setBusy(false)
     saveHold?.release(); saveHold = null
   }
@@ -51,8 +57,13 @@ export function initCornerTool({ store, selectionManager, scene, designRenderer,
   }
   function select() {
     if (applying) return
-    invalidate(); picker?.cancel(); popup.setEditing(false); popup.open(); opened = true
-    source = null; cluster = null
+    const method = opened ? popup.method() : undefined
+    invalidate()
+    picker?.cancel()
+    popup.setEditing(false)
+    popup.open(method)
+    opened = true
+    source = null; cluster = null; guideSource = null
     afterSaves(() => {
       picker = pick({ store, selectionManager, onCancelled: cancel, onSelected: selected => {
         if (!opened) return
@@ -61,6 +72,7 @@ export function initCornerTool({ store, selectionManager, scene, designRenderer,
         const lo = Math.max(...helices.map(h => h.bp_start ?? 0))
         const hi = Math.min(...helices.map(h => (h.bp_start ?? 0) + h.length_bp - 1))
         values = { positionBp: Math.round((lo + hi) / 2), angleDeg: 90, directionDeg: 0 }
+        if (popup.method?.() === 'phase') values.method = 'phase'
         popup.selected(selected.name || 'Selected cluster', sourceDesign.lattice_type, values)
         change(values)
       } })
@@ -70,9 +82,75 @@ export function initCornerTool({ store, selectionManager, scene, designRenderer,
     return { cluster_id: cluster.id, position_bp: values.positionBp,
       angle_deg: values.angleDeg, direction_deg: values.directionDeg }
   }
+  function phasePreview(next, epoch) {
+    const message = `${next.angleDeg}° · offset ${next.positionBp % miterPeriod(sourceDesign.lattice_type)} bp`
+    const current = () => opened && epoch === generation
+    popup.guide('Preparing miter guide…')
+    // An edit starts from the recorded input axes returned by the first proof.
+    // Never trim the already split live helices a second time.
+    const input = source.featureId ? guideSource : sourceDesign
+    let guide
+    if (input) frame = requestAnimationFrame(() => {
+      frame = null
+      if (!current() || ready) return
+      try {
+        guide = phaseMiterGuide(input, source.featureId ? input.cluster_transforms[0] : cluster, next)
+        preview.guide(guide)
+        if (!guide.trim && !source.featureId) {
+          clearTimeout(timer)
+          const reason = sourceDesign.lattice_type === 'HONEYCOMB'
+            ? (guide.span > 8 ? 'Honeycomb supports up to eight rows.'
+              : 'Select a straight honeycomb grid with the original phases, or use Routed Corner.')
+            : guide.span > 16 ? 'This footprint spans more than 16 rows.'
+            : guide.span > 8 ? 'For deeper TT bundles, use 5° at offset 1, 90° at offset 0 or 150° at offset 15.'
+            : 'Select a straight square grid with the original phases, or use Routed Corner.'
+          popup.guide(message, `Guide only. ${reason}`)
+        } else popup.guide(message, 'Preparing Full preview…')
+      } catch (error) {
+        clearTimeout(timer)
+        popup.error(error.message)
+      }
+    })
+    else popup.calculating(null, 'Replaying Corner and later features…')
+    timer = setTimeout(async () => {
+      if (!current()) return
+      controller = new AbortController()
+      try {
+        const result = await calculatePhase(source, parameters(), { signal: controller.signal })
+        if (!current()) return
+        if (!result.preview_token || !result.assignment) throw Error('Reopen Corner to refresh the preview.')
+        if (result.guide_source) guideSource = result.guide_source
+        if (!guide && guideSource) {
+          guide = phaseMiterGuide(guideSource, guideSource.cluster_transforms[0], next)
+          preview.guide(guide)
+        }
+        preview.full(result.candidate)
+        assignment = result.assignment
+        previewToken = result.preview_token
+        ready = true
+        const label = result.unassigned ? 'unassigned (TT)' : assignment === 'adaptive' ? 'sequence fit' : assignment
+        const trim = guide?.trim
+        const count = trim?.reduce((sum, lane) => sum + lane.scaffold + lane.staple, 0)
+        const copies = trim?.reduce((sum, lane) => sum + [lane.scaffold, lane.staple]
+          .filter(n => n === lane.fixed + lane.moving).length, 0)
+        const info = result.legacy_open ? 'This legacy miter leaves both strands open.'
+          : result.legacy_scaffold_open ? 'This legacy miter connects staples only.'
+          : 'Apply connects the scaffold and staples across the miter.'
+        popup.guide(`Full preview · ${message} · ${label}` + (trim ? ` · ${count} unpaired bases` : ''),
+          `${info} Check clashes and piercing with the viewport toggle.` +
+          (copies ? ` ${copies} terminal bases are copied onto both halves.` : ''), true)
+      } catch (error) {
+        if (current() && error.name !== 'AbortError') popup.error(error.message)
+      }
+    }, debounceMs)
+  }
   function change(next) {
     invalidate(); values = next
     if (!source || !cluster) return
+    if (next.method === 'phase') {
+      phasePreview(next, generation)
+      return
+    }
     popup.score?.({ pending: true, coverage: 'Checking exact lookup coverage…', routing: 'Checking native routing…', geometry: 'Library placement and geometry checks pending…', geometry_pending: true })
     popup.calculating(null, 'Preparing cylinder preview…')
     const epoch = generation
@@ -126,6 +204,8 @@ export function initCornerTool({ store, selectionManager, scene, designRenderer,
   }
   async function apply() {
     if (applying || !source || !cluster) return
+    const phase = values?.method === 'phase'
+    if (phase !== (popup.method?.() === 'phase') || (phase && (!ready || !assignment))) return
     if (store.getState().currentDesign !== sourceDesign) { cancel(); return }
     applying = true; popup.setBusy(true)
     if (ready) await finishApply()
@@ -138,9 +218,12 @@ export function initCornerTool({ store, selectionManager, scene, designRenderer,
     const epoch = generation
     committing = true
     controller?.abort() // Lookup advice is optional once the prepared result is applied.
-    popup.calculating(80, 'Applying Corner', 'Placement checking will continue in the background.')
+    const phase = values.method === 'phase'
+    popup.calculating(80, 'Applying Corner',
+      phase ? 'Updating the design from the Full preview.' : 'Placement checking will continue in the background.')
     try {
-      await commit(source, parameters(), previewToken, { onProgress: event => {
+      if (phase) await commitPhase(source, { ...parameters(), assignment, preview_token: previewToken })
+      else await commit(source, parameters(), previewToken, { onProgress: event => {
         if (epoch === generation && opened) popup.calculating(80 + .2 * event.percent, event.stage, event.detail)
       } })
       applying = false; if (epoch === generation) cancel()
@@ -167,7 +250,7 @@ export function initCornerTool({ store, selectionManager, scene, designRenderer,
     if (!isNativeCornerFeature(entry)) { showToast('Select a recorded Corner feature to edit.', { severity: 'error' }); return }
     cancel()
     if (!store.getState().currentDesign?.feature_log?.some(row => row.id === entry.id)) return
-    opened = true; popup.open(); popup.setEditing(true)
+    opened = true; popup.open(entry.op_kind === 'phase-miter' ? 'phase' : 'standard'); popup.setEditing(true)
     afterSaves(() => {
       const current = sourceDesign.feature_log?.find(row => row.id === entry.id)
       if (!isNativeCornerFeature(current)) { cancel(); return }
@@ -175,6 +258,7 @@ export function initCornerTool({ store, selectionManager, scene, designRenderer,
       cluster = sourceDesign.cluster_transforms?.find(row => row.id === current.params.cluster_id)
         ?? { id: current.params.cluster_id, name: 'Recorded Corner target' }
       values = { positionBp: current.params.position_bp, angleDeg: current.params.angle_deg, directionDeg: current.params.direction_deg }
+      if (current.op_kind === 'phase-miter') values.method = 'phase'
       popup.selected(cluster.name || 'Recorded Corner target', sourceDesign.lattice_type, values)
       change(values)
     })

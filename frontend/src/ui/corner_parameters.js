@@ -1,8 +1,8 @@
 import { BDNA_RISE_PER_BP } from '../constants.js'
 
 export function isNativeCornerFeature(entry) {
-  return entry?.feature_type === 'snapshot' && entry.op_kind === 'corner'
-    && [1, 2, 3, 4].includes(entry.params?._proof_version) && typeof entry.params.operation_id === 'string'
+  const versions = entry?.op_kind === 'phase-miter' ? [1, 2, 3] : entry?.op_kind === 'corner' ? [1, 2, 3, 4] : []
+  return entry?.feature_type === 'snapshot' && versions.includes(entry.params?._proof_version) && typeof entry.params.operation_id === 'string'
     && entry.params.operation_id.length > 0
 }
 

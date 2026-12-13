@@ -1,3 +1,4 @@
+import { expandCompactNucleotides } from '../viewer/geometry_codec.js'
 import { miterCylinderGeometry } from './corner_cylinder_geometry.js'
 import * as THREE from 'three'
 import { buildHelixObjects } from './helix_renderer.js'
@@ -48,19 +49,35 @@ export function createCornerPreview({ scene, getLiveRoot, onFullBuilt, helixDisp
     if (hideLive) { live = getLiveRoot(); wasVisible = live?.visible ?? false; if (live) live.visible = false }
   }
   function guide(value) {
+    const started = performance.now()
     const next = new THREE.Group(); next.name = 'corner-cylinder-preview'
     try {
       for (const cut of value.cuts) {
         const incoming = cut.incoming_path_nm, outgoing = cut.outgoing_path_nm
         const points = [...incoming, ...outgoing]
         const colors = points.map((_,i) => i < incoming.length ? 0x318acb : 0xe7a346)
-        const geometry = miterCylinderGeometry(points,1,colors,true)
+        let geometry = miterCylinderGeometry(points,1,colors,true)
         if (!geometry) continue
+        // Duplicate vertices at the trim boundaries so the bridge colour
+        // cannot interpolate along either rigid arm.
+        if (value.trim) {
+          const indexed = geometry
+          geometry = indexed.toNonIndexed()
+          indexed.dispose()
+          const rgb = geometry.getAttribute('color')
+          const tint = new THREE.Color()
+          for (const { start, count, materialIndex } of geometry.groups) {
+            tint.setHex(materialIndex === 0 ? 0x318acb : materialIndex === 4 ? 0xe7a346 : 0x43bfa9)
+            for (let j = start; j < start + count; j++) rgb.setXYZ(j, tint.r, tint.g, tint.b)
+          }
+        }
         const mesh = new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,transparent:true,opacity:.65}))
         mesh.name = 'corner-guide-connected-cylinder'; next.add(mesh)
       }
       addPlane(next, value)
       install(next, true); lastGuide = value
+      performance.clearMeasures('nadoc.corner.preview.guide')
+      performance.measure('nadoc.corner.preview.guide', { start: started, end: performance.now() })
     } catch (error) { disposeRoot(next); throw error }
   }
   function full(component) {
@@ -71,7 +88,9 @@ export function createCornerPreview({ scene, getLiveRoot, onFullBuilt, helixDisp
     const guide = lastGuide
     const token = Symbol('corner preview palette')
     try {
-      const topology = structuredClone(component.display_topology), geometry = structuredClone(component.nucleotides)
+      const topology = structuredClone(component.display_topology)
+      const geometry = component.nucleotides_compact
+        ? expandCompactNucleotides(component.nucleotides_compact) : structuredClone(component.nucleotides)
       const axes = Object.fromEntries(component.helix_axes.map(axis => [axis.helix_id,
         { start: axis.start, end: axis.end, samples: axis.samples, segments: axis.segments, ovhgAxes: axis.ovhg_axes }]))
       const native = buildHelixObjects(geometry, { ...topology, id: token }, next, {}, [], axes, 'full',
@@ -100,7 +119,7 @@ export function createCornerPreview({ scene, getLiveRoot, onFullBuilt, helixDisp
       onFullBuilt?.({ root: next, native, extras, connections, lines })
       performance.clearMeasures('nadoc.corner.preview.full')
       performance.measure('nadoc.corner.preview.full', { start: started, end: performance.now(),
-        detail: { source: component.placement_source ?? 'native', nucleotides: component.nucleotides.length } })
+        detail: { source: component.placement_source ?? 'native', nucleotides: geometry.length } })
     } catch (error) { disposeRoot(next); _resetStapleColorPins(token); throw error }
   }
   return { guide, full, installDisplay: next => install(next, true), clear, dispose: clear }

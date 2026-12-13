@@ -3,7 +3,7 @@ import './tool_popup.css'
 import './tool_sections.css'
 
 /** Non-modal CAD tool window. Reparents the actual controls, preserving handlers. */
-export function createToolPopup({ panel, title, onClose, panelDisplay = 'block' }) {
+export function createToolPopup({ panel, title, onClose, panelDisplay = 'block', minCanvasWidth = 720 }) {
   if (!panel) return null
   const heading = panel.querySelector(':scope > h2') ?? el('h2', { text: title })
   heading.id ||= `${panel.id}-title`
@@ -23,7 +23,7 @@ export function createToolPopup({ panel, title, onClose, panelDisplay = 'block' 
     const top = Math.max(8, bounds?.top ?? 8)
     // Historical lattice editing must leave a usable picking area. On a narrow
     // canvas, temporarily use an adjacent sidebar instead of covering the grid.
-    if (avoidCanvas && right - left < 720) {
+    if (avoidCanvas && right - left < minCanvasWidth) {
       if (left >= 288) { right = left - 8; left = Math.max(8, right - 360) }
       else if (window.innerWidth - right >= 288) { left = right + 8; right = window.innerWidth - 8 }
     }

@@ -1,4 +1,30 @@
 import { waitForPartRefresh } from './part_refresh_ownership.js'
+
+// A large authoring response may still be encoding the geometry when its
+// server notification arrives. Only wait for the exact anticipated revision.
+const pendingResponses = new Map()
+const responseKey = (doc, design, revision) => JSON.stringify([doc ?? '__default__', design, revision])
+
+export function expectPartResponse(doc, design, revision) {
+  const key = responseKey(doc, design, revision)
+  let release
+  const done = new Promise(resolve => { release = resolve })
+  // The fit itself can take seconds. Start the recovery timeout only when
+  // the server acknowledges the mutation and a second fetch is imminent.
+  let timeout
+  function wait() {
+    timeout ??= setTimeout(finish, 3000)
+    return done
+  }
+  pendingResponses.set(key, wait)
+  function finish() {
+    clearTimeout(timeout)
+    if (pendingResponses.get(key) === wait) pendingResponses.delete(key)
+    release()
+  }
+  return finish
+}
+
 /** Server invalidations also reach other browsers and headless/API writers. */
 export function initPartSync({ getDocId, getDesignId, getRevision, resetRevision, refresh,
   onError = console.warn, EventSourceClass = globalThis.EventSource }) {
@@ -21,6 +47,12 @@ export function initPartSync({ getDocId, getDesignId, getRevision, resetRevision
         owner = receipt.owner_id
         if (changedOwner) resetRevision()
         if (!receipt.retry && !changedOwner && receipt.revision <= (getRevision() ?? -1)) continue
+        const response = pendingResponses.get(responseKey(doc, receipt.design_id, receipt.revision))
+        if (response && !changedOwner && !receipt.retry) {
+          await response()
+          if (disposed || requestedDoc !== doc || receipt.design_id !== getDesignId()) continue
+          if (receipt.revision <= (getRevision() ?? -1)) continue
+        }
         if (await refresh() === null) throw new Error('Shared part refresh did not complete')
       }
     } catch (error) {

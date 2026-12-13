@@ -200,6 +200,9 @@ def native_full_nucleotide_at(helix, design: Design, bp: int, direction: Directi
             "groove_offset_rad": float(arrs["azimuths"][i // 2 * 2 + 1] - arrs["azimuths"][i // 2 * 2]),
             "phase_roll_rad": native_full_phase_roll_rad(design),
         }
+    if helix.phase_miter:
+        from backend.core.phase_miter import project_full
+        project_full(design, [record])
     apply_nucleotide_transforms_to_geometry([record], design)
     return record
 
@@ -756,6 +759,9 @@ def _geometry_for_helices(
     if _corner_seams:
         from backend.core.corner_seam_projection import attach_corner_projection
         attach_corner_projection(design, result)
+    if any(h.phase_miter for h in design.helices):
+        from backend.core.phase_miter import project_full
+        project_full(design, result)
     apply_nucleotide_transforms_to_geometry(result, design)
     pending_slabs.extend(result[emitted_count:])
     attach_native_slab_poses(pending_slabs)

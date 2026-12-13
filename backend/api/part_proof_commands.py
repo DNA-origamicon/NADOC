@@ -50,7 +50,7 @@ PROOF_SNAPSHOT_KINDS = (
     | JOINED_PATH_KINDS | CONNECTIVITY_KINDS | SECTION_KINDS | PATH_KINDS | BRANCH_KINDS
     | PHOTOPRODUCT_KINDS | REFINEMENT_KINDS | LINKER_KINDS | ANNOTATION_KINDS | AUTO_KINDS
     | EXTRUSION_COMMANDS | SEQUENCE_COMMANDS | PATTERN_COMMANDS | EXTENSION_KINDS
-    | frozenset({"dimensions-change", "staple-groups-set", "corner", "bevel", "flexible-relax", "nanoparticle-attach-overhang", "nanoparticle-connection-relax",
+    | frozenset({"dimensions-change", "staple-groups-set", "corner", "phase-miter", "bevel", "flexible-relax", "nanoparticle-attach-overhang", "nanoparticle-connection-relax",
                  "nanoparticle-biotin-dna", "photoproduct-relax", "bundle-create", "sweep", "revolute", "cluster-join", "strand-sequence",
                  "apply-loop-skips", "overhang-extrude", "overhang-sequence", "overhang-bulk", "cluster-paste", "cluster-dissolve", "placement-poses"})
 )
@@ -113,6 +113,7 @@ def capabilities():
     return {**part_replay_capabilities(), **editing_capabilities(kinds), "proof_version": PROOF_VERSION,
             "proof_version_overrides": {"cluster_create": {"supported": [1, 2, GROUP_CREATE_VERSION],
                                                             "authoring": GROUP_CREATE_VERSION},
+                                        "phase-miter": {"supported": [1, 2, 3], "authoring": 3},
                                         "helix-update": {"supported": [1, 2], "authoring": 2},
                                         "extension-upsert": {"supported": [1, EXTENSION_UPSERT_VERSION],
                                                              "authoring": EXTENSION_UPSERT_VERSION}},
@@ -129,6 +130,9 @@ def dependencies(kind, params):
     if kind == 'staple-groups-set':
         from backend.api.part_staple_group_commands import dependencies as group_dependencies
         return group_dependencies(params)
+    if kind == "phase-miter":
+        from backend.api.part_phase_miter_commands import dependencies as miter_dependencies
+        return miter_dependencies(params)
     if kind == "bevel":
         from backend.api.part_bevel_commands import dependencies as bevel_dependencies
         return bevel_dependencies(params)
@@ -640,6 +644,9 @@ def _execute_candidate(kind, design, params, *, expensive):
         from backend.api.part_nanoparticle_commands import build
         from backend.core.part_input_sources import EmbeddedResolver
         updated = build(kind, design, params, resolver=EmbeddedResolver(design.input_sources))
+    elif kind == "phase-miter":
+        from backend.api.part_phase_miter_commands import build
+        updated = build(design, params)
     elif kind == "bevel":
         from backend.api.part_bevel_commands import build
         updated, report = build(design, params)
@@ -715,7 +722,8 @@ def _execute_candidate(kind, design, params, *, expensive):
         updated = build_annotation_with_reference_diagnostics(kind, design, params)
     elif kind == "apply-loop-skips":
         from backend.api.part_loop_commands import build, LEGACY_ALGORITHM
-        updated = build(design, algorithm=params.get("algorithm", LEGACY_ALGORITHM))
+        from backend.core.corner_mark_sequences import retain_bases
+        updated = retain_bases(design, build(design, algorithm=params.get("algorithm", LEGACY_ALGORITHM)), params)
     elif kind in {"strand-sequence", "strand-patch"}:
         from backend.api.part_strand_patch import build
         from backend.api.crud import StrandPatchRequest
@@ -728,7 +736,8 @@ def _execute_candidate(kind, design, params, *, expensive):
         updated = build(kind, design, params)
     elif kind in LOOP_COMMANDS:
         from backend.api.part_native_commands import build_loop
-        updated = build_loop(kind, design, params)
+        from backend.core.corner_mark_sequences import retain_bases
+        updated = retain_bases(design, build_loop(kind, design, params), params)
     elif kind in SEQUENCE_COMMANDS:
         from backend.api.part_native_commands import build_sequence
         updated = build_sequence(kind, design, params)
@@ -761,7 +770,7 @@ def _execute_candidate(kind, design, params, *, expensive):
     lineage = advance_lineage(lineage, updated, trace=lineage_trace)
     # Keep reference/budget admission and detached group lineage above, but residue
     # deltas never rebuild placement membership or enable pending topology edits.
-    if kind not in NUCLEOTIDE_KINDS | {"corner", "bevel"}:
+    if kind not in NUCLEOTIDE_KINDS | {"corner", "phase-miter", "bevel"}:
         updated = reconcile_cluster_membership(design, updated, report)
         if kind not in {"auto-break", "full-autostaple", "cluster-join"}:
             updated = retry_pending_ligations(design, updated)

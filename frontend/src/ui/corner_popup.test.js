@@ -7,7 +7,7 @@ afterEach(() => { popup?.dispose(); document.body.replaceChildren() })
 function setup() {
   const handlers = { onChange: vi.fn(), onCancel: vi.fn(), onApply: vi.fn(), onSelect: vi.fn() }
   popup = createCornerPopup(handlers)
-  popup.open()
+  popup.open('standard')
   return handlers
 }
 function input(id, value) {
@@ -81,4 +81,51 @@ it.each([['HONEYCOMB', 7], ['SQUARE', 8]])('steps from an arbitrary typed positi
   input('positionBp', 82)
   spin('positionBp', false)
   expect(handlers.onChange).toHaveBeenLastCalledWith({ positionBp: 82 - step, angleDeg: 5, directionDeg: 22 })
+})
+
+it('links slider, number and method without enabling a diagnostic commit', () => {
+  const handlers = setup()
+  popup.selected('Bundle', 'SQUARE', { positionBp: 256, angleDeg: 90, directionDeg: 0 })
+  const slider = document.getElementById('corner-angle-slider')
+  expect(slider.value).toBe('90')
+  input('angleDeg', 75)
+  expect(slider.value).toBe('75')
+  input('angle-slider', 60)
+  expect(document.getElementById('corner-angleDeg').value).toBe('60')
+  const select = document.getElementById('corner-method')
+  select.value = 'phase'
+  select.dispatchEvent(new Event('change'))
+  expect(slider.step).toBe('5')
+  input('angle-slider', 105)
+  expect(handlers.onChange).toHaveBeenLastCalledWith({ method: 'phase', positionBp: 256, angleDeg: 105, directionDeg: 0 })
+  popup.ready('stale')
+  document.querySelector('.def-btn.primary').click()
+  expect(handlers.onApply).not.toHaveBeenCalled()
+  select.value = 'standard'
+  select.dispatchEvent(new Event('change'))
+  expect(handlers.onChange).toHaveBeenLastCalledWith({ positionBp: 256, angleDeg: 105, directionDeg: 0 })
+  popup.setEditing(true)
+  expect(select.disabled).toBe(true)
+})
+
+
+it('defaults to Phase-Aware Miter, keeping the method fixed during history edits', () => {
+  setup()
+  popup.open()
+  expect(popup.method()).toBe('phase')
+  expect(document.querySelector('#corner-method option[value=standard]').textContent).toBe('Routed Corner')
+  expect(document.getElementById('corner-directionDeg').disabled).toBe(true)
+  expect(document.querySelector('.corner-score').hidden).toBe(true)
+  popup.setEditing(true)
+  popup.selected('Bundle', 'SQUARE', { positionBp: 128, angleDeg: 70, directionDeg: 0 })
+  popup.guide('Full preview', '', true)
+  expect(document.querySelector('.def-btn.primary').disabled).toBe(false)
+  expect(document.querySelector('#corner-method').disabled).toBe(true)
+  popup.setBusy(true)
+  popup.hide()
+  popup.setBusy(false)
+  popup.setEditing(false)
+  popup.open()
+  expect(document.querySelector('.corner-target button').disabled).toBe(false)
+  expect(document.querySelector('#corner-method').disabled).toBe(false)
 })

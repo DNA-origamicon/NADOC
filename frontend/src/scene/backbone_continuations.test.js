@@ -87,3 +87,33 @@ describe('ordinary sweep backbone continuation rendering', () => {
     expect(ordinaryBackboneContinuations(design).size).toBe(0)
   })
 })
+
+it.each([62, 67])('renders the actual staple ports through a miter at index %i', bp => {
+  const design = continuation()
+  design.deformations = []
+  const [fixed, moving] = design.helices
+  fixed.phase_miter = { lane: 0, moving: false, staple_join: [bp, 62] }
+  moving.phase_miter = { ...fixed.phase_miter, moving: true }
+  const [staple] = design.strands.filter(s => s.strand_type === 'staple')
+  design.strands = [staple]
+  staple.domains[0].start_bp = staple.domains[0].end_bp = bp
+  const ctrl = buildHelixObjects(geometry(design), design, new THREE.Scene())
+  expect(ctrl.coneEntries).toHaveLength(1)
+  expect(coneRadius(ctrl.coneEntries[0])).toBeCloseTo(CONE_RADIUS)
+  expect(ctrl.getCrossHelixConnections()).toEqual([])
+  staple.domains[0].end_bp += 1
+  expect(ordinaryBackboneContinuations(design).size).toBe(0)
+})
+
+it('draws both miter backbones and requires the correct ports for each strand', () => {
+  const design = continuation()
+  design.deformations = []
+  const [fixed, moving] = design.helices
+  fixed.phase_miter = { lane: 0, moving: false, staple_join: [63, 62], scaffold_join: [62, 63] }
+  moving.phase_miter = { ...fixed.phase_miter, moving: true }
+  const ctrl = buildHelixObjects(geometry(design), design, new THREE.Scene())
+  expect(ctrl.coneEntries).toHaveLength(2)
+  expect(ctrl.getCrossHelixConnections()).toEqual([])
+  moving.phase_miter.scaffold_join = null
+  expect(ordinaryBackboneContinuations(design).size).toBe(1)
+})

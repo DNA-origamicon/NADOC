@@ -1,3 +1,4 @@
+import { expectPartResponse } from '../shared/part_sync.js'
 import { docHeadersFor, getDocId } from '../shared/doc_id.js'
 import { _request, _syncFromDesignResponse, currentRevisionWatermark, lastErrorMessage } from './client.js'
 
@@ -61,4 +62,41 @@ export async function applyCorner(source, parameters, previewToken, { onProgress
   }
   onProgress({ percent: 100, stage: 'Corner applied', detail: 'Feature history and display updated.' })
   return response
+}
+
+export async function checkPhaseMiter({ docId, expected_design_id, expected_revision }, cluster_id, position_bp) {
+  const response = await fetch('/api/design/phase-miter/check', { method: 'POST',
+    headers: { ...docHeadersFor(docId), 'Content-Type': 'application/json' },
+    body: JSON.stringify({ expected_design_id, expected_revision, cluster_id, position_bp }) })
+  const result = await response.json()
+  if (!response.ok) throw new Error(typeof result.detail === 'string' ? result.detail : 'Cannot check this miter.')
+  return result
+}
+
+export async function previewPhaseMiter({ docId, featureId, ...identity }, parameters, { signal }) {
+  const query = featureId ? `?feature_id=${encodeURIComponent(featureId)}` : ''
+  const response = await fetch(`/api/design/phase-miter/preview${query}`, { method: 'POST', signal,
+    headers: { ...docHeadersFor(docId), 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ...identity, ...parameters }) })
+  const result = await response.json()
+  if (!response.ok) {
+    const detail = result.detail
+    throw new Error(typeof detail === 'string' ? detail : detail?.message || 'Cannot preview this miter.')
+  }
+  return result
+}
+
+export async function applyPhaseMiter({ docId, featureId, expected_design_id, expected_revision }, parameters) {
+  if (getDocId() !== docId) throw new Error('The active part changed.')
+  const finish = expectPartResponse(docId, expected_design_id, expected_revision + 1)
+  try {
+    const response = await _request(featureId ? 'PATCH' : 'POST',
+      featureId ? `/design/phase-miter/${encodeURIComponent(featureId)}` : '/design/phase-miter',
+      { expected_design_id, expected_revision, ...parameters }, { docId, suppressBusy: true })
+    if (!response) throw new Error(lastErrorMessage() || 'Phase-Aware Miter could not be applied.')
+    if (getDocId() === docId) await _syncFromDesignResponse(response, { persistAfterPaint: true })
+    return response
+  } finally {
+    finish()
+  }
 }

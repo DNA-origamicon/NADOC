@@ -54,7 +54,7 @@ def test_native_connections_route_cover_and_independently_replay(corner, seamles
             assert [s for s in after.strands if not s.is_scaffold] == [s for s in before.strands if not s.is_scaffold]
             assert all(_has_backbone_edge(after, edge) for edge in bonds)
             assert junction_errors(after) == []
-            assert after.feature_log[-1].params['connection_routing'] == 1
+            assert after.feature_log[-1].params['connection_routing'] == (2 if corner else 1)
             reopened = Design.model_validate_json(after.model_dump_json())
             proof = assess_part_history(reopened, execute=execute, dependencies=dependencies)
             assert proof['status'] == 'verified', proof
@@ -79,7 +79,7 @@ def test_legacy_mixed_connection_route_keeps_old_behavior():
 
 
 def test_version_rejects_unknown_and_boolean():
-    for version in [True, 2, -1]:
+    for version in [True, 3, -1]:
         with pytest.raises(ValueError):
             with connection_routing_version(version):
                 pass

@@ -461,11 +461,17 @@ def full_autostaple_endpoint(body: _FullAutostapleBody = _FullAutostapleBody()) 
     from uuid import uuid4
     body = body.model_copy(update={"history_seed": body.history_seed or str(uuid4())})
     params = autostaple_params(body)
+    from backend.core.corner_scaffold_policy import native_corner_links
+    source = design_state.get_or_404()
+    links = [link.id for link in native_corner_links(source, include_joins=False)]
+    if links or any(h.phase_miter for h in source.helices):
+        params["preserve_corner_bridges"] = links
     full_report = {}
 
     def _run(design):
         nonlocal full_report
-        updated, full_report = build_full_autostaple(design, body)
+        updated, full_report = build_full_autostaple(
+            design, body, corner_links=params.get("preserve_corner_bridges"))
         return updated
 
     try:

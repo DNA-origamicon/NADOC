@@ -69,6 +69,7 @@ for (const crossSection of [
   await page.getByRole('button', { name: 'Tools', exact: true }).hover()
   const initialPreview = page.waitForResponse(response => response.url().includes('/corner/preview')).then(response => response.text())
   await page.locator('#menu-tools-corner').click()
+  await page.locator('#corner-method').selectOption('standard')
   const popup = page.locator('.tool-popup[data-tool-panel="corner-panel"]')
   await expect(popup).toBeVisible()
   await expect.poll(() => page.evaluate(() => window.__nadocTest.store.getState().selection.level)).toBe('cluster')

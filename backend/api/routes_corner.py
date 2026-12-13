@@ -1,18 +1,23 @@
 """Corner authoring transaction. Preview ownership is handled separately."""
 
+import asyncio
+from time import perf_counter
 import uuid
 from threading import BoundedSemaphore
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request, Response
+from starlette.concurrency import run_in_threadpool
 from pydantic import Field, StrictInt
 
 from backend.api import state
+from backend.api import part_phase_miter_commands as miter
 from backend.api.corner_fit_review import ReviewCommand
 from backend.api.part_corner_commands import CornerCommand, CornerRequest, build
 
 
 router = APIRouter()
 _corner_review_slot = BoundedSemaphore(1)
+_phase_preview_slots = asyncio.Semaphore(2)
 
 
 @router.get('/design/corner-status')
@@ -66,7 +71,7 @@ def create_corner(body: CreateCornerRequest):
         return commit(body)
     from backend.api.crud import _design_response_with_geometry
 
-    command = CornerCommand(**{key: getattr(body, key) for key in CornerRequest.model_fields},
+    command = CornerCommand(partition_marks=True, **{key: getattr(body, key) for key in CornerRequest.model_fields},
                             operation_id=uuid.uuid4().hex)
     params = command.model_dump(mode='json', by_alias=True)
 
@@ -121,3 +126,138 @@ def read_corner_placement_review(review_id: str):
         return prepared_review(review_id)
     except ValueError as error:
         raise HTTPException(422, detail=str(error)) from error
+
+
+class MiterSource(miter.Selection):
+    expected_design_id: str = Field(min_length=1, max_length=256)
+    expected_revision: StrictInt = Field(ge=0)
+
+
+class CheckMiter(MiterSource):
+    position_bp: StrictInt = Field(ge=1, default=256)
+
+
+class PreviewMiter(MiterSource, miter.Parameters):
+    pass
+
+
+class ApplyMiter(PreviewMiter):
+    preview_token: str | None = Field(default=None, min_length=32, max_length=32)
+    assignment: miter.Assignment
+
+
+def _check_miter_source(source, body):
+    if source is None or source.id != body.expected_design_id:
+        raise HTTPException(409, detail="The active part changed.")
+    if source.feature_log_cursor != -1 or source.feature_log_sub_cursor is not None:
+        raise HTTPException(409, detail="Return to the latest history position before applying a miter.")
+
+
+@router.post("/design/phase-miter/check")
+def check_phase_miter(body: CheckMiter):
+    source, revision = state.copy_for_persist()
+    _check_miter_source(source, body)
+    if revision != body.expected_revision:
+        raise HTTPException(409, detail="The part changed. Reopen Corner.")
+    try:
+        assignment = miter.inspect_source(source, body.cluster_id, body.position_bp)
+        return {"assignment": assignment, "unassigned": not any(s.sequence for s in source.strands)}
+    except ValueError as error:
+        return {"unavailable": str(error)}
+
+
+@router.post("/design/phase-miter/preview")
+async def request_phase_preview(request: Request, body: PreviewMiter, feature_id: str | None = None):
+    # Slow slider gestures can outpace native projection. Discard disconnected
+    # requests before copying a large design or running an adaptive fit.
+    async with _phase_preview_slots:
+        if await request.is_disconnected():
+            return Response(status_code=204)
+        return await run_in_threadpool(preview_phase_miter, body, feature_id)
+
+
+def preview_phase_miter(body: PreviewMiter, feature_id: str | None = None):
+    from backend.api.corner_prepared import capture
+    from backend.api.phase_miter_preview import evaluate
+    from backend.api.json_response import ORJSONResponse
+
+    source, owner = capture(body)
+    _check_miter_source(source, body)
+    try:
+        return ORJSONResponse(evaluate(source, owner, body, feature_id))
+    except ValueError as error:
+        raise HTTPException(422, detail=str(error)) from error
+
+
+@router.patch("/design/phase-miter/{feature_id}")
+def edit_phase_miter(feature_id: str, body: ApplyMiter):
+    return _commit_miter_preview(body, feature_id)
+
+
+def _commit_miter_preview(body, feature_id=None):
+    from backend.api.corner_prepared import consume
+
+    start = perf_counter()
+    updated, packet, _, _ = consume(body, feature_id, assignment=body.assignment)
+    return _miter_response(updated, packet["_validation"], packet["feature_id"], packet.get("contacts"),
+                           start, start, editing=feature_id is not None)
+
+
+@router.post("/design/phase-miter", status_code=201)
+def apply_phase_miter(body: ApplyMiter):
+    from backend.api.phase_miter_preview import command_inputs, label
+
+    if body.preview_token:
+        return _commit_miter_preview(body)
+    start = perf_counter()
+    source, revision = state.copy_for_persist()
+    _check_miter_source(source, body)
+    if revision != body.expected_revision:
+        raise HTTPException(409, detail="The part changed. Reopen Corner.")
+    params = dict(command_inputs(body, source), assignment=body.assignment)
+    contacts = None
+    if body.assignment == "adaptive":
+        try:
+            params["corrections"], contacts = miter.fit_sequences(source, body)
+        except ValueError as error:
+            raise HTTPException(422, detail=str(error)) from error
+
+    def regenerate(source):
+        _check_miter_source(source, body)
+        try:
+            return miter.build(source, params)
+        except ValueError as error:
+            raise HTTPException(422, detail=str(error)) from error
+
+    fitted = perf_counter()
+    updated, validation, entry = state.mutate_with_feature_log(
+        op_kind="phase-miter", label=label(params),
+        params=params, fn=regenerate, expected_revision=body.expected_revision)
+    return _miter_response(updated, validation, entry.id, contacts, start, fitted)
+
+
+def _miter_response(updated, validation, entry_id, contacts, start, fitted, *, editing=False):
+    from backend.api.crud import _design_response_with_geometry
+    from backend.api.json_response import ORJSONResponse
+    recorded = perf_counter()
+    # Authoring changes geometry. Avoid delaying the first visible frame with a cache write.
+    payload = _design_response_with_geometry(
+        updated, validation, preserve_feature_log_id=entry_id, full_feature_log=editing,
+        compact_deformed=True, normalize_legacy=False, cache_display=False)
+    removed = getattr(validation, "auto_removed_features", [])
+    if removed:
+        payload["removed_features"] = removed
+        payload.setdefault("placement_warnings", []).append(
+            f"Removed {len(removed)} fine-routing features that no longer have a strand at their positions.")
+    if contacts and any(contacts):
+        payload.setdefault("placement_warnings", []).append(
+            f"Miter applied with {contacts[0]} possible clashes and {contacts[1]} piercings near the seam. "
+            "Check the whole part with the viewport toggle.")
+    rendered = perf_counter()
+    response = ORJSONResponse(payload, status_code=200 if editing else 201)
+    response.headers["Server-Timing"] = (
+        f"fit;dur={(fitted - start) * 1000:.2f}, "
+        f"record;dur={(recorded - fitted) * 1000:.2f}, "
+        f"geometry;dur={(rendered - recorded) * 1000:.2f}, "
+        f"encode;dur={(perf_counter() - rendered) * 1000:.2f}")
+    return response

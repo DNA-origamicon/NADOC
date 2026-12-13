@@ -1,11 +1,11 @@
 """Native full-autostaple pipeline shared by authoring and recipe replay."""
 
 
-def build_full_autostaple(design, body, *, avoid_single_base_staples=True):
+def build_full_autostaple(design, body, *, avoid_single_base_staples=True, corner_links=None):
     from backend.core.routing_identity import identity_scope
 
     with identity_scope(body.history_seed):
-        return _build(design, body, avoid_single_base_staples=avoid_single_base_staples)
+        return _build(design, body, avoid_single_base_staples=avoid_single_base_staples, corner_links=corner_links)
 
 
 MAX_REGION_INTERVALS = 10_000
@@ -36,7 +36,7 @@ def region_staple_ids(design, region):
     return touching
 
 
-def _build(design, body, *, avoid_single_base_staples):
+def _build(design, body, *, avoid_single_base_staples, corner_links):
     from backend.api.routes_assign_sequences import (
         _locked_and_overhang_staple_ids,
         _linearize_staple_precursors,
@@ -111,14 +111,22 @@ def _build(design, body, *, avoid_single_base_staples):
             if s.strand_type == StrandType.STAPLE and not s.is_reference and s.id not in inside)
     else:
         outside = frozenset()
+    bridges = set()
+    if corner_links is not None:
+        from backend.core.corner_staple_routing import prepare_bridges
+        sequenced, bridges = prepare_bridges(
+            sequenced, set(corner_links), outside | overhang_ids, body.max_staple_length)
+        locked_ids, overhang_ids = _locked_and_overhang_staple_ids(sequenced)
     # With a hard ordering cap, keep terminal additions / inserted junction bases
     # attached to their original strands through every routing stage.
     special = set()
     if body.max_staple_length is not None:
         from backend.core.staple_length_limit import staple_lengths
-        _, special = staple_lengths(sequenced)
-    preserved = outside | special
-    locked_ids = locked_ids | special
+        lengths, special = staple_lengths(sequenced)
+        if any(lengths[sid] > body.max_staple_length for sid in bridges):
+            raise ValueError("A protected corner staple exceeds the requested maximum. Increase the maximum.")
+    preserved = outside | special | bridges
+    locked_ids = locked_ids | special | bridges
     protected_ids = locked_ids | overhang_ids | outside
 
     # Order matters: nick the staples on the tick grid FIRST, then place
@@ -151,7 +159,7 @@ def _build(design, body, *, avoid_single_base_staples):
         crossed, crossover_report = _place_auto_crossovers(
             crossed, protected_strand_ids=(locked_i | special) - preserved, tip_only_strand_ids=overhang_i,
             kept_strand_ids=preserved, frame_scoped=body.frame_scoped_crossovers,
-            experimental=routing_policy,
+            experimental=routing_policy, avoid_loop_skips=corner_links is not None,
         )
         total_placed += crossover_report["placed"]
         if crossover_report["placed"] == 0:
@@ -166,7 +174,7 @@ def _build(design, body, *, avoid_single_base_staples):
     if body.max_staple_length is not None:
         from backend.core.staple_length_limit import enforce_staple_maximum
         clean, length_limit_report = enforce_staple_maximum(
-            clean, body.max_staple_length, kept_ids=outside,
+            clean, body.max_staple_length, kept_ids=outside | bridges,
             minimum=experimental.min_length if experimental else 21)
     progress("Assign staple sequences", "Complement the scaffold", 0.46)
     clean = assign_staple_sequences(clean)

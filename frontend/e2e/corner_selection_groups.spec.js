@@ -47,6 +47,7 @@ test('Corner bends a complete exact-base layer and retains its encompassing clus
   const parent = initial.groups.find(c => c.is_default)
   await page.getByRole('button', { name: 'Tools', exact: true }).hover()
   await page.locator('#menu-tools-corner').click()
+  await page.locator('#corner-method').selectOption('standard')
   await page.waitForFunction(() => window.__nadocTest.store.getState().selection.level === 'cluster')
   await page.evaluate(id => {
     window.__nadocTest.store.setState({ activeClusterId: id,

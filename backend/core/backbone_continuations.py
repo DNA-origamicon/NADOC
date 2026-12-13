@@ -3,7 +3,7 @@
 Sweep stores its new segment as a separate helix in a separate lattice frame.
 The strand domain sequence still records an ordinary phosphodiester connection
 at the attachment. These edges are not crossovers or newly forced ligations.
-Recognition uses authored topology and sweep attachment metadata, never geometry.
+Recognition uses authored topology and segment attachment metadata, never geometry.
 """
 
 from __future__ import annotations
@@ -19,11 +19,25 @@ def _slot(helix_id, bp, direction) -> BackboneSlot:
     return helix_id, bp, getattr(direction, "value", direction)
 
 
+def fitted_miter_join(helices, src, dst):
+    """A trimmed segment may repeat or skip a global bp at its fitted port."""
+    a, b = helices.get(src.helix_id), helices.get(dst.helix_id)
+    if not (a and b and a.phase_miter and b.phase_miter and a.grid_pos == b.grid_pos):
+        return False
+    left, right = a.phase_miter, b.phase_miter
+    ports = left.scaffold_join if a.direction == src.direction else left.staple_join
+    return (src.direction == dst.direction and a.direction == b.direction
+            and ports == (src.end_bp, dst.start_bp)
+            and left.moving != right.moving and left.moving == (src.direction.value == "REVERSE")
+            and left.model_copy(update={"moving": right.moving, "fit": right.fit}) == right)
+
+
 def backbone_continuation_edges(design) -> set[BackboneEdge]:
     """Return realized, directed 3′→5′ connections along continuous helix tracks.
 
     A connection must already appear between adjacent non-reference strand
-    domains, on the same lattice cell and polarity at consecutive bp indices.
+    domains, on the same lattice cell and polarity at consecutive bp indices
+    or at the explicitly recorded ports of a trimmed miter.
     A sweep attachment supplies segment provenance. An explicit forced ligation
     also supplies provenance, allowing independently authored segments to join.
     Existing ligation records are never altered, including periodic metadata.
@@ -81,6 +95,10 @@ def backbone_continuation_edges(design) -> set[BackboneEdge]:
                 continue
             a = _slot(first.helix_id, first.end_bp, first.direction)
             b = _slot(second.helix_id, second.start_bp, second.direction)
+            if ((a, b) not in forced and fitted_miter_join(helices, first, second)
+                    and strand.is_scaffold == (helices[a[0]].direction == first.direction)):
+                edges.add((a, b))
+                continue
             if a[0] == b[0] or a[2] != b[2] or b[1] != a[1] + (1 if a[2] == "FORWARD" else -1):
                 continue
             h_a, h_b = helices.get(a[0]), helices.get(b[0])

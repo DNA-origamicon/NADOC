@@ -3,7 +3,7 @@ const names = new Map()
 function family(name, kinds) { for (const kind of kinds.split(' ')) names.set(kind, name) }
 family('Annotations', 'annotations-state')
 family('Staple Groups', 'staple-groups-set')
-family('Corner', 'corner')
+family('Corner', 'corner phase-miter')
 family('Bevel', 'bevel')
 family('View Volumes', 'view-volumes-state')
 family('Extrude', 'bundle-create extrude-segment extrude-continuation extrude-deformed-continuation extrude-frame overhang-extrude')

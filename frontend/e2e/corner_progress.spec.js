@@ -22,6 +22,7 @@ for (const angle of [80, 82]) test(`Corner Apply closes before backend completio
   console.log('Corner progress: native source created')
   await page.getByRole('button', { name: 'Tools', exact: true }).hover()
   await page.locator('#menu-tools-corner').click()
+  await page.locator('#corner-method').selectOption('standard')
   await expect.poll(() => page.evaluate(() => window.__nadocTest.store.getState().selection.level)).toBe('cluster')
   await page.mouse.move(750, 650)
   for (const point of (await beadCandidates(page)).slice(0, 25)) {

@@ -37,6 +37,7 @@ test('Corner cold Full timing diagnostic', async ({ page }, testInfo) => {
   const response = page.waitForResponse(r => r.url().includes('/corner/preview'))
   const started = Date.now()
   await page.locator('#menu-tools-corner').click()
+  await page.locator('#corner-method').selectOption('standard')
   const popup = page.locator('.tool-popup[data-tool-panel="corner-panel"]')
   await expect(popup).toBeVisible()
   await expect.poll(() => page.evaluate(() => window.__nadocTest.store.getState().selection.level)).toBe('cluster')

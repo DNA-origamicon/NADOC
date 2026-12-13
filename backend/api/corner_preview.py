@@ -46,7 +46,7 @@ def evaluate_corner_preview(source, inputs, *, on_progress=None, check_cancel=No
     def evaluate():
         nonlocal detail
         check()
-        command = CornerCommand(**inputs, operation_id=uuid4().hex)
+        command = CornerCommand(partition_marks=True, **inputs, operation_id=uuid4().hex)
         # Count completed work, not a timer-driven animation: each tested seam
         # length, recording and final projection. The source is already visible
         # in the editor; projecting and sending it again doubles preview data.

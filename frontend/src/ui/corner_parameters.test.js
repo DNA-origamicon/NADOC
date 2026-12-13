@@ -10,6 +10,8 @@ it('exposes editing only for versioned native Corner features', () => {
   expect(isNativeCornerFeature({ ...entry, params: { ...entry.params, _proof_version: 5 } })).toBe(false)
   expect(isNativeCornerFeature({ ...entry, op_kind: 'sweep' })).toBe(false)
   expect(isNativeCornerFeature({ ...entry, params: {} })).toBe(false)
+  expect(isNativeCornerFeature({ ...entry, op_kind: 'phase-miter',
+    params: { ...entry.params, _proof_version: 4 } })).toBe(false)
   expect(isNativeCornerFeature(null)).toBe(false)
 })
 
