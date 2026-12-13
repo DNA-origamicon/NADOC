@@ -21,6 +21,20 @@ function maxDifference(a,b,ids) {
   return Math.max(...a.beads.filter(row=>ids.includes(row.strand)).map(row=>
     Math.hypot(...row.p.map((v,i)=>v-rows.get(row.key).p[i]))))
 }
+async function constraintsSnapshot(page,id) {
+  return page.evaluate(async id=>(await import('/src/api/client.js')).getNanoparticleMotionConstraints(id),id)
+}
+function expectConstraintsPreserved(before,after) {
+  expect(after).toHaveLength(before.length)
+  for(const old of before) {
+    const row=after.find(r=>r.overhang_id===old.overhang_id)
+    expect(Math.abs(row.radius_nm-old.radius_nm)).toBeLessThan(3e-6)
+    expect(row.root_nm).toEqual(old.root_nm)
+    expect(row.root_bonds).toHaveLength(old.root_bonds.length)
+    for(let i=0;i<row.root_bonds.length;i++)
+      expect(Math.abs(row.root_bonds[i].length_nm-old.root_bonds[i].length_nm)).toBeLessThan(3e-6)
+  }
+}
 test('Move/Rotate carries free corona and previews a tethered particle through Apply and Cancel', async ({page}) => {
   test.setTimeout(180000)
   const errors = trackConsoleErrors(page)
@@ -77,6 +91,7 @@ test('Move/Rotate carries free corona and previews a tethered particle through A
     window.__nadocTest.nanoparticles.select(id)
   },{id,overhang})
   const tetherBase=await snapshot(page)
+  const tetherConstraints=await constraintsSnapshot(page,id)
   const bound=await page.evaluate(()=>{
     const d=window.__nadocTest.store.getState().currentDesign
     return d.nanoparticle_conjugations[0].surface_strands.find(r=>r.bound_overhang_id).strand_id
@@ -104,6 +119,7 @@ test('Move/Rotate carries free corona and previews a tethered particle through A
   const committed=await snapshot(page)
   expect(maxDifference(committed,tetherPreview,free)).toBeLessThan(1e-4)
   expect(committed.history).toBe(tetherBase.history+1)
+  expectConstraintsPreserved(tetherConstraints,await constraintsSnapshot(page,id))
   expect(errors).toEqual([])
 })
 
@@ -132,6 +148,7 @@ test('multiple rigid overhang duplexes follow NP motion and Apply preserves the 
   })
   expect(bound).toHaveLength(2)
   const before=await snapshot(page)
+  const beforeConstraints=await constraintsSnapshot(page,id)
   await page.evaluate(id=>window.__nadocTest.nanoparticles.select(id),id)
   await page.locator('#canvas').focus(); await page.keyboard.press('m')
   await expect.poll(()=>page.evaluate(()=>window.__nadocTest.nanoparticles.gizmoAttached())).toBe(true)
@@ -146,5 +163,6 @@ test('multiple rigid overhang duplexes follow NP motion and Apply preserves the 
   const committed=await snapshot(page)
   expect(maxDifference(committed,preview,[...free,...bound])).toBeLessThan(1e-4)
   expect(committed.history).toBe(before.history+1)
+  expectConstraintsPreserved(beforeConstraints,await constraintsSnapshot(page,id))
   expect(errors).toEqual([])
 })

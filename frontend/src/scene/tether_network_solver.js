@@ -1,4 +1,5 @@
 import { Vector3, Quaternion } from 'three'
+import { createRigidTetherProjector } from './rigid_tether_projection.js'
 import { duplexGap } from './tether_contacts.js'
 import { createTetherContactIndex } from './tether_contact_index.js'
 const EPS=.001, CONTACT_REACH=2.334
@@ -19,8 +20,10 @@ export function createTetherNetworkSolver({bodies,rods,edges,driver,fixed}, {now
   const primitives=rods.map(r=>{const owner=index.get(r.owner);return {owner,p:local(r.p,owner),q:local(r.q,owner)}})
   const links=edges.map(e=>{
     const a=index.get(e.a),b=index.get(e.b)
-    return {a,b,pa:local(e.pa,a),pb:local(e.pb,b),limit:Math.max(e.contour,new Vector3(...e.pa).distanceTo(new Vector3(...e.pb))-EPS)}
+    return {a,b,pa:local(e.pa,a),pb:local(e.pb,b),rigid:!!e.rigid,tolerance:e.tolerance_nm??EPS,
+      limit:e.rigid?e.contour:Math.max(e.contour,new Vector3(...e.pa).distanceTo(new Vector3(...e.pb))-EPS)}
   })
+  const rigidPass=createRigidTetherProjector(links,weights,angular)
   const geometry=rods.map(()=>({p:[0,0,0],q:[0,0,0],lo:[0,0,0],hi:[0,0,0]}))
   const scratch=new Vector3(), aPoint=new Vector3(),bPoint=new Vector3(),normal=new Vector3()
   const ta=new Vector3(),tb=new Vector3(),ra=new Vector3(),rb=new Vector3(),rotation=new Vector3(),deltaQ=new Quaternion()
@@ -68,11 +71,13 @@ export function createTetherNetworkSolver({bodies,rods,edges,driver,fixed}, {now
     if(wb)apply(poses[b],tb,rb,wb,ab,lambda)
   }
   function tetherPass(poses){
+    rigidPass(poses)
     for(const e of links){
+      if(e.rigid)continue
       world(e.pa,e.a,poses,aPoint);world(e.pb,e.b,poses,bPoint)
       normal.copy(aPoint).sub(bPoint)
       const distance=normal.length(),error=distance-e.limit
-      if(error<EPS*.1 || distance<1e-12)continue
+      if((e.rigid?Math.abs(error):error)<e.tolerance*.1 || distance<1e-12)continue
       normal.multiplyScalar(1/distance)
       ta.copy(normal).negate();tb.copy(normal)
       ra.copy(aPoint).sub(poses[e.a].pos).cross(normal).negate()
@@ -113,10 +118,13 @@ export function createTetherNetworkSolver({bodies,rods,edges,driver,fixed}, {now
     }
   }
   function residual(poses,contacts){
-    let tether=0,penetration=0
+    let tether=0,penetration=0,tetherViolation=0
     for(const e of links){
       world(e.pa,e.a,poses,aPoint);world(e.pb,e.b,poses,bPoint)
-      tether=Math.max(tether,aPoint.distanceTo(bPoint)-e.limit)
+      const error=aPoint.distanceTo(bPoint)-e.limit
+      const violation=e.rigid?Math.abs(error):error
+      tether=Math.max(tether,violation)
+      tetherViolation=Math.max(tetherViolation,violation-e.tolerance)
     }
     if(contacts){
       placeAll(poses)
@@ -125,7 +133,7 @@ export function createTetherNetworkSolver({bodies,rods,edges,driver,fixed}, {now
         if(!separated(geometry[i],geometry[j]))penetration=Math.max(penetration,gaps[k]-duplexGap(geometry[i],geometry[j]))
       }
     }
-    return {tether,penetration}
+    return {tether,penetration,tetherViolation}
   }
   const exportResult=contacts=>({poses:Object.fromEntries(ids.map((id,i)=>[id,{pos:accepted[i].pos.toArray(),quat:accepted[i].quat.toArray()}])),...residual(accepted,contacts)})
   function advance(target,contacts,deadline){
@@ -141,7 +149,7 @@ export function createTetherNetworkSolver({bodies,rods,edges,driver,fixed}, {now
       work.iteration++;passes--
       if(work.iteration%5===0){
         const result=residual(work.poses,contacts)
-        if(result.tether<=EPS && result.penetration<=EPS){accepted=work.poses;work=null;return}
+        if(result.tetherViolation<=0 && result.penetration<=EPS){accepted=work.poses;work=null;return}
       }
       if(work.iteration===120){work.attempt++;work.iteration=0;work.poses=null}
     }

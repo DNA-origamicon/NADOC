@@ -10,8 +10,19 @@ vi.mock('./helix_renderer.js', async original => ({
     const entries = geometry.map(nuc => ({ nuc, pos: new THREE.Vector3(...nuc.backbone_position) }))
     const ctrl = new Proxy({ root: new THREE.Group(), backboneEntries: entries, slabEntries: entries,
       coneEntries: [], getFluoroEntries: () => [], getPaletteColors: () => new Map(),
-      lookupEntry: () => null, getCrossHelixConnections: () => [],
+      lookupEntry: key => entries.find(e => `${e.nuc.helix_id}:${e.nuc.bp_index}:${e.nuc.direction}` === key) ?? null,
+      getCrossHelixConnections: () => [], getAxisArrows: () => [], getCylinderDomainData: () => [],
+      retireHelices: ids => {
+        for (let i = entries.length - 1; i >= 0; i--) if (ids.has(entries[i].nuc.helix_id)) entries.splice(i, 1)
+      },
+      patchNucleotides: nucs => {
+        for (const e of entries) {
+          const n = nucs.find(n => n.helix_id === e.nuc.helix_id)
+          if (n) { e.nuc = n; e.pos.fromArray(n.backbone_position) }
+        }
+      },
       setBeadScale: vi.fn(), setEntryColor: vi.fn(), setHiddenNucs: vi.fn(),
+      applyDeformLerp: vi.fn(), setAxisShaftMode: vi.fn(),
     }, { get: (target, key) => key in target ? target[key] : () => {} })
     ctrl.root.add(new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial()))
     controllers.push(ctrl)
@@ -41,6 +52,13 @@ it('keeps partial scene poses, selection writers and synthetic suppression align
     expect(patch.backboneEntries).toHaveLength(2) // not a complete rebuild
     expect(renderer.getBackboneEntries()).toEqual([keep, ...patch.backboneEntries])
     expect(renderer.getDisplayGeometry().position(nuc('h', 0)).x).toBe(9)
+    const maps = [new Map(), new Map(), new Map(), new Map()]
+    renderer.applyDeformLerp(...maps, 0.5)
+    renderer.setAxisShaftMode('straight')
+    for (const ctrl of [base, patch]) {
+      expect(ctrl.applyDeformLerp).toHaveBeenCalledWith(...maps, 0.5)
+      expect(ctrl.setAxisShaftMode).toHaveBeenCalledWith('straight')
+    }
     renderer.setBeadScale(patch.backboneEntries[0], 2)
     renderer.setBeadScale(keep, 3)
     renderer.setBeadScale(retired, 4)
@@ -48,14 +66,15 @@ it('keeps partial scene poses, selection writers and synthetic suppression align
     expect(base.setBeadScale).toHaveBeenCalledExactlyOnceWith(keep, 3)
     renderer.setHiddenNucs(new Set(['h:other']))
     renderer.setHiddenNucs(new Set())
-    expect(base.setHiddenNucs.mock.calls.at(-1)[0]).toEqual(new Set(['h:h', 'h:__np__a']))
+    expect(base.setHiddenNucs.mock.calls.at(-1)[0]).toEqual(new Set())
     expect(patch.setHiddenNucs.mock.calls.at(-1)[0]).toEqual(new Set())
     store.setState({ currentGeometry: [nuc('h', 12), nuc('other', 2), nuc('__np__a', 10)],
       lastPartialChangedHelixIds: ['h'] })
-    expect(controllers).toHaveLength(3)
-    expect(controllers[2].backboneEntries).toHaveLength(3)
-    expect(renderer.getBackboneEntries()).toEqual(controllers[2].backboneEntries)
+    expect(controllers).toHaveLength(2)
+    expect(renderer.getBackboneEntries()).toEqual([keep, ...patch.backboneEntries])
     expect(renderer.getDisplayGeometry().position(nuc('h', 0)).x).toBe(12)
+    vi.advanceTimersByTime(10000)
+    expect(controllers).toHaveLength(2) // no deferred whole-scene consolidation
   } finally { renderer.dispose(); vi.useRealTimers() }
 })
 
@@ -79,7 +98,7 @@ it('holds detached attachment resources until the new draw while retaining share
     const geometry = [{ ...nuc, backbone_position: [2, 0, 0] }], nextDesign = { ...design }
     store.setState({ currentDesign: nextDesign, currentGeometry: geometry,
       nativeAttachmentUpdate: { design: nextDesign, geometry } })
-    expect(old.parent).toBeNull()
+    expect(old.parent.parent).toBeNull()
     expect(disposed).not.toHaveBeenCalled()
     controllers[1].root.children[0].onAfterRender()
     await Promise.resolve()
@@ -88,7 +107,7 @@ it('holds detached attachment resources until the new draw while retaining share
   } finally { renderer.dispose() }
 })
 
-it('rebuilds the complete native attachment controller before deformation subscribers run', () => {
+it('publishes the partial native attachment owners before deformation subscribers run', () => {
   vi.useFakeTimers(); controllers.length = 0
   const nuc = (helix_id, x) => ({ helix_id, bp_index: 0, direction: 'FORWARD', backbone_position: [x, 0, 0] })
   const design = { helices: [{ id: 'h' }, { id: 'other' }], crossovers: [], forced_ligations: [],
@@ -105,8 +124,8 @@ it('rebuilds the complete native attachment controller before deformation subscr
       lastPartialChangedHelixIds: ['h', '__np__a'],
       nativeAttachmentUpdate: { design: nextDesign, geometry: nextGeometry } })
     expect(controllers).toHaveLength(2)
-    expect(controllers[1].backboneEntries).toHaveLength(3)
-    expect(renderer.getBackboneEntries()).toEqual(controllers[1].backboneEntries)
+    expect(controllers[1].backboneEntries).toHaveLength(2)
+    expect(renderer.getBackboneEntries()).toHaveLength(3)
     expect(renderer.getBackboneEntries()).not.toContain(retired)
     expect(renderer.getDisplayGeometry().position(nuc('h', 0)).x).toBe(9)
     // Deform-view must retain the authoritative matrices from this rebuild.

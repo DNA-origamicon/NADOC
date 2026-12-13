@@ -85,17 +85,25 @@ def run_operation(input_name, input_size, output_name, evaluate, result_limit, *
                         or operation['header'].get('source_design_id') != prepared_source.id):
                     raise ValueError('Attachment operation differs from its prepared source')
                 request['source'] = prepared_source
-            with native_output(native), prepared_context(prepared_cache, prepared_source, prepared_np):
-                result = evaluate(**request)
+            from backend.api.attachment_worker_gc import allocation_scope
+            with allocation_scope(enabled=native):
+                try:
+                    with native_output(native), prepared_context(prepared_cache, prepared_source, prepared_np):
+                        result = evaluate(**request)
+                except BaseException as exc:
+                    result = failure("evaluation_error", exc)
+                if native:
+                    from backend.api.part_attachment_transport import encode_result
+                    encoded = encode_result(result, limit=result_limit, encode_json=_result_bytes)
+                else:
+                    encoded = _result_bytes(result, limit=result_limit)
+                output.buf[RESULT_HEADER_BYTES:RESULT_HEADER_BYTES + len(encoded)] = encoded
+                struct.pack_into("!I", output.buf, 0, len(encoded))
+                del result, request, encoded
         except BaseException as exc:
-            result = failure("evaluation_error", exc)
-        if native:
-            from backend.api.part_attachment_transport import encode_result
-            encoded = encode_result(result, limit=result_limit, encode_json=_result_bytes)
-        else:
-            encoded = _result_bytes(result, limit=result_limit)
-        output.buf[RESULT_HEADER_BYTES:RESULT_HEADER_BYTES + len(encoded)] = encoded
-        struct.pack_into("!I", output.buf, 0, len(encoded))
+            encoded = _result_bytes(failure("evaluation_error", exc), limit=result_limit)
+            output.buf[RESULT_HEADER_BYTES:RESULT_HEADER_BYTES + len(encoded)] = encoded
+            struct.pack_into("!I", output.buf, 0, len(encoded))
     finally:
         if source is not None:
             source.close()

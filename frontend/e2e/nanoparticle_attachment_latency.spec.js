@@ -7,6 +7,7 @@ import { inspectViewport } from './helpers/viewport_validation.js'
 import { readReadinessEvidence } from './attachment_readiness_evidence.js'
 import { runConsecutiveQualification } from './attachment_readiness_qualification.js'
 import { qualifyNativeRecovery, qualifySequenceLabels } from './attachment_recovery_qualification.js'
+import { captureIncrementalScene, qualifyIncrementalScene } from './attachment_incremental_qualification.js'
 
 // All parts, project revisions, profile and caches belong to the launcher's
 // finally-cleaned root. Only the explicit report and its PNG persist for review.
@@ -42,8 +43,11 @@ test('overhang selection through resolved attachment feature', async ({page,requ
       })
       const copy=path.join(root,'workspace','__e2e__attachment-latency.nadoc')
       copyFileSync(source,copy)
-      await page.evaluate(async file=>{
+      report.sourceLoadMs=await page.evaluate(async file=>{
+        const started=performance.now()
         if(!await (await import('/src/api/client.js')).loadDesign(file))throw new Error('Part load failed')
+        await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
+        return performance.now()-started
       },copy)
       console.log('Attachment latency: source loaded')
       await page.evaluate(async()=>{
@@ -78,11 +82,18 @@ test('overhang selection through resolved attachment feature', async ({page,requ
       })
       report.hardwareRendering=!/SwiftShader|llvmpipe|unknown/i.test(report.renderer)
       report.nanoparticleId=particle.id;report.overhangId=target.id
+      await page.bringToFront()
       await page.evaluate(c=>window.__nadocTest.applyCameraPoseForTest({target:c,position:[c[0],c[1]+60,c[2]],up:[0,0,1]}),center)
       await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))))
       const point=await page.evaluate(id=>window.__nadocTest.nanoparticles.screenPosition(id),particle.id)
+      await page.bringToFront()
+      report.startupPointer=await page.evaluate(point=>({point,
+        element:document.elementFromPoint(point.x,point.y)?.id,
+        hit:window.__nadocTest.nanoparticles.hitAt(point)?.id}),point)
+      expect(report.startupPointer.element).toBe('canvas')
+      expect(report.startupPointer.hit).toBe(particle.id)
       await page.mouse.click(point.x,point.y,{button:'right'})
-      expect(await page.evaluate(()=>window.__nadocTest.nanoparticles.selected()?.id)).toBe(particle.id)
+      await expect.poll(()=>page.evaluate(()=>window.__nadocTest.nanoparticles.selected()?.id)).toBe(particle.id)
       let preparationResponse
       if(!immediate) {
         // Observe the native reservation in the browser, so Playwright action
@@ -133,6 +144,8 @@ test('overhang selection through resolved attachment feature', async ({page,requ
         console.log('Attachment latency: picker opened')
         Object.assign(report,await page.evaluate(()=>window.__attachmentWarmupObservation))
         expect(report.warmupReadyStatus).toMatchObject({worker_ready:true,source_prepared:true,geometry_prepared:true})
+        if(process.env.NADOC_ATTACHMENT_REQUIRE_GEOMETRY_REUSE==='1')
+          expect(report.warmupReadyStatus.geometry_reused).toBe(true)
         console.log('Attachment latency: warmup ready',report.warmupMs)
       } else report.warmupMs=null // no readiness wait is hidden before the pick
       // Playwright retains completed request timing even when the browser's
@@ -258,6 +271,7 @@ test('overhang selection through resolved attachment feature', async ({page,requ
         window.__attachmentProgressObserver.observe(document.body, {childList: true, subtree: true})
       })
       if(immediate)preparationResponse=page.waitForResponse(r=>r.url().endsWith('/attach-overhang/prepare')&&r.request().method()==='POST')
+      if(process.env.NADOC_ATTACHMENT_VERIFY_INCREMENTAL==='1')await captureIncrementalScene(page)
       const pendingTiming=page.evaluate(async ({id,target,count,onChange,pointer,cullZero,completeGate,presentedFrame,skipAuto,finalOnly,deferCallbacks,immediate,observeNativeFrames,profileClient})=>{
         const t=window.__nadocTest
         const clock=()=>({wallUnixMs:Date.now(),monotonicEpochMs:performance.timeOrigin+performance.now()})
@@ -634,6 +648,7 @@ test('overhang selection through resolved attachment feature', async ({page,requ
           }).filter(g=>g.meshes).sort((a,b)=>b.meshes-a.meshes).slice(0,12)}
       })
       const after=(await checkpoint()).design
+      report.attachmentEngine=after.feature_log.at(-1).params.engine
       expect(after.feature_log.at(-1).id).toBe(report.featureId)
       expect(after.nanoparticle_conjugations.find(c=>c.nanoparticle_id===particle.id).surface_strands.some(r=>r.bound_overhang_id===target.id)).toBe(true)
       for(const prior of report.previousBindings)expect(after.nanoparticle_conjugations.find(c=>c.nanoparticle_id===particle.id).surface_strands.some(r=>r.bound_overhang_id===prior)).toBe(true)
@@ -669,10 +684,29 @@ test('overhang selection through resolved attachment feature', async ({page,requ
           report.straightOracleRecords=actualStraight.length
         }
       }
+      if(process.env.NADOC_ATTACHMENT_VERIFY_INCREMENTAL==='1')
+        report.incrementalScene=await qualifyIncrementalScene(page,request,headers,output)
       await page.screenshot({path:output.replace(/\.json$/,'.png')})
       if(process.env.NADOC_ATTACHMENT_VERIFY_RECOVERY==='1')
         report.nativeRecovery=await qualifyNativeRecovery(page,request,headers,['before','after'],particle.id)
       if(process.env.NADOC_ATTACHMENT_VERIFY_SEQUENCES==='1')report.sequenceLabels=await qualifySequenceLabels(page,output)
+      if(process.env.NADOC_ATTACHMENT_VERIFY_PERSISTENCE==='1') {
+        const saved=path.join(root,'workspace','__e2e__attachment-benchmark-saved.nadoc')
+        report.persistence=await page.evaluate(async ({file,featureId})=>{
+          const api=await import('/src/api/client.js'),t=window.__nadocTest
+          const before=t.store.getState().currentDesign
+          let start=performance.now()
+          if(!await api.saveDesign(file))throw new Error('Benchmark save failed')
+          const saveMs=performance.now()-start
+          start=performance.now()
+          if(!await api.loadDesign(file))throw new Error('Benchmark reload failed')
+          await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
+          const reloadMs=performance.now()-start,after=t.store.getState().currentDesign
+          if(after.feature_log.at(-1).id!==featureId||after.feature_log.length!==before.feature_log.length)
+            throw new Error('Saved attachment history changed on reload')
+          return {saveMs,reloadMs,featureCount:after.feature_log.length,lastFeatureId:featureId}
+        },{file:saved,featureId:report.featureId})
+      }
       if(process.env.NADOC_ATTACHMENT_VERIFY_HISTORY==='1') {
         const proof=await request.get('http://127.0.0.1:8004/api/__e2e__/history/proof?numerical=true',{headers,timeout:120000})
         expect(proof.ok()).toBe(true)

@@ -9,7 +9,7 @@ vi.mock('./protein_gizmo.js', () => ({ initProteinGizmo: vi.fn((store, controls,
   return { attach: vi.fn(next => { id = next }), getAttachmentId: () => id,
     isAttached: () => id !== null, commit: vi.fn(), reset: vi.fn(), cancel: vi.fn(), detach: vi.fn(() => { id = null }) }
 }) }))
-vi.mock('../api/client.js', () => ({ patchNanoparticle: vi.fn(), deleteNanoparticle: vi.fn() }))
+vi.mock('../api/client.js', () => ({ patchNanoparticle: vi.fn(), deleteNanoparticle: vi.fn(), getNanoparticleMotionConstraints: vi.fn().mockResolvedValue([]) }))
 import { initNanoparticleSubsystem } from './nanoparticle_subsystem.js'
 
 beforeEach(() => { document.body.innerHTML = '<button id="mr-apply-btn"></button>' })
@@ -30,9 +30,35 @@ function setup(bound = false) {
   const ctrl = { captureClusterBase: vi.fn(), applyClusterTransform: vi.fn() }
   const renderer = { captureClusterBase: vi.fn(), applyClusterTransform: vi.fn(), getHelixCtrl:()=>ctrl }
   const scene = new THREE.Scene()
-  const sub = initNanoparticleSubsystem({scene,store,controls:{},camera:new THREE.PerspectiveCamera(),canvas:document.createElement('canvas'),selectionController:{},designRenderer:renderer})
-  return {sub,ctrl,renderer,scene,store}
+  const camera = new THREE.PerspectiveCamera(), canvas = document.createElement('canvas')
+  const selectionController = { replace: vi.fn(), clear: vi.fn() }
+  const sub = initNanoparticleSubsystem({scene,store,controls:{},camera,canvas,selectionController,designRenderer:renderer})
+  return {sub,ctrl,renderer,scene,store,camera,canvas,selectionController}
 }
+
+it('identifies the right-clicked nanoparticle by saved order, including hidden particles', () => {
+  const {store,scene,camera,canvas,selectionController} = setup()
+  const original = store.getState().currentDesign, particle = original.nanoparticles[0]
+  store.setState({ currentDesign: { ...original, nanoparticles: [
+    { ...particle, id: 'hidden', visible: false }, particle,
+  ] } })
+  camera.position.set(0, 0, 40); camera.lookAt(0, 0, 0); camera.updateMatrixWorld()
+  scene.updateMatrixWorld(true)
+  canvas.getBoundingClientRect = () => ({ left: 0, top: 0, width: 100, height: 100 })
+  const open = () => canvas.dispatchEvent(new MouseEvent('contextmenu', { clientX: 50, clientY: 50, button: 2 }))
+  open()
+  const heading = document.querySelector('.nanoparticle-context-heading')
+  expect(heading.textContent).toBe('Nanoparticle 2')
+  expect(heading.title).toBe('Persistent ID: np')
+  expect(selectionController.replace).toHaveBeenCalledWith([{ kind: 'nanoparticle', id: 'np' }])
+  expect(document.querySelector('.nanoparticle-context-menu').textContent).toContain('Attach to overhang')
+  expect(heading.tagName).toBe('DIV')
+  // Deletion changes the ordinal, never the persistent identity or action target.
+  store.setState({ currentDesign: original })
+  open()
+  expect(document.querySelector('.nanoparticle-context-heading').textContent).toBe('Nanoparticle 1')
+  expect(document.querySelector('.nanoparticle-context-heading').title).toBe('Persistent ID: np')
+})
 it('moves the free corona and its surface connectors with the particle in preview', () => {
   const {sub,renderer} = setup()
   callbacks.onLiveStart('np')

@@ -1,5 +1,114 @@
 # Issues & bugs ledger — "fix next issue" loop
 
+## ISSUE-352 — [ ] Algebraic start ranking increases attachment benchmark latency (December 12, 2026)
+
+**Implementation follow-up:** all four selected methods are now integrated:
+cheap-first candidate ordering, exact-source native display reuse with bounded
+lossless worker transfer, strand-scoped sparse atomistic bridges and worker-local
+GC control with cleanup inside the measured operation. Native constraint and
+revision/publication checks remain; earlier numerical engines are archived.
+Three final in-app repeats/case improve selection-to-completed-frame medians
+2240.3 → 1691.7 ms and 2584.7 → 2091.9 ms (24.5%/19.1%). Preparation medians
+1360 → 1429.5 ms and 1302 → 1254.8 ms. First-case reload regresses 3760.3 →
+4416.8 ms; second 3803.3 → 3856.3 ms. Subsecond and no-regression targets remain
+unmet, so this issue stays open. Software llvmpipe browser, same native-replayed
+14-command Plasmonic input; no broad hardware/per-design guarantee. 145 focused
+backend tests and all attachment/render/input/save/reload/replay/visual-control
+app checks pass. The original 19-command file independently replays and remains
+byte-identical. All isolated app roots cleaned. Raw before/intermediate/final
+repeats and full surrounding-cost results:
+`.development-artifacts/np-four-implementation/summary.json`.
+
+Earlier measurements before this implementation:
+
+Matched original 14-command input, archived pre-change engine 405c79c3… versus
+current code, one warmup + three measured repetitions. Both cases succeed under
+both engines. Median backend preparation + evaluation increases first 1061.08 →
+1232.10 ms (+16.1%) and second 1328.22 → 1624.28 ms (+22.3%). Placement alone
+increases 211.97 → 390.64 ms and 419.68 → 643.41 ms. Second accepts the same
+contact-twist solution after eight additional unsuccessful algebraic-start checks
+(26 versus 18 constraint queries). Ranking work and speculative checks need to
+be reduced without relaxing native attachment/exclusion constraints. No fix or
+rollback performed during the requested benchmark. Source part unchanged.
+Evidence: `.development-artifacts/np-algebraic-start/benchmark-comparison.json`.
+These measurements exclude browser, rendering, IPC, imports and history replay.
+
+Follow-up exploration (prototypes only): cheap-first search, existing display
+geometry reuse, strand-scoped sparse root work and worker-local GC control are
+compatible in the two benchmark cases. Combined median preparation/evaluation
+1442.41 → 908.21 ms and 1743.42 → 1249.03 ms (37.0%/28.4%); actual native
+response preparation raises these to 994.71/1351.15 ms, with measured maxima
+1066.53/1415.11 ms. All 144 native commands in the final two rounds succeeded.
+The combination's measured preceding/following medians did not regress, but
+standalone reuse increased preceding display timings and broader lifecycle/app
+costs are unmeasured. Therefore neither subsecond completion for each attachment
+nor no regressions elsewhere is established. No production fix applied; issue
+remains open. Source part unchanged; temporary source overlays cleaned up.
+Evidence: `.development-artifacts/np-four-methods/summary.json` and its linked
+raw results/scripts. Single-method results and caveats are in project memory.
+
+## ISSUE-351 — [x] Attachment checks should begin with obstacle-aware algebraic poses (December 12, 2026)
+
+New numerical commands rank a finite family of algebraic starting poses using
+particle/graft size, native overhang reach and coarse DNA/protein/NP excluded
+volumes. One-link radial extension and two-link sphere intersections retain exact
+closure; multi-link rigid alignment supplies additional numerical seeds. Full
+native collision/root validation still decides acceptance; coarse overlap is
+only a ranking signal. Current-pose and deterministic fallback attempts remain.
+Historical engine 405c79c3… is authenticated and archived before changing ordering.
+
+Geometry/solver regressions, native 1/2/4-link attachment and independent replay,
+and a real app attachment/save/reload with visible/offscreen/restored/empty
+controls passed. The saved NP12 → OH111 case remains unresolved under the full
+constraints; the new initialization is not a claim of global feasibility or a
+fix for that particular case. No user part was modified. Evidence is local under
+`.development-artifacts/np-algebraic-start/`; `main.js` delta: 0.
+
+## ISSUE-350 — [x] NP12 manual move changes existing tether constraints (December 12, 2026)
+
+**Fix:** NP Move/Rotate now reads native root/link/graft constraints. Preview
+projects rigid distances and coincident graft joints simultaneously, including
+both fast and exported covalent root conventions. Collision-off mode still
+enforces these attachment constraints. Apply remeasures emitted geometry and
+rejects root/radius changes or graft separation above 3e-6 nm; the legacy
+single-link/preconstrained entry point also checks them. Old engine c0fbbd96…
+is archived with all 73 hashed source/data files, preserving historical replay.
+The user's original F20 inputs are rejected from the independently rebuilt F19
+state; all 19 current Plasmonic commands replay and its file remains unchanged.
+Native 1/2/4-link tests and real single/multiple-link preview/Cancel/Apply checks
+pass. Evidence: `.development-artifacts/np-manual-constraints/`.
+This fixes manual movement, not bounded automatic attachment search coverage.
+
+Earlier assessment: user reports Plasmonic NP12 → OH111 exhausted bounded placement before a
+manual move, then succeeded after it. Existing recorded F20 moved NP12
+9.0108566 nm and rotated it 62.646445°, retaining its first connection record
+(saved overhang label OH2). OH111, conjugation/graft definitions and other
+particle poses did not change. F21 then attached OH111 and adjusted NP12
+another 2.821910 nm / 22.011933°. Read-only snapshot measurements are in
+`.development-artifacts/np12-attachment-review/measurements.json`.
+
+Native read-only measurements of those same saved states show the fixed root
+and local graft unchanged, but the existing root-to-graft radius changes from
+3.614205985 to 3.842667764 nm. The native root bond changes from 0.172729056
+to 0.583791032 nm; the export path independently gives 0.203557453 to
+0.580244402 nm. F21 preserves the longer radius and root bond. The manual
+`move_tethered_nanoparticle` path applies the provided NP/duplex transforms
+without root reconstruction or fitting; subsequent automatic fitting measures
+and preserves the already changed lengths. Thus success after F20 does not
+demonstrate feasibility under F19's original constraints.
+
+Additionally, two-link analytic orientations are relative to the initial rotation;
+fallback uses at most eight starts, with bounded collision polishing. Thus
+the move changes search coverage, even with unchanged graft definitions.
+The failed attempt's candidate/rejection trace is not recorded: this is a
+constraint-change/search-coverage assessment, not a reproduced identification of the exact
+rejecting obstacle. The initial assessment changed no geometry/solver code and published no candidate.
+The picker now translates the verbose bounded-solve error to a concise
+explanation, while preserving unrelated errors and numerical engine pins.
+Do not suggest manual movement as a safe workaround for this tether issue.
+All 14 picker tests and 29 isolated smoke checks passed; app wording verified
+with writes intercepted. Smoke scratch cleanup passed; `main.js` delta: 0.
+
 ## ISSUE-349 — [ ] oxDNA creation conflates preparation, allocation and execution (2026-12-09 audit)
 
 **December 9 live submission follow-up:** Alpine and Delta engines were updated

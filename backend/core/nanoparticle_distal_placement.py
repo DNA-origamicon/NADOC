@@ -36,7 +36,7 @@ def _problem(design, nanoparticle_id, pending_connections):
     constraints = PrimitiveClearances(design, particle, anchors, geometry, joints, proteins,
                                      prepared=(prepared[0], prepared[2]) if prepared is not None else None)
     constraints.joints = joints
-    constraints.capsules = constraints.static + constraints.others
+    constraints.capsules = constraints.static + constraints.others + constraints.proteins
     constraints.geometry = native_geometry
     return particle.pose.to_array(), anchors, constraints, None
 
@@ -72,24 +72,36 @@ def place_distal(design, nanoparticle_id, *, fixed_center=False, pending_connect
     initial, anchors, constraints, bundle_gap = _problem(design, nanoparticle_id, pending_connections)
     def candidates():
         from backend.core.nanoparticle_feasible_solver import feasible_poses
-        from backend.core.nanoparticle_capsule_placement import iter_proposals as capsule_proposals
-        seeds = []
+        # Cheap analytic candidates first; every candidate still passes the
+        # primitive and emitted-native checks below. Keep ranked starts and the
+        # complete bounded fallback if these few candidates cannot be accepted.
+        if not fixed_center:
+            if len(anchors) == 1:
+                from itertools import islice
+                from backend.core.nanoparticle_capsule_placement import iter_proposals
+                for item in islice(iter_proposals(initial, anchors[0], constraints.joints[0][1],
+                                                 constraints.capsules, constraints.radius), 4):
+                    if np.min(constraints(item['pose'])) >= -1e-6:
+                        yield {**item, 'placement_method': 'capsule-cheap-first-v1',
+                               'max_link_error_nm': 0., 'optimizer_success': True}
+            else:
+                yield from feasible_poses(initial, [a.local_joint for a in anchors],
+                    [a.root for a in anchors], [a.link_radius for a in anchors],
+                    constraints=constraints, bands=constraints.bands, starts=1)
+        from backend.core.nanoparticle_algebraic_start import algebraic_starts
+        seeds = ([] if fixed_center else algebraic_starts(
+            initial, anchors, constraints.joints, constraints.capsules, constraints.radius))
         if len(anchors) == 1 and not fixed_center:
-            # Analytic closure is cheap. Accept the first clear proposal; do
-            # not evaluate every pose merely to rank global clearance quality.
-            anchor = anchors[0]
-            for item in capsule_proposals(initial, anchor, constraints.joints[0][1],
-                                          constraints.capsules, constraints.radius):
-                pose = item['pose']
-                seeds.append(pose)
+            for pose in seeds:
                 # Coarse envelopes guide directions but can overlap even when
                 # the fine native-derived envelopes are clear.
                 if np.min(constraints(pose)) >= -1e-6:
-                    yield {**item, 'placement_method': 'capsule-feasible-analytic-v1',
+                    yield {'pose': pose, 'placement_method': 'capsule-algebraic-start-v1',
                            'max_link_error_nm': 0., 'optimizer_success': True}
         yield from feasible_poses(initial, [a.local_joint for a in anchors],
             [a.root for a in anchors], [a.link_radius for a in anchors],
             constraints=constraints, bands=constraints.bands, seed_poses=seeds,
+            prefer_seeds=True,
             fixed_center=fixed_center, starts=min(starts, 8))
     ignored_oh = {p['overhang_id'] for p in pending_connections}
     ignored_strands = {p['strand_id'] for p in pending_connections}

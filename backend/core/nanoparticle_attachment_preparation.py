@@ -54,13 +54,16 @@ class _StaticView:
 
 
 class PreparedAttachment:
-    def __init__(self, source, nanoparticle_id):
+    def __init__(self, source, nanoparticle_id, *, native_records=None):
         from backend.core.nanoparticle_primitive_placement import _grouped
 
         if not any(p.id == nanoparticle_id for p in source.nanoparticles):
             raise ValueError('Attachment preparation requires an existing nanoparticle')
         self.source, self.nanoparticle_id = source, nanoparticle_id
-        self.records = fitting_geometry(source)
+        # Supplied only by the private worker capture, bound by the host to
+        # the exact document/session/revision. Not a display or HTTP input.
+        self.geometry_reused = native_records is not None
+        self.records = native_records if self.geometry_reused else fitting_geometry(source)
         owned = {r.strand_id for owner in source.nanoparticle_conjugations
                  if owner.nanoparticle_id == nanoparticle_id for r in owner.surface_strands}
         self.grouped = _grouped([n for n in self.records if n.get('strand_id') not in owned])
@@ -85,9 +88,9 @@ class PreparedAttachment:
         return _StaticView(self, grouped, changed)
 
 
-def prepare_attachment(source, nanoparticle_id):
-    """Prepare exact native geometry and static DNA bounds before target choice."""
-    return PreparedAttachment(source, nanoparticle_id)
+def prepare_attachment(source, nanoparticle_id, *, native_records=None):
+    """Prepare native bounds, optionally reusing the host's exact source records."""
+    return PreparedAttachment(source, nanoparticle_id, native_records=native_records)
 
 
 @contextmanager

@@ -574,7 +574,8 @@ def _design_response_with_geometry(
     # nucleotide-derived pivots so axis arrows stay consistent with backbone beads.
     from backend.core import bevel_geometry_cache
     compact_payload = bevel_geometry_cache.compact(design) if compact_deformed and measured_positioning else None
-    nucleotides = None if compact_payload is not None else _geometry_for_design(
+    from backend.api.attachment_display_capture import native_display_geometry
+    nucleotides = None if compact_payload is not None else native_display_geometry(
         design,
         measured_positioning=measured_positioning,
         junction_balance=True,
@@ -1813,9 +1814,10 @@ def get_geometry(
         with trace.step("helix_axes"):
             axes = deformed_helix_axes(design)
         with trace.step("nucleotides"):
-            nucleotides = _geometry_for_helices(
+            from backend.api.attachment_display_capture import native_display_geometry
+            nucleotides = native_display_geometry(
                 design,
-                ids,
+                helix_ids=ids,
                 measured_positioning=measured_positioning,
                 junction_balance=True,
                 helix_axes=axes,
@@ -6871,7 +6873,7 @@ def roll_active_to_job_state(
     )
 
     design_state.set_design_branch(rolled)
-    report = validate_design(rolled)
+    validate_design(rolled)
     # Branch switch to a job snapshot — "complete historical feature log is
     # restored verbatim" (see docstring); unrelated to the client's cache.
     from backend.api.routes_design_loadouts import _switch_response

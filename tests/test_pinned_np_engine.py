@@ -1,3 +1,5 @@
+import hashlib
+
 import pytest
 
 from backend.api import pinned_np_engine as engine
@@ -8,6 +10,18 @@ from tests.plasmonic_input import read_plasmonic_input
 from tests.test_attachment_geometry_dependencies import attachment  # noqa: F401
 
 pytestmark = [pytest.mark.headless, pytest.mark.slow]
+
+
+def _read_saved_part():
+    path = engine.ROOT / 'workspace/Plasmonic_strain_gauge.nadoc'
+    # The user added five native commands since the original 14-row fixture.
+    # Accept only this explicitly reviewed revision or the original exact input;
+    # unknown changes still fail the shared source guard.
+    if path.exists():
+        raw = path.read_bytes()
+        if hashlib.sha256(raw).hexdigest() == '2e821a5ee4da0581b9d2089ae9eb67a59b0e4d270ef521456a06788716d4dc5b':
+            return raw
+    return read_plasmonic_input(path)
 
 
 @pytest.fixture(scope='module')
@@ -22,8 +36,12 @@ def saved_attachment():
     from backend.core.models import Design
     from backend.core.part_history_proof import command_rows, root_design
 
-    raw = read_plasmonic_input(engine.ROOT / 'workspace/Plasmonic_strain_gauge.nadoc')
+    raw = _read_saved_part()
     saved = Design.model_validate_json(raw)
+    if len(saved.feature_log) > 14:
+        from backend.api.part_recipe_edit import regenerate
+        saved = regenerate(saved, saved.feature_log[:14], lambda: None, executor=execute_long,
+                           use_cache=False, preserve_document=False)
     command = saved.feature_log[-1]
     assert command.op_kind == 'nanoparticle-attach-overhang'
     assert command.params['engine']['implementation_sha256'] == engine.IMPLEMENTATION
@@ -49,6 +67,13 @@ def test_archive_inventory_is_exact_and_unknown_pins_fail():
         engine.archive_files('0' * 64)
 
 
+def test_pre_constraint_move_engine_is_archived_without_rewriting_its_kernel():
+    files = engine.archive_files('c0fbbd9657db607eba37bf531b875f254bebb151392ebd29f8b44e62a14dee73')
+    assert len(files) == 73
+    assert b'check_motion_constraints' not in files['backend/core/nanoparticle_tether_move.py']
+    assert b"def move_tethered_nanoparticle" in files['backend/core/nanoparticle_tether_move.py']
+
+
 def test_archive_bytes_are_authenticated_before_materialization(tmp_path, monkeypatch):
     root = tmp_path / 'backend/engine_archives'; root.mkdir(parents=True)
     name = engine.ARCHIVES[engine.IMPLEMENTATION][0]
@@ -57,6 +82,35 @@ def test_archive_bytes_are_authenticated_before_materialization(tmp_path, monkey
     with pytest.raises(CommandContractError) as error:
         engine.archive_files(engine.IMPLEMENTATION)
     assert error.value.code == 'engine_mismatch'
+
+
+def test_pre_algebraic_start_archive_retains_manual_constraint_checks():
+    files = engine.archive_files('405c79c38da4dfbaad9dbaa8338a3529c827e32b4672e1393ce5dd8a5ec9df2f')
+    assert len(files) == 74
+    assert b'check_motion_constraints' in files['backend/core/nanoparticle_tether_move.py']
+    assert 'backend/core/nanoparticle_algebraic_start.py' not in files
+
+
+def test_pre_optimization_archive_retains_original_ranked_start_order():
+    files = engine.archive_files('61fa92c103eea60c77ebb3c99affa53f48619f8a169945c5adf4394cedfb3f90')
+    assert len(files) == 75
+    assert 'backend/core/nanoparticle_algebraic_start.py' in files
+    assert b'capsule-cheap-first-v1' not in files['backend/core/nanoparticle_distal_placement.py']
+    assert b'native_records' not in files['backend/core/nanoparticle_attachment_preparation.py']
+
+
+def test_pre_expanded_search_engine_retains_exact_bounded_placement():
+    files = engine.archive_files('a4fe0a0b11952d863d16e2758b0b7bb2bf15e511152be29d52004703cec8d301')
+    assert len(files) == 75
+    assert b'extended-two-tether' not in files['backend/core/nanoparticle_distal_placement.py']
+    assert b'max_nfev=min(iterations, 12)' in files['backend/core/nanoparticle_feasible_solver.py']
+
+
+def test_checkpoint_search_engine_keeps_its_original_profile_semantics():
+    files = engine.archive_files('2c925a029148a9755b1d1686e5dd5dbd72b16128e53fd4dbbd2cfdc8da877212')
+    assert len(files) == 75
+    assert b'extended-two-tether' in files['backend/core/nanoparticle_distal_placement.py']
+    assert b'search_mode' not in files['backend/api/part_np_fitting_commands.py']
 
 
 def test_isolated_archived_command_matches_native_recorded_result(saved_attachment):
@@ -136,8 +190,8 @@ def test_saved_plasmonic_history_replays_with_archived_fitting_dispatch(monkeypa
     from backend.core.part_history_contract import assess_part_history
     from backend.core import part_np_fitting_contract as contract
     from backend.api.part_proof_commands import execute_long, dependencies
-    design = Design.model_validate_json(read_plasmonic_input(engine.ROOT / 'workspace/Plasmonic_strain_gauge.nadoc'))
+    design = Design.model_validate_json(_read_saved_part())
     monkeypatch.setattr(contract, 'implementation_manifest', lambda: {'different_current_engine': True})
     proof = assess_part_history(design, execute=execute_long, dependencies=dependencies)
     assert proof['status'] == 'verified', proof
-    assert proof['checked_commands'] == 14
+    assert proof['checked_commands'] == len(design.feature_log)

@@ -113,13 +113,13 @@ export function simBeadIndex(k, beadCount, reversed) {
  * Checks customColors (strand.color overrides) before palette stapleColorMap.
  * Mirrors helix_renderer's nucColor priority order.
  */
-function xoverNucColor(nuc, stapleColorMap, customColors) {
+export function xoverNucColor(nuc, stapleColorMap, customColors) {
   if (!nuc.strand_id) return C_UNASSIGNED
   if (nuc.strand_type === 'scaffold') return C_SCAFFOLD_BACKBONE
   if (customColors?.[nuc.strand_id] != null) return customColors[nuc.strand_id]
   return stapleColorMap?.get(nuc.strand_id) ?? C_UNASSIGNED
 }
-function xoverSlabColor(nuc, stapleColorMap, customColors) {
+export function xoverSlabColor(nuc, stapleColorMap, customColors) {
   if (!nuc.strand_id) return C_UNASSIGNED
   if (nuc.strand_type === 'scaffold') return C_SCAFFOLD_SLAB
   if (customColors?.[nuc.strand_id] != null) return customColors[nuc.strand_id]

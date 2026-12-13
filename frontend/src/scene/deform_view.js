@@ -307,7 +307,7 @@ export function initDeformView(designRenderer, getBluntEnds, _getCrossoverMarker
       return
     }
     const nativeAlreadyBuilt = _currentT === 1 && !newState.unfoldActive && !newState.deformToolActive
-      && designRenderer.consumeNativePoseBatch?.(newState.currentGeometry)
+      && designRenderer.consumeNativePoseBatch?.(newState.currentGeometry, newState.currentDesign)
     _applyLerp(_currentT, nativeAlreadyBuilt)
     // If the unfold view is active, _applyLerp above will have reset helix positions
     // to straight 3D (because it ran asynchronously after the unfold subscription

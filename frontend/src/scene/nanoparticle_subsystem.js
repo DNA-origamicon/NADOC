@@ -1,5 +1,5 @@
 import { nanoparticleTetherModel, createNanoparticleTetherMotion } from './nanoparticle_tether_motion.js'
-import { getClusterDuplexTethers } from '../api/client.js'
+import { getNanoparticleMotionConstraints } from '../api/client.js'
 import { placementIntegrityFailure } from '../viewer/native_placement.js'
 import * as THREE from 'three'
 import { createMultiColorGlowLayer } from './glow_layer.js'
@@ -337,17 +337,13 @@ export function initNanoparticleSubsystem({ scene, store, controls, camera, canv
           tetherDesign = design; tetherParticle = id; tetherLoad = null
         }
         if (!tetherLoad) {
-          const clusters = versions.map(v => (design.cluster_transforms ?? []).find(c => c.overhang_duplex_driver_id === v.overhang_id))
-          tetherLoad = Promise.all(clusters.map(async c => {
-            if (!c?.id) throw new Error('Nanoparticle duplex cluster is missing.')
-            return [c.id, await getClusterDuplexTethers(c.id)]
-          })).then(entries => {
+          tetherLoad = getNanoparticleMotionConstraints(id).then(constraints => {
             if (store.getState().currentDesign !== design) {
               tetherLoad = null
               syncSelection(true)
               return
             }
-            const model = nanoparticleTetherModel(design, state.currentGeometry, id, new Map(entries))
+            const model = nanoparticleTetherModel(design, state.currentGeometry, id, constraints)
             movementConstraints.set(id, {mode:'tether_network',model,motion:createNanoparticleTetherMotion(model)})
             syncSelection(true)
           }).catch(error => {
@@ -373,7 +369,7 @@ export function initNanoparticleSubsystem({ scene, store, controls, camera, canv
         ? `Quantum dot · ${particle.quantum_dot?.product_name ?? ''}` : 'Gold nanosphere'} · ${id}`
       const hint = document.getElementById('mr-session-hint')
       if (hint) hint.textContent = movementConstraints.has(id)
-        ? 'Move the nanoparticle; rigid overhang duplexes follow through flexible root and conjugation tethers.'
+        ? 'Move the nanoparticle while preserving its existing attachments.'
         : 'Drag the nanoparticle gizmo. Press T or R to change mode.'
     } else if (gizmo.isAttached()) gizmo.cancel()
     if (!id || !meshes.has(id) || !moveActive) {
@@ -409,6 +405,14 @@ export function initNanoparticleSubsystem({ scene, store, controls, camera, canv
     const menu = document.createElement('div')
     menu.className = 'context-menu nanoparticle-context-menu'
     menu.style.cssText = `position:fixed;left:${event.clientX}px;top:${event.clientY}px;z-index:10000`
+    const particles = store.getState().currentDesign?.nanoparticles ?? []
+    const index = particles.findIndex(p => p.id === id)
+    const heading = document.createElement('div')
+    heading.className = 'nanoparticle-context-heading'
+    heading.textContent = index >= 0 ? `Nanoparticle ${index + 1}` : 'Nanoparticle'
+    heading.title = `Persistent ID: ${id}`
+    heading.style.cssText = 'padding:8px 16px;background:#23262b;color:#e6e6e6;font-weight:600;border-bottom:1px solid #484f58'
+    menu.appendChild(heading)
     let onOutside = null
     const dismiss = () => {
       menu.remove()
@@ -424,7 +428,7 @@ export function initNanoparticleSubsystem({ scene, store, controls, camera, canv
       button.onclick = async () => { if (disabled) return; dismiss(); await action() }
       menu.appendChild(button)
     }
-    const particle = store.getState().currentDesign?.nanoparticles?.find(p => p.id === id)
+    const particle = particles[index]
     const isDot = particle?.kind === 'quantum_dot'
     add(isDot ? 'Edit scene diameter…' : 'Edit diameter…', async () => {
       const current = particle?.diameter_nm

@@ -86,7 +86,13 @@ export function initNanoparticleAttach({ store, api, selectionController, notify
         selectionController.select({ kind: 'nanoparticle', id }); notify('Nanoparticle attached.')
         completed = true
       })
-      .catch(error => { failed = true; notify(error.message, { severity: 'error', duration: 8000 }) })
+      .catch(error => {
+        failed = true
+        const message = error.message?.includes('No collision-free placement was found within the bounded attachment solve')
+          ? 'Couldn’t find a collision-free attachment.'
+          : error.message
+        notify(message, { severity: 'error', duration: 8000 })
+      })
       .finally(() => {
         release(preparation); busy = false
         store.setState({ nanoparticleAttachmentStatus: { busy: false,

@@ -5,7 +5,6 @@ revision until one matching lease consumes it; no history proof is retained.
 """
 import multiprocessing
 import os
-import pickle
 from dataclasses import dataclass
 from multiprocessing.shared_memory import SharedMemory
 from threading import Lock, Timer
@@ -33,6 +32,7 @@ def _serve(connection, source=None, search_connections=()):
             # The result is discarded; each command still checks current code
             # and runtime identity and admits its own captured document.
             contract_defaults()
+            from backend.api.attachment_worker_gc import allocation_scope
             connection.send('ready')
             prepared_source = prepared_cache = prepared_token = prepared_np = None
             while True:
@@ -44,32 +44,37 @@ def _serve(connection, source=None, search_connections=()):
                     from backend.api.part_attachment_worker_preparation import read_source, prepare_source
                     _, token, name, size, nanoparticle_id = message
                     prepared_source = prepared_cache = prepared_token = prepared_np = None
-                    try:
-                        prepared_source = read_source(name, size)
-                        prepared_token, prepared_np = token, nanoparticle_id
+                    with allocation_scope():
                         try:
-                            prepared_cache = prepare_source(prepared_source, nanoparticle_id)
-                            detail = None if prepared_cache is not None else 'geometry_cache_unavailable'
+                            prepared_source, records = read_source(name, size, with_geometry=True)
+                            prepared_token, prepared_np = token, nanoparticle_id
+                            try:
+                                prepared_cache = prepare_source(prepared_source, nanoparticle_id, native_records=records)
+                                detail = None if prepared_cache is not None else 'geometry_cache_unavailable'
+                            except Exception as error:
+                                # A disposable geometry cache is not required to
+                                # execute the actual native command on this source.
+                                detail = str(error)[:2048]
+                            reply = ('prepared', token, prepared_cache is not None, detail,
+                                     bool(prepared_cache is not None and prepared_cache.geometry_reused))
                         except Exception as error:
-                            # A disposable geometry cache is not required to
-                            # execute the actual native command on this source.
-                            detail = str(error)[:2048]
-                        connection.send(('prepared', token, prepared_cache is not None, detail))
-                    except Exception as error:
-                        connection.send(('preparation-failed', token, str(error)[:2048]))
+                            reply = ('preparation-failed', token, str(error)[:2048])
+                        records = None
+                    connection.send(reply)
                     continue
                 lease, arguments, *prepared = message
                 # Only the private supervisor-owned pipe names these buffers.
-                try:
-                    if prepared:
-                        if prepared[0] != prepared_token or prepared_source is None:
-                            raise ValueError('Attachment lease has no matching prepared source')
-                        _evaluate_gold(*arguments, prepared_source=prepared_source,
-                                       prepared_cache=prepared_cache, prepared_np=prepared_np)
-                    else:
-                        _evaluate_gold(*arguments)
-                finally:
-                    prepared_source = prepared_cache = prepared_token = prepared_np = None
+                with allocation_scope():
+                    try:
+                        if prepared:
+                            if prepared[0] != prepared_token or prepared_source is None:
+                                raise ValueError('Attachment lease has no matching prepared source')
+                            _evaluate_gold(*arguments, prepared_source=prepared_source,
+                                           prepared_cache=prepared_cache, prepared_np=prepared_np)
+                        else:
+                            _evaluate_gold(*arguments)
+                    finally:
+                        prepared_source = prepared_cache = prepared_token = prepared_np = None
                 connection.send(('complete', lease))
     finally:
         connection.close()
@@ -91,6 +96,7 @@ class Prepared:
     preparation_buffer: object = None
     prepared: bool = False
     geometry_prepared: bool = False
+    geometry_reused: bool = False
     preparation_error: str | None = None
 
     def release_preparation_buffer(self):
@@ -107,6 +113,7 @@ class Prepared:
                 and message[1] == self.preparation_token):
             self.prepared = message[0] == 'prepared'
             self.geometry_prepared = self.prepared and message[2]
+            self.geometry_reused = bool(self.prepared and len(message) > 4 and message[4])
             self.preparation_error = message[3] if self.prepared else message[2]
             self.release_preparation_buffer()
             return True
@@ -115,7 +122,7 @@ class Prepared:
     def clear_capture(self):
         self.release_preparation_buffer()
         self.captured = self.source = self.policy_generation = self.preparation_token = None
-        self.prepared = self.geometry_prepared = False
+        self.prepared = self.geometry_prepared = self.geometry_reused = False
         self.preparation_error = None
 
     def close(self):
@@ -197,11 +204,11 @@ def _status(entry):
               'geometry' if pending else 'ready')
     return {'status': 'unavailable' if unavailable else 'ready' if available else 'warming',
             'worker_ready': entry.ready, 'source_prepared': entry.prepared,
-            'geometry_prepared': entry.geometry_prepared,
+            'geometry_prepared': entry.geometry_prepared, 'geometry_reused': entry.geometry_reused,
             'preparation_error': entry.preparation_error, 'readiness_reason': reason}
 
 
-def prepare(key, source=None, *, captured=None, expected_source=None, policy_generation=None):
+def prepare(key, source=None, *, captured=None, expected_source=None, policy_generation=None, native_records=None):
     """Reserve imports, optionally preparing one explicitly owned source copy.
 
     The legacy positional source argument is ignored. Only the owned host's
@@ -224,11 +231,9 @@ def prepare(key, source=None, *, captured=None, expected_source=None, policy_gen
             entry = _ensure_idle()
             entry.key, entry.token = key, str(uuid4())
             if captured is not None:
-                from backend.api.part_verification_worker import _BoundedInput
+                from backend.api.part_attachment_worker_preparation import encode_source
                 from backend.core.nanoparticle_limits import GOLD_JOB_INPUT_BYTES
-                stream = _BoundedInput(GOLD_JOB_INPUT_BYTES)
-                pickle.dump(captured, stream, protocol=pickle.HIGHEST_PROTOCOL)
-                payload = stream.getvalue()
+                payload = encode_source(captured, native_records=native_records, limit=GOLD_JOB_INPUT_BYTES)
                 entry.preparation_buffer = SharedMemory(create=True, size=len(payload))
                 entry.preparation_buffer.buf[:] = payload
                 entry.captured, entry.source = captured, ref(expected_source)

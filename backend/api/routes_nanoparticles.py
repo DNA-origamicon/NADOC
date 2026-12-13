@@ -28,6 +28,18 @@ router = APIRouter()
 OWNED_NP_APPLICATION_ENABLED = True
 
 
+@router.get('/design/nanoparticles/{nanoparticle_id}/motion-constraints')
+def nanoparticle_motion_constraints(nanoparticle_id: str):
+    from backend.core.nanoparticle_motion_constraints import motion_constraints
+    design = design_state.get_or_404()
+    if not any(p.id == nanoparticle_id for p in design.nanoparticles):
+        raise HTTPException(404, 'Nanoparticle not found.')
+    try:
+        return {'constraints': motion_constraints(design, nanoparticle_id)}
+    except ValueError as error:
+        raise HTTPException(422, str(error)) from error
+
+
 class StreptavidinRequest(BaseModel):
     coverage_reference: Optional[Literal["gold_2007", "gurtovenko_2019", "gold_2017"]] = None
     count_override: Optional[int] = Field(default=None, ge=1, le=1500)

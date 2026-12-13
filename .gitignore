@@ -122,6 +122,14 @@ runs/
 Literature/
 *.zip
 !backend/engine_archives/np-fitting-9e0cfc968b147.zip
+!backend/engine_archives/np-fitting-c0fbbd9657db.zip
+!backend/engine_archives/np-fitting-405c79c38da4.zip
+!backend/engine_archives/np-fitting-61fa92c103ee.zip
+!backend/engine_archives/np-fitting-a4fe0a0b1195.zip
+!backend/engine_archives/np-fitting-2c925a029148.zip
+!backend/engine_archives/duplex-relax-29d3d5f44e7e.zip
+!backend/engine_archives/biotin-210f2ec36e31.zip
+!backend/engine_archives/cpd-a4b440bc091c.zip
 *.tar.gz
 *.tgz
 

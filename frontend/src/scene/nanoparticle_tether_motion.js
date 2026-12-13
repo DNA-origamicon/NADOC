@@ -5,10 +5,10 @@ import { clusterMemberFilter } from './cluster_entries.js'
 import { nanoparticlePoseMatrix } from './nanoparticle_display.js'
 
 /** Adapt NP/duplex ownership to the SAME rigid-body network used by cluster Move/Rotate.
- * The host is fixed. Each duplex is a follower, with separate root and surface tethers.
+ * The host is fixed. Native root bonds, rigid links and graft joints retain their lengths.
  * No atom, strand, contour or cluster membership is authored by this adapter.
  */
-export function nanoparticleTetherModel(design, geometry, particleId, rootTethers) {
+export function nanoparticleTetherModel(design, geometry, particleId, constraints) {
   const particle = design.nanoparticles.find(p => p.id === particleId)
   const owner = design.nanoparticle_conjugations.find(c => c.nanoparticle_id === particleId)
   const versions = design.nanoparticle_connection_versions.filter(v => v.applied && v.nanoparticle_id === particleId)
@@ -18,11 +18,7 @@ export function nanoparticleTetherModel(design, geometry, particleId, rootTether
   const bodies = { [fixed]: {center:[0,0,0],radius:1,size:1},
     [driver]: {center:center.toArray(),radius:particle.diameter_nm/2,size:Math.max(1,particle.diameter_nm**3)} }
   const edges = [], links = []
-  const resolve = key => {
-    const hits=geometry.filter(n => n.helix_id===key.helix_id && n.bp_index===key.bp && n.direction===key.direction && !n.copy_k)
-    if(hits.length!==1) throw new Error('Nanoparticle tether endpoint is missing or ambiguous.')
-    return hits[0].backbone_position
-  }
+  const rigid = (a,b,pa,pb,contour) => edges.push({a,b,pa,pb,contour,rigid:true,tolerance_nm:1e-7})
   for(const version of versions) {
     const cluster=design.cluster_transforms.find(c=>c.overhang_duplex_driver_id===version.overhang_id)
     const record=owner.surface_strands.find(r=>r.strand_id===version.strand_id)
@@ -31,13 +27,15 @@ export function nanoparticleTetherModel(design, geometry, particleId, rootTether
     if(!points.length) throw new Error('Nanoparticle duplex geometry is missing.')
     const origin=points.reduce((v,p)=>v.add(new Vector3(...p)),new Vector3()).divideScalar(points.length)
     bodies[cluster.id]={center:origin.toArray(),size:points.length,radius:Math.max(1,...points.map(p=>origin.distanceTo(new Vector3(...p))))}
-    const tethers=rootTethers.get(cluster.id)
-    if(!tethers?.length) throw new Error('Nanoparticle overhang has no resolved host tether.')
-    for(const t of tethers) edges.push({a:fixed,b:cluster.id,pa:resolve(t.fixed),pb:resolve(t.moving),contour:t.contour_nm})
-    const terminal=geometry.find(n=>n.strand_id===record.strand_id && (owner.attach_end==='3p'?n.is_three_prime:n.is_five_prime))
-    if(!terminal) throw new Error('Nanoparticle conjugate endpoint is missing.')
-    const surface=new Vector3(...record.site_local).multiplyScalar(particle.diameter_nm/2).applyMatrix4(matrix)
-    edges.push({a:driver,b:cluster.id,pa:surface.toArray(),pb:terminal.backbone_position,contour:owner.spacer_nm})
+    const constraint=constraints.find(c=>c.overhang_id===version.overhang_id)
+    if(!constraint) throw new Error('Nanoparticle overhang has no resolved native movement constraints.')
+    rigid(fixed,cluster.id,constraint.root_nm,constraint.joint_nm,constraint.radius_nm)
+    for(const bond of constraint.root_bonds)
+      rigid(fixed,cluster.id,bond.fixed_nm,bond.moving_nm,bond.length_nm)
+    const joint=new Vector3(...constraint.local_joint_nm).applyMatrix4(matrix)
+    if(joint.distanceTo(new Vector3(...constraint.joint_nm))>3e-6)
+      throw new Error('An existing attachment is separated from its graft. Reattach it before moving.')
+    rigid(driver,cluster.id,joint.toArray(),constraint.joint_nm,0)
     links.push({id:cluster.id,overhangId:version.overhang_id,strandId:version.strand_id,cluster,origin:origin.toArray()})
   }
   const freeHelices=new Set(owner.surface_strands.filter(r=>!r.bound_overhang_id).map(r=>`static:${r.helix_id}`))

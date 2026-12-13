@@ -2702,7 +2702,7 @@ export function initSelectionManager(canvas, camera, designRenderer, opts = {}) 
     // Radioactive glow — unified with single-strand selection glow
     _setSelectionGlow([..._multiEntries, ..._xoverGlow])
     // In cylinder LOD, highlight the selected cylinders.
-    if (designRenderer.getCylinderMesh()?.visible) {
+    if ((designRenderer.getCylinderPickTargets?.() ?? [{ mesh: designRenderer.getCylinderMesh() }]).some(t => t.mesh?.visible)) {
       designRenderer.highlightCylinderStrands(strandIds)
     }
   }
@@ -3671,7 +3671,7 @@ export function initSelectionManager(canvas, camera, designRenderer, opts = {}) 
         if (stype === 'scaffold' && !st.scaffold) continue
         if (stype !== 'scaffold' && !st.staples)  continue
         const nuc = { helix_id: dom.helixId, strand_id: dom.strandId, domain_index: dom.domainIndex }
-        if (!record(nuc, boundsFor({ instMesh: cylMesh, id: dom.cylIdx }))) continue
+        if (!record(nuc, boundsFor({ instMesh: dom.instMesh ?? cylMesh, id: dom.cylIdx }))) continue
         // Cluster level resolves the whole cluster below; strand level takes the strand.
         if (useCluster) {
           clusterHitNucs.push({ helix_id: dom.helixId, strand_id: dom.strandId, domain_index: dom.domainIndex })
@@ -4338,26 +4338,26 @@ export function initSelectionManager(canvas, camera, designRenderer, opts = {}) 
       const ovhgCyl   = designRenderer.getOverhangCylinderMesh?.()
       const ovhgFullCyl = designRenderer.getOverhangFullCylinderMesh?.()
       const bridgeCyl = designRenderer.getLinkerBridgeCylinderMesh?.()
-      const cylTargets = [cylMesh, ovhgCyl, ovhgFullCyl, bridgeCyl].filter(m => m?.visible)
+      const targets = designRenderer.getCylinderPickTargets?.() ?? [
+        { mesh: cylMesh, kind: 'domain', domainAt: id => designRenderer.getCylinderDomainAt(id) },
+        { mesh: ovhgCyl, kind: 'domain', domainAt: id => designRenderer.getOverhangCylinderDomainAt(id) },
+        { mesh: ovhgFullCyl, kind: 'domain', domainAt: id => designRenderer.getOverhangFullCylinderDomainAt(id) },
+        { mesh: bridgeCyl, kind: 'bridge', domainAt: id => designRenderer.getLinkerBridgeCylinderAt(id) },
+      ]
+      const targetByMesh = new Map(targets.map(t => [t.mesh, t]))
+      const cylTargets = targets.map(t => t.mesh).filter(m => m?.visible)
       if (cylTargets.length) {
         const cylHit0 = raycaster.intersectObjects(cylTargets).find(hit => {
-          if (hit.object === bridgeCyl) {
-            return !_isHiddenReferenceStrand(
-              designRenderer.getLinkerBridgeCylinderAt(hit.instanceId)?.strandId)
-          }
-          const dom = hit.object === ovhgCyl
-            ? designRenderer.getOverhangCylinderDomainAt(hit.instanceId)
-            : hit.object === ovhgFullCyl
-              ? designRenderer.getOverhangFullCylinderDomainAt(hit.instanceId)
-              : designRenderer.getCylinderDomainAt(hit.instanceId)
+          const dom = targetByMesh.get(hit.object)?.domainAt(hit.instanceId)
           return dom && !_isHiddenReferenceStrand(dom.strandId)
         })
         if (cylHit0 != null) {
           // ds-linker bridge cylinder → select the BRIDGE domain (route via a bead
           // ON the bridge helix so drill/right-click target the bridge, independent
           // of the linker's binding domains). ss linker (no beads) → strand select.
-          if (cylHit0.object === bridgeCyl) {
-            const br = designRenderer.getLinkerBridgeCylinderAt(cylHit0.instanceId)
+          const target = targetByMesh.get(cylHit0.object)
+          if (target.kind === 'bridge') {
+            const br = target.domainAt(cylHit0.instanceId)
             if (br?.strandId && selectableTypes.staples) {
               const rep = backboneEntries.find(e =>
                 e.nuc.strand_id === br.strandId && e.nuc.helix_id === br.bridgeHelixId)
@@ -4368,12 +4368,7 @@ export function initSelectionManager(canvas, camera, designRenderer, opts = {}) 
               return
             }
           }
-          const dom = cylHit0.object === bridgeCyl ? null
-            : cylHit0.object === ovhgCyl
-              ? designRenderer.getOverhangCylinderDomainAt(cylHit0.instanceId)
-              : cylHit0.object === ovhgFullCyl
-                ? designRenderer.getOverhangFullCylinderDomainAt(cylHit0.instanceId)
-                : designRenderer.getCylinderDomainAt(cylHit0.instanceId)
+          const dom = target.kind === 'bridge' ? null : target.domainAt(cylHit0.instanceId)
           if (dom?.strandId) {
             const design = store.getState().currentDesign
             const strand = design?.strands?.find(s => s.id === dom.strandId)

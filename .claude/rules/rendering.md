@@ -4,6 +4,8 @@ description: The CG design render pipeline — design_renderer (store-aware) →
 paths:
   - "frontend/src/scene/design_renderer.js"
   - "frontend/src/scene/helix_renderer.js"
+  - "frontend/src/scene/helix_controller_registry.js"
+  - "frontend/src/scene/cross_helix_inventory.js"
   - "frontend/src/scene/helix_renderer/**"
   - "frontend/src/scene/glow_layer.js"
   - "frontend/src/scene/domain_ends.js"
@@ -14,6 +16,22 @@ paths:
 ---
 
 # rendering
+
+**December 12, 2026 ownership update:** `design_renderer` exposes a stable
+`helix_controller_registry` over disjoint raw controllers. Scoped structural
+changes retire affected instances and replace their owners permanently; there is
+no idle full-scene consolidation. Retained entries keep their meshes and buffers,
+and retired entry references cannot write. Deformation uses a native-pose receipt
+bound to both the current design and geometry. All later view operations reach
+every live owner. Cylinder instance IDs are mesh-local: picking must use
+`cylinderPickTargets()` and resolve against the hit mesh; domain data carries its
+own `instMesh`. Shared boundary arcs use full strand order, and extra-base frames
+rebind to native endpoints. Position operations invalidate cached raycast bounds;
+selection scale changes conservatively expand them. Full rebuild remains the
+safe fallback for unsupported topology/preview/simulation changes. Runtime Three
+mesh tests and isolated native app verification now cover these contracts;
+the July/August coverage inventory below is historical. See
+`memory/project_nanoparticles.md` for the current validation/evidence record.
 
 **Scope.** The coarse-grained *design* render pipeline: how a `Design` + geometry array becomes
 Three.js objects. ~10.4k LOC across 9 files, **23 unit tests** (see Coverage — it is worse than

@@ -85,40 +85,22 @@ describe('structural partial reconciliation', () => {
     expect(body).toContain("reason: 'flexible-mesh-membership-changed'")
   })
 
-  it('bounds the overlay fast path and preserves a full-rebuild fallback', () => {
+  it('keeps conservative connection and simulation guards on structural patches', () => {
     const body = functionBody(SRC, '_tryStructuralOverlay')
-    expect(body).not.toBeNull()
-    expect(body).toContain('realIds.length > 12')
     expect(body).toContain('sameCrossoverTopology')
     expect(body).toContain('sameForcedLigationTopology')
-    expect(body).toContain('currentDesign?.deformations')
-    expect(body).toContain('_detailLevel === 1')
-    expect(body).toContain('_detailLevel === 2')
-    expect(body).toContain('_crossoverChangesAreLocal')
-    expect(body).toContain('representation_overrides')
-    expect(body).toContain('return false')
+    expect(body).toContain('displayGeometry.simulated')
   })
 
-  it('renders only the changed geometry and schedules authoritative consolidation', () => {
+  it('has no delayed consolidation of structural patches', () => {
     const body = functionBody(SRC, '_tryStructuralOverlay')
     expect(body).toContain('changedSet.has(n.helix_id)')
-    expect(body).toContain('buildHelixObjects')
-    expect(body).toContain("markOperationTiming('structural-partial-render'")
-    expect(body).toContain('requestIdleCallback')
-    expect(body).toContain('_rebuild(newGeo, fullDesign')
+    expect(body).toContain('replaceHelices')
+    expect(body).not.toContain('setTimeout')
+    expect(body).not.toContain('requestIdleCallback')
+    expect(body).not.toContain('_rebuild(')
   })
 
-  it('keeps original domain ordinals for organizational styling by declining the filtered-domain overlay', () => {
-    const body = functionBody(SRC, '_tryStructuralOverlay')
-    const guard = body.indexOf('if (hasOrganization(newState.currentDesign)) return false')
-    expect(guard).toBeGreaterThan(-1)
-    expect(guard).toBeLessThan(body.indexOf('const patchDesign'))
-  })
-
-  it('disposes an overlay before every global scene rebuild', () => {
-    const body = functionBody(SRC, '_rebuild')
-    expect(body).toContain('_clearStructuralOverlay()')
-  })
 })
 
 // ── Cluster display (colour + opacity) ────────────────────────────────────────
@@ -270,7 +252,7 @@ describe('helix-axis visibility survives rebuilds', () => {
   // to native exports (ISSUE-284: 241 versus 7 meshes).
   it('records the requested visibility and re-applies it to each new controller', () => {
     expect(SRC).toMatch(/setAxisArrowsVisible\(visible\)\s*\{[\s\S]*?_axisArrowsVisible = !!visible[\s\S]*?_helixCtrl\?\.setAxisArrowsVisible\(_axisArrowsVisible\)/)
-    const build = SRC.indexOf('_helixCtrl = displayGeometry.observe(buildHelixObjects(')
+    const build = SRC.indexOf('_helixCtrl = displayGeometry.observe(createHelixControllerRegistry(buildHelixObjects(')
     const reapply = SRC.indexOf('if (!_axisArrowsVisible) _helixCtrl.setAxisArrowsVisible(false)')
     expect(build).toBeGreaterThan(0)
     expect(reapply).toBeGreaterThan(build)

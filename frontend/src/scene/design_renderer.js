@@ -1,5 +1,5 @@
 import { createDisplayGeometry } from './display_geometry.js'
-import { structuralEntryOwnership } from './structural_entry_ownership.js'
+import { createHelixControllerRegistry } from './helix_controller_registry.js'
 import { retireAfterReplacementDraw } from './retire_render_resources.js'
 import { strandDisplayOverrides } from './strand_representation.js'
 import { createClusterSelection } from './selection_tint.js'
@@ -18,20 +18,19 @@ import { createClusterSelection } from './selection_tint.js'
 
 import * as THREE from 'three'
 import { createCpdSlabBonds } from './cpd_slab_bonds.js'
-import { buildHelixObjects } from './helix_renderer.js'
+import { buildHelixObjects, buildPartialConnectionInventory } from './helix_renderer.js'
 import { resolveRepOverrides } from './representation_overrides.js'
-import { buildCrossoverConnections, updateExtraBaseInstances, setExtraBaseInstanceFromSim, simBeadIndex, partitionExtraBaseUpdates, setExtraBaseConnectors, setExtraBaseSlabConnectors, hideExtraBaseConnectors, extraBaseConnectorScalarColors } from './crossover_connections.js'
+import { buildCrossoverConnections, updateExtraBaseInstances, setExtraBaseInstanceFromSim, simBeadIndex, partitionExtraBaseUpdates, setExtraBaseConnectors, setExtraBaseSlabConnectors, hideExtraBaseConnectors, extraBaseConnectorScalarColors, domainEndKeys, extraBaseOrderReversed, xoverNucColor, xoverSlabColor } from './crossover_connections.js'
 import { buildCrossoverExtraPlacements, crossoverControlPoint as arcControlPoint } from './crossover_extra_placement.js'
 import { auditRenderedBonds, inventoryRenderedElements } from './render_bond_audit.js'
 import { createGlowLayer, createMultiColorGlowLayer } from './glow_layer.js'
 import { createPiercingMarkers } from './piercing_markers.js'
 import { clusterAlphaForNuc, clusterAlphaKeys, clusterDisplaySignature } from './cluster_entries.js'
-import { hasOrganization } from './part_group_display.js'
 import { buildClusterColorLookup } from './helix_renderer/palette.js'
 import { installInstanceAlpha, setInstanceAlpha } from './instance_alpha.js'
 import { markOperationTiming, finishOperationAfterRender } from '../perf/operation_timing.js'
 import { designRebuildAwaitingGeometry } from './design_render_readiness.js'
-import { sameConnectionTopology, sameCrossoverTopology, sameForcedLigationTopology, sameStrandJunctionTopology } from './connection_topology.js'
+import { sameConnectionTopology, sameCrossoverTopology, sameForcedLigationTopology } from './connection_topology.js'
 
 /**
  * Initialise the design renderer.
@@ -260,7 +259,7 @@ export function initDesignRenderer(scene, storeRef, { addFrameCallback, removeFr
    * @param {string} mode
    * @param {object} [design]  required for 'cluster'; defaults to the store's design
    */
-  function _applyXoverColoring(mode, design = null) {
+  function _applyXoverColoring(mode, design = null, arcs = _xoverArcData) {
     if (!_xoverArcData || !_xoverBeadsMesh || !_xoverSlabsMesh) return
     const _col = new THREE.Color()
     const ovhgOnly = (mode === 'overhang-only')
@@ -268,7 +267,7 @@ export function initDesignRenderer(scene, storeRef, { addFrameCallback, removeFr
     const clusterColorFn = (mode === 'cluster')
       ? buildClusterColorLookup(design ?? storeRef.getState().currentDesign)
       : null
-    for (const ad of _xoverArcData) {
+    for (const ad of arcs) {
       const isOvhg = (ad.nucA?.overhang_id != null) || (ad.nucB?.overhang_id != null)
       const cc = clusterColorFn
         ? (clusterColorFn(ad.nucA) ?? clusterColorFn(ad.nucB))
@@ -531,25 +530,6 @@ export function initDesignRenderer(scene, storeRef, { addFrameCallback, removeFr
   let _rebuildSerial = 0
   let _lastRebuildStack = null
   let _nativePoseBatch = null
-  let _structuralOverlay = null
-  let _structuralConsolidateTimer = null
-
-  function _clearStructuralOverlay({ restoreBase = false } = {}) {
-    if (_structuralConsolidateTimer !== null) {
-      clearTimeout(_structuralConsolidateTimer)
-      _structuralConsolidateTimer = null
-    }
-    if (!_structuralOverlay) return
-    _structuralOverlay.ctrl.root.removeFromParent()
-    _disposeRoot(_structuralOverlay.ctrl.root)
-    if (restoreBase && _helixCtrl) {
-      _helixCtrl.setHiddenNucs(_hiddenNucKeys)
-      _helixCtrl.setStructuralHelicesSuppressed?.(new Set())
-    }
-    _structuralOverlay = null
-    if (restoreBase) displayGeometry.bind(_helixCtrl?.backboneEntries)
-  }
-
   // Re-apply the capture-strand highlight glow after a rebuild (glow layers are cleared on
   // every rebuild).  Glows the injected cap<i> backbone beads; a no-op when off/absent.
   function _applyCaptureGlow() {
@@ -566,7 +546,6 @@ export function initDesignRenderer(scene, storeRef, { addFrameCallback, removeFr
     _releaseRetiredRoot = null
     let retiredRoot = null
     simulationGeometry = geometry; simulationDesign = design
-    _clearStructuralOverlay()
     markOperationTiming('scene-rebuild-start', { nucleotides: geometry?.length ?? 0 })
     _rebuildSerial++
     _lastRebuildStack = new Error('design renderer rebuild').stack
@@ -641,7 +620,7 @@ export function initDesignRenderer(scene, storeRef, { addFrameCallback, removeFr
     // Colour the capture strands (cyan by default) so they read as a distinct set.
     if (_extraNucs.length && _extraColor) for (const n of _extraNucs) _eff[n.strand_id] = _extraColor
     displayGeometry.beginGeneration(geometry)
-    _helixCtrl = displayGeometry.observe(buildHelixObjects(geometry, design, displayGeometry.root, _eff, loopStrandIds ?? [], helixAxes))
+    _helixCtrl = displayGeometry.observe(createHelixControllerRegistry(buildHelixObjects(geometry, design, displayGeometry.root, _eff, loopStrandIds ?? [], helixAxes)))
     displayGeometry.bind(_helixCtrl.backboneEntries)
     displayGeometry.bind(_helixCtrl.getFluoroEntries?.())
     markOperationTiming('helix-meshes-built')
@@ -788,6 +767,12 @@ export function initDesignRenderer(scene, storeRef, { addFrameCallback, removeFr
   //   • a ghost/preview root is active (too complex to patch safely)
   //   • _helixCtrl is null (first load or after clear)
 
+  function _recordNativePoseBatch(state) {
+    const batch = { geometry: state.currentGeometry, design: state.currentDesign }
+    _nativePoseBatch = batch
+    queueMicrotask(() => { if (_nativePoseBatch === batch) _nativePoseBatch = null })
+  }
+
   function _countHelixNucs(geo, helixId) {
     let c = 0
     for (const n of geo) { if (n.helix_id === helixId) c++ }
@@ -823,9 +808,6 @@ export function initDesignRenderer(scene, storeRef, { addFrameCallback, removeFr
   }
 
   function _tryPatchInPlace(changedHelixIds, newGeo, prevGeo, newState, prevHelixAxes) {
-    // The base controller no longer owns every visible entry while an overlay
-    // exists. A second edit must consolidate until persistent chunk updates land.
-    if (_structuralOverlay) return false
     if (!_helixCtrl || _ghostOpacity !== null) {
       markOperationTiming('partial-patch-rejected', { reason: !_helixCtrl ? 'no-controller' : 'ghost-active' })
       return false
@@ -864,7 +846,7 @@ export function initDesignRenderer(scene, storeRef, { addFrameCallback, removeFr
 
     // 2. Check that no nuc flips a mesh-membership field. Flexible-segment
     //    classification removes/adds a nucleotide from the rigid meshes, so it
-    //    must use the structural overlay path rather than a matrix-only patch.
+    //    must use a structural replacement rather than a matrix-only patch.
     //    is_five_prime: sphere↔cube mesh-type change needs full rebuild.
     //    is_three_prime: a new strand terminal means cone topology changed
     //    (a nick was placed), requiring a full rebuild to re-sort strands
@@ -884,11 +866,11 @@ export function initDesignRenderer(scene, storeRef, { addFrameCallback, removeFr
         return false
       }
       const existing = _helixCtrl.lookupEntry(key)
-      if (existing && existing.nuc.is_five_prime !== !!nuc.is_five_prime) {
+      if (existing && !!existing.nuc.is_five_prime !== !!nuc.is_five_prime) {
         markOperationTiming('partial-patch-rejected', { reason: 'five-prime-mesh-changed', helixId: nuc.helix_id })
         return false
       }
-      if (existing && existing.nuc.is_three_prime !== !!nuc.is_three_prime) {
+      if (existing && !!existing.nuc.is_three_prime !== !!nuc.is_three_prime) {
         markOperationTiming('partial-patch-rejected', { reason: 'three-prime-mesh-changed', helixId: nuc.helix_id })
         return false
       }
@@ -906,135 +888,88 @@ export function initDesignRenderer(scene, storeRef, { addFrameCallback, removeFr
     return true
   }
 
-  function _crossoverChangesAreLocal(a, b, changedHelixSet) {
-    const sig = (x) => JSON.stringify([
-      x.half_a?.helix_id, x.half_a?.index, x.half_a?.strand,
-      x.half_b?.helix_id, x.half_b?.index, x.half_b?.strand, x.extra_bases,
-    ])
-    const am = new Map((a?.crossovers ?? []).map(x => [x.id, x]))
-    const bm = new Map((b?.crossovers ?? []).map(x => [x.id, x]))
-    for (const id of new Set([...am.keys(), ...bm.keys()])) {
-      const x = am.get(id), y = bm.get(id)
-      if (x && y && sig(x) === sig(y)) continue
-      for (const xo of [x, y]) {
-        if (!xo) continue
-        if (!changedHelixSet.has(xo.half_a?.helix_id) ||
-            !changedHelixSet.has(xo.half_b?.helix_id)) return false
-      }
-    }
-    return true
-  }
-
-  /** Render a small topology-changing partial response without rebuilding the
-   * fixed-capacity whole-design InstancedMeshes. The old affected helices are
-   * suppressed and a compact authoritative controller is layered over them.
-   * A delayed idle consolidation restores the single-controller steady state.
+  /** Replace only affected helix inventories. Controllers retain disjoint live
+   * entries permanently; there is no idle consolidation or later full rebuild.
    */
-  function _tryStructuralOverlay(changedHelixIds, newGeo, prevState, newState, coverageChanged = false) {
-    if (!_helixCtrl || _structuralOverlay || _ghostOpacity !== null || displayGeometry.simulated) return false
-    // The partial strand projection below renumbers domains. Organizational
-    // membership uses original ordinals, so use the complete rebuild for it.
-    if (hasOrganization(newState.currentDesign)) return false
-    const realIds = changedHelixIds.filter(id => !id.startsWith('__'))
-    if (!realIds.length || realIds.length > 12) return false
-    const realSet = new Set(realIds)
-    const sameCrossovers = sameCrossoverTopology(prevState.currentDesign, newState.currentDesign)
-    // This overlay replaces helix meshes but not unfold_view's persistent arc
-    // group. Force-ligation edits therefore require the full rebuild path.
-    if (!sameForcedLigationTopology(prevState.currentDesign, newState.currentDesign)) return false
-    if (!sameStrandJunctionTopology(prevState.currentDesign, newState.currentDesign)) return false
-    // Full/bead representations retain the conservative original contract.
-    // In cylinder LOD, crossover cones are not visible and whole-helix cylinder
-    // instances can be suppressed safely, so local crossover/scaffold changes
-    // remain eligible for the six-helix overlay used by Voltron Connect.
-    if (_detailLevel !== 2 && (coverageChanged || !sameCrossovers)) return false
-    if (_detailLevel === 2 && !sameCrossovers && !_crossoverChangesAreLocal(
-      prevState.currentDesign, newState.currentDesign, realSet)) return false
-    if ((newState.currentDesign?.deformations ?? []).length) return false
-    // The overlay suppresses resident bead/slab/axis instances. Cylinder and
-    // mixed-representation buffers have independent visibility channels, so
-    // retain the full rebuild whenever either is currently in use.
-    if (_detailLevel === 1) return false
-    if ((newState.currentDesign?.representation_overrides ?? []).length) return false
-
+  function _tryStructuralOverlay(changedHelixIds, newGeo, prevState, newState) {
+    if (!_helixCtrl || _ghostOpacity !== null || displayGeometry.simulated || _previewHelices.size) {
+      markOperationTiming('structural-patch-rejected', { reason: 'display-ownership',
+        controller: !!_helixCtrl, ghost: _ghostOpacity, simulated: displayGeometry.simulated, previews: _previewHelices.size })
+      return false
+    }
     const changedSet = new Set(changedHelixIds)
+    const fullDesign = newState.currentDesign
+    const reject = (reason, data = {}) => {
+      markOperationTiming('structural-patch-rejected', { reason, ...data })
+      return false
+    }
+    if (!sameCrossoverTopology(prevState.currentDesign, fullDesign)) return reject('crossovers')
+    if (!sameForcedLigationTopology(prevState.currentDesign, fullDesign)) return reject('forced-ligations')
+    markOperationTiming('structural-partial-start', { helices: changedSet.size })
     const patchGeometry = newGeo.filter(n => changedSet.has(n.helix_id))
     if (!patchGeometry.length) return false
-    const fullDesign = newState.currentDesign
-    const patchDesign = {
-      ...fullDesign,
-      helices: (fullDesign.helices ?? []).filter(h => realSet.has(h.id)),
-      strands: (fullDesign.strands ?? []).map(s => ({
-        ...s, domains: (s.domains ?? []).filter(d => realSet.has(d.helix_id)),
-      })).filter(s => s.domains.length),
-      cluster_transforms: (fullDesign.cluster_transforms ?? []).map(c => ({
-        ...c, helix_ids: (c.helix_ids ?? []).filter(id => realSet.has(id)),
-      })).filter(c => c.helix_ids.length),
-    }
-    const patchAxes = {}
-    for (const id of realIds) {
-      const axis = newState.currentHelixAxes?.[id]
-      if (axis) patchAxes[id] = axis
-    }
+    const patchAxes = Object.fromEntries(Object.entries(newState.currentHelixAxes ?? {}).filter(([id]) => changedSet.has(id)))
     const customColors = _effectiveColors(newState.strandColors, newState.strandGroups)
-
-    // Hide resident instances before adding the authoritative replacement.
-    _helixCtrl.setHiddenNucs(new Set([
-      ..._hiddenNucKeys, ...changedHelixIds.map(id => `h:${id}`),
-    ]))
-    _helixCtrl.setStructuralHelicesSuppressed?.(realSet)
-    const ctrl = displayGeometry.observe(buildHelixObjects(
-      patchGeometry, patchDesign, displayGeometry.root, customColors,
-      newState.loopStrandIds ?? [], patchAxes,
-    ))
-    displayGeometry.replaceHelices(changedSet, patchGeometry,
-      [...ctrl.backboneEntries, ...(ctrl.getFluoroEntries?.() ?? [])])
-    if (_currentMode !== 'normal') ctrl.setMode(_currentMode)
-    ctrl.setDetailLevel(_detailLevel)
-    if (_slabThickness !== 0.06) ctrl.setSlabThickness(_slabThickness)
-    if (newState.staplesHidden) ctrl.setStapleVisibility(false)
-    if (newState.isolatedStrandId) ctrl.setIsolatedStrand(newState.isolatedStrandId)
-    if (_hiddenNucKeys.size) ctrl.setHiddenNucs(_hiddenNucKeys)
-    if (_clusterAlphaKeys.size) ctrl.setClusterAlphas(_clusterAlphaKeys)
-    const referenceIds = new Set(
-      (fullDesign.strands ?? []).filter(s => s.is_reference).map(s => s.id))
-    if (referenceIds.size) {
-      ctrl.setReferenceStrands(referenceIds)
-      ctrl.setReferenceHidden(
-        newState.showReferenceGeometry === false || newState.simulationTabActive === true)
-    }
-    const { columnRep } = resolveRepOverrides(fullDesign)
-    ctrl.applyRepOverrides(columnRep)
-    if (newState.coloringMode && newState.coloringMode !== 'strand') {
-      ctrl.applyColoring(
-        newState.coloringMode, fullDesign, customColors,
-        new Set(newState.loopStrandIds ?? []),
-      )
-    }
-    if (!_designVisible) ctrl.root.visible = false
-    _structuralOverlay = { ctrl, geometry: newGeo, design: fullDesign, helixIds: realSet, changedSet,
-      entries: structuralEntryOwnership(_helixCtrl, ctrl, changedSet) }
-    markOperationTiming('structural-partial-render', {
-      helices: realIds.length, nucleotides: patchGeometry.length,
-    })
-
-    // Consolidate only after the immediate interaction and its paint have had
-    // time to finish. A newer store update cancels this through _rebuild.
-    _structuralConsolidateTimer = setTimeout(() => {
-      _structuralConsolidateTimer = null
-      if (!_structuralOverlay) return
-      const st = storeRef.getState()
-      if (st.currentGeometry !== newGeo || st.currentDesign !== fullDesign) return
-      const run = () => {
-        if (!_structuralOverlay) return
-        const latest = storeRef.getState()
-        if (latest.currentGeometry === newGeo && latest.currentDesign === fullDesign) {
-          _rebuild(newGeo, fullDesign, latest.currentHelixAxes)
-        }
+    const inventory = buildPartialConnectionInventory(newGeo, fullDesign, changedSet, customColors, newState.loopStrandIds ?? [])
+    if (inventory.ordinaryBoundary) return reject('ordinary-backbone-boundary')
+    const affectedInserts = (_xoverArcData ?? []).filter(ad =>
+      changedSet.has(ad.nucA.helix_id) || changedSet.has(ad.nucB.helix_id))
+    const siteKey = n => `${n.helix_id}:${n.bp_index}:${n.direction}`
+    const patchByKey = new Map(patchGeometry.map(n => [siteKey(n), n]))
+    const insertOwners = affectedInserts.map(ad => ({ ad,
+      a: changedSet.has(ad.nucA.helix_id) ? patchByKey.get(siteKey(ad.nucA)) : ad.nucA,
+      b: changedSet.has(ad.nucB.helix_id) ? patchByKey.get(siteKey(ad.nucB)) : ad.nucB,
+    }))
+    if (insertOwners.some(({ a, b }) => !a || !b)) return reject('missing-insert-endpoint')
+    const ctrl = buildHelixObjects(patchGeometry, fullDesign, new THREE.Group(), customColors,
+      newState.loopStrandIds ?? [], patchAxes, 'full', { helixIds: changedSet, backbonePairs: inventory.pairs })
+    // Configure before relinquishing any old owner.
+    try {
+      if (_currentMode !== 'normal') ctrl.setMode(_currentMode)
+      ctrl.setDetailLevel(_detailLevel)
+      if (!_axisArrowsVisible) ctrl.setAxisArrowsVisible(false)
+      if (_slabThickness !== 0.06) ctrl.setSlabThickness(_slabThickness)
+      if (newState.staplesHidden) ctrl.setStapleVisibility(false)
+      if (newState.isolatedStrandId) ctrl.setIsolatedStrand(newState.isolatedStrandId)
+      if (_hiddenNucKeys.size) ctrl.setHiddenNucs(_hiddenNucKeys)
+      if (_clusterAlphaKeys.size) ctrl.setClusterAlphas(_clusterAlphaKeys)
+      const referenceIds = new Set((fullDesign.strands ?? []).filter(s => s.is_reference).map(s => s.id))
+      if (referenceIds.size) {
+        ctrl.setReferenceStrands(referenceIds)
+        ctrl.setReferenceHidden(newState.showReferenceGeometry === false || newState.simulationTabActive === true)
       }
-      const idle = globalThis.requestIdleCallback
-      if (idle) idle(run, { timeout: 2500 }); else setTimeout(run, 0)
-    }, 750)
+      const { columnRep } = resolveRepOverrides(fullDesign)
+      if (columnRep.size) ctrl.applyRepOverrides(columnRep)
+      if (newState.coloringMode && newState.coloringMode !== 'strand') {
+        ctrl.applyColoring(newState.coloringMode, fullDesign, customColors, new Set(newState.loopStrandIds ?? []))
+      }
+    } catch (error) { _disposeRoot(ctrl.root); throw error }
+    displayGeometry.transaction('structural-patch', () => {
+      _helixCtrl.replaceHelices(changedSet, ctrl, _disposeRoot, inventory.connections)
+      if (insertOwners.length) {
+        const ends = domainEndKeys(fullDesign), palette = _helixCtrl.getPaletteColors()
+        for (const { ad, a, b } of insertOwners) {
+          ad.nucA = a; ad.nucB = b
+          ad.pointA.fromArray(a.backbone_position); ad.pointB.fromArray(b.backbone_position)
+          ad.avgAx.fromArray(a.axis_tangent).add(new THREE.Vector3(...b.axis_tangent)).normalize()
+          ad.cornerGeometry = { get: k => (a.corner_inserts?.[ad.xoId] ?? b.corner_inserts?.[ad.xoId])?.[k] }
+          ad.simReversed = extraBaseOrderReversed({ half_a: {
+            helix_id: a.helix_id, index: a.bp_index, strand: a.direction,
+          } }, ends)
+          ad.beadBaseColor = xoverNucColor(a, palette, customColors)
+          ad.slabBaseColor = xoverSlabColor(a, palette, customColors)
+          arcControlPoint(ad.pointA, ad.pointB, a, b, _clusterXoverCtrl, ad.bowDir)
+        }
+        _applyXoverColoring(newState.coloringMode || 'strand', fullDesign, affectedInserts)
+      }
+      displayGeometry.replaceHelices(changedSet, patchGeometry,
+        [...ctrl.backboneEntries, ...(ctrl.getFluoroEntries?.() ?? [])])
+      displayGeometry.invalidate('structural-patch')
+    })
+    simulationGeometry = newGeo; simulationDesign = fullDesign
+    markOperationTiming('structural-partial-render', {
+      helices: changedSet.size, nucleotides: patchGeometry.length, controllers: _helixCtrl.controllerCount(),
+    })
     return true
   }
 
@@ -1081,7 +1016,6 @@ export function initDesignRenderer(scene, storeRef, { addFrameCallback, removeFr
     // Circle intent can change without rebuilding geometry (preview/history).
     if (designChanged) {
       _helixCtrl?.setPolymerizationDesign(newState.currentDesign)
-      _structuralOverlay?.ctrl.setPolymerizationDesign(newState.currentDesign)
     }
 
     // Detect modal-active transitions FIRST so the True→False flush still
@@ -1195,21 +1129,12 @@ export function initDesignRenderer(scene, storeRef, { addFrameCallback, removeFr
       }
     }
 
-    // Attachment can relocate a strand onto a different helix while changing
-    // the effective cluster pose. The overlay owns the new strand, but the
-    // deformation subscriber still writes the retained controller's old
-    // instances. Use a complete controller and its native-pose batch until
-    // that subscriber supports structural overlays. Bind the receipt to this
-    // exact state so it never suppresses later, unrelated partial updates.
     const nativeAttachmentUpdate =
       newState.nativeAttachmentUpdate?.geometry === newState.currentGeometry &&
       newState.nativeAttachmentUpdate?.design === newState.currentDesign
-    if (geoChanged && nativeAttachmentUpdate) {
-      markOperationTiming('partial-patch-rejected', { reason: 'native-attachment-controller-ownership' })
-    }
 
     // Fix B part 2: try in-place patch before committing to full rebuild.
-    if (geoChanged && !nativeAttachmentUpdate && !residuePosesChanged && newState.lastPartialChangedHelixIds?.length) {
+    if (geoChanged && !residuePosesChanged && newState.lastPartialChangedHelixIds?.length) {
       const _changedSet = new Set(
         newState.lastPartialChangedHelixIds.filter(id => !id.startsWith('__')))
       const _coverageChanged = _scaffoldCoverageChanged(
@@ -1237,6 +1162,7 @@ export function initDesignRenderer(scene, storeRef, { addFrameCallback, removeFr
         if (newState.isolatedStrandId !== prevState.isolatedStrandId) {
           _helixCtrl?.setIsolatedStrand(newState.isolatedStrandId)
         }
+        _recordNativePoseBatch(newState)
         markOperationTiming('scene-partial-patched')
         finishOperationAfterRender()
         return
@@ -1246,9 +1172,9 @@ export function initDesignRenderer(scene, storeRef, { addFrameCallback, removeFr
         newState.currentGeometry,
         prevState,
         newState,
-        _coverageChanged,
       )) {
         refreshStrandColors(newState, prevState)
+        _recordNativePoseBatch(newState)
         finishOperationAfterRender()
         return
       }
@@ -1259,12 +1185,7 @@ export function initDesignRenderer(scene, storeRef, { addFrameCallback, removeFr
       nucleotides: newState.currentGeometry?.length ?? 0,
     })
     _rebuild(newState.currentGeometry, newState.currentDesign, newState.currentHelixAxes, nativeAttachmentUpdate)
-    // Later subscribers in this same synchronous batch can retain the native
-    // matrices just built. Never reuse this receipt for a later animation,
-    // simulation frame, preview, or unfolded view.
-    const batch = { geometry: newState.currentGeometry }
-    _nativePoseBatch = batch
-    queueMicrotask(() => { if (_nativePoseBatch === batch) _nativePoseBatch = null })
+    _recordNativePoseBatch(newState)
     markOperationTiming('scene-rebuilt')
     if (designRebuildAwaitingGeometry(newState.currentDesign, newState.currentGeometry)) {
       // `/design/import` installs topology first, then awaits `/geometry`. Keep the
@@ -1413,15 +1334,15 @@ export function initDesignRenderer(scene, storeRef, { addFrameCallback, removeFr
     },
 
     getBackboneEntries() {
-      return _structuralOverlay?.entries.backboneEntries ?? _helixCtrl?.backboneEntries ?? []
+      return _helixCtrl?.backboneEntries ?? []
     },
 
     getConeEntries() {
-      return _structuralOverlay?.entries.coneEntries ?? _helixCtrl?.coneEntries ?? []
+      return _helixCtrl?.coneEntries ?? []
     },
 
     getSlabEntries() {
-      return _structuralOverlay?.entries.slabEntries ?? _helixCtrl?.slabEntries ?? []
+      return _helixCtrl?.slabEntries ?? []
     },
 
     captureClusterBase(helixIds, domainIds = null) {
@@ -1443,12 +1364,12 @@ export function initDesignRenderer(scene, storeRef, { addFrameCallback, removeFr
     },
 
     // ── Instance update delegates (used by selection_manager) ─────────────
-    setEntryColor(entry, hex)  { (_structuralOverlay ? _structuralOverlay.entries.owner(entry) : _helixCtrl)?.setEntryColor(entry, hex) },
+    setEntryColor(entry, hex)  { _helixCtrl?.setEntryColor(entry, hex) },
     /** Named false-colour layer (heat maps): survives selection highlight/restore. */
-    paintFalseColor(layer, entry, hex) { (_structuralOverlay ? _structuralOverlay.entries.owner(entry) : _helixCtrl)?.paintFalseColor?.(layer, entry, hex) },
-    clearFalseColors(layer) { _helixCtrl?.clearFalseColors?.(layer); _structuralOverlay?.ctrl.clearFalseColors?.(layer) },
-    setBeadScale(entry, s) { (_structuralOverlay ? _structuralOverlay.entries.owner(entry) : _helixCtrl)?.setBeadScale(entry, s) },
-    setConeXZScale(entry, r) { (_structuralOverlay ? _structuralOverlay.entries.owner(entry) : _helixCtrl)?.setConeXZScale(entry, r) },
+    paintFalseColor(layer, entry, hex) { _helixCtrl?.paintFalseColor?.(layer, entry, hex) },
+    clearFalseColors(layer) { _helixCtrl?.clearFalseColors?.(layer) },
+    setBeadScale(entry, s) { _helixCtrl?.setBeadScale(entry, s) },
+    setConeXZScale(entry, r) { _helixCtrl?.setConeXZScale(entry, r) },
 
     /**
      * Apply a custom colour to a strand and persist it in the store so it
@@ -1647,7 +1568,6 @@ export function initDesignRenderer(scene, storeRef, { addFrameCallback, removeFr
       _designVisible = visible
       _glowLayer.setVisible(visible)
       if (_helixCtrl?.root) _helixCtrl.root.visible = visible
-      if (_structuralOverlay?.ctrl.root) _structuralOverlay.ctrl.root.visible = visible
     },
 
     /**
@@ -1834,11 +1754,16 @@ export function initDesignRenderer(scene, storeRef, { addFrameCallback, removeFr
     debugRenderedAudit(thresholdNm = 2) {
       const bb = _helixCtrl?.backboneEntries || []
       const slabs = _helixCtrl?.slabEntries || []
-      const cones = _helixCtrl?.coneEntries || []
+      const cones = [...(_helixCtrl?.coneEntries ?? []), ...(_helixCtrl?.getBoundaryConnections() ?? []).filter(c => c.isBackboneBond).map(c => ({
+        ...c, isCrossHelix: true,
+        fromNuc: _helixCtrl.lookupEntry(`${c.fromNuc.helix_id}:${c.fromNuc.bp_index}:${c.fromNuc.direction}`)?.nuc ?? c.fromNuc,
+        toNuc: _helixCtrl.lookupEntry(`${c.toNuc.helix_id}:${c.toNuc.bp_index}:${c.toNuc.direction}`)?.nuc ?? c.toNuc,
+      }))]
       const color = new THREE.Color()
       const coneMatrix = new THREE.Matrix4()
       const conePos = new THREE.Vector3(), coneQuat = new THREE.Quaternion(), coneScale = new THREE.Vector3()
       const drawnConeLength = (e) => {
+        if (!e.instMesh) return NaN // shared boundary arcs use their live endpoint separation
         e.instMesh.getMatrixAt(e.id, coneMatrix)
         coneMatrix.decompose(conePos, coneQuat, coneScale)
         return Math.abs(coneScale.y)
@@ -1901,6 +1826,7 @@ export function initDesignRenderer(scene, storeRef, { addFrameCallback, removeFr
     getOverhangCylinderMesh()        { return _helixCtrl?.getOverhangCylinderMesh() ?? null },
     getOverhangFullCylinderMesh()    { return _helixCtrl?.getOverhangFullCylinderMesh() ?? null },
     getCylinderDomainData()          { return _helixCtrl?.getCylinderDomainData() ?? [] },
+    getCylinderPickTargets()         { return _helixCtrl?.cylinderPickTargets() ?? [] },
     getCylinderDomainAt(id)          { return _helixCtrl?.getCylinderDomainAt(id) ?? null },
     getOverhangCylinderDomainAt(id)  { return _helixCtrl?.getOverhangCylinderDomainAt(id) ?? null },
     getOverhangFullCylinderDomainAt(id) { return _helixCtrl?.getOverhangFullCylinderDomainAt(id) ?? null },
@@ -2024,7 +1950,10 @@ export function initDesignRenderer(scene, storeRef, { addFrameCallback, removeFr
           dirty = true
         }
       }
-      if (dirty) _xoverBeadsMesh.instanceMatrix.needsUpdate = true
+      if (dirty) {
+        _xoverBeadsMesh.instanceMatrix.needsUpdate = true
+        _xoverBeadsMesh.boundingSphere = null; _xoverBeadsMesh.boundingBox = null
+      }
     },
 
     /**
@@ -2085,12 +2014,11 @@ export function initDesignRenderer(scene, storeRef, { addFrameCallback, removeFr
      */
     setHiddenNucs(keys) {
       const next = keys instanceof Set ? keys : new Set(keys)
-      // Rebuilds and structural overlays already inherit the current hide set.
+      // Rebuilds and structural patches already inherit the current hide set.
       if (next.size === _hiddenNucKeys.size && [...next].every(key => _hiddenNucKeys.has(key))) return
       _hiddenNucKeys = new Set(next)
-      const suppressed = [..._previewHelices, ...(_structuralOverlay?.changedSet ?? [])]
+      const suppressed = [..._previewHelices]
       _helixCtrl?.setHiddenNucs(new Set([...next, ...suppressed.map(id => `h:${id}`)]))
-      _structuralOverlay?.ctrl.setHiddenNucs(next)
       this.refreshAllGlow()
     },
 
@@ -2127,8 +2055,8 @@ export function initDesignRenderer(scene, storeRef, { addFrameCallback, removeFr
       _helixCtrl?.applyDeformLerp(straightPosMap, straightAxesMap, straightBnMap, straightBaseMap, t)
     },
 
-    consumeNativePoseBatch(geometry) {
-      const ready = _nativePoseBatch !== null && _nativePoseBatch.geometry === geometry
+    consumeNativePoseBatch(geometry, design = storeRef.getState().currentDesign) {
+      const ready = _nativePoseBatch !== null && _nativePoseBatch.geometry === geometry && _nativePoseBatch.design === design
       _nativePoseBatch = null
       return ready
     },
@@ -2198,6 +2126,9 @@ export function initDesignRenderer(scene, storeRef, { addFrameCallback, removeFr
       if (_xoverBeadsMesh) _xoverBeadsMesh.instanceMatrix.needsUpdate = true
       if (_xoverSlabsMesh) _xoverSlabsMesh.instanceMatrix.needsUpdate = true
       _syncExtraBaseConnectors()
+      for (const mesh of [_xoverBeadsMesh, _xoverSlabsMesh, _xoverConnMesh, _xoverSlabConnMesh]) {
+        if (mesh) { mesh.boundingSphere = null; mesh.boundingBox = null }
+      }
     },
 
     getAxisArrows() {

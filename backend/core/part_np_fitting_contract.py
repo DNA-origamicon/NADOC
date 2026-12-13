@@ -16,7 +16,7 @@ SOURCE_PATHS = tuple(sorted(set(DNA_PATHS + tuple('backend/core/' + name + '.py'
     'overhang_root_cache', 'nanoparticle_parallel', 'nanoparticle_capsule_placement',
     'nanoparticle_primitive_placement', 'nanoparticle_capsule_clearance', 'nanoparticle_feasible_solver',
     'nanoparticle_capsule_envelopes', 'nanoparticle_two_link_placement', 'nanoparticle_geometry_reuse',
-    'nanoparticle_attachment_preparation',
+    'nanoparticle_attachment_preparation', 'nanoparticle_motion_constraints', 'nanoparticle_algebraic_start',
     'attachment_geometry_dependencies', 'part_dependencies')) + tuple('backend/api/' + name + '.py' for name in (
     'nanoparticle_attachment', 'part_np_fitting_commands', 'part_np_application_commands',
     'part_np_fitting_source_scope',

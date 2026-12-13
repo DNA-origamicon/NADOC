@@ -1,5 +1,68 @@
 # Issues fix log
 
+## ISSUE-352 — [ ] Four attachment optimizations implemented; timing targets remain open (December 12, 2026)
+
+Integrated cheap-first candidates with complete fallback, revision/source-owned
+display geometry reuse and lossless bounded transfer, sparse atomistic bridge
+traversal, and isolated-worker cyclic GC control with cleanup before completion.
+Source/lease/cancellation guards and native constraints remain authoritative.
+Retained captures are consumed once and released before replacement emission.
+Preserved exact pre-change NP and shared duplex/biotin/CPD engine source archives;
+historical pins and user files are not rewritten.
+
+Final browser medians (three fresh starts/case, Plasmonic native 14-command prefix):
+first attachment 2240.3 → 1691.7 ms, second 2584.7 → 2091.9 ms, 24.5%/19.1%
+faster through the complete frame. Picker preparation is separate: 1360 →
+1429.5 ms / 1302 → 1254.8 ms. First-case reload is slower (3760.3 → 4416.8 ms);
+the second is near baseline (3803.3 → 3856.3 ms). Software renderer; these are
+not subsecond or no-regression acceptance results. ISSUE-352 remains open.
+
+145 unique focused backend checks pass, including old/current worker transport,
+geometry/root parity, cancellation and archived engine replay. All final app
+attachment, native geometry/render pose, next input/cancel, save/reload,
+independent replay and visibility controls pass. Original 19-command source
+history replays; bytes unchanged. Screenshots inspected; owned scratch roots
+removed. Scoped Ruff/diff checks pass; whole lint has the same nine pre-existing
+errors. `main.js` delta: 0. Full phase medians/ranges and reproducibility evidence:
+`.development-artifacts/np-four-implementation/summary.json`.
+
+## ISSUE-351 — [x] Algebraic attachment starting poses (December 12, 2026)
+
+Added `nanoparticle_algebraic_start.py` and wired its ranked poses ahead of
+attachment checks. Size, rigid reach, graft arrangement and coarse excluded
+volumes determine the starting family; native checks and bounded fallback remain.
+The prior 74-file engine archive preserves replay of existing commands.
+Native 1/2/4-link replay and app save/reload/visual controls pass. The exact saved
+NP12 → OH111 attempt remains unresolved, with unchanged source bytes; no
+collision or root constraint was relaxed to accept it. Evidence:
+`.development-artifacts/np-algebraic-start/`. `main.js` delta: 0.
+
+## ISSUE-350 — [x] NP12 manual-movement constraints (December 12, 2026)
+
+Native endpoint constraints now drive preview and guard Apply, including the
+legacy preconstrained move path. Preview uses simultaneous rigid projection;
+the collision checkbox does not disable attachment constraints. Historical
+c0fbbd96… commands execute through their authenticated source archive.
+The captured NP12 stretching move is rejected; current 19-command Plasmonic
+history independently replays, with unchanged file bytes. Native 1/2/4-link
+regressions, preconstrained-bypass checks and both browser motion flows pass.
+Automatic search coverage is a separate remaining limitation.
+
+Validation: focused native and frontend regressions passed, as did both real
+browser Move/Rotate flows and all 29 isolated smoke checks. The smoke scratch
+directory was removed. `git diff --check` passed; full lint reports nine
+pre-existing errors in untouched files. `main.js` delta: 0.
+
+Earlier assessment:
+
+Simplified the picker failure message and compared the existing recorded move
+and successful attachment without changing the part. Fourteen focused picker
+tests and 29 isolated smoke checks pass. Native measurements additionally
+prove F20 increased the existing tether radius and stretched its root bond;
+F21 preserves those changed values. The retry is therefore a different
+constraint problem as well as a new search start. The original failed candidate
+trace is unavailable. See ISSUE-350 and the local read-only measurements.
+
 ## ISSUE-349 — [ ] oxDNA relax wizard audit (December 9, 2026)
 
 Implemented separate creation/submission, datacenter-scoped availability and

@@ -10,7 +10,7 @@ import time
 
 
 def main():
-    root, identity, parent_id, parent_token = sys.argv[1:]
+    root, identity, parent_id, parent_token, engine_id = sys.argv[1:]
     root = Path(root).resolve()
     if not root.name.startswith('nadoc-pinned-engine-'):
         raise ValueError('Invalid owned engine directory')
@@ -37,13 +37,13 @@ def main():
         with contextlib.redirect_stdout(sys.stderr):
             from backend.core.models import Design
             from backend.api.part_proof_commands import execute_long
-            from backend.core.part_np_fitting_contract import implementation_manifest
+            from backend.api.pinned_np_engine import installed_manifest
             from backend.core.part_numerical_runtime import digest
             raw = sys.stdin.buffer.read(32_000_001)
             if len(raw) > 32_000_000:
                 raise ValueError('Engine input exceeds its transport bound')
             request = json.loads(raw)
-            if digest(implementation_manifest()) != identity:
+            if digest(installed_manifest(engine_id)) != identity:
                 raise ValueError('Isolated engine source differs from the registered pin')
             source = Design.model_validate(request['design'])
             if source.model_dump(mode='json') != request['design']:

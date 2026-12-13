@@ -20,20 +20,23 @@ def attachment_source():
     return source(2)
 
 
-def prepare(base):
+def prepare(base, *, reuse_geometry=False):
+    from backend.core.design_geometry import fitting_geometry
     captured = capture_source(base)
     key = ('prepared-document', 'prepared-session', 7, 'gold')
-    response = warmup.prepare(key, captured=captured, expected_source=base, policy_generation=3)
+    response = warmup.prepare(key, captured=captured, expected_source=base, policy_generation=3,
+                             native_records=fitting_geometry(base) if reuse_geometry else None)
     return captured, key, response['warmup_id']
 
 
 @pytest.mark.parametrize('wait_ready', [False, True])
-def test_prepared_source_is_owned_and_sent_once_then_cleared(attachment_source, wait_ready):
+@pytest.mark.parametrize('reuse_geometry', [False, True])
+def test_prepared_source_is_owned_and_sent_once_then_cleared(attachment_source, wait_ready, reuse_geometry):
     base, selections = attachment_source
     original = base.model_dump_json()
     worker = None
     try:
-        captured, key, token = prepare(base)
+        captured, key, token = prepare(base, reuse_geometry=reuse_geometry)
         pid = warmup._idle.process.pid
         assert warmup.prepared_capture(key, source=base, policy_generation=3) is captured
         assert warmup.prepared_capture(key, source=base.model_copy(), policy_generation=3) is None
@@ -49,6 +52,7 @@ def test_prepared_source_is_owned_and_sent_once_then_cleared(attachment_source, 
             status = warmup.status(key[0], token)
             assert status['status'] == 'ready' and status['source_prepared']
             assert status['worker_ready'] and status['geometry_prepared'], status
+            assert status['geometry_reused'] is reuse_geometry
         request = operation(captured, selections)
         request['header']['attachment_native_result_version'] = 1
         worker = EvaluationWorker(captured, request, attachment_key=key)
@@ -134,5 +138,5 @@ def test_status_distinguishes_pending_geometry_from_cache_fallback():
     assert warmup._status(entry)['status'] == 'warming'
     entry.prepared, entry.preparation_error = True, 'Cache unavailable'
     assert warmup._status(entry) == {'status': 'ready', 'worker_ready': True,
-        'source_prepared': True, 'geometry_prepared': False,
+        'source_prepared': True, 'geometry_prepared': False, 'geometry_reused': False,
         'preparation_error': 'Cache unavailable', 'readiness_reason': 'fallback'}

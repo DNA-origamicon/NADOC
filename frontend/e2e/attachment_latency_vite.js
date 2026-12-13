@@ -154,9 +154,9 @@ export default () => {
         const facade='    getBackboneEntries() {'
         if(code.split(facade).length!==2)throw new Error('Rendered attachment audit facade drift')
         code=code.replace(facade, `    attachmentAuditEntries() {
-      return {backbone: [...(_helixCtrl?.backboneEntries ?? []), ...(_structuralOverlay?.ctrl.backboneEntries ?? [])],
-        slabs: [...(_helixCtrl?.slabEntries ?? []), ...(_structuralOverlay?.ctrl.slabEntries ?? [])],
-        overlay: !!_structuralOverlay}
+      return {backbone: _helixCtrl?.backboneEntries ?? [],
+        slabs: _helixCtrl?.slabEntries ?? [],
+        overlay: (_helixCtrl?.controllerCount() ?? 0) > 1}
     },
 `+facade)
         return code.replaceAll('markOperationTiming(', 'attachmentRenderMark(') + `

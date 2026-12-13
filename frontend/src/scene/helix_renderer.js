@@ -1,3 +1,4 @@
+import { crossHelixInventory } from './cross_helix_inventory.js'
 import { createCornerCylinders } from './corner_cylinders.js'
 import { displayHelixOffset, expandRevoluteTube } from './revolute_expansion.js'
 import { clusterBaseKey } from './cluster_base_members.js'
@@ -434,6 +435,51 @@ export function interpolateNativeSlabPose(from, to, bead, t, center, quaternion)
   return center
 }
 
+/** Native connection metadata for strands touched by a structural patch.
+ * This allocates no molecular meshes and never changes the authoring graph.
+ * Complete ordering prevents a filtered helix inventory from joining across
+ * omitted domains. Boundary arcs remain shared between controller instances.
+ */
+export function buildPartialConnectionInventory(geometry, design, helixIds, customColors = {}, loopIds = []) {
+  const touched = new Set(geometry.filter(n => helixIds.has(n.helix_id)).map(n => n.strand_id))
+  const byStrand = new Map(), keyToEntry = new Map(), pairs = new Set(), cones = []
+  const colors = buildStapleColorMap(geometry, design), loops = new Set(loopIds)
+  const ordinary = ordinaryBackboneContinuations(design)
+  const seams = new Map()
+  for (const fl of design.forced_ligations ?? []) {
+    if (!fl.is_periodic_seam || selfClosingPolymerSeam(design, fl)) continue
+    seams.set(`${fl.three_prime_helix_id}:${fl.three_prime_bp}:${fl.three_prime_direction}`, fl.id)
+    seams.set(`${fl.five_prime_helix_id}:${fl.five_prime_bp}:${fl.five_prime_direction}`, fl.id)
+  }
+  const key = n => `${n.helix_id}:${n.bp_index}:${n.direction}`
+  for (const nuc of geometry) {
+    if (!nuc.strand_id || nuc.is_flexible_segment ||
+        (nuc.strand_id.startsWith('__lnk__') && nuc.strand_id.endsWith('__s') && nuc.helix_id.startsWith('__lnk__'))) continue
+    keyToEntry.set(key(nuc), { nuc })
+    if (!touched.has(nuc.strand_id)) continue
+    if (!byStrand.has(nuc.strand_id)) byStrand.set(nuc.strand_id, [])
+    byStrand.get(nuc.strand_id).push(nuc)
+  }
+  let ordinaryBoundary = false
+  for (const nucs of byStrand.values()) {
+    orderStrandNucleotides(nucs)
+    for (let i = 1; i < nucs.length; i++) {
+      const a = nucs[i - 1], b = nucs[i], ak = key(a), bk = key(b)
+      pairs.add(JSON.stringify([ak, bk].sort()))
+      const isPeriodicSeam = seams.has(ak) && seams.get(ak) === seams.get(bk)
+      const isCrossHelix = isPeriodicSeam || (a.helix_id !== b.helix_id && !isOrdinaryBackboneContinuation(ordinary, a, b))
+      if (!isCrossHelix && helixIds.has(a.helix_id) !== helixIds.has(b.helix_id)) ordinaryBoundary = true
+      cones.push({ fromNuc: a, toNuc: b, strandId: a.strand_id, isCrossHelix, isPeriodicSeam,
+        defaultColor: nucArrowColor(nucs[0], colors, customColors, loops) })
+    }
+  }
+  const scopedDesign = { ...design, crossovers: (design.crossovers ?? []).filter(x =>
+    helixIds.has(x.half_a?.helix_id) || helixIds.has(x.half_b?.helix_id)) }
+  return { pairs, ordinaryBoundary,
+    connections: crossHelixInventory(scopedDesign, cones, keyToEntry, colors).filter(c =>
+      helixIds.has(c.fromHelixId) !== helixIds.has(c.toHelixId)) }
+}
+
 // ── Main builder ──────────────────────────────────────────────────────────────
 
 /**
@@ -515,12 +561,15 @@ export function orderStrandNucleotides(nucs) {
  * for their whole lifetime and never expose LOD switching (private preview
  * layers); the default view builds them so a later LOD switch can show them.
  */
-export function buildHelixObjects(geometry, design, scene, customColors = {}, loopStrandIds = [], helixAxes = null, lod = 'full', { curvedCylinders = true, axisTubeSubdivisions = 4, axisMeshes = true, isolatedBases = false, backbonePairs = null } = {}) {
+export function buildHelixObjects(geometry, design, scene, customColors = {}, loopStrandIds = [], helixAxes = null, lod = 'full', { curvedCylinders = true, axisTubeSubdivisions = 4, axisMeshes = true, isolatedBases = false, backbonePairs = null, helixIds = null } = {}) {
   // Validate before adding any scene objects. An incomplete response must not
   // leave a half-updated scientific representation on screen.
   for (const nuc of geometry ?? []) {
     validateNativePlacement(nuc)
   }
+  // Scope only the rendered inventory. Keep original domain ordinals and the
+  // complete strand/cluster metadata for colors, visibility and ownership.
+  if (helixIds) design = { ...design, helices: design.helices.filter(h => helixIds.has(h.id)) }
   const loopSet = new Set(loopStrandIds)
   // LOD skip flags. Order matters: 'cylinders' implies 'beads' skips too.
   const _initialLodKey = lod === 'cylinders' ? 'cylinders' : (lod === 'beads' ? 'beads' : 'full')
@@ -1319,6 +1368,7 @@ export function buildHelixObjects(geometry, design, scene, customColors = {}, lo
     if (strand.strand_type === 'scaffold') continue
     const isLinker = strand.strand_type === 'linker'
     for (const dom of strand.domains) {
+      if (helixIds && !helixIds.has(dom.helix_id)) continue
       const onBridge = dom.helix_id?.startsWith('__lnk__')
       if (isLinker && onBridge) {
         if (/__(a|b)$/.test(strand.id)) _dsBridgeHelixIds.add(dom.helix_id)
@@ -3290,6 +3340,78 @@ export function buildHelixObjects(geometry, design, scene, customColors = {}, lo
 
   return {
     root,
+    /** Permanently relinquish these helices without reallocating retained GPU
+     * buffers. Remove every retired entry from later pose/color/visibility
+     * writers and their indexes, leaving zeroed holes at the old instance IDs.
+     */
+    retireHelices(ids) {
+      const affected = n => n && ids.has(n.helix_id)
+      const zero = new THREE.Matrix4().makeScale(0, 0, 0)
+      const prune = (array, matches, remove = () => {}) => {
+        let write = 0
+        for (const item of array) {
+          if (matches(item)) remove(item)
+          else array[write++] = item
+        }
+        array.length = write
+      }
+      const erase = e => {
+        e.instMesh.setMatrixAt(e.id, zero); e.instMesh.instanceMatrix.needsUpdate = true
+        if (e.connectorMesh) {
+          e.connectorMesh.setMatrixAt(e.connectorId, zero)
+          e.connectorMesh.instanceMatrix.needsUpdate = true
+        }
+      }
+      for (const array of [backboneEntries, slabEntries, fluoroEntries]) prune(array, e => affected(e.nuc), erase)
+      prune(coneEntries, e => affected(e.fromNuc) || affected(e.toNuc), erase)
+      for (const [sid, nucs] of byStrand) {
+        prune(nucs, affected)
+        if (!nucs.length) byStrand.delete(sid)
+      }
+      prune(assignedGeometry, affected)
+      // Realized lazy indexes must lose retired entries too; unbuilt indexes
+      // populate from the now-pruned arrays and remain lazy.
+      for (const map of [_nucToEntry, _fluoroNucToEntry, _keyToEntry, _copyKeyToEntry,
+        _simKeyToEntry, _simCopyKeyToEntry, _keyToSlab, _copyKeyToSlab, _slabByNuc]) {
+        if (map instanceof LazyMap && map._populate) continue
+        for (const [key, e] of map) if (affected(e.nuc)) map.delete(key)
+      }
+      if (!_keyToCones._populate) for (const [key, cones] of _keyToCones) {
+        prune(cones, c => affected(c.fromNuc) || affected(c.toNuc))
+        if (!cones.length) _keyToCones.delete(key)
+      }
+      const removeMesh = mesh => {
+        if (!mesh) return
+        mesh.removeFromParent()
+        if (!mesh.geometry.userData?.shared) mesh.geometry.dispose()
+        mesh.material.dispose()
+      }
+      prune(axisArrows, a => ids.has(a.helixId), a => {
+        for (const mesh of new Set([a.shaft, a.straightShaft,
+          ...(a.segments ?? []).flatMap(s => [s.mesh, s.tubeMesh])])) removeMesh(mesh)
+        _arrowByHelixId.delete(a.helixId)
+      })
+      const retireCylinders = (data, meshOf) => prune(data, d => ids.has(d.helixId ?? d.bridgeHelixId), d => {
+        const mesh = meshOf(d)
+        mesh.setMatrixAt(d.cylIdx, zero); mesh.instanceMatrix.needsUpdate = true
+        removeMesh(d.mesh)
+      })
+      retireCylinders(_domainCylData, () => iHelixCylinders)
+      retireCylinders(_curvedDomainCylData, () => iCurvedHelixCylinders)
+      retireCylinders(_overhangCylData, _ovhgCylMesh)
+      retireCylinders(_curvedOvhgCylData, _curvedOvhgCylMesh)
+      retireCylinders(_bindingCylData, () => iLinkerBindingCylinders)
+      retireCylinders(_bridgeCylData, () => iLinkerBridgeCylinders)
+      for (const group of [_curvedCylGroup, _curvedOvhgGroup, _clippedCurvedCylGroup])
+        for (const mesh of [...group.children]) if (ids.has(mesh.userData.helixId)) removeMesh(mesh)
+      _cylEntriesByDomainRef = null
+      _assignedNucsByDomain = null
+      for (const id of ids) cornerDomains.delete(id)
+      _disableMergedCylinders()
+      if (_repActive) _rebuildClippedCylinderRuns()
+      cornerCylinders.refresh()
+      _refreshCylGlow()
+    },
     // Private static Full owners may reuse their nucleotide buffers when the
     // complete topology and scalar inventory are unchanged. Curved axes must
     // be rebuilt from the new native samples, never patched as rigid chords.
@@ -3919,7 +4041,7 @@ export function buildHelixObjects(geometry, design, scene, customColors = {}, lo
     getOverhangCylinderDomainData() { return _overhangCylData },
 
     /** Return the _domainCylData entry for a given InstancedMesh instanceId. */
-    getCylinderDomainAt(instanceId) { return _domainCylData[instanceId] ?? null },
+    getCylinderDomainAt(instanceId) { return _domainCylData.find(d => d.cylIdx === instanceId) ?? null },
     /** Return the _overhangCylData entry for a given InstancedMesh instanceId. */
     getOverhangCylinderDomainAt(instanceId) {
       _ensureCylinderDomainIndex()
@@ -3932,7 +4054,7 @@ export function buildHelixObjects(geometry, design, scene, customColors = {}, lo
     /** The ds-linker bridge cylinder InstancedMesh (full cylinder per __lnk__ helix). */
     getLinkerBridgeCylinderMesh() { return iLinkerBridgeCylinders },
     /** Return {bridgeHelixId, strandId} for a bridge cylinder instanceId. */
-    getLinkerBridgeCylinderAt(instanceId) { return _bridgeCylData[instanceId] ?? null },
+    getLinkerBridgeCylinderAt(instanceId) { return _bridgeCylData.find(d => d.cylIdx === instanceId) ?? null },
 
     /** Additive glow outline on the cylinders of the given domains (selection feedback).
      *  domainRefs: [{strandId, domainIndex}]. Straight + overhang cylinders only. */
@@ -5289,95 +5411,7 @@ export function buildHelixObjects(geometry, design, scene, customColors = {}, lo
      * Used by unfold_view.js to build arc overlays for the 3D view.
      */
     getCrossHelixConnections() {
-      const conns = []
-      // Track cross-helix cone site keys so we can skip crossover records
-      // that already have a strand-topology cone (e.g. scaffold routing imports).
-      const coneSiteKeys = new Set()
-      const linkerOwnedSiteKeys = new Set()
-
-      // Linker strand domain transitions (real OH helix ↔ virtual `__lnk__`
-      // helix) are owned by overhang_link_arcs.js, which draws its own
-      // anchor → bridge-boundary arc. Skipping them here avoids a duplicate
-      // arc per linker side.
-      const _isLinkerHelix = (hid) => typeof hid === 'string' && hid.startsWith('__lnk__')
-
-      for (const cone of coneEntries) {
-        if (!cone.isCrossHelix) continue
-        const fn = cone.fromNuc
-        const tn = cone.toNuc
-        // Surface-capture strands are standalone appended oxDNA chains. They have no
-        // design-topology crossover/ligation to the origami; never promote one of their
-        // connector cones into the shared crossover-arc layer.
-        if (fn?.is_surface_capture || tn?.is_surface_capture) continue
-        if (_isLinkerHelix(fn.helix_id) || _isLinkerHelix(tn.helix_id)) continue
-        // Also skip linker bridge strands themselves (`__lnk__*__a` / `__b` / `__s`).
-        // For ss linkers we already filter the bridge nucs from byStrand, which
-        // collapses the strand's nucs to just complement-A and complement-B on
-        // real OH helices — without this check, the cross-helix "cone" between
-        // them sneaks through `_isLinkerHelix` and unfold_view draws it as a
-        // straight chord between the two anchors. The whole linker visualization
-        // is owned by overhang_link_arcs.js; no crossover arc should be added.
-        if (typeof cone.strandId === 'string' && cone.strandId.startsWith('__lnk__')) {
-          const fk = `${fn.helix_id}:${fn.bp_index}:${fn.direction}`
-          const tk = `${tn.helix_id}:${tn.bp_index}:${tn.direction}`
-          linkerOwnedSiteKeys.add(`${fk}|${tk}`)
-          linkerOwnedSiteKeys.add(`${tk}|${fk}`)
-          continue
-        }
-        // Use backbone_position (the deformed geometry position) rather than
-        // fe.pos (the current rendered position, which may be at straight
-        // coordinates if deform view is off at the time this is called).
-        // This ensures from3D/to3D in arc entries always represent the deformed
-        // state so the deform lerp can interpolate correctly.
-        const fp = fn.backbone_position
-        const tp = tn.backbone_position
-        conns.push({
-          from:        new THREE.Vector3(fp[0], fp[1], fp[2]),
-          to:          new THREE.Vector3(tp[0], tp[1], tp[2]),
-          color:       cone.defaultColor,
-          fromHelixId: fn.helix_id,
-          toHelixId:   tn.helix_id,
-          strandId:    cone.strandId,
-          fromNuc:     fn,
-          toNuc:       tn,
-          isPeriodicSeam: !!cone.isPeriodicSeam,
-        })
-        const fk = `${fn.helix_id}:${fn.bp_index}:${fn.direction}`
-        const tk = `${tn.helix_id}:${tn.bp_index}:${tn.direction}`
-        coneSiteKeys.add(`${fk}|${tk}`)
-        coneSiteKeys.add(`${tk}|${fk}`)
-      }
-
-      // Add connections for crossover records not already covered by strand
-      // cones (i.e. crossovers placed without ligation).
-      for (const xo of (design.crossovers ?? [])) {
-        const ak = `${xo.half_a.helix_id}:${xo.half_a.index}:${xo.half_a.strand}`
-        const bk = `${xo.half_b.helix_id}:${xo.half_b.index}:${xo.half_b.strand}`
-        if (coneSiteKeys.has(`${ak}|${bk}`) || linkerOwnedSiteKeys.has(`${ak}|${bk}`)) continue
-        if (_isLinkerHelix(xo.half_a.helix_id) || _isLinkerHelix(xo.half_b.helix_id)) continue
-        const entryA = _keyToEntry.get(`${xo.half_a.helix_id}:${xo.half_a.index}:${xo.half_a.strand}`)
-        const entryB = _keyToEntry.get(`${xo.half_b.helix_id}:${xo.half_b.index}:${xo.half_b.strand}`)
-        if (!entryA || !entryB) continue
-        const fnuc = entryA.nuc
-        const tnuc = entryB.nuc
-        const fp = fnuc.backbone_position
-        const tp = tnuc.backbone_position
-        const color = fnuc.strand_type === 'scaffold'
-          ? 0x0070bb
-          : (stapleColorMap.get(fnuc.strand_id) ?? 0x445566)
-        conns.push({
-          from:        new THREE.Vector3(fp[0], fp[1], fp[2]),
-          to:          new THREE.Vector3(tp[0], tp[1], tp[2]),
-          color,
-          fromHelixId: fnuc.helix_id,
-          toHelixId:   tnuc.helix_id,
-          strandId:    fnuc.strand_id,
-          fromNuc:     fnuc,
-          toNuc:       tnuc,
-        })
-      }
-
-      return conns
+      return crossHelixInventory(design, coneEntries, _keyToEntry, stapleColorMap)
     },
 
     /** Returns the raw axisArrows array for debug hit-testing. */

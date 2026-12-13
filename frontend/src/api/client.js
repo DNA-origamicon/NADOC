@@ -2556,6 +2556,11 @@ export async function attachNanoparticleToOverhang(id, overhangId, options = {})
   }), { label: 'Fit nanoparticle attachment', progress: false, completionWait: true })
 }
 
+export async function getNanoparticleMotionConstraints(id) {
+  const json = await _request('GET', `/design/nanoparticles/${encodeURIComponent(id)}/motion-constraints`)
+  return json.constraints
+}
+
 export async function getNanoparticleConnectionVersions(id) {
   return _request('GET', `/design/nanoparticles/${id}/connection-versions`)
 }

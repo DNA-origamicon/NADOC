@@ -5,6 +5,165 @@ description: Display-layer nanoparticle authoring and automation.
 
 # Nanoparticles
 
+**December 12 priority 1 incremental attachment rendering completed:** one stable
+controller registry now owns disjoint helix inventories. Structural relocation,
+native poses, deformation and selection use the same current owners; retired
+entries reject writes. Cylinder picking resolves mesh-local IDs. Shared boundary
+arcs and extra-base endpoint frames refresh without replacing retained buffers;
+raycast bounds follow pose/scale changes. No idle consolidation rebuild remains.
+The entire affected corona is preserved: first/second cases replace 280/410 of
+16,394 nucleotides, retaining 16,114/15,984 entries and their buffers/matrices.
+
+Final frozen code: 196 tests across 23 focused frontend files pass; six fresh
+isolated native app samples pass pose/geometry parity, physical next input/cancel,
+straight/deformed views, picking/selection, save/reload and independent 15-command
+replay. A final consecutive prepared/immediate pair also passes with three
+controllers, existing bindings, undo/redo/revert and 16-command replay. Complete
+native-frame/next-presentation medians: 1691.7 → 1385.8 ms (18.1%) and
+2091.9 → 1752.9 ms (16.2%). Scene update: 259.5 → 51.1 / 248.1 → 52.4 ms;
+no delayed rebuild after 3.5 seconds idle. Second cold load regresses
+4099.2 → 4963.6 ms. Draw-to-presentation gaps increase by 89.3/101.5 ms, already
+included in complete attachment time. Picker/save/reload medians improve, but
+three software-rendered samples and a recorded baseline do not establish
+causation or no regressions.
+Attachment remains over one second. Full rebuilds remain for unsupported
+topology/preview/simulation ownership changes, not these committed attachments.
+Original workspace design unchanged; `main.js` delta: 0. Owned app roots and
+temporary captures cleaned; changes uncommitted. Evidence and reproduction:
+`.development-artifacts/np-incremental-render-20261212/summary.json`.
+
+**December 12 four methods implemented and verified in app:** cheap feasible
+starts now precede ranked algebraic search while retaining its full bounded
+fallback and native root/collision checks. Fresh canonical display records can
+feed preparation only for the exact document/session/revision/source; lossless
+column transfer stays inside the existing private input bound and falls back to
+native rebuilding. Captures are consumed once and replaced before new emission.
+Sparse atomistic bridge loops skip strands outside the existing emission scope.
+Only isolated attachment workers control cyclic GC; cleanup is counted before
+readiness/completion, including failure paths. Parent GC policy is unchanged.
+
+Three fresh-server/browser runs per case before and after, using the same native
+14-command Plasmonic prefix (published/audited, no snapshot shortcut). Real
+selection through native-complete frame/presentation medians: first 2240.30 →
+1691.70 ms (24.5% faster), second 2584.70 → 2091.90 ms (19.1%). Picker preparation
+1360.0 → 1429.5 / 1302.0 → 1254.8 ms; summed preparation + attachment medians
+3600.3 → 3149.0 / 3996.5 → 3372.9 ms. Source load 5212.3 → 5581.9 /
+4075.2 → 4099.2 ms; save 23.5 → 22.8 / 22.9 → 19.2 ms; same-session reload
+3760.3 → 4416.8 / 3803.3 → 3856.3 ms. Software llvmpipe rendering, three repeats,
+variable cold load times: neither subsecond attachment nor no surrounding
+regressions is established. ISSUE-352 remains open, especially first-case reload.
+
+All native/display parity, immediate rendered-pose checks, next input/cancel,
+save/reload, independent 15-command replay and visible/offscreen/restored/empty
+controls pass. Both final screenshots inspected. 145 unique focused backend
+checks pass, including original 19-command Plasmonic history replay; original
+file SHA 2e821a5e… unchanged. Exact pre-change NP engine 61fa92c1… and affected
+duplex/biotin/CPD source manifests are authenticated archives; saved pins are
+never rewritten. CPD archive integrity only, no physical experiment. Scoped lint
+and diff checks pass; whole-repository lint retains nine existing errors.
+`main.js` delta: 0. All owned app roots cleaned. Evidence, individual repeats,
+limits, source hashes and reproduction scripts:
+`.development-artifacts/np-four-implementation/summary.json`.
+
+**Earlier December 12 four-method latency exploration — before implementation:** isolated
+source overlays tested cheap-first placement (A), reuse of already-required native
+display geometry with measured transfer (B), strand-scoped sparse atomistic root
+work (C), and worker-local cyclic-GC control with final collection counted inside
+attachment time (G). Same native-replayed 14-command benchmark input, one warmup
+plus five measured repeats per case. A/B/C individual attachment reductions were
+17.0%/7.7%, 16.3%/4.2%, and 5.7%/−0.4% (one-/two-tether cases); G saved
+11.3%/9.7% against its fresh control. All four together: 1442.41 → 908.21 ms
+and 1743.42 → 1249.03 ms (37.0%/28.4%). Including real native response
+preparation: 994.71/1351.15 ms, maxima 1066.53/1415.11 ms. Combined measured
+leading display and following response medians improved, but standalone B showed
+leading-stage regressions; no general no-regression or subsecond guarantee.
+Browser, commit/journal, startup and unrelated processes were not measured.
+144 commands across the final two rounds succeeded; unchanged input geometry,+B/C/G output-coordinate parity, and scoped/full output parity checked. A chooses
+a different valid first-case pose; second-case coordinates match baseline.
+B needs revision-bound capture/invalidation/worker wiring; G needs production
+exception/cancellation cleanup and peak-memory validation. Additional native Full
+projection batching (D) was screened but had mixed/noisy gains. No prototype was
+promoted, no source part changed, disposable overlays removed. ISSUE-352 stays
+open. Evidence/scripts: `.development-artifacts/np-four-methods/summary.json`,
+`final-results.json`, `gc-results.json`, `run_final.py`, `run_gc.py`.
+
+**December 12 matched benchmark — algebraic starts regress latency:** rebuilt
+the original 14-command Plasmonic benchmark prefix through native history and
+compared archived engine 405c79c3… against current code in isolated interpreters.
+One warmup then three measured Attach commands per case/engine; all succeeded.
+Median preparation + native evaluation: first 1061.08 → 1232.10 ms (+16.1%),
+second 1328.22 → 1624.28 ms (+22.3%). Placement alone: 211.97 → 390.64 ms
+and 419.68 → 643.41 ms. Second still accepts the old contact-twist solution,
+after 26 rather than 18 constraint queries: all eight new starts add checks
+without replacing its previous search. These are backend timings, excluding
+browser/render/IPC/import and prefix replay, not end-to-end app measurements.
+No production code was changed by this benchmark; source bytes unchanged.
+Script/raw repeats: `.development-artifacts/np-algebraic-start/benchmark_compare.py`
+and `benchmark-comparison.json`. ISSUE-352 records the performance regression.
+
+**December 12 obstacle-aware algebraic starts:** new attachment/automatic-placement
+commands rank algebraic starts before the current-pose search. Single links use
+native graft radius plus rigid overhang reach and root-band-projected obstacle
+normals. Multiple links align the graft layout to reachable endpoints by proper
+SVD rotation, resolve outward radial orientation, and use exact two-sphere
+intersection for two links. DNA capsules, protein spheres and other NP spheres
+all guide the coarse ranking, including multi-link cases. This selects the best
+of a finite geometric family, not a global optimum or proof of feasibility.
+Full native closure, root-bond, corona and exclusion checks remain authoritative;
+coarse overlap cannot veto a fine-clear pose. Fixed-center mode stays rotation-only.
+The bounded fallback retains current-pose and deterministic orientation attempts.
+Engine 405c79c3… is archived (74 files) so historical commands retain their
+original placement ordering. New helper: `nanoparticle_algebraic_start.py`.
+Evidence: `.development-artifacts/np-algebraic-start/`. `main.js` delta: 0.
+Validation: 34 geometry/solver tests, six native/replay/archive checks and one
+isolated app save/reload/visual-control flow passed; screenshot inspected and
+scratch cleanup verified. The exact original NP12 → OH111 command remains
+unresolved (35.98 s), with source SHA 2e821a5e… unchanged. Full lint reports nine
+existing errors in unrelated files, none in this change.
+
+**December 12 manual-movement fix (ISSUE-350):** preview now reads native
+root/link/graft endpoints and simultaneously preserves rigid distances and
+coincident graft joints, including both native/export root bonds. Contact-off
+does not disable attachments. Apply remeasures the native result (3e-6 nm
+tolerance); legacy single-link/preconstrained moves also validate. The old
+c0fbbd96… engine's 73-file authenticated archive preserves existing history.
+The prior NP12 F20 inputs are rejected from a native replay of F19; the current
+19-command Plasmonic history verifies with unchanged file bytes. No authored
+source geometry was repaired or replaced. Native 1/2/4-link tests and both real
+preview/Cancel/Apply flows pass. Evidence: `.development-artifacts/np-manual-constraints/`.
+Automatic bounded-search misses remain separate. `main.js` delta: 0.
+
+**Earlier December 12 NP12 / OH111 assessment:** existing Plasmonic F20 moves NP12
+9.010857 nm and rotates it 62.646445° while retaining its first attachment
+(saved label OH2). F21 successfully adds OH111, moving another 2.821910 nm /
+22.011933°. Read-only recorded snapshots show unchanged graft definitions,
+OH111 and other nanoparticle poses across F20. However native reads show the
+existing tether radius increases 3.614206 → 3.842668 nm, and its exported
+root bond stretches 0.203557 → 0.580244 nm (fast native: 0.172729 → 0.583791).
+F21 preserves those changed values. Manual tether movement applies explicit
+transforms without root reconstruction/fitting; the successful retry therefore
+solves different constraints. Do not recommend movement as a safe workaround.
+Two-link analytic proposals
+depend on initial orientation; bounded fallback can miss placements reachable
+after a manual move. The failed candidate trace was not saved, so no exact
+rejecting obstacle is established. The manual-movement defect is now resolved
+under ISSUE-350; automatic search coverage remains a separate limitation.
+Only picker wording changed: “Couldn’t find a collision-free attachment.”
+Numerical engine sources/pins and the user’s successful
+part remain untouched. Fourteen focused tests and actual menu/picker error
+display passed with all browser mutations intercepted; 29 isolated smoke checks
+passed and scratch cleanup was verified. Evidence under
+`.development-artifacts/np12-attachment-review/`; `main.js` delta: 0.
+
+**December 12 right-click identification:** part nanoparticle menus now start
+with `Nanoparticle N`, using the one-based index in the complete saved particle
+list (including hidden particles). Hover exposes the persistent UUID. This is
+a display ordinal, not a stored name: deletion can renumber later particles.
+No model/schema, geometry, attachment identity or construction-history changes.
+Focused subsystem tests and real right-clicks on Plasmonic particles 2, 3 and 5
+passed; source bytes were unchanged. Seven unit tests and all 29 isolated smoke
+checks passed, with scratch cleanup verified. `main.js` delta: 0.
+
 **Current integration authorization:** the user accepted the stage22 result and
 authorized commit, pull, conflict resolution and push. This records permission,
 not completion of those steps; the one-second target remains unmet.

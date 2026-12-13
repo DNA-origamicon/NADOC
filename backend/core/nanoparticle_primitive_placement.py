@@ -66,9 +66,8 @@ class PrimitiveClearances:
         static_groups = list(grouped.values())
         # Coarse envelopes guide analytic proposals only. Acceptance uses the
         # exact fine envelopes below, lazily fitted near possible contacts.
-        self.static = ((reused.coarse if reused is not None else
-                        [Capsule.enclosing(points) for points in static_groups])
-                       if len(anchors) == 1 else [])
+        self.static = (reused.coarse if reused is not None else
+                       [Capsule.enclosing(points) for points in static_groups])
         # Protein atoms are conservative small spheres. This path does not
         # silently disregard coating/protein obstacles when they are present.
         self.proteins = [Capsule(p, p, .2) for p in proteins]

@@ -17,6 +17,22 @@ function setup() {
 }
 
 describe('Attach nanoparticle picker', () => {
+  it.each([
+    ['No collision-free placement was found within the bounded attachment solve. Adjust the anchors or graft sites.',
+      'Couldn’t find a collision-free attachment.'],
+    ['Design changed before attachment.', 'Design changed before attachment.'],
+  ])('reports attachment failure clearly: %s', async (error, message) => {
+    const t = setup()
+    t.api.attachNanoparticleToOverhang.mockRejectedValue(new Error(error))
+    t.tool.begin('np')
+    t.store.setState({ selection: { items: [{ kind: 'overhang', id: 'o' }] } })
+    await vi.waitFor(() => expect(t.store.getState().nanoparticleAttachmentStatus.phase).toBe('failed'))
+    expect(t.notify).toHaveBeenCalledWith(message, { severity: 'error', duration: 8000 })
+    expect(t.tool.isBusy()).toBe(false)
+    expect(t.selectionController.select).not.toHaveBeenCalled()
+    expect(t.api.cancelNanoparticleAttachmentPreparation).toHaveBeenCalled()
+    t.tool.dispose()
+  })
   it('accepts an immediate pick and reports readiness only after native application and reselection', async () => {
     const t = setup()
     let prepared, attached

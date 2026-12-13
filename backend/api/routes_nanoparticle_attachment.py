@@ -109,6 +109,8 @@ def prepare_attachment(nanoparticle_id: str, body: PrepareAttachmentRequest):
         if not any(p.id == nanoparticle_id for p in source.nanoparticles):
             raise HTTPException(404, 'Nanoparticle not found.')
         key = (get_current_doc(), session.identity, session.revision, nanoparticle_id)
+        from backend.api.attachment_display_capture import for_preparation
+        native_records = for_preparation(source, key)
         from backend.api.part_publication_policy import require_evaluation
         from backend.api.attachment_capture import capture_source
         from backend.core.part_command_errors import CommandContractError
@@ -121,7 +123,7 @@ def prepare_attachment(nanoparticle_id: str, body: PrepareAttachmentRequest):
         except CaptureLimit as error:
             raise HTTPException(413, detail=str(error)) from error
     return warmup.prepare(key, captured=captured, expected_source=source,
-                          policy_generation=policy.generation)
+                          policy_generation=policy.generation, native_records=native_records)
 
 
 @router.get('/design/nanoparticle-attachment-warmup/{token}')

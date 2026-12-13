@@ -103,7 +103,7 @@ class _Found(Exception):
 
 
 def feasible_poses(initial, local_joints, roots, lengths, *, constraints, bands=(),
-                   seed_poses=(), fixed_center=False, starts=8, iterations=60):
+                   seed_poses=(), fixed_center=False, starts=8, iterations=60, prefer_seeds=False):
     """Yield valid rigid poses lazily, stopping each attempt at first feasibility.
 
     ``constraints(pose)`` supplies finite capsule/sphere signed gaps in nm. It
@@ -223,13 +223,18 @@ def feasible_poses(initial, local_joints, roots, lengths, *, constraints, bands=
             return found.coordinates
 
     circle_seeds = []
+    seed_poses = tuple(seed_poses)
 
     def seeds():
         supplied = 0
         for _, _, x in sorted(circle_seeds, key=lambda row: row[:2])[:min(3, starts)]:
             yield x
             supplied += 1
-        for pose in chain((initial,), seed_poses):
+        # Reserve fallback capacity for the current pose and deterministic
+        # orientation starts instead of spending every attempt on nearby guides.
+        supplied_poses = (chain(seed_poses[:3], (initial,)) if prefer_seeds
+                          else chain((initial,), seed_poses))
+        for pose in supplied_poses:
             if supplied >= starts:
                 return
             pose = _rigid_pose(pose)
@@ -255,6 +260,14 @@ def feasible_poses(initial, local_joints, roots, lengths, *, constraints, bands=
                 "upper_bound_nm": float(reach.min()),
                 "minimum_constraint_gap_nm": float(gaps.min()) if len(gaps) else 0.0,
                 **counts}
+
+    # Algebraic starts get the first full checks. They never bypass exact
+    # closure, root bands or any exclusion class, even if the coarse score is good.
+    if prefer_seeds and not fixed_center:
+        for pose in seed_poses:
+            x = problem.coordinates(_rigid_pose(pose))
+            if problem.feasible(x) and collision_feasible(x):
+                yield proposal(x, 0, 'capsule-algebraic-start-v1')
 
     if len(local) == 2 and not fixed_center:
         from backend.core.nanoparticle_two_link_placement import two_link_poses, sphere_contact_twist

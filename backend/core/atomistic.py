@@ -2564,6 +2564,8 @@ def build_atomistic_model(
     # Crossovers that carry extra bases are skipped here — _build_extra_base_atoms
     # adds the correct O3′→P chain through the extra-base loop instead.
     for strand in design.strands:
+        if _emit_strand_ids is not None and strand.id not in _emit_strand_ids:
+            continue
         direction = None
         prev_o3_serial: Optional[int] = None
         prev_nuc_key: Optional[tuple[str, int, str]] = None
@@ -2615,6 +2617,8 @@ def build_atomistic_model(
     # Crossovers with extra bases are skipped here — their interpolation is
     # handled by _build_extra_base_atoms which covers every pair in the chain.
     for strand in design.strands:
+        if _emit_strand_ids is not None and strand.id not in _emit_strand_ids:
+            continue
         prev_domain = None
         for domain in strand.domains:
             if (
@@ -2663,6 +2667,8 @@ def build_atomistic_model(
     # AND angles — not just linearly on the chord.  This gives much better
     # initial geometry, reducing residual GROMACS force-field strain after EM.
     for strand in design.strands:
+        if _emit_strand_ids is not None and strand.id not in _emit_strand_ids:
+            continue
         _skip_cache_bb: dict[str, set[int]] = {}
 
         prev_key_bb: Optional[tuple[str, int, str]] = None

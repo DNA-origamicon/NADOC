@@ -69,6 +69,11 @@ def replace_gold_nanosphere(
 def constrained_nanoparticle_move(design: Design, nanoparticle_id: str, version, geometry,
                                   *, pivot, translation, rotation, preconstrained=False):
     """Protein-parity two-ball-joint move for one applied NP duplex."""
+    from backend.core.nanoparticle_motion_constraints import (
+        motion_constraints, check_motion_constraints, check_graft_joints,
+    )
+    before = motion_constraints(design, nanoparticle_id)
+    check_graft_joints(design, nanoparticle_id, before)
     from backend.core.protein import gizmo_move_to_pose, resolve_overhang_anchor, _rotation_between
     from backend.core.duplex_cluster import duplex_cluster_for
     from backend.core.overhang_root_constraints import rotate_overhang_about
@@ -130,6 +135,9 @@ def constrained_nanoparticle_move(design: Design, nanoparticle_id: str, version,
         moved = rotate_overhang_about(moved, version.overhang_id, swing, root)
     moved = replace_gold_nanosphere(moved, nanoparticle_id,
                                     pose=proposed.reshape(-1).tolist())
+    after = motion_constraints(moved, nanoparticle_id)
+    check_motion_constraints(before, after)
+    check_graft_joints(moved, nanoparticle_id, after)
     return moved, {
         "mode": "two_ball_joint", "root": root.tolist(), "joint": old_joint.tolist(),
         "radius_nm": radius, "requested_radius_nm": requested_radius,

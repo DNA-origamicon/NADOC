@@ -44,3 +44,25 @@ it('restores pre-existing stretched junctions exactly on Reset',()=>{
   expect(restored.position.toArray()).toEqual([6,0,0])
   expect(restored.links.map(l=>l.pose.pos)).toEqual(m.links.map(l=>l.origin))
 })
+
+it.each([1,2,4])('preserves rigid native roots and graft joints for %i attachments', count=>{
+  const m=model(count)
+  m.edges=[]
+  for(let i=0;i<count;i++) {
+    const id=`link${i}`,y=i-1
+    m.edges.push(
+      {a:'host',b:id,pa:[0,y,0],pb:[4,y,0],contour:4,rigid:true,tolerance_nm:1e-7},
+      {a:'host',b:id,pa:[0,y,0],pb:[.2,y,0],contour:.2,rigid:true,tolerance_nm:1e-7},
+      {a:'np',b:id,pa:[4,y,0],pb:[4,y,0],contour:0,rigid:true,tolerance_nm:1e-7})
+  }
+  const motion=createNanoparticleTetherMotion(m)
+  motion.setEnabled(false)
+  const result=motion.solve(new Vector3(6,.2,0),new Quaternion())
+  expect(result.position.y).toBeGreaterThan(.001)
+  const poses={host:{pos:[0,0,0],quat:[0,0,0,1]},np:{pos:result.position.toArray(),quat:result.rotation.toArray()},
+    ...Object.fromEntries(result.links.map(l=>[l.id,l.pose]))}
+  const world=(p,id)=>new Vector3(...p).sub(new Vector3(...m.bodies[id].center))
+    .applyQuaternion(new Quaternion(...poses[id].quat)).add(new Vector3(...poses[id].pos))
+  for(const e of m.edges)
+    expect(Math.abs(world(e.pa,e.a).distanceTo(world(e.pb,e.b))-e.contour)).toBeLessThanOrEqual(1e-7)
+})

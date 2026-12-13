@@ -13,7 +13,8 @@ vi.mock('./helix_renderer.js', async importOriginal => ({
   buildHelixObjects: (geometry, design) => {
     const root = new THREE.Group()
     const connection = { toBp: design.strands[0].domains[1].start_bp }
-    return new Proxy({ root, backboneEntries: [], getFluoroEntries: () => [],
+    return new Proxy({ root, backboneEntries: [], slabEntries: [], coneEntries: [], domainCylData: [], overhangCylData: [],
+      getAxisArrows: () => [], getFluoroEntries: () => [],
       setHiddenNucs: hiddenUpdates,
       getPaletteColors: () => new Map([['s', 0x123456]]),
       setStrandColor: painted,

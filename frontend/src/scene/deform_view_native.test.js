@@ -78,7 +78,7 @@ it('retains freshly built native matrices while updating dependent overlays', as
     const next = { ...old, currentGeometry: [], straightGeometry: [] }
     await subscriptions[0](next, old)
     await subscriptions[1](next, old)
-    expect(renderer.consumeNativePoseBatch).toHaveBeenCalledWith(next.currentGeometry)
+    expect(renderer.consumeNativePoseBatch).toHaveBeenCalledWith(next.currentGeometry, next.currentDesign)
     expect(renderer.applyDeformLerp).not.toHaveBeenCalled()
     expect(blunt.applyDeformLerp).toHaveBeenCalledTimes(1)
     // Unfolding still requires restoring positions, even with a fresh mesh.

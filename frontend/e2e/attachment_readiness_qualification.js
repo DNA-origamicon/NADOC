@@ -2,6 +2,7 @@ import { expect } from '@playwright/test'
 import { readReadinessEvidence } from './attachment_readiness_evidence.js'
 import { assertRenderedPose, qualifyNativeRecovery, qualifySequenceLabels, verifyNativeDisplay } from './attachment_recovery_qualification.js'
 import { inspectViewport } from './helpers/viewport_validation.js'
+import { captureIncrementalScene, qualifyIncrementalScene } from './attachment_incremental_qualification.js'
 
 const endpoint='http://127.0.0.1:8004/api'
 
@@ -163,7 +164,9 @@ async function measure(page,input,mode,snapshotName,previousCompletedAt) {
 export async function runConsecutiveQualification({page,request,headers,report,output}) {
   if((report.experimentalVariants??'').split(',').filter(Boolean).some(v=>v!=='trace-http'))
     throw new Error('Consecutive qualification allows only observational trace-http')
-  if(!process.env.NADOC_ATTACHMENT_READINESS_REPORT)throw new Error('Consecutive qualification requires a readiness evidence path')
+  const rendererQualification=process.env.NADOC_ATTACHMENT_VERIFY_INCREMENTAL==='1'
+  if(!process.env.NADOC_ATTACHMENT_READINESS_REPORT&&(!rendererQualification||process.env.NADOC_ATTACHMENT_ACCEPTANCE==='1'))
+    throw new Error('Consecutive readiness qualification requires a readiness evidence path')
   const modes=(process.env.NADOC_ATTACHMENT_CONSECUTIVE_MODES??'prepared,immediate').split(',')
   if(modes.length!==2||modes.some(mode=>!['prepared','immediate'].includes(mode)))throw new Error('Use two explicit prepared/immediate modes')
   await page.evaluate(async()=>{
@@ -198,32 +201,42 @@ export async function runConsecutiveQualification({page,request,headers,report,o
     const input=await targetFor(page,ids[index],index===1)
     const action={...input,index:index+1,attachmentCase:index?'already-attached-second':'unattached-nearest-free'}
     report.actions.push(action)
+    await page.bringToFront()
     await page.evaluate(center=>{
       const t=window.__nadocTest
       t.applyCameraPoseForTest({target:center,position:[center[0],center[1]+60,center[2]],up:[0,0,1]})
       window.__qualificationPreviousStatus=t.store.getState().nanoparticleAttachmentStatus
       document.addEventListener('pointerdown',()=>{window.__qualificationContextInputAt=performance.now()},{once:true,capture:true})
     },input.center)
+    // Projection and the real raycaster must see the new camera matrix from
+    // its native frame, as in the single-attachment benchmark.
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))))
     const point=await page.evaluate(id=>window.__nadocTest.nanoparticles.screenPosition(id),ids[index])
     expect(point).toBeTruthy()
+    await page.bringToFront()
     await page.mouse.click(point.x,point.y,{button:'right'})
-    expect(await page.evaluate(()=>window.__nadocTest.nanoparticles.selected()?.id)).toBe(ids[index])
+    await expect.poll(()=>page.evaluate(()=>window.__nadocTest.nanoparticles.selected()?.id)).toBe(ids[index])
     await observeReservation(page)
     if(modes[index]==='prepared') {
       await page.getByRole('button',{name:'Attach to overhang',exact:true}).click()
       Object.assign(action,await waitPrepared(page,headers))
     } else action.warmupMs=null
+    if(process.env.NADOC_ATTACHMENT_VERIFY_INCREMENTAL==='1')await captureIncrementalScene(page)
     const timing=await measure(page,input,modes[index],`after-${index+1}`,index?report.actions[index-1].completedAt:null)
     Object.assign(action,timing)
     assertRenderedPose(action.immediateRenderedPoseAudit)
-    action.workerReadiness=readReadinessEvidence(process.env.NADOC_ATTACHMENT_READINESS_REPORT,timing,ids[index])
-    expect(action.workerReadiness).toMatchObject({sourcePrepared:true,geometryPrepared:true})
+    if(process.env.NADOC_ATTACHMENT_READINESS_REPORT) {
+      action.workerReadiness=readReadinessEvidence(process.env.NADOC_ATTACHMENT_READINESS_REPORT,timing,ids[index])
+      expect(action.workerReadiness).toMatchObject({sourcePrepared:true,geometryPrepared:true})
+    } else action.workerClockObservation='Not instrumented in renderer qualification; native input-ready, complete frame, geometry and history assertions remain active.'
     expect(action.handlerBusyAtCompletion).toBe(false)
     if(modes[index]==='immediate')expect(action.pickerReturnToSelectionMs).toBeLessThan(20)
     if(index)expect(action.nextAuthoredInput).toMatchObject({previousBusy:false,previousPhase:'ready',pickerAccepted:true})
   }
   // No model/history oracle, reload, recovery action, or extra picker happened
   // between the two measured edits. Every following operation is outside timing.
+  if(process.env.NADOC_ATTACHMENT_VERIFY_INCREMENTAL==='1')
+    report.incrementalScene=await qualifyIncrementalScene(page,request,headers,output)
   report.progressDialogSeen=await page.evaluate(()=>{
     window.__qualificationProgressObserver.disconnect();return window.__qualificationProgressSeen
   })
