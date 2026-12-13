@@ -2085,6 +2085,11 @@ def build_atomistic_model(
     ) if (_corner_seam_placement and apply_design_geometry
         and all(value is None for value in (nuc_pos_override, nuc_frame_override,
             axis_override, frame_override, xb_pos_override, ext_pos_override))) else ()
+    miter_sites = {}
+    if native_geometry and any(h.phase_miter for h in design.helices):
+        from backend.core.phase_miter import coordinates, tail_sites
+        from backend.core.backbone_continuations import fitted_miter_join
+        miter_sites = tail_sites(design)
     corner_ids = {link.id for link in corner_links}
     corner_destinations = {(link.five_prime_helix_id, link.five_prime_bp,
                            link.five_prime_direction.value) for link in corner_links}
@@ -2448,7 +2453,9 @@ def build_atomistic_model(
                     _mt = _native_local_defs(residue, dir_str)
                     _sugar_defs, _base_defs = _mt[: len(_SUGAR)], _mt[len(_SUGAR) :]
                     corner_world = None
-                    if corner_links:
+                    if miter_sites and not copy_k and (h_id, bp, dir_str) in miter_sites:
+                        corner_world = coordinates(miter_sites[h_id, bp, dir_str], residue, dir_str)
+                    elif corner_links:
                         from backend.core.corner_atom_stamp import local_coordinates, stamp
                         corner_world = stamp(origin, R, local_coordinates(residue, dir_str))
 
@@ -2621,6 +2628,7 @@ def build_atomistic_model(
                 prev_domain is not None
                 and prev_domain.helix_id != domain.helix_id
                 and prev_domain.end_bp == domain.start_bp
+                and not (miter_sites and fitted_miter_join(helix_map, prev_domain, domain))
             ):
                 src_key = (
                     prev_domain.helix_id,
@@ -3208,6 +3216,12 @@ def surface_atom_cloud(
     # template at constant local indices, so we address them by (offset + index).
     key3_to_off: dict[tuple, int] = {keys_hbd[i]: int(offsets[i]) for i in range(n)}
     _apply_cloud_bridges(design, helix_map, positions_out, key3_to_off)
+    if any(h.phase_miter for h in design.helices):
+        from backend.core.phase_miter import tail_sites, world_sites
+        for key, xyz in world_sites(design, tail_sites(design), seq_map).items():
+            if key in key3_to_off:
+                offset = key3_to_off[key]
+                positions_out[offset:offset + len(xyz)] = xyz
 
     # The vectorised nucleotide stamp has no ligand template. Append the same
     # fitted biotin/spacer atoms used by the three atomistic representations.
@@ -3251,6 +3265,8 @@ def _apply_cloud_bridges(design, helix_map, P, key3_to_off) -> None:
         _SUGAR_IDX["OP2"],
     )
 
+    from backend.core.backbone_continuations import fitted_miter_join
+
     def _cloud_position(key, name):
         off = key3_to_off.get(key)
         return None if off is None else P[off + _SUGAR_IDX[name]]
@@ -3279,6 +3295,7 @@ def _apply_cloud_bridges(design, helix_map, P, key3_to_off) -> None:
                 prev is not None
                 and prev.helix_id != dom.helix_id
                 and prev.end_bp == dom.start_bp
+                and not fitted_miter_join(helix_map, prev, dom)
             ):
                 sk = (prev.helix_id, prev.end_bp, prev.direction.value)
                 dk = (dom.helix_id, dom.start_bp, dom.direction.value)

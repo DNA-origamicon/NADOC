@@ -154,6 +154,46 @@ class NativeResidue(BaseModel):
     atoms: Dict[str, Vec3]
 
 
+class PhaseMiterFit(BaseModel):
+    """Ordered donor, articulated bases and acceptor, plus six rotations per step."""
+    sequence: str = Field(pattern="^[ACGT]{4,9}$")
+    rotations: tuple[tuple[float, float, float, float, float, float], ...] = Field(min_length=2, max_length=7)
+
+    @model_validator(mode="after")
+    def validate_steps(self):
+        if len(self.sequence) != len(self.rotations) + 2 or not all(
+                math.isfinite(q) for step in self.rotations for q in step):
+            raise ValueError("Invalid miter linkage rotations.")
+        return self
+
+
+class PhaseMiterLane(BaseModel):
+    """Rest-frame attachment retained on the corresponding half-helix."""
+    version: Literal[1, 2]
+    angle_deg: int = Field(strict=True, ge=5, le=150, multiple_of=5)
+    position_bp: int = Field(strict=True, ge=256, le=287)
+    assignment: Literal["TT", "AT", "TA", "CG", "GC", "mixed", "adaptive"]
+    fit: PhaseMiterFit | None = Field(default=None, exclude_if=lambda v: v is None)
+    lane: int = Field(strict=True, ge=0, lt=128)  # depth times eight plus reference column
+    moving: bool
+    # Same-track 3′ and 5′ staple ports, in absolute bp order of traversal.
+    staple_join: tuple[int, int] | None = Field(default=None, exclude_if=lambda v: v is None)
+    # Exact integer translation from the reference frame. Absent on v1 originals.
+    grid_shift: tuple[int, int, int] | None = Field(default=None, exclude_if=lambda v: v is None)
+
+    @model_validator(mode="after")
+    def validate_miter_lane(self):
+        if (self.assignment == "adaptive") != (self.fit is not None):
+            raise ValueError("The miter sequence correction is missing or unexpected.")
+        if (self.version == 2) != (self.lane >= 64) or (self.version == 2 and self.assignment != "TT"):
+            raise ValueError("The miter lane is incompatible with the placement version.")
+        if self.grid_shift:
+            dr, dc, db = self.grid_shift
+            if (dr + dc) % 2 or db % 32:
+                raise ValueError("Miter translation must preserve parity and helical phase.")
+        return self
+
+
 class Helix(BaseModel):
     """
     A single double-stranded DNA helix in the design.
@@ -175,6 +215,7 @@ class Helix(BaseModel):
     axis_end: Vec3
     native_residues: List[NativeResidue] = Field(default_factory=list)
     native_source: Optional[str] = None
+    phase_miter: PhaseMiterLane | None = Field(default=None, exclude_if=lambda value: value is None)
     phase_offset: float = 0.0  # radians
     twist_per_bp_rad: float = math.radians(34.3)  # radians/bp  (default = B-DNA 34.3°)
     length_bp: int
@@ -1988,6 +2029,7 @@ class OverhangRotationLogEntry(FeatureLogProvenance):
 SnapshotOpKind = Literal[
     "corner",
     "bevel",
+    "phase-miter",
     "annotations-state", "view-volumes-state", "staple-groups-set", "dimensions-change",
     "diagnostic-process",
     "duplex-relax",

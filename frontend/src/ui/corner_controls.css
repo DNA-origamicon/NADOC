@@ -1,0 +1,35 @@
+#corner-panel .corner-target {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+#corner-panel .corner-target p { margin: 0; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+#corner-panel .corner-target button { flex: none; }
+#corner-panel .def-fields > button { margin-top: var(--space-2); }
+#corner-panel button[hidden],
+#corner-panel p:empty { display: none; }
+#corner-panel .corner-method select { flex: 2; min-width: 0; }
+#corner-panel .tool-section .def-row {
+  display: grid;
+  grid-template-columns: minmax(40px, 0.7fr) minmax(0, 1fr) clamp(86px, 36%, 104px) 20px;
+  align-items: center;
+}
+#corner-panel .tool-section .def-row:last-child { margin-bottom: 0; }
+#corner-panel .tool-section .def-row:not(.corner-angle) label { grid-column: span 2; }
+#corner-panel .tool-section input[type=number] {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  font-variant-numeric: tabular-nums;
+}
+#corner-panel .corner-angle input[type=range] {
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+  accent-color: var(--color-accent-strong);
+  cursor: pointer;
+}
+#corner-panel .corner-angle input[type=range]:disabled { cursor: default; }
+#corner-panel [role=status] { margin: var(--space-2) 0; }
+#corner-panel [data-ref=corner-progress-detail] { margin-bottom: 0; }

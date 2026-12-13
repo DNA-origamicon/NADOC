@@ -42,3 +42,18 @@ describe('Corner preview ownership', () => {
     expect(scene.children).toHaveLength(0)
   })
 })
+
+it('keeps blue and amber arm colours distinct from the two trimmed spans', () => {
+  const scene = new THREE.Scene()
+  const preview = createCornerPreview({ scene, getLiveRoot: () => null })
+  preview.guide({ ...guide, trim: [{}], cuts: [{
+    incoming_nm: [0, 0, -1], outgoing_nm: [1, 0, 0],
+    incoming_path_nm: [[0, 0, -8], [0, 0, -1], [0, 0, 0]],
+    outgoing_path_nm: [[0, 0, 0], [1, 0, 0], [8, 0, 0]],
+  }] })
+  const geo = scene.getObjectByName('corner-guide-connected-cylinder').geometry
+  const rgb = geo.getAttribute('color')
+  const colours = geo.groups.map(g => new THREE.Color().fromBufferAttribute(rgb, g.start).getHex())
+  expect(colours).toEqual([0x318acb, 0x43bfa9, 0x43bfa9, 0xe7a346, 0x318acb, 0xe7a346])
+  preview.dispose()
+})

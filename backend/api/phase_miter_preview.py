@@ -1,0 +1,90 @@
+"""Detached Phase-Aware Miter authoring and edit previews."""
+
+from contextvars import copy_context
+from uuid import uuid4
+
+from fastapi import HTTPException
+
+from backend.api import corner_prepared, part_phase_miter_commands as miter, state
+from backend.api.corner_preview_projection import display_topology
+from backend.api.doc_context import requested_measured_positioning
+from backend.api.feature_recording import record_feature
+from backend.api.part_recipe_edit import prepare_change
+from backend.core.deformation import deformed_helix_axes
+from backend.core.design_geometry import (
+    _apply_ovhg_rotations_to_axes,
+    _compact_geometry_from_nucleotides,
+    _geometry_for_design,
+)
+from backend.core.display_placement import measured_display_placement
+
+
+def command_inputs(body):
+    return dict(body.model_dump(include=set(miter.Parameters.model_fields)), operation_id=uuid4().hex,
+                table_sha256=miter.DIGEST, depth_sha256=miter.DEPTH_DIGEST, _proof_version=2)
+
+
+def label(params):
+    suffix = " · Connect staples" if params["_proof_version"] == 2 else ""
+    return f"Phase-Aware Miter {params['angle_deg']}° at {params['position_bp']} bp{suffix}"
+
+
+def _component(candidate):
+    records = _geometry_for_design(
+        candidate, measured_positioning=measured_display_placement(requested_measured_positioning()),
+        junction_balance=True)
+    axes = deformed_helix_axes(candidate)
+    _apply_ovhg_rotations_to_axes(candidate, axes, records)
+    return dict(component_kind="corner-preview-dna", component_version=1, representation="native-full-v1",
+                units="nm", display_topology=display_topology(candidate), seam_inserts=[],
+                nucleotides_compact=_compact_geometry_from_nucleotides(records), helix_axes=axes)
+
+
+def evaluate(source, owner, body, feature_id):
+    """Bind corrections to the proven pre-cut bundle, never to the split live arms."""
+    packet = {}
+    result = {}
+
+    def bind(kind, params, prefix):
+        if kind != "phase-miter" or params["cluster_id"] != body.cluster_id:
+            raise HTTPException(409, detail="Reopen the recorded Phase-Aware Miter.")
+        assignment = miter.inspect_source(prefix, body.cluster_id, body.position_bp)
+        result.update(assignment=assignment, unassigned=not any(s.sequence for s in prefix.strands))
+        params = {**params, "assignment": assignment}
+        params.pop("corrections", None)
+        if assignment == "adaptive":
+            params["corrections"], packet["contacts"] = miter.fit_sequences(prefix, body)
+        if feature_id is not None:
+            # Only the original axes are needed for subsequent slider guide frames.
+            result["guide_source"] = dict(lattice_type=prefix.lattice_type.value,
+                helices=[h.model_dump(mode="json") for h in prefix.helices],
+                cluster_transforms=[prefix.cluster_transforms[0].model_dump(mode="json")])
+        return params
+
+    if feature_id is None:
+        params = bind("phase-miter", command_inputs(body), source)
+        session = state._DesignSession(design=source)
+        candidate, report, entry = copy_context().run(
+            record_feature, session, "phase-miter", label(params), params,
+            lambda design: miter.build(design, params))
+        packet["feature_id"] = entry.id
+    else:
+        index = next((i for i, row in enumerate(source.feature_log) if row.id == feature_id), None)
+        if index is None or getattr(source.feature_log[index], "op_kind", None) != "phase-miter":
+            raise HTTPException(409, detail="The selected miter has changed. Reopen its editor.")
+        original = source.feature_log[index]
+        command = miter.Command.model_validate(original.params)
+        if command.cluster_id != body.cluster_id:
+            raise HTTPException(409, detail="Cannot change the cluster of a recorded miter.")
+        candidate, report = prepare_change(
+            source, source, index, lambda: None, input_binder=bind,
+            params=body.model_dump(include={"position_bp", "angle_deg", "direction_deg"}))
+        edited = candidate.feature_log[index]
+        if original.label == label(original.params):
+            candidate.feature_log[index] = edited.model_copy(update={"label": label(edited.params)})
+        packet["feature_id"] = feature_id
+        result["legacy_open"] = command.proof_version == 1
+    packet["_validation"] = report
+    component = _component(candidate)
+    token = corner_prepared.retain(owner, body, feature_id, candidate, packet, assignment=result["assignment"])
+    return dict(result, candidate=component, preview_token=token)

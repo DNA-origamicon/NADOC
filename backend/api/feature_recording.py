@@ -50,7 +50,7 @@ def _run(session, before, fn, state, *, retry=True, command=None, loop_command=N
     preserve_topology = cosmetic or command is not None and (
         metadata_policy(*command) or command[0] == "extension-delete"
         or command[0] in NUCLEOTIDE_KINDS
-        or command[0] in {"dimensions-change", "staple-groups-set", "annotations-state", "view-volumes-state", "flexible-relax", "corner", "bevel"})
+        or command[0] in {"dimensions-change", "staple-groups-set", "annotations-state", "view-volumes-state", "flexible-relax", "corner", "phase-miter", "bevel"})
     result = fn(session.design)
     report = None
     if isinstance(result, tuple) and len(result) == 2 and isinstance(result[0], Design):
@@ -138,6 +138,9 @@ def record_feature(session, op_kind, label, params, fn, *, entry_id=None, timest
         if op_kind in PROOF_SNAPSHOT_KINDS:
             from backend.api.part_proof_commands import PROOF_VERSION
             version = PROOF_VERSION
+            if op_kind == 'phase-miter':
+                from backend.api.part_phase_miter_commands import Command
+                version = Command.model_validate(params).proof_version
             if op_kind == 'bevel':
                 from backend.api.part_bevel_commands import BevelCommand
                 version = BevelCommand.model_validate(params).proof_version

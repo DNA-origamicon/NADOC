@@ -34,7 +34,7 @@ def native_compact_geometry(
             or any(link.extra_bases for link in design.forced_ligations)
             or design.flexible_segment_marks
             or design.nucleotide_transforms or design.photoproduct_junctions
-            or any(h.native_residues for h in design.helices)):
+            or any(h.native_residues or h.phase_miter for h in design.helices)):
         return None
     helices = {h.id: h for h in design.helices}
     if len(helices) != len(design.helices):

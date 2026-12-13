@@ -37,3 +37,22 @@ it.each([undefined, 'feature-1'])('sends the ready-preview token when applying %
   expect(result.corner.reused_preview).toBe(true)
   expect(progress.map(event => event.percent)).toEqual([25, 75, 100])
 })
+
+it('sends miter edits to the same recorded feature for preview and commit', async () => {
+  const { previewPhaseMiter, applyPhaseMiter } = await import('./corner.js')
+  const { getDocId } = await import('../shared/doc_id.js')
+  const source = { docId: getDocId(), featureId: 'feature 1', expected_design_id: 'part', expected_revision: 3 }
+  const parameters = { cluster_id: 'c', position_bp: 84, angle_deg: 90, direction_deg: 0 }
+  const signal = new AbortController().signal
+  const fetch = vi.fn(async () => Response.json({ preview_token: 'prepared' }))
+  vi.stubGlobal('fetch', fetch)
+  try {
+    const prepared = await previewPhaseMiter(source, parameters, { signal })
+    expect(fetch).toHaveBeenCalledWith('/api/design/phase-miter/preview?feature_id=feature%201',
+      expect.objectContaining({ signal, method: 'POST' }))
+    await applyPhaseMiter(source, { ...parameters, ...prepared, assignment: 'TT' })
+    expect(_request).toHaveBeenLastCalledWith('PATCH', '/design/phase-miter/feature%201',
+      expect.objectContaining({ preview_token: 'prepared', expected_revision: 3 }),
+      expect.objectContaining({ docId: source.docId }))
+  } finally { vi.unstubAllGlobals() }
+})

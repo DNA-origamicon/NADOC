@@ -51,12 +51,24 @@ export function ordinaryBackboneContinuations(design) {
       if (!ha || !hb || ha.id === hb.id || a.direction !== b.direction) continue
       if (ha.direction !== hb.direction || !ha.grid_pos || !hb.grid_pos) continue
       if (ha.grid_pos[0] !== hb.grid_pos[0] || ha.grid_pos[1] !== hb.grid_pos[1]) continue
-      if ((ha.lattice_frame_id ?? null) === (hb.lattice_frame_id ?? null)) continue
-      const step = a.direction === 'FORWARD' ? 1 : -1
-      if (b.start_bp !== a.end_bp + step) continue
       const key = pairKey(siteKey(a.helix_id, a.end_bp, a.direction),
         siteKey(b.helix_id, b.start_bp, b.direction))
       if (junctions.has(key)) continue
+      // A miter can remove or duplicate global indices along the same track.
+      // Only draw the directed pair retained in the actual strand path.
+      const src = ha.phase_miter, dst = hb.phase_miter
+      if (src?.staple_join && dst?.staple_join && strand.strand_type === 'staple' &&
+          a.direction !== ha.direction && src.moving === (a.direction === 'REVERSE') &&
+          src.moving !== dst.moving && src.lane === dst.lane && src.version === dst.version &&
+          src.angle_deg === dst.angle_deg && src.position_bp === dst.position_bp &&
+          src.assignment === dst.assignment && String(src.grid_shift) === String(dst.grid_shift) &&
+          [src, dst].every(m => m.staple_join[0] === a.end_bp && m.staple_join[1] === b.start_bp)) {
+        pairs.add(key)
+        continue
+      }
+      if ((ha.lattice_frame_id ?? null) === (hb.lattice_frame_id ?? null)) continue
+      const step = a.direction === 'FORWARD' ? 1 : -1
+      if (b.start_bp !== a.end_bp + step) continue
       if (attaches(ha, a.end_bp, hb, b.start_bp) || attaches(hb, b.start_bp, ha, a.end_bp)) pairs.add(key)
     }
   }

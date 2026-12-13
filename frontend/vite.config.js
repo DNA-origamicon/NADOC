@@ -1,3 +1,4 @@
+import { phaseMiterReviewPlugin } from './phase_miter_review_server.js'
 import { resolve } from 'path'
 import { fileURLToPath } from 'url'
 import { frontendBuildInfo } from './build_info.js'
@@ -17,7 +18,7 @@ export default {
   // Serve the locally patched muxer directly; an older dependency prebundle
   // can otherwise retain upstream's missing WebM BlockDuration implementation.
   optimizeDeps: { include: ['three-gpu-pathtracer', './trace_webgpu/index.js'], exclude: ['three-mesh-bvh/src/workers/GenerateMeshBVHWorker.js', 'mediabunny'] },
-  plugins: [viewerTestPlugin(), internetSharePlugin({ autoStart: process.env.NADOC_SHARE_AUTOSTART !== '0' })],
+  plugins: [phaseMiterReviewPlugin(__dirname), viewerTestPlugin(), internetSharePlugin({ autoStart: process.env.NADOC_SHARE_AUTOSTART !== '0' })],
   define: { __NADOC_BUILD_INFO__: JSON.stringify(frontendBuildInfo(__dirname)) },
   server: {
     // Prepare the editor's module graph when the dev server starts, instead of

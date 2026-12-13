@@ -446,6 +446,7 @@ def _design_response_with_geometry(
     preserve_feature_log_id: str | None = None,
     full_feature_log: bool = False,
     normalize_legacy: bool = True,
+    cache_display: bool = True,
 ) -> dict:
     """Like _design_response but embeds geometry so the frontend needs only one
     round-trip and can update design + geometry atomically (one scene rebuild).
@@ -562,9 +563,10 @@ def _design_response_with_geometry(
             resp["helix_axes"] = [ax for ax in all_axes if ax["helix_id"] in real_ids]
         return resp
     from backend.api.display_result_cache import DisplayResult
-    display_cache = DisplayResult(design, route="embedded", compact=compact_deformed,
-                                  straight=embed_straight, measured=measured_positioning)
-    cached = display_cache.load()
+    display_cache = (DisplayResult(design, route="embedded", compact=compact_deformed,
+                                   straight=embed_straight, measured=measured_positioning)
+                     if cache_display else None)
+    cached = display_cache.load() if display_cache is not None else None
     if cached is not None:
         return {**_design_response(design, report,
                     preserve_feature_log_id=preserve_feature_log_id,
@@ -637,9 +639,10 @@ def _design_response_with_geometry(
         )
         out["straight_positions_by_helix"] = straight_positions
         out["straight_helix_axes"] = straight_axes
-    display_cache.save(out)
-    if display_cache.key is not None:
-        out['geometry_key'] = display_cache.key
+    if display_cache is not None:
+        display_cache.save(out)
+        if display_cache.key is not None:
+            out['geometry_key'] = display_cache.key
     return out
 
 

@@ -35,6 +35,7 @@ for (const variant of [
   expect(errors, 'App initialization errors').toEqual([])
   await page.getByRole('button', { name: 'Tools', exact: true }).hover()
   await page.locator('#menu-tools-corner').click()
+  await page.locator('#corner-method').selectOption('standard')
   const popup = page.locator('.tool-popup[data-tool-panel="corner-panel"]')
   const score = popup.locator('.corner-score')
   await expect(score).toHaveText('Score: —')

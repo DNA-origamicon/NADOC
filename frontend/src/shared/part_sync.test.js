@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { initPartSync } from './part_sync.js'
+import { initPartSync, expectPartResponse } from './part_sync.js'
 import { holdPartRefresh } from './part_refresh_ownership.js'
 
 const controllers = []
@@ -89,4 +89,30 @@ it('retries an explicit unsuccessful cadnano response even if its revision was a
   h.send(4)
   await vi.advanceTimersByTimeAsync(150)
   expect(h.refresh).toHaveBeenCalledTimes(2)
+})
+
+it('does not reload geometry while its own large response is being applied', async () => {
+  const h = setup()
+  const finish = expectPartResponse(h.state.doc, 'part', 4)
+  await vi.advanceTimersByTimeAsync(4000)
+  h.send(4)
+  await vi.advanceTimersByTimeAsync(800)
+  expect(h.refresh).not.toHaveBeenCalled()
+  h.state.revision = 4
+  finish()
+  await vi.advanceTimersByTimeAsync(1)
+  expect(h.refresh).not.toHaveBeenCalled()
+  h.send(5)
+  await vi.advanceTimersByTimeAsync(150)
+  expect(h.refresh).toHaveBeenCalledOnce()
+})
+
+it.each([true, false])('recovers a missing local response on failure or timeout (released %s)', async released => {
+  const h = setup()
+  const finish = expectPartResponse(h.state.doc, 'part', 4)
+  h.send(4)
+  await vi.advanceTimersByTimeAsync(150)
+  if (released) finish()
+  await vi.advanceTimersByTimeAsync(released ? 1 : 3000)
+  expect(h.refresh).toHaveBeenCalledOnce()
 })

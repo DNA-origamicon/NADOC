@@ -47,8 +47,11 @@ def capture(body):
     return source, owner
 
 
-def _inputs(body):
-    return {key: getattr(body, key) for key in CornerRequest.model_fields}
+def _inputs(body, assignment=None):
+    values = {key: getattr(body, key) for key in CornerRequest.model_fields}
+    if assignment is not None:
+        values.update(method="phase-miter", assignment=assignment)
+    return values
 
 
 def _prune():
@@ -58,7 +61,7 @@ def _prune():
             del _entries[token]
 
 
-def retain(owner, body, feature_id, candidate, packet):
+def retain(owner, body, feature_id, candidate, packet, *, assignment=None):
     # Serialize once to bound retained memory and isolate mutable objects from
     # the stream consumer and eventual live session. No client pickle is read.
     payload = pickle.dumps((candidate, packet), protocol=pickle.HIGHEST_PROTOCOL)
@@ -67,18 +70,19 @@ def retain(owner, body, feature_id, candidate, packet):
     token = uuid4().hex
     with _lock:
         _prune()
+        # Two phase projections can finish in the opposite order to their
+        # requests. A stale completion must not evict the visible result.
         for key, row in list(_entries.items()):
-            if row[1].doc == owner.doc:
+            if row[1].doc == owner.doc and assignment is None and "method" not in row[2]:
                 del _entries[key]
         while _entries and (len(_entries) >= _MAX_ENTRIES
                             or sum(len(row[4]) for row in _entries.values()) + len(payload) > _MAX_BYTES):
             _entries.popitem(last=False)
-        _entries[token] = (monotonic(), owner, _inputs(body), feature_id, payload)
+        _entries[token] = (monotonic(), owner, _inputs(body, assignment), feature_id, payload)
     return token
 
 
-def commit(body, feature_id=None):
-    from backend.api.crud import _design_response
+def consume(body, feature_id=None, *, assignment=None):
     from backend.api.part_source_bound_route import require_current
 
     with _lock:
@@ -87,13 +91,13 @@ def commit(body, feature_id=None):
         if row is None:
             raise HTTPException(409, detail='The Corner preview expired. Calculate the preview again.')
         _, owner, inputs, selected, payload = row
-        if (owner.doc != doc_context.get_current_doc() or inputs != _inputs(body)
+        if (owner.doc != doc_context.get_current_doc() or inputs != _inputs(body, assignment)
                 or selected != feature_id or owner.source.id != body.expected_design_id
                 or owner.revision != body.expected_revision):
             raise HTTPException(409, detail='The Corner preview does not match these inputs. Calculate it again.')
         candidate, packet = pickle.loads(payload)
         from backend.library.corner_validated_result import geometry_for_apply
-        validated_geometry = geometry_for_apply(candidate)
+        validated_geometry = geometry_for_apply(candidate) if assignment is None else None
         with state._lock:
             require_current()
         revision = state.set_design(candidate, expected_source=owner.source,
@@ -102,6 +106,13 @@ def commit(body, feature_id=None):
         if feature_id is None:
             doc_context.set_request_feature_log_entry_id(packet['feature_id'])
         del _entries[body.preview_token]
+    return candidate, packet, revision, validated_geometry
+
+
+def commit(body, feature_id=None):
+    from backend.api.crud import _design_response
+
+    candidate, packet, revision, validated_geometry = consume(body, feature_id)
     # Return the exact evaluated display data. In particular, do not project
     # native atoms again or refit the separate undeformed-view anchor on Apply.
     response = _design_response(candidate, packet['_validation'], normalize_legacy=False,

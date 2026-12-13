@@ -1,0 +1,86 @@
+import { expect, it } from 'vitest'
+import { phaseMiterGuide } from './phase_miter_guide.js'
+
+const bundle = {
+  lattice_type: 'SQUARE',
+  helices: [0, 1].map(i => ({ id: String(i), axis_start: { x: 1, y: i * 2.25, z: 0 },
+    axis_end: { x: 1, y: i * 2.25, z: 100 } })),
+}
+const cluster = { helix_ids: ['0', '1'] }
+const params = { positionBp: 100, angleDeg: 90, directionDeg: 0 }
+it('keeps the outside pivot fixed and intersects both arm axes at the bisector', () => {
+  const before = structuredClone(bundle)
+  const { cuts } = phaseMiterGuide(bundle, cluster, params)
+  expect(cuts[0].incoming_nm[2]).toBeCloseTo(33.4)
+  expect(cuts[1].incoming_nm[2]).toBeCloseTo(31.15)
+  expect(cuts[1].outgoing_path_nm[1][2]).toBeCloseTo(31.15)
+  expect(cuts[1].outgoing_path_nm[1][1]).toBeCloseTo(66.6)
+  expect(bundle).toEqual(before)
+  const reverse = phaseMiterGuide(bundle, cluster, { ...params, directionDeg: 180 })
+  expect(reverse.cuts[1].incoming_nm[2]).toBeCloseTo(33.4)
+})
+it('declines unsupported cases instead of showing a stale or truncated guide', () => {
+  for (const options of [{ angleDeg: 87 }, { positionBp: 1 }, { angleDeg: 155 }])
+    expect(() => phaseMiterGuide(bundle, cluster, { ...params, ...options })).toThrow()
+  expect(() => phaseMiterGuide({ ...bundle, lattice_type: 'HONEYCOMB' }, cluster, params)).toThrow(/square/)
+  expect(() => phaseMiterGuide(bundle, { ...cluster, translation: [1, 0, 0] }, params)).toThrow()
+})
+
+it('uses the exact reference phase and omits the trim overlay on a phase mismatch', async () => {
+  const { vi } = await import('vitest')
+  const table = new Uint8Array(960 * 64).fill(4)
+  const key = 64 * (32 * (90 / 5 - 1) + 7)
+  table[key] = 2
+  vi.stubGlobal('__PHASE_MITER_CUTS__', Buffer.from(table).toString('base64'))
+  const axes = Array.from({ length: 64 }, (_, i) => {
+    const r = i >> 3, c = i % 8, parity = (r + c) % 2
+    return { id: String(i), grid_pos: [r, c], bp_start: 0, length_bp: 513,
+      axis_start: { x: c * 2.25, y: r * 2.25, z: 0 }, axis_end: { x: c * 2.25, y: r * 2.25, z: 171.342 },
+      direction: parity ? 'REVERSE' : 'FORWARD', twist_per_bp_rad: 3 * Math.PI / 16,
+      phase_offset: parity ? 4.777838827334477 : 5.301437602932776 }
+  })
+  const guide = positionBp => phaseMiterGuide({ ...bundle, helices: axes },
+    { helix_ids: axes.map(h => h.id) }, { ...params, positionBp })
+  try {
+    expect(guide(263).cuts[0].incoming_nm[2]).toBeCloseTo(261 * .334)
+    expect(guide(264).cuts[0].incoming_nm[2]).toBeCloseTo(260 * .334)
+    expect(guide(231).cuts[0].incoming_nm[2]).toBeCloseTo(229 * .334)
+    const shifted = axes.filter(h => [0, 1, 16, 63].includes(+h.id)).map(h => {
+      const [ri, ci] = h.grid_pos
+      const r = ri - 3, c = ci + 11
+      const point = z => ({ x: 2.25 * c, y: 2.25 * r, z })
+      return { ...h, grid_pos: [r, c], axis_start: point(0), axis_end: point(171.342) }
+    })
+    const sparse = () => phaseMiterGuide({ ...bundle, helices: shifted },
+      { helix_ids: shifted.map(h => h.id) }, { ...params, positionBp: 71 })
+    expect(sparse().trim.map(t => t.fixed)).toEqual([2, 4, 4, 4])
+    expect(sparse().cuts[0].incoming_nm[2]).toBeCloseTo(69 * .334)
+    shifted[3].grid_pos[0]++
+    expect(sparse().trim).toBeNull()
+    axes[0].phase_offset += .05
+    expect(guide(263).trim).toBeNull()
+  } finally { vi.unstubAllGlobals() }
+})
+
+it('uses exact deep records and rejects an unverified neighbor in a two-helix control', async () => {
+  const { vi } = await import('vitest')
+  const depth = (await import('../../../backend/core/data/phase_miter_depth_v1.json')).default
+  vi.stubGlobal('__PHASE_MITER_DEPTH__', depth)
+  vi.stubGlobal('__PHASE_MITER_CUTS__', Buffer.from(new Uint8Array(960 * 64).fill(3)).toString('base64'))
+  try {
+    const run = (rows, bp, angle = 90) => {
+      const axes = rows.map(r => ({ id: String(r), grid_pos: [r, 0], bp_start: 0, length_bp: 863,
+        axis_start: { x: 0, y: r * 2.25, z: 0 }, axis_end: { x: 0, y: r * 2.25, z: 863 * .334 },
+        direction: r % 2 ? 'REVERSE' : 'FORWARD', twist_per_bp_rad: 3 * Math.PI / 16,
+        phase_offset: r % 2 ? 4.777838827334477 : 5.301437602932776 }))
+      return phaseMiterGuide({ ...bundle, helices: axes }, { helix_ids: axes.map(h => h.id) },
+        { ...params, positionBp: bp, angleDeg: angle })
+    }
+    expect(run([0, 15], 171).trim[1].fixed).toBe(depth['90/11/15/1'][0])
+    expect(run([0, 7, 15], 171).trim).toBeNull()
+    expect(run([0, 7, 15], 160).trim).toHaveLength(3)
+    expect(run([0, 15], 431, 150).trim).toHaveLength(2)
+    expect(run([0, 15], 430, 150).trim).toBeNull()
+    expect(run([0, 16], 431, 150).trim).toBeNull()
+  } finally { vi.unstubAllGlobals() }
+})

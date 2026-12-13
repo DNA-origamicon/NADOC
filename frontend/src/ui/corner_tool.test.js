@@ -26,8 +26,14 @@ function setup(options = {}) {
     holdSaves: () => null, ...options })
   return { store, selection, preview, requests, commit, showToast }
 }
-async function selected(d) {
+function chooseRouted() {
+  const method = document.getElementById('corner-method')
+  method.value = 'standard'
+  method.dispatchEvent(new Event('change'))
+}
+async function selected(d, phase = false) {
   document.getElementById('menu-tools-corner').click()
+  if (!phase) chooseRouted()
   expect(d.store.getState().selection.level).toBe('cluster')
   d.selection.replace([{ kind: 'cluster', id: 'c' }])
   await Promise.resolve(); await vi.advanceTimersByTimeAsync(100)
@@ -124,6 +130,7 @@ it('drains an in-flight save before capturing the source and releases the save h
   // The acknowledgement can replace the frontend model while the hold drains.
   d.store.setState({ currentDesign: { ...d.store.getState().currentDesign } })
   saved(); await Promise.resolve()
+  chooseRouted()
   expect(d.store.getState().selection.level).toBe('cluster')
   d.selection.replace([{ kind: 'cluster', id: 'c' }])
   await Promise.resolve(); await vi.advanceTimersByTimeAsync(100)
@@ -237,4 +244,102 @@ it('shows unresolved validation even when lookup coverage is 100 percent', async
   request.onEvent({ type: 'score', score: { value: 100, geometry_pending: false, geometry_valid: false } })
   expect(document.querySelector('[role=status]').textContent).toContain('geometry unresolved')
   expect(document.querySelector('.def-btn.primary').disabled).toBe(false)
+})
+
+it('coalesces local miter updates and discards the previous standard result', async () => {
+  const d = setup()
+  Object.assign(d.store.getState().currentDesign.helices[0], {
+    axis_start: { x: 0, y: 0, z: 0 }, axis_end: { x: 0, y: 0, z: 56 },
+  })
+  await selected(d)
+  const method = document.getElementById('corner-method')
+  method.value = 'phase'
+  method.dispatchEvent(new Event('change'))
+  const slider = document.getElementById('corner-angle-slider')
+  for (const angle of [10, 55, 105]) {
+    slider.value = String(angle)
+    slider.dispatchEvent(new Event('input'))
+  }
+  await vi.advanceTimersByTimeAsync(100)
+  expect(d.requests[0].signal.aborted).toBe(true)
+  expect(d.requests).toHaveLength(1)
+  expect(d.preview.guide).toHaveBeenCalledTimes(1)
+  expect(document.querySelector('#corner-panel [role=status]').textContent).toContain('105°')
+  d.requests[0].onEvent({ type: 'ready', preview_token: 'stale', candidate: {} })
+  expect(d.preview.full).not.toHaveBeenCalled()
+  expect(document.querySelector('.def-btn.primary').disabled).toBe(true)
+  method.value = 'standard'
+  method.dispatchEvent(new Event('change'))
+  await vi.advanceTimersByTimeAsync(100)
+  expect(d.requests[1].parameters.angle_deg).toBe(105)
+})
+
+it('defaults to the phase guide then Full and commits only the last prepared preview', async () => {
+  const commitPhase = vi.fn(async () => {})
+  const calculatePhase = vi.fn(async (_, params) => ({ assignment: 'CG', preview_token: 'token-' + params.position_bp, candidate: params }))
+  vi.stubGlobal('__PHASE_MITER_CUTS__', Buffer.from(new Uint8Array(960 * 64).fill(3)).toString('base64'))
+  try {
+    const d = setup({ calculatePhase, commitPhase })
+    const design = d.store.getState().currentDesign
+    design.helices = Array.from({ length: 64 }, (_, i) => {
+      const r = i >> 3, c = i % 8, odd = (r + c) % 2
+      return { id: String(i), grid_pos: [r, c], bp_start: 0, length_bp: 513,
+        axis_start: { x: c * 2.25, y: r * 2.25, z: 0 }, axis_end: { x: c * 2.25, y: r * 2.25, z: 171.342 },
+        direction: odd ? 'REVERSE' : 'FORWARD', twist_per_bp_rad: 3 * Math.PI / 16,
+        phase_offset: odd ? 4.777838827334477 : 5.301437602932776 }
+    })
+    design.cluster_transforms[0].helix_ids = design.helices.map(h => h.id)
+    await selected(d, true)
+    expect(d.preview.full).toHaveBeenCalledTimes(1)
+    const button = document.querySelector('#corner-panel .def-btn.primary')
+    expect(button.disabled).toBe(false)
+    expect(document.getElementById('corner-panel').textContent).toContain('Apply connects staples')
+    const bp = document.getElementById('corner-positionBp')
+    for (const value of [1, 287]) {
+      bp.value = String(value)
+      bp.dispatchEvent(new Event('input'))
+      expect(button.disabled).toBe(true)
+      await vi.advanceTimersByTimeAsync(100)
+      expect(button.disabled).toBe(value === 1)
+    }
+    expect(calculatePhase).toHaveBeenCalledTimes(2)
+    expect(d.preview.full).toHaveBeenLastCalledWith(expect.objectContaining({ position_bp: 287 }))
+    button.click()
+    button.click()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(commitPhase).toHaveBeenCalledTimes(1)
+    expect(commitPhase).toHaveBeenCalledWith(expect.objectContaining({ expected_revision: 3 }),
+      { cluster_id: 'c', position_bp: 287, direction_deg: 0, angle_deg: 90, assignment: 'CG', preview_token: 'token-287' })
+    expect(d.commit).not.toHaveBeenCalled()
+  } finally { vi.unstubAllGlobals() }
+})
+
+
+it('edits phase history using its original feature ID and drops obsolete Full results', async () => {
+  const pending = []
+  const calculatePhase = vi.fn((source, params, options) => new Promise(resolve => {
+    pending.push({ source, params, resolve, signal: options.signal })
+  }))
+  const commitPhase = vi.fn(async () => {})
+  const d = setup({ calculatePhase, commitPhase })
+  const entry = { id: 'miter-id', feature_type: 'snapshot', op_kind: 'phase-miter',
+    params: { _proof_version: 2, operation_id: 'miter-op', cluster_id: 'c',
+      position_bp: 48, angle_deg: 75, direction_deg: 0 } }
+  d.store.setState({ currentDesign: { ...d.store.getState().currentDesign, feature_log: [entry] } })
+  tool.openEdit(entry)
+  await vi.advanceTimersByTimeAsync(100)
+  expect(pending[0].source.featureId).toBe(entry.id)
+  const slider = document.getElementById('corner-angle-slider')
+  slider.value = '80'
+  slider.dispatchEvent(new Event('input'))
+  await vi.advanceTimersByTimeAsync(100)
+  expect(pending[0].signal.aborted).toBe(true)
+  pending[1].resolve({ assignment: 'TT', preview_token: 'new', candidate: { angle: 80 } })
+  pending[0].resolve({ assignment: 'TT', preview_token: 'old', candidate: { angle: 75 } })
+  await vi.advanceTimersByTimeAsync(0)
+  expect(d.preview.full).toHaveBeenCalledTimes(1)
+  expect(d.preview.full).toHaveBeenCalledWith({ angle: 80 })
+  document.querySelector('.def-btn.primary').click()
+  expect(commitPhase).toHaveBeenCalledWith(pending[1].source,
+    expect.objectContaining({ angle_deg: 80, preview_token: 'new' }))
 })
