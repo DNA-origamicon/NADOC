@@ -23,7 +23,12 @@ _lock = Lock()
 
 def remember(token, design_id, revision, choices):
     encoded = json.dumps(choices, allow_nan=False, separators=(",", ":")).encode()
-    if len(encoded) > MAX_CHOICES_BYTES:
+    # A large through interface stores six torsions per inserted base.
+    # Evict older choices first. A single large fit may occupy the entire
+    # cache so Apply can always use the exact solution shown in Preview.
+    budget = MAX_PREVIEWS * MAX_CHOICES_BYTES
+    fitted = isinstance(choices, dict) and "transfers" in choices
+    if not fitted and len(encoded) > MAX_CHOICES_BYTES:
         raise ValueError("Join preview exceeds the orientation-input limit")
     key = (get_current_doc(), token)
     now = monotonic()
@@ -36,7 +41,9 @@ def remember(token, design_id, revision, choices):
             raise ValueError("Join preview choices changed; refresh the source before previewing again")
         _pending[key] = (now + TTL_SECONDS, design_id, revision, encoded)
         _pending.move_to_end(key)
-        while len(_pending) > MAX_PREVIEWS:
+        while len(_pending) > 1 and (
+            len(_pending) > MAX_PREVIEWS or sum(len(v[3]) for v in _pending.values()) > budget
+        ):
             _pending.popitem(last=False)
 
 

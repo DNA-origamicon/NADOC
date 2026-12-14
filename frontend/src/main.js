@@ -3910,6 +3910,7 @@ async function main() {
   })
 
   clusterJoinTool = initClusterJoinTool({
+    addFrameCallback, removeFrameCallback,
     selectionManager, deferSceneDraws, getLiveRoot: () => designRenderer.getDisplayGeometry()?.root,
     getHelixCtrl: () => designRenderer.getHelixCtrl(),
     store, scene, canvas, camera, controls, api, showToast,

@@ -2914,6 +2914,9 @@ def build_atomistic_model(
                      partial=(exclude_helix_ids is not None or _emit_strand_ids is not None
                               or _emit_nucleotide_keys is not None),
                      include_proteins=include_proteins, strand_loop_display=strand_loop_display)
+        if native_geometry and any(link.phase_join_steps for link in design.forced_ligations):
+            from backend.core.phase_join_insert import project_atoms
+            project_atoms(design, atoms)
         # Saved residue poses are part of the authored design geometry too. A relaxed
         # CG frame already contains the final physical pose, so applying these deltas
         # after a simulation override would move the rendered/seeded residue away from

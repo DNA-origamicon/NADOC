@@ -1,3 +1,4 @@
+import { residualColor } from './join_preview_regions.js'
 import * as THREE from 'three'
 import { miterCylinderGeometry } from './corner_cylinder_geometry.js'
 
@@ -53,7 +54,7 @@ export function guideGeometry(cut, trimmed) {
 
 // Use native site identities in Full. A spatial half-plane test would
 // misclassify tails that cross the miter plane or overlap another lane.
-export function colorCornerRegions(native, extras, topology, bounds) {
+export function colorCornerRegions(native, extras, topology, bounds, residual = new Map()) {
   const regions = new Map(Object.entries(bounds ?? {}))
   for (const h of topology.helices) {
     const frame = h.lattice_frame_id ?? ''
@@ -68,6 +69,8 @@ export function colorCornerRegions(native, extras, topology, bounds) {
     }
   }
   function site(nuc) {
+    const window = residual.get(nuc.helix_id)
+    if (window && nuc.bp_index >= window[0] && nuc.bp_index <= window[1]) return residualColor
     const region = regions.get(nuc.helix_id)
     if (!region) return
     const [out, lo, hi] = region
@@ -75,6 +78,7 @@ export function colorCornerRegions(native, extras, topology, bounds) {
   }
   function bond(a, b) {
     const x = site(a), y = site(b)
+    if (x === residualColor || y === residualColor) return residualColor
     return x === y ? x : transition
   }
   const tint = new THREE.Color(), changed = new Set()

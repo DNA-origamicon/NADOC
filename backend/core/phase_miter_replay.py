@@ -30,16 +30,10 @@ def replay(angle, pivot, honeycomb, specs):
     return out
 
 
-@lru_cache(maxsize=32)
-def _chains(angle, pivot, honeycomb, records):
+def transfer_chains(honeycomb, donor, parity, role, curr, increments):
+    """Reconstruct 3′ tails in the supplied native port frames from recorded torsions."""
     bank = m.hc.table() if honeycomb else m.table()
     period = bank.master.shape[2]
-    row, parity, donor, left, right = np.repeat(
-        np.array([[r, p, fit.donor, fit.fixed, fit.moving] for r, p, fit in records]),
-        2,
-        axis=0,
-    ).T
-    role = np.arange(len(row)) % 2
     reverse = parity ^ role
     keys, slots = np.divmod(donor, 16)
     if np.any(keys >= len(bank.cuts)) or np.any(slots % 2 != parity):
@@ -56,21 +50,45 @@ def _chains(angle, pivot, honeycomb, records):
         donor_keys=keys,
     )
     steps = np.zeros((len(n), int(max(n)), 6))
-    for i, changes in enumerate(
-        seq for _, _, fit in records for seq in (fit.scaffold, fit.staple)
-    ):
+    for i, changes in enumerate(increments):
         if len(changes) != n[i]:
             raise ValueError("Miter donor and bridge counts disagree.")
         steps[i, : n[i]] = changes
 
-    start = np.where(reverse, pivot + right, pivot - left)
-    end = np.where(reverse, pivot - left, pivot + right)
     pitch = m.HONEYCOMB_ROW_PITCH if honeycomb else m.PITCH
     extra = parity * m.HONEYCOMB_LATTICE_RADIUS if honeycomb else 0
     old = bank.master[parity, reverse, old_start % period, 0]
     old[:, :, 0] += (dc * (m.HONEYCOMB_COL_PITCH if honeycomb else m.PITCH))[:, None]
     old[:, :, 1] += (dr * pitch + extra)[:, None]
     old[:, :, 2] += ((old_start - old_bp) * m.RISE)[:, None]
+    rotation = _frame(old).swapaxes(-1, -2) @ _frame(curr)
+    chain = (chain - old[:, None, 8, None]) @ rotation[:, None] + curr[:, None, 8, None]
+    for j in range(chain.shape[1]):
+        i = np.flatnonzero(n > j)
+        previous = chain[i, j - 1] if j else curr[i]
+        root = previous[:, 8]
+        z = chain[i, j:].reshape(len(i), -1, 3)
+        m._articulate(z, root, m._unit(previous[:, 7] - root), steps[i, j])
+        chain[i, j:] = z.reshape(len(i), -1, 22, 3)
+
+    return chain, n
+
+
+@lru_cache(maxsize=32)
+def _chains(angle, pivot, honeycomb, records):
+    bank = m.hc.table() if honeycomb else m.table()
+    period = bank.master.shape[2]
+    row, parity, donor, left, right = np.repeat(
+        np.array([[r, p, fit.donor, fit.fixed, fit.moving] for r, p, fit in records]),
+        2,
+        axis=0,
+    ).T
+    role = np.arange(len(row)) % 2
+    reverse = parity ^ role
+    start = np.where(reverse, pivot + right, pivot - left)
+    end = np.where(reverse, pivot - left, pivot + right)
+    pitch = m.HONEYCOMB_ROW_PITCH if honeycomb else m.PITCH
+    extra = parity * m.HONEYCOMB_LATTICE_RADIUS if honeycomb else 0
     curr = bank.master[parity, reverse, start % period, 0]
     target = bank.master[parity, reverse, end % period, 0]
     height = row * pitch + extra
@@ -84,15 +102,8 @@ def _chains(angle, pivot, honeycomb, records):
         target = target @ matrix
     curr[:, :, 1] += height[:, None]
     curr[:, :, 2] += ((start - pivot) * m.RISE)[:, None]
-    rotation = _frame(old).swapaxes(-1, -2) @ _frame(curr)
-    chain = (chain - old[:, None, 8, None]) @ rotation[:, None] + curr[:, None, 8, None]
-    for j in range(chain.shape[1]):
-        i = np.flatnonzero(n > j)
-        previous = chain[i, j - 1] if j else curr[i]
-        root = previous[:, 8]
-        z = chain[i, j:].reshape(len(i), -1, 3)
-        m._articulate(z, root, m._unit(previous[:, 7] - root), steps[i, j])
-        chain[i, j:] = z.reshape(len(i), -1, 22, 3)
+    increments = (seq for _, _, fit in records for seq in (fit.scaffold, fit.staple))
+    chain, n = transfer_chains(honeycomb, donor, parity, role, curr, increments)
 
     # Validate the terminal O3′ and bond direction in each donor's rest frame.
     from backend.core.phase_miter_fit import virtual

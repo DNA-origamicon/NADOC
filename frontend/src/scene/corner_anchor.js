@@ -4,7 +4,7 @@ import './annotation_overlay.css'
 
 // A temporary viewport annotation. The pivot need not coincide with a base,
 // so it is projected directly from the guide and never saved as a design target.
-export function createCornerAnchor({ canvas, getRenderCamera, addFrameCallback, removeFrameCallback }) {
+export function createCornerAnchor({ canvas, getRenderCamera, addFrameCallback, removeFrameCallback, labelText, avoid }) {
   const layer = document.createElement('div')
   layer.className = 'nadoc-anno-layer corner-anchor'
   layer.innerHTML = `
@@ -16,6 +16,7 @@ export function createCornerAnchor({ canvas, getRenderCamera, addFrameCallback, 
     <div class="nadoc-anno nadoc-anno--rounded" style="--anno-color:#ffe082">
       <div class="nadoc-anno__box"></div>
     </div>`
+  if (labelText) layer.classList.add('join-pivot')
   const label = layer.querySelector('.nadoc-anno')
   const line = layer.querySelector('polyline'), rings = layer.querySelectorAll('circle')
   const pivot = new Vector3(), center = new Vector3(), point = new Vector3(), middle = new Vector3()
@@ -33,7 +34,9 @@ export function createCornerAnchor({ canvas, getRenderCamera, addFrameCallback, 
     const x = (1 + point.x) * width / 2, y = (1 - point.y) * height / 2
     const w = label.offsetWidth, h = label.offsetHeight
     // Lead away from the bundle, flipping at the viewport edges.
-    const left = x >= w + 60 + MARGIN && (point.x < middle.x || width - x < w + 60 + MARGIN)
+    const obstacle = avoid?.()?.getBoundingClientRect()
+    const edge = obstacle?.width ? obstacle.right - layer.getBoundingClientRect().left : 0
+    const left = x >= edge + w + 60 + MARGIN && (point.x < middle.x || width - x < w + 60 + MARGIN)
     const up = y >= h + 48 + MARGIN && (point.y >= middle.y || height - y < h + 48 + MARGIN)
     const rect = clampRect({ x: left ? x - 60 - w : x + 60, y: up ? y - 48 - h : y + 48, w, h }, { width, height })
     const points = leaderPoints('elbow', rect, { x, y }).map(p => `${p.x},${p.y}`).join(' ')
@@ -50,7 +53,8 @@ export function createCornerAnchor({ canvas, getRenderCamera, addFrameCallback, 
   function show(guide, bp) {
     pivot.fromArray(guide.anchor_nm ?? guide.center_nm)
     center.fromArray(guide.center_nm)
-    label.firstElementChild.textContent = `Miter anchor · ${bp} bp`
+    layer.classList.toggle('join-direction-error', !!guide.directionError)
+    label.firstElementChild.textContent = guide.directionError ? '5′–5′ / 3′–3′' : labelText ? labelText(bp, guide) : `Miter anchor · ${bp} bp`
     if (!active) {
       canvas.parentElement.append(layer)
       addFrameCallback(update)

@@ -139,3 +139,25 @@ it('colors routed seam endpoints, insert beads and cross-helix bonds green', asy
   }
   mesh.dispose(); mesh.material.dispose(); mesh.geometry.dispose()
 })
+
+it('keeps residual insert beads, returns and through windows purple without tinting distant arm sites', async () => {
+  const { residualWindows } = await import('./join_preview_regions.js')
+  const { colorCornerRegions } = await import('./corner_preview_regions.js')
+  const topology = {helices: [], forced_ligations: [10, 16].map((bp, i) => ({
+    id: 'bridge-' + i, phase_join_steps: [[0,0,0,0,0,0]],
+    three_prime_helix_id:'bar', three_prime_bp:bp, five_prime_helix_id:'tip'+i, five_prime_bp:20,
+  })), crossovers: [{process_id:'phase_join_return', half_a:{helix_id:'tip0', index:16}, half_b:{helix_id:'tip1', index:16}}]}
+  const windows = residualWindows(topology, [])
+  const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(), new THREE.MeshBasicMaterial(), 9)
+  const nucs = [['bar',9],['bar',10],['bar',13],['tip0',20],['tip0',16],['tip0',21]]
+    .map(([helix_id,bp_index])=>({helix_id,bp_index}))
+  const native = {backboneEntries:nucs.map((nuc,id)=>({instMesh:mesh,id,nuc})),slabEntries:[],coneEntries:[]}
+  const arc = {nucA:nucs[1],nucB:nucs[3],beadStartIdx:6,connStartIdx:7,beadCount:1}
+  colorCornerRegions(native,{arcData:[arc],beadsMesh:mesh,connMesh:mesh},topology,{bar:[false],tip0:[true]},windows)
+  const color = new THREE.Color()
+  for (let i=0;i<mesh.count;i++) {
+    mesh.getColorAt(i,color)
+    expect(color.getHex()).toBe(i===0 ? 0x318acb : i===5 ? 0xe7a346 : 0x7141ad)
+  }
+  mesh.dispose(); mesh.geometry.dispose(); mesh.material.dispose()
+})

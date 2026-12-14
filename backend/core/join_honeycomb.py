@@ -25,7 +25,7 @@ def matched_widths(hosts, stems, origins, width):
     return len(a) == len(b) and np.allclose(a, b, atol=0.05, rtol=0)
 
 
-def frame(design, cluster):
+def frame(design, cluster, *, include_footprints=False):
     from backend.core.cluster_join import _geometry, _scope_reason
     from backend.core.corner_routing import occupied_duplex_spans
     from backend.core.lattice import honeycomb_position
@@ -51,9 +51,18 @@ def frame(design, cluster):
     axis /= rise
     xy = np.array([honeycomb_position(*h.grid_pos) for h in helices])
     fit = np.column_stack([np.ones(len(ids)), xy])
-    if np.linalg.matrix_rank(fit) != 3:
-        raise ValueError('Face selection needs a two-dimensional honeycomb cross-section.')
-    coeff = np.linalg.lstsq(fit, points, rcond=None)[0]
+    narrow = np.linalg.matrix_rank(fit) != 3
+    if narrow:
+        if not include_footprints:
+            raise ValueError('Face selection needs a two-dimensional honeycomb cross-section.')
+        from scipy.spatial.transform import Rotation
+        # A line of axes has no unique row normal. Recover it from the
+        # native lattice and verify the pose against every occupied site.
+        rotation = Rotation.from_quat(cluster.rotation).as_matrix()
+        col, row = rotation[:, 0], rotation[:, 1]
+        coeff = np.array([points[0] - xy[0, 0]*col - xy[0, 1]*row, col, row])
+    else:
+        coeff = np.linalg.lstsq(fit, points, rcond=None)[0]
     col, row = coeff[1], coeff[2]
     if (not np.allclose(fit @ coeff, points, atol=.01)
             or not np.allclose([np.linalg.norm(row), np.linalg.norm(col)], 1, atol=.01)
@@ -89,7 +98,7 @@ def frame(design, cluster):
     for name, sign, bp in [('start', -1, lo), ('end', 1, hi)]:
         faces.append(dict(id=name, kind='end', normal=(sign*axis).tolist(),
                           center=(center+axis*rise*(bp-lo)).tolist()))
-    return dict(cluster=cluster, axis=axis, row=row, column=col, center=center,
+    return dict(cluster=cluster, phase_only=narrow, axis=axis, row=row, column=col, center=center,
                 rise=rise, lo=lo, hi=hi, faces=faces,
                 selection_hull=dict(start=[p.tolist() for p in base], end=[(p+axis*rise*(hi-lo)).tolist() for p in base]),
                 display_axes=[dict(helix_id=h, start=geo[h, spans[h][0], 'FORWARD'][1].tolist(),

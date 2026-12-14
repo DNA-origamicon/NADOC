@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img"><title>Local frames and strand connections</title>
+<rect x="0" y="0" width="1600" height="1000" fill="#FFFFFF" rx="0" stroke="none" stroke-width="1"/>
+<text x="58" y="48" font-family="Liberation Sans,Arial,sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#006B5F" letter-spacing="2.1" transform="rotate(0 58 48)">NADOC    /    PHASE-AWARE JOIN</text>
+<text x="1542" y="48" font-family="Liberation Sans,Arial,sans-serif" font-size="17" font-weight="700" text-anchor="end" fill="#425C71" letter-spacing="1.3" transform="rotate(0 1542 48)">TERMINOLOGY DRAFT     •     02  /  02</text>
+<text x="56" y="107" font-family="Liberation Sans,Arial,sans-serif" font-size="46" font-weight="700" text-anchor="start" fill="#132C43" letter-spacing="0" transform="rotate(0 56 107)">Local frames and strand connections</text>
+<text x="1542" y="104" font-family="Liberation Sans,Arial,sans-serif" font-size="22" font-weight="400" text-anchor="end" fill="#425C71" letter-spacing="0" transform="rotate(0 1542 104)">Geometry sets the targets. Routing assigns the strands.</text>
+<line x1="58" y1="134" x2="1542" y2="134" stroke="#CFDCE4" stroke-width="2" stroke-dasharray="none" opacity="1" stroke-linecap="round"/>
+<rect x="58" y="163" width="32" height="32" fill="#132C43" rx="6" stroke="none" stroke-width="1"/>
+<text x="74" y="187" font-family="Liberation Sans,Arial,sans-serif" font-size="21" font-weight="700" text-anchor="middle" fill="#FFFFFF" letter-spacing="0" transform="rotate(0 74 187)">C</text>
+<text x="105" y="187" font-family="Liberation Sans,Arial,sans-serif" font-size="24" font-weight="700" text-anchor="start" fill="#132C43" letter-spacing="0" transform="rotate(0 105 187)">Two turns from one beam angle</text>
+<rect x="802" y="163" width="32" height="32" fill="#132C43" rx="6" stroke="none" stroke-width="1"/>
+<text x="818" y="187" font-family="Liberation Sans,Arial,sans-serif" font-size="21" font-weight="700" text-anchor="middle" fill="#FFFFFF" letter-spacing="0" transform="rotate(0 818 187)">D</text>
+<text x="849" y="187" font-family="Liberation Sans,Arial,sans-serif" font-size="24" font-weight="700" text-anchor="start" fill="#132C43" letter-spacing="0" transform="rotate(0 849 187)">One matched lane at a miter</text>
+<line x1="762" y1="166" x2="762" y2="580" stroke="#CFDCE4" stroke-width="2" stroke-dasharray="none" opacity="1" stroke-linecap="round"/>
+<line x1="105" y1="313" x2="654" y2="313" stroke="#B9D8EB" stroke-width="25" stroke-dasharray="none" opacity="1" stroke-linecap="round"/>
+<line x1="368" y1="313" x2="467.5" y2="485.3390553531033" stroke="#FFD8A6" stroke-width="25" stroke-dasharray="none" opacity="1" stroke-linecap="round"/>
+<line x1="110" y1="313" x2="309.0" y2="313.0" stroke="#115D92" stroke-width="3.7" stroke-dasharray="none" opacity="1" stroke-linecap="round"/>
+<polygon points="321.000,313.000 305.000,320.040 305.000,305.960" fill="#115D92"/>
+<line x1="627" y1="313" x2="432.0" y2="313.0" stroke="#115D92" stroke-width="3.7" stroke-dasharray="none" opacity="1" stroke-linecap="round"/>
+<polygon points="420.000,313.000 436.000,305.960 436.000,320.040" fill="#115D92"/>
+<line x1="380.0" y1="333.7846096908265" x2="461.5" y2="474.94675050769" stroke="#A65116" stroke-width="3.7" stroke-dasharray="none" opacity="1" stroke-linecap="round"/>
+<polygon points="467.500,485.339 453.403,475.003 465.597,467.963" fill="#A65116"/>
+<line x1="368" y1="323" x2="368" y2="487" stroke="#425C71" stroke-width="1.6" stroke-dasharray="5 6" opacity="1" stroke-linecap="round"/>
+<polyline points="451.000,313.000 450.989,314.358 450.956,315.716 450.900,317.073 450.822,318.428 450.722,319.783 450.600,321.135 450.456,322.486 450.290,323.834 450.102,325.179 449.891,326.520 449.659,327.858 449.405,329.192 449.129,330.522 448.832,331.847 448.513,333.167 448.172,334.482 447.810,335.791 447.426,337.094 447.021,338.390 446.595,339.679 446.148,340.962 445.680,342.237 445.191,343.504 444.682,344.763 444.152,346.013 443.602,347.255 443.031,348.487 442.440,349.710 441.830,350.923 441.199,352.126 440.549,353.318 439.880,354.500 439.191,355.671 438.484,356.830 437.757,357.977 437.012,359.112 436.248,360.235 435.466,361.346 434.666,362.443 433.848,363.527 433.013,364.598 432.160,365.655 431.290,366.697 430.403,367.726 429.499,368.739 428.579,369.738 427.642,370.722 426.690,371.690 425.722,372.642 424.738,373.579 423.739,374.499 422.726,375.403 421.697,376.290 420.655,377.160 419.598,378.013 418.527,378.848 417.443,379.666 416.346,380.466 415.235,381.248 414.112,382.012 412.977,382.757 411.830,383.484 410.671,384.191 409.500,384.880" fill="none" stroke="#006B5F" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+<polyline points="429.000,418.655 425.510,420.594 421.959,422.418 418.350,424.125 414.687,425.713 410.975,427.181 407.216,428.525 403.415,429.747 399.576,430.843 395.703,431.813 391.801,432.656 387.873,433.370 383.924,433.956 379.958,434.413 375.979,434.739 371.992,434.935 368.000,435.000 364.008,434.935 360.021,434.739 356.042,434.413 352.076,433.956 348.127,433.370 344.199,432.656 340.297,431.813 336.424,430.843 332.585,429.747 328.784,428.525 325.025,427.181 321.313,425.713 317.650,424.125 314.041,422.418 310.490,420.594 307.000,418.655 303.576,416.603 300.220,414.439 296.938,412.167 293.731,409.789 290.604,407.307 287.560,404.724 284.602,402.043 281.733,399.267 278.957,396.398 276.276,393.440 273.693,390.396 271.211,387.269 268.833,384.062 266.561,380.780 264.397,377.424 262.345,374.000 260.406,370.510 258.582,366.959 256.875,363.350 255.287,359.687 253.819,355.975 252.475,352.216 251.253,348.415 250.157,344.576 249.187,340.703 248.344,336.801 247.630,332.873 247.044,328.924 246.587,324.958 246.261,320.979 246.065,316.992 246.000,313.000" fill="none" stroke="#7141AD" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+<circle cx="368" cy="313" r="8" fill="#FFFFFF" stroke="#132C43" stroke-width="2.5"/>
+<circle cx="368" cy="313" r="3" fill="#132C43" stroke="none" stroke-width="1"/>
+<text x="368" y="284" font-family="Liberation Sans,Arial,sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#132C43" letter-spacing="0" transform="rotate(0 368 284)">O</text>
+<text x="93" y="264" font-family="Liberation Sans,Arial,sans-serif" font-size="21" font-weight="700" text-anchor="start" fill="#115D92" letter-spacing="0" transform="rotate(0 93 264)">Left approach  +x</text>
+<text x="658" y="264" font-family="Liberation Sans,Arial,sans-serif" font-size="21" font-weight="700" text-anchor="end" fill="#115D92" letter-spacing="0" transform="rotate(0 658 264)">Right approach  −x</text>
+<text x="474" y="372" font-family="Liberation Sans,Arial,sans-serif" font-size="24" font-weight="700" text-anchor="start" fill="#006B5F" letter-spacing="0" transform="rotate(0 474 372)">β = 60°</text>
+<text x="175" y="427" font-family="Liberation Sans,Arial,sans-serif" font-size="24" font-weight="700" text-anchor="start" fill="#7141AD" letter-spacing="0" transform="rotate(0 175 427)">120°</text>
+<text x="352" y="484" font-family="Liberation Sans,Arial,sans-serif" font-size="18" font-weight="400" text-anchor="end" fill="#425C71" letter-spacing="0" transform="rotate(0 352 484)">Face normal</text>
+<text x="499" y="481" font-family="Liberation Sans,Arial,sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#A65116" letter-spacing="0" transform="rotate(0 499 481)">Stem axis  s</text>
+<text x="65" y="543" font-family="Liberation Sans,Arial,sans-serif" font-size="22" font-weight="700" text-anchor="start" fill="#006B5F" letter-spacing="0" transform="rotate(0 65 543)">Left turn   θL = β</text>
+<text x="365" y="543" font-family="Liberation Sans,Arial,sans-serif" font-size="22" font-weight="700" text-anchor="start" fill="#7141AD" letter-spacing="0" transform="rotate(0 365 543)">Right turn   θR = 180° − β</text>
+<text x="65" y="576" font-family="Liberation Sans,Arial,sans-serif" font-size="20" font-weight="400" text-anchor="start" fill="#425C71" letter-spacing="0" transform="rotate(0 65 576)">Approach arrows point into the join. The stem axis points away.</text>
+<rect x="852" y="300" width="223" height="80" fill="#E0F0FA" rx="5" stroke="none" stroke-width="1"/>
+<rect x="1167" y="446" width="80" height="107" fill="#FFF0DC" rx="5" stroke="none" stroke-width="1"/>
+<line x1="1075" y1="287" x2="1075" y2="393" stroke="#115D92" stroke-width="2" stroke-dasharray="none" opacity="1" stroke-linecap="round"/>
+<line x1="1154" y1="446" x2="1260" y2="446" stroke="#A65116" stroke-width="2" stroke-dasharray="none" opacity="1" stroke-linecap="round"/>
+<line x1="842" y1="340" x2="1207" y2="340" stroke="#425C71" stroke-width="1.6" stroke-dasharray="6 5" opacity="1" stroke-linecap="round"/>
+<line x1="1207" y1="340" x2="1207" y2="562" stroke="#425C71" stroke-width="1.6" stroke-dasharray="6 5" opacity="1" stroke-linecap="round"/>
+<line x1="1137" y1="410" x2="1282" y2="265" stroke="#16AE91" stroke-width="7" stroke-dasharray="none" opacity="1" stroke-linecap="round"/>
+<circle cx="1207" cy="340" r="6" fill="#FFFFFF" stroke="#006B5F" stroke-width="2.5"/>
+<text x="1350" y="267" font-family="Liberation Sans,Arial,sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#006B5F" letter-spacing="0" transform="rotate(0 1350 267)">Miter plane</text>
+<polyline points="1334.000,260.000 1290.000,260.000 1270.000,277.000" fill="none" stroke="#006B5F" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+<text x="1336" y="333" font-family="Liberation Sans,Arial,sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#132C43" letter-spacing="0" transform="rotate(0 1336 333)">Ideal joint  J</text>
+<polyline points="1324.000,328.000 1298.000,328.000 1215.000,340.000" fill="none" stroke="#425C71" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+<text x="855" y="267" font-family="Liberation Sans,Arial,sans-serif" font-size="21" font-weight="700" text-anchor="start" fill="#115D92" letter-spacing="0" transform="rotate(0 855 267)">Crossbar cut  i</text>
+<polyline points="1008.000,261.000 1075.000,261.000 1075.000,284.000" fill="none" stroke="#115D92" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+<text x="1336" y="462" font-family="Liberation Sans,Arial,sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#A65116" letter-spacing="0" transform="rotate(0 1336 462)">Stem cut  j</text>
+<polyline points="1324.000,455.000 1287.000,455.000 1263.000,446.000" fill="none" stroke="#A65116" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+<line x1="855" y1="318" x2="1075" y2="318" stroke="#3388C9" stroke-width="6" stroke-dasharray="none" opacity="1" stroke-linecap="round"/>
+<line x1="1229" y1="446" x2="1229" y2="549" stroke="#EC9441" stroke-width="6" stroke-dasharray="none" opacity="1" stroke-linecap="round"/>
+<path d="M 1075 318 C 1140 318, 1229 381, 1229 446" fill="none" stroke="#006B5F" stroke-width="5" stroke-linecap="round"/>
+<circle cx="1075" cy="318" r="6" fill="#FFFFFF" stroke="#006B5F" stroke-width="3"/>
+<circle cx="1229" cy="446" r="6" fill="#FFFFFF" stroke="#006B5F" stroke-width="3"/>
+<line x1="869" y1="318" x2="907.0" y2="318.0" stroke="#115D92" stroke-width="4" stroke-dasharray="none" opacity="1" stroke-linecap="round"/>
+<polygon points="919.000,318.000 903.000,325.040 903.000,310.960" fill="#115D92"/>
+<line x1="1229" y1="478" x2="1229.0" y2="514.0" stroke="#A65116" stroke-width="4" stroke-dasharray="none" opacity="1" stroke-linecap="round"/>
+<polygon points="1229.000,526.000 1221.960,510.000 1236.040,510.000" fill="#A65116"/>
+<text x="1040" y="310" font-family="Liberation Sans,Arial,sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#132C43" letter-spacing="0" transform="rotate(0 1040 310)">3′</text>
+<text x="1240" y="469" font-family="Liberation Sans,Arial,sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#132C43" letter-spacing="0" transform="rotate(0 1240 469)">5′</text>
+<line x1="855" y1="362" x2="1075" y2="362" stroke="#3388C9" stroke-width="6" stroke-dasharray="none" opacity="1" stroke-linecap="round"/>
+<line x1="1185" y1="446" x2="1185" y2="549" stroke="#EC9441" stroke-width="6" stroke-dasharray="none" opacity="1" stroke-linecap="round"/>
+<path d="M 1075 362 C 1140 362, 1185 381, 1185 446" fill="none" stroke="#A03D68" stroke-width="5" stroke-linecap="round"/>
+<circle cx="1075" cy="362" r="6" fill="#FFFFFF" stroke="#A03D68" stroke-width="3"/>
+<circle cx="1185" cy="446" r="6" fill="#FFFFFF" stroke="#A03D68" stroke-width="3"/>
+<line x1="919" y1="362" x2="881.0" y2="362.0" stroke="#115D92" stroke-width="4" stroke-dasharray="none" opacity="1" stroke-linecap="round"/>
+<polygon points="869.000,362.000 885.000,354.960 885.000,369.040" fill="#115D92"/>
+<line x1="1185" y1="526" x2="1185.0" y2="490.0" stroke="#A65116" stroke-width="4" stroke-dasharray="none" opacity="1" stroke-linecap="round"/>
+<polygon points="1185.000,478.000 1192.040,494.000 1177.960,494.000" fill="#A65116"/>
+<text x="1040" y="384" font-family="Liberation Sans,Arial,sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#132C43" letter-spacing="0" transform="rotate(0 1040 384)">5′</text>
+<text x="1154" y="469" font-family="Liberation Sans,Arial,sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#132C43" letter-spacing="0" transform="rotate(0 1154 469)">3′</text>
+<text x="834" y="451" font-family="Liberation Sans,Arial,sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#006B5F" letter-spacing="0" transform="rotate(0 834 451)">Scaffold bridge</text>
+<text x="834" y="490" font-family="Liberation Sans,Arial,sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#A03D68" letter-spacing="0" transform="rotate(0 834 490)">Staple bridge</text>
+<polyline points="994.000,444.000 1012.000,444.000 1090.000,399.000 1136.929,333.363" fill="none" stroke="#006B5F" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+<polyline points="978.000,483.000 1021.000,483.000 1090.000,441.000 1160.994,384.617" fill="none" stroke="#A03D68" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+<circle cx="1343" cy="509" r="6" fill="#FFFFFF" stroke="#132C43" stroke-width="2.3"/>
+<text x="1362" y="516" font-family="Liberation Sans,Arial,sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#132C43" letter-spacing="0" transform="rotate(0 1362 516)">Strand port</text>
+<text x="1334" y="546" font-family="Liberation Sans,Arial,sans-serif" font-size="19" font-weight="400" text-anchor="start" fill="#425C71" letter-spacing="0" transform="rotate(0 1334 546)">5′ → 3′ travel</text>
+<line x1="58" y1="609" x2="1542" y2="609" stroke="#CFDCE4" stroke-width="2" stroke-dasharray="none" opacity="1" stroke-linecap="round"/>
+<rect x="58" y="638" width="32" height="32" fill="#132C43" rx="6" stroke="none" stroke-width="1"/>
+<text x="74" y="662" font-family="Liberation Sans,Arial,sans-serif" font-size="21" font-weight="700" text-anchor="middle" fill="#FFFFFF" letter-spacing="0" transform="rotate(0 74 662)">E</text>
+<text x="105" y="662" font-family="Liberation Sans,Arial,sans-serif" font-size="24" font-weight="700" text-anchor="start" fill="#132C43" letter-spacing="0" transform="rotate(0 105 662)">The straight portions meet at the residual interface</text>
+<rect x="91" y="696" width="534" height="24" fill="#B9D8EB" rx="4" stroke="none" stroke-width="1"/>
+<line x1="93" y1="708" x2="623" y2="708" stroke="#115D92" stroke-width="1.25" stroke-dasharray="6 6" opacity="0.65" stroke-linecap="round"/>
+<rect x="91" y="724" width="534" height="24" fill="#B9D8EB" rx="4" stroke="none" stroke-width="1"/>
+<line x1="93" y1="736" x2="623" y2="736" stroke="#115D92" stroke-width="1.25" stroke-dasharray="6 6" opacity="0.65" stroke-linecap="round"/>
+<rect x="91" y="752" width="534" height="24" fill="#7EBBE1" rx="4" stroke="none" stroke-width="1"/>
+<line x1="93" y1="764" x2="623" y2="764" stroke="#115D92" stroke-width="1.25" stroke-dasharray="6 6" opacity="0.65" stroke-linecap="round"/>
+<rect x="252" y="748" width="212" height="34" fill="none" rx="5" stroke="#7141AD" stroke-width="2.5"/>
+<rect x="258.5" y="816" width="40" height="86" fill="#FFD8A6" rx="4" stroke="none" stroke-width="1"/>
+<line x1="278.5" y1="819" x2="278.5" y2="897" stroke="#A65116" stroke-width="1.5" stroke-dasharray="6 6" opacity="1" stroke-linecap="round"/>
+<line x1="258.5" y1="816" x2="298.5" y2="816" stroke="#EC9441" stroke-width="4" stroke-dasharray="none" opacity="1" stroke-linecap="round"/>
+<circle cx="278.5" cy="816" r="5.8" fill="#FFFFFF" stroke="#7141AD" stroke-width="2.7"/>
+<rect x="311.5" y="816" width="40" height="86" fill="#FFD8A6" rx="4" stroke="none" stroke-width="1"/>
+<line x1="331.5" y1="819" x2="331.5" y2="897" stroke="#A65116" stroke-width="1.5" stroke-dasharray="6 6" opacity="1" stroke-linecap="round"/>
+<line x1="311.5" y1="816" x2="351.5" y2="816" stroke="#EC9441" stroke-width="4" stroke-dasharray="none" opacity="1" stroke-linecap="round"/>
+<circle cx="331.5" cy="816" r="5.8" fill="#FFFFFF" stroke="#7141AD" stroke-width="2.7"/>
+<rect x="364.5" y="816" width="40" height="86" fill="#FFD8A6" rx="4" stroke="none" stroke-width="1"/>
+<line x1="384.5" y1="819" x2="384.5" y2="897" stroke="#A65116" stroke-width="1.5" stroke-dasharray="6 6" opacity="1" stroke-linecap="round"/>
+<line x1="364.5" y1="816" x2="404.5" y2="816" stroke="#EC9441" stroke-width="4" stroke-dasharray="none" opacity="1" stroke-linecap="round"/>
+<circle cx="384.5" cy="816" r="5.8" fill="#FFFFFF" stroke="#7141AD" stroke-width="2.7"/>
+<rect x="417.5" y="816" width="40" height="86" fill="#FFD8A6" rx="4" stroke="none" stroke-width="1"/>
+<line x1="437.5" y1="819" x2="437.5" y2="897" stroke="#A65116" stroke-width="1.5" stroke-dasharray="6 6" opacity="1" stroke-linecap="round"/>
+<line x1="417.5" y1="816" x2="457.5" y2="816" stroke="#EC9441" stroke-width="4" stroke-dasharray="none" opacity="1" stroke-linecap="round"/>
+<circle cx="437.5" cy="816" r="5.8" fill="#FFFFFF" stroke="#7141AD" stroke-width="2.7"/>
+<text x="100" y="825" font-family="Liberation Sans,Arial,sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#115D92" letter-spacing="0" transform="rotate(0 100 825)">Through</text>
+<text x="100" y="850" font-family="Liberation Sans,Arial,sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#115D92" letter-spacing="0" transform="rotate(0 100 850)">window</text>
+<polyline points="196.000,818.000 223.000,818.000 270.000,778.000" fill="none" stroke="#7141AD" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+<circle cx="270" cy="778" r="3.7" fill="#7141AD" stroke="#FFFFFF" stroke-width="1.1"/>
+<text x="516" y="840" font-family="Liberation Sans,Arial,sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#A65116" letter-spacing="0" transform="rotate(0 516 840)">Core ends</text>
+<polyline points="503.000,832.000 487.000,832.000 453.000,816.000" fill="none" stroke="#A65116" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+<circle cx="453" cy="816" r="3.7" fill="#A65116" stroke="#FFFFFF" stroke-width="1.1"/>
+<line x1="252" y1="795" x2="464" y2="795" stroke="#7141AD" stroke-width="2.3" stroke-dasharray="3 6" opacity="1" stroke-linecap="round"/>
+<text x="673" y="714" font-family="Liberation Sans,Arial,sans-serif" font-size="21" font-weight="700" text-anchor="start" fill="#115D92" letter-spacing="0" transform="rotate(0 673 714)">Through window</text>
+<text x="673" y="742" font-family="Liberation Sans,Arial,sans-serif" font-size="20" font-weight="400" text-anchor="start" fill="#425C71" letter-spacing="0" transform="rotate(0 673 742)">A local span of a straight crossbar helix facing the stem core.</text>
+<text x="673" y="788" font-family="Liberation Sans,Arial,sans-serif" font-size="21" font-weight="700" text-anchor="start" fill="#A65116" letter-spacing="0" transform="rotate(0 673 788)">Core end</text>
+<text x="673" y="816" font-family="Liberation Sans,Arial,sans-serif" font-size="20" font-weight="400" text-anchor="start" fill="#425C71" letter-spacing="0" transform="rotate(0 673 816)">A straight stem terminus facing that window. It can carry two strand ports.</text>
+<text x="673" y="862" font-family="Liberation Sans,Arial,sans-serif" font-size="21" font-weight="700" text-anchor="start" fill="#7141AD" letter-spacing="0" transform="rotate(0 673 862)">Residual interface</text>
+<text x="673" y="890" font-family="Liberation Sans,Arial,sans-serif" font-size="20" font-weight="400" text-anchor="start" fill="#425C71" letter-spacing="0" transform="rotate(0 673 890)">The region where core ends and through windows need a joint routing decision.</text>
+<line x1="58" y1="929" x2="1542" y2="929" stroke="#CFDCE4" stroke-width="2" stroke-dasharray="none" opacity="1" stroke-linecap="round"/>
+<text x="58" y="967" font-family="Liberation Sans,Arial,sans-serif" font-size="19" font-weight="400" text-anchor="start" fill="#425C71" letter-spacing="0" transform="rotate(0 58 967)">Panel C uses bundle directions. Panel D shows one possible strand polarity. Panel E leaves the routing open.</text>
+<text x="1542" y="967" font-family="Liberation Sans,Arial,sans-serif" font-size="16" font-weight="700" text-anchor="end" fill="#425C71" letter-spacing="1.1" transform="rotate(0 1542 967)">AXIS SCHEMATIC    /    NO ATOMIC FIT</text>
+</svg>

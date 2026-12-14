@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
+import { initPartSync } from '../shared/part_sync.js'
+import { getDocId } from '../shared/doc_id.js'
 import { createMockStore } from '../test-helpers/mock_store.js'
 import { initClusterJoinTool, nearbyJoinSites } from './cluster_join_tool.js'
 import { dnaRecord } from '../test-helpers/part_dna_comparison.js'
@@ -634,4 +636,204 @@ it.each(['success', 'request failure', 'refresh failure', 'document switch'])('r
   await tool.apply()
   expect(deferSceneDraws).toHaveBeenCalledTimes(1)
   expect(release).toHaveBeenCalledTimes(1)
+})
+
+it('shows native direction verdicts before the solve timer and retires an older pending solve',async()=>{
+  const {api}=setup()
+  const axes=(offset,stem)=>Array.from({length:4},(_,i)=>({helix_id:`${offset}-${i}`,
+    start:[offset+2.25*(Math.floor(i/2)-.5),2.25*(i%2-.5),0],
+    end:[offset+2.25*(Math.floor(i/2)-.5),2.25*(i%2-.5),32],
+    scaffold_direction:stem && i<2?'REVERSE':'FORWARD'}))
+  const rails=[
+    [-1,true,'REVERSE','FORWARD'],[1,true,'FORWARD','REVERSE'],
+    [-1,false,'FORWARD','REVERSE'],[1,false,'REVERSE','FORWARD'],
+  ].map(([side,stem_high,f,r])=>({side,stem_high,connections:[{host_direction:'FORWARD',stem_direction:f},{host_direction:'REVERSE',stem_direction:r}]}))
+  api.getClusterJoinFaces=vi.fn(async()=>({design_id:'part',revision:7,direction_rules:{version:1,rails},clusters:[0,30].map((offset,i)=>({
+    cluster_id:i?'B':'A',name:i?'Stem':'Crossbar',eligible:true,min_bp:0,max_bp:100,midpoint_bp:50,
+    display_frame:{axis:[0,0,1],row:[1,0,0],rise:.32,axes:axes(offset,!!i)},
+    faces:[{id:'row-',kind:'side',normal:[-1,0,0],center:[offset-2.25,0,16]},{id:'end',kind:'end',normal:[0,0,1],center:[offset,0,32]}],
+  }))}))
+  const pending=deferred();api.previewClusterJoin.mockImplementation(()=>pending.promise)
+  await tool.activate();tool.testApi.setMethod('end_to_side')
+  tool.testApi.pickFace('A');tool.testApi.pickFace('A','row-');tool.testApi.pickFace('B');tool.testApi.pickFace('B','end')
+  expect(tool.getState().compatibility.state).toBe('compatible')
+  expect(document.querySelector('[data-join-compatibility]').textContent).toContain('Direction compatible')
+  expect(api.previewClusterJoin).not.toHaveBeenCalled()
+  await vi.advanceTimersByTimeAsync(130)
+  expect(api.previewClusterJoin).toHaveBeenCalledTimes(1)
+  tool.updateParameters({quarter_turns:2})
+  expect(tool.getState().compatibility.state).toBe('incompatible')
+  expect(document.querySelector('[data-join-compatibility]').hidden).toBe(false)
+  expect(document.querySelector('[data-join-compatibility]').textContent).toContain('Direction incompatible')
+  await vi.advanceTimersByTimeAsync(500)
+  expect(api.previewClusterJoin).toHaveBeenCalledTimes(1)
+  pending.resolve(validPreview());await Promise.resolve();await Promise.resolve()
+  expect(tool.getState().compatibility.state).toBe('incompatible')
+  expect(tool.getState().preview).toBeNull()
+  expect(await tool.apply()).toBe(false)
+})
+
+it('defaults Phase-Aware Join to full depth and applies the revised residual preview', async () => {
+  const { api, design, setRevision } = setup()
+  api.getClusterJoinFaces = vi.fn(async () => ({ design_id: 'part', revision: 7, phase_join: true, clusters: ['A', 'B'].map(id => ({
+    cluster_id: id, name: id, eligible: true, lattice_type: 'SQUARE', min_bp: 0, max_bp: 128, midpoint_bp: 64,
+    faces: [{ id: 'row+', kind: 'side', normal: [0, 1, 0] }, { id: 'start', kind: 'end', normal: [0, 0, -1] }],
+  })) }))
+  api.getClusterJoinArrangements = vi.fn()
+  await tool.activate()
+  expect(tool.testApi.setMethod('phase_join')).toBe(true)
+  expect(tool.getState().method).toBe('phase_join')
+  expect(tool.testApi.setMethod('end_to_side')).toBe(true)
+  expect(tool.getState().params.corner_depth).toBe(1)
+  expect(tool.testApi.setMethod('phase_join')).toBe(true)
+  for (const [id, face] of [['A', 'row+'], ['B', 'start']]) {
+    expect(tool.testApi.pickFace(id)).toBe(true)
+    expect(tool.testApi.pickFace(id, face)).toBe(true)
+  }
+  await vi.advanceTimersByTimeAsync(150)
+  expect(api.getClusterJoinArrangements).not.toHaveBeenCalled()
+  const expected = { method: 'phase_join', fixed_cluster_id: 'A', moving_cluster_id: 'B',
+    side_face: 'row+', end_face: 'start', attachment_bp: 64, corner_depth: 4,
+    intersection_angle_deg: 90, expected_design_id: 'part', expected_revision: 7 }
+  expect(api.previewClusterJoin).toHaveBeenCalledWith(expected, expect.anything())
+  expect(document.querySelector('#join-method').value).toBe('phase_join')
+  const depth = document.querySelector('#join-corner-depth')
+  expect(depth.disabled).toBe(false)
+  expect(depth.max).toBe('4')
+  tool.testApi.updateParameters({ corner_depth: 0 })
+  await vi.advanceTimersByTimeAsync(150)
+  expect(api.previewClusterJoin).toHaveBeenCalledTimes(1)
+  expect(document.querySelector('#join-intersection-angle').disabled).toBe(false)
+  expect(document.querySelector('[data-arrangement-row]').hidden).toBe(true)
+  tool.testApi.updateParameters({ attachment_bp: 65, corner_depth: 2, intersection_angle_deg:104.73 })
+  expect(document.querySelector('[data-join-apply]').disabled).toBe(true)
+  await vi.advanceTimersByTimeAsync(150)
+  let stream
+  const refresh = vi.fn(), response = deferred()
+  const sync = initPartSync({
+    EventSourceClass: class { constructor() { stream = this } close() {} },
+    getDocId, getDesignId: () => design.id, getRevision: api.currentRevisionWatermark, refresh,
+  })
+  try {
+    api.applyClusterJoin.mockReturnValueOnce(response.promise)
+    const pending = tool.testApi.apply()
+    stream.onmessage({ data: JSON.stringify({ design_id: design.id, revision: 8, owner_id: 'server' }) })
+    await vi.advanceTimersByTimeAsync(500)
+    expect(refresh).not.toHaveBeenCalled()
+    setRevision(8)
+    response.resolve({ design: { ...design }, revision: 8 })
+    expect(await pending).toBe(true)
+    await vi.advanceTimersByTimeAsync(1)
+    expect(refresh).not.toHaveBeenCalled()
+  } finally { sync.dispose() }
+  expect(api.applyClusterJoin).toHaveBeenCalledWith({ ...expected, attachment_bp: 65, corner_depth: 2, intersection_angle_deg:104.73, preview_token: 'token-1' })
+})
+
+it('tracks the selected side-face pivot and removes it when picks are reset', async () => {
+  const frames = new Set()
+  const { api } = setup({addFrameCallback: f => frames.add(f), removeFrameCallback: f => frames.delete(f)})
+  api.getClusterJoinFaces = vi.fn(async () => ({ design_id:'part', revision:7, phase_join:true,
+    clusters:['A','B'].map(id=>({cluster_id:id,eligible:true,name:id,min_bp:10,max_bp:110,midpoint_bp:60,
+      display_frame:{axis:[1,0,0], row:[0,1,0], rise:.32,axes:Array.from({length:8},(_,i)=>({start:[0,2*i,0]}))},
+      faces:[{id:'row+',kind:'side',normal:[0,1,0],center:[0,5,0]},{id:'start',kind:'end',normal:[-1,0,0],center:[0,0,0]}]}))}))
+  await tool.activate()
+  tool.testApi.setMethod('phase_join')
+  for (const [id,face] of [['A','row+'],['B','start']]) {
+    tool.testApi.pickFace(id)
+    tool.testApi.pickFace(id,face)
+  }
+  const layer = document.querySelector('.join-pivot')
+  expect(layer.textContent).toContain('Beam pivot · 60 bp · 90°')
+  function projectedX() {
+    const live = document.querySelector('.join-pivot')
+    Object.defineProperties(live,{clientWidth:{value:800,configurable:true},clientHeight:{value:600,configurable:true}})
+    frames.forEach(f=>f())
+    return Number(live.querySelector('circle').getAttribute('cx'))
+  }
+  expect(projectedX()).toBeCloseTo(400)
+  tool.testApi.updateParameters({attachment_bp:70})
+  expect(projectedX()).toBeGreaterThan(400)
+  expect(frames.size).toBe(1)
+  document.querySelector('[data-join-reset]').click()
+  expect(document.querySelector('.join-pivot')).toBeNull()
+  expect(frames.size).toBe(0)
+})
+
+it('blocks incompatible stem rolls at the pivot and restores the selected roll after correction', async () => {
+  const {api} = setup({addFrameCallback:vi.fn(), removeFrameCallback:vi.fn()})
+  const axes = Array.from({length:16},(_,i)=>{
+    const x=2.25*(i%4), y=2.25*Math.floor(i/4)
+    return {helix_id:'h'+i,start:[x,y,0],end:[x,y,32]}
+  })
+  api.getClusterJoinFaces = vi.fn(async()=>({design_id:'part',revision:7,phase_join:true,
+    clusters:['A','B'].map(id=>({cluster_id:id,eligible:true,name:id,min_bp:0,max_bp:100,midpoint_bp:50,
+      display_frame:{axis:[0,0,1],row:[0,1,0],rise:.32,axes},
+      faces:[{id:'row+',kind:'side',normal:[0,1,0],center:[0,7,16]},
+        {id:'start',kind:'end',normal:[0,0,-1],center:[0,0,0]}]}))}))
+  await tool.activate()
+  tool.testApi.setMethod('phase_join')
+  for (const [id,face] of [['A','row+'],['B','start']]) {
+    tool.testApi.pickFace(id)
+    tool.testApi.pickFace(id,face)
+  }
+  expect(document.querySelector('#join-corner-depth').value).toBe('2')
+  expect(document.querySelector('[data-auto-roll]').getAttribute('aria-pressed')).toBe('true')
+  api.previewClusterJoin.mockResolvedValueOnce({valid:false,design_id:'part',revision:7,errors:['Direction mismatch'],
+    compatibility:{state:'incompatible',kind:'direction',pairs:[{host:'a',stem:'b'}],roll_deg:90}})
+  document.querySelector('[data-turn="1"]').click()
+  await vi.advanceTimersByTimeAsync(150)
+  expect(api.previewClusterJoin).toHaveBeenLastCalledWith(expect.objectContaining({quarter_turns:1}),expect.anything())
+  expect(document.querySelector('.join-direction-error')?.textContent).toContain('5′–5′ / 3′–3′')
+  expect(await tool.apply()).toBe(false)
+  document.querySelector('[data-turn="2"]').click()
+  expect(document.querySelector('.join-direction-error')).toBeNull()
+  await vi.advanceTimersByTimeAsync(150)
+  expect(await tool.apply()).toBe(true)
+  expect(api.applyClusterJoin).toHaveBeenCalledWith(expect.objectContaining({quarter_turns:2,corner_depth:2}))
+})
+
+it('coalesces Phase-Aware slider fits and commits only the settled result', async () => {
+  const { api } = setup()
+  api.getClusterJoinFaces = vi.fn(async () => ({design_id:'part', revision:7, phase_join:true,
+    clusters:['A','B'].map(cluster_id => ({cluster_id, name:cluster_id, eligible:true,
+      lattice_type:'SQUARE', min_bp:0,max_bp:128,midpoint_bp:64,
+      faces:[{id:'row+',kind:'side',normal:[0,1,0]}, {id:'start',kind:'end',normal:[0,0,-1]}]}))}))
+  await tool.activate()
+  tool.testApi.setMethod('phase_join')
+  for (const [id,face] of [['A','row+'],['B','start']]) {
+    tool.testApi.pickFace(id); tool.testApi.pickFace(id,face)
+  }
+  await vi.advanceTimersByTimeAsync(150)
+  const slider = document.querySelector('#join-angle-slider')
+  function drag(value) { slider.value = String(value); slider.dispatchEvent(new Event('input')) }
+  const first = deferred(), late = deferred()
+  api.previewClusterJoin.mockClear().mockReturnValueOnce(first.promise).mockReturnValueOnce(late.promise)
+  drag(81)
+  await vi.advanceTimersByTimeAsync(1)
+  expect(api.previewClusterJoin.mock.calls[0][0]).toMatchObject({drag_preview:true,intersection_angle_deg:81})
+  drag(82); drag(83)
+  await vi.advanceTimersByTimeAsync(20)
+  expect(api.previewClusterJoin).toHaveBeenCalledTimes(1)
+  first.resolve(validPreview())
+  await vi.advanceTimersByTimeAsync(1)
+  expect(api.previewClusterJoin.mock.calls[1][0]).toMatchObject({drag_preview:true,intersection_angle_deg:83})
+  expect(await tool.testApi.apply()).toBe(false)
+  slider.dispatchEvent(new Event('change'))
+  await vi.advanceTimersByTimeAsync(1)
+  expect(api.previewClusterJoin.mock.calls[2][0].drag_preview).toBeUndefined()
+  late.resolve(validPreview({preview_token:'obsolete'}))
+  await vi.advanceTimersByTimeAsync(210)
+  expect(tool.getState().preview.preview_token).toBe('token-1')
+  expect(api.previewClusterJoin).toHaveBeenCalledTimes(3)
+  drag(85)
+  await vi.advanceTimersByTimeAsync(95)
+  expect(await tool.testApi.apply()).toBe(false)
+  await vi.advanceTimersByTimeAsync(100)
+  expect(api.previewClusterJoin).toHaveBeenCalledTimes(5)
+  expect(api.previewClusterJoin.mock.calls[4][0].drag_preview).toBeUndefined()
+  expect(document.querySelector('[data-join-apply]').disabled).toBe(false)
+  drag(86); tool.testApi.reset()
+  await vi.advanceTimersByTimeAsync(240)
+  expect(api.previewClusterJoin).toHaveBeenCalledTimes(6)
+  expect(api.previewClusterJoin.mock.calls[5][1].signal.aborted).toBe(true)
 })

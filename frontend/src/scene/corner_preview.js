@@ -1,3 +1,4 @@
+import { residualWindows } from './join_preview_regions.js'
 import { expandCompactNucleotides } from '../viewer/geometry_codec.js'
 import { colorCornerRegions, guideGeometry } from './corner_preview_regions.js'
 import * as THREE from 'three'
@@ -77,7 +78,7 @@ export function createCornerPreview({ scene, getLiveRoot, onFullBuilt, helixDisp
       performance.measure('nadoc.corner.preview.guide', { start: started, end: performance.now() })
     } catch (error) { disposeRoot(next); throw error }
   }
-  function full(component) {
+  function full(component, { colorRegions: paintRegions = colorRegions, joinBridges } = {}) {
     const started = performance.now()
     if (component?.component_kind !== 'corner-preview-dna' || component.component_version !== 1)
       throw new Error('Unsupported Corner preview display.')
@@ -103,7 +104,10 @@ export function createCornerPreview({ scene, getLiveRoot, onFullBuilt, helixDisp
       // record IDs. Inserted seams already own their complete connector chain.
       const insertedPairs = new Set((extras?.arcData ?? []).map(arc => pair(arc.nucA, arc.nucB)))
       const connections = native.getCrossHelixConnections().filter(arc => !insertedPairs.has(pair(arc.fromNuc, arc.toNuc)))
-      const colorFor = colorRegions ? colorCornerRegions(native, extras, topology, component.miter_regions) : undefined
+      const residual = joinBridges && residualWindows(topology, joinBridges)
+      const colorFor = paintRegions || residual?.size
+        ? colorCornerRegions(native, extras, topology, paintRegions ? component.miter_regions : null, residual)
+        : undefined
       const lines = buildNativeConnectionLines(connections, 'corner', colorFor)
       if (lines) {
         next.add(lines.line)

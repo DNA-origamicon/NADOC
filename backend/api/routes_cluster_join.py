@@ -18,6 +18,7 @@ from backend.core.cluster_join_corner import CornerJoinRequest
 from backend.core.cluster_join_t import TCornerJoinRequest
 
 from backend.core.join_end_side import EndSideJoinRequest
+from backend.core.phase_join import PhaseJoinRequest
 
 router = APIRouter()
 
@@ -49,12 +50,16 @@ def candidates(cluster_id: str | None = None):
 
 @router.post("/design/cluster-join/preview")
 def preview(
-    body: EndSideJoinRequest
+    body: PhaseJoinRequest
+    | EndSideJoinRequest
     | TCornerJoinRequest
     | CornerJoinRequest
     | ClusterJoinRequest
     | FreeClusterJoinRequest,
 ):
+    if isinstance(body, PhaseJoinRequest):
+        from backend.api import part_phase_join
+        return part_phase_join.preview(body)
     _current_end_side(body)
     if isinstance(body, (CornerJoinRequest, TCornerJoinRequest)):
         from backend.api.part_corner_join_commands import preview_corner
@@ -93,12 +98,16 @@ def preview(
 
 @router.post("/design/cluster-join/apply")
 def apply(
-    body: EndSideJoinRequest
+    body: PhaseJoinRequest
+    | EndSideJoinRequest
     | TCornerJoinRequest
     | CornerJoinRequest
     | ClusterJoinRequest
     | FreeClusterJoinRequest,
 ):
+    if isinstance(body, PhaseJoinRequest):
+        from backend.api import part_phase_join
+        return part_phase_join.apply(body)
     _current_end_side(body)
     if isinstance(body, (CornerJoinRequest, TCornerJoinRequest)):
         from backend.api.part_corner_join_commands import apply_corner
@@ -166,7 +175,7 @@ def faces():
     design, revision = state.copy_for_persist()
     if design is None:
         raise HTTPException(404, detail="No active design.")
-    return {**face_catalog(design), "revision": revision}
+    return {**face_catalog(design), "revision": revision, "phase_join": design.lattice_type.value in ("SQUARE", "HONEYCOMB")}
 
 
 @router.post("/design/cluster-join/placement")

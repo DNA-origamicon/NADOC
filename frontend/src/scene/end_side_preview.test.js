@@ -117,10 +117,15 @@ it.each([60,75,90,105,120])('uses solid cluster colors meeting at the %s° miter
   const root=endSidePreview(input)
   for(const mesh of root.children.filter(m=>m.userData.path)) {
     for(const [i, material] of mesh.material.entries()) {
+      if (i === mesh.userData.residualBand) {
+        expect(material.color.getHex()).toBe(0x7141ad)
+        expect(mesh.name).toBe('join-preview-cylinder')
+        continue
+      }
       expect(material.opacity).toBe(.28)
       expect(material.depthWrite).toBe(false)
       expect(material.vertexColors).toBe(false)
-      expect(material.color.getHex()).toBe(mesh.userData.helixIds[i+1].startsWith('30-')?0xef5350:0x58a6ff)
+      expect(material.color.getHex()).toBe((mesh.userData.helixIds[i+1] ?? mesh.userData.helixIds.at(-1)).startsWith('30-')?0xef5350:0x58a6ff)
     }
     if(mesh.name==='join-miter-path') {
       const geometry=mesh.geometry, [blue,red]=geometry.groups
@@ -188,4 +193,33 @@ it('keeps honeycomb layout invariant when the entire example rotates 30°, and r
  after.forEach((path,i)=>path.forEach((p,j)=>p.forEach((v,k)=>expect(v).toBeCloseTo(rotate(before[i][j])[k]))))
  input.params.rotation_deg=30
  expect(()=>endSidePreview(input)).toThrow('width')
+})
+
+it('keeps rejected alignment in the selected pose as separate cylinders without false corner joins',()=>{
+  const input=fixture()
+  input.params={...input.params,rotation_deg:30,intersection_angle_deg:90}
+  expect(()=>endSidePreview(input)).toThrow('width')
+  const before=JSON.stringify(input)
+  const rejected=endSidePreview({...input,rejectedAlignment:true})
+  expect(rejected.userData.rejectedAlignment).toBe(true)
+  const cylinders=rejected.children.filter(m=>m.name==='join-preview-cylinder')
+  expect(cylinders).toHaveLength(32)
+  expect(rejected.children.some(m=>m.name==='join-miter-path')).toBe(false)
+  expect(cylinders.every(m=>m.userData.path.length===2)).toBe(true)
+  expect(cylinders.every(m=>m.material.every(v=>v.color.getHex()===0xffb347))).toBe(true)
+  expect(JSON.stringify(input)).toBe(before)
+})
+
+it('marks only the contacting through windows and the straight stem tips purple', () => {
+  for (const angle of [60, 90, 120]) for (const depth of [1, 2]) {
+    const input = fixture()
+    input.params = {...input.params, intersection_angle_deg: angle, corner_depth: depth}
+    const root = endSidePreview(input)
+    const residual = root.children.filter(mesh => mesh.userData.residualBand >= 0)
+    expect(residual.length).toBe(depth === 1 ? 12 : 0)
+    for (const mesh of residual) {
+      expect(mesh.material.filter(m => m.color.getHex() === 0x7141ad)).toHaveLength(1)
+      expect(mesh.material[0].color.getHex()).not.toBe(0x7141ad)
+    }
+  }
 })

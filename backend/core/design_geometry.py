@@ -762,6 +762,9 @@ def _geometry_for_helices(
     if any(h.phase_miter for h in design.helices):
         from backend.core.phase_miter import project_full
         project_full(design, result)
+    if any(link.phase_join_steps for link in design.forced_ligations):
+        from backend.core.phase_join_insert import project_full as project_join_inserts
+        project_join_inserts(design, result)
     apply_nucleotide_transforms_to_geometry(result, design)
     pending_slabs.extend(result[emitted_count:])
     attach_native_slab_poses(pending_slabs)

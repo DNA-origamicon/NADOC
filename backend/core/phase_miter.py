@@ -226,8 +226,12 @@ def tail_sites(design):
     sites = {}
     groups = {}
     transfers = {}
+    paired = []
     for h in design.helices:
         spec = h.phase_miter
+        if spec and spec.paired:
+            paired.append(h)
+            continue
         if spec and spec.transfer:
             key = spec.angle_deg, spec.position_bp, spec.version == 3, spec.transfer.direction_deg
             transfers.setdefault(key, {})[h.id] = spec
@@ -237,6 +241,9 @@ def tail_sites(design):
             records = groups.setdefault((spec.angle_deg, spec.position_bp), {})
             records[h.id] = (2*spec.lane + role, spec.fit.sequence, spec.fit.rotations)
     fitted = {}
+    if paired:
+        from backend.core.phase_join_fit import paired_sites
+        sites.update(paired_sites(paired))
     if transfers:
         from backend.core.phase_miter_replay import replay
         for key, specs in transfers.items():
@@ -247,7 +254,7 @@ def tail_sites(design):
             fitted[hid] = (xyz[i, :n[i]], int(start[i]))
     for helix in design.helices:
         spec = helix.phase_miter
-        if spec is None:
+        if spec is None or spec.paired:
             continue
         row, col = divmod(spec.lane, 8)
         di = int(spec.moving)

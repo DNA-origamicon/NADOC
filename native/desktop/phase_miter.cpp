@@ -3,9 +3,10 @@
 #include <cmath>
 #include <cstring>
 #include <vector>
+#include <memory>
 using namespace std;
 #include "phase_miter_vector.hpp"
-const int MAXK = 54, MAXL = 182, NB = 1024;
+const int MAXK = 96, MAXL = 354, NB = 1024;
 struct Axis {
     int from, to, lo, hi;
 };
@@ -186,9 +187,12 @@ struct Solver {
 extern "C" int nadoc_miter_optimize(int n, int nobs, const V *seed, const V *obs, const double *r,
                                     const double *ro, const unsigned char *skip, const V *params,
                                     const double *schedule, int levels, double *q, V *out) {
-    if (n < 2 || n > 7 || nobs < 0 || levels < 1 || levels > 8)
+    if (n < 2 || n > 16 || nobs < 0 || levels < 1 || levels > 8)
         return 1;
-    Solver S;
+    // Long residual inserts need a larger Jacobian than a corner tail.
+    // Keep it off the stack of the API worker.
+    auto workspace = std::make_unique<Solver>();
+    Solver &S = *workspace;
     S.N = n;
     S.nobs = nobs;
     S.K = 6 * n;

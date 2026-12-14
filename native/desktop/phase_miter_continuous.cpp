@@ -351,7 +351,7 @@ struct Trial {
         return conflict(rr, j);
     }
 };
-extern "C" int nadoc_registered_miter(int lanes, int period, int offset, double angle, int K, const int64_t *indices,
+static int project_miter(bool paired, int lanes, int period, int offset, double angle, int K, const int64_t *indices,
                                       const int64_t *cuts, const int64_t *original, const V *master,
                                       const V *body, const int64_t *idx, const double *torsions,
                                       const double *radii, const double *depth, const V *registered, double *q, int *trace,
@@ -386,7 +386,9 @@ extern "C" int nadoc_registered_miter(int lanes, int period, int offset, double 
                 for (int side = 0; side < 2; side++)
                     for (int k = 0; k < W; k++) {
                         int bp = (side ? 1 : -1) * (c[side] + k);
-                        auto v = registered + (base(offset + bp) - master);
+                        // A Join has independently indexed duplexes on the two arms.
+                        auto arm = registered + (paired ? side * 4 * period * B : 0);
+                        auto v = arm + (base(offset + bp) - master);
                         for (int z = 0; z < B; z++)
                             t.arm[role][side][k][z] = pose.put(v[z], bp, side);
                     }
@@ -427,3 +429,22 @@ extern "C" int nadoc_registered_miter(int lanes, int period, int offset, double 
     }
     return failed;
 }
+
+extern "C" int nadoc_registered_miter(int lanes, int period, int offset, double angle, int K, const int64_t *indices,
+                                      const int64_t *cuts, const int64_t *original, const V *master,
+                                      const V *body, const int64_t *idx, const double *torsions,
+                                      const double *radii, const double *depth, const V *registered, double *q, int *trace,
+                                      int *pick) {
+    return project_miter(false, lanes, period, offset, angle, K, indices, cuts, original, master, body,
+                         idx, torsions, radii, depth, registered, q, trace, pick);
+}
+
+extern "C" int nadoc_paired_miter(int lanes, int period, int offset, double angle, int K, const int64_t *indices,
+                                      const int64_t *cuts, const int64_t *original, const V *master,
+                                      const V *body, const int64_t *idx, const double *torsions,
+                                      const double *radii, const double *depth, const V *registered, double *q, int *trace,
+                                      int *pick) {
+    return project_miter(true, lanes, period, offset, angle, K, indices, cuts, original, master, body,
+                         idx, torsions, radii, depth, registered, q, trace, pick);
+}
+#include "phase_join_pairs.hpp"

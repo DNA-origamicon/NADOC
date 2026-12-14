@@ -7,6 +7,11 @@ def is_cluster_corner(params):
 
 
 def build(design, params):
+    if params.get("method") == "phase_join":
+        from backend.api.part_phase_join import replay
+        from backend.core.cluster_reconcile import MutationReport
+        result, details = replay(design, params)
+        return result, MutationReport(new_helix_origins=details["arm_origins"])
     if params.get("method") == "end_to_side":
         from backend.core.join_end_side import EndSideJoinRequest, propose_end_side
         from backend.core.cluster_reconcile import MutationReport

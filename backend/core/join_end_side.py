@@ -20,10 +20,10 @@ class EndSideJoinRequest(TCornerJoinRequest):
     intersection_angle_deg: float = Field(default=90., ge=60., le=120.)
 
 
-def frame(design, cluster):
+def frame(design, cluster, *, include_footprints=False):
     if design.lattice_type.value == 'HONEYCOMB':
         from backend.core.join_honeycomb import frame as honeycomb_frame
-        return honeycomb_frame(design, cluster)
+        return honeycomb_frame(design, cluster, include_footprints=include_footprints)
     if design.lattice_type.value != "SQUARE":
         raise ValueError("End to side currently supports square lattices only.")
     reason = _scope_reason(design, cluster)
@@ -47,10 +47,19 @@ def frame(design, cluster):
     axis /= rise
     grid = np.array([h.grid_pos for h in helices])
     fit = np.column_stack([np.ones(len(ids)), grid])
-    if np.linalg.matrix_rank(fit) != 3:
-        raise ValueError("Face selection needs at least two occupied rows and columns.")
-    coeff = np.linalg.lstsq(fit, points, rcond=None)[0]
-    row, col = coeff[1] / np.linalg.norm(coeff[1]), coeff[2] / np.linalg.norm(coeff[2])
+    narrow = np.linalg.matrix_rank(fit) != 3
+    if narrow:
+        if not include_footprints:
+            raise ValueError("Face selection needs at least two occupied rows and columns.")
+        # One row cannot define its own normal. Verify its native square frame
+        # against the actual positions, including the cluster's rigid pose.
+        rotation = Rotation.from_quat(cluster.rotation).as_matrix()
+        row, col = rotation[:, 1], rotation[:, 0]
+        coeff = np.array([points[0] - 2.25 * (grid[0, 0] * row + grid[0, 1] * col),
+                          2.25 * row, 2.25 * col])
+    else:
+        coeff = np.linalg.lstsq(fit, points, rcond=None)[0]
+        row, col = coeff[1] / np.linalg.norm(coeff[1]), coeff[2] / np.linalg.norm(coeff[2])
     if (
         not np.allclose(fit @ coeff, points, atol=0.01)
         or abs(row @ col) > 1e-5
@@ -60,9 +69,13 @@ def frame(design, cluster):
     ):
         raise ValueError("Face selection requires straight rectangular lattice beams.")
     rows, cols = [len(set(grid[:, i])) for i in (0, 1)]
-    if rows * cols != len(ids):
+    irregular = narrow or rows * cols != len(ids)
+    if irregular and not include_footprints:
         raise ValueError("Face selection requires a complete rectangular lattice.")
     center = points.mean(axis=0)
+    if include_footprints:
+        # Center the bounding lattice, not the occupied-site centroid.
+        center = np.r_[1., (grid.min(0) + grid.max(0)) / 2] @ coeff
     faces = []
     for name, normal in [
         ("row-", -row),
@@ -92,6 +105,7 @@ def frame(design, cluster):
         )
     return dict(
         cluster=cluster,
+        phase_only=irregular,
         axis=axis,
         row=row,
         column=col,
@@ -112,15 +126,26 @@ def frame(design, cluster):
 
 
 def face_catalog(design):
+    from backend.core.join_t_matcher import direction_rules, scaffold_directions
+
+    spans = occupied_duplex_spans(s for s in design.strands if not s.is_reference)
+    directions = scaffold_directions(design, spans)
+    from backend.core.phase_join_routing import last_return_sites
+
     entries = []
+    by_id = {h.id: h for h in design.helices}
     for cluster in design.cluster_transforms:
         try:
-            f = frame(design, cluster)
+            f = frame(design, cluster, include_footprints=True)
+            returns = {}
+            if design.lattice_type.value == "SQUARE":
+                returns = last_return_sites([by_id[k] for k in cluster.helix_ids])
             entries.append(
                 dict(
                     cluster_id=cluster.id,
                     name=cluster.name,
                     eligible=True,
+                    phase_only=bool(f.get("phase_only", False)),
                     lattice_type=design.lattice_type.value,
                     depth_step=.5 if design.lattice_type.value == 'HONEYCOMB' else 1,
                     rotation_step_deg=30 if design.lattice_type.value == 'HONEYCOMB' else 90,
@@ -130,7 +155,9 @@ def face_catalog(design):
                         axis=f["axis"].tolist(),
                         row=f["row"].tolist(),
                         rise=float(f["rise"]),
-                        axes=f["display_axes"],
+                        axes=[dict(a, scaffold_direction=directions.get(a['helix_id']),
+                                   **({"last_returns": returns[a["helix_id"]]} if returns else {}))
+                              for a in f["display_axes"]],
                     ),
                     min_bp=f["lo"],
                     max_bp=f["hi"],
@@ -147,7 +174,8 @@ def face_catalog(design):
                     reason=str(exc),
                 )
             )
-    return dict(design_id=design.id, lattice_type=design.lattice_type.value, clusters=entries)
+    return dict(design_id=design.id, lattice_type=design.lattice_type.value,
+                clusters=entries, direction_rules=direction_rules())
 
 
 def place_end_side(design, body):

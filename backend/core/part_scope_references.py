@@ -46,7 +46,8 @@ _schema("LatticeFrame", "lattice_frame", refs={"placement_cluster_id": "cluster"
 _schema("Helix", "helix", refs={"lattice_frame_id": "lattice_frame"}, children="phase_miter",
         plain="axis_start axis_end native_residues native_source phase_offset twist_per_bp_rad length_bp bp_start loop_skips label grid_pos direction")
 _schema("MiterTransfer", plain="direction_deg depth_nm donor fixed moving scaffold staple")
-_schema("PhaseMiterLane", children="fit transfer",
+_schema("PhaseJoinPort", plain="pair root_bp step")
+_schema("PhaseMiterLane", children="fit transfer paired",
         plain="version angle_deg position_bp assignment lane moving staple_join scaffold_join grid_shift")
 _schema("PhaseMiterFit", plain="sequence rotations")
 _schema("Strand", "strand", children="domains routing_seed loops",
@@ -88,7 +89,7 @@ _schema("Crossover", "crossover", children="half_a half_b", plain="extra_bases p
 _schema("HalfCrossover", refs={"helix_id": "helix"}, plain="index strand")
 _schema("CrossoverConstraint", "crossover_constraint", refs={"helix_ids_a": "helix", "helix_ids_b": "helix"}, plain="allowed_bp_intervals")
 _schema("ForcedLigation", "forced_ligation", refs={"three_prime_helix_id": "helix", "five_prime_helix_id": "helix"},
-        plain="three_prime_bp three_prime_direction five_prime_bp five_prime_direction extra_bases is_periodic_seam")
+        plain="three_prime_bp three_prime_direction five_prime_bp five_prime_direction extra_bases is_periodic_seam phase_join_steps phase_join_cut")
 _schema("StrandExtension", "extension", refs={"strand_id": "strand"}, plain="end sequence modification label")
 _schema("StapleGroup", "staple_group", refs={"strand_ids": "strand"}, plain="name color")
 _schema("FlexibleSegmentMark", "flexible_mark", refs={"strand_id": "strand"}, plain="domain_index bp_index direction")

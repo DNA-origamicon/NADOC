@@ -171,23 +171,28 @@ def _project_model(model, links):
     by_link = defaultdict(dict)
     for (link_id, k), atoms in inserts.items():
         points = {a.name: np.array([a.x, a.y, a.z]) for a in atoms}
-        base = np.array([p for name, p in points.items()
-                         if "'" not in name and name not in ('P', 'OP1', 'OP2')])
-        center = base.mean(axis=0)
-        _, _, axes = np.linalg.svd(base-center)
-        normal = axes[-1]
-        nitrogen = points['N9'] if 'N9' in points else points['N1']
-        long_axis = nitrogen-points["C1'"]
-        long_axis -= normal*np.dot(normal, long_axis)
-        long_axis /= np.linalg.norm(long_axis)
-        transverse = np.cross(normal, long_axis)
-        frame = np.column_stack((long_axis, transverse, normal))
-        by_link[link_id][str(k)] = {
-            'backbone_position': points["O5'"].tolist(),
-            'base_position': center.tolist(),
-            'frame_rotation': Rotation.from_matrix(frame).as_quat().tolist(),
-        }
+        by_link[link_id][str(k)] = insert_landmarks(points)
     return endpoints, dict(by_link)
+
+
+def insert_landmarks(points):
+    """Use the atomistic ring and sugar frame for a Full insert."""
+    base = np.array([p for name, p in points.items()
+                     if "'" not in name and name not in ('P', 'OP1', 'OP2')])
+    center = base.mean(axis=0)
+    _, _, axes = np.linalg.svd(base-center)
+    normal = axes[-1]
+    nitrogen = points['N9'] if 'N9' in points else points['N1']
+    long_axis = nitrogen-points["C1'"]
+    long_axis -= normal*np.dot(normal, long_axis)
+    long_axis /= np.linalg.norm(long_axis)
+    transverse = np.cross(normal, long_axis)
+    frame = np.column_stack((long_axis, transverse, normal))
+    return {
+        'backbone_position': points["O5'"].tolist(),
+        'base_position': center.tolist(),
+        'frame_rotation': Rotation.from_matrix(frame).as_quat().tolist(),
+    }
 
 
 from backend.core.memory_budget import register_reclaimer

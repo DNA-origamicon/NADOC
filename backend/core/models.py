@@ -191,15 +191,24 @@ class MiterTransfer(BaseModel, frozen=True, extra="forbid"):
         return self
 
 
+class PhaseJoinPort(BaseModel, frozen=True, extra="forbid"):
+    """An independent native index and 3′ tail direction on one side of a paired miter."""
+    pair: str = Field(pattern="^[0-9a-f]{32}$")
+    width: int = Field(default=8, strict=True, ge=1, exclude_if=lambda v: v == 8)
+    root_bp: int = Field(strict=True, ge=0)
+    step: Literal[-1, 1]
+
+
 class PhaseMiterLane(BaseModel):
     """Rest-frame attachment retained on the corresponding half-helix."""
+    paired: PhaseJoinPort | None = Field(default=None, exclude_if=lambda v: v is None)
     version: Literal[1, 2, 3]  # square, deep square, honeycomb
     angle_deg: Annotated[int, Field(strict=True)] | Annotated[float, Field(strict=True)] = Field(ge=5, lt=180)
     transfer: MiterTransfer | None = Field(default=None, exclude_if=lambda v: v is None)
     position_bp: int = Field(strict=True, ge=256, le=335)
     assignment: Literal["TT", "AT", "TA", "CG", "GC", "mixed", "adaptive"]
     fit: PhaseMiterFit | None = Field(default=None, exclude_if=lambda v: v is None)
-    lane: int = Field(strict=True, ge=0, lt=128)  # depth times eight plus reference column
+    lane: int = Field(strict=True, ge=0)  # paired lanes use the registered stem width
     moving: bool
     # Same-track 3′ and 5′ ports for each strand, in absolute bp order of traversal.
     staple_join: tuple[int, int] | None = Field(default=None, exclude_if=lambda v: v is None)
@@ -210,7 +219,12 @@ class PhaseMiterLane(BaseModel):
     @model_validator(mode="after")
     def validate_miter_lane(self):
         honeycomb = self.version == 3
-        if self.transfer:
+        if self.paired:
+            if (self.version not in (1, 3) or self.angle_deg > 175 or self.assignment != "TT" or
+                    not self.transfer or self.transfer.direction_deg or self.grid_shift or
+                    not self.scaffold_join or not self.staple_join):
+                raise ValueError("Expected a paired Join with both directed connections.")
+        elif self.transfer:
             if self.assignment != "TT" or self.version == 2 or (not self.transfer.direction_deg and self.angle_deg <= 150 and self.angle_deg % 5 == 0):
                 raise ValueError("Unexpected continuous miter placement.")
         elif self.angle_deg > 150 or self.angle_deg % 5 or type(self.angle_deg) is not int:
@@ -222,7 +236,10 @@ class PhaseMiterLane(BaseModel):
             raise ValueError("Square miter requires a calibrated 32-bp phase.")
         if (self.assignment == "adaptive") != (self.fit is not None):
             raise ValueError("The miter sequence correction is missing or unexpected.")
-        if (self.version == 2) != (self.lane >= 64) or (self.version == 2 and self.assignment != "TT"):
+        if not self.paired and (
+            self.lane >= 128 or (self.version == 2) != (self.lane >= 64)
+            or (self.version == 2 and self.assignment != "TT")
+        ):
             raise ValueError("The miter lane is incompatible with the placement version.")
         if self.grid_shift:
             dr, dc, db = self.grid_shift
@@ -1277,6 +1294,23 @@ class ForcedLigation(BaseModel):
     # backend/core/periodic_polymer.py + POST /assembly/polymerize-periodic); no
     # topology role.
     is_periodic_seam: bool = False
+    # A honeycomb through cut owns its receiving port even if the adjacent
+    # outgoing insert is subsequently removed by an explicit edit.
+    phase_join_cut: bool = Field(default=False, strict=True, exclude_if=lambda v: not v)
+    # Six dihedral increments per inserted staple residue, in strand order.
+    phase_join_steps: tuple[tuple[float, float, float, float, float, float], ...] | None = Field(
+        default=None, min_length=3, max_length=16, exclude_if=lambda v: v is None)
+
+    @model_validator(mode="after")
+    def validate_insert_steps(self):
+        if self.phase_join_cut and not self.phase_join_steps:
+            raise ValueError("A through cut requires a fitted Join staple.")
+        if self.phase_join_steps is not None and (
+            self.is_periodic_seam or len(self.extra_bases or "") != len(self.phase_join_steps)
+            or not all(math.isfinite(q) for step in self.phase_join_steps for q in step)
+        ):
+            raise ValueError("Invalid Phase-Aware Join staple insert.")
+        return self
 
 
 # ── Terminal extension models ─────────────────────────────────────────────────

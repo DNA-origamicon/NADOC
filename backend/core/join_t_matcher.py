@@ -14,6 +14,20 @@ def corner_rails(side, stem_high):
         yield direction, stem_direction, host_from
 
 
+def direction_rules():
+    """Expose the native seam rule to the revision-bound interactive precheck."""
+    return dict(
+        version=1,
+        rails=[
+            dict(side=side, stem_high=high, connections=[
+                dict(host_direction=hd, stem_direction=sd, host_from=host_from)
+                for hd, sd, host_from in corner_rails(side, high)
+            ])
+            for side in (-1, 1) for high in (False, True)
+        ],
+    )
+
+
 def scaffold_directions(design, spans):
     from backend.core.sequences import domain_bp_range
 

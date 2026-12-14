@@ -1,3 +1,30 @@
+## Continuous Phase-Aware Join — 2026-12-14
+
+The part editor accepts two independent unassigned, unrouted square or honeycomb footprints
+with a continuous beam angle, nominally 5°–175°. The beam pivots on the
+selected side face. Solve the two complementary turns independently.
+Angle, projected stem span and inset set both axial setbacks. Oblique
+features use replay version 3 on the first pass. Version 4 records repeat-aligned returns. Square joins may choose
+these early to shorten 16-base inserts. Flanks turning at least 165°
+revisit contacting or missing bridges. Through-staple retries retain
+closure and a strict subset of earlier insert contacts. Honeycomb uses
+occupied half-layers, projected widths and a 21 bp repeat. A receiving
+through cut owns the ±6° nonbridging oxygen turn around P–O5′. Grazing
+core contacts can trigger a different registration within the repeat.
+Keep the resolved stem offset for replay. Before fitting, bound candidate
+intervals with finite cylinders and screen retained opposite-arm duplexes.
+Reject obstructed cuts or registrations. Other contacts remain advisory.
+During angle motion the editor requests independent paired-tail lookups and
+displays temporary cylinders and backbones. Release or 180 ms idle starts
+length-first refinement and the Full preview. Only that response supplies
+Apply choices. Both strand fits replay from one transfer per lane.
+Keep the original 90° path for versions 1/2. Match reflected flank occupancy and
+directed ports before fitting. Stem roll can be Auto or an explicit quarter
+turn. Retain the resolved roll and lateral registration through preview,
+Apply and replay. Same-end contacts disable Apply and replace the pivot
+label with a red viewport warning. See [residual routing](../docs/phase_join_residual.md)
+and `tests/test_phase_join_sections.py` for the geometry and coverage limits.
+
 ## Full HC angle/phase campaign — 2026-12-06 (running)
 
 User grant: “A/B testing authorized for this expanded HC Join/Corner panel”.

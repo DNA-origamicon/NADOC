@@ -1,6 +1,7 @@
 /** Native Join controls use the shared non-modal CAD tool popup. */
 import './cluster_join_panel.css'
-import { joinDepthLimit, updateJoinHelp } from './join_solve_display.js'
+import { joinDepthLimit, phaseDepthLimit, updateJoinHelp } from './join_solve_display.js'
+import { updateJoinCompatibility } from './join_compatibility_display.js'
 import { createEndSideOptions } from './join_end_side_options.js'
 import { createToolPopup } from './tool_popup.js'
 
@@ -10,7 +11,7 @@ export function createClusterJoinPanel({ onApply, onReset, onCancel, onParameter
   panel.className = 'panel-section'
   panel.style.display = 'none'
   panel.innerHTML = `<h2>Join clusters</h2>
-    <div class="def-row"><label for="join-method">Method</label><select id="join-method" data-join-method><option value="standard">Standard</option><option value="end_to_side">End to side</option><option value="corner">Experimental Corner Join (existing seams)</option></select></div>
+    <div class="def-row"><label for="join-method">Method</label><select id="join-method" data-join-method><option value="standard">Standard</option><option value="end_to_side">End to side</option><option value="phase_join">Phase-Aware Join</option><option value="corner">Experimental Corner Join (existing seams)</option></select></div>
     <fieldset class="tool-section" data-join-corner hidden><legend>Corner interface</legend>
       <div class="def-row"><label for="join-corner-fixed">Fixed cluster</label><select id="join-corner-fixed" data-join-corner-select="first"></select></div>
       <div class="def-row"><label for="join-corner-moving">Moving cluster</label><select id="join-corner-moving" data-join-corner-select="second"></select></div>
@@ -58,7 +59,10 @@ export function createClusterJoinPanel({ onApply, onReset, onCancel, onParameter
     <div class="def-btn-row"><button class="def-btn" data-join-refresh type="button">Refresh sites</button><button class="def-btn" data-join-reset type="button">Reset picks</button></div>
     <div class="def-btn-row"><button class="def-btn" data-join-cancel type="button">Cancel</button><button class="def-btn primary" data-join-apply type="button" disabled>Apply join</button></div>`
   const endSide = createEndSideOptions({ onPick: onFacePick, onStage: onFaceStage, onParameters })
-  panel.querySelector('[data-join-corner]').before(endSide.root)
+  const cornerGroup = panel.querySelector('[data-join-corner]')
+  const depthRow = panel.querySelector('[data-join-t-depth]')
+  cornerGroup.before(endSide.root)
+  const depthHelp = panel.querySelector('[data-join-t-help]')
   const popup = createToolPopup({ panel, title: 'Join clusters', onClose: onCancel, panelDisplay: 'flex' })
   const footer = panel.lastElementChild
   footer.classList.add('join-panel-footer')
@@ -85,14 +89,26 @@ export function createClusterJoinPanel({ onApply, onReset, onCancel, onParameter
   return {
     panel, root: popup.root,
     show: () => popup.show(), hide: () => popup.hide(),
-    render({ arrangementSearch = {}, arrangements = [], faceCatalog = [], faceStage = 'side-cluster', method = 'standard', cornerClusters = [], first, second, clusters = [], loading = false, applying = false, previewLoading = false, needsResync = false, status = '', canApply = false, preview = null, params, freeMovement = false, movementMode = 'translate', selectionTarget = 'second', hintCount = 0 }) {
+    render({ phaseDrag = false, phaseJoinAvailable = false, compatibility = null, arrangementSearch = {}, arrangements = [], faceCatalog = [], faceStage = 'side-cluster', method = 'standard', cornerClusters = [], first, second, clusters = [], loading = false, applying = false, previewLoading = false, needsResync = false, status = '', canApply = false, preview = null, params, freeMovement = false, movementMode = 'translate', selectionTarget = 'second', hintCount = 0 }) {
+      const option = panel.querySelector('option[value="phase_join"]')
+      option.hidden = option.disabled = !phaseJoinAvailable
+      const endToSide = method === 'end_to_side'
+      const phase = endToSide && params?.phaseAware
+      panel.classList.toggle('join-end-mode', endToSide)
+      panel.classList.toggle('join-phase-mode', !!phase)
+      // Keep a single depth input and its event handlers across methods.
+      const depthParent = endToSide ? endSide.root.querySelector('.join-interface-options') : cornerGroup
+      if (depthRow.parentElement !== depthParent) {
+        const next = depthParent.querySelector(endToSide ? '.join-angle' : '[data-join-legacy]')
+        next.before(depthRow, depthHelp)
+      }
       endSide.render({ arrangementSearch, arrangements, faceCatalog, faceStage, method, first, second, params, applying, loading, needsResync })
-      const limit = joinDepthLimit(faceCatalog, first, second, params?.quarter_turns, params?.rotation_deg)
+      const limit = phase ? phaseDepthLimit(faceCatalog, first, second, params) : joinDepthLimit(faceCatalog, first, second, params?.quarter_turns, params?.rotation_deg)
       const depth = panel.querySelector('#join-corner-depth')
       const step = method === 'end_to_side' ? (faceCatalog.find(c=>c.cluster_id===first?.cluster_id) ?? faceCatalog[0])?.depth_step ?? 1 : 1
       depth.min = depth.step = String(step)
-      depth.max = String(limit ?? 32)
-      panel.querySelector('[data-join-t-help]').textContent = step === .5 ? 'Each 0.5 layer adds one helix-center plane on each side of the end beam. Depth 1 combines two staggered planes. The bound is recalculated for the selected faces and rotation; width and routing checks can reject smaller depths. Unjoined helices receive short routed connections.' : 'Square-lattice rectangular beams with matching face rows. Depth pairs bottom crossbar layers with outer stem layers, moving inward. The maximum is determined by the selected faces and rotation. Local nicks and short connections route the remaining layers; preview checks final atoms.'
+      depth.max = String(limit ?? (phase ? 4 : 32))
+      depthHelp.textContent = phase ? 'Depth applies to both flanks. Unpaired inner layers form the purple residual interface. Rotate the stem to change the available depth.' : step === .5 ? 'Each 0.5 layer adds one helix-center plane on each side of the end beam. Depth 1 combines two staggered planes. The bound is recalculated for the selected faces and rotation; width and routing checks can reject smaller depths. Unjoined helices receive short routed connections.' : 'Square-lattice rectangular beams with matching face rows. Depth pairs bottom crossbar layers with outer stem layers, moving inward. The maximum is determined by the selected faces and rotation. Local nicks and short connections route the remaining layers; preview checks final atoms.'
       const corner = ['corner', 'corner_t', 'end_to_side'].includes(method)
       const t = ['corner_t', 'end_to_side'].includes(method)
       panel.querySelector('[data-join-t-depth]').hidden = !t
@@ -101,9 +117,9 @@ export function createClusterJoinPanel({ onApply, onReset, onCancel, onParameter
       panel.querySelector('[data-join-corner] legend').textContent = t ? 'Corner routing' : 'Corner interface'
       for (const row of panel.querySelectorAll('[data-join-legacy]')) row.hidden = t
       panel.querySelector('#join-corner-caps').checked = Boolean(params?.preserve_scaffold_caps)
-      panel.querySelector('[data-join-method]').value = method
+      panel.querySelector('[data-join-method]').value = phase ? 'phase_join' : method
       panel.querySelector('[data-join-method]').disabled = applying || loading || needsResync
-      panel.querySelector('[data-join-corner]').hidden = !corner
+      cornerGroup.hidden = !corner || endToSide
       panel.querySelector('[data-join-standard]').hidden = corner
       for (const select of panel.querySelectorAll('[data-join-corner-select]')) {
         const which = select.dataset.joinCornerSelect
@@ -141,7 +157,7 @@ export function createClusterJoinPanel({ onApply, onReset, onCancel, onParameter
       joinMethod.disabled = applying
       panel.querySelector('[data-join-terminal-options]').hidden = joinMethod.value === 'flexible'
       panel.querySelector('[data-join-standard-method]').hidden = corner
-      panel.querySelector('[data-join-bridge-lengths]').hidden = corner && !t
+      panel.querySelector('[data-join-bridge-lengths]').hidden = phase || (corner && !t)
       panel.querySelector('#join-min-bridge').closest('.def-row').hidden = t
       panel.querySelector('#join-max-bridge').max = t ? '16' : '64'
       panel.querySelector('[data-join-bridge-lengths] .tool-help').hidden = t
@@ -177,10 +193,37 @@ export function createClusterJoinPanel({ onApply, onReset, onCancel, onParameter
         panel.querySelector('[data-join-step]').textContent = 'Select the crossbar as Fixed and shaft as Moving; review the checked Corner preview.'
         if (preview?.geometry) panel.querySelector('[data-join-report]').textContent += ` · ${preview.geometry.join_clashes} join clashes · ${preview.geometry.ring_piercings} ring piercings · max seam bond ${preview.geometry.max_seam_bond_nm.toFixed(3)} nm`
       }
+      if (phase) {
+        panel.querySelector('[data-join-report]').textContent = preview?.valid
+          ? `${(preview.cuts?.length ?? 0) / 2} lanes per side · ${preview.roll_deg}° stem roll · ${preview.residual_staples ?? 0} straight-interface staples · ${preview.stem_returns ?? 0} stem returns.`
+          : 'Two unassigned square bundles, with adjacent ligation off. Rotate the stem in 90° steps or use Auto.'
+      }
       panel.querySelector('[data-join-cut-details]').hidden = adjustments.hidden
       if (method === 'end_to_side') panel.querySelector('[data-join-step]').hidden = true
       else panel.querySelector('[data-join-step]').hidden = false
       updateJoinHelp(panel, {loading, applying, previewLoading, arrangementSearch, preview, status})
+      if (endToSide) {
+        const help = panel.querySelector('[data-join-help]')
+        panel.querySelector('[data-join-method]').after(help)
+      } else panel.querySelector('[data-join-status]').before(panel.querySelector('[data-join-help]'))
+      if (phase) {
+        const message = panel.querySelector('[data-join-status]')
+        message.hidden = loading || applying || previewLoading || compatibility?.state === 'incompatible'
+        if (!first) message.textContent = 'Choose two unassigned bundles on the same lattice with adjacent ligation off.'
+        if (preview?.valid) {
+          message.replaceChildren()
+          if (preview.stem_returns) {
+            const key = document.createElement('span')
+            key.className = 'join-residual-key'
+            key.textContent = 'Residual interface'
+            message.append(key, ` · ${preview.residual_staples} staples · ${preview.stem_returns} returns`, document.createElement('br'),
+              'Finish with Seamed AutoScaffold. ')
+          }
+          message.append(`Stem roll ${preview.roll_deg}° · Check contacts after Apply.`)
+        }
+        if (previewLoading) panel.querySelector('[data-join-progress] label').textContent = phaseDrag ? 'Previewing both corners…' : 'Refining both corners…'
+      }
+      updateJoinCompatibility(panel, {method, faceStage, compatibility, helixLabel})
       const excluded = clusters.filter(cluster => !cluster.eligible)
       const details = panel.querySelector('[data-join-details]')
       details.hidden = corner || !excluded.length

@@ -103,7 +103,7 @@ test('End to side hull picks, pose controls, native preview, Apply and replay', 
   await page.route('**/api/design/cluster-join/preview', holdChecked)
   await page.evaluate(() => { window.__joinOriginalRoot = window.__nadocTest.scene.getObjectByName('helixCylinders').parent })
   await clickFace('Stem','end')
-  await panel.locator('#join-intersection-angle').selectOption(String(beamAngle))
+  await panel.locator('#join-intersection-angle').fill(String(beamAngle))
   await expect.poll(() => page.evaluate(() => !!window.__nadocTest.scene.getObjectByName('end-side-cylinder-preview'))).toBe(true)
   expect(await page.evaluate(() => { for(let node=window.__joinOriginalRoot;node;node=node.parent) if(!node.visible) return false; return true })).toBe(false)
   const immediate = await page.evaluate(() => {

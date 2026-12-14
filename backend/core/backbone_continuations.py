@@ -22,11 +22,19 @@ def _slot(helix_id, bp, direction) -> BackboneSlot:
 def fitted_miter_join(helices, src, dst):
     """A trimmed segment may repeat or skip a global bp at its fitted port."""
     a, b = helices.get(src.helix_id), helices.get(dst.helix_id)
-    if not (a and b and a.phase_miter and b.phase_miter and a.grid_pos == b.grid_pos):
+    if not (a and b and a.phase_miter and b.phase_miter):
         return False
     left, right = a.phase_miter, b.phase_miter
     ports = left.scaffold_join if a.direction == src.direction else left.staple_join
-    return (src.direction == dst.direction and a.direction == b.direction
+    if left.paired or right.paired:
+        return bool(left.paired and right.paired and left.paired.pair == right.paired.pair
+                    and left.moving != right.moving and left.transfer == right.transfer
+                    and (a.direction == src.direction) == (b.direction == dst.direction)
+                    and (left.paired.step == 1) == (src.direction.value == "FORWARD")
+                    and (right.paired.step == 1) != (dst.direction.value == "FORWARD")
+                    and ports == (src.end_bp, dst.start_bp)
+                    and ports == (right.scaffold_join if b.direction == dst.direction else right.staple_join))
+    return (a.grid_pos == b.grid_pos and src.direction == dst.direction and a.direction == b.direction
             and ports == (src.end_bp, dst.start_bp)
             and left.moving != right.moving and left.moving == (src.direction.value == "REVERSE")
             and left.model_copy(update={"moving": right.moving, "fit": right.fit}) == right)

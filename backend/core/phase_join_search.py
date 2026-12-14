@@ -1,0 +1,127 @@
+"""Rank feasible registrations during preview. Replay uses only the recorded choice."""
+
+from dataclasses import replace
+from backend.core.phase_join import placements, construct
+from backend.core.phase_join_residual import preferred_plan, register_returns
+from backend.core.constants import HC_CROSSOVER_PERIOD
+from backend.core.phase_join_retry import BridgeSearchError
+
+
+def _checked(design, body, plan):
+    from backend.core.phase_join_clearance import screen, DuplexInterference
+    from backend.core.phase_join_fit import engine
+
+    # Do this once per actual registration, including every retry. Replay
+    # already has its cuts and never enters this search.
+    blocked, returns = screen(
+        design, plan, body.attachment_bp, engine(bool(plan.hex_section))
+    )
+    if returns:
+        raise DuplexInterference()
+    return replace(plan, blocked=blocked, compact=not body.drag_preview)
+
+
+def _attempt(design, body, seed, plan):
+    plan = _checked(design, body, plan)
+    records = placements(plan, body.attachment_bp)
+    if body.drag_preview:
+        from backend.core.phase_join_drag import drag_paths
+
+        return (
+            plan,
+            records,
+            None,
+            drag_paths(design, plan, body.attachment_bp, records),
+        )
+    result, report = construct(design, body, seed, records, plan)
+    return plan, records, result, report
+
+
+def _fit(design, body, seed, plan):
+    if not plan.hex_section:
+        preferred = preferred_plan(plan, body.attachment_bp)
+        if preferred.retry:
+            try:
+                return _attempt(design, body, seed, preferred)
+            except ValueError:
+                return _attempt(design, body, seed, plan)
+    try:
+        return _attempt(design, body, seed, plan)
+    except BridgeSearchError:
+        if plan.beam.angle == 90 and not plan.hex_section:
+            raise
+        return _attempt(design, body, seed, replace(plan, retry=True))
+
+
+def _core_contacts(fit):
+    """Screen both straight duplexes as well as the fitted through staples."""
+    from types import SimpleNamespace
+    import numpy as np
+    from backend.core.phase_join_ik import surroundings
+    from backend.core.phase_join_insert import rebuild
+    from backend.core.phase_miter_fit import local_events
+    from backend.core.topology_integrity import forced_edge
+
+    plan, _, design, _ = fit
+    x, site, edges = surroundings(design, plan)
+    mobile = np.zeros(len(x), bool)
+    core = {h.id for h in plan.core.values()}
+    for (hid, _, _), idx in site.items():
+        mobile[idx] = hid in core
+    links = design.forced_ligations
+    _, inserts = rebuild(design, links)
+    coords = [x]
+    start = len(x)
+    for link in links:
+        src, dst = forced_edge(link)
+        chain = inserts[link.id]
+        coords.append(chain)
+        path = [site[src], *range(start, start + len(chain)), site[dst]]
+        edges.extend(zip(path, path[1:]))
+        start += len(chain)
+    graph = SimpleNamespace(
+        mov=np.r_[mobile, np.ones(start - len(x), bool)],
+        edges=np.array(edges),
+        last=np.array([], int),
+        hi=np.array([], int),
+    )
+    return sum(
+        map(len, local_events(graph, np.concatenate(coords), np.zeros(start, int)))
+    )
+
+
+def search(design, body, seed, plan):
+    if not plan.hex_section or not plan.core:
+        return _fit(design, body, seed, plan)
+    chosen = register_returns(plan, body.attachment_bp)
+    # A grazing stem may clear the crossbar at another legal return in the
+    # same repeat. Skip obstructed registrations before solving either flank.
+    candidates = [chosen]
+    if chosen is not plan:
+        candidates.append(plan)
+    if plan.beam.angle <= 15 or plan.beam.angle >= 165:
+        candidates.extend(
+            replace(plan, pivot=plan.pivot + k)
+            for k in range(1, HC_CROSSOVER_PERIOD)
+            if plan.pivot + k != chosen.pivot
+        )
+    best = None
+    score = float("inf")
+    error = None
+    for candidate in candidates:
+        try:
+            trial = _fit(design, body, seed, candidate)
+        except ValueError as exc:
+            if error is None:
+                error = exc
+            continue
+        if body.drag_preview or 15 < plan.beam.angle < 165:
+            return trial
+        cost = _core_contacts(trial)
+        if cost == 0:
+            return trial
+        if best is None or cost < score:
+            best, score = trial, cost
+    if best is None:
+        raise error
+    return best

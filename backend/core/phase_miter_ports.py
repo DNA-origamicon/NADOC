@@ -25,6 +25,12 @@ def port_bounds(helix):
         counts = (len(lane.transfer.scaffold), len(lane.transfer.staple))
     else:
         left, right, *counts = cuts(lane.angle_deg, lane.position_bp, depth, parity, lane.version == 3)
+    if lane.paired:
+        port = lane.paired
+        # Mirroring an arm changes the virtual direction independently of the grid.
+        role = lane.transfer.donor % 2 ^ int(lane.moving)
+        last = port.root_bp + port.step * counts[role]
+        return min(port.root_bp, last), max(port.root_bp, last)
     pivot = lane.position_bp + (lane.grid_shift or (0, 0, 0))[2]
     if lane.moving:
         return pivot + right - counts[1 - parity], pivot + right

@@ -176,6 +176,17 @@ def _route_component_impl(design, result_type, *, seams=True, centered=False, bo
                 else:
                     continue
                 blocked[hid].update(range(lo - margin, hi + margin + 1))
+    returns = {}
+    prescribed = [xo for xo in design.crossovers if xo.process_id == "phase_join_return"] if protect_miter_ports() else []
+    if prescribed:
+        # Keep the contacting through tracks continuous near the staple cuts.
+        core = {half.helix_id for xo in prescribed for half in (xo.half_a, xo.half_b)}
+        for link in design.forced_ligations:
+            if not link.phase_join_steps:
+                continue
+            for hid, bp, _ in forced_edge(link):
+                if hid not in core:
+                    blocked[hid].update(range(bp - margin, bp + margin + 1))
     nodes = dict(originals)
     # At most one local crossover period of end extension. Disconnected sections
     # and authored connector helices are never filled or extended.
@@ -307,6 +318,15 @@ def _route_component_impl(design, result_type, *, seams=True, centered=False, bo
             constraint(dict.fromkeys(ins, 1), 0, 1)
     for i in fixed_indices:
         constraint({i: 1}, 1, 1)
+    for xo in prescribed:
+        a, b = xo.half_a, xo.half_b
+        found = pairs.get((a.helix_id, b.helix_id, a.index))
+        if not found or not found[1]:
+            raise RoutingIntegrityError("An authored stem return is no longer a legal end turn.")
+        i = found[0]
+        junctions[i] = xo
+        returns[a.helix_id] = i
+        constraint({i: 1}, 1, 1)
     if bounded_ends:
         from backend.core.scaffold_end_turn_bounds import constrain_end_turns
         constrain_end_turns(edges, pairs, ranges, incoming, constraint)
@@ -358,6 +378,10 @@ def _route_component_impl(design, result_type, *, seams=True, centered=False, bo
         from backend.core.phase_miter_scaffold import rectangular_route
         direct = rectangular_route(helices, originals, edges, pairs, fixed_indices, head, tail, seams,
                                    seam_indices, rows, lower, upper)
+        if returns and seams:
+            from backend.core.phase_join_scaffold import residual_route
+            direct = residual_route(design, originals, edges, pairs, fixed_indices, head, tail,
+                                    seam_indices, rows, lower, upper, returns)
         if direct is not None:
             selected, path = direct
             visited = set(path)

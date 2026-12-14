@@ -21,13 +21,12 @@ from backend.core.models import MiterTransfer
 _lock = Lock()
 
 
-@lru_cache(maxsize=1)
-def _kernel():
+@lru_cache(maxsize=2)
+def _kernel(paired=False):
     path = Path(__file__).with_name("_phase_miter_continuous.so")
     try:
-        if path.exists():
-            lib = ct.CDLL(str(path))
-        else:
+        lib = ct.CDLL(str(path)) if path.exists() else None
+        if lib is None or (paired and not hasattr(lib, "nadoc_join_features")):
             with tempfile.TemporaryDirectory(prefix="nadoc-continuous-") as tmp:
                 candidate = Path(tmp) / path.name
                 source = (
@@ -50,7 +49,7 @@ def _kernel():
                     timeout=45,
                 )
                 lib = ct.CDLL(str(candidate))
-        fn = lib.nadoc_registered_miter
+        fn = lib.nadoc_paired_miter if paired else lib.nadoc_registered_miter
     except (OSError, AttributeError, subprocess.SubprocessError) as exc:
         raise ValueError(
             "Continuous angles require the native miter library or a C++17 compiler."
@@ -59,7 +58,7 @@ def _kernel():
         ct.c_void_p
     ] * 13
     fn.restype = ct.c_int
-    return fn
+    return fn, lib
 
 
 def depth(hc, r, p):
@@ -80,10 +79,15 @@ def feature(hc, angle, o, u, k):
     step = 2 * np.pi * (2 / 21 if hc else 3 / 32)
     fixed = step * (o - k)
     moving = step * (o + k)
+    return port_feature(angle, u - k, fixed, moving)
+
+
+def port_feature(angle, residual, fixed, moving):
+    """Coordinates for lookup with independently registered port phases (radians)."""
     return np.stack(
         [
             angle * 0.020,
-            (u - k) * 0.54,
+            residual * 0.54,
             0.83 * np.cos(fixed),
             0.83 * np.sin(fixed),
             0.83 * np.cos(moving),
@@ -132,20 +136,24 @@ class Index:
 
 
 class Continuous(Index):
-    def __init__(self, hc):
+    def __init__(self, hc, *, paired=False):
         super().__init__(hc)
         self.body = np.ascontiguousarray(self.bank.body[:, 0])
         self.idx = np.ascontiguousarray(self.bank.index[:, :, 0], dtype=np.int64)
         self.master = np.ascontiguousarray(self.bank.master[:, :, :, 0])
         self.radii = f.library()[0][0].copy()
         self.y = depth(hc, np.arange(16) // 2, np.arange(16) % 2)
-        self.fn = _kernel()
+        self.fn, self.native = _kernel(paired)
+        self.paired = paired
 
     def project(self, angle, offset, order, cuts, available, heights, registered):
         # A duplex port must survive on each arm. Filter candidates before solving,
         # so shorter arms can use another fit for the same turn.
         cuts[np.any(cuts[:, :, :2] > available[:, None, :], axis=2), :2] = 0
         lanes, count = order.shape
+        shape = ((2,) if self.paired else ()) + self.master.shape
+        if registered.shape != shape or registered.dtype != self.master.dtype:
+            raise ValueError("Invalid miter arm registration.")
         q = np.zeros((lanes, 2, 7, 6))
         trace = np.zeros((lanes, count), np.int32)
         pick = np.full(lanes, -1, np.int32)

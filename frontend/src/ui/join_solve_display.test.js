@@ -50,3 +50,39 @@ it('retains field-specific help inside a section with its own guidance',async()=
  expect(panel.querySelector('fieldset').title).toBe('Select clusters')
  expect(panel.querySelector('input').title).toBe('Half-layer depth')
 })
+
+it('bounds phase depth from occupied extents including empty internal layers and registered width',async()=>{
+  const {phaseDepthLimit}=await import('./join_solve_display.js')
+  const frame=(rows,cols)=>({row:[1,0,0],axis:[0,0,1],axes:[{start:[0,0,0]},{start:[(rows-1)*2.25,(cols-1)*2.25,0]}]})
+  const catalog=[{cluster_id:'host',faces:[{id:'side',normal:[1,0,0]}],display_frame:frame(12,10)},
+    {cluster_id:'stem',display_frame:frame(10,6)}]
+  const bound=params=>phaseDepthLimit(catalog,{cluster_id:'host',face_id:'side'},{cluster_id:'stem'},params)
+  expect(bound({autoRoll:true})).toBe(5)
+  expect(bound({quarter_turns:1})).toBe(3)
+  catalog[1].display_frame = frame(100,6)
+  catalog[0].display_frame = frame(60,6)
+  expect(bound({autoRoll:true})).toBe(50)
+})
+
+it('uses actual staggered planes and only compatible widths for automatic honeycomb limits', async()=>{
+  const {phaseDepthLimit} = await import('./join_solve_display.js')
+  const {phaseAngleRange} = await import('./join_angle.js')
+  const beam = (cluster_id,rows,cols) => ({
+    cluster_id, lattice_type:'HONEYCOMB', min_bp:0, max_bp:128,
+    faces:[{id:'hc-6',normal:[0,1,0]}],
+    display_frame:{axis:[0,0,1],row:[0,1,0],axes:Array.from({length:rows*cols},(_,i)=>{
+      const r=Math.floor(i/cols),c=i%cols
+      return {start:[c*Math.sqrt(3)*1.125,(3*r+(r+c)%2)*1.125,0]}
+    })},
+  })
+  const catalog=[beam('host',4,12),beam('stem',4,12)]
+  const first={cluster_id:'host',face_id:'hc-6'},second={cluster_id:'stem',face_id:'start'}
+  expect(phaseDepthLimit(catalog,first,second,{autoRoll:true})).toBe(2)
+  expect(phaseDepthLimit(catalog,first,second,{quarter_turns:1})).toBe(3)
+  const range=attachment_bp=>phaseAngleRange(catalog,second,{corner_depth:1.5,attachment_bp,autoRoll:true},first)
+  const [lo,hi]=range(64)
+  expect(lo).toBeGreaterThan(5)
+  expect(lo+hi).toBeCloseTo(180)
+  expect(range(25)[0]).toBeGreaterThan(lo)
+  expect(range(25)[0]+range(103)[1]).toBeCloseTo(180)
+})

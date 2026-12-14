@@ -69,3 +69,15 @@ def test_preview_retention_has_age_count_and_input_limits(monkeypatch):
     with pytest.raises(ValueError, match="input limit"):
         previews.remember("huge", "design", 3, ["x" * previews.MAX_CHOICES_BYTES])
     assert len(previews._pending) == 1
+
+
+@pytest.mark.parametrize("count", [24, 96])
+def test_large_phase_join_shares_preview_cache(monkeypatch, count):
+    monkeypatch.setattr(previews, "MAX_PREVIEWS", 2)
+    monkeypatch.setattr(previews, "MAX_CHOICES_BYTES", 100)
+    fit = {"transfers": [], "staple_rotations": [[0.1] * count]}
+    previews.remember("first", "design", 3, fit)
+    previews.remember("second", "design", 3, fit)
+    assert previews.resolve("second", "design", 3) == fit
+    with pytest.raises(HTTPException):
+        previews.resolve("first", "design", 3)
