@@ -11,7 +11,7 @@ it('exposes editing only for versioned native Corner features', () => {
   expect(isNativeCornerFeature({ ...entry, op_kind: 'sweep' })).toBe(false)
   expect(isNativeCornerFeature({ ...entry, params: {} })).toBe(false)
   expect(isNativeCornerFeature({ ...entry, op_kind: 'phase-miter',
-    params: { ...entry.params, _proof_version: 4 } })).toBe(false)
+    params: { ...entry.params, _proof_version: 4 } })).toBe(true)
   expect(isNativeCornerFeature(null)).toBe(false)
 })
 
@@ -34,4 +34,12 @@ it('preserves zero angle and normalizes the local compass direction', () => {
   for (const patch of [{ positionBp: 1.2 }, { angleDeg: 180 }, { angleDeg: NaN }, { directionDeg: Infinity }]) {
     expect(() => cornerParameters({ positionBp: 42, angleDeg: 90, directionDeg: 0, ...patch })).toThrow()
   }
+})
+
+it('preserves fine azimuths through history edits and wraps the zero crossing', () => {
+  const azimuth = directionDeg => cornerParameters({ positionBp: 50, angleDeg: 87.25, directionDeg }).directionDeg
+  expect(azimuth(21.718294)).toBe(21.718294)
+  expect(azimuth(-0.25)).toBe(359.75)
+  expect(azimuth(-360)).toBe(0)
+  expect(azimuth(752.5)).toBe(32.5)
 })

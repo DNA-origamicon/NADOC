@@ -344,19 +344,91 @@ it('edits phase history using its original feature ID and drops obsolete Full re
     expect.objectContaining({ angle_deg: 80, preview_token: 'new' }))
 })
 
-it('uses the honeycomb repeat when editing a connected Phase-Aware Miter', async () => {
+it.each([[3, 0], [5, 45], [5, 45.37]])('uses the honeycomb repeat when editing a version %i Phase-Aware Miter', async (version, direction) => {
   const calculatePhase = vi.fn(async () => ({ assignment: 'TT', preview_token: 'hc-edit',
+    trim: [{ fixed: 2, moving: 1, scaffold: 2, staple: 3 }],
     candidate: { representation: 'native-full-v1' } }))
   const d = setup({ calculatePhase })
   const entry = { id: 'hc', feature_type: 'snapshot', op_kind: 'phase-miter',
-    params: { _proof_version: 3, operation_id: 'hc-op', cluster_id: 'c',
-      position_bp: 326, angle_deg: 150, direction_deg: 0 } }
+    params: { _proof_version: version, operation_id: 'hc-op', cluster_id: 'c',
+      position_bp: 326, angle_deg: 150, direction_deg: direction } }
   d.store.setState({ currentDesign: { ...d.store.getState().currentDesign,
     lattice_type: 'HONEYCOMB', feature_log: [entry] } })
   tool.openEdit(entry)
   await vi.advanceTimersByTimeAsync(100)
-  expect(document.querySelector('#corner-panel [role=status]').textContent).toContain('150° · offset 11 bp')
+  const turn = direction ? `150° toward ${direction}°` : '150°'
+  expect(document.querySelector('#corner-panel [role=status]').textContent).toContain(turn + ' · offset 11 bp')
+  expect(document.querySelector('#corner-panel').textContent).toContain('1 terminal base is copied')
+  expect(document.querySelector('#corner-direction-slider').value).toBe(String(direction))
   expect(document.querySelector('#corner-positionBp').step).toBe('7')
   expect(d.preview.full).toHaveBeenCalledWith({ representation: 'native-full-v1' })
   expect(document.querySelector('.def-btn.primary').disabled).toBe(false)
+})
+
+it('clamps the phase slider, blocks typed overflow and sends exact fractional turns', async () => {
+  const calculatePhase = vi.fn(async (_, params) => ({ assignment: 'TT', preview_token: 'ok', candidate: params }))
+  const d = setup({ calculatePhase })
+  const part = d.store.getState().currentDesign
+  part.lattice_type = 'HONEYCOMB'
+  part.helices = [[0, 0], [7, 0]].map(([r, c], i) => ({
+    id: String(i), grid_pos: [r, c], bp_start: 0, length_bp: 673,
+    axis_start: { x: 0, y: r * 3.375 + i * 1.125, z: 0 },
+    axis_end: { x: 0, y: r * 3.375 + i * 1.125, z: 673 * .334 },
+  }))
+  part.cluster_transforms[0].helix_ids = ['0', '1']
+  await selected(d, true)
+  const slider = document.getElementById('corner-angle-slider')
+  const input = (id, value) => {
+    const element = document.getElementById('corner-' + id)
+    element.value = String(value)
+    element.dispatchEvent(new Event('input'))
+  }
+  expect(slider.max).toBe('154.48')
+  input('angle-slider', 177)
+  expect(slider.value).toBe('154.48')
+  input('angleDeg', 152.375)
+  await vi.advanceTimersByTimeAsync(100)
+  expect(calculatePhase.mock.calls.at(-1)[1].angle_deg).toBe(152.375)
+  expect(document.querySelector('.def-btn.primary').disabled).toBe(false)
+  input('positionBp', 100)
+  expect(slider.max).toBe('106.92')
+  expect(document.querySelector('.def-btn.primary').disabled).toBe(true)
+  expect(document.querySelector('#corner-panel [role=status]').textContent).toContain('106.92')
+  chooseRouted()
+  expect(slider.max).toBe('179')
+  expect(document.getElementById('corner-angle-limit').hidden).toBe(true)
+})
+
+it('holds the same preview session across selection and releases it once on Apply', async () => {
+  const release = vi.fn(async () => {})
+  const beginPreview = vi.fn(() => ({ ready: Promise.resolve(), release }))
+  const d = setup({ beginPreview })
+  tool.open()
+  await vi.advanceTimersByTimeAsync(0)
+  tool.open()
+  await vi.advanceTimersByTimeAsync(0)
+  chooseRouted()
+  d.selection.replace([{ kind: 'cluster', id: 'c' }])
+  await vi.advanceTimersByTimeAsync(100)
+  expect(beginPreview).toHaveBeenCalledTimes(1)
+  d.requests[0].onEvent({ type: 'ready', preview_token: 'preview', candidate: {} })
+  document.querySelector('.def-btn.primary').click()
+  await vi.advanceTimersByTimeAsync(0)
+  expect(d.commit).toHaveBeenCalledOnce()
+  tool.cancel()
+  expect(release).toHaveBeenCalledOnce()
+})
+
+it('releases the previous view if canceled during a pending representation switch', async () => {
+  let done
+  const release = vi.fn(async () => {})
+  const pick = vi.fn()
+  const d = setup({ pick, beginPreview: () => ({ ready: new Promise(resolve => { done = resolve }), release }) })
+  tool.open()
+  tool.cancel()
+  done(false)
+  await vi.advanceTimersByTimeAsync(100)
+  expect(release).toHaveBeenCalledOnce()
+  expect(pick).not.toHaveBeenCalled()
+  expect(d.showToast).not.toHaveBeenCalled()
 })

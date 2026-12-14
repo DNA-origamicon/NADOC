@@ -12,6 +12,7 @@ from backend.api.feature_recording import record_feature
 from backend.api.part_recipe_edit import prepare_change
 from backend.core import phase_miter_honeycomb as hc
 from backend.core.models import LatticeType
+from backend.core.phase_miter_ports import port_bounds
 from backend.core.deformation import deformed_helix_axes
 from backend.core.design_geometry import (
     _apply_ovhg_rotations_to_axes,
@@ -29,9 +30,32 @@ def command_inputs(body, source):
     return dict(params, table_sha256=miter.DIGEST, depth_sha256=miter.DEPTH_DIGEST)
 
 
+def bind_placement(params, prefix, body, packet):
+    """Bind an authoring request to the original bundle, including edits."""
+    params = dict(params)
+    params.pop("corrections", None)
+    params.pop("transfers", None)
+    if body.continuous:
+        if params["_proof_version"] < 3:
+            raise ValueError("Open legacy miters use 5° steps. Create a connected miter for continuous angles.")
+        if params["assignment"] != "TT":
+            raise ValueError("Continuous angles require unassigned or TT strands. Use 5° steps up to 150° for this sequence.")
+        from backend.core.phase_miter_continuous import fit
+        params["_proof_version"] = 5 if body.direction_deg else 4
+        params["transfers"], packet["contact_advisory"] = fit(
+            prefix, body.angle_deg, body.position_bp, prefix.lattice_type == LatticeType.HONEYCOMB, body.direction_deg)
+    else:
+        if params["_proof_version"] >= 4:
+            params["_proof_version"] = 3
+        if params["assignment"] == "adaptive":
+            params["corrections"], packet["contacts"] = miter.fit_sequences(prefix, body)
+    return params
+
+
 def label(params):
-    suffix = {1: "", 2: " · Connect staples", 3: " · Connect scaffold and staples"}[params["_proof_version"]]
-    return f"Phase-Aware Miter {params['angle_deg']}° at {params['position_bp']} bp{suffix}"
+    suffix = {1: "", 2: " · Connect staples"}.get(params["_proof_version"], " · Connect scaffold and staples")
+    direction = f" toward {params['direction_deg']}°" if params['direction_deg'] else ""
+    return f"Phase-Aware Miter {params['angle_deg']}°{direction} at {params['position_bp']} bp{suffix}"
 
 
 def _component(candidate):
@@ -42,6 +66,8 @@ def _component(candidate):
     _apply_ovhg_rotations_to_axes(candidate, axes, records)
     return dict(component_kind="corner-preview-dna", component_version=1, representation="native-full-v1",
                 units="nm", display_topology=display_topology(candidate), seam_inserts=[],
+                miter_regions={h.id: [h.phase_miter.moving, *port_bounds(h)]
+                               for h in candidate.helices if h.phase_miter},
                 nucleotides_compact=_compact_geometry_from_nucleotides(records), helix_axes=axes)
 
 
@@ -56,12 +82,19 @@ def evaluate(source, owner, body, feature_id):
         assignment = miter.inspect_source(prefix, body.cluster_id, body.position_bp)
         result.update(assignment=assignment, unassigned=not any(s.sequence for s in prefix.strands))
         params = {**params, "assignment": assignment}
-        params.pop("corrections", None)
-        if assignment == "adaptive":
-            params["corrections"], packet["contacts"] = miter.fit_sequences(prefix, body)
+        params = bind_placement(params, prefix, body, packet)
+        if body.continuous:
+            outside = min(h.grid_pos[0] for h in prefix.helices)
+            result["trim"] = []
+            for h in prefix.helices:
+                r, c = h.grid_pos
+                fit = params["transfers"][h.id if body.direction_deg else str(2 * (r - outside) + (r + c) % 2)]
+                result["trim"].append(dict(fixed=fit["fixed"], moving=fit["moving"],
+                     scaffold=len(fit["scaffold"]), staple=len(fit["staple"])))
+            result["contact_advisory"] = packet["contact_advisory"]
         if feature_id is not None:
             # Only the original axes are needed for subsequent slider guide frames.
-            result["guide_source"] = dict(lattice_type=prefix.lattice_type.value,
+            result["guide_source"] = dict(lattice_type=prefix.lattice_type.value, continuous=assignment == "TT" and params["_proof_version"] >= 3,
                 helices=[h.model_dump(mode="json") for h in prefix.helices],
                 cluster_transforms=[prefix.cluster_transforms[0].model_dump(mode="json")])
         return params

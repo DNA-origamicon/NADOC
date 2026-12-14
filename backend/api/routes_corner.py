@@ -200,12 +200,12 @@ def _commit_miter_preview(body, feature_id=None):
     start = perf_counter()
     updated, packet, _, _ = consume(body, feature_id, assignment=body.assignment)
     return _miter_response(updated, packet["_validation"], packet["feature_id"], packet.get("contacts"),
-                           start, start, editing=feature_id is not None)
+                           start, start, editing=feature_id is not None, advisory=packet.get("contact_advisory"))
 
 
 @router.post("/design/phase-miter", status_code=201)
 def apply_phase_miter(body: ApplyMiter):
-    from backend.api.phase_miter_preview import command_inputs, label
+    from backend.api.phase_miter_preview import command_inputs, label, bind_placement
 
     if body.preview_token:
         return _commit_miter_preview(body)
@@ -215,12 +215,13 @@ def apply_phase_miter(body: ApplyMiter):
     if revision != body.expected_revision:
         raise HTTPException(409, detail="The part changed. Reopen Corner.")
     params = dict(command_inputs(body, source), assignment=body.assignment)
-    contacts = None
-    if body.assignment == "adaptive":
-        try:
-            params["corrections"], contacts = miter.fit_sequences(source, body)
-        except ValueError as error:
-            raise HTTPException(422, detail=str(error)) from error
+    packet = {}
+    try:
+        if body.continuous and miter.inspect_source(source, body.cluster_id, body.position_bp) != body.assignment:
+            raise ValueError("The sequence assignment has changed.")
+        params = bind_placement(params, source, body, packet)
+    except ValueError as error:
+        raise HTTPException(422, detail=str(error)) from error
 
     def regenerate(source):
         _check_miter_source(source, body)
@@ -233,10 +234,10 @@ def apply_phase_miter(body: ApplyMiter):
     updated, validation, entry = state.mutate_with_feature_log(
         op_kind="phase-miter", label=label(params),
         params=params, fn=regenerate, expected_revision=body.expected_revision)
-    return _miter_response(updated, validation, entry.id, contacts, start, fitted)
+    return _miter_response(updated, validation, entry.id, packet.get("contacts"), start, fitted, advisory=packet.get("contact_advisory"))
 
 
-def _miter_response(updated, validation, entry_id, contacts, start, fitted, *, editing=False):
+def _miter_response(updated, validation, entry_id, contacts, start, fitted, *, editing=False, advisory=False):
     from backend.api.crud import _design_response_with_geometry
     from backend.api.json_response import ORJSONResponse
     recorded = perf_counter()
@@ -244,6 +245,9 @@ def _miter_response(updated, validation, entry_id, contacts, start, fitted, *, e
     payload = _design_response_with_geometry(
         updated, validation, preserve_feature_log_id=entry_id, full_feature_log=editing,
         compact_deformed=True, normalize_legacy=False, cache_display=False)
+    if advisory:
+        payload.setdefault("placement_warnings", []).append(
+            "The fitted miter has possible contacts. Check clashes and piercing in the viewport.")
     removed = getattr(validation, "auto_removed_features", [])
     if removed:
         payload["removed_features"] = removed

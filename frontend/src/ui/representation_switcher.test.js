@@ -697,3 +697,28 @@ it('retires a superseded atomistic wait and releases the geometry gate on reject
     expect(geometryLoads.getState().busy).toBe(false)
   }finally{release?.();ui.dispose()}
 })
+
+describe('temporary cylinder previews', () => {
+  it.each(['vdw', 'ballstick', 'stick', 'surface', 'surface-detail', 'beads', 'full', 'cylinders'])(
+    'suspends %s, blocks competing menu changes and restores the appropriate view', async repr => {
+      mountIds(DOM)
+      const deps = makeDeps({ currentDesign: { id: 'part' } })
+      const surface = repr.startsWith('surface')
+      const atomic = ['ballstick', 'vdw', 'stick'].includes(repr)
+      deps.getSurfaceMode.mockReturnValueOnce(surface ? 'on' : 'off')
+      deps.getSurfaceDetail = () => repr === 'surface-detail' ? 'chimerax' : 'coarse'
+      deps.atomisticRenderer.getMode.mockReturnValueOnce(atomic ? repr : 'off')
+      const api = initRepresentationSwitcher(deps)
+      const display = api.beginCylinderPreview(surface ? 'surface' : repr)
+      await display.ready
+      expect(deps.setCurrentRepr).toHaveBeenLastCalledWith('cylinders')
+      if (surface) expect(deps.applySurfaceMode).toHaveBeenCalledWith('off')
+      if (atomic) expect(deps.applyAtomisticMode).toHaveBeenCalledWith('off')
+      document.getElementById('menu-view-atomistic-stick').click()
+      expect(await api.setRepresentation('surface')).toBe(false)
+      await display.release()
+      expect(deps.setCurrentRepr).toHaveBeenLastCalledWith(repr === 'surface-detail' ? 'full' : repr)
+      if (repr === 'surface-detail') expect(deps.applySurfaceMode).not.toHaveBeenCalledWith('on')
+      api.dispose()
+    })
+})

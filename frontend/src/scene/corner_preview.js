@@ -1,5 +1,5 @@
 import { expandCompactNucleotides } from '../viewer/geometry_codec.js'
-import { miterCylinderGeometry } from './corner_cylinder_geometry.js'
+import { colorCornerRegions, guideGeometry } from './corner_preview_regions.js'
 import * as THREE from 'three'
 import { buildHelixObjects } from './helix_renderer.js'
 import { buildCrossoverConnections } from './crossover_connections.js'
@@ -35,47 +35,44 @@ function addPlane(root, guide) {
 }
 
 /** Own only private meshes. The live Design and its geometry remain untouched. */
-export function createCornerPreview({ scene, getLiveRoot, onFullBuilt, helixDisplay = false }) {
+export function createCornerPreview({ scene, getLiveRoot, onFullBuilt, helixDisplay = false, colorRegions = false, setDesignVisible, anchor, getPositionBp }) {
   let root = null, live = null, wasVisible = false, palette = null, lastGuide = null
-  function clear() {
+  function dropPrivate() {
     if (root) disposeRoot(root)
     if (palette) _resetStapleColorPins(palette)
     root = null; palette = null; lastGuide = null
+  }
+  function pending() {
+    dropPrivate()
+    anchor?.clear()
+  }
+  function clear() {
+    pending()
+    if (live) setDesignVisible?.(true)
     if (live && getLiveRoot() === live) live.visible = wasVisible
     live = null
   }
   function install(next, hideLive) {
-    clear(); root = next; scene.add(root)
-    if (hideLive) { live = getLiveRoot(); wasVisible = live?.visible ?? false; if (live) live.visible = false }
+    dropPrivate(); root = next; scene.add(root)
+    if (hideLive && !live) {
+      live = getLiveRoot()
+      wasVisible = live?.visible ?? false
+      if (live) { setDesignVisible?.(false); live.visible = false }
+    }
   }
   function guide(value) {
     const started = performance.now()
     const next = new THREE.Group(); next.name = 'corner-cylinder-preview'
     try {
       for (const cut of value.cuts) {
-        const incoming = cut.incoming_path_nm, outgoing = cut.outgoing_path_nm
-        const points = [...incoming, ...outgoing]
-        const colors = points.map((_,i) => i < incoming.length ? 0x318acb : 0xe7a346)
-        let geometry = miterCylinderGeometry(points,1,colors,true)
+        const geometry = guideGeometry(cut, value.trim)
         if (!geometry) continue
-        // Duplicate vertices at the trim boundaries so the bridge colour
-        // cannot interpolate along either rigid arm.
-        if (value.trim) {
-          const indexed = geometry
-          geometry = indexed.toNonIndexed()
-          indexed.dispose()
-          const rgb = geometry.getAttribute('color')
-          const tint = new THREE.Color()
-          for (const { start, count, materialIndex } of geometry.groups) {
-            tint.setHex(materialIndex === 0 ? 0x318acb : materialIndex === 4 ? 0xe7a346 : 0x43bfa9)
-            for (let j = start; j < start + count; j++) rgb.setXYZ(j, tint.r, tint.g, tint.b)
-          }
-        }
-        const mesh = new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,transparent:true,opacity:.65}))
+        const mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide }))
         mesh.name = 'corner-guide-connected-cylinder'; next.add(mesh)
       }
       addPlane(next, value)
       install(next, true); lastGuide = value
+      anchor?.show(value, getPositionBp())
       performance.clearMeasures('nadoc.corner.preview.guide')
       performance.measure('nadoc.corner.preview.guide', { start: started, end: performance.now() })
     } catch (error) { disposeRoot(next); throw error }
@@ -106,7 +103,8 @@ export function createCornerPreview({ scene, getLiveRoot, onFullBuilt, helixDisp
       // record IDs. Inserted seams already own their complete connector chain.
       const insertedPairs = new Set((extras?.arcData ?? []).map(arc => pair(arc.nucA, arc.nucB)))
       const connections = native.getCrossHelixConnections().filter(arc => !insertedPairs.has(pair(arc.fromNuc, arc.toNuc)))
-      const lines = buildNativeConnectionLines(connections, 'corner')
+      const colorFor = colorRegions ? colorCornerRegions(native, extras, topology, component.miter_regions) : undefined
+      const lines = buildNativeConnectionLines(connections, 'corner', colorFor)
       if (lines) {
         next.add(lines.line)
         for (const arc of connections) writeNativeConnectionArc(lines.positions, arc.vertIdx, arc.from,
@@ -122,5 +120,5 @@ export function createCornerPreview({ scene, getLiveRoot, onFullBuilt, helixDisp
         detail: { source: component.placement_source ?? 'native', nucleotides: geometry.length } })
     } catch (error) { disposeRoot(next); _resetStapleColorPins(token); throw error }
   }
-  return { guide, full, installDisplay: next => install(next, true), clear, dispose: clear }
+  return { guide, full, pending, installDisplay: next => install(next, true), clear, dispose: clear }
 }

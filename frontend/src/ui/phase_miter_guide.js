@@ -65,7 +65,11 @@ function trimReference(axes, angle, bp, direction, lattice) {
 export function phaseMiterGuide(design, cluster, { angleDeg, positionBp, directionDeg }) {
   const honeycomb = design.lattice_type === 'HONEYCOMB'
   if (!honeycomb && design.lattice_type !== 'SQUARE') throw Error('Select a square or honeycomb lattice.')
-  if (angleDeg < 5 || angleDeg > 150 || angleDeg % 5) throw Error('Choose a turn from 5° to 150° in 5° steps.')
+  if (!Number.isFinite(angleDeg) || angleDeg < 5 || angleDeg >= 180) throw Error('Choose a turn from 5° to below 180°.')
+  if (!Number.isFinite(directionDeg) || directionDeg < 0 || directionDeg >= 360)
+    throw Error('Choose a direction from 0° to below 360°.')
+  const offGrid = angleDeg > 150 || angleDeg % 5 !== 0
+  const continuous = offGrid || directionDeg !== 0
   const members = new Set(cluster.helix_ids)
   const axes = design.helices.filter(h => members.has(h.id))
   if (!axes.length || axes.length !== members.size || axes.length !== design.helices.length ||
@@ -94,12 +98,24 @@ export function phaseMiterGuide(design, cluster, { angleDeg, positionBp, directi
   const rows = axes.map(h => h.grid_pos?.[0])
   // A sparse outer row can contain only odd cells. The reference plane still
   // passes through the even axis of that row, not its first occupied site.
-  const outside = honeycomb ? Math.min(...rows) * HONEYCOMB_ROW_PITCH : Math.min(...lanes.map(l => l.depth))
-  const pivot = honeycomb ? new Vector3(0, outside, positionBp * rise) : lanes.find(l => l.depth === outside).at
+  const virtual = honeycomb && directionDeg === 0
+  const outside = virtual ? Math.min(...rows) * HONEYCOMB_ROW_PITCH : Math.min(...lanes.map(l => l.depth))
+  const pivot = virtual ? new Vector3(0, outside, positionBp * rise) : lanes.find(l => l.depth === outside).at
+  // Several outside axes can share the hinge. Mark one central occupied
+  // axis, independent of input order. Project onto the virtual HC support
+  // when the reference row contains only staggered sites.
+  const shallowest = Math.min(...lanes.map(l => l.depth))
+  const lateral = inward.clone().cross(forward)
+  const face = lanes.filter(l => l.depth - shallowest < 1e-8)
+    .sort((a, b) => a.at.dot(lateral) - b.at.dot(lateral))
+  const site = face[Math.floor(face.length / 2)]
+  const anchor = site.at.clone().addScaledVector(inward, outside - site.depth)
   const center = new Vector3()
-  const trim = trimReference(axes, angleDeg, positionBp, directionDeg, design.lattice_type)
-  const span = honeycomb ? 1 + Math.max(...rows) - Math.min(...rows)
+  const trim = continuous ? null : trimReference(axes, angleDeg, positionBp, directionDeg, design.lattice_type)
+  const span = rows.every(Number.isSafeInteger) ? 1 + Math.max(...rows) - Math.min(...rows)
     : 1 + Math.round((Math.max(...lanes.map(l => l.depth)) - outside) / SQUARE_HELIX_SPACING)
+  if (continuous && (span > 8 || (offGrid && axes.some(h => !h.grid_pos))))
+    throw Error('Continuous angles require a native bundle up to eight rows deep.')
   const cuts = lanes.map(({ start, end, at, depth }, index) => {
     if (Math.abs(at.clone().sub(pivot).dot(forward)) > 1e-5)
       throw Error('The selected plane must align across all helix axes.')
@@ -120,5 +136,6 @@ export function phaseMiterGuide(design, cluster, { angleDeg, positionBp, directi
     return { incoming_nm: joint.toArray(), outgoing_nm: joint.toArray(),
       incoming_path_nm: [start.toArray(), joint.toArray()], outgoing_path_nm: [joint.toArray(), tip.toArray()] }
   })
-  return { cuts, trim, span, center_nm: center.divideScalar(cuts.length).toArray(), plane_normal: normal.toArray() }
+  return { cuts, trim, span, continuous, anchor_nm: anchor.toArray(),
+    center_nm: center.divideScalar(cuts.length).toArray(), plane_normal: normal.toArray() }
 }

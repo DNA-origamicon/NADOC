@@ -3701,7 +3701,7 @@ async function main() {
 
   const deformationToolLauncher = initDeformationToolLauncher({ store, selectionManager, showToast, deformView, watchDeformState: _watchDeformState, ownedEditor: featureEditor.creationEditor })
   const bevelTool = initBevelTool({ store, selectionManager, scene, designRenderer, showToast, camera, canvas, controls })
-  const cornerTool = initCornerTool({ store, selectionManager, scene, designRenderer, showToast })
+  const cornerTool = initCornerTool({ store, selectionManager, scene, designRenderer, showToast, canvas, getRenderCamera, addFrameCallback, removeFrameCallback, beginPreview: () => _reprSwitcher.beginCylinderPreview(_currentRepr), setDesignVisible: _setDesignGeometryVisible })
 
   // Tools → Add Primitive: reveal the right-sidebar Primitives library.
   document.getElementById('menu-tools-add-primitive')?.addEventListener('click', () => {

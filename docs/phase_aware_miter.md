@@ -1,15 +1,17 @@
 # Phase-Aware Miter
 
-Choose **Tools → Corner**. Phase-Aware Miter is the default. Choose **Routed Corner** for the original routing solver. Select the entire straight bundle. The slider moves in 5° increments. Type an integer plane position in bp to select the offset. The cylinder preview shows the two arms and the terminal duplex cuts. After a pause, the editor checks the sequence and displays the Full preview. Apply reuses the prepared result and checks the current revision again.
+Choose **Tools → Corner**. Phase-Aware Miter is the default. Choose **Routed Corner** for the original routing solver. Select the entire straight bundle. For an unassigned or all-T square or honeycomb bundle up to eight rows deep, both **Angle** and **Direction** accept fractional degrees. Each slider advances in 0.01° increments. Type a value for finer precision. The turn limit updates with direction and plane position. See [direction and angle limits](honeycomb_phase_miter.md) and the [illustrated method](figures/phase-aware-miter/README.md). Type an integer plane position in bp to select the offset. The cylinder preview shows the two arms and the terminal duplex cuts. After a pause, the editor checks the sequence and displays the Full preview. Apply reuses the prepared result and checks the current revision again.
 
-## Supported input
+The gold **Miter anchor** marks the hinge at the selected bp in both previews. When several axes share the outside face, the marker follows a central axis on that face. A sparse honeycomb bundle at 0° direction can have an unoccupied reference line, so the marker may sit just outside the nearest helix. The callout disappears on Apply or Cancel.
+
+## Square lattice at the calibrated settings
 
 - One native square bundle starting at bp 0. Its footprint may be shifted, hollow, irregular or wider than eight columns. The original table covers any subset spanning up to eight row positions, measured from the minimum to maximum row inclusive. A missing row still counts toward that span. The additional approved TT placements below reach 16 rows.
 - One full-length scaffold and one antiparallel staple per helix. Use an unrouted bundle without extensions, insertions, deletions, crossovers, secondary poses or other attached geometry.
 - Turn 5°–150° in 5° steps and direction 0°. Set the plane anywhere with enough material for both exact cuts on each helix. The offset is the plane position modulo 32. The moving side turns toward +Y about the outer row, around the negative X axis.
 - For up to eight rows, assign complete A/C/G/T scaffold sequences and either leave all staples unassigned or assign their complements. Fully unassigned bundles use native TT display templates and retain empty sequences. Uniform TT, AT, TA, CG and GC and one deterministic mixed control have precomputed rotations. Other supported assignments show **sequence fit**. Mixed assignment status within the scaffold set or within the staple set remains unsupported.
 
-### Coverage by footprint
+### Coverage by footprint at direction 0°
 
 Depth is the cell row minus the minimum row. The outer row has depth 0. The number of columns along the bend axis does not affect the lookup. These coverage rules apply within the available length of both arms.
 

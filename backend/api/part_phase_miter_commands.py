@@ -5,13 +5,13 @@ import uuid
 from typing import Literal
 
 import numpy as np
-from pydantic import BaseModel, ConfigDict, Field, StrictInt
+from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, field_validator, model_validator
 
 from backend.core import phase_miter_honeycomb as hc
 from backend.core.constants import HONEYCOMB_ROW_PITCH
 from backend.core.phase_miter_ports import check_marks, station_sequence, strand_slice
 from backend.core.lattice import helix_canonical_axis, reconcile_all_inline_overhangs
-from backend.core.models import ClusterRigidTransform, LatticeType, PhaseMiterFit, PhaseMiterLane
+from backend.core.models import ClusterRigidTransform, LatticeType, MiterDirection, MiterTransfer, PhaseMiterFit, PhaseMiterLane
 from backend.core.phase_miter_depth import DEPTH_DIGEST, check_coverage, correction, deep_chain
 from backend.core.phase_miter import (
     ASSIGNMENTS,
@@ -36,20 +36,40 @@ class Selection(BaseModel):
 
 class Parameters(Selection):
     position_bp: StrictInt = Field(ge=1)
-    angle_deg: StrictInt = Field(ge=5, le=150, multiple_of=5)
-    direction_deg: StrictInt = Field(ge=0, le=0)
+    angle_deg: StrictInt | StrictFloat = Field(ge=5, lt=180)
+    direction_deg: MiterDirection
+
+    @field_validator("angle_deg", "direction_deg")
+    @classmethod
+    def canonical_angle(cls, value):
+        return int(value) if value == int(value) else value
+
+    @property
+    def continuous(self):
+        return self.direction_deg != 0 or self.angle_deg > 150 or self.angle_deg % 5 != 0
 
 
 Assignment = Literal["TT", "AT", "TA", "CG", "GC", "mixed", "adaptive"]
 
 
 class Command(Parameters):
-    proof_version: Literal[1, 2, 3] = Field(alias="_proof_version")
+    proof_version: Literal[1, 2, 3, 4, 5] = Field(alias="_proof_version")
     operation_id: str = Field(pattern="^[a-f0-9]{32}$")
     assignment: Assignment
     table_sha256: Literal[DIGEST, hc.DIGEST]
     corrections: dict[str, tuple[PhaseMiterFit, PhaseMiterFit]] | None = None
     depth_sha256: Literal[DEPTH_DIGEST] | None = None
+    transfers: dict[str, MiterTransfer] | None = None
+
+    @model_validator(mode="after")
+    def validate_transfer(self):
+        if bool(self.direction_deg) != (self.proof_version == 5):
+            raise ValueError("Directed miters require a version 5 command.")
+        if self.continuous != (self.proof_version >= 4) or self.continuous != (self.transfers is not None):
+            raise ValueError("Continuous miter requires a versioned transfer record.")
+        if self.continuous and (self.assignment != "TT" or self.corrections is not None):
+            raise ValueError("Continuous miter requires unassigned or TT strands.")
+        return self
 
 
 def dependencies(params):
@@ -265,24 +285,42 @@ def build(design, params):
     honeycomb = design.lattice_type == LatticeType.HONEYCOMB
     if honeycomb != (cmd.table_sha256 == hc.DIGEST):
         raise ValueError("The miter table does not match the source lattice.")
-    if honeycomb and (cmd.proof_version != 3 or cmd.depth_sha256 is not None):
+    if honeycomb and (cmd.proof_version < 3 or cmd.depth_sha256 is not None):
         raise ValueError("Honeycomb miter requires the connected command and its own table.")
     ref = reference_bp(bp, honeycomb=honeycomb)
     outside = min(h.grid_pos[0] for h in design.helices)
     cells = [h.grid_pos for h in design.helices]
-    if not honeycomb:
+    if not honeycomb and not cmd.continuous:
         check_coverage(cells, cmd.angle_deg, bp)
     if any(r - outside >= 8 for r, c in cells) and cmd.depth_sha256 != DEPTH_DIGEST:
         raise ValueError("Missing miter depth table identifier.")
     bank = hc.table() if honeycomb else table()
-    cuts = bank.cuts[grid_index(cmd.angle_deg, ref, honeycomb=honeycomb)]
+    frame = None
+    if cmd.direction_deg:
+        from backend.core.phase_miter_frame import register
+
+        frame = register(cells, honeycomb, cmd.direction_deg)
+        if set(cmd.transfers) != {h.id for h in design.helices}:
+            raise ValueError("Missing directed miter placements.")
+        for h, y in zip(design.helices, frame.depths, strict=True):
+            rec = cmd.transfers[h.id]
+            if rec.direction_deg != cmd.direction_deg or abs(rec.depth_nm - y) > 1e-9:
+                raise ValueError("The recorded projection does not match the original axes.")
+    elif cmd.continuous:
+        if any(v.direction_deg for v in cmd.transfers.values()):
+            raise ValueError("Unexpected direction on a zero-direction miter.")
+        required = {str(2 * (r - outside) + (r + c) % 2) for r, c in cells}
+        if set(cmd.transfers) != required or any(int(i) >= 16 for i in required):
+            raise ValueError("The recorded miter does not cover the original cross-section.")
+    else:
+        cuts = bank.cuts[grid_index(cmd.angle_deg, ref, honeycomb=honeycomb)]
     if cmd.assignment == "adaptive":
         if cmd.proof_version < 2 or set(cmd.corrections or {}) != {h.id for h in design.helices}:
             raise ValueError("Missing or incomplete sequence correction.")
         sequences = _sequences(design, bp)
     elif cmd.corrections is not None:
         raise ValueError("Unexpected sequence correction for a calibrated assignment.")
-    else:
+    elif not cmd.continuous:
         reconstruct(cmd.angle_deg, ref, cmd.assignment, honeycomb=honeycomb)
     namespace = uuid.UUID(hex=cmd.operation_id)
 
@@ -295,7 +333,13 @@ def build(design, params):
         row, col = h.grid_pos
         depth = row - outside
         parity = (row + col) % 2
-        if depth < 8:
+        transfer = None
+        if cmd.continuous:
+            _, donor_col = reference_lane(row, col, outside)
+            transfer = cmd.transfers[h.id if frame else str(2 * depth + parity)]
+            fixed, moving = transfer.fixed, transfer.moving
+            counts = [len(transfer.scaffold), len(transfer.staple)]
+        elif depth < 8:
             _, donor_col = reference_lane(row, col, outside)
             fixed, moving, *counts = map(int, cuts[depth, parity])
         else:
@@ -346,6 +390,7 @@ def build(design, params):
                     raise ValueError("Recorded miter sequence does not match the source.")
             lane = PhaseMiterLane(
                 fit=fit,
+                transfer=transfer,
                 version=3 if honeycomb else (1 if depth < 8 else 2),
                 angle_deg=cmd.angle_deg,
                 position_bp=ref,
@@ -388,12 +433,18 @@ def build(design, params):
                 else:
                     segment.phase_miter.scaffold_join = ports
     half = math.radians(cmd.angle_deg) / 2
+    pivot = [0, outside * (HONEYCOMB_ROW_PITCH if honeycomb else PITCH), bp * RISE]
+    rotation = [-math.sin(half), 0, 0, math.cos(half)]
+    if frame:
+        # Bend axis is forward × inward, the negative lateral basis vector.
+        pivot[:2] = frame.matrix[:2, 1] * frame.support
+        rotation[:2] = -frame.matrix[:2, 0] * math.sin(half)
     arm = ClusterRigidTransform(
         id=identity("moving", cmd.cluster_id),
         name="Moving arm",
         helix_ids=moving_ids,
-        pivot=[0, outside * (HONEYCOMB_ROW_PITCH if honeycomb else PITCH), bp * RISE],
-        rotation=[-math.sin(half), 0, 0, math.cos(half)],
+        pivot=pivot,
+        rotation=rotation,
     )
     result = reconcile_all_inline_overhangs(
         design.model_copy(
@@ -404,6 +455,6 @@ def build(design, params):
             }
         )
     )
-    if cmd.corrections:
+    if cmd.corrections or cmd.continuous:
         tail_sites(result)  # independently reconstruct and check both attachment endpoints
     return result

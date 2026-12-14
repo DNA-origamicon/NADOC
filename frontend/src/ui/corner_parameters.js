@@ -1,8 +1,9 @@
 import { BDNA_RISE_PER_BP } from '../constants.js'
 
 export function isNativeCornerFeature(entry) {
-  const versions = entry?.op_kind === 'phase-miter' ? [1, 2, 3] : entry?.op_kind === 'corner' ? [1, 2, 3, 4] : []
-  return entry?.feature_type === 'snapshot' && versions.includes(entry.params?._proof_version) && typeof entry.params.operation_id === 'string'
+  return ['phase-miter', 'corner'].includes(entry?.op_kind) && entry.feature_type === 'snapshot'
+    && ([1, 2, 3, 4].includes(entry.params?._proof_version) ||
+      (entry.op_kind === 'phase-miter' && entry.params?._proof_version === 5)) && typeof entry.params.operation_id === 'string'
     && entry.params.operation_id.length > 0
 }
 
@@ -19,7 +20,11 @@ export function cornerParameters({ positionBp, angleDeg, directionDeg }) {
     throw new Error('Corner angle must be at least 0° and less than 180°.')
   }
   if (!Number.isFinite(directionDeg)) throw new Error('Corner direction must be finite.')
-  return { positionBp, angleDeg, directionDeg: ((directionDeg % 360) + 360) % 360 }
+  // Preserve the exact typed azimuth. Adding 360 before wrapping can
+  // perturb even in-range decimals and invalidate a prepared preview.
+  const remainder = directionDeg % 360
+  const wrapped = remainder < 0 ? remainder + 360 : remainder
+  return { positionBp, angleDeg, directionDeg: wrapped === 360 || wrapped === 0 ? 0 : wrapped }
 }
 
 export function cornerPositionNm(bp) { return bp * BDNA_RISE_PER_BP }

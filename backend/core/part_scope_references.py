@@ -45,7 +45,8 @@ _schema("Dimension", "dimension", plain="name a b visible")
 _schema("LatticeFrame", "lattice_frame", refs={"placement_cluster_id": "cluster"}, plain="plane")
 _schema("Helix", "helix", refs={"lattice_frame_id": "lattice_frame"}, children="phase_miter",
         plain="axis_start axis_end native_residues native_source phase_offset twist_per_bp_rad length_bp bp_start loop_skips label grid_pos direction")
-_schema("PhaseMiterLane", children="fit",
+_schema("MiterTransfer", plain="direction_deg depth_nm donor fixed moving scaffold staple")
+_schema("PhaseMiterLane", children="fit transfer",
         plain="version angle_deg position_bp assignment lane moving staple_join scaffold_join grid_shift")
 _schema("PhaseMiterFit", plain="sequence rotations")
 _schema("Strand", "strand", children="domains routing_seed loops",

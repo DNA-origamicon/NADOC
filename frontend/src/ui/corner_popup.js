@@ -1,4 +1,5 @@
 import './corner_controls.css'
+import { miterLimits } from './phase_miter_limits.js'
 import { createCornerScore } from './corner_score.js'
 import { createPhaseMiterLab } from './phase_miter_lab.js'
 import { createToolPopup } from './tool_popup.js'
@@ -35,6 +36,43 @@ export function createCornerPopup({ onChange, onCancel, onApply, onSelect, onInv
   const slider = el('input', { id: 'corner-angle-slider', attrs: {
     type: 'range', 'aria-label': 'Corner angle slider', value: 90,
   } })
+  const track = el('div', { className: 'corner-angle-track', children: [slider] })
+  const bound = el('div', { className: 'corner-limit', attrs: { id: 'corner-angle-limit' } })
+  slider.setAttribute('aria-describedby', bound.id)
+  const compass = el('input', { id: 'corner-direction-slider', attrs: {
+    type: 'range', min: '0', max: '359.99', step: '0.01', value: '0', 'aria-label': 'Corner direction slider',
+  } })
+  compass.addEventListener('input', () => {
+    inputs.directionDeg.value = compass.value
+    changed('directionDeg')
+  })
+  let guideInput = null
+  function updateLimit() {
+    const direction = inputs.directionDeg
+    const limits = isPhase() ? miterLimits(guideInput, inputs.positionBp.valueAsNumber, direction.valueAsNumber) : null
+    direction.disabled = isPhase() && limits?.continuous === false
+    direction.step = isPhase() ? '0.01' : '15'
+    direction.title = direction.disabled ? 'This lookup supports only the 0° direction.'
+      : isPhase() ? 'Azimuth from +Y toward −X. Enter a fractional angle or drag the slider.' : ''
+    compass.disabled = direction.disabled
+    compass.hidden = !isPhase()
+    direction.parentElement.classList.toggle('corner-angle', isPhase())
+    lab?.setActive(isPhase() && !honeycomb && direction.valueAsNumber === 0)
+    const max = limits?.max ?? (isPhase() ? 179.99 : 179)
+    const step = isPhase() ? (limits?.continuous === false ? '5' : '0.01') : '1'
+    Object.assign(slider, { min: isPhase() ? '5' : '0', max: String(Math.max(5, max)), step })
+    slider.disabled = max < 5
+    inputs.angleDeg.step = isPhase() ? (step === '5' ? '5' : 'any') : '15'
+    inputs.angleDeg.max = isPhase() ? String(max) : '179.999'
+    inputs.angleDeg.min = isPhase() ? '5' : '0'
+    const pct = limits ? Math.max(0, (max - 5) / 175) * 100 : 100
+    track.style.setProperty('--corner-available', pct + '%')
+    bound.hidden = !limits
+    bound.textContent = !limits ? '' : max < 5 ? 'Move the plane to leave room for both arms.'
+      : (limits.continuous ? 'Upper bound ' : 'Grid limit ') + max + '°'
+    track.title = !limits ? '' : bound.textContent + ' · Red exceeds the available length or lookup range. Individual fits may fail earlier.'
+    return limits
+  }
   const hasReview = import.meta.env.DEV && typeof __PHASE_MITER_REVIEW__ !== 'undefined' &&
     __PHASE_MITER_REVIEW__ && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
   const lab = hasReview ? createPhaseMiterLab(fields, onCancel, () => hasSelection ? {
@@ -48,25 +86,23 @@ export function createCornerPopup({ onChange, onCancel, onApply, onSelect, onInv
   let hasSelection = false, setting = false, valid = false, editing = false, busy = false
 
   const isPhase = () => method.value === 'phase'
-  let routedDirection = 0, honeycomb = false
+  let routedDirection = 0, phaseDirection = 0, honeycomb = false
   function angleLimits() {
     score.button.hidden = isPhase()
     if (isPhase()) {
       score.details.hidden = true
       score.button.setAttribute('aria-expanded', 'false')
     }
-    inputs.directionDeg.disabled = isPhase()
-    inputs.directionDeg.title = isPhase() ? 'Phase-Aware Miter uses the 0° direction.' : ''
-    if (isPhase()) inputs.directionDeg.value = '0'
-    lab?.setActive(isPhase() && !honeycomb)
-    Object.assign(slider, isPhase() ? { min: '5', max: '150', step: '5' } : { min: '0', max: '179', step: '1' })
-    inputs.angleDeg.step = isPhase() ? '5' : '15'
-    inputs.angleDeg.max = isPhase() ? '150' : '179.999'
-    inputs.angleDeg.min = isPhase() ? '5' : '0'
+    updateLimit()
   }
   method.addEventListener('change', () => {
-    if (isPhase()) routedDirection = inputs.directionDeg.value
-    else inputs.directionDeg.value = routedDirection
+    if (isPhase()) {
+      routedDirection = inputs.directionDeg.value
+      inputs.directionDeg.value = phaseDirection
+    } else {
+      phaseDirection = inputs.directionDeg.value
+      inputs.directionDeg.value = routedDirection
+    }
     angleLimits()
     if (hasSelection) changed('method')
   })
@@ -79,6 +115,8 @@ export function createCornerPopup({ onChange, onCancel, onApply, onSelect, onInv
     // value (or min), rather than adding a full increment to the typed value.
     for (const input of Object.values(inputs)) input.defaultValue = input.value
     if (!isPhase()) inputs.angleDeg.min = String(Number(inputs.angleDeg.value) % 15)
+    compass.value = inputs.directionDeg.value
+    compass.setAttribute('aria-valuetext', inputs.directionDeg.value + '°')
     slider.value = inputs.angleDeg.value
     slider.setAttribute('aria-valuetext', inputs.angleDeg.value + '°')
   }
@@ -92,8 +130,16 @@ export function createCornerPopup({ onChange, onCancel, onApply, onSelect, onInv
       const params = cornerParameters(Object.fromEntries(
         ['positionBp', 'angleDeg', 'directionDeg'].map(key => [key, inputs[key].valueAsNumber])))
       inputs.positionNm.value = String(Number(cornerPositionNm(params.positionBp).toFixed(6)))
-      inputs.directionDeg.value = String(params.directionDeg)
+      if (inputs.directionDeg.valueAsNumber !== params.directionDeg) inputs.directionDeg.value = String(params.directionDeg)
+      const limits = updateLimit()
+      if (name === 'directionDeg' && limits?.max >= 5 && params.angleDeg > limits.max) {
+        params.angleDeg = limits.max
+        inputs.angleDeg.value = String(limits.max)
+      }
       anchorSteps()
+      if (limits && params.angleDeg > limits.max) throw Error(limits.max < 5
+        ? 'Insufficient arm length. Move the plane.'
+        : 'Reduce the angle to ' + limits.max + '° or move the plane.')
       valid = true
       onChange(isPhase() ? { ...params, method: 'phase' } : params)
     } catch (error) { valid = false; progress.hidden = true; status.textContent = error.message; detail.textContent = ''; onInvalid?.() }
@@ -109,12 +155,18 @@ export function createCornerPopup({ onChange, onCancel, onApply, onSelect, onInv
     if (name === 'angleDeg') { input.min = '0'; input.max = '179.999' }
     inputs[name] = input
     parameters.append(el('div', { className: name === 'angleDeg' ? 'def-row corner-angle' : 'def-row', children: [
-      el('label', { text: `${label}:`, attrs: { for: input.id } }), name === 'angleDeg' ? slider : null, input,
+      el('label', { text: `${label}:`, attrs: { for: input.id } }), name === 'angleDeg' ? track : name === 'directionDeg' ? compass : null, input,
       el('span', { className: 'unit', text: unit }),
     ] }))
   }
+  parameters.append(bound)
   angleLimits()
   return {
+    guideInput(design) {
+      guideInput = design
+      updateLimit()
+      anchorSteps()
+    },
     method: () => method.value,
     score: score.update,
     setEditing(value) {
@@ -134,7 +186,8 @@ export function createCornerPopup({ onChange, onCancel, onApply, onSelect, onInv
     },
     open(initialMethod = 'phase') {
       hasSelection = false
-      routedDirection = 0
+      guideInput = null
+      routedDirection = phaseDirection = 0
       method.value = initialMethod
       angleLimits()
       score.update()
@@ -148,7 +201,9 @@ export function createCornerPopup({ onChange, onCancel, onApply, onSelect, onInv
       hint.textContent = 'Select a cluster.'
       popup.show()
     },
-    selected(label, lattice, values) {
+    selected(label, lattice, values, original = null) {
+      guideInput = original
+      phaseDirection = 0
       hasSelection = true
       honeycomb = lattice === 'HONEYCOMB'
       lab?.setActive(isPhase() && !honeycomb)
@@ -158,6 +213,7 @@ export function createCornerPopup({ onChange, onCancel, onApply, onSelect, onInv
       inputs.positionNm.step = String(cornerPositionNm(step))
       for (const name of ['positionBp', 'angleDeg', 'directionDeg']) inputs[name].value = String(values[name])
       inputs.positionNm.value = String(Number(cornerPositionNm(values.positionBp).toFixed(6)))
+      updateLimit()
       anchorSteps()
       hint.textContent = label
       parameters.disabled = false

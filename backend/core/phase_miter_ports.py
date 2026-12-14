@@ -20,7 +20,11 @@ def port_bounds(helix):
     lane = helix.phase_miter
     depth, col = divmod(lane.lane, 8)
     parity = (depth + col) % 2
-    left, right, *counts = cuts(lane.angle_deg, lane.position_bp, depth, parity, lane.version == 3)
+    if lane.transfer:
+        left, right = lane.transfer.fixed, lane.transfer.moving
+        counts = (len(lane.transfer.scaffold), len(lane.transfer.staple))
+    else:
+        left, right, *counts = cuts(lane.angle_deg, lane.position_bp, depth, parity, lane.version == 3)
     pivot = lane.position_bp + (lane.grid_shift or (0, 0, 0))[2]
     if lane.moving:
         return pivot + right - counts[1 - parity], pivot + right

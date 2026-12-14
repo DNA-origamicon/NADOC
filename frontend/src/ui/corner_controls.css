@@ -33,3 +33,23 @@
 #corner-panel .corner-angle input[type=range]:disabled { cursor: default; }
 #corner-panel [role=status] { margin: var(--space-2) 0; }
 #corner-panel [data-ref=corner-progress-detail] { margin-bottom: 0; }
+
+#corner-panel .corner-angle-track {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  background: linear-gradient(to right, transparent var(--corner-available), var(--color-danger, #d95353) var(--corner-available)) center / 100% 6px no-repeat;
+}
+#corner-panel .corner-angle-track input[type=range] {
+  width: var(--corner-available);
+  flex: none;
+}
+#corner-panel .corner-limit {
+  font-size: var(--text-xs);
+  text-align: right;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+#corner-panel .tool-section .def-row.corner-angle {
+  grid-template-columns: minmax(66px, 0.8fr) minmax(0, 1fr) clamp(86px, 36%, 104px) 20px;
+}

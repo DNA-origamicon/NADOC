@@ -94,7 +94,7 @@ def reconstruct(angle, pivot, assignment, *, honeycomb=False):
     return _paths(angle, pivot, assignment, honeycomb=honeycomb)
 
 
-def _paths(angle, pivot, assignment, lanes=None, sequences=None, offsets=None, *, honeycomb=False):
+def _paths(angle, pivot, assignment, lanes=None, sequences=None, offsets=None, *, honeycomb=False, donor_keys=None):
     """Use one kinematic chain for lookup, sequence fitting and recorded replay.
 
     Adaptive sequences include both ports in chemical traversal order.
@@ -103,7 +103,7 @@ def _paths(angle, pivot, assignment, lanes=None, sequences=None, offsets=None, *
     if lanes is None:
         lanes = np.arange(128)
     t = hc.table() if honeycomb else table()
-    key = grid_index(angle, pivot, honeycomb=honeycomb)
+    key = grid_index(angle, pivot, honeycomb=honeycomb) if donor_keys is None else donor_keys
     idx = t.index[key, lanes]
     r, c = np.divmod(lanes // 2, 8)
     parity, role = (r + c) % 2, lanes % 2
@@ -113,7 +113,14 @@ def _paths(angle, pivot, assignment, lanes=None, sequences=None, offsets=None, *
     start = np.where(di, pivot + m, pivot - f)
     end = np.where(di, pivot - f, pivot + m)
     ca, sa = np.cos(np.deg2rad(angle)), np.sin(np.deg2rad(angle))
-    turn = np.array([[1, 0, 0], [0, ca, -sa], [0, sa, ca]])  # row vectors
+    if donor_keys is None:
+        turn = np.array([[1, 0, 0], [0, ca, -sa], [0, sa, ca]])  # row vectors
+    else:
+        # Different depth/phase donors in the same batch.
+        turn = np.zeros((len(n), 3, 3))
+        turn[:, 0, 0] = 1
+        turn[:, 1, 1] = turn[:, 2, 2] = ca
+        turn[:, 1, 2], turn[:, 2, 1] = -sa, sa
 
     adaptive = sequences is not None
     if adaptive:
@@ -132,7 +139,7 @@ def _paths(angle, pivot, assignment, lanes=None, sequences=None, offsets=None, *
         seq = letters[np.arange(len(n)), step] if adaptive else codes(assignment, role, bp, r, c)
         xyz = t.master[parity, di, bp % t.master.shape[2], seq]
         xyz += np.column_stack((x, y, (bp - pivot) * RISE))[:, None]
-        xyz[moving] = xyz[moving] @ turn
+        xyz[moving] = xyz[moving] @ (turn if donor_keys is None else turn[moving])
         return xyz
 
     source = site(start, di == 1, 0)
@@ -181,6 +188,9 @@ def _paths(angle, pivot, assignment, lanes=None, sequences=None, offsets=None, *
     if not np.all(residual < 1e-8):
         raise ValueError("Phase-Aware Miter attachment check failed.")
     # Return to each half's local frame. NADOC applies the live pose once.
+    if donor_keys is not None:
+        chains[di == 1] = chains[di == 1] @ turn[di == 1, None].swapaxes(-1, -2)
+        return chains, start, n  # donor pivot frame
     chains[di == 1] = chains[di == 1] @ turn.T
     chains[..., 2] += pivot * RISE
     chains.setflags(write=False)
@@ -215,14 +225,22 @@ def _replay_fits(angle, pivot, records):
 def tail_sites(design):
     sites = {}
     groups = {}
+    transfers = {}
     for h in design.helices:
         spec = h.phase_miter
+        if spec and spec.transfer:
+            key = spec.angle_deg, spec.position_bp, spec.version == 3, spec.transfer.direction_deg
+            transfers.setdefault(key, {})[h.id] = spec
         if spec and spec.fit:
             row, col = divmod(spec.lane, 8)
             role = (row + col) % 2 ^ int(spec.moving)
             records = groups.setdefault((spec.angle_deg, spec.position_bp), {})
             records[h.id] = (2*spec.lane + role, spec.fit.sequence, spec.fit.rotations)
     fitted = {}
+    if transfers:
+        from backend.core.phase_miter_replay import replay
+        for key, specs in transfers.items():
+            fitted.update(replay(*key[:3], specs))
     for (angle, pivot), records in groups.items():
         xyz, start, n = _replay_fits(angle, pivot, tuple(records.values()))
         for i, hid in enumerate(records):
@@ -234,7 +252,7 @@ def tail_sites(design):
         row, col = divmod(spec.lane, 8)
         di = int(spec.moving)
         role = (row + col) % 2 ^ di
-        if spec.fit:
+        if spec.fit or spec.transfer:
             chain, root = fitted[helix.id]
         elif spec.version == 2:
             from backend.core.phase_miter_depth import deep_chain

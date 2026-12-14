@@ -57,3 +57,85 @@ it('keeps blue and amber arm colours distinct from the two trimmed spans', () =>
   expect(colours).toEqual([0x318acb, 0x43bfa9, 0x43bfa9, 0xe7a346, 0x318acb, 0xe7a346])
   preview.dispose()
 })
+
+it('keeps every face opaque and single-coloured across turns and azimuths without a trim table', () => {
+  const scene = new THREE.Scene(), live = new THREE.Group(), visibility = []
+  const preview = createCornerPreview({ scene, getLiveRoot: () => live, setDesignVisible: v => visibility.push(v) })
+  const tint = new THREE.Color()
+  for (const turn of [5, 81.375, 90, 150, 167.5]) for (let az = 0; az < 360; az += 5) {
+    const tip = new THREE.Vector3(0, 0, 50).applyAxisAngle(new THREE.Vector3(1, 0, 0), turn * Math.PI / 180)
+      .applyAxisAngle(new THREE.Vector3(0, 0, 1), az * Math.PI / 180)
+    preview.guide({ ...guide, cuts: [{ ...guide.cuts[0],
+      incoming_path_nm: [[0, 0, -50], [0, 0, 0]], outgoing_path_nm: [[0, 0, 0], tip.toArray()] }] })
+    const mesh = scene.getObjectByName('corner-guide-connected-cylinder')
+    expect(mesh.material.transparent).toBe(false)
+    const rgb = mesh.geometry.attributes.color
+    const colors = mesh.geometry.groups.map(({ start, count }) => {
+      const hex = tint.fromBufferAttribute(rgb, start).getHex()
+      for (let i = start; i < start + count; i++)
+        if (tint.fromBufferAttribute(rgb, i).getHex() !== hex) throw Error('Blended triangle')
+      return hex
+    })
+    expect(colors).toEqual([0x318acb, 0x43bfa9, 0x43bfa9, 0xe7a346, 0x318acb, 0xe7a346])
+    preview.pending()
+    expect(live.visible).toBe(false)
+  }
+  preview.clear()
+  expect(visibility).toEqual([false, true])
+})
+
+it.each([false, true])('colors native Full beads, slabs and connectors by inclusive port bounds (moving %s)', async moving => {
+  const { dnaComponent, dnaRecord } = await import('../test-helpers/part_dna_comparison.js')
+  let data
+  const preview = createCornerPreview({ scene: new THREE.Scene(), getLiveRoot: () => null,
+    colorRegions: true, onFullBuilt: result => { data = result } })
+  preview.full({ ...dnaComponent(), component_kind: 'corner-preview-dna', component_version: 1,
+    nucleotides: [dnaRecord(0), dnaRecord(1)], miter_regions: { h: [moving, 1, 1] } })
+  const color = new THREE.Color()
+  for (const entries of [data.native.backboneEntries, data.native.slabEntries]) {
+    expect(entries.length).toBe(2)
+    for (const e of entries) {
+      e.instMesh.getColorAt(e.id, color)
+      expect(color.getHex()).toBe(e.nuc.bp_index === 1 ? 0x43bfa9 : moving ? 0xe7a346 : 0x318acb)
+      if (e.connectorMesh) {
+        e.connectorMesh.getColorAt(e.connectorId, color)
+        expect(color.getHex()).toBe(e.nuc.bp_index === 1 ? 0x43bfa9 : moving ? 0xe7a346 : 0x318acb)
+      }
+    }
+  }
+  preview.dispose()
+})
+
+it('retains a valid guide when a trimmed port lies across the plane', () => {
+  const scene = new THREE.Scene()
+  const preview = createCornerPreview({ scene, getLiveRoot: () => null })
+  preview.guide({ ...guide, trim: [{}], cuts: [{ ...guide.cuts[0],
+    incoming_path_nm: [[0, 0, -8], [0, 0, .05], [0, 0, 0]],
+    outgoing_path_nm: [[0, 0, 0], [0, 0, 0], [8, 0, 0]],
+  }] })
+  const mesh = scene.getObjectByName('corner-guide-connected-cylinder')
+  expect(mesh.geometry.groups).toHaveLength(6)
+  expect(mesh.geometry.attributes.position.array.every(Number.isFinite)).toBe(true)
+  preview.dispose()
+})
+
+it('colors routed seam endpoints, insert beads and cross-helix bonds green', async () => {
+  const { colorCornerRegions } = await import('./corner_preview_regions.js')
+  const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(), new THREE.MeshBasicMaterial(), 8)
+  const [left, a, b, right] = ['in', 'in', 'out', 'out'].map((helix_id, bp_index) => ({ helix_id, bp_index }))
+  const arc = { nucA: a, nucB: b, beadCount: 1, beadStartIdx: 4, connStartIdx: 5 }
+  const native = { backboneEntries: [left, a, b, right].map((nuc, id) => ({ instMesh: mesh, id, nuc })),
+    slabEntries: [], coneEntries: [{ instMesh: mesh, id: 7, fromNuc: a, toNuc: b }] }
+  const topology = { helices: [{ id: 'in', lattice_frame_id: 'op:incoming-frame:c' },
+    { id: 'out', lattice_frame_id: 'op:outgoing-frame:c' }],
+    forced_ligations: [{ id: 'op:seam:s', three_prime_helix_id: 'in', three_prime_bp: 1,
+      five_prime_helix_id: 'out', five_prime_bp: 2 }] }
+  const colorFor = colorCornerRegions(native, { arcData: [arc], beadsMesh: mesh, connMesh: mesh }, topology)
+  expect(colorFor({ fromNuc: a, toNuc: b })).toBe(0x43bfa9)
+  const color = new THREE.Color()
+  for (let i = 0; i < mesh.count; i++) {
+    mesh.getColorAt(i, color)
+    expect(color.getHex()).toBe(i === 0 ? 0x318acb : i === 3 ? 0xe7a346 : 0x43bfa9)
+  }
+  mesh.dispose(); mesh.material.dispose(); mesh.geometry.dispose()
+})

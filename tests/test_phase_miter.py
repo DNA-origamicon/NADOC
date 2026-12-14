@@ -43,8 +43,9 @@ def test_six_calibrated_glycosidic_positions():
 
 
 @pytest.mark.parametrize("change", [
-    {"angle_deg": 11}, {"angle_deg": 155}, {"position_bp": 0}, {"position_bp": -1},
-    {"direction_deg": 1}, {"angle_deg": True}, {"ligate": True},
+    {"angle_deg": 4.99}, {"angle_deg": 180}, {"position_bp": 0}, {"position_bp": -1},
+    {"direction_deg": -0.01}, {"direction_deg": 360}, {"direction_deg": True},
+    {"direction_deg": "12.5"}, {"direction_deg": float("nan")}, {"angle_deg": True}, {"ligate": True},
 ])
 def test_no_interpolation_or_routing(change):
     with pytest.raises(ValidationError):
@@ -285,7 +286,9 @@ def test_legacy_open_and_connected_proof_versions():
                       angle_deg=10, position_bp=32, assignment="TT", direction_deg=0, cluster_id="bundle")
         assert Command.model_validate(params).proof_version == version
         assert dependencies(params).known and proof_version_supported("phase-miter", version)
-    assert not proof_version_supported("phase-miter", 4)
+    assert proof_version_supported("phase-miter", 4)
+    assert proof_version_supported("phase-miter", 5)
+    assert not proof_version_supported("phase-miter", 6)
 
 
 @pytest.mark.parametrize("paired", [False, True])

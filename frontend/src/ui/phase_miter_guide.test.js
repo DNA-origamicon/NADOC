@@ -108,6 +108,7 @@ it('reads production honeycomb trims beyond 255 bp, retaining the stagger on a s
       cluster, { ...params, angleDeg: 150, positionBp })
     const ref = run(326)
     expect(ref.span).toBe(8)
+    expect(ref.anchor_nm).toEqual([axes[0].axis_start.x, -3 * 3.375, expect.closeTo(326 * .334, 10)])
     expect(ref.trim[1]).toMatchObject({ fixed: 287, moving: 288 })
     expect(ref.cuts[1].incoming_nm[2]).toBeCloseTo((326 - 287) * .334)
     expect(ref.cuts[0].incoming_path_nm[2][2]).toBeCloseTo(326 * .334 - 1.125 * Math.tan(75 * Math.PI / 180))
@@ -116,4 +117,40 @@ it('reads production honeycomb trims beyond 255 bp, retaining the stagger on a s
     axes[0].phase_offset += .01
     expect(run(326).trim).toBeNull()
   } finally { vi.unstubAllGlobals() }
+})
+
+it('keeps eight native rows eligible across the full square diagonal', () => {
+  const helices = Array.from({ length: 64 }, (_, i) => {
+    const r = i >> 3, c = i % 8
+    const point = z => ({ x: c * 2.25, y: r * 2.25, z })
+    return { id: String(i), grid_pos: [r, c], axis_start: point(0), axis_end: point(673 * .334) }
+  })
+  const guide = phaseMiterGuide({ ...bundle, helices }, { helix_ids: helices.map(h => h.id) },
+    { ...params, directionDeg: 45, positionBp: 336 })
+  expect(guide.span).toBe(8)
+  expect(guide.continuous).toBe(true)
+  expect(guide.cuts[7].incoming_nm[2]).toBeCloseTo(336 * .334)
+  expect(guide.cuts[56].incoming_nm[2]).toBeCloseTo(336 * .334 - 7 * 2.25 * Math.SQRT2)
+})
+
+it('projects guide setbacks at the exact fractional azimuth', () => {
+  const directionDeg = 21.718294
+  const guide = phaseMiterGuide(bundle, cluster, { ...params, directionDeg })
+  expect(guide.cuts[1].incoming_nm[2]).toBeCloseTo(33.4 - 2.25 * Math.cos(directionDeg * Math.PI / 180), 10)
+  for (const bad of [NaN, Infinity, -0.1, 360])
+    expect(() => phaseMiterGuide(bundle, cluster, { ...params, directionDeg: bad })).toThrow(/direction/)
+})
+
+it('marks the outside hinge at the selected bp, independently of helix order and setback', () => {
+  const helices = [3, 5, 4].map(c => ({ id: String(c), grid_pos: [0, c],
+    axis_start: { x: c * 2.25, y: 0, z: 0 }, axis_end: { x: c * 2.25, y: 0, z: 100 } }))
+  const run = directionDeg => phaseMiterGuide({ ...bundle, helices }, { helix_ids: ['3', '4', '5'] },
+    { ...params, angleDeg: 87.25, positionBp: 81, directionDeg })
+  expect(run(0).anchor_nm).toEqual([9, 0, 81 * .334])
+  const directed = run(32.5)
+  expect(directed.anchor_nm).toEqual([11.25, 0, 81 * .334])
+  expect(directed.center_nm[2]).toBeLessThan(directed.anchor_nm[2])
+  helices.reverse()
+  expect(run(0).anchor_nm).toEqual([9, 0, 81 * .334])
+  expect(run(212.5).anchor_nm).toEqual([6.75, 0, 81 * .334])
 })

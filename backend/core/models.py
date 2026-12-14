@@ -24,7 +24,7 @@ from enum import Enum
 from typing import Annotated, Any, Dict, List, Literal, Optional, Tuple, Union
 
 import numpy as np
-from pydantic import BaseModel, Field, field_validator, model_validator
+from pydantic import BaseModel, Field, StrictFloat, StrictInt, field_validator, model_validator
 from backend.core.dimensions import Dimension
 from backend.core.lattice_frame_model import LatticeFrame, validate_frame_references
 from backend.core.part_history_contract import PartRecipeRoot
@@ -167,10 +167,35 @@ class PhaseMiterFit(BaseModel):
         return self
 
 
+MiterDirection = Annotated[StrictInt | StrictFloat, Field(ge=0, lt=360)]
+MiterSteps = Annotated[tuple[tuple[float, float, float, float, float, float], ...], Field(min_length=2, max_length=7)]
+
+
+class MiterTransfer(BaseModel, frozen=True, extra="forbid"):
+    """Connected pair at a depth and parity, stored as operations, never coordinates."""
+    direction_deg: MiterDirection = Field(default=0, exclude_if=lambda v: v == 0)
+    depth_nm: float | None = Field(default=None, ge=0, allow_inf_nan=False, exclude_if=lambda v: v is None)
+    donor: int = Field(strict=True, ge=0, lt=960 * 16)
+    fixed: int = Field(strict=True, ge=1)
+    moving: int = Field(strict=True, ge=1)
+    scaffold: MiterSteps
+    staple: MiterSteps
+
+    @model_validator(mode="after")
+    def validate_steps(self):
+        if bool(self.direction_deg) != (self.depth_nm is not None):
+            raise ValueError("A directed miter requires its projected depth.")
+        if max(len(self.scaffold), len(self.staple)) > self.fixed + self.moving or not all(
+                math.isfinite(q) for step in self.scaffold + self.staple for q in step):
+            raise ValueError("Invalid continuous miter linkage.")
+        return self
+
+
 class PhaseMiterLane(BaseModel):
     """Rest-frame attachment retained on the corresponding half-helix."""
     version: Literal[1, 2, 3]  # square, deep square, honeycomb
-    angle_deg: int = Field(strict=True, ge=5, le=150, multiple_of=5)
+    angle_deg: Annotated[int, Field(strict=True)] | Annotated[float, Field(strict=True)] = Field(ge=5, lt=180)
+    transfer: MiterTransfer | None = Field(default=None, exclude_if=lambda v: v is None)
     position_bp: int = Field(strict=True, ge=256, le=335)
     assignment: Literal["TT", "AT", "TA", "CG", "GC", "mixed", "adaptive"]
     fit: PhaseMiterFit | None = Field(default=None, exclude_if=lambda v: v is None)
@@ -185,6 +210,11 @@ class PhaseMiterLane(BaseModel):
     @model_validator(mode="after")
     def validate_miter_lane(self):
         honeycomb = self.version == 3
+        if self.transfer:
+            if self.assignment != "TT" or self.version == 2 or (not self.transfer.direction_deg and self.angle_deg <= 150 and self.angle_deg % 5 == 0):
+                raise ValueError("Unexpected continuous miter placement.")
+        elif self.angle_deg > 150 or self.angle_deg % 5 or type(self.angle_deg) is not int:
+            raise ValueError("Expected a recorded transfer for this angle.")
         if honeycomb:
             if self.position_bp < 315 or self.assignment == "adaptive":
                 raise ValueError("Honeycomb miter requires a calibrated 21-bp phase and sequence.")

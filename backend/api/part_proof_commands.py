@@ -113,7 +113,7 @@ def capabilities():
     return {**part_replay_capabilities(), **editing_capabilities(kinds), "proof_version": PROOF_VERSION,
             "proof_version_overrides": {"cluster_create": {"supported": [1, 2, GROUP_CREATE_VERSION],
                                                             "authoring": GROUP_CREATE_VERSION},
-                                        "phase-miter": {"supported": [1, 2, 3], "authoring": 3},
+                                        "phase-miter": {"supported": [1, 2, 3, 4, 5], "authoring": 3},
                                         "helix-update": {"supported": [1, 2], "authoring": 2},
                                         "extension-upsert": {"supported": [1, EXTENSION_UPSERT_VERSION],
                                                              "authoring": EXTENSION_UPSERT_VERSION}},

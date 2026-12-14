@@ -5,7 +5,7 @@ import pytest
 from backend.api.generated_native_scope import execute, merge_changes, namespaced
 from backend.core.models import (
     ClusterRigidTransform, Crossover, Design, Direction, Domain, HalfCrossover,
-    Helix, LatticeFrame, Nanoparticle, OverhangConnection, OverhangSpec,
+    Helix, LatticeFrame, MiterTransfer, Nanoparticle, OverhangConnection, OverhangSpec,
     PhaseMiterFit, PhaseMiterLane, PhotoproductJunction, ProteinAsset, ProteinAttachment, Strand, SubDomain, Vec3,
 )
 from backend.core.part_command_errors import ReferenceResolutionError
@@ -47,6 +47,10 @@ def test_schema_inventory_requires_explicit_classification_of_new_fields():
                    lane=0, moving=False, staple_join=(256, 257), grid_shift=(1, 1, 32)),
     PhaseMiterLane(version=1, angle_deg=90, position_bp=256, assignment="adaptive",
                    lane=0, moving=True, fit=PhaseMiterFit(sequence="ACGT", rotations=((0.,)*6,)*2)),
+    PhaseMiterLane(version=1, angle_deg=87.25, position_bp=256, assignment="TT",
+                   lane=0, moving=False, transfer=MiterTransfer(
+                       direction_deg=32.5, depth_nm=0., donor=0, fixed=3, moving=3,
+                       scaffold=((0.,)*6,)*2, staple=((0.,)*6,)*2)),
     PhaseMiterLane(version=3, angle_deg=90, position_bp=315, assignment="TT",
                    lane=0, moving=True, scaffold_join=(315, 316), grid_shift=(2, 0, 21)),
 ])

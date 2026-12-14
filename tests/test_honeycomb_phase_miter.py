@@ -42,9 +42,9 @@ def test_reviewed_honeycomb_coefficients():
         reconstruct(90, 315 + offset, "TT", honeycomb=True)
 
 
-def preview_and_commit(angle, bp, feature_id=None):
+def preview_and_commit(angle, bp, feature_id=None, *, direction=0):
     before = state.copy_for_persist()
-    args = dict(**source(), position_bp=bp, angle_deg=angle, direction_deg=0)
+    args = dict(**source(), position_bp=bp, angle_deg=angle, direction_deg=direction)
     preview = json.loads(preview_phase_miter(PreviewMiter(**args), feature_id).body)
     assert state.copy_for_persist() == before
     candidate = preview["candidate"]
@@ -58,6 +58,9 @@ def preview_and_commit(angle, bp, feature_id=None):
     payload = json.loads(result.body)
     assert payload["nucleotides_compact"] == candidate["nucleotides_compact"]
     assert payload["design"]["strands"] == candidate["display_topology"]["strands"]
+    assert candidate["miter_regions"] == {
+        h.id: [h.phase_miter.moving, *port_bounds(h)] for h in state.copy_for_persist()[0].helices
+    }
     return state.copy_for_persist()[0]
 
 

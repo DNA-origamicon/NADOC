@@ -223,7 +223,28 @@ export function initRepresentationSwitcher({
   store.subscribe((next, previous) => { if (next.presentationActive !== previous.presentationActive) syncPresentation() })
   syncPresentation(); syncSimulation()
 
+  // Corner draws its own Full scene. Switching the live part to cylinders
+  // first also stops independent surface, atomistic and external renderers.
+  let previewActive = false
+  function beginCylinderPreview(current) {
+    const prior = pendingRepr ?? current ?? _appliedRepr ?? 'full'
+    const restore = prior === 'surface-detail' || (prior === 'surface' && getSurfaceDetail() === 'chimerax')
+      ? 'full' : prior
+    const { coloringMode, currentDesign } = store.getState()
+    const ready = _setRepresentation('cylinders')
+    previewActive = true
+    return { ready, async release() {
+      previewActive = false
+      const state = store.getState()
+      if (state.assemblyActive || state.currentDesign?.id !== currentDesign?.id) return
+      if (await _setRepresentation(restore) === false) return
+      if (coloringMode && store.getState().coloringMode !== coloringMode &&
+          supportedColoringSet(restore, false).has(coloringMode)) setColoringMode(coloringMode)
+    } }
+  }
+
   async function _setRepresentation(repr, detail) {
+    if (previewActive) return false
     if (simulationActive() && !simulationRepresentationAllowed(repr)) return false
     if (detailedBlocked(repr, detail)) { showToast('Detail Surface is unavailable during presentations. Use Quick Surface.', { severity: 'warn' }); return false }
     const ticket = ++generation
@@ -308,6 +329,7 @@ export function initRepresentationSwitcher({
 
   for (const { id, repr, external, detail } of _ALL_REPRS) {
     document.getElementById(id)?.addEventListener('click', async () => {
+      if (previewActive) return
       if (detailedBlocked(repr, detail) || (simulationActive() && !simulationRepresentationAllowed(repr))) return
       cancelSurfaceComputations()
       const { currentDesign, assemblyActive, currentAssembly } = store.getState()
@@ -408,6 +430,7 @@ export function initRepresentationSwitcher({
       blockedInInput: true, noRepeat: true,
       handler(e) {
         e.preventDefault()
+        if (previewActive) return
         const btn = document.getElementById(id)
         if (!btn || btn.disabled) return
         const state = store.getState()
@@ -440,6 +463,7 @@ export function initRepresentationSwitcher({
   _updateColoringMenuAvailability('full')
 
   return {
+    beginCylinderPreview,
     setRepresentation:    _setRepresentation,
     // Native lazy-loading may acknowledge a style the desktop already finished.
     // Reapplying would rebuild the model and pause a running trajectory.
