@@ -100,22 +100,38 @@ def test_motion_skips_inserts_and_only_settled_fit_can_apply(monkeypatch):
 
 
 @pytest.mark.slow
-def test_interfering_honeycomb_stem_rejected_before_any_fit(monkeypatch):
-    # Matrix 4619. The returning core scaffold crosses the retained host.
+@pytest.mark.parametrize(
+    "length,angle,depth,bp,end,roll,mode",
+    [
+        (1009, 5, 0.5, 486, "start", 0, "advance"),  # 4619
+        (295, 30, 1, 128, "end", 2, "minimax"),  # 5497
+    ],
+)
+def test_recover_honeycomb_schedule_and_replay(
+    monkeypatch, length, angle, depth, bp, end, roll, mode
+):
+    from backend.api import state
+    from backend.api.part_phase_join import replay
+    from backend.core.models import Design
+    from backend.core.phase_join_clearance import screen
+    from backend.core.phase_join_fit import engine
+    from backend.core.phase_join_contacts import seam_findings
+    from backend.core import phase_join_ik, phase_join_fit
+
     token = _skip_geometry.set(True)
     try:
         with editor.scratch_session(LatticeType.HONEYCOMB):
             cells = list(np.ndindex(8, 8))
             first = editor.create_bundle(
                 cells,
-                1009,
+                length,
                 lattice=LatticeType.HONEYCOMB,
                 name="__e2e__crossbar",
                 ligate_adjacent=False,
             )
             result = editor.extrude_segment(
                 [(i + 14, j) for i, j in cells],
-                1009,
+                length,
                 0,
                 ligate_adjacent=False,
                 separate_fresh_extrusions=False,
@@ -126,20 +142,59 @@ def test_interfering_honeycomb_stem_rejected_before_any_fit(monkeypatch):
             )
             body = settings(
                 source,
-                corner_depth=0.5,
+                corner_depth=depth,
                 side_face="hc-0",
-                quarter_turns=0,
-                attachment_bp=486,
-                intersection_angle_deg=5,
+                end_face=end,
+                quarter_turns=roll,
+                attachment_bp=bp,
+                intersection_angle_deg=angle,
             )
-            monkeypatch.setattr(
-                phase_join_search,
-                "placements",
-                lambda *_: pytest.fail("fit before clearance"),
-            )
-            for dragging in (False, True):
-                report = preview(body.model_copy(update={"drag_preview": dragging}))
-                assert not report["valid"] and "interferes" in report["errors"][0]
-                assert not report.get("preview_token")
+            original = phase_join_search.placements
+            plans = []
+
+            def guarded(plan, attachment):
+                assert not screen(source, plan, attachment, engine(True))[1]
+                plans.append(plan)
+                return original(plan, attachment)
+
+            monkeypatch.setattr(phase_join_search, "placements", guarded)
+            if mode == "advance":
+                drag = preview(body.model_copy(update={"drag_preview": True}))
+                assert (
+                    drag["valid"] and drag["provisional"] and not drag["preview_token"]
+                )
+            report = preview(body)
+            assert report["valid"], report.get("errors")
+
+            def unexpected(*args, **kwargs):
+                pytest.fail("Replay must not run a bridge search")
+
+            monkeypatch.setattr(phase_join_fit, "solve", unexpected)
+            monkeypatch.setattr(phase_join_ik, "solve", unexpected)
+            apply(body.model_copy(update={"preview_token": report["preview_token"]}))
+            saved = Design.model_validate_json(state.get_or_404().model_dump_json())
+            params = saved.feature_log[-1].params
+            assert params["phase_join_version"] in (11, 12)
+            if mode == "advance":
+                assert params["residual_recovery"] and plans[-1].return_sites
+            else:
+                assert params["residual_recovery"] == "minimax"
+                assert (
+                    max(len(link.extra_bases) for link in saved.forced_ligations) == 12
+                )
+            restored, _ = replay(source, params)
+            assert saved.helices == restored.helices
+            assert saved.strands == restored.strands
+            assert saved.crossovers == restored.crossovers
+            assert saved.forced_ligations == restored.forced_ligations
+            assert seam_findings(restored, plans[-1])[2] == 0
+            for bad in ([], [[0, True]], [[9999, 1]], [[0, -1]], "unknown"):
+                with pytest.raises(ValueError):
+                    replay(source, params | {"residual_recovery": bad})
+            with pytest.raises(ValueError):
+                replay(
+                    source,
+                    {k: v for k, v in params.items() if k != "residual_recovery"},
+                )
     finally:
         _skip_geometry.reset(token)

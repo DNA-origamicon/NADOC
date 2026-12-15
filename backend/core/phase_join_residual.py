@@ -5,7 +5,7 @@ from uuid import uuid5, NAMESPACE_URL
 from functools import lru_cache
 import numpy as np
 from backend.core.phase_join_routing import stem_turns, staple_windows
-from backend.core.phase_join_retry import BridgeSearchError, align_returns
+from backend.core.phase_join_retry import InsertLengthError, align_returns
 from backend.core.phase_miter import table, RISE
 from backend.core.phase_miter_fit import virtual
 from backend.core.constants import HC_CROSSOVER_PERIOD
@@ -51,6 +51,10 @@ def schedule(plan, bp):
     sign = plan.stem_sign
     pivot = stem_pivot(plan)
     turns = stem_turns(plan.core, sign, pivot, beam=plan.beam, span=plan.span)
+    if plan.return_sites:
+        from backend.core.phase_join_recovery import apply_returns
+
+        turns = apply_returns(plan, turns)
     caps = {hid: t.bp for t in turns for hid in (t.source, t.target)}
     point = project(plan, pivot)
     chosen = []
@@ -62,6 +66,9 @@ def schedule(plan, bp):
     else:
         centers = [round(win.center - 0.5) for win in windows]
     margin_cost, radius = (0.08, 7) if plan.retry else (0.1, 4)
+    if plan.minimax:
+        margin_cost, radius = 0.0, 20
+    margins = 8 if plan.minimax else 4
     for win, center in zip(windows, centers, strict=True):
 
         def bridge(hid, index, inward):
@@ -74,7 +81,7 @@ def schedule(plan, bp):
 
             _, anchor, span = min(
                 rank(n)
-                for n in range(MIN_SSDNA_MARGIN, MIN_SSDNA_MARGIN + 4)
+                for n in range(MIN_SSDNA_MARGIN, MIN_SSDNA_MARGIN + margins)
                 if 0 < caps[hid] + sign * n < plan.stem_length - 1
             )
             return hid, anchor, index, span
@@ -82,18 +89,17 @@ def schedule(plan, bp):
         def score(cut):
             first, last = [bridge(*args) for args in win.ports(cut)]
             span = first[-1], last[-1]
-            return (
-                max(span)
-                + 0.3 * sum(span)
-                + (
-                    0.02 * abs(cut - center)
-                    if plan.retry
-                    else 0.045 * abs(cut + 0.5 - win.center)
-                ),
-                cut,
-                first,
-                last,
+            penalty = (
+                0.02 * abs(cut - center)
+                if plan.retry
+                else 0.045 * abs(cut + 0.5 - win.center)
             )
+            # Preserve arithmetic order on replay of existing records.
+            if plan.minimax:
+                cost = (max(span), 0.3 * sum(span) + penalty)
+            else:
+                cost = max(span) + 0.3 * sum(span) + penalty
+            return cost, cut, first, last
 
         cuts = range(max(1, center - radius), min(plan.length - 2, center + radius + 1))
         if not cuts:
@@ -164,7 +170,7 @@ def stitch(design, plan, bp, seed):
     def connect(a, b, span):
         n = _insert_size(span)
         if n > 16:
-            raise BridgeSearchError(
+            raise InsertLengthError(
                 "The staple needs more than 16 bases. Change the attachment or depth."
             )
         lid = uid(f"{a.helix_id}/{b.helix_id}")

@@ -1,5 +1,9 @@
 # Phase-Aware Join validation
 
+[Current production methods and measurements](../methods/README.md) · [4a09555b0 baseline](production-4a09555b0/README.md) · [Isolated retry comparisons](experimental-retries-4a09555b0/join-retries.pdf)
+
+## Earlier matrix
+
 14 December 2026 · NADOC · Unassigned square and honeycomb T-bars
 
 [Explore individual cases](explore.html) · [Figure PDF](join-matrix.pdf) · [All configurations](cases.csv) · [Exceptions only](exceptions.csv) · [Contact events](events.csv)

@@ -1,0 +1,370 @@
+case,panel,lattice,angle,depth,phase,bp,length,end,roll,face,issue,outcome,clashes,piercings,method,trial_status,trial_clashes,trial_piercings,trial_max_attachment_error_nm,trial_message,reproduced,hash
+9,grid,Square,5.0,1,9,393,833,start,90,column+,donor transfer,fit,,,tolerance,clean,0,0,2.9094920916961087e-11,,True,f3f8b0cee75ad0030b989e2e1a894f5365076490ddc536ebde91e7299be43fc8
+153,grid,Square,25.0,1,21,149,321,start,90,column+,donor transfer,fit,,,tolerance,clean,0,0,2.416705724428425e-12,,True,0f60f120e16a4d819496bebd486738ac14f03d3150a19e22420659dbe8e14b6c
+1031,grid,Square,160.0,1,8,136,321,start,270,column+,donor transfer,fit,,,tolerance,clean,0,0,3.4413027982793665e-12,,True,e0fdd9124b46e76d7db29567971a713965f1a00e0ed70efbb66bc00cc5f2202f
+1122,grid,Square,175.0,1,0,384,833,end,270,column+,donor transfer,fit,,,tolerance,clean,0,0,2.3096718981818753e-11,,True,5180928f08c795a109f7eeb9e0839b6b6e0deea9e44ceffd31485adff0c3ddc1
+1128,grid,Square,175.0,1,6,390,833,end,180,row+,donor transfer,fit,,,tolerance,clean,0,0,2.6197269353822605e-10,,True,eacd8112663ba80cb3f3a1ba631c49467298bb0c169bddbcb78d6ae63b01e919
+1140,grid,Square,175.0,1,18,402,833,end,0,row+,donor transfer,fit,,,tolerance,clean,0,0,1.0300454933442893e-11,,True,6e7a2c096ebb2eff4ba7f590a3ac76d34554baa9dec396ac5cce5b7ccb9316eb
+1162,grid,Square,5.0,2,8,392,833,start,90,column+,donor transfer,fit,,,tolerance,clean,0,0,3.356992461789332e-11,,True,30b85725f82f7a68bf06094cff839db92be69318effe969fe68bcd100e85761c
+1179,grid,Square,5.0,2,25,409,833,end,90,column+,donor transfer,fit,,,tolerance,clean,0,0,7.2397088324294145e-12,,True,a818e84289388594900a406b38959a1727688825f3b7e5ed5bee342f1b8e0e92
+2269,grid,Square,170.0,2,26,250,513,end,270,column+,donor transfer,fit,,,tolerance,clean,0,0,8.206782198261209e-10,,True,22d14c258532083946ecf61c05c3bfd81ab70f7cfd4444a9acb2406ef338c10f
+2286,grid,Square,175.0,2,10,394,833,start,90,column+,donor transfer,fit,,,tolerance,clean,0,0,1.6351059395347534e-11,,True,6b463b10875802ba439da82d62bf6987edde0e2ce0a85ecded227872835482a7
+2290,grid,Square,175.0,2,14,398,833,start,270,column+,donor transfer,fit,,,tolerance,clean,0,0,4.560740674008912e-12,,True,a7b9f23fcad9261c4267f42a37e21f2f7efff57099c96177efeb307729b5fe24
+2316,grid,Square,5.0,3,8,392,833,end,90,column+,donor transfer,fit,,,tolerance,clean,0,0,1.8072962570947482e-10,,True,4c204f97902780c013cd3816bbef73147224efa172f04854599b36e405ecbe07
+2402,grid,Square,15.0,3,28,188,385,end,180,row+,donor transfer,fit,,,tolerance,clean,0,0,3.461397835025082e-12,,True,3376a9340b45304a6460777498bc245f2865022a6cede201ecb4c37cb10a7b45
+3378,grid,Square,165.0,3,14,174,385,end,0,row+,donor transfer,fit,,,tolerance,clean,0,0,2.7990973427982624e-10,,True,c400d6412b0c395099bc1c7d10505aee932eeddb77a6040aca08e0604991030d
+3421,grid,Square,170.0,3,24,248,513,start,270,column+,donor transfer,fit,,,tolerance,clean,0,0,1.18542120564058e-11,,True,662cae3b880208b0d3a24cf4524c3dd60937be15fefc0c5f4de1201213c976d8
+3435,grid,Square,175.0,3,5,389,833,start,270,column+,donor transfer,fit,,,tolerance,clean,0,0,2.28799978962968e-10,,True,9f817368e92ec07001211adff9d7fbfd7fe825664b99027b936dfccde59ed29e
+3441,grid,Square,175.0,3,11,395,833,start,180,row+,donor transfer,fit,,,tolerance,clean,0,0,2.270178489638397e-11,,True,f2d2da738bd1d61ed5b17b7cd79e9f8d1835586a613da088358e343977b3abe8
+3446,grid,Square,175.0,3,16,400,833,end,0,row+,donor transfer,fit,,,tolerance,clean,0,0,8.237938109445508e-12,,True,ef43d0ac4465a155050dcbab90cbe41d990e782e23fff5ec6278eb9d1ea0e4f4
+3450,grid,Square,175.0,3,20,404,833,end,180,row+,donor transfer,fit,,,tolerance,clean,0,0,1.9759888170156614e-11,,True,88ebbd09063243d47ba0a77ed55862799335668021184fc1400f846a57e2e312
+3454,grid,Square,175.0,3,24,408,833,end,0,row+,donor transfer,fit,,,tolerance,clean,0,0,2.348052308143167e-11,,True,0132111f9227bdc3cd4d1bdb51c0c4bc5a6b86f3760a1fbf4a286a79abbdbef7
+3477,grid,Square,5.0,4,15,399,833,end,90,column+,donor transfer,fit,,,tolerance,clean,0,0,3.7698677513020584e-11,,True,18df74386ade0836cf77eedafa8fc64c4158ff43f9112b231aa8a5cd7aa0bcbc
+3482,grid,Square,5.0,4,20,404,833,start,0,row+,donor transfer,fit,,,tolerance,clean,0,0,1.5730472480157687e-11,,True,8bb42ebbc23ed6570ce967390965a93c97172c75f20ba3f51b9ed65d98bd94d2
+3483,grid,Square,5.0,4,21,405,833,end,0,row+,donor transfer,fit,,,tolerance,clean,0,0,1.0532213989833394e-11,,True,0ec03c04538baafeb9af29577731df3c063d692c2b5674fa6aebe858374ee5ff
+3484,grid,Square,5.0,4,22,406,833,start,90,column+,donor transfer,fit,,,tolerance,clean,0,0,1.5998258273697274e-11,,True,1a2501cfd15917287ca2f809cd223b8fdb1e8524ea79fb1431fa07811f734422
+3518,grid,Square,10.0,4,23,247,513,start,270,column+,donor transfer,fit,,,tolerance,clean,0,0,3.9101918924977497e-10,,True,d58d06067084ce56a610fc1dd288b399ce9cc6527d226a3a9ebf3d08627f49a3
+3534,grid,Square,15.0,4,6,166,385,start,0,row+,donor transfer,fit,,,tolerance,clean,0,0,1.5958345755962e-12,,True,0de153f38f271ca9357ca3d51ce5738dffca42180f989b071842de858ad9a88d
+4534,grid,Square,165.0,4,16,176,385,start,180,row+,donor transfer,fit,,,tolerance,clean,0,0,2.6130209107577684e-12,,True,55daf4047cda85b3e976ae8bdd1169d76e20f582d7303243b680d2968e8945eb
+4542,grid,Square,165.0,4,24,184,385,start,180,row+,donor transfer,fit,,,tolerance,clean,0,0,2.762207129691774e-12,,True,2b656ce8a6a68ab38476a2171ed807e50787dea5ceb6bce04b6275aee7706dba
+4563,grid,Square,170.0,4,12,236,513,end,90,column+,donor transfer,fit,,,tolerance,clean,0,0,7.937789314738097e-12,,True,8c07c060391fb77c31a649725554177071370e1ee1dbd3ff90f25b8147617fb3
+4584,grid,Square,175.0,4,0,384,833,start,90,column+,donor transfer,fit,,,tolerance,clean,0,0,1.4656609259589004e-12,,True,5d14f97baf638c0de6b413605590a2b2d3b5e218305513094fba29b08b6a4726
+4599,grid,Square,175.0,4,15,399,833,end,0,row+,donor transfer,fit,,,tolerance,clean,0,0,2.3350626987550527e-11,,True,9039cbb6515a7dd117891240ae7561911edbdd22763ae85049dd6df1584b1d18
+11219,transition,Square,15.0,4,7,199,449,start,0,row+,donor transfer,fit,,,tolerance,clean,0,0,2.240041485634947e-12,,True,b5846fae5cc5dbafa451480f54c3a72166cf3efa0123925d69f14e887a2ac90d
+9,grid,Square,5.0,1,9,393,833,start,90,column+,donor transfer,fit,,,retain,clean,0,0,2.9094920916961087e-11,,True,f3f8b0cee75ad0030b989e2e1a894f5365076490ddc536ebde91e7299be43fc8
+153,grid,Square,25.0,1,21,149,321,start,90,column+,donor transfer,fit,,,retain,clean,0,0,2.416705724428425e-12,,True,0f60f120e16a4d819496bebd486738ac14f03d3150a19e22420659dbe8e14b6c
+1031,grid,Square,160.0,1,8,136,321,start,270,column+,donor transfer,fit,,,retain,clean,0,0,3.4413027982793665e-12,,True,e0fdd9124b46e76d7db29567971a713965f1a00e0ed70efbb66bc00cc5f2202f
+1122,grid,Square,175.0,1,0,384,833,end,270,column+,donor transfer,fit,,,retain,clean,0,0,2.3096718981818753e-11,,True,5180928f08c795a109f7eeb9e0839b6b6e0deea9e44ceffd31485adff0c3ddc1
+1128,grid,Square,175.0,1,6,390,833,end,180,row+,donor transfer,fit,,,retain,clean,0,0,1.9730300726550354e-10,,True,fde7528fcb7a6c0685894dce1eb231c25d424ff7bdab8bde313d5ac2cb0afe55
+1140,grid,Square,175.0,1,18,402,833,end,0,row+,donor transfer,fit,,,retain,clean,0,0,1.0300454933442893e-11,,True,6e7a2c096ebb2eff4ba7f590a3ac76d34554baa9dec396ac5cce5b7ccb9316eb
+1162,grid,Square,5.0,2,8,392,833,start,90,column+,donor transfer,fit,,,retain,clean,0,0,3.356992461789332e-11,,True,30b85725f82f7a68bf06094cff839db92be69318effe969fe68bcd100e85761c
+1179,grid,Square,5.0,2,25,409,833,end,90,column+,donor transfer,fit,,,retain,clean,0,0,7.2397088324294145e-12,,True,a818e84289388594900a406b38959a1727688825f3b7e5ed5bee342f1b8e0e92
+2269,grid,Square,170.0,2,26,250,513,end,270,column+,donor transfer,fit,,,retain,clean,0,0,4.528516450719167e-12,,True,f7440e3f638ba940ba31fc62bd41f31159a91fa55253d99e51f7a0b0c9fa7d82
+2286,grid,Square,175.0,2,10,394,833,start,90,column+,donor transfer,fit,,,retain,clean,0,0,1.6351059395347534e-11,,True,6b463b10875802ba439da82d62bf6987edde0e2ce0a85ecded227872835482a7
+2290,grid,Square,175.0,2,14,398,833,start,270,column+,donor transfer,fit,,,retain,clean,0,0,4.560740674008912e-12,,True,a7b9f23fcad9261c4267f42a37e21f2f7efff57099c96177efeb307729b5fe24
+2316,grid,Square,5.0,3,8,392,833,end,90,column+,donor transfer,fit,,,retain,clean,0,0,2.7481072972790344e-12,,True,a718ebc2cd65e17de9055ec1a3a6ff6c35896372bdd8e0e8cdb1bec00afb189f
+2402,grid,Square,15.0,3,28,188,385,end,180,row+,donor transfer,fit,,,retain,clean,0,0,3.461397835025082e-12,,True,3376a9340b45304a6460777498bc245f2865022a6cede201ecb4c37cb10a7b45
+3378,grid,Square,165.0,3,14,174,385,end,0,row+,donor transfer,fit,,,retain,clean,0,0,5.068306885291918e-12,,True,066b3c2ca6078b98feea0bde96c463d458804769553cd7a0cb03c42ec0444734
+3421,grid,Square,170.0,3,24,248,513,start,270,column+,donor transfer,fit,,,retain,clean,0,0,1.18542120564058e-11,,True,662cae3b880208b0d3a24cf4524c3dd60937be15fefc0c5f4de1201213c976d8
+3435,grid,Square,175.0,3,5,389,833,start,270,column+,donor transfer,fit,,,retain,clean,0,0,1.2464751453222789e-11,,True,9f4833f1ab11747ee9309fd1be2bdd813717ded609a8104683e82954ec695178
+3441,grid,Square,175.0,3,11,395,833,start,180,row+,donor transfer,fit,,,retain,clean,0,0,2.270178489638397e-11,,True,f2d2da738bd1d61ed5b17b7cd79e9f8d1835586a613da088358e343977b3abe8
+3446,grid,Square,175.0,3,16,400,833,end,0,row+,donor transfer,fit,,,retain,clean,0,0,8.237938109445508e-12,,True,ef43d0ac4465a155050dcbab90cbe41d990e782e23fff5ec6278eb9d1ea0e4f4
+3450,grid,Square,175.0,3,20,404,833,end,180,row+,donor transfer,fit,,,retain,clean,0,0,1.9759888170156614e-11,,True,88ebbd09063243d47ba0a77ed55862799335668021184fc1400f846a57e2e312
+3454,grid,Square,175.0,3,24,408,833,end,0,row+,donor transfer,fit,,,retain,clean,0,0,2.348052308143167e-11,,True,0132111f9227bdc3cd4d1bdb51c0c4bc5a6b86f3760a1fbf4a286a79abbdbef7
+3477,grid,Square,5.0,4,15,399,833,end,90,column+,donor transfer,fit,,,retain,clean,0,0,3.7698677513020584e-11,,True,18df74386ade0836cf77eedafa8fc64c4158ff43f9112b231aa8a5cd7aa0bcbc
+3482,grid,Square,5.0,4,20,404,833,start,0,row+,donor transfer,fit,,,retain,clean,0,0,1.5730472480157687e-11,,True,8bb42ebbc23ed6570ce967390965a93c97172c75f20ba3f51b9ed65d98bd94d2
+3483,grid,Square,5.0,4,21,405,833,end,0,row+,donor transfer,fit,,,retain,clean,0,0,1.0532213989833394e-11,,True,0ec03c04538baafeb9af29577731df3c063d692c2b5674fa6aebe858374ee5ff
+3484,grid,Square,5.0,4,22,406,833,start,90,column+,donor transfer,fit,,,retain,clean,0,0,1.5998258273697274e-11,,True,1a2501cfd15917287ca2f809cd223b8fdb1e8524ea79fb1431fa07811f734422
+3518,grid,Square,10.0,4,23,247,513,start,270,column+,donor transfer,fit,,,retain,clean,0,0,2.20884421864298e-12,,True,8e1ba5afc0543c409944e7542161158d058b9fb8f7e06d4f3bedb20cf03badbd
+3534,grid,Square,15.0,4,6,166,385,start,0,row+,donor transfer,fit,,,retain,clean,0,0,1.5958345755962e-12,,True,0de153f38f271ca9357ca3d51ce5738dffca42180f989b071842de858ad9a88d
+4534,grid,Square,165.0,4,16,176,385,start,180,row+,donor transfer,fit,,,retain,clean,0,0,2.6130209107577684e-12,,True,55daf4047cda85b3e976ae8bdd1169d76e20f582d7303243b680d2968e8945eb
+4542,grid,Square,165.0,4,24,184,385,start,180,row+,donor transfer,fit,,,retain,clean,0,0,2.762207129691774e-12,,True,2b656ce8a6a68ab38476a2171ed807e50787dea5ceb6bce04b6275aee7706dba
+4563,grid,Square,170.0,4,12,236,513,end,90,column+,donor transfer,fit,,,retain,clean,0,0,7.937789314738097e-12,,True,8c07c060391fb77c31a649725554177071370e1ee1dbd3ff90f25b8147617fb3
+4584,grid,Square,175.0,4,0,384,833,start,90,column+,donor transfer,fit,,,retain,clean,0,0,1.4656609259589004e-12,,True,5d14f97baf638c0de6b413605590a2b2d3b5e218305513094fba29b08b6a4726
+4599,grid,Square,175.0,4,15,399,833,end,0,row+,donor transfer,fit,,,retain,clean,0,0,2.3350626987550527e-11,,True,9039cbb6515a7dd117891240ae7561911edbdd22763ae85049dd6df1584b1d18
+11219,transition,Square,15.0,4,7,199,449,start,0,row+,donor transfer,fit,,,retain,clean,0,0,2.240041485634947e-12,,True,b5846fae5cc5dbafa451480f54c3a72166cf3efa0123925d69f14e887a2ac90d
+9,grid,Square,5.0,1,9,393,833,start,90,column+,donor transfer,fit,,,skip,clean,0,0,2.9094920916961087e-11,,True,f3f8b0cee75ad0030b989e2e1a894f5365076490ddc536ebde91e7299be43fc8
+153,grid,Square,25.0,1,21,149,321,start,90,column+,donor transfer,fit,,,skip,clean,0,0,2.416705724428425e-12,,True,f4f90c0ca5da98173fd484fafc82cde311d68a8b6bc6ef3677d8f7206075fa6c
+1031,grid,Square,160.0,1,8,136,321,start,270,column+,donor transfer,fit,,,skip,clean,0,0,3.4413027982793665e-12,,True,e0fdd9124b46e76d7db29567971a713965f1a00e0ed70efbb66bc00cc5f2202f
+1122,grid,Square,175.0,1,0,384,833,end,270,column+,donor transfer,fit,,,skip,clean,0,0,2.3096718981818753e-11,,True,5180928f08c795a109f7eeb9e0839b6b6e0deea9e44ceffd31485adff0c3ddc1
+1128,grid,Square,175.0,1,6,390,833,end,180,row+,donor transfer,fit,,,skip,clean,0,0,1.9730300726550354e-10,,True,39cd8033be9b64e30566bc9063ae8b3b54383fccc292b2918c0915ed6f7f245e
+1140,grid,Square,175.0,1,18,402,833,end,0,row+,donor transfer,fit,,,skip,clean,0,0,1.0300454933442893e-11,,True,6e7a2c096ebb2eff4ba7f590a3ac76d34554baa9dec396ac5cce5b7ccb9316eb
+1162,grid,Square,5.0,2,8,392,833,start,90,column+,donor transfer,fit,,,skip,clean,0,0,3.356992461789332e-11,,True,5940214619c7517625408ebb40fa9d500869af5ea9505fb396fb12a2eceb80ce
+1179,grid,Square,5.0,2,25,409,833,end,90,column+,donor transfer,fit,,,skip,clean,0,0,7.2397088324294145e-12,,True,a818e84289388594900a406b38959a1727688825f3b7e5ed5bee342f1b8e0e92
+2269,grid,Square,170.0,2,26,250,513,end,270,column+,donor transfer,fit,,,skip,clean,0,0,6.381323247595105e-11,,True,01a5cb970e7916888f790f68280b28fb97b559943b708eab39cc38d503bc9c9f
+2286,grid,Square,175.0,2,10,394,833,start,90,column+,donor transfer,fit,,,skip,clean,0,0,1.6351059395347534e-11,,True,6b463b10875802ba439da82d62bf6987edde0e2ce0a85ecded227872835482a7
+2290,grid,Square,175.0,2,14,398,833,start,270,column+,donor transfer,fit,,,skip,clean,0,0,4.560740674008912e-12,,True,a7b9f23fcad9261c4267f42a37e21f2f7efff57099c96177efeb307729b5fe24
+2316,grid,Square,5.0,3,8,392,833,end,90,column+,donor transfer,fit,,,skip,clean,0,0,2.7481072972790344e-12,,True,f10e17dc6f9936404f5cf4a7f078161ec42c1ad5750accf3aeb66b8d6531de21
+2402,grid,Square,15.0,3,28,188,385,end,180,row+,donor transfer,fit,,,skip,clean,0,0,3.461397835025082e-12,,True,3376a9340b45304a6460777498bc245f2865022a6cede201ecb4c37cb10a7b45
+3378,grid,Square,165.0,3,14,174,385,end,0,row+,donor transfer,fit,,,skip,clean,0,0,5.068306885291918e-12,,True,190e1caceb37605da66dc5869d10b7ffce6da1bd564eae930edbf8217206d39d
+3421,grid,Square,170.0,3,24,248,513,start,270,column+,donor transfer,fit,,,skip,clean,0,0,5.484307452618964e-12,,True,c0fd9b926b6aa464cae4f78fa936c943276712585c6118026b5757ce88f0731e
+3435,grid,Square,175.0,3,5,389,833,start,270,column+,donor transfer,fit,,,skip,clean,0,0,1.2464751453222789e-11,,True,a666dfd17a64cc9bd8a86f9021496bec36cdbd6b57e630342426aff9e67c86da
+3441,grid,Square,175.0,3,11,395,833,start,180,row+,donor transfer,fit,,,skip,clean,0,0,2.270178489638397e-11,,True,8b1c8606059f71a83d2f175e8ffdd72143bc22751a36e91dd7c459cd6ad7e1d8
+3446,grid,Square,175.0,3,16,400,833,end,0,row+,donor transfer,fit,,,skip,clean,0,0,8.237938109445508e-12,,True,c3210a44deb2910362dd56860dce19f4574836ce9cc51803b010738f886df069
+3450,grid,Square,175.0,3,20,404,833,end,180,row+,donor transfer,fit,,,skip,clean,0,0,1.9759888170156614e-11,,True,88ebbd09063243d47ba0a77ed55862799335668021184fc1400f846a57e2e312
+3454,grid,Square,175.0,3,24,408,833,end,0,row+,donor transfer,fit,,,skip,clean,0,0,2.348052308143167e-11,,True,bc33fb92bf9aa7416a3f26942ab7e7f01c9dcf0d59d8d3b6f0b950df105ecfc5
+3477,grid,Square,5.0,4,15,399,833,end,90,column+,donor transfer,fit,,,skip,clean,0,0,3.7698677513020584e-11,,True,18df74386ade0836cf77eedafa8fc64c4158ff43f9112b231aa8a5cd7aa0bcbc
+3482,grid,Square,5.0,4,20,404,833,start,0,row+,donor transfer,fit,,,skip,clean,0,0,1.5730472480157687e-11,,True,d7fe516b5f2e64661aec96aa7f7cfb76a4830e972be270ea9ec1d7221f0e5727
+3483,grid,Square,5.0,4,21,405,833,end,0,row+,donor transfer,fit,,,skip,clean,0,0,2.4372753815171677e-11,,True,dd5ae893362a239517568c4f487b763f8f1d3a17a2796b0cf029ec6308b74254
+3484,grid,Square,5.0,4,22,406,833,start,90,column+,donor transfer,fit,,,skip,clean,0,0,1.5998258273697274e-11,,True,d1e383b5011557438c62d3003dcabb06994d5998f55178ffcf77245467dd35cc
+3518,grid,Square,10.0,4,23,247,513,start,270,column+,donor transfer,fit,,,skip,clean,0,0,2.20884421864298e-12,,True,c14c046c7d0069c0a7ceed4f9af98cda341f125bb1f3afbc9d6707151fdca26b
+3534,grid,Square,15.0,4,6,166,385,start,0,row+,donor transfer,fit,,,skip,clean,0,0,1.5958345755962e-12,,True,0de153f38f271ca9357ca3d51ce5738dffca42180f989b071842de858ad9a88d
+4534,grid,Square,165.0,4,16,176,385,start,180,row+,donor transfer,fit,,,skip,clean,0,0,2.6130209107577684e-12,,True,55daf4047cda85b3e976ae8bdd1169d76e20f582d7303243b680d2968e8945eb
+4542,grid,Square,165.0,4,24,184,385,start,180,row+,donor transfer,fit,,,skip,clean,0,0,2.762207129691774e-12,,True,2b656ce8a6a68ab38476a2171ed807e50787dea5ceb6bce04b6275aee7706dba
+4563,grid,Square,170.0,4,12,236,513,end,90,column+,donor transfer,fit,,,skip,clean,0,0,2.8075042290964802e-12,,True,97708c75487192b6ec5c44b7a26c76ccd2491650505485aaa44e18a275c7b4c0
+4584,grid,Square,175.0,4,0,384,833,start,90,column+,donor transfer,fit,,,skip,clean,0,0,1.4656609259589004e-12,,True,5d14f97baf638c0de6b413605590a2b2d3b5e218305513094fba29b08b6a4726
+4599,grid,Square,175.0,4,15,399,833,end,0,row+,donor transfer,fit,,,skip,clean,0,0,2.3350626987550527e-11,,True,9039cbb6515a7dd117891240ae7561911edbdd22763ae85049dd6df1584b1d18
+11219,transition,Square,15.0,4,7,199,449,start,0,row+,donor transfer,fit,,,skip,clean,0,0,2.240041485634947e-12,,True,b5846fae5cc5dbafa451480f54c3a72166cf3efa0123925d69f14e887a2ac90d
+4619,grid,Honeycomb,5.0,0.5,3,486,1009,start,0,hc-0,duplex interference,fit,,,trim,clean,0,0,2.4699603473621323e-11,,True,f10b1b64894f1b5fc91ee3dea6fbd708205cdf0c3f4e782f240871be902635bc
+4621,grid,Honeycomb,5.0,0.5,5,488,1009,start,180,hc-6,duplex interference,fit,,,trim,clean,0,0,1.7163909182826842e-11,,True,d17ff1cee26531dd75b9efab09498d1a9ca0c0574820feba6e7ca6f1fbc37b0f
+4622,grid,Honeycomb,5.0,0.5,6,489,1009,end,180,hc-0,duplex interference,fit,,,trim,clean,0,0,1.1349421402684357e-11,,True,aee18fcc074ac4c03ee4dc12460c831504a8229a4ffa28e055e8bcf6cb23eaff
+4623,grid,Honeycomb,5.0,0.5,7,490,1009,start,0,hc-0,duplex interference,fit,,,trim,clean,0,0,2.1506213476740754e-11,,True,3a5428f4f9bca8f99ed940d6c358e265d9556259be91eef297e97ebc87e5a1cd
+4624,grid,Honeycomb,5.0,0.5,8,491,1009,end,0,hc-6,duplex interference,fit,,,trim,clean,0,0,2.220040817846325e-11,,True,7bff2d9821b474af5f1f7799e0b535cea94455c1d1706e3b3f18539bb40b2482
+4625,grid,Honeycomb,5.0,0.5,9,492,1009,start,180,hc-6,duplex interference,fit,,,trim,clean,0,0,1.922945136456633e-11,,True,306623fe0bf2cd5f044bb9aed5493af3515c0974653d583a04a69754ddb64c5e
+4626,grid,Honeycomb,5.0,0.5,10,493,1009,end,180,hc-0,duplex interference,fit,,,trim,clean,0,0,1.4985734875239132e-11,,True,a36d1ee3749d815bb13378be5d3710b30b6902ea5f1d187a39b6912519eb1d3c
+4627,grid,Honeycomb,5.0,0.5,11,494,1009,start,0,hc-0,duplex interference,fit,,,trim,clean,0,0,2.21642704190117e-11,,True,0722b57c0ee7fbb932bdce232f14beb82305b655eb7d9d9e71da369c08e36943
+4630,grid,Honeycomb,5.0,0.5,14,497,1009,end,180,hc-0,duplex interference,fit,,,trim,clean,0,0,1.8553242275842763e-11,,True,821aba06b4f0996a418a05279e0ae52833807512f55e60606d574612b5316e92
+4631,grid,Honeycomb,5.0,0.5,15,498,1009,start,0,hc-0,duplex interference,fit,,,trim,clean,0,0,1.2337519894600746e-11,,True,3dced0deb0611221f2472d550b154fa4221938a3aa2f3a5df85ee592252e5496
+4633,grid,Honeycomb,5.0,0.5,17,500,1009,start,180,hc-6,duplex interference,fit,,,trim,clean,0,0,1.485964129521733e-11,,True,d278c23c535fb489893f94a301962ec08afc2aed3f219bdf18eac946eb9deef6
+4634,grid,Honeycomb,5.0,0.5,18,501,1009,end,180,hc-0,duplex interference,fit,,,trim,clean,0,0,1.1009859690602752e-11,,True,d27f426196e2f81c1e2503527d2572d7da71c41e0a5dd98c0d4dcad836a0dbb5
+4635,grid,Honeycomb,5.0,0.5,19,502,1009,start,0,hc-0,duplex interference,fit,,,trim,clean,0,0,1.6895540522199326e-11,,True,78eb2d9dcb9915bacea022a265b75bda4765fdda5ee2c8023cf66db10510b44f
+4636,grid,Honeycomb,5.0,0.5,20,503,1009,end,0,hc-6,duplex interference,fit,,,trim,clean,0,0,1.9929030647958257e-11,,True,99e85397eedc5d003b6e73b8b7845c3fa6b6f6e1b73a884a30ce7b01e975f964
+4681,midpoint,Honeycomb,17.5,0.5,0,189,421,end,180,hc-0,duplex interference,fit,,,trim,clean,0,0,9.641482057176631e-12,,True,74cf0ecc684ad9bbdf515d5528a5d9fdeedbd76076d2988c1719d375613f3e97
+5290,grid,Honeycomb,155.0,0.5,14,161,337,end,0,hc-6,duplex interference,fit,,,trim,clean,0,0,1.0816597617591128e-11,,True,ccc8cd97f1c9374f99dd0ce512b36f442a5ca09d1d3540044d2d46e65cff529c
+5319,midpoint,Honeycomb,162.5,0.5,19,208,421,end,0,hc-6,duplex interference,fit,,,trim,clean,0,0,9.081263518950777e-12,,True,48d4bb9d21a732b78e6e78bc95c041ec6cec309320bef6217d3a9700b7b72976
+5364,grid,Honeycomb,175.0,0.5,0,483,1009,end,180,hc-0,duplex interference,fit,,,trim,clean,0,0,2.5683760673800293e-11,,True,b4f0e8105f2689a9ed2c97870a9fd60b5a1de5be61eefd2b960134f523975c67
+5365,grid,Honeycomb,175.0,0.5,1,484,1009,start,0,hc-0,duplex interference,fit,,,trim,clean,0,0,1.3604839477210362e-11,,True,c193f33f4ef5b9bf9211cc2d431ade80e2a6c5ebf9cc8d7d9ab0fdfda84d4101
+5366,grid,Honeycomb,175.0,0.5,2,485,1009,end,0,hc-6,duplex interference,fit,,,trim,clean,0,0,1.826783169178725e-11,,True,5327b2df3db7bdb72147f461dd6cf546d95d538b9851848455c7e7cb4e84e271
+5367,grid,Honeycomb,175.0,0.5,3,486,1009,start,180,hc-6,duplex interference,fit,,,trim,clean,0,0,1.224656487330833e-11,,True,8faf1c4a8a0b0a15ff632249fa1bc97b34a91b4658c0bc9ce341ab7ed73d7845
+5370,grid,Honeycomb,175.0,0.5,6,489,1009,end,0,hc-6,duplex interference,fit,,,trim,clean,0,0,1.976460661801127e-11,,True,790c44e218f98911eab3ba7cef76d812d3aa66a0e496289ae3183c4feaa78cf3
+5371,grid,Honeycomb,175.0,0.5,7,490,1009,start,180,hc-6,duplex interference,fit,,,trim,clean,0,0,1.2976425489696908e-11,,True,22a9bd5792d41feda7c80c41b9a6dcc02b362b01ccb3578e0e9d02d1f59c3df4
+5372,grid,Honeycomb,175.0,0.5,8,491,1009,end,180,hc-0,duplex interference,fit,,,trim,clean,0,0,1.6035478500597833e-11,,True,f4c219641fd18b9d0d6d78cfb50f034d00bf194ce30d2d481692dbe5e4f0cdd7
+5373,grid,Honeycomb,175.0,0.5,9,492,1009,start,0,hc-0,duplex interference,fit,,,trim,clean,0,0,1.6863593854665737e-11,,True,df13fc0579f5d2deb98e42c4172dda3117ed8aa81f7f66efa8ded3770cddb3c8
+5374,grid,Honeycomb,175.0,0.5,10,493,1009,end,0,hc-6,duplex interference,fit,,,trim,clean,0,0,1.9538676232500052e-11,,True,19e7cf794dd6045915e4cb52687362f37bfab2599d4d4314085135ed2e21cb08
+5375,grid,Honeycomb,175.0,0.5,11,494,1009,start,180,hc-6,duplex interference,fit,,,trim,clean,0,0,2.042474522845339e-11,,True,593faf688a48859f1e3b325c9f1b908ea9e60ce8890a6d1b7bde562b45b3bca8
+5377,grid,Honeycomb,175.0,0.5,13,496,1009,start,0,hc-0,duplex interference,fit,,,trim,clean,0,0,1.9366841463863693e-11,,True,346074ddda0c0d17a0339cf97184a6665a212b7ef088ed0ec43c727600fba50c
+5378,grid,Honeycomb,175.0,0.5,14,497,1009,end,0,hc-6,duplex interference,fit,,,trim,clean,0,0,2.070768556627911e-11,,True,3feab9f938ca5c592e7315d35a502f0c7f00ce7455f1da03accc35374c4c76ae
+5382,grid,Honeycomb,175.0,0.5,18,501,1009,end,0,hc-6,duplex interference,fit,,,trim,clean,0,0,1.4507006707020764e-11,,True,2145af23161b100a49dff7ed4ffa18c308faea5b5ebe3eb50ff2cfc6943360e0
+5383,grid,Honeycomb,175.0,0.5,19,502,1009,start,180,hc-6,duplex interference,fit,,,trim,clean,0,0,1.605079957833766e-11,,True,5c05d681b3e3d9f71af50f6e395b635ebd1bd6b17293c7da4c94e2082d5c0a5d
+5384,grid,Honeycomb,175.0,0.5,20,503,1009,end,180,hc-0,duplex interference,fit,,,trim,clean,0,0,1.570168994824428e-11,,True,a3a831e1fb5ca180236ccf849caf3198f0c9a75c8d7d7eb374ee85c9e930d278
+6155,grid,Honeycomb,5.0,1.5,1,484,1009,start,0,hc-0,duplex interference,fit,,,trim,clean,0,0,8.431422227062058e-12,,True,9ec9ddc7217684afdccf2ba232789f3969415f523b47c03649fd101f63e2a950
+6158,grid,Honeycomb,5.0,1.5,4,487,1009,end,180,hc-0,duplex interference,fit,,,trim,clean,0,0,1.377534197821717e-11,,True,9e4a869c878ba0742e3ce773cc5c7cc8c723373e79a32be5590b63f42eebfb06
+6159,grid,Honeycomb,5.0,1.5,5,488,1009,start,0,hc-0,duplex interference,fit,,,trim,clean,0,0,9.488354546505207e-12,,True,8dbfb61a408a137cf3c24fbbae8f979958338dacf938ba11624a280d788cbcbd
+6161,grid,Honeycomb,5.0,1.5,7,490,1009,start,180,hc-6,duplex interference,fit,,,trim,clean,0,0,2.309319402371557e-11,,True,1e1a1db48730045074ecc2a22dff54540d3144565f142453c96c02aa0cfbb075
+6170,grid,Honeycomb,5.0,1.5,16,499,1009,end,180,hc-0,duplex interference,fit,,,trim,clean,0,0,9.072631534934317e-12,,True,8de7d3005186163d40751cb88937f695a5344fe85cdbb1c2ff31641ad875885d
+6171,grid,Honeycomb,5.0,1.5,17,500,1009,start,0,hc-0,duplex interference,fit,,,trim,clean,0,0,1.1859763171528925e-11,,True,0b9af4f155c1a5238aca7112017541d6b4b3b1006eb178b1a0e4d58ea55f0ee0
+6173,grid,Honeycomb,5.0,1.5,19,502,1009,start,180,hc-6,duplex interference,fit,,,trim,clean,0,0,2.09477712953543e-11,,True,a196899c869857261df58d7ab0e51f0e927cfd006876da283266cf4272509d6c
+6281,grid,Honeycomb,30.0,1.5,17,143,295,end,180,hc-0,duplex interference,fit,,,trim,clean,0,0,3.3116009934275326e-12,,True,4de4e45be7ae3cc9ab961c260bc774958c3eb398d40868c8a0c0ba7e7edaa6c0
+6902,grid,Honeycomb,175.0,1.5,0,483,1009,end,0,hc-6,duplex interference,fit,,,trim,clean,0,0,1.6429080318403066e-11,,True,fa2055ff4c253099bfcde2cdebc7e755eaead2fce8a6140d3230308f1f1d293a
+6903,grid,Honeycomb,175.0,1.5,1,484,1009,start,180,hc-6,duplex interference,fit,,,trim,clean,0,0,2.2153112677614217e-11,,True,bc63847a90f1909a83961c209b1ff158d6120a4ee37c37543ccdfbd039a7ae1b
+6907,grid,Honeycomb,175.0,1.5,5,488,1009,start,180,hc-6,duplex interference,fit,,,trim,clean,0,0,1.3297862810901506e-11,,True,c199df22c984ecf29c5ebe1ad793eb5e062b1950b8a4d20ee402ca7c649fdd7e
+6912,grid,Honeycomb,175.0,1.5,10,493,1009,end,180,hc-0,duplex interference,fit,,,trim,clean,0,0,5.051270512979045e-11,,True,e7d8704b74aaff3a1fb53f16b5f7ff7ee88dcdec396b577837691771aee32981
+6914,grid,Honeycomb,175.0,1.5,12,495,1009,end,0,hc-6,duplex interference,fit,,,trim,clean,0,0,3.889272237600494e-11,,True,34a65161e12d695a4aeb7aeb964c190628075c9721ff1ae201b88acd4e5154f7
+6915,grid,Honeycomb,175.0,1.5,13,496,1009,start,180,hc-6,duplex interference,fit,,,trim,clean,0,0,1.5204087988607284e-11,,True,20aced33117533f5caeb68bbbe0a8a31095d3a4b0a63ca21fa6a3a289298697e
+6918,grid,Honeycomb,175.0,1.5,16,499,1009,end,0,hc-6,duplex interference,fit,,,trim,clean,0,0,9.568040804097677e-12,,True,b6d33d5f6ef3334b696578d41a51ee650316fdd7bbb6d5aabde40e4893258805
+7701,grid,Honeycomb,5.0,2.5,9,492,1009,start,180,hc-6,duplex interference,fit,,,trim,clean,0,0,7.58459961502922e-12,,True,69872eddf2cc3a4f99a14f60fa3d992f74470d06cd1e0196090ca9a0af9a9ca4
+8395,midpoint,Honeycomb,162.5,2.5,0,189,421,start,180,hc-6,duplex interference,fit,,,trim,clean,0,0,8.695905107103385e-12,,True,0b46beac2083fda42a9ccf00e9034e6bb315189225ee05b7a33d994e91952ddc
+8442,grid,Honeycomb,175.0,2.5,2,485,1009,end,0,hc-6,duplex interference,fit,,,trim,clean,0,0,9.953288193642607e-12,,True,c85f89b830c3e698e36d9099fe749debd8a05f970e471675e3d899a3834b7f40
+9325,grid,Honeycomb,25.0,3.5,7,154,337,start,180,hc-6,duplex interference,fit,,,trim,clean,0,0,2.772504448245172e-12,,True,a3730350d7054e91ecb5d843dc0d4d0f19b62a974e8e168f6a64dc4c97d824af
+11503,scale,Honeycomb,23.3,1.5,13,181,379,end,180,hc-0,duplex interference,fit,,,trim,clean,0,0,7.262135337526843e-12,,True,1f8551991085ad3b28079d86b5dbdccde365abeb99e35c338b8890fe14ed6f59
+4598,grid,Square,175.0,4,14,398,833,start,0,row+,paired,contact,4,0,fast,contact,4,0,5.080463827411563e-12,,True,1cd0c218f94f731c12d6aeb3346ce299300c7bf1b08839fc9a72a18b2b51d9de
+9238,grid,Honeycomb,5.0,3.5,8,491,1009,end,180,hc-0,paired,contact,0,16,fast,contact,0,16,6.1930183203884326e-12,,True,90cef346dc3bcf3b49e8f0b7162b8f718d467e3388bd50fe4d1de7692c753bc0
+9290,grid,Honeycomb,15.0,3.5,16,226,463,end,0,hc-6,paired,contact,8,12,fast,contact,8,12,1.488745238198419e-11,,True,5cc7c50ae751d3b194db9e8dbf86bd757d03280ba8ee1dc75bd22e59907e04a8
+72,grid,Square,15.0,1,6,166,385,end,180,row+,insert,contact,1,8,extras,clean,0,0,7.536998802848416e-12,,True,3ebdf429b6264a1a187649d87158418115010e3090468fa484cd39e910c8d51d
+84,grid,Square,15.0,1,18,178,385,end,0,row+,insert,contact,1,3,extras,clean,0,0,9.789891119993399e-12,,True,0cfeb9271e5c7cffbe57be3f2a80e7315848106a40d96cda262d7389bfaf026e
+109,grid,Square,20.0,1,10,138,321,start,180,row+,insert,contact,0,3,extras,clean,0,0,4.770600581238682e-12,,True,d488457d0055f732b0a105245fc560c45a7a72598ebb326f8cb66b9372a8ecbf
+999,grid,Square,155.0,1,9,137,321,start,180,row+,insert,contact,0,1,extras,clean,0,0,6.6089633765642475e-12,,True,872d49467d89b53ca27104a3aa260e9f9b456dc938378899933c5b268d20c824
+1052,grid,Square,160.0,1,29,157,321,end,90,column+,insert,contact,1,0,extras,clean,0,0,5.551226145428245e-12,,True,9849ea11634dbac96279999ba8c05308e10509585b8048b7569a9493cc767ef9
+1065,grid,Square,165.0,1,9,169,385,start,90,column+,insert,contact,0,2,extras,clean,0,0,1.0393352845028403e-11,,True,106ff453a33673a936861cb3c6e1de02f4e4be46312fbb2ad7747137be9d67e5
+1072,grid,Square,165.0,1,16,176,385,end,0,row+,insert,contact,2,5,extras,clean,0,0,6.720346501509766e-12,,True,099f0eaa7fe0c148d25ef76a27fd3a031027eea0c06e2bab836181cd621ba302
+1231,grid,Square,15.0,2,11,171,385,end,90,column+,insert,contact,0,2,extras,clean,0,0,5.536404668049499e-12,,True,b4de76c917b30e25fb86ec812fb6f56affcf51fa61f3c9e37a62a01ab59e0712
+2214,grid,Square,165.0,2,4,164,385,start,270,column+,insert,contact,0,3,extras,clean,0,0,1.15073783835129e-11,,True,0d2da599a16e013238a48e9b4294785195f220ec50f11b46f538f75a6fe4729a
+2268,grid,Square,170.0,2,25,249,513,start,270,column+,insert,contact,0,4,extras,clean,0,0,1.4698575689919835e-11,,True,6e444fcae54fceb2f2b4480a583b30ed7aad4ad5d2488fe0f2b59796af899c1a
+2356,grid,Square,10.0,3,15,239,513,end,180,row+,insert,contact,0,6,extras,clean,0,0,6.199624147384952e-12,,True,a57f0e69b0029feb9b77d333696b0ef9f1a0fbd2bd303b37cb79ffb196413ac0
+2373,midpoint,Square,12.5,3,6,198,449,start,180,row+,insert,contact,0,1,extras,clean,0,0,5.135808445189127e-12,,True,f8bc19572922e31799f27c6f7d5fb7c51542091dea80deb71b3080644156c188
+3321,grid,Square,155.0,3,23,151,321,start,180,row+,insert,contact,2,3,extras,clean,0,0,6.518063866423063e-12,,True,790025273e28d273ce79a6b8424eda26a8a6025e62ec8266d0b379f83c74cf81
+3345,grid,Square,160.0,3,14,142,321,start,270,column+,insert,contact,0,2,extras,clean,0,0,8.571948706403987e-12,,True,f5333506a5e7a2791ddce594a60ac04a4e7e862bd03c8d573e8496ae8ce0783b
+3363,midpoint,Square,162.5,3,28,188,385,start,180,row+,insert,contact,1,1,extras,clean,0,0,1.0629497282366174e-11,,True,b372908a7bd0b7857bc6e1a823e2c69e2cc23859c39c88aa10443a3aa33f79e4
+3394,grid,Square,165.0,3,30,190,385,end,0,row+,insert,contact,1,0,extras,clean,0,0,1.5753426341191812e-11,,True,70a92f9de2f6baeb07ea1eece90667b7bc55c3f50c21e93e4cd0ea3585859612
+3408,grid,Square,170.0,3,11,235,513,end,0,row+,insert,contact,0,1,extras,clean,0,0,5.970768324203846e-11,,True,564ed753dbe459cda494bfae183671a2221c3a06dc21d908c51cc134c83493a3
+3415,grid,Square,170.0,3,18,242,513,start,0,row+,insert,contact,0,3,extras,clean,0,0,9.875211759435842e-12,,True,4808ca6c3498ab2148ea09c4c42646dc3e033b29b824d152a9f645b9adbce7b1
+4683,grid,Honeycomb,20.0,0.5,1,169,379,end,180,hc-0,insert,contact,0,1,extras,clean,0,0,9.358708252804604e-12,,True,f1cbb376afcad86c9b1d788b296fc4d33f2dafd714fd73bbcb3fd96009b3a049
+5272,grid,Honeycomb,150.0,0.5,18,144,295,start,180,hc-6,insert,contact,0,1,extras,clean,0,0,6.062622626146208e-12,,True,935682b0157fa572c5f4f946372463c99647ec8255eaad1a542ff6ef4d01621f
+5297,midpoint,Honeycomb,157.5,0.5,14,161,337,end,0,hc-6,insert,contact,3,2,extras,clean,0,0,1.1917244968628893e-11,,True,c07d0100e17763f5b8ae9cda7097a97bb52465683bf28fed6c4ceab8938bad48
+5308,grid,Honeycomb,160.0,0.5,10,178,379,start,0,hc-0,insert,contact,4,0,extras,contact,4,0,6.846856415165803e-12,,True,d49860901cce08f9346cb2b706496b5102dfb13a17d0ad148ad017fee362a89d
+5491,grid,Honeycomb,25.0,1.0,18,165,337,start,0,hc-0,insert,contact,3,2,extras,clean,0,0,4.5641268542340185e-12,,True,cbaad09d4c4b20dfa497c2f3adefe6fbe0b5e4ff51a7af7a7a31293155b2f68d
+6046,grid,Honeycomb,155.0,1.0,1,148,337,end,0,hc-6,insert,contact,0,3,extras,clean,0,0,1.4596712727410477e-11,,True,333e13b7b4d353996f7acadaa7c53ce2b0a2fd7ae112a4528874503b30941373
+6051,grid,Honeycomb,155.0,1.0,6,153,337,start,180,hc-6,insert,contact,1,1,extras,contact,1,1,1.3354511940733005e-11,,True,7e32da66ab97a733a6418c0d1f43992bea5f1b79d485b7cdd3885d60555dffa5
+6088,midpoint,Honeycomb,162.5,1.0,9,198,421,start,0,hc-0,insert closure,fit,,,extras,clean,0,0,1.1188161508357553e-11,,True,96766083647b0a81f3ffcc7be7715abc167131e165da3ca38acd8101e77fcc70
+6239,grid,Honeycomb,20.0,1.5,19,187,379,end,180,hc-0,insert,contact,0,2,extras,clean,0,0,8.203493440106513e-12,,True,d0e5a6ef9040739a88a405e185de32b88d78a2075cfa054d38dd7eb870f712ed
+6814,grid,Honeycomb,155.0,1.5,0,147,337,end,0,hc-6,insert,contact,1,2,extras,clean,0,0,6.94358459618627e-12,,True,d1f53a40c569ece35fedbb29d6e9d3744759762405dd47784c1e35248d493cb6
+7014,grid,Honeycomb,25.0,2.0,3,150,337,end,180,hc-0,insert,contact,0,1,extras,clean,0,0,4.260897190633273e-12,,True,2e303883f3fd853695c667d945493a3990cd15d7849221f1b8fd86005a84bd73
+7582,midpoint,Honeycomb,152.5,2.0,0,147,337,end,180,hc-0,insert,contact,0,1,extras,clean,0,0,7.120526390735904e-12,,True,822f9aba3b07dc4676d5aa4e84cd44a47a7ddc5855f6e90919e9d6c66422d319
+7588,grid,Honeycomb,155.0,2.0,5,152,337,end,180,hc-0,insert,contact,0,1,extras,clean,0,0,1.3667789122706608e-11,,True,31ef30595c277036e0ea6689a7db6f851064d6d9a7244fce25b1b0801c2e46d1
+8538,grid,Honeycomb,20.0,3.0,11,179,379,start,180,hc-6,insert,contact,0,1,extras,clean,0,0,6.559475185241581e-12,,True,36e36aeaeb7381fbfe369f4f58235e7ae997d148b6c8f89ba7e0a1b305857a92
+8591,grid,Honeycomb,30.0,3.0,20,146,295,end,0,hc-6,insert,contact,0,2,extras,clean,0,0,5.184991325180022e-12,,True,b446939322963a39d6c3315f89cf456b33bac4df9491771cad1ffa0c8c121c53
+9164,midpoint,Honeycomb,162.5,3.0,11,200,421,start,180,hc-6,insert,contact,0,8,extras,contact,0,2,6.188549672714316e-12,,True,1fcc148a42e534a041419b459b5f23f158ce857e288b7f039e85bab2950ad15f
+10998,scale,Square,90.0,3,26,154,321,start,270,column+,insert,contact,0,2,extras,contact,0,2,5.758005183764681e-12,,True,3b77643eba7e9ce60055010859ec2f6772c72498037c234dfddde1cee796f3f2
+11508,scale,Honeycomb,156.7,2.0,7,175,379,start,180,hc-6,insert,contact,0,5,extras,clean,0,0,1.3323342429316654e-11,,True,209d0440f8a326b21110db96a975f9bb7dc0542862bb6db7041f47dc3a783cc1
+11517,scale,Honeycomb,156.7,3.5,10,178,379,end,0,hc-6,insert,contact,0,1,extras,clean,0,0,2.0771273590014516e-11,,True,45466b27f3eab55a365131b0361f5fbce349cae644c9b0361bde4688ccd9e778
+11530,scale,Honeycomb,23.3,1.0,14,224,463,start,180,hc-6,insert,contact,0,1,extras,clean,0,0,1.794075998873268e-11,,True,0389ab2ace4083f2437179ebc51e65a532a766188aba499e8c6fedd100f13efe
+11532,scale,Honeycomb,156.7,1.0,7,217,463,start,0,hc-0,insert,contact,0,1,extras,clean,0,0,1.592151410712006e-11,,True,bbc5e129903d11d0f5a11d10ab0846e6bd69222c026c9f2763b729c49a9905a0
+11535,scale,Honeycomb,156.7,1.5,8,218,463,end,0,hc-6,insert,contact,0,2,extras,clean,0,0,2.0111107223996783e-11,,True,c0ac0e1f8c5374a528b29c29a22f6a6c57c646c42a7fa1eec29e9528c939c319
+11622,scale,Honeycomb,156.7,3.0,15,267,547,start,0,hc-0,insert,contact,1,8,extras,clean,0,0,2.7602586882835567e-11,,True,686103c5be5b471a47ef08ee40e49d6875c2a18b4c4320d94304643dd31f3e8f
+1117,grid,Square,170.0,1,28,252,513,start,0,row+,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+2259,grid,Square,170.0,2,16,240,513,end,180,row+,paired closure,fit,,,ports,clean,0,0,5.7233107142451445e-11,,True,03161501f2ea2ce57a542342214bdbe1f598764a846f444bc3e4abf64ca9e8a6
+2299,grid,Square,175.0,2,23,407,833,end,270,column+,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+2303,grid,Square,175.0,2,27,411,833,end,90,column+,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+2309,grid,Square,5.0,3,1,385,833,start,180,row+,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+4598,grid,Square,175.0,4,14,398,833,start,0,row+,paired,contact,4,0,ports,clean,0,0,2.3151758288264546e-12,,True,f773fd516e062df0b84df551b8ad47ce54cb0f289689c39ac7c751ca61a9ff5f
+9238,grid,Honeycomb,5.0,3.5,8,491,1009,end,180,hc-0,paired,contact,0,16,ports,clean,0,0,6.24122975523278e-12,,True,5f191d9da18311b6a11464e8c89ecf748d1b2290ac19861f658f8daacbc04b61
+9290,grid,Honeycomb,15.0,3.5,16,226,463,end,0,hc-6,paired,contact,8,12,ports,clean,0,0,1.488745238198419e-11,,True,c4b9b35ee6eac9f8c0384c7101396a62b516650eb527e9f0c00b6b3640a97fd1
+10042,midpoint,Honeycomb,12.5,4.0,9,240,505,start,0,hc-0,paired closure,fit,,,ports,clean,0,0,4.3632319979280965e-12,,True,0228257f2ed2054dffe573227da3ad3536440336840b6834d0271a2a9b052fd3
+10736,grid,Honeycomb,170.0,4.0,11,284,589,start,180,hc-6,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11017,short,Square,90.0,1,26,26,97,start,0,row+,paired closure,fit,,,ports,clean,0,0,2.2996049509060867e-12,,True,eb78f6d58bba62027b3b2b7845a2a400ca882dcfbbbfc1bde2dbd10971f1bca9
+11064,short,Square,90.0,2,24,24,97,start,0,row+,paired closure,fit,,,ports,clean,0,0,1.6930901125533637e-12,,True,a1b9c4e340089a1f5ff23b8ca0d653743c65e82e85f4cde6a93a8329ac4d4401
+11065,short,Square,90.0,2,25,25,97,start,0,row+,paired closure,fit,,,ports,clean,0,0,2.9042879212681783e-12,,True,633d367c2fe33868ec9b4f178c39e8111a802c61ff65a63751c76f79dc3f8693
+11112,short,Square,90.0,2,8,72,97,start,0,row+,paired closure,fit,,,ports,clean,0,0,1.6048273820956638e-12,,True,37444f6e1dd345971579000e621b623d8e25980c945f9394dbfbd5ae393c70c3
+11113,short,Square,90.0,3,24,24,97,start,0,row+,paired closure,fit,,,ports,clean,0,0,3.033184814427159e-12,,True,c7dcc5b351222006de1bc8dd298f46ddefd827b2db518df8ff3518e7136dfe29
+11114,short,Square,90.0,3,25,25,97,start,0,row+,paired closure,fit,,,ports,clean,0,0,9.755807273137407e-13,,True,16eedc30476a345843558cec0a6416dc35bb5b0df004a2765a30302a7be0e193
+11161,short,Square,90.0,3,8,72,97,start,0,row+,paired closure,fit,,,ports,clean,0,0,1.7312817846004691e-12,,True,14e68903b2e03c6dc66a3bdf0e637a5cfd0f3c13e2607cd0eff54cd396879dde
+11162,short,Square,90.0,4,24,24,97,start,0,row+,paired closure,fit,,,ports,clean,0,0,1.7331969193179475e-12,,True,57ce05c910d16704c96c1f37a2c8258c1cfee0fd7fe9513a777138688dfce391
+11163,short,Square,90.0,4,25,25,97,start,0,row+,paired closure,fit,,,ports,clean,0,0,1.3666845433135677e-12,,True,28f90823b84af79e9a4f34df712b271d3ca7630ccaa496da4695fb339fc8e0f3
+11714,short,Honeycomb,90.0,1.0,15,36,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11715,short,Honeycomb,90.0,1.0,16,37,97,start,0,hc-0,paired closure,fit,,,ports,clean,0,0,1.4977463713705674e-12,,True,e4edf89dfc8f2f97e36b519693b3978617c4bdbc9fcaf1988d13f5b3a201c275
+11737,short,Honeycomb,90.0,1.0,17,59,97,start,0,hc-0,paired closure,fit,,,ports,clean,0,0,1.4205026044322722e-12,,True,96a4d480597ac31b68ebff5e0a0d68982868cfe18dd920108d42d2b002620fbd
+11738,short,Honeycomb,90.0,1.0,18,60,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11756,short,Honeycomb,90.0,1.5,8,29,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11757,short,Honeycomb,90.0,1.5,9,30,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11758,short,Honeycomb,90.0,1.5,10,31,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11759,short,Honeycomb,90.0,1.5,11,32,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11760,short,Honeycomb,90.0,1.5,12,33,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11761,short,Honeycomb,90.0,1.5,13,34,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11762,short,Honeycomb,90.0,1.5,14,35,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11763,short,Honeycomb,90.0,1.5,15,36,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11764,short,Honeycomb,90.0,1.5,16,37,97,start,0,hc-0,paired closure,fit,,,ports,clean,0,0,2.369743290486781e-12,,True,e52966f9435203feb9b36dfe8561fd47db3f78cec4c417be20e3e8a62c5fc779
+11787,short,Honeycomb,90.0,1.5,18,60,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11788,short,Honeycomb,90.0,1.5,19,61,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11789,short,Honeycomb,90.0,1.5,20,62,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11790,short,Honeycomb,90.0,1.5,0,63,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11791,short,Honeycomb,90.0,1.5,1,64,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11792,short,Honeycomb,90.0,1.5,2,65,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11793,short,Honeycomb,90.0,1.5,3,66,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11794,short,Honeycomb,90.0,1.5,4,67,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11802,short,Honeycomb,90.0,2.0,5,26,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11803,short,Honeycomb,90.0,2.0,6,27,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11804,short,Honeycomb,90.0,2.0,7,28,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11805,short,Honeycomb,90.0,2.0,8,29,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11806,short,Honeycomb,90.0,2.0,9,30,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11807,short,Honeycomb,90.0,2.0,10,31,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11808,short,Honeycomb,90.0,2.0,11,32,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11809,short,Honeycomb,90.0,2.0,12,33,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11810,short,Honeycomb,90.0,2.0,13,34,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11811,short,Honeycomb,90.0,2.0,14,35,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11812,short,Honeycomb,90.0,2.0,15,36,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11813,short,Honeycomb,90.0,2.0,16,37,97,start,0,hc-0,paired closure,fit,,,ports,clean,0,0,1.439431907002131e-12,,True,6ab1ac65a8ecdbb5576d0791633607dfe2d7b1002cde5dc3fb5e33349e4f560b
+11835,short,Honeycomb,90.0,2.0,17,59,97,start,0,hc-0,paired closure,fit,,,ports,clean,0,0,2.5440483053529306e-12,,True,a7ba848655eaa51f07cee6144a5394d4ead3f7a9340d7b2e0457c972d8b8a0ca
+11836,short,Honeycomb,90.0,2.0,18,60,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11837,short,Honeycomb,90.0,2.0,19,61,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11838,short,Honeycomb,90.0,2.0,20,62,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11839,short,Honeycomb,90.0,2.0,0,63,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11840,short,Honeycomb,90.0,2.0,1,64,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11841,short,Honeycomb,90.0,2.0,2,65,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11842,short,Honeycomb,90.0,2.0,3,66,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11843,short,Honeycomb,90.0,2.0,4,67,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11844,short,Honeycomb,90.0,2.0,5,68,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11845,short,Honeycomb,90.0,2.0,6,69,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11846,short,Honeycomb,90.0,2.0,7,70,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11849,short,Honeycomb,90.0,2.5,3,24,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11850,short,Honeycomb,90.0,2.5,4,25,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11851,short,Honeycomb,90.0,2.5,5,26,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11852,short,Honeycomb,90.0,2.5,6,27,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11853,short,Honeycomb,90.0,2.5,7,28,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11854,short,Honeycomb,90.0,2.5,8,29,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11855,short,Honeycomb,90.0,2.5,9,30,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11856,short,Honeycomb,90.0,2.5,10,31,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11857,short,Honeycomb,90.0,2.5,11,32,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11858,short,Honeycomb,90.0,2.5,12,33,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11859,short,Honeycomb,90.0,2.5,13,34,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11860,short,Honeycomb,90.0,2.5,14,35,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11861,short,Honeycomb,90.0,2.5,15,36,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11862,short,Honeycomb,90.0,2.5,16,37,97,start,0,hc-0,paired closure,fit,,,ports,clean,0,0,2.0637103137488566e-12,,True,8b31c297da0ecd5c391696f45903983742073353b84f713056fb3870bc681dc3
+11885,short,Honeycomb,90.0,2.5,18,60,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11886,short,Honeycomb,90.0,2.5,19,61,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11887,short,Honeycomb,90.0,2.5,20,62,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11888,short,Honeycomb,90.0,2.5,0,63,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11889,short,Honeycomb,90.0,2.5,1,64,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11890,short,Honeycomb,90.0,2.5,2,65,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11891,short,Honeycomb,90.0,2.5,3,66,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11892,short,Honeycomb,90.0,2.5,4,67,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11893,short,Honeycomb,90.0,2.5,5,68,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11894,short,Honeycomb,90.0,2.5,6,69,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11895,short,Honeycomb,90.0,2.5,7,70,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11896,short,Honeycomb,90.0,2.5,8,71,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11897,short,Honeycomb,90.0,2.5,9,72,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11898,short,Honeycomb,90.0,3.0,3,24,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11899,short,Honeycomb,90.0,3.0,4,25,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11900,short,Honeycomb,90.0,3.0,5,26,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11901,short,Honeycomb,90.0,3.0,6,27,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11902,short,Honeycomb,90.0,3.0,7,28,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11903,short,Honeycomb,90.0,3.0,8,29,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11904,short,Honeycomb,90.0,3.0,9,30,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11905,short,Honeycomb,90.0,3.0,10,31,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11906,short,Honeycomb,90.0,3.0,11,32,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11907,short,Honeycomb,90.0,3.0,12,33,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11908,short,Honeycomb,90.0,3.0,13,34,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11909,short,Honeycomb,90.0,3.0,14,35,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11910,short,Honeycomb,90.0,3.0,15,36,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11911,short,Honeycomb,90.0,3.0,16,37,97,start,0,hc-0,paired closure,fit,,,ports,clean,0,0,1.3794243525211414e-12,,True,755cf1e41af9b6c0b6a21cd7434df4a39a2ecca952d551e4de70eb7d3a7d90f7
+11934,short,Honeycomb,90.0,3.0,18,60,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11935,short,Honeycomb,90.0,3.0,19,61,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11936,short,Honeycomb,90.0,3.0,20,62,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11937,short,Honeycomb,90.0,3.0,0,63,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11938,short,Honeycomb,90.0,3.0,1,64,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11939,short,Honeycomb,90.0,3.0,2,65,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11940,short,Honeycomb,90.0,3.0,3,66,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11941,short,Honeycomb,90.0,3.0,4,67,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11942,short,Honeycomb,90.0,3.0,5,68,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11943,short,Honeycomb,90.0,3.0,6,69,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11944,short,Honeycomb,90.0,3.0,7,70,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11945,short,Honeycomb,90.0,3.0,8,71,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11946,short,Honeycomb,90.0,3.0,9,72,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11947,short,Honeycomb,90.0,3.5,3,24,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11948,short,Honeycomb,90.0,3.5,4,25,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11949,short,Honeycomb,90.0,3.5,5,26,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11950,short,Honeycomb,90.0,3.5,6,27,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11951,short,Honeycomb,90.0,3.5,7,28,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11952,short,Honeycomb,90.0,3.5,8,29,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11953,short,Honeycomb,90.0,3.5,9,30,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11954,short,Honeycomb,90.0,3.5,10,31,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11955,short,Honeycomb,90.0,3.5,11,32,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11956,short,Honeycomb,90.0,3.5,12,33,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11957,short,Honeycomb,90.0,3.5,13,34,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11958,short,Honeycomb,90.0,3.5,14,35,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11959,short,Honeycomb,90.0,3.5,15,36,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11982,short,Honeycomb,90.0,3.5,17,59,97,start,0,hc-0,paired closure,fit,,,ports,clean,0,0,9.746092821671937e-13,,True,79c0e8573d4e64e7b36374a71bdb050b23ed678de6ccc0ecd3a5ab7cf9ac09b1
+11983,short,Honeycomb,90.0,3.5,18,60,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11984,short,Honeycomb,90.0,3.5,19,61,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11985,short,Honeycomb,90.0,3.5,20,62,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11986,short,Honeycomb,90.0,3.5,0,63,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11987,short,Honeycomb,90.0,3.5,1,64,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11988,short,Honeycomb,90.0,3.5,2,65,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11989,short,Honeycomb,90.0,3.5,3,66,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11990,short,Honeycomb,90.0,3.5,4,67,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11991,short,Honeycomb,90.0,3.5,5,68,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11992,short,Honeycomb,90.0,3.5,6,69,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11993,short,Honeycomb,90.0,3.5,7,70,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11994,short,Honeycomb,90.0,3.5,8,71,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11995,short,Honeycomb,90.0,3.5,9,72,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11996,short,Honeycomb,90.0,4.0,3,24,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11997,short,Honeycomb,90.0,4.0,4,25,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11998,short,Honeycomb,90.0,4.0,5,26,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+11999,short,Honeycomb,90.0,4.0,6,27,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+12000,short,Honeycomb,90.0,4.0,7,28,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+12001,short,Honeycomb,90.0,4.0,8,29,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+12002,short,Honeycomb,90.0,4.0,9,30,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+12003,short,Honeycomb,90.0,4.0,10,31,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+12004,short,Honeycomb,90.0,4.0,11,32,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+12005,short,Honeycomb,90.0,4.0,12,33,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+12006,short,Honeycomb,90.0,4.0,13,34,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+12007,short,Honeycomb,90.0,4.0,14,35,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+12008,short,Honeycomb,90.0,4.0,15,36,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+12032,short,Honeycomb,90.0,4.0,18,60,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+12033,short,Honeycomb,90.0,4.0,19,61,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+12034,short,Honeycomb,90.0,4.0,20,62,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+12035,short,Honeycomb,90.0,4.0,0,63,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+12036,short,Honeycomb,90.0,4.0,1,64,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+12037,short,Honeycomb,90.0,4.0,2,65,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+12038,short,Honeycomb,90.0,4.0,3,66,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+12039,short,Honeycomb,90.0,4.0,4,67,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+12040,short,Honeycomb,90.0,4.0,5,68,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+12041,short,Honeycomb,90.0,4.0,6,69,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+12042,short,Honeycomb,90.0,4.0,7,70,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+12043,short,Honeycomb,90.0,4.0,8,71,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+12044,short,Honeycomb,90.0,4.0,9,72,97,start,0,hc-0,paired closure,fit,,,ports,fit,,,,No closed bridge fits this T. Move the attachment or lengthen the arms.,True,
+5497,grid,Honeycomb,30.0,1.0,2,128,295,end,180,hc-0,insert length,fit,,,minimax,clean,0,0,4.706623979444657e-12,,True,6f6305adde2ce088ff5cd1328d8c316987c53e4fb3e3fb86a1f06337983278d5
+5506,grid,Honeycomb,30.0,1.0,11,137,295,start,0,hc-0,insert length,fit,,,minimax,clean,0,0,1.6733836538662672e-12,,True,2a33f46e815f706f188800eb9c63a1e195b9f27f9bb6ce556552854ea8d39c63
+5548,grid,Honeycomb,40.0,1.0,9,135,295,start,0,hc-0,insert length,fit,,,minimax,clean,0,0,3.369693413191044e-12,,True,2e0a47d9b7d2a952c4a8c3ba8b590ffd7728a09947eac31de9b84dc3f6f62e90
+5997,grid,Honeycomb,140.0,1.0,18,144,295,end,0,hc-6,insert length,fit,,,minimax,clean,0,0,6.075362435353782e-12,,True,63c9a0dde03954b2eed99524b5ea3bb2f168f291bda95912d58361fed9c74924
+6027,grid,Honeycomb,150.0,1.0,4,130,295,end,0,hc-6,insert length,fit,,,minimax,clean,0,0,5.3676507683064756e-12,,True,b2648bad0946e3714f25c751472dce2f35d0af8405aefa5ef2f32b40b2ad9051
+6039,grid,Honeycomb,150.0,1.0,16,142,295,end,0,hc-6,insert length,fit,,,minimax,clean,0,0,2.707084556519135e-12,,True,8432a1b3e5be2cfc82b75b4eec408a57b72751edffe7448e9565dd18496c37d2

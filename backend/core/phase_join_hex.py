@@ -305,6 +305,8 @@ def placements(plan, bp):
                 layer=layer,
                 blocked=plan.blocked,
                 compact=plan.compact,
+                expand_ports=plan.expand_ports,
+                recut=plan.recut,
             )
         )
     return result

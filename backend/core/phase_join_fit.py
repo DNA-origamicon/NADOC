@@ -171,6 +171,8 @@ def solve(
     layer=None,
     blocked=None,
     compact=False,
+    expand_ports=False,
+    recut=None,
 ):
     hc = hex_lane is not None
     e = engine(True) if hc else engine()
@@ -314,6 +316,35 @@ def solve(
                 order[row, 0], cuts[row, 0], q[row] = donor, cut, steps
                 pick[row] = 0
                 trace[row, 0] = 4 if clear else 3
+
+    def alternative(i, exclude=None):
+        parity = hex_lane[0] if hc else i % 2
+        options = retry_candidates(
+            e, flank.angle, parity, heights[i], reg, limits, guards[i]
+        )
+        if options is None:
+            return None
+        lookup = PairedLookup(e, flank.angle, heights[i], parity, reg, limits)
+        seen = set()
+        for row in options[1]:
+            ports = tuple(map(int, row[:2]))
+            if ports == exclude or ports in seen:
+                continue
+            seen.add(ports)
+            candidate = lookup.solve(*ports, compact=False)
+            if candidate is not None:
+                return candidate
+            if len(seen) == 16:
+                break
+        return None
+
+    if expand_ports:
+        for i in pending[pick[pending] < 0]:
+            found = alternative(i)
+            if found is None:
+                break
+            selected[i] = found
+        pending = [i for i in pending if i not in selected]
     if np.any(pick[pending] < 0):
         raise BridgeSearchError(
             "No closed bridge fits this T. Move the attachment or lengthen the arms."
@@ -350,6 +381,13 @@ def solve(
                     len(shorter.scaffold),
                 ) <= (len(fit.scaffold) + len(fit.staple), len(fit.scaffold)):
                     fits[i] = shorter
+    if recut:
+        for i in range(len(heights)):
+            key = (side, layer, hex_lane[0]) if hc else (side, i // 2, i % 2)
+            if key in recut:
+                found = alternative(i, recut[key])
+                if found is not None:
+                    fits[i] = found
     return fits
 
 

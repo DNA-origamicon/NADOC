@@ -6,7 +6,8 @@ from scipy.spatial import cKDTree
 from backend.core import phase_miter as m, phase_miter_fit as f
 from backend.core.topology_integrity import forced_edge
 
-from backend.core.phase_join_insert import chain_seed
+from backend.core.phase_join_insert import chain_seed, rebuild
+from backend.core.phase_join_retry import InsertClosureError
 from backend.core.phase_join_contacts import InsertScreen, improve, involved
 
 
@@ -81,7 +82,7 @@ def project(a, b, initial, obstacles, trial=0):
     return err, q, z
 
 
-def surroundings(design, plan):
+def surroundings(design, plan, *, include_tails=False):
     """Native contacts in the crossbar frame, including the two already fitted flanks."""
     from backend.core.phase_join import stem_pivot
 
@@ -110,6 +111,10 @@ def surroundings(design, plan):
                 center = pivot if hid in stem else int(round(plan.hinge[2] / m.RISE))
                 port_reach[hid] = max(port_reach.get(hid, 0), abs(bp - center))
     tails = m.tail_sites(design)
+    if include_tails:
+        for hid, bp, _ in tails:
+            center = pivot if hid in stem else int(round(plan.hinge[2] / m.RISE))
+            port_reach[hid] = max(port_reach.get(hid, 0), abs(bp - center) + 6)
     for s in design.strands:
         prev = None
         for dom in s.domains:
@@ -163,7 +168,7 @@ def surroundings(design, plan):
     return np.array(pts), site, edges
 
 
-def solve(design, plan):
+def solve(design, plan, *, resume=False):
     """Fit the inserts in strand order, then retry only those involved in a contact."""
     pairs = [forced_edge(k) for k in design.forced_ligations]
     x, site, edges = surroundings(design, plan)
@@ -200,7 +205,7 @@ def solve(design, plan):
             mobile[i:] = False
         obs = np.concatenate((fixed[i], y[mobile]))
         best = 1e20
-        for trial in range(8):
+        for trial in range(64 if cycle == 0 and plan.extend_closure else 8):
             err, q, z = project(a[i], b[i], initial[i, :size], obs, cycle * 8 + trial)
             if err < best:
                 best = err
@@ -209,15 +214,23 @@ def solve(design, plan):
             if err < 1e-8:
                 break
         if best >= 1e-8 and qs[i] is None:
-            raise ValueError(
+            raise InsertClosureError(
                 "A staple insert failed chemical closure. Change the attachment or depth."
             )
         if best < 1e-8:
             y[i, :size] = bestz
             qs[i] = bestq
 
-    for i in range(len(n)):
-        fit(i, 0)
+    if resume:
+        # Reconstruct the selected solution first. Earlier attempts at
+        # different registrations must not influence the obstacle set.
+        _, chains = rebuild(design, design.forced_ligations, verify=True)
+        for i, link in enumerate(design.forced_ligations):
+            y[i, : n[i]] = chains[link.id]
+            qs[i] = np.asarray(link.phase_join_steps)
+    else:
+        for i in range(len(n)):
+            fit(i, 0)
     start = len(x)
     owner = np.r_[np.full(start, -1), np.repeat(np.arange(len(n)), n)]
     for (src, dst), size in zip(pairs, n):
@@ -246,7 +259,7 @@ def solve(design, plan):
 
     best_score = float("inf")
     # Retain the best closed placement even if contacts remain advisory.
-    for cycle in range(1, 25):
+    for cycle in range(24 if resume else 1, 25):
         events, bad = defects()
 
         score = sum(map(len, events))
@@ -271,5 +284,6 @@ def solve(design, plan):
             obs = np.concatenate((fixed[i], y[mobile]))
             return project(a[i], b[i], initial[i, : n[i]], obs, seed)
 
-        improve(screen, y, mask, best_steps, best_events, trial)
+        seeds = range(256, 384) if resume else range(192, 256)
+        improve(screen, y, mask, best_steps, best_events, trial, seeds)
     return [q.tolist() for q in best_steps]

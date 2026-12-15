@@ -1,5 +1,7 @@
 # Phase-Aware Join
 
+[Production algorithms and validation](methods/README.md) · [Seven-page methods figure](methods/phase-aware-join-methods.pdf)
+
 **Terminology draft for one end-to-side join.** A fixed crossbar receives the end of a moving stem. Each side of the join has a corner. The straight portions of these same bundles meet at the **residual interface**. The two corners and the residual interface share one stem pose.
 
 [Explore depth and beam angle](explore-join.html) · [Two-page vector PDF](phase-aware-join.pdf) · [Anatomy SVG](join-anatomy.svg) · [Detail SVG](join-details.svg)

@@ -36,7 +36,7 @@ def _params(body, token, choices):
         _proof_version=1,
         table_sha256=HC_DIGEST if body.side_face.startswith("hc-") else DIGEST,
         # Versions 5–8 use the original crossbar IDs with two fixed ports.
-        phase_join_version=4
+        phase_join_version=(8 if "residual_recovery" in choices else 4)
         + _version(
             body.intersection_angle_deg,
             "staple_rotations" in choices,
@@ -62,7 +62,11 @@ def replay(design, params):
     if (
         params.get("table_sha256") != digest
         or type(version) is not int
-        or version not in (expected, expected + 4)
+        or (
+            version != expected + 8
+            if "residual_recovery" in params
+            else version not in (expected, expected + 4)
+        )
     ):
         raise ValueError("Missing or unsupported Phase-Aware Join library.")
     values = {
@@ -85,6 +89,25 @@ def replay(design, params):
         ):
             raise ValueError("Invalid honeycomb stem registration.")
         plan = replace(plan, pivot=plan.pivot + offset)
+    if "residual_recovery" in params:
+        recovery = params["residual_recovery"]
+        if not plan.hex_section or not plan.core:
+            raise ValueError("Unexpected residual recovery.")
+        if recovery == "minimax":
+            plan = replace(plan, minimax=True)
+        elif (
+            isinstance(recovery, list)
+            and recovery
+            and all(
+                isinstance(pair, list)
+                and len(pair) == 2
+                and all(type(v) is int for v in pair)
+                for pair in recovery
+            )
+        ):
+            plan = replace(plan, return_sites=tuple(map(tuple, recovery)))
+        else:
+            raise ValueError("Invalid residual recovery.")
     if plan.roll != params.get("roll_deg") or plan.shift != params.get(
         "lateral_shift", 0
     ):
@@ -103,6 +126,27 @@ def replay(design, params):
         rotations=rotations,
         split_crossbar=version <= 4,
     )
+
+
+def recorded_choices(initial, plan, records, result):
+    choices = dict(
+        roll_deg=plan.roll,
+        lateral_shift=plan.shift,
+        transfers=[fit.model_dump(mode="json") for fit in records],
+    )
+    if plan.pivot != initial.pivot:
+        choices["stem_offset"] = plan.pivot - initial.pivot
+    if plan.retry:
+        choices["retry"] = True
+    if plan.core:
+        choices["staple_rotations"] = [
+            k.phase_join_steps for k in result.forced_ligations
+        ]
+    if plan.minimax:
+        choices["residual_recovery"] = "minimax"
+    elif plan.return_sites:
+        choices["residual_recovery"] = [list(pair) for pair in plan.return_sites]
+    return choices
 
 
 def preview(body):
@@ -129,19 +173,7 @@ def preview(body):
             )
         token = join_preview_token(design, body)
         plan, records, result, report = search(design, body, token[:14], initial)
-        choices = dict(
-            roll_deg=plan.roll,
-            lateral_shift=plan.shift,
-            transfers=[fit.model_dump(mode="json") for fit in records],
-        )
-        if plan.pivot != initial.pivot:
-            choices["stem_offset"] = plan.pivot - initial.pivot
-        if plan.retry:
-            choices["retry"] = True
-        if plan.core:
-            choices["staple_rotations"] = [
-                k.phase_join_steps for k in result.forced_ligations
-            ]
+        choices = recorded_choices(initial, plan, records, result)
         candidate = recorded_candidate(design, result, _params(body, token, choices))
         packet = _component(candidate)
         stem = set(plan.stem.helix_ids)

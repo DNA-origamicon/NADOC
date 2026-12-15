@@ -15,6 +15,14 @@ class BridgeSearchError(ValueError):
     """A second search can change the cuts without changing the attachment."""
 
 
+class InsertLengthError(BridgeSearchError):
+    """The residual schedule needs a shorter maximum span."""
+
+
+class InsertClosureError(ValueError):
+    """An initial insert failed the existing attachment tolerances."""
+
+
 def _port_distances(angle, parity, height, registered, fixed, moving):
     """O3′ to virtual O3′ spans in the projection kernel's local frame."""
     theta = np.deg2rad(angle)

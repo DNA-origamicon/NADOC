@@ -59,6 +59,13 @@ class Registration:
     hex_section: HexSection | None = None
     blocked: dict | None = None
     compact: bool = False
+    # Search flags are transient. Only the resulting transfers, rotations
+    # and optional residual routing choices are needed for replay.
+    expand_ports: bool = False
+    recut: dict | None = None
+    extend_closure: bool = False
+    return_sites: tuple[tuple[int, int], ...] = ()
+    minimax: bool = False
 
 
 def _section(design, cluster, by_id):
@@ -310,6 +317,8 @@ def placements(plan, bp):
                 flank=flank,
                 blocked=plan.blocked,
                 compact=plan.compact,
+                expand_ports=plan.expand_ports,
+                recut=plan.recut,
                 retry=plan.retry,
             )
         )

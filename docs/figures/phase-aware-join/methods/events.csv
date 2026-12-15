@@ -1,0 +1,17 @@
+case,event,location,atom1,atom2,ring,serials,distance_nm
+5308,clash,duplex + insert,"stem(20,7).scaffold.56.duplex.OP2",insert8.6.O3',,1176042 1266148,0.010002220126014401
+5308,clash,duplex + insert,"stem(20,5).scaffold.56.duplex.OP2",insert22.6.O3',,1189162 1349968,0.010002220127239909
+5308,clash,duplex + insert,"stem(20,3).scaffold.56.duplex.OP2",insert36.6.O3',,1202282 1433788,0.010002220127759592
+5308,clash,duplex + insert,"stem(20,1).scaffold.56.duplex.OP2",insert50.6.O3',,1215402 1517608,0.01000222012848332
+6051,clash,duplex + insert,"host(5,0).staple.213.duplex.O3'",insert1.2.C5,,550208 1151577,0.033014372921285604
+6051,pierce,duplex + insert,"host(5,0).staple.214.duplex.P","host(5,0).staple.214.duplex.OP1",insert1.2.N1 insert1.2.C2 insert1.2.N3 insert1.2.C4 insert1.2.C5 insert1.2.C6,550220 550221 1151571 1151572 1151574 1151575 1151577 1151578,
+9164,pierce,insert self,insert3.1.C4',insert3.1.O4',insert3.2.C1' insert3.2.C2' insert3.2.C3' insert3.2.C4' insert3.2.O4',1591345 1591346 1591370 1591369 1591367 1591365 1591366,
+9164,pierce,insert self,insert3.2.C4',insert3.2.O4',insert3.1.C1' insert3.1.C2' insert3.1.C3' insert3.1.C4' insert3.1.O4',1591365 1591366 1591350 1591349 1591347 1591345 1591346,
+9164,pierce,duplex + insert,"host(4,3).staple.274.duplex.C2'","host(4,3).staple.274.duplex.C1'",insert7.9.N1 insert7.9.C2 insert7.9.N3 insert7.9.C4 insert7.9.C5 insert7.9.C6,1637529 1637530 1637851 1637852 1637854 1637855 1637857 1637858,
+9164,pierce,insert self,insert7.1.C4',insert7.1.O4',insert7.2.C1' insert7.2.C2' insert7.2.C3' insert7.2.C4' insert7.2.O4',1637685 1637686 1637710 1637709 1637707 1637705 1637706,
+9164,pierce,insert self,insert7.2.C4',insert7.2.O4',insert7.1.C1' insert7.1.C2' insert7.1.C3' insert7.1.C4' insert7.1.O4',1637705 1637706 1637690 1637689 1637687 1637685 1637686,
+9164,pierce,duplex + insert,insert7.9.C6,insert7.9.N1,"host(4,3).staple.274.duplex.C1' host(4,3).staple.274.duplex.C2' host(4,3).staple.274.duplex.C3' host(4,3).staple.274.duplex.C4' host(4,3).staple.274.duplex.O4'",1637858 1637851 1637530 1637529 1637527 1637525 1637526,
+9164,pierce,insert self,insert11.1.C4',insert11.1.O4',insert11.2.C1' insert11.2.C2' insert11.2.C3' insert11.2.C4' insert11.2.O4',1684025 1684026 1684050 1684049 1684047 1684045 1684046,
+9164,pierce,insert self,insert11.2.C4',insert11.2.O4',insert11.1.C1' insert11.1.C2' insert11.1.C3' insert11.1.C4' insert11.1.O4',1684045 1684046 1684030 1684029 1684027 1684025 1684026,
+10998,pierce,duplex + insert,"host(7,12).staple.132.duplex.C1'","host(7,12).staple.132.duplex.N1",insert82.10.N1 insert82.10.C2 insert82.10.N3 insert82.10.C4 insert82.10.C5 insert82.10.C6,5748490 5748491 5748471 5748472 5748474 5748475 5748477 5748478,
+10998,pierce,insert mutual,insert156.7.C1',insert156.7.N1,insert155.2.N1 insert155.2.C2 insert155.2.N3 insert155.2.C4 insert155.2.C5 insert155.2.C6,6261630 6261631 6249031 6249032 6249034 6249035 6249037 6249038,

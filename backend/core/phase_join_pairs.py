@@ -224,7 +224,9 @@ class PairedLookup:
                     ),
                 )
                 if not 0 <= error < 1.0e-9:
-                    raise ValueError("Could not reproduce the paired Join fit.")
+                    # A failed rebase invalidates this candidate only. The
+                    # current clear fit (or coupled fallback) is still usable.
+                    return None
             steps.append(delta.tolist())
         return MiterTransfer(
             donor=base, fixed=int(f), moving=int(h), scaffold=steps[0], staple=steps[1]

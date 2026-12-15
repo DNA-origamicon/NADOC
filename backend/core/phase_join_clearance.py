@@ -10,7 +10,9 @@ from backend.core.phase_join import stem_pivot
 
 
 class DuplexInterference(ValueError):
-    def __init__(self):
+    def __init__(self, plan, stations):
+        self.plan = plan
+        self.stations = stations
         super().__init__(
             "The stem interferes with the crossbar. Choose a beam angle closer to 90° or change the depth."
         )

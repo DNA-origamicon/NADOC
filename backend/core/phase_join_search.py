@@ -4,11 +4,17 @@ from dataclasses import replace
 from backend.core.phase_join import placements, construct
 from backend.core.phase_join_residual import preferred_plan, register_returns
 from backend.core.constants import HC_CROSSOVER_PERIOD
-from backend.core.phase_join_retry import BridgeSearchError
+from backend.core.phase_join_retry import (
+    BridgeSearchError,
+    InsertLengthError,
+    InsertClosureError,
+)
+from backend.core.phase_join_clearance import DuplexInterference
+from backend.core.phase_join_recovery import residual_plans
 
 
 def _checked(design, body, plan):
-    from backend.core.phase_join_clearance import screen, DuplexInterference
+    from backend.core.phase_join_clearance import screen
     from backend.core.phase_join_fit import engine
 
     # Do this once per actual registration, including every retry. Replay
@@ -17,7 +23,7 @@ def _checked(design, body, plan):
         design, plan, body.attachment_bp, engine(bool(plan.hex_section))
     )
     if returns:
-        raise DuplexInterference()
+        raise DuplexInterference(plan, returns)
     return replace(plan, blocked=blocked, compact=not body.drag_preview)
 
 
@@ -90,7 +96,7 @@ def _core_contacts(fit):
     )
 
 
-def search(design, body, seed, plan):
+def _primary(design, body, seed, plan, obstructions):
     if not plan.hex_section or not plan.core:
         return _fit(design, body, seed, plan)
     chosen = register_returns(plan, body.attachment_bp)
@@ -112,6 +118,8 @@ def search(design, body, seed, plan):
         try:
             trial = _fit(design, body, seed, candidate)
         except ValueError as exc:
+            if isinstance(exc, DuplexInterference):
+                obstructions.append((exc.plan, exc.stations))
             if error is None:
                 error = exc
             continue
@@ -124,4 +132,58 @@ def search(design, body, seed, plan):
             best, score = trial, cost
     if best is None:
         raise error
+    return best
+
+
+def _recover(design, body, seed, plan, error, obstructions):
+    if (
+        isinstance(error, (DuplexInterference, InsertLengthError))
+        and plan.hex_section
+        and plan.core
+    ):
+        blocked = obstructions if isinstance(error, DuplexInterference) else []
+        for candidate in residual_plans(plan, body.attachment_bp, blocked):
+            try:
+                return _attempt(design, body, seed, candidate)
+            except ValueError:
+                continue
+    elif not body.drag_preview:
+        if isinstance(error, InsertClosureError):
+            return _primary(design, body, seed, replace(plan, extend_closure=True), [])
+        if isinstance(error, BridgeSearchError):
+            return _primary(design, body, seed, replace(plan, expand_ports=True), [])
+    raise error
+
+
+def search(design, body, seed, plan):
+    obstructions = []
+    try:
+        best = _primary(design, body, seed, plan, obstructions)
+    except (BridgeSearchError, DuplexInterference, InsertClosureError) as failure:
+        best = _recover(design, body, seed, plan, failure, obstructions)
+    if body.drag_preview:
+        return best
+
+    from backend.core.phase_join_contacts import seam_findings
+    from backend.core.phase_join_ik import solve
+    from backend.core.phase_join_insert import fit
+
+    selected, records, result, report = best
+    lanes, inserts, score = seam_findings(result, selected)
+    if not score:
+        return best
+    # A contacting result is advisory. Optional refinements may never
+    # displace it with another defective result or prevent Apply.
+    try:
+        if lanes:
+            trial = _attempt(design, body, seed, replace(selected, recut=lanes))
+        elif inserts:
+            steps = solve(result, selected, resume=True)
+            trial = selected, records, fit(result, selected, steps), report
+        else:
+            return best
+        if not seam_findings(trial[2], trial[0])[2]:
+            return trial
+    except ValueError:
+        pass
     return best
