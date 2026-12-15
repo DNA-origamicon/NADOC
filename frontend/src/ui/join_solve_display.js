@@ -49,7 +49,7 @@ export function joinDepthLimit(catalog, first, second, turns = 0, rotationDeg = 
   return Math.max(0, Math.min(32, slices*(host.depth_step ?? 1)))
 }
 
-export function updateJoinHelp(panel, {loading, applying, previewLoading, arrangementSearch, preview, status}) {
+export function updateJoinHelp(panel, {loading, applying, previewLoading, preview, status}) {
   const tips = new Map()
   for (const help of panel.querySelectorAll('.tool-help, .tool-picking-hint')) {
     if (help.matches('[data-join-status]')) continue
@@ -73,7 +73,7 @@ export function updateJoinHelp(panel, {loading, applying, previewLoading, arrang
   }
   const busy = loading || applying || previewLoading
   box.hidden = !busy && !preview?.valid
-  const label = applying ? 'Applying checked solution…' : loading ? 'Loading cluster faces…' : preview?.valid ? 'Solution ready' : arrangementSearch.ready ? 'Arrangements ✓ · Solving routing and geometry…' : 'Finding compatible arrangements…'
+  const label = applying ? 'Applying checked solution…' : loading ? 'Loading cluster faces…' : preview?.valid ? 'Solution ready' : 'Checking attachments and geometry…'
   box.querySelector('label').textContent = label
   const bar = box.querySelector('progress')
   if (busy) bar.removeAttribute('value'); else bar.value = 3

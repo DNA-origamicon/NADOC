@@ -8,6 +8,7 @@ const design = page => page.evaluate(async () => (await import('/src/state/store
 async function openJoin(page) {
   await page.getByRole('button', { name: 'Tools', exact: true }).hover()
   await page.locator('#menu-tools-join').click()
+  await page.locator('#join-method').selectOption('standard')
   await expect.poll(async () => (await state(page)).loading).toBe(false)
   await expect(page.locator('#cluster-join-panel')).toBeVisible()
 }

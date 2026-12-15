@@ -1,6 +1,8 @@
+import { previewLegacyJoin, applyLegacyJoin } from './helpers/legacy_join.js'
 import {test,expect} from '@playwright/test'
 
-test('honeycomb half-depth, 30° rejection, native Full solution, Apply and replay',async({page},testInfo)=>{
+test.use({deviceScaleFactor:0.5})
+test('Honeycomb face selection and legacy half-layer Join routing and replay',async({page},testInfo)=>{
   test.setTimeout(300000)
   const errors=[];page.on('pageerror',e=>errors.push(e.message))
   await page.goto('/?doc=__e2e__honeycomb_join')
@@ -21,11 +23,11 @@ test('honeycomb half-depth, 30° rejection, native Full solution, Apply and repl
   await page.getByRole('button',{name:'Tools',exact:true}).hover();await page.locator('#menu-tools-join').click()
   const panel=page.locator('#cluster-join-panel')
   await expect(panel.locator('#join-method')).toBeEnabled()
-  await panel.locator('#join-method').selectOption('end_to_side')
+  await expect(panel.locator('#join-method')).toHaveValue('phase_join')
   await page.waitForFunction(()=>window.__nadocTest.scene.getObjectByName('join-face-selector')?.children.length===2)
-  const depth=panel.locator('#join-corner-depth'),roll=panel.locator('#join-rotation-deg')
+  const depth=panel.locator('#join-corner-depth')
   await expect(depth).toHaveAttribute('step','0.5');await expect(depth).toHaveAttribute('min','0.5')
-  await expect(roll).toBeVisible();await expect(roll.locator('option')).toHaveCount(12)
+  await expect(panel.locator('[data-turn]')).toHaveCount(4)
   // Real viewport clicks test both magnetic cluster selection and HC hull normals.
   async function clickFace(name,faceId) {
     const point=await page.evaluate(async({name,faceId})=>{
@@ -51,62 +53,15 @@ test('honeycomb half-depth, 30° rejection, native Full solution, Apply and repl
   await clickFace('Crossbar','hc-0');await clickFace('Stem','end')
   await expect.poll(()=>page.evaluate(()=>window.__nadocTest.clusterJoin.getState().faceStage)).toBe('end-face')
   await depth.fill('0.5');await panel.locator('#join-attachment-bp').fill('48')
-  await clickFace('Stem','end')
-  await roll.selectOption('30')
-  await expect(panel.locator('[data-join-apply]')).toBeDisabled()
-  await expect.poll(()=>panel.locator('[data-join-help]').getAttribute('title')).toContain('width')
-  expect(await page.evaluate(()=>Boolean(window.__nadocTest.scene.getObjectByName('end-side-cylinder-preview')))).toBe(false)
-  await page.screenshot({path:testInfo.outputPath('honeycomb-rotation-rejection.png')})
-  let release;const gate=new Promise(r=>{release=r})
-  await page.route('**/api/design/cluster-join/preview',async route=>{await gate;await route.continue()})
-  await roll.selectOption('180')
-  await expect(depth).toHaveAttribute('max','2')
-  await expect.poll(()=>page.evaluate(()=>window.__nadocTest.scene.getObjectByName('end-side-cylinder-preview')?.children.filter(m=>m.name==='join-miter-path').length)).toBe(4)
-  await depth.fill('1')
-  await expect.poll(()=>page.evaluate(()=>window.__nadocTest.scene.getObjectByName('end-side-cylinder-preview')?.children.filter(m=>m.name==='join-miter-path').length)).toBe(8)
-  await depth.fill('2.5')
-  await expect(panel.locator('[data-join-apply]')).toBeDisabled()
-  await expect.poll(()=>panel.locator('[data-join-help]').getAttribute('title')).toContain('Maximum corner depth')
-  await depth.fill('0.5')
-  await expect.poll(()=>page.evaluate(()=>window.__nadocTest.clusterJoin.getState().arrangements.length)).toBe(1)
-  const framing=await page.evaluate(async()=>{
-    const {Vector3,Box3}=await import('/node_modules/three/build/three.module.js')
-    const tool=window.__nadocTest.clusterJoin,root=window.__nadocTest.scene.getObjectByName('end-side-cylinder-preview')
-    const points=root.children.filter(m=>m.userData.path).flatMap(m=>m.userData.path).map(p=>new Vector3(...p))
-    const center=new Box3().setFromPoints(points).getCenter(new Vector3())
-    const direction=new Vector3(1,.22,.15).normalize(),up=new Vector3(0,1,0)
-    const right=new Vector3().crossVectors(direction.clone().negate(),up).normalize()
-    const popup=document.querySelector('[data-tool-panel="cluster-join-panel"]').getBoundingClientRect()
-    const canvas=document.querySelector('#canvas').getBoundingClientRect()
-    const left=popup.right+30,rightEdge=canvas.right-30,desired=(left+rightEdge)/2
-    let target=center.clone(),distance=100
-    const pose=()=>window.__nadocTest.applyCameraPoseForTest({position:target.clone().addScaledVector(direction,distance).toArray(),target:target.toArray(),up:up.toArray(),fov:35})
-    pose()
-    for(let i=0;i<3;i++) {
-      const p=tool.projectWorld(center.toArray()),q=tool.projectWorld(center.clone().add(right).toArray())
-      target.addScaledVector(right,-(desired-p.x)/(q.x-p.x));pose()
-      const xs=points.map(v=>tool.projectWorld(v.toArray()).x)
-      const factor=(Math.max(...xs)-Math.min(...xs))/(rightEdge-left)
-      if(factor>1) {distance*=factor*1.1;pose()}
-    }
-    await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))
-    return {left,right:rightEdge,projected:points.map(v=>tool.projectWorld(v.toArray()))}
-  })
-  expect(framing.projected.every(p=>p.x>framing.left && p.x<framing.right)).toBe(true)
-  console.log('Unobstructed geometry-derived framing',JSON.stringify({left:framing.left,right:framing.right}))
-  await page.screenshot({path:testInfo.outputPath('honeycomb-miter.png')})
-  const response=page.waitForResponse(r=>r.url().endsWith('/api/design/cluster-join/preview')&&r.request().postDataJSON()?.corner_depth===.5)
-  release()
-  const report=await(await response).json()
+  await expect(depth).toHaveValue('0.5')
+  const {preview:report,request}=await previewLegacyJoin(page,{method:'end_to_side',algorithm_version:6,
+    side_face:'hc-0',end_face:'end',rotation_deg:180,attachment_bp:48,corner_depth:.5})
   expect(report.valid,JSON.stringify(report.errors)).toBe(true)
   expect(report.geometry.join_clashes).toBe(0);expect(report.geometry.ring_piercings).toBe(0)
   expect(report.cuts).toHaveLength(4);expect(report.rotation_deg).toBe(180)
-  await expect(panel.locator('[data-join-apply]')).toBeEnabled()
-  expect(await page.evaluate(()=>Boolean(window.__nadocTest.scene.getObjectByName('corner-full-preview')))).toBe(true)
+  expect(report.native_preview.component_kind).toBe('corner-preview-dna')
+  await applyLegacyJoin(page,request)
   await page.screenshot({path:testInfo.outputPath('honeycomb-full.png')})
-  const applied=page.waitForResponse(r=>r.url().endsWith('/api/design/cluster-join/apply'))
-  await panel.locator('[data-join-apply]').click();expect((await applied).ok()).toBe(true)
-  await expect.poll(()=>page.evaluate(()=>window.__nadocTest.clusterJoin.getState().active)).toBe(false)
   const audit=await page.evaluate(async()=>{const api=await import('/src/api/client.js');return api._request('GET','/test/corner-t/audit')})
   expect(audit.status,JSON.stringify(audit)).toBe('verified')
   const getDesign=()=>page.evaluate(async()=>(await import('/src/state/store.js')).store.getState().currentDesign)
@@ -155,24 +110,52 @@ test('honeycomb half-depth, 30° rejection, native Full solution, Apply and repl
     const s=(await import('/src/state/store.js')).store.getState()
     return api._request('GET',`/design/corner-status?expected_design_id=${encodeURIComponent(s.currentDesign.id)}`)
   })
-  expect(preservedStatus.corner_background?.status,JSON.stringify(preservedStatus)).not.toBe('issues')
+  expect(preservedStatus.corner_background?.status,JSON.stringify(preservedStatus.corner_background)).not.toBe('issues')
   await expect.poll(async()=>page.evaluate(async()=>{
     const api=await import('/src/api/client.js')
     const s=(await import('/src/state/store.js')).store.getState()
     return (await api._request('GET',`/design/corner-status?expected_design_id=${encodeURIComponent(s.currentDesign.id)}`)).corner_background?.status
   }),{timeout:60000}).toBe('validated')
   await page.screenshot({path:testInfo.outputPath('honeycomb-routed.png')})
+  expect(errors).toEqual([])
+  console.log('HONEYCOMB_JOIN',JSON.stringify({depth:.5,rotation:180,geometry:report.geometry,replay:audit.status,library:report.corner_library,
+    seamed:'passed',seamless:'infeasible; original retained',recovered120:'passed; solved corners preserved',routedReplay:routedAudit.status}))
+})
+
+test('Saved honeycomb control reopens with the same geometry provider',async({page},testInfo)=>{
+  const errors=[]
+  page.on('pageerror',e=>errors.push(e.message))
+  await page.goto('/?doc=__e2e__hc_saved_control')
+  await page.waitForFunction(()=>Boolean(window.__nadocTest?.clusterJoin))
+  await page.getByRole('button',{name:'File',exact:true}).hover()
+  await page.locator('#menu-file-new').click()
+  await page.locator('#new-design-name').fill('__e2e__hc_saved_control')
+  const saved=page.waitForResponse(r=>r.url().endsWith('/api/library/upload')&&r.request().method()==='POST')
+  await page.getByRole('button',{name:'Create',exact:true}).click()
+  await (await saved).finished()
+  const getDesign=()=>page.evaluate(async()=>(await import('/src/state/store.js')).store.getState().currentDesign)
   await page.evaluate(async()=>{
     const api=await import('/src/api/client.js')
     await api._syncFromDesignResponse(await api._request('POST','/test/corner-t/saved-hc-control',{}));await api.getDesign()
     window.__nadocTest.applyCameraPoseForTest({position:[100,60,100],target:[0,0,20],up:[0,1,0]})
   })
   await expect.poll(async()=>(await getDesign()).helices.length).toBe(12)
-  const controlStatus=await page.evaluate(async()=>{const s=(await import('/src/state/store.js')).store.getState();return s.cornerBackground})
-  console.log('SAVED_HC_CONTROL_STATUS',JSON.stringify(controlStatus))
-  await expect(page.locator('[data-testid=corner-background-status]')).not.toContainText('provider changed')
+  // Successful background checks are silent. Wait for the actual provider
+  // result and reject a provider mismatch whether or not a toast was drawn.
+  const status=()=>page.evaluate(async()=>{
+    const api=await import('/src/api/client.js')
+    const d=(await import('/src/state/store.js')).store.getState().currentDesign
+    const result=await api._request('GET','/design/corner-status?expected_design_id='+encodeURIComponent(d.id))
+    return result?.corner_background
+  })
+  let result
+  await expect.poll(async()=>{
+    result=await status()
+    return result?.status
+  }).toMatch(/^(validated|complete|issues)$/)
+  expect(result.detail || '').not.toContain('provider changed')
+  expect(result.retryable).not.toBe(true)
+  await expect(page.locator('[data-testid=corner-background-status]').filter({hasText:'provider changed'})).toHaveCount(0)
   await page.screenshot({path:testInfo.outputPath('honeycomb-saved-control.png')})
   expect(errors).toEqual([])
-  console.log('HONEYCOMB_JOIN',JSON.stringify({depth:.5,rotation:180,geometry:report.geometry,replay:audit.status,library:report.corner_library,
-    seamed:'passed',seamless:'infeasible; original retained',recovered120:'passed; solved corners preserved',routedReplay:routedAudit.status}))
 })

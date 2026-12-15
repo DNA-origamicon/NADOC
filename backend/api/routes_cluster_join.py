@@ -1,7 +1,7 @@
 """Atomic native cluster attachment previews and directed scaffold joins."""
 
 from fastapi import APIRouter, HTTPException
-from backend.api import state
+from backend.api import state, part_join_history
 from backend.core.cluster_join import (
     ClusterJoinRequest,
     cluster_join_candidates,
@@ -156,7 +156,7 @@ def apply(
 
     updated, validation, entry = state.mutate_with_feature_log(
         op_kind="cluster-join",
-        label="Join clusters",
+        label="Attachment-Site Join",
         params=params,
         fn=build,
         expected_revision=body.expected_revision,
@@ -217,3 +217,17 @@ def arrangements(body: EndSideJoinRequest):
             design_id=design.id,
             revision=revision,
         )
+
+@router.get("/design/cluster-join/history/{feature_id}")
+def edit_context(feature_id: str):
+    return part_join_history.context(feature_id)
+
+
+@router.post("/design/cluster-join/history/{feature_id}/preview")
+def edit_preview(feature_id: str, body: part_join_history.JoinEdit):
+    return part_join_history.preview(feature_id, body)
+
+
+@router.patch("/design/cluster-join/history/{feature_id}")
+def edit_apply(feature_id: str, body: part_join_history.JoinEdit):
+    return part_join_history.apply(feature_id, body)

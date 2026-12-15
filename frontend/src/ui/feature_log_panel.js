@@ -74,7 +74,14 @@ const REPLAYABLE_SUBTYPES = new Set([
   'joint-place', 'joint-update', 'joint-delete',
 ])
 
-export function initFeatureLogPanel(store, { api, onHighlightFeatures, onEditFeature, onEditSweep, onEditCorner, onEditBevel, onEditRevolute, onEditExtrude, onEditNanoparticle, onAnimateConfiguration, onOpenOverhangsManager, showSeekPreview, sweepHistoryEnabled = SWEEP_HISTORY_EDITOR_ENABLED, transformHistoryEnabled = TRANSFORM_HISTORY_EDITOR_ENABLED, routingHistoryEnabled = ROUTING_HISTORY_EDITOR_ENABLED }) {
+export function isNativeJoinFeature(entry) {
+  const p = entry?.params
+  return entry?.op_kind === 'cluster-join' && !entry.suppressed && p?._proof_version === 1 &&
+    !p._generator && !!p.bridge_identity_seed && !!p.flexible_choices &&
+    (p.method === 'phase_join' || p.mode === 'free' || !!(p.first && p.second))
+}
+
+export function initFeatureLogPanel(store, { api, onHighlightFeatures, onEditFeature, onEditSweep, onEditJoin, onEditCorner, onEditBevel, onEditRevolute, onEditExtrude, onEditNanoparticle, onAnimateConfiguration, onOpenOverhangsManager, showSeekPreview, sweepHistoryEnabled = SWEEP_HISTORY_EDITOR_ENABLED, transformHistoryEnabled = TRANSFORM_HISTORY_EDITOR_ENABLED, routingHistoryEnabled = ROUTING_HISTORY_EDITOR_ENABLED }) {
   const editConnection = createConnectionEditAction({ api, store })
   const editAsset = createAssetEditAction({ api, store })
   const historyMenu = createFeatureLogContextMenu({ store, api })
@@ -1542,6 +1549,7 @@ export function initFeatureLogPanel(store, { api, onHighlightFeatures, onEditFea
         const nativeExtrusion = isNativeExtrusionFeature(entry) || nativeRevolute
         const nativeSweep = sweepHistoryEnabled && isNativeSweepFeature(entry)
         const nativeBevel = isNativeBevelFeature(entry)
+        const nativeJoin = !!onEditJoin && !!design.recipe_root && isNativeJoinFeature(entry)
         const nativeCorner = isNativeCornerFeature(entry)
         const nativeTransform = transformHistoryEnabled && isNativeTransformFeature(entry)
         const nativeAsset = isNativeAssetFeature(entry)
@@ -1552,15 +1560,15 @@ export function initFeatureLogPanel(store, { api, onHighlightFeatures, onEditFea
         const isLinkerAdd = entry.op_kind === 'linker-add'
         const isNanoparticle = entry.op_kind === 'nanoparticle-create'
         const isGenerated = entry.params?._generator?.version === 1
-        const isEditable = (isGenerated || isLinkerAdd || isNanoparticle || isPattern || nativeExtrusion || nativeSweep || nativeCorner || nativeBevel || nativeTransform || nativeConnection || nativeAsset)
-          && (!isEvicted || ownedPattern || nativeExtrusion || nativeSweep || nativeCorner || nativeBevel || nativeTransform || nativeConnection || nativeAsset)
+        const isEditable = (isGenerated || isLinkerAdd || isNanoparticle || isPattern || nativeExtrusion || nativeSweep || nativeJoin || nativeCorner || nativeBevel || nativeTransform || nativeConnection || nativeAsset)
+          && (!isEvicted || ownedPattern || nativeExtrusion || nativeSweep || nativeJoin || nativeCorner || nativeBevel || nativeTransform || nativeConnection || nativeAsset)
         const hasLaterSnapshot = isEditable && log.slice(i + 1).some(e => e.feature_type === 'snapshot')
         // Linker and nanoparticle editors change the current object; they do
         // not replay the original creation snapshot. Later operations are fine.
         const particle = isNanoparticle
           ? store.getState().currentDesign?.nanoparticles?.find(p => p.id === entry.params?.nanoparticle_id)
           : null
-        const editAllowed = isEditable && (!nativeRevolute || !!onEditRevolute) && cursorAllowsEdit && (nativeExtrusion || nativeSweep || nativeCorner || nativeBevel || nativeTransform || nativeConnection || nativeAsset ? true : isGenerated ? canReplayGenerated(log, i) : isNanoparticle ? !!particle : (isLinkerAdd || isPattern || entry.op_kind === 'sweep' || !hasLaterSnapshot))
+        const editAllowed = isEditable && (!nativeRevolute || !!onEditRevolute) && cursorAllowsEdit && (nativeExtrusion || nativeSweep || nativeJoin || nativeCorner || nativeBevel || nativeTransform || nativeConnection || nativeAsset ? true : isGenerated ? canReplayGenerated(log, i) : isNanoparticle ? !!particle : (isLinkerAdd || isPattern || entry.op_kind === 'sweep' || !hasLaterSnapshot))
 
         let editBtn = null
         if (isEditable) {
@@ -1571,11 +1579,11 @@ export function initFeatureLogPanel(store, { api, onHighlightFeatures, onEditFea
                 ? `Open Overhangs Manager for this linker`
                 : isNanoparticle
                   ? `Edit scene diameter (currently ${particle.diameter_nm} nm)`
-                  : isPattern || nativeExtrusion || nativeCorner || nativeBevel || nativeTransform || nativeConnection || nativeAsset ? `Edit ${entry.label} parameters`
+                  : isPattern || nativeExtrusion || nativeJoin || nativeCorner || nativeBevel || nativeTransform || nativeConnection || nativeAsset ? `Edit ${entry.label} parameters`
                   : entry.op_kind === 'sweep' ? `Edit sweep path (${entry.params?.points_nm?.length ?? 0} points)`
                   : `Edit ${entry.label} parameters (currently length_bp=${entry.params?.length_bp ?? '?'})`)
             : nativeRevolute && !onEditRevolute ? 'Open the part in the 3D editor to edit Revolute.'
-            : nativeExtrusion || nativeSweep || nativeCorner || nativeBevel || nativeTransform || nativeConnection || nativeAsset ? 'Move the history cursor to this feature or later to edit it.'
+            : nativeExtrusion || nativeSweep || nativeJoin || nativeCorner || nativeBevel || nativeTransform || nativeConnection || nativeAsset ? 'Move the history cursor to this feature or later to edit it.'
               : isNanoparticle ? 'Cannot edit: this nanoparticle has been deleted.'
               : 'Cannot edit: a later snapshot exists. Revert to this point first.'
           editBtn.disabled = !editAllowed
@@ -1658,6 +1666,7 @@ export function initFeatureLogPanel(store, { api, onHighlightFeatures, onEditFea
               }
               if (nativeTransform) { onEditFeature?.(entry, i); return }
               if (nativeBevel) { await onEditBevel?.(entry, i); return }
+              if (nativeJoin) { await onEditJoin(entry, i); return }
               if (nativeCorner) { await onEditCorner?.(entry, i); return }
               if (entry.op_kind === 'sweep') {
                 const result = (e.detail?.nativeVR === true ? onEditSweep?.(entry, i, { nativeVR: true }) : onEditSweep?.(entry, i))

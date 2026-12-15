@@ -5568,6 +5568,7 @@ async function main() {
     },
     onEditFeature: _onEditFeature,
     onEditCorner: cornerTool.openEdit,
+    onEditJoin: entry => clusterJoinTool.openEdit(entry),
     onEditBevel: bevelTool.openEdit,
     onEditNanoparticle: async id => {
       const particle = store.getState().currentDesign?.nanoparticles?.find(item => item.id === id)

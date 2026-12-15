@@ -5,9 +5,9 @@ import {updateJoinHelp} from './join_solve_display.js'
 it('keeps a rejection visible after solve progress ends, with visible helix labels',()=>{
   const panel=document.createElement('div')
   panel.innerHTML='<div class="join-panel-body"><p data-join-status></p></div>'
-  const values={method:'end_to_side',faceStage:'review',compatibility:{state:'incompatible',kind:'direction',reason:'Scaffold would meet staple.',pairs:[{host:'id-a',stem:'id-b'}]},helixLabel:id=>id==='id-a'?'12':'24'}
+  const values={method:'phase_join',faceStage:'review',compatibility:{state:'incompatible',kind:'direction',reason:'Scaffold would meet staple.',pairs:[{host:'id-a',stem:'id-b'}]},helixLabel:id=>id==='id-a'?'12':'24'}
   updateJoinCompatibility(panel,values)
-  updateJoinHelp(panel,{arrangementSearch:{},status:'Scaffold would meet staple.'})
+  updateJoinHelp(panel,{status:'Scaffold would meet staple.'})
   const box=panel.querySelector('[data-join-compatibility]')
   expect(box.hidden).toBe(false)
   expect(box.textContent).toContain('Direction incompatible')
@@ -24,7 +24,7 @@ it('keeps a rejection visible after solve progress ends, with visible helix labe
 it('distinguishes direction success, missing evidence and alignment rejection',()=>{
   const panel=document.createElement('div');panel.innerHTML='<p data-join-status></p>'
   for(const [state,kind,label] of [['compatible','direction','Direction compatible'],['unavailable','direction','Direction unavailable'],['incompatible','alignment','Attachment alignment incompatible']]) {
-    updateJoinCompatibility(panel,{method:'end_to_side',faceStage:'review',compatibility:{state,kind,reason:'detail'}})
+    updateJoinCompatibility(panel,{method:'phase_join',faceStage:'review',compatibility:{state,kind,reason:'detail'}})
     expect(panel.querySelector('strong').textContent).toBe(label)
   }
   updateJoinCompatibility(panel,{method:'standard',faceStage:'review',compatibility:null})

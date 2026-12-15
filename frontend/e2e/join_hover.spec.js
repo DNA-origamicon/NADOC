@@ -20,7 +20,7 @@ for (const representation of process.env.NADOC_JOIN_HOVER_REP ? [process.env.NAD
     await page.locator('#menu-tools-join').click()
     const panel=page.locator('#cluster-join-panel')
     await expect(panel.locator('#join-method')).toBeEnabled()
-    await panel.locator('#join-method').selectOption('end_to_side')
+    await expect(panel.locator('#join-method')).toHaveValue('phase_join')
     console.log('AFTER_METHOD',representation,await page.locator('[id^=menu-view-].is-checked').evaluateAll(nodes=>nodes.map(n=>n.id)))
     if (representation === 'Cylinders') await page.keyboard.press('F2')
     await expect(page.locator(representation === 'Full' ? '#menu-view-detail-full' : '#menu-view-detail-cylinders')).toHaveClass(/is-checked/)

@@ -77,9 +77,6 @@
 #cluster-join-panel .join-panel-body { min-height: 0; overflow: auto; padding: var(--space-3); overscroll-behavior: contain; }
 #cluster-join-panel .join-panel-footer { flex-shrink: 0; margin: 0; padding: var(--space-3) var(--space-4); border-top: 1px solid var(--color-border-strong); background: var(--color-bg-surface); }
 
-#cluster-join-panel .join-arrangement-row { flex-direction: column; align-items: stretch; gap: var(--space-1); }
-#cluster-join-panel .join-arrangement-row select { width: 100%; flex: none; }
-#cluster-join-panel [data-arrangement-state] { overflow-wrap: anywhere; color: var(--color-text-primary); }
 
 [data-join-progress] { display: grid; gap: var(--space-1); padding: var(--space-1) 0; font-size: 12px; }
 [data-join-progress][hidden] { display: none; }
@@ -87,7 +84,7 @@
 
 #cluster-join-panel .def-row { margin-bottom: var(--space-2); }
 #cluster-join-panel .tool-section { margin-bottom: var(--space-2); }
-#cluster-join-panel .join-interface-options > .def-row:not(.join-arrangement-row) > label {
+#cluster-join-panel .join-interface-options > .def-row > label {
   flex: 0 0 88px;
 }
 #cluster-join-panel .join-interface-options input[type=number] {

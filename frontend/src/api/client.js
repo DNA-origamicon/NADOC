@@ -1772,6 +1772,12 @@ export async function forcedLigation(threePrimeStrandId, fivePrimeStrandId, isPe
 
 // Join owns a guarded preview session. Return raw responses so its controller
 // can discard retired selections/documents before applying the design response.
+const joinHistoryPath = featureId => '/design/cluster-join/history/' + encodeURIComponent(featureId)
+
+export function getClusterJoinEdit(featureId, { signal } = {}) {
+  return _request('GET', joinHistoryPath(featureId), undefined, { signal, suppressBusy: true })
+}
+
 export function getClusterJoinSites({ signal } = {}) {
   return _request('GET', '/design/cluster-join/candidates', undefined, { signal, suppressBusy: true })
 }
@@ -1788,11 +1794,12 @@ export function previewClusterJoinPlacement(body, { signal } = {}) {
   return _request('POST', '/design/cluster-join/placement', body, { signal, suppressBusy: true })
 }
 
-export function previewClusterJoin(body, { signal } = {}) {
-  return _request('POST', '/design/cluster-join/preview', body, { signal, suppressBusy: true })
+export function previewClusterJoin(body, { signal, featureId } = {}) {
+  return _request('POST', featureId ? joinHistoryPath(featureId) + '/preview' : '/design/cluster-join/preview', body, { signal, suppressBusy: true })
 }
 
-export function applyClusterJoin(body) {
+export function applyClusterJoin(body, featureId) {
+  if (featureId) return _request('PATCH', joinHistoryPath(featureId), body)
   return _request('POST', '/design/cluster-join/apply', body)
 }
 

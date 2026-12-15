@@ -13,8 +13,8 @@ it('reports per-bridge nucleotide bounds and restores recorded control values', 
   expect(maximum.value).toBe('8')
   minimum.value = '8'
   minimum.dispatchEvent(new Event('input'))
-  expect(onParameters).toHaveBeenLastCalledWith(expect.objectContaining({ min_bridge_nt: 8, max_bridge_nt: 8 }))
-  panel.render({ params: { min_bridge_nt: 10, max_bridge_nt: 20 } })
+  expect(onParameters).toHaveBeenLastCalledWith(expect.objectContaining({ min_bridge_nt: 8 }))
+  panel.render({ method: 'standard', params: { min_bridge_nt: 10, max_bridge_nt: 20 } })
   expect(minimum.value).toBe('10')
   expect(maximum.value).toBe('20')
   maximum.value = ''
@@ -29,13 +29,13 @@ it('selects terminal adjustment and shows labeled per-helix changes', () => {
   const method = panel.panel.querySelector('[name=method]')
   method.value = 'end_to_end'
   method.dispatchEvent(new Event('change'))
-  expect(onParameters).toHaveBeenLastCalledWith(expect.objectContaining({ method: 'end_to_end', max_trim_bp: 8, max_extend_bp: 8 }))
-  panel.render({ params: { method: 'end_to_end' }, preview: { valid: true, terminal_adjustments: [
+  expect(onParameters).toHaveBeenLastCalledWith(expect.objectContaining({ method: 'end_to_end' }))
+  panel.render({ method: 'standard', params: { method: 'end_to_end' }, preview: { valid: true, terminal_adjustments: [
     { helix_id: 'private-id', old_bp: 48, new_bp: 50, delta_bp: 2 },
   ] } })
   expect(panel.panel.querySelector('[data-join-terminal-options]').hidden).toBe(false)
   expect(panel.panel.querySelector('[data-join-adjustments]').textContent).toBe('Helix 12: bp 48 → 50 · extend 2 bp')
-  panel.render({ params: { method: 'flexible' } })
+  panel.render({ method: 'standard', params: { method: 'flexible' } })
   expect(panel.panel.querySelector('[data-join-terminal-options]').hidden).toBe(true)
   expect(panel.panel.querySelector('[data-join-adjustments]').hidden).toBe(true)
 })
@@ -43,22 +43,24 @@ it('selects terminal adjustment and shows labeled per-helix changes', () => {
 
 it('defaults to whole-face Corner-style joining with direct seams allowed', () => {
   panel = createClusterJoinPanel()
-  panel.render({})
+  panel.render({method:'standard'})
   expect(panel.panel.querySelector('[name=method]').value).toBe('corner')
   expect(panel.panel.querySelector('[name=min_bridge_nt]').min).toBe('0')
   expect(panel.panel.querySelector('[data-join-terminal-options]').hidden).toBe(false)
 })
 
-it('offers depth-controlled T Join without legacy seam-refinement controls', () => {
+it('offers only Phase-Aware and Attachment-Site Join', () => {
   const onParameters = vi.fn()
   panel = createClusterJoinPanel({ onParameters, helixLabel: id => id === 'h' ? '4' : '9' })
-  panel.render({ method: 'corner_t', params: { corner_depth: 2, max_bridge_nt: 8 }, preview: {
+  panel.render({})
+  expect(panel.panel.querySelector('#join-method').value).toBe('phase_join')
+  panel.render({ method: 'phase_join', params: { phaseAware:true, corner_depth: 2, max_bridge_nt: 8 }, preview: {
     valid: true, cuts: [{ host_helix_id: 'h', host_bp: 40, shaft_helix_id: 's', shaft_bp: 60 }],
   } })
   expect(panel.panel.querySelector('[data-join-t-depth]').hidden).toBe(false)
-  expect(panel.panel.querySelector('[data-join-legacy]').hidden).toBe(true)
+  expect([...panel.panel.querySelector('#join-method').options].map(o=>o.text)).toEqual(['Phase-Aware Join','Attachment-Site Join'])
   expect(panel.panel.querySelector('[data-join-standard]').hidden).toBe(true)
-  expect(panel.panel.querySelector('#join-max-bridge').max).toBe('16')
+  expect(panel.panel.querySelector('[data-join-bridge-lengths]').hidden).toBe(true)
   expect(panel.panel.querySelector('[data-join-adjustments]').textContent).toContain('Helix 4 bp 40 ↔ Helix 9 bp 60')
   const depth = panel.panel.querySelector('#join-corner-depth')
   depth.value = '1'; depth.dispatchEvent(new Event('input'))
@@ -67,13 +69,13 @@ it('offers depth-controlled T Join without legacy seam-refinement controls', () 
 
 it('keeps honeycomb depth guidance in tooltips and returns to whole steps for square',()=>{
   panel=createClusterJoinPanel()
-  panel.render({method:'end_to_side',faceCatalog:[{cluster_id:'h',lattice_type:'HONEYCOMB',depth_step:.5,faces:[]}],
-    params:{corner_depth:.5,quarter_turns:0},first:{cluster_id:'h'}})
+  panel.render({method:'phase_join',faceCatalog:[{cluster_id:'h',lattice_type:'HONEYCOMB',depth_step:.5,faces:[]}],
+    params:{phaseAware:true,corner_depth:.5,quarter_turns:0},first:{cluster_id:'h'}})
   const input=panel.panel.querySelector('#join-corner-depth')
   expect(input.step).toBe('0.5');expect(input.min).toBe('0.5');expect(input.value).toBe('0.5')
   expect(input.title).toContain('Each 0.5 layer')
   expect(panel.panel.querySelector('[data-join-t-help]').hidden).toBe(true)
-  panel.render({method:'end_to_side',faceCatalog:[{cluster_id:'h',depth_step:1,faces:[]}],params:{corner_depth:1,quarter_turns:0}})
+  panel.render({method:'phase_join',faceCatalog:[{cluster_id:'h',depth_step:1,faces:[]}],params:{phaseAware:true,corner_depth:1,quarter_turns:0}})
   expect(input.step).toBe('1');expect(input.min).toBe('1')
   expect(input.title).toContain('Square-lattice')
 })

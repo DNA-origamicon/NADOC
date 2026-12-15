@@ -149,6 +149,22 @@ def recorded_choices(initial, plan, records, result):
     return choices
 
 
+def label(params):
+    return (
+        f"Phase-Aware Join · {params['intersection_angle_deg']:g}° T at {params['attachment_bp']} bp"
+        f" · Depth {params['corner_depth']} · Roll {params['roll_deg']}°"
+    )
+
+
+def regions(packet, candidate, stem):
+    packet["miter_regions"].update(
+        {h.id: [h.id in stem] for h in candidate.helices if not h.phase_miter}
+    )
+    packet["seam_inserts"] = [
+        {"connection_id": k.id} for k in candidate.forced_ligations
+    ]
+
+
 def preview(body):
     from backend.api.routes_cluster_join import _guard
     from backend.api.part_corner_join_commands import recorded_candidate
@@ -177,12 +193,7 @@ def preview(body):
         candidate = recorded_candidate(design, result, _params(body, token, choices))
         packet = _component(candidate)
         stem = set(plan.stem.helix_ids)
-        packet["miter_regions"].update(
-            {h.id: [h.id in stem] for h in candidate.helices if not h.phase_miter}
-        )
-        packet["seam_inserts"] = [
-            {"connection_id": k.id} for k in candidate.forced_ligations
-        ]
+        regions(packet, candidate, stem)
         part_join_preview.remember(token, design.id, revision, choices)
         return dict(
             report,
@@ -233,7 +244,7 @@ def apply(body):
 
     updated, validation, entry = state.mutate_with_feature_log(
         op_kind="cluster-join",
-        label=f"Phase-Aware Join · {body.intersection_angle_deg:g}° T at {body.attachment_bp} bp · Depth {body.corner_depth} · Roll {choices['roll_deg']}°",
+        label=label(params),
         params=params,
         fn=build,
         expected_revision=body.expected_revision,

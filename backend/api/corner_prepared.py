@@ -40,7 +40,7 @@ def capture(body):
         source = state._snapshot_copy(current) if current is not None else None
         revision = session.revision
         if source is None or source.id != body.expected_design_id or revision != body.expected_revision:
-            raise HTTPException(409, detail='The Corner source changed. Select the cluster again.')
+            raise HTTPException(409, detail='The feature source changed. Reopen the tool.')
         state._assert_active_loadout_editable(session.design)
         owner = Owner(doc_context.get_current_doc(), session.identity, session.design, revision,
                       resolve(doc_context.get_current_doc()).generation)
@@ -48,6 +48,8 @@ def capture(body):
 
 
 def _inputs(body, assignment=None):
+    if assignment == "join":
+        return {"method": "cluster-join", "request": body.model_dump(mode="json", exclude={"preview_token"})}
     values = {key: getattr(body, key) for key in CornerRequest.model_fields}
     if assignment is not None:
         values.update(method="phase-miter", assignment=assignment)
@@ -66,7 +68,7 @@ def retain(owner, body, feature_id, candidate, packet, *, assignment=None):
     # the stream consumer and eventual live session. No client pickle is read.
     payload = pickle.dumps((candidate, packet), protocol=pickle.HIGHEST_PROTOCOL)
     if len(payload) > _MAX_BYTES:
-        raise ValueError('Corner preview exceeds its prepared-result budget.')
+        raise ValueError('Feature preview exceeds its prepared-result budget.')
     token = uuid4().hex
     with _lock:
         _prune()
@@ -89,12 +91,12 @@ def consume(body, feature_id=None, *, assignment=None):
         _prune()
         row = _entries.get(body.preview_token)
         if row is None:
-            raise HTTPException(409, detail='The Corner preview expired. Calculate the preview again.')
+            raise HTTPException(409, detail='The feature preview expired. Calculate the preview again.')
         _, owner, inputs, selected, payload = row
         if (owner.doc != doc_context.get_current_doc() or inputs != _inputs(body, assignment)
                 or selected != feature_id or owner.source.id != body.expected_design_id
                 or owner.revision != body.expected_revision):
-            raise HTTPException(409, detail='The Corner preview does not match these inputs. Calculate it again.')
+            raise HTTPException(409, detail='The feature preview does not match these inputs. Calculate it again.')
         candidate, packet = pickle.loads(payload)
         from backend.library.corner_validated_result import geometry_for_apply
         validated_geometry = geometry_for_apply(candidate) if assignment is None else None

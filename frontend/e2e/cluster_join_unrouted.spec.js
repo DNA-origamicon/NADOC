@@ -40,6 +40,7 @@ test('unrouted Join creates every previewed scaffold connection with atomic undo
   }, fixture.design)
   await page.getByRole('button', { name: 'Tools', exact: true }).hover()
   await page.locator('#menu-tools-join').click()
+  await page.locator('#join-method').selectOption('standard')
   await expect.poll(async () => (await state(page)).loading).toBe(false)
   const panel = page.locator('#cluster-join-panel')
   await panel.getByRole('button', { name: 'Free movement', exact: true }).click()

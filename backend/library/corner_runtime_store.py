@@ -128,7 +128,7 @@ def _save(key, value):
     if model is not None:
         from backend.library.corner_model_codec import encode
 
-        model_raw = orjson.dumps(encode(model))
+        model_raw = orjson.dumps(encode(model), option=orjson.OPT_SERIALIZE_NUMPY)
         if len(model_raw) > LIMIT:
             raise ValueError("Corner model exceeds its memory budget")
         model_payload = (key, zlib.compress(model_raw, 1), sha256(model_raw).hexdigest())

@@ -10,7 +10,7 @@ export function updateJoinCompatibility(panel, {method, faceStage, compatibility
     if (body) body.prepend(box)
     else panel.querySelector('[data-join-status]').before(box)
   }
-  box.hidden = method !== 'end_to_side' || faceStage !== 'review' || !compatibility
+  box.hidden = method !== 'phase_join' || faceStage !== 'review' || !compatibility
   const state = compatibility?.state ?? 'checking'
   box.dataset.state = state
   const labels = {compatible:'Direction compatible', incompatible:compatibility?.kind==='alignment' ? 'Attachment alignment incompatible' : 'Direction incompatible', unavailable:'Direction unavailable', checking:'Checking attachment directions…'}

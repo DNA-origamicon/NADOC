@@ -1,7 +1,6 @@
 import { hexAngleRange } from './join_honeycomb_limits.js'
 
 /** Red shoulders mark the unsupported ends of the 0–180° beam arc. */
-export const joinAngles = [60, 75, 90, 105, 120]
 export const phaseRange = [5, 175]
 export const validPhaseAngle = (angle, range = phaseRange) => Number.isFinite(angle) &&
   angle >= range[0] && angle <= range[1]
@@ -11,18 +10,16 @@ export function bindJoinAngle(root, onParameters) {
   const slider = root.querySelector('#join-angle-slider')
   const limit = root.querySelector('#join-angle-limit')
   const track = slider.parentElement
-  let current, phase, range
+  let current, range
 
   function sync(value) {
-    const valid = phase ? validPhaseAngle(value,range) : joinAngles.includes(value)
+    const valid = validPhaseAngle(value, range)
     number.setAttribute('aria-invalid', String(!valid))
     if (valid) {
       slider.value = String(value)
       slider.setAttribute('aria-valuetext', value + '°')
     }
-    limit.textContent = phase
-      ? (valid ? `${range[0]}–${range[1]}° · Continuous` : `Choose ${range[0]}° to ${range[1]}°`)
-      : (valid ? '60–120° · 15° steps' : 'Choose 60°, 75°, 90°, 105° or 120°')
+    limit.textContent = valid ? `${range[0]}–${range[1]}° · Continuous` : `Choose ${range[0]}° to ${range[1]}°`
     limit.classList.toggle('join-angle-error', !valid)
   }
   function change(value) {
@@ -32,12 +29,11 @@ export function bindJoinAngle(root, onParameters) {
   slider.oninput = () => {
     if (slider.disabled) return
     number.value = slider.value
-    if (!phase) return change(slider.valueAsNumber)
     sync(slider.valueAsNumber)
     onParameters({ intersection_angle_deg: slider.valueAsNumber }, 'drag')
   }
   slider.onchange = () => {
-    if (phase && !slider.disabled) onParameters({ intersection_angle_deg: slider.valueAsNumber }, 'release')
+    if (!slider.disabled) onParameters({ intersection_angle_deg: slider.valueAsNumber }, 'release')
   }
   number.oninput = () => { if (!number.disabled) change(number.valueAsNumber) }
   number.onchange = () => {
@@ -45,15 +41,13 @@ export function bindJoinAngle(root, onParameters) {
   }
   return (params, blocked, limits = phaseRange) => {
     range = limits
-    phase = !!params.phaseAware
-    const min = phase ? range[0] : joinAngles[0]
-    const max = phase ? range[1] : joinAngles.at(-1)
+    const [min, max] = range
     track.style.setProperty('--valid-width', (max-min)/1.8 + '%')
     track.style.setProperty('--valid-offset', (min+max-180)/3.6 + '%')
     for (const control of [number, slider]) {
       control.min = String(min)
       control.max = String(max)
-      control.step = phase ? (control === slider ? '0.1' : 'any') : '15'
+      control.step = control === slider ? '0.1' : 'any'
       control.disabled = blocked
     }
     current = params.intersection_angle_deg ?? 90

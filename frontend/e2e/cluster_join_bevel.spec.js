@@ -35,10 +35,11 @@ for (const method of ['flexible', 'end_to_end', 'corner']) test(`beveled Join ${
   })
   await page.getByRole('button', { name: 'Tools', exact: true }).hover()
   await page.locator('#menu-tools-join').click()
+  await page.locator('#join-method').selectOption('standard')
   const panel = page.locator('#cluster-join-panel')
   await expect(panel).toBeVisible()
   await expect.poll(() => page.evaluate(() => window.__nadocTest.clusterJoin.getState().loading)).toBe(false)
-  const joiningMethod = panel.getByRole('group', { name: 'Joining method', exact: true }).getByLabel('Method', { exact: true })
+  const joiningMethod = panel.locator('#join-bridge-method')
   if (method === 'corner') await expect(joiningMethod).toHaveValue('corner')
   await joiningMethod.selectOption(method)
   if (method !== 'flexible') {
