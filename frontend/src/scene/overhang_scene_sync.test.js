@@ -23,3 +23,17 @@ it('annotation edits retain live connector buffers; geometry edits still rebuild
   store.setState({currentGeometry:[{id:'moved-base'}]})
   for(const layer of [layers.links,layers.flex,layers.markers]) expect(layer.rebuild).toHaveBeenCalledOnce()
 })
+
+it('rebuilds visible arrows with the canonical geometry and the current interpolation value', () => {
+  const currentDesign = { helices: [] }, currentGeometry = [], straightGeometry = []
+  const store = createMockStore({ currentDesign, currentGeometry, straightGeometry })
+  const sync = initOverhangSceneSync({ scene: {}, store, designRenderer: { getHelixCtrl: () => null },
+    assemblyRenderer: { onRebuildComplete: vi.fn() }, getDeformT: () => 0.35 })
+  const visible = vi.spyOn(layers.locations, 'isVisible').mockReturnValue(true)
+  try {
+    sync.rebuildLocations()
+    expect(layers.locations.rebuild).toHaveBeenCalledWith(currentDesign, currentGeometry, {
+      candidateGeometry: straightGeometry, deformT: 0.35,
+    })
+  } finally { visible.mockRestore() }
+})

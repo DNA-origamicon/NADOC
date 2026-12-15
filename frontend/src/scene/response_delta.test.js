@@ -105,7 +105,7 @@ function makeDeps(initialState = {}, { helixCtrl = makeHelixCtrl(), jointRendere
       unfoldView: { applyClusterArcUpdate: vi.fn(), applyClusterExtArcUpdate: vi.fn() },
       flexibleArcs: { rebuild: vi.fn() },
       overhangLinkArcs: { rebuild: vi.fn() },
-      overhangLocations: { isVisible: () => false, rebuild: vi.fn() },
+      rebuildOverhangLocations: vi.fn(),
       overhangNameOverlay: { isVisible: () => false, rebuild: vi.fn() },
       loopSkipHighlight: { isVisible: () => false, rebuild: vi.fn() },
       unligatedCrossoverMarkers: { rebuild: vi.fn() },
@@ -252,11 +252,10 @@ describe('initResponseDelta', () => {
     const cg = [{}]
     const ca = { h1: {} }
     const { deps } = makeDeps({ currentDesign: cd, currentGeometry: cg, currentHelixAxes: ca, unligatedCrossoverIds: [] })
-    deps.overhangLocations.isVisible = () => true
     deps.overhangNameOverlay.isVisible = () => true
     deps.loopSkipHighlight.isVisible = () => false   // hidden → must NOT rebuild
     initResponseDelta(deps).refreshClusterOverlays({ withFlexibleArcs: false })
-    expect(deps.overhangLocations.rebuild).toHaveBeenCalledWith(cd, cg)
+    expect(deps.rebuildOverhangLocations).toHaveBeenCalledOnce()
     expect(deps.overhangNameOverlay.rebuild).toHaveBeenCalledWith(cg, cd) // (geometry, design)
     expect(deps.loopSkipHighlight.rebuild).not.toHaveBeenCalled()
   })

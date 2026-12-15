@@ -88,7 +88,7 @@ export function initResponseDelta({
   unfoldView,
   flexibleArcs,
   overhangLinkArcs,
-  overhangLocations,
+  rebuildOverhangLocations,
   overhangNameOverlay,
   loopSkipHighlight,
   unligatedCrossoverMarkers,
@@ -115,7 +115,8 @@ export function initResponseDelta({
     if (!cd || !cg) return
     if (withFlexibleArcs) flexibleArcs?.rebuild?.(cd)
     overhangLinkArcs?.rebuild?.(cd, cg)
-    if (overhangLocations?.isVisible?.()) overhangLocations.rebuild(cd, cg)
+    // Use the same straight/display pair and active pose as the toolbar toggle.
+    rebuildOverhangLocations?.()
     // rebuild(geometry, design) — arg order is reversed vs the others.
     if (overhangNameOverlay?.isVisible?.()) overhangNameOverlay.rebuild(cg, cd)
     if (loopSkipHighlight?.isVisible?.()) loopSkipHighlight.rebuild(cd, cg, ca)

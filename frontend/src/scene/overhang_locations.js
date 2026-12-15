@@ -1,3 +1,5 @@
+import { clusterBaseKey } from './cluster_base_members.js'
+import { clusterMemberFilter } from './cluster_entries.js'
 import { nearestLocationArrow } from './overhang_location_picker.js'
 import { displayHelixOffset } from './revolute_expansion.js'
 /**
@@ -25,6 +27,14 @@ import { stapleCrossoverNeighbor } from './staple_crossover_positions.js'
 
 // Module-level scratch for cluster transform updates (avoid per-frame allocation).
 const _olV = new THREE.Vector3()
+const _arrowAxis = new THREE.Vector3(0, 1, 0)
+const _latticeAxis = new THREE.Vector3(0, 0, 1)
+
+// ArrowHelper.setDirection snaps near-vertical arrows to ±Y. Keep the
+// exact normal even on a shallow bend or a nearly vertical cluster.
+function _pointArrow(arrow, dir) {
+  arrow.quaternion.setFromUnitVectors(_arrowAxis, dir)
+}
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -44,6 +54,7 @@ const ARROW_HEAD_W    = 0.3        // nm — cone base radius
 // ── Lattice detection ─────────────────────────────────────────────────────────
 
 function _isSquareLattice(design) {
+  if (design?.lattice_type) return design.lattice_type === 'SQUARE'
   const h = design?.helices?.[0]
   return h ? Math.abs(h.twist_per_bp_rad - SQUARE_TWIST_PER_BP_RAD) < 1e-4 : false
 }
@@ -110,6 +121,7 @@ function _vacantNeighborsAtZ(row, col, cellZMap, z_nick, sq) {
 /** Create a THREE.ArrowHelper pointing in direction dir from origin. */
 function _makeArrow(origin, dir) {
   const arrow = new THREE.ArrowHelper(dir, origin, ARROW_LENGTH, ARROW_COLOR, ARROW_HEAD_LEN, ARROW_HEAD_W)
+  _pointArrow(arrow, dir)
   arrow.line.material.depthTest = false
   arrow.line.material.transparent = true
   arrow.line.material.opacity = 0.88
@@ -124,16 +136,61 @@ function _makeArrow(origin, dir) {
 // is available; tangent-only transport is the legacy/assembly fallback.
 function _frameRotation(tangent, normal) {
   const x = new THREE.Vector3(...normal)
-  x.addScaledVector(tangent, -x.dot(tangent)).normalize()
+  x.projectOnPlane(tangent)
+  if (!(x.lengthSq() > 1e-12)) return null
+  x.normalize()
   const y = new THREE.Vector3().crossVectors(tangent, x).normalize()
   return new THREE.Quaternion().setFromRotationMatrix(
     new THREE.Matrix4().makeBasis(x, y, tangent),
   )
 }
 
+function _unit(values, fallback) {
+  const v = values && new THREE.Vector3().fromArray(values)
+  return v && v.lengthSq() > 1e-12 && Number.isFinite(v.lengthSq()) ? v.normalize() : fallback.clone()
+}
+
+// Straight geometry is in the unposed lattice frame. The per-nucleotide
+// frame change already contains the cluster rotation, including axial roll.
+// Only use the rigid cluster pose as a fallback when a frame is unavailable.
+function _arrowFrame(localDir, axis, straight, displayed, xf) {
+  const straightTangent = _unit(straight?.axis_tangent, axis)
+  const straightDir = localDir.clone().applyQuaternion(
+    new THREE.Quaternion().setFromUnitVectors(_latticeAxis, straightTangent),
+  )
+  const posedTangent = straightTangent.clone()
+  if (xf) posedTangent.applyQuaternion(xf.q)
+  const bentTangent = _unit(displayed.axis_tangent, posedTangent)
+  const dir = straightDir.clone()
+  _transport(dir, straightTangent, bentTangent, straight?.axis_tangent && straight.base_normal,
+    displayed.axis_tangent && displayed.base_normal, xf?.q)
+  return { straightDir, straightTangent, bentTangent, dir }
+}
+
+function _transport(dir, from, to, fromNormal, toNormal, rigid) {
+  const source = fromNormal && _frameRotation(from, fromNormal)
+  const target = toNormal && _frameRotation(to, toNormal)
+  if (source && target) {
+    dir.applyQuaternion(target.multiply(source.invert()))
+  } else {
+    if (rigid) dir.applyQuaternion(rigid)
+    const axis = rigid ? from.clone().applyQuaternion(rigid) : from
+    dir.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(axis, to))
+  }
+  dir.projectOnPlane(to).normalize()
+}
+
+function _entryFilter(helixIds, scope) {
+  const ids = new Set(helixIds)
+  if (!scope?.length) return e => ids.has(e.helixId)
+  const key = scope[0].bp_index != null ? clusterBaseKey : n => `${n.strand_id}:${n.domain_index}`
+  const members = new Set(scope.map(key))
+  return e => ids.has(e.helixId) && members.has(key(e.nuc))
+}
+
 // ── Main export ───────────────────────────────────────────────────────────────
 
-export function initOverhangLocations(scene) {
+export function initOverhangLocations(scene, displayGeometry = null) {
   const _group = new THREE.Group()
   _group.name = 'overhang-locations'
   _group.renderOrder = 11
@@ -152,6 +209,29 @@ export function initOverhangLocations(scene) {
    * isFivePrime / neighborRow / neighborCol are passed to the extrude API.
    */
   let _entries = []
+
+  // Display-only displacement frames update in place without a store rebuild.
+  // Reuse the existing entries so playback never changes site eligibility.
+  function followDisplay(frame) {
+    if (!_visible || _group.parent !== scene) return
+    for (const e of _entries) {
+      const sample = frame.simulationRecord(e.nuc)
+      const tangent = sample?.axis_tangent ?? (Number.isFinite(sample?.tx) ? [sample.tx, sample.ty, sample.tz] : null)
+      const normal = sample?.base_normal ?? (Number.isFinite(sample?.nx) ? [sample.nx, sample.ny, sample.nz] : null)
+      e.arrow.position.copy(e.pos3D)
+      if (sample) frame.position(e.nuc, e.arrow.position)
+      e.dir.copy(e.bentDir)
+      if (tangent) {
+        const axis = _unit(tangent, e.bentTangent)
+        _transport(e.dir, e.bentTangent, axis, e.nuc.base_normal, normal)
+      }
+      _pointArrow(e.arrow, e.dir)
+    }
+  }
+
+  const release = displayGeometry?.register('overhang-locations', {
+    update(frame) { if (frame.changed('simulation')) followDisplay(frame) },
+  })
 
   // Map from ArrowHelper cone mesh → entry, for raycasting.
   const _coneMap = new Map()
@@ -177,10 +257,10 @@ export function initOverhangLocations(scene) {
     // displayed frame and may be bent/deformed, so callers provide straight
     // geometry for the vacancy-at-Z test while displayed positions remain the
     // arrow origins.
-    const candidateGeometry = opts.candidateGeometry ?? geometry
+    const candidateGeometry = opts.candidateGeometry
     const candidateNucs = new Map()
-    for (const n of candidateGeometry ?? []) {
-      candidateNucs.set(`${n.helix_id}:${n.bp_index}:${n.direction}`, n)
+    for (const n of candidateGeometry === geometry ? [] : (candidateGeometry ?? [])) {
+      candidateNucs.set(clusterBaseKey(n), n)
     }
     // Re-parent _group to the correct parent (instance group in assembly mode,
     // scene in design mode). Three.js handles removing-from-old-parent in add().
@@ -219,21 +299,26 @@ export function initOverhangLocations(scene) {
       return m ? [parseInt(m[1], 10), parseInt(m[2], 10)] : null
     }
 
-    // Cluster transform map: helix_id → { q, invQ, pivot, trans }
+    // A shared helix can have several distinct domain or base transforms.
     //   q    — forward quaternion (local → world)
     //   invQ — inverse quaternion (world → local)
     //   pivot, trans — as THREE.Vector3
     // Used to: (a) un-transform backbone positions to the local frame for lattice
-    // calculations (vacant-neighbor Z check, radial dot-product threshold) and
+    // calculations when no straight response is available and
     // (b) rotate the resulting direction to world space.
     // rotation stored as [qx, qy, qz, qw] (Three.js convention).
     const clusterXfMap = new Map()
     for (const ct of (design.cluster_transforms ?? [])) {
-      const q    = new THREE.Quaternion(ct.rotation[0], ct.rotation[1], ct.rotation[2], ct.rotation[3])
+      const q    = new THREE.Quaternion().fromArray(ct.rotation).normalize()
       const invQ = q.clone().invert()
       const pivot = new THREE.Vector3(ct.pivot[0], ct.pivot[1], ct.pivot[2])
       const trans = new THREE.Vector3(ct.translation[0], ct.translation[1], ct.translation[2])
-      for (const hid of ct.helix_ids) clusterXfMap.set(hid, { q, invQ, pivot, trans })
+      const matches = clusterMemberFilter(ct, design)
+      if (!matches) continue
+      for (const hid of ct.helix_ids) {
+        if (!clusterXfMap.has(hid)) clusterXfMap.set(hid, [])
+        clusterXfMap.get(hid).push({ matches, q, invQ, pivot, trans })
+      }
     }
 
     for (const h of design.helices) {
@@ -249,7 +334,8 @@ export function initOverhangLocations(scene) {
       // for _vacantNeighborsAtZ (which needs consistent XY for both helix and
       // candidate cell).  Stored separately so the radial test uses real coords.
       const [cx, cy] = cellXY(row, col)
-      helixMap.set(h.id, { row, col, x, y, cx, cy, length_bp: h.length_bp })
+      const axis = _unit([h.axis_end.x - x, h.axis_end.y - y, h.axis_end.z - h.axis_start.z], _latticeAxis)
+      helixMap.set(h.id, { row, col, x, y, cx, cy, axis, length_bp: h.length_bp })
       const key  = `${row},${col}`
       if (!cellZMap.has(key)) cellZMap.set(key, [])
       const domains = domainsByHelix.get(h.id) ?? []
@@ -281,16 +367,16 @@ export function initOverhangLocations(scene) {
       if (!helix) continue
 
       const [px, py, pz] = nuc.backbone_position
-      const canonicalNuc = candidateNucs.get(`${nuc.helix_id}:${nuc.bp_index}:${nuc.direction}`)
+      const canonicalNuc = candidateNucs.get(clusterBaseKey(nuc))
       const canonical = canonicalNuc?.backbone_position
-      const usingCanonical = canonical && candidateGeometry !== geometry
+      const usingCanonical = !!canonical
 
       // For cluster-transformed helices, un-transform the backbone position back to
       // the pre-rotation local frame before all lattice-based calculations.
       // Formula: p_local = R^{-1} * (p_world − pivot − trans) + pivot
       // This ensures the Z-range check and neighbour direction are computed in
       // the lattice frame, giving the correct arrow count and base direction.
-      const xf = clusterXfMap.get(nuc.helix_id)
+      const xf = clusterXfMap.get(nuc.helix_id)?.findLast(item => item.matches(nuc))
       let [lx, ly, lz] = canonical ?? nuc.backbone_position
       if (xf && !usingCanonical) {
         _olV.set(px - xf.pivot.x - xf.trans.x, py - xf.pivot.y - xf.trans.y, pz - xf.pivot.z - xf.trans.z)
@@ -330,27 +416,9 @@ export function initOverhangLocations(scene) {
         if (len < 0.01) continue
 
         const localDir = new THREE.Vector3(dx / len, dy / len, 0)  // pre-rotation direction
-        const dir = localDir.clone()
-        // Rotate local-frame direction to world space via the committed cluster quaternion.
-        if (xf) dir.applyQuaternion(xf.q).normalize()
-
-        const straightDir = dir.clone()
-        const straightTangent = new THREE.Vector3(0, 0, 1)
-        if (xf) straightTangent.applyQuaternion(xf.q)
-        if (usingCanonical && canonicalNuc.axis_tangent) {
-          straightTangent.fromArray(canonicalNuc.axis_tangent).normalize()
-        }
-        const bentTangent = nuc.axis_tangent
-          ? new THREE.Vector3(...nuc.axis_tangent).normalize()
-          : straightTangent.clone()
-        // Transport the lattice direction with the local helix frame.
-        const rotation = new THREE.Quaternion().setFromUnitVectors(straightTangent, bentTangent)
-        if (usingCanonical && canonicalNuc.base_normal && nuc.base_normal) {
-          rotation.copy(_frameRotation(bentTangent, nuc.base_normal)).multiply(
-            _frameRotation(straightTangent, canonicalNuc.base_normal).invert(),
-          )
-        }
-        dir.applyQuaternion(rotation).normalize()
+        const { straightDir, straightTangent, bentTangent, dir } = _arrowFrame(
+          localDir, helix.axis, usingCanonical ? canonicalNuc : null, nuc, xf,
+        )
 
         const arrow = _makeArrow(origin, dir)
         _group.add(arrow)
@@ -365,7 +433,9 @@ export function initOverhangLocations(scene) {
           neighborCol:  v.col,
           instanceId,
           frac,
+          nuc,
           pos3D: origin.clone(),
+          straightPos: usingCanonical ? new THREE.Vector3(...canonical) : null,
           straightDir, straightTangent, bentTangent, bentDir: dir.clone(),
           dir:   dir.clone(),   // current world-space direction (rotated with cluster)
           cbPos: null,          // snapshot set by captureClusterBase
@@ -386,6 +456,8 @@ export function initOverhangLocations(scene) {
       }
     }
 
+    if (displayGeometry?.simulated) followDisplay(displayGeometry)
+    else if (opts.deformT < 1) applyDeformLerp(null, null, opts.deformT)
     _group.visible = _visible
     if (globalThis.__nadocOverhangDebug) {
       console.debug(`[OverhangLocations] rebuilt: ${_entries.length} arrows`)
@@ -404,7 +476,7 @@ export function initOverhangLocations(scene) {
    */
   function applyDeformLerp(straightPosMap, _straightAxesMap, t) {
     for (const e of _entries) {
-      const sp = straightPosMap?.get(`${e.helixId}:${e.bpIndex}:${e.direction}`)
+      const sp = straightPosMap?.get(clusterBaseKey(e.nuc)) ?? e.straightPos
       const tangent = e.straightTangent.clone().lerp(e.bentTangent, t).normalize()
       const dir = e.straightDir.clone().lerp(e.bentDir, t)
       dir.addScaledVector(tangent, -dir.dot(tangent))
@@ -414,7 +486,7 @@ export function initOverhangLocations(scene) {
         )
       }
       e.dir.copy(dir.normalize())
-      e.arrow.setDirection(e.dir)
+      _pointArrow(e.arrow, e.dir)
       if (!sp) continue
       const lx = sp.x + (e.pos3D.x - sp.x) * t
       const ly = sp.y + (e.pos3D.y - sp.y) * t
@@ -430,7 +502,7 @@ export function initOverhangLocations(scene) {
    *
    * @param {Map<string,THREE.Vector3>} helixOffsets
    * @param {number}                    t  lerp 0→1
-   * @param {Map}                       _straightAxesMap  (unused)
+   * @param {Map}                       _straightAxesMap  present for unfolded straight view
    */
   function applyUnfoldOffsets(helixOffsets, t, _straightAxesMap) {
     for (const e of _entries) {
@@ -438,7 +510,8 @@ export function initOverhangLocations(scene) {
       const ox = off ? off.x * t : 0
       const oy = off ? off.y * t : 0
       const oz = off ? off.z * t : 0
-      e.arrow.position.set(e.pos3D.x + ox, e.pos3D.y + oy, e.pos3D.z + oz)
+      const pos = _straightAxesMap && e.straightPos ? e.straightPos : e.pos3D
+      e.arrow.position.set(pos.x + ox, pos.y + oy, pos.z + oz)
     }
   }
 
@@ -532,14 +605,14 @@ export function initOverhangLocations(scene) {
    * Snapshot arrow positions and directions for the given cluster helices.
    * Must be called once at gizmo attach time before any drag begins.
    */
-  function captureClusterBase(helixIds) {
-    const helixSet = new Set(helixIds)
+  function captureClusterBase(helixIds, _append, scope) {
+    const selected = _entryFilter(helixIds, scope)
     for (const e of _entries) {
-      if (!helixSet.has(e.helixId)) continue
+      if (!selected(e)) continue
       e.cbPos = e.arrow.position.clone()
       e.cbDir = e.dir.clone()
     }
-    logOverhangDebug('DRAG-START')
+    if (globalThis.__nadocOverhangDebug) logOverhangDebug('DRAG-START')
   }
 
   /**
@@ -552,19 +625,19 @@ export function initOverhangLocations(scene) {
    * @param {THREE.Vector3}    dummyPosVec  current dummy position
    * @param {THREE.Quaternion} incrRotQuat  rotation since attach
    */
-  function applyClusterTransform(helixIds, centerVec, dummyPosVec, incrRotQuat) {
-    const helixSet = new Set(helixIds)
+  function applyClusterTransform(helixIds, centerVec, dummyPosVec, incrRotQuat, scope) {
+    const selected = _entryFilter(helixIds, scope)
     for (const e of _entries) {
-      if (!helixSet.has(e.helixId) || !e.cbPos || !e.cbDir) continue
+      if (!selected(e) || !e.cbPos || !e.cbDir) continue
       // Position
       _olV.copy(e.cbPos).sub(centerVec).applyQuaternion(incrRotQuat)
       e.arrow.position.set(_olV.x + dummyPosVec.x, _olV.y + dummyPosVec.y, _olV.z + dummyPosVec.z)
       // Direction
       _olV.copy(e.cbDir).applyQuaternion(incrRotQuat).normalize()
       e.dir.copy(_olV)
-      e.arrow.setDirection(_olV)
+      _pointArrow(e.arrow, _olV)
     }
-    logOverhangDebug('AFTER-TRANSFORM')
+    if (globalThis.__nadocOverhangDebug) logOverhangDebug('AFTER-TRANSFORM')
   }
 
   function clear() {
@@ -575,6 +648,7 @@ export function initOverhangLocations(scene) {
   }
 
   function dispose() {
+    release?.()
     clear()
     if (_group.parent) _group.parent.remove(_group)
   }

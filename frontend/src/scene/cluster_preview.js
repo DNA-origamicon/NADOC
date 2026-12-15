@@ -16,20 +16,16 @@ export function createClusterPreview({ renderer, getBluntEnds, getJoints, overha
     paint(helixIds,center,position,rotation,scope) {
       renderer.getHelixCtrl()?.applyClusterTransform(helixIds,center,position,rotation,scope)
       getBluntEnds()?.applyClusterTransform(helixIds,center,position,rotation,scope)
-      if (!scope?.length) {
-        getJoints()?.applyClusterTransform(helixIds,center,position,rotation)
-        overhangLocations.applyClusterTransform(helixIds,center,position,rotation)
-      }
+      if (!scope?.length) getJoints()?.applyClusterTransform(helixIds,center,position,rotation)
+      overhangLocations.applyClusterTransform(helixIds,center,position,rotation,scope)
       dirty=true
       if (!depth) flush()
     },
     capture(helixIds,scope,append=false) {
       renderer.getHelixCtrl()?.captureClusterBase(helixIds,scope,append)
       getBluntEnds()?.captureClusterBase(helixIds,append,scope)
-      if (!scope?.length) {
-        getJoints()?.captureClusterBase(helixIds,append)
-        overhangLocations.captureClusterBase(helixIds,append)
-      }
+      if (!scope?.length) getJoints()?.captureClusterBase(helixIds,append)
+      overhangLocations.captureClusterBase(helixIds,append,scope)
     },
   }
 }

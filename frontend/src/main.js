@@ -1162,7 +1162,7 @@ async function main() {
   })
 
   const overhangSceneSync = initOverhangSceneSync({
-    scene, store, designRenderer, assemblyRenderer,
+    scene, store, designRenderer, assemblyRenderer, getDeformT: deformView.getT,
   })
   const overhangLocations = overhangSceneSync.locations
   initOverhangLocationPicker({ canvas, getCamera: () => sceneCtx.getRenderCamera(),
@@ -4713,7 +4713,7 @@ async function main() {
     unfoldView,
     flexibleArcs,
     overhangLinkArcs,
-    overhangLocations,
+    rebuildOverhangLocations: _rebuildOverhangLocations,
     overhangNameOverlay,
     loopSkipHighlight,
     unligatedCrossoverMarkers,

@@ -11,8 +11,8 @@ import {
 } from './overhang_maps.js'
 
 /** Owns reactive overhang overlays and the orientation lookup-map pipeline. */
-export function initOverhangSceneSync({ scene, store, designRenderer, assemblyRenderer }) {
-  const locations = initOverhangLocations(scene)
+export function initOverhangSceneSync({ scene, store, designRenderer, assemblyRenderer, getDeformT = () => 1 }) {
+  const locations = initOverhangLocations(scene, designRenderer.getDisplayGeometry?.())
   const linkArcs = initOverhangLinkArcs(scene, { displayGeometry: designRenderer.getDisplayGeometry?.() })
   const flexibleArcs = initFlexibleArcs(
     scene, designRenderer, () => store.getState().currentHelixAxes,
@@ -38,6 +38,7 @@ export function initOverhangSceneSync({ scene, store, designRenderer, assemblyRe
       return
     }
     locations.rebuild(state.currentDesign, state.currentGeometry, {
+      deformT: getDeformT(),
       candidateGeometry: state.straightGeometry ?? state.currentGeometry,
     })
   }
