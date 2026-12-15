@@ -460,18 +460,31 @@ def full_autostaple_endpoint(body: _FullAutostapleBody = _FullAutostapleBody()) 
     from backend.api.part_autostaple_command import build_full_autostaple
     from uuid import uuid4
     body = body.model_copy(update={"history_seed": body.history_seed or str(uuid4())})
-    params = autostaple_params(body)
     from backend.core.corner_scaffold_policy import native_corner_links
     source = design_state.get_or_404()
-    links = [link.id for link in native_corner_links(source, include_joins=False)]
-    if links or any(h.phase_miter for h in source.helices):
+    experimental = body.experimental
+    links = [link.id for link in native_corner_links(source, include_joins=True)]
+    shaped = bool(links) or any(h.phase_miter for h in source.helices)
+    if (experimental is not None and (shaped or source.lattice_type.value == "SQUARE")
+            and "crossover_repeat_bp" not in experimental.model_fields_set):
+        period = 32 if source.lattice_type.value == "SQUARE" else 21
+        body = body.model_copy(update={"experimental": experimental.model_copy(update={"crossover_repeat_bp": period})})
+    params = autostaple_params(body)
+    params["experimental_nicks"] = 4 if experimental is not None else 3
+    if shaped:
         params["preserve_corner_bridges"] = links
+    if any(h.phase_miter and h.phase_miter.paired for h in source.helices) or any(
+        link.phase_join_steps for link in source.forced_ligations
+    ):
+        params["join_staple_routing"] = 1
     full_report = {}
 
     def _run(design):
         nonlocal full_report
         updated, full_report = build_full_autostaple(
-            design, body, corner_links=params.get("preserve_corner_bridges"))
+            design, body, corner_links=params.get("preserve_corner_bridges"),
+            join_staple_routing=params.get("join_staple_routing", 0),
+            experimental_nicks=params.get("experimental_nicks", 0))
         return updated
 
     try:

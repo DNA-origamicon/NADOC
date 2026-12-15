@@ -3360,6 +3360,49 @@ def _helix_occupied_z_bands(design: Design, h: Helix) -> list[Tuple[float, float
     ]
 
 
+class OverhangExterior:
+    """Vacant cells reachable from outside the section at a given local Z."""
+
+    def __init__(self, design: Design):
+        self.design = design
+        self.cells = {}
+        for h in design.helices:
+            if h.grid_pos is not None:
+                self.cells.setdefault(h.grid_pos, []).append(h)
+        self.rows = {r for r, c in self.cells}
+        self.cols = {c for r, c in self.cells}
+        self.bands = {}
+
+    def _occupied(self, cell, z):
+        if cell not in self.bands:
+            self.bands[cell] = [
+                band for h in self.cells.get(cell, ())
+                for band in _helix_occupied_z_bands(self.design, h)
+            ]
+        return any(lo - _OVERHANG_Z_EPS <= z <= hi + _OVERHANG_Z_EPS
+                   for lo, hi in self.bands[cell])
+
+    def exposed(self, cell, z):
+        # A missing row or column is a guaranteed route out, even for
+        # disjoint bundles separated by very large grid coordinates.
+        pending, seen = [cell], set()
+        while pending:
+            r, c = pending.pop()
+            if r not in self.rows or c not in self.cols:
+                return True
+            if (r, c) in seen:
+                continue
+            seen.add((r, c))
+            if self._occupied((r, c), z):
+                continue
+            pending.extend(((r, c - 1), (r, c + 1)))
+            if self.design.lattice_type == LatticeType.SQUARE:
+                pending.extend(((r - 1, c), (r + 1, c)))
+            else:
+                pending.append((r + (1 if (r + c) % 2 else -1), c))
+        return False
+
+
 def overhang_candidate_error(
     design: Design,
     orig_helix: Helix,
@@ -3367,6 +3410,8 @@ def overhang_candidate_error(
     direction: Direction,
     neighbor_row: int,
     neighbor_col: int,
+    *,
+    exterior: OverhangExterior | None = None,
 ) -> Optional[str]:
     """Return a human-readable reason if (neighbor_row, neighbor_col) is NOT a valid
     overhang target for the staple end at (orig_helix, bp_index, direction); else None.
@@ -3412,7 +3457,7 @@ def overhang_candidate_error(
     nuc = next(
         (
             n
-            for n in nucleotide_positions(orig_helix)
+            for n in nucleotide_positions(orig_helix, bp_indices={bp_index})
             if n.bp_index == bp_index and n.direction == direction
         ),
         None,
@@ -3427,6 +3472,10 @@ def overhang_candidate_error(
     # 3) Vacancy at the end's Z — no helix's NUCLEOTIDES may cover bz at the target
     #    cell.  Uses the nucleotide extent (not the axis span) so the empty end-cap
     #    one base-rise past the last nucleotide does not falsely block an adjacent bp.
+    if exterior is not None:
+        if not exterior.exposed(crossover_cell, bz):
+            return f"Cell ({neighbor_row},{neighbor_col}) is occupied or enclosed at this Z."
+        return None
     for h in design.helices:
         if h.grid_pos != (neighbor_row, neighbor_col):
             continue

@@ -46,7 +46,8 @@ def domain_melting_temperature(sequence):
     return 1/(1/kelvin + correction) - 273.15
 
 
-def staple_folding_temperature(sequences, distances):
+def staple_thermodynamics(sequences, distances):
+    """Total enthalpy and entropy in cal/mol and cal/(mol K), including binding."""
     if not sequences or len(distances) != len(sequences)-1:
         return None
     h, s = 0, R*math.log(STAPLE_M)
@@ -64,16 +65,35 @@ def staple_folding_temperature(sequences, distances):
         r2 = 2*persistence*contour*(1-persistence/contour*(1-math.exp(-contour/persistence)))
         effective_m = (3/(2*math.pi*r2*1e-18))**1.5 / 6.02e23 / 1000
         s += R*math.log(effective_m)
+    return h, s
+
+
+def staple_folding_temperature(sequences, distances):
+    terms = staple_thermodynamics(sequences, distances)
+    if terms is None:
+        return None
+    h, s = terms
     return h/s - 273.15
 
 
-def estimate_staple_temperatures(design):
-    """Project scaffold contours and duplex domains exactly as the view does.
+def binding_cost(sequences, distances, temperature_c):
+    """Negative log folding probability, stable even at extreme free energies."""
+    terms = staple_thermodynamics(sequences, distances)
+    if terms is None:
+        return None
+    h, s = terms
+    t = temperature_c + 273.15
+    x = (h - t*s) / (R*t)
+    return max(x, 0.) + math.log1p(math.exp(-abs(x)))
+
+
+def scaffold_projection(design):
+    """Shared contour and base indexing for the heatmap and candidate nicks.
 
     Each scaffold is independently circular for this thermodynamic model only.
     Unsupported or ambiguous staples return None rather than an invented score.
     """
-    from backend.core.models import Direction, StrandType
+    from backend.core.models import StrandType
     from backend.core.sequences import _build_loop_skip_map, domain_bp_range
 
     ls_map = _build_loop_skip_map(design)
@@ -136,6 +156,13 @@ def estimate_staple_temperatures(design):
             position += len(junction.extra_bases or '') if junction else 0
         lengths[strand.id] = position
 
+    return pairing, lengths, keys, after, internal
+
+
+def estimate_staple_temperatures(design):
+    from backend.core.models import Direction, StrandType
+
+    pairing, lengths, keys, after, internal = scaffold_projection(design)
     result = {}
     complement = {'A': 'T', 'T': 'A', 'G': 'C', 'C': 'G'}
     for strand in design.strands:

@@ -277,6 +277,60 @@ are recorded as directed forced ligations. Each inserted bond contributes
 to the forced junction fraction. Review this fraction, the realized paths
 and the actual geometry before publishing an authored example.
 
+## Routing staples after Join
+
+Run **AutoStaple** after completing the scaffold. The command keeps the
+fitted miter tails and residual inserts on their original connections. On
+each available outer arm it retains at least one duplex segment beside the
+port (8 bp on square, 7 bp on honeycomb) and prefers a major tick for the
+nick. The remaining duplex participates in ordinary crossover placement.
+A staple that passes from stem to crossbar and back can carry two inserts.
+Its short middle section stays intact. A sufficiently long middle section
+can also contribute a complete segment to crossover routing.
+
+The stem and crossbar have separate crossover networks. Only recorded Join
+connections span them, even when they were drawn in adjacent lattice cells.
+Scaffold seam exclusions and minimum arm lengths still apply. Region
+AutoStaple preserves unselected staples. Existing AutoStaple entries replay
+their original routing policy. Run AutoStaple again to update a prior route.
+
+### Standard and Thermodynamic nick placement
+
+Select **Standard** or **Thermodynamic → Every repeat** to retain the ordinary crossover
+density on a Corner or Join. The repeat is 32 bp on square and 21 bp on
+honeycomb. **Alternate repeats** keeps one set of crossover pairs at
+64 or 42 bp spacing. Pattern A and B select complementary sets.
+
+Both methods reconnect adjacent free staple segments along each path
+and choose nicks together. For each free path, the router first minimizes the
+number of staples below the requested minimum, then their squared length
+deficits. It next favors 7 bases of clearance on either side of a cut,
+lengths within the merge limit, and lengths near the midpoint of the
+preferred range (21–56 nt by default). Loops, skips, extensions and
+junction inserts count toward the hard maximum. A short straight
+fragment beside a bridge can extend its outer end if it fits within both
+limits. Standard targets 21–60 nt on free paths. Existing protected
+staples may exceed that range. Thermodynamic provides an explicit hard
+maximum and [sequence scoring](staple_temperature.md#thermodynamic-nick-placement).
+Thermodynamic also defaults to [aligning nearby nicks with exterior
+overhang sites](staple_temperature.md#preserve-overhang-compatible-nicks).
+Earlier recorded routes keep their original priorities on replay.
+
+With consecutive 7 or 8 bp domains, meeting the length limits can require
+shorter terminal domains. The balancing step can split an 8 bp domain
+into 4 + 4 bp. It leaves at least 3 bases on each side of each new cut,
+skips loop and deletion boundaries, and avoids the bond between the two
+sites of a double scaffold crossover. The results count cuts with less
+than 7 bases of clearance. Short or protected paths can prevent meeting
+the preferred minimum. Alternate repeats change which paths are available
+and may increase or decrease the number of short staples.
+
+A short staple can also occur without any new nick. In a 129 bp
+honeycomb Join, a staple that runs from bp 128 to 126, crosses, and
+returns to 128 has only 6 nt. Both ends are at the bundle boundary.
+Keeping that crossover leaves no room to lengthen the staple. The
+results panel lists short staples separately from cuts near crossovers.
+
 ## First-pass angle coverage on the 8 × 8 test case
 
 The test uses an unassigned square crossbar of 129 bp and an 81 bp stem

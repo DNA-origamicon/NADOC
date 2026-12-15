@@ -6,6 +6,35 @@ originSessionId: ebee5130-b4fe-4931-8053-4e9bd2cfe8a2
 ---
 # Autostaple / Autocrossover / Autobreak Status (2026-04-11)
 
+## 2026-12-14 — Standard and Thermodynamic AutoStaple
+
+Standard records `experimental_nicks=3`. Thermodynamic records version 4
+with `preserve_overhang_nicks` on by default. Both methods balance free
+paths, including ordinary honeycomb bundles. Thermodynamic retains the
+`experimental` request key for compatibility. It optimizes supported runs
+using the negative log folding probability under the Tfold view conditions
+at 50 °C. The optional alignment step uses the Overhang tool’s paired
+exterior sites within 4 bp (square) or 3 bp (honeycomb) even on unscored
+runs. Boundaries between scored and unscored runs stay fixed. See
+`backend/core/overhang_nicks.py`,
+`backend/core/thermodynamic_nicks.py` and `tests/test_thermodynamic_nicks.py`.
+Earlier commands retain the original policies on replay.
+
+## 2026-12-14 — Earlier Experimental nicks on Corners and Joins
+
+Earlier square and shaped honeycomb Experimental commands recorded
+`experimental_nicks=2`. Version 2 prioritizes minimum length on each free
+path and avoids new cuts spanning scaffold double crossovers during balancing.
+Version 1 prioritized 7 bp clearance, leaving 20 short staples in the
+69.6° square T example. Preserve the prior behavior when replaying older
+entries. Full density uses 32/21 bp and alternating pairs use 64/42 bp
+on square/honeycomb. Straight honeycomb retains the old 42 bp default.
+See `backend/core/experimental_nicks.py` and
+`tests/test_experimental_miter_staples.py`. The 60 nt cap on an 8×8
+depth-one square Join preserved all 1,116 crossover sites but increased
+short terminal domains. A length cap and a seven-base terminal margin
+cannot always be achieved together on consecutive 8 bp domains.
+
 ## 2026-12-06 — HC2 Join protection and sequence-aware geometry gaps
 
 User identifies the current HC2 manually completed crossover network as the

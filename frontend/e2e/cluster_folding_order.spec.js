@@ -54,7 +54,7 @@ test('assigns cluster stages, collapses the card, and applies temperature-ordere
   const method = page.getByRole('dialog', { name: 'Autostaple method', exact: true })
   await method.getByLabel('Method', { exact: true }).selectOption('experimental')
   await method.getByRole('button', { name: 'OK', exact: true }).click()
-  const modal = page.getByRole('dialog', { name: 'Experimental autostaple' })
+  const modal = page.getByRole('dialog', { name: 'Thermodynamic autostaple' })
   await expect(modal).toContainText('Stage 1: Folding cluster 2 → Stage 2: Folding cluster 3')
   await modal.getByLabel('Folding-order routing', { exact: true }).selectOption('ordered')
   await expect(modal.getByRole('button', { name: 'Apply', exact: true })).toBeEnabled()
@@ -65,7 +65,7 @@ test('assigns cluster stages, collapses the card, and applies temperature-ordere
   const report = (await routed.json()).full_autostaple.experimental.folding_result
   const clusters = report.clusters.sort((a, b) => a.stage-b.stage)
   expect(clusters[0].median_c-clusters[1].median_c).toBeGreaterThanOrEqual(2)
-  const results = page.getByRole('dialog', { name: 'Experimental autostaple results', exact: true })
+  const results = page.getByRole('dialog', { name: 'Thermodynamic autostaple results', exact: true })
   await expect(results).toContainText('achieved median gap')
   await page.evaluate(() => window.__nadocTest.renderViewerFrameForTest())
   await page.screenshot({ path: testInfo.outputPath('folding-result.png') })

@@ -1,11 +1,19 @@
 """Native full-autostaple pipeline shared by authoring and recipe replay."""
 
 
-def build_full_autostaple(design, body, *, avoid_single_base_staples=True, corner_links=None):
+def build_full_autostaple(design, body, *, avoid_single_base_staples=True, corner_links=None,
+                          join_staple_routing=0, experimental_nicks=0):
     from backend.core.routing_identity import identity_scope
 
+    if type(join_staple_routing) is not int or join_staple_routing not in (0, 1):
+        raise ValueError("Unsupported Join staple routing version.")
+    if type(experimental_nicks) is not int or experimental_nicks not in (0, 1, 2, 3, 4) or (
+            experimental_nicks in (1, 2, 4) and body.experimental is None):
+        raise ValueError("Unsupported staple nick routing version.")
     with identity_scope(body.history_seed):
-        return _build(design, body, avoid_single_base_staples=avoid_single_base_staples, corner_links=corner_links)
+        return _build(design, body, avoid_single_base_staples=avoid_single_base_staples,
+                      corner_links=corner_links, join_staple_routing=join_staple_routing,
+                      experimental_nicks=experimental_nicks)
 
 
 MAX_REGION_INTERVALS = 10_000
@@ -36,7 +44,8 @@ def region_staple_ids(design, region):
     return touching
 
 
-def _build(design, body, *, avoid_single_base_staples, corner_links):
+def _build(design, body, *, avoid_single_base_staples, corner_links, join_staple_routing,
+           experimental_nicks):
     from backend.api.routes_assign_sequences import (
         _locked_and_overhang_staple_ids,
         _linearize_staple_precursors,
@@ -55,8 +64,10 @@ def _build(design, body, *, avoid_single_base_staples, corner_links):
     from backend.api.generation_progress import report as progress
 
     experimental = body.experimental
-    if experimental is not None and design.lattice_type.value != "HONEYCOMB":
-        raise ValueError("Experimental autostaple currently requires a honeycomb lattice.")
+    if experimental is not None:
+        period = 21 if design.lattice_type.value == "HONEYCOMB" else 32
+        if experimental.crossover_repeat_bp not in (period, period * 2):
+            raise ValueError(f"Use a {period} or {2 * period} bp repeat for this lattice.")
     routing_policy = experimental
     if experimental is not None and experimental.folding_order:
         from backend.core.folding_order_routing import ClusterCrossoverPolicy
@@ -78,6 +89,15 @@ def _build(design, body, *, avoid_single_base_staples, corner_links):
             .replace("\n", "")
             .replace("\r", "")
         )
+    elif body.scaffold_name == "assigned" and experimental_nicks >= 3:
+        from backend.core.sequences import _resolve_scaffold_strand, strand_sequence_length
+        target = _resolve_scaffold_strand(design, body.strand_id)
+        if not target.sequence:
+            raise ValueError("The selected scaffold has no assigned sequence.")
+        sequenced = design
+        total_nt = strand_sequence_length(design, target)
+        scaffold_len = len(target.sequence)
+        padded_nt = max(0, total_nt - scaffold_len)
     else:
         sequenced, total_nt, padded_nt = assign_scaffold_sequence(
             design,
@@ -112,18 +132,24 @@ def _build(design, body, *, avoid_single_base_staples, corner_links):
     else:
         outside = frozenset()
     bridges = set()
+    if join_staple_routing:
+        from backend.core.join_staple_routing import prepare_join_bridges
+        sequenced, bridges = prepare_join_bridges(
+            sequenced, outside | overhang_ids, body.max_staple_length)
     if corner_links is not None:
         from backend.core.corner_staple_routing import prepare_bridges
-        sequenced, bridges = prepare_bridges(
-            sequenced, set(corner_links), outside | overhang_ids, body.max_staple_length)
+        sequenced, corners = prepare_bridges(
+            sequenced, set(corner_links), outside | overhang_ids | bridges, body.max_staple_length)
+        bridges.update(corners)
+    if join_staple_routing or corner_links is not None:
         locked_ids, overhang_ids = _locked_and_overhang_staple_ids(sequenced)
     # With a hard ordering cap, keep terminal additions / inserted junction bases
     # attached to their original strands through every routing stage.
     special = set()
-    if body.max_staple_length is not None:
+    if body.max_staple_length is not None or experimental_nicks >= 3:
         from backend.core.staple_length_limit import staple_lengths
         lengths, special = staple_lengths(sequenced)
-        if any(lengths[sid] > body.max_staple_length for sid in bridges):
+        if body.max_staple_length is not None and any(lengths[sid] > body.max_staple_length for sid in bridges):
             raise ValueError("A protected corner staple exceeds the requested maximum. Increase the maximum.")
     preserved = outside | special | bridges
     locked_ids = locked_ids | special | bridges
@@ -160,6 +186,7 @@ def _build(design, body, *, avoid_single_base_staples, corner_links):
             crossed, protected_strand_ids=(locked_i | special) - preserved, tip_only_strand_ids=overhang_i,
             kept_strand_ids=preserved, frame_scoped=body.frame_scoped_crossovers,
             experimental=routing_policy, avoid_loop_skips=corner_links is not None,
+            separate_join_clusters=bool(join_staple_routing),
         )
         total_placed += crossover_report["placed"]
         if crossover_report["placed"] == 0:
@@ -167,9 +194,26 @@ def _build(design, body, *, avoid_single_base_staples, corner_links):
     crossover_report = {**crossover_report, "placed": total_placed}
     merge_limit = experimental.max_merged_length if experimental else 56
     progress("Grow staples", f"Merge staple fragments up to {merge_limit} nucleotides", 0.42)
+    growth_minimum = experimental.min_length if experimental else (21 if experimental_nicks >= 3 else None)
     clean = grow_staples(crossed, max_merged_length=merge_limit,
-                         min_length=experimental.min_length if experimental else None,
+                         min_length=growth_minimum,
                          locked_ids=locked_ids | outside)
+    nick_report = None
+    if experimental_nicks:
+        from backend.core.experimental_nicks import balance_nicks
+        from backend.core.experimental_autostaple import ExperimentalAutostaple
+        keep = outside
+        if experimental_nicks >= 3 and experimental is not None and experimental.folding_order:
+            from backend.core.folding_order_routing import _members
+            # Rejoining a connector to a neighboring staple can empty an
+            # entire stage. Keep each cluster's optimization scope separate.
+            members = _members(clean, routing_policy.coverage, design.cluster_transforms)
+            keep = keep | (set(staple_lengths(clean)[0]) - set().union(*members.values()))
+        progress("Balance staple lengths", "Preserve fitted bridges and crossovers", 0.44)
+        clean, nick_report = balance_nicks(
+            clean, experimental or ExperimentalAutostaple(), body.max_staple_length,
+            keep, bridges, set(corner_links or ()), version=experimental_nicks,
+            thermodynamic=experimental_nicks >= 3 and experimental is not None)
     length_limit_report = None
     if body.max_staple_length is not None:
         from backend.core.staple_length_limit import enforce_staple_maximum
@@ -209,7 +253,9 @@ def _build(design, body, *, avoid_single_base_staples, corner_links):
     if experimental is not None and experimental.folding_order:
         from backend.core.folding_order_routing import route_folding_order
         clean, folding_report = route_folding_order(
-            design, clean, experimental, regional=body.region is not None)
+            design, clean, experimental, regional=body.region is not None,
+            protected_ids=bridges if experimental_nicks else frozenset(),
+            preserve_minimum=experimental_nicks >= 3)
         if length_limit_report is not None:
             from backend.core.staple_length_limit import staple_lengths
             length_limit_report['longest_nt'] = max(staple_lengths(clean)[0].values(), default=0)
@@ -236,9 +282,13 @@ def _build(design, body, *, avoid_single_base_staples, corner_links):
     }
     if length_limit_report is not None:
         full_report["length_limit"] = length_limit_report
+    if experimental is None and nick_report is not None:
+        full_report["nick_report"] = nick_report
     if experimental is not None:
         from backend.core.experimental_autostaple import length_report
         full_report["experimental"] = {**experimental.model_dump(), **length_report(clean, outside)}
+        if nick_report is not None:
+            full_report["experimental"]["nick_report"] = nick_report
         if folding_report is not None:
             full_report["experimental"]["folding_result"] = folding_report
     return clean, full_report

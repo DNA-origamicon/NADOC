@@ -12,8 +12,16 @@ const select = (label, choices) => el('select', { className: 'select', attrs: { 
 export function chooseAutostapleMethod() {
   return new Promise(resolve => {
     let choice = null
-    const input = select('Method', [['standard', 'Standard'], ['experimental', 'Experimental']])
-    const modal = createModal({ title: 'Autostaple method', body: field('Method', input), actions: [
+    const input = select('Method', [['standard', 'Standard'], ['experimental', 'Thermodynamic']])
+    const help = el('p', { className: 'tool-help' })
+    const describe = () => {
+      help.textContent = input.value === 'standard'
+        ? 'Balance staple lengths toward 21–60 nt while preserving fitted bridges.'
+        : 'Refine nick positions using scaffold sequence. Unknown stretches use length-based routing.'
+    }
+    input.addEventListener('change', describe)
+    describe()
+    const modal = createModal({ title: 'Autostaple method', body: el('div', { children: [field('Method', input), help] }), actions: [
       createButton({ label: 'Cancel', onClick: () => modal.close() }),
       createButton({ label: 'OK', variant: 'primary', onClick: () => { choice = input.value; modal.close() } }),
     ], onClose: () => resolve(choice) })
@@ -26,13 +34,23 @@ export function chooseAutostapleMethod() {
 export function chooseExperimentalAutostaple({ design, regional }) {
   return new Promise(resolve => {
     let choice = null
-    const repeat = select('HC crossover repeat', [['42', '42 bp — alternate repeats'], ['21', '21 bp — every repeat']])
+    const hc = design.lattice_type === 'HONEYCOMB'
+    const shaped = design.helices?.some(h => h.phase_miter) || design.feature_log?.some(entry =>
+      !entry.suppressed && ['corner', 'cluster-join'].includes(entry.op_kind))
+    const balanced = !hc || shaped
+    const period = hc ? 21 : 32
+    const repeatLabel = hc ? 'HC crossover repeat' : 'Square crossover repeat'
+    const repeat = select(repeatLabel, [
+      [String(period), `${period} bp · every repeat`],
+      [String(2 * period), `${2 * period} bp · alternate repeats`],
+    ])
+    repeat.value = String(balanced ? period : 2 * period)
     const pattern = select('Pattern', [['0', 'A'], ['1', 'B']])
     const minimum = el('input', { className: 'input', attrs: { type: 'number', required: true, min: 7, max: 200, step: 1, value: 21, 'aria-label': 'Minimum staple length' } })
     const maximum = el('input', { className: 'input', attrs: { type: 'number', required: true, min: 21, max: 300, step: 1, value: 56, 'aria-label': 'Staple merge limit' } })
     const cap = el('input', { className: 'input', attrs: { type: 'number', required: true, min: 21, max: 300, step: 1, value: 60, 'aria-label': 'Maximum staple length' } })
     const error = el('p', { attrs: { role: 'alert' } })
-    const hc = design.lattice_type === 'HONEYCOMB'
+    const preserve = el('input', { className: 'checkbox', attrs: { type: 'checkbox', checked: true, 'aria-label': 'Preserve overhang-compatible nicks' } })
     const folding = select('Folding-order routing', [['default', 'Default routing'], ['ordered', 'Use cluster folding order']])
     const gap = el('input', { className: 'input', attrs: { type: 'number', required: true, min: 0.1, max: 20, step: 0.1, value: 2, 'aria-label': 'Temperature gap' } })
     const apply = createButton({ label: 'Apply', variant: 'primary', onClick: () => {
@@ -43,54 +61,68 @@ export function chooseExperimentalAutostaple({ design, regional }) {
         return
       }
       choice = { crossover_repeat_bp: Number(repeat.value), pattern: Number(pattern.value),
-        min_length: Number(minimum.value), max_merged_length: Number(maximum.value), max_staple_length: Number(cap.value) }
+        preserve_overhang_nicks: preserve.checked, min_length: Number(minimum.value), max_merged_length: Number(maximum.value), max_staple_length: Number(cap.value) }
       if (folding.value === 'ordered') Object.assign(choice, { folding_order: true, temperature_gap_c: Number(gap.value) })
       modal.close()
     } })
     const canOrder = !regional && foldingPlan(design).stages.length >= 2
     const updateFolding = () => {
       gap.disabled = folding.value !== 'ordered'
-      apply.disabled = !hc || (folding.value === 'ordered' && !canOrder)
-      pattern.disabled = repeat.value === '21' && folding.value !== 'ordered'
+      apply.disabled = !['SQUARE', 'HONEYCOMB'].includes(design.lattice_type) || (folding.value === 'ordered' && !canOrder)
+      pattern.disabled = Number(repeat.value) === period && folding.value !== 'ordered'
     }
     folding.addEventListener('change', updateFolding)
     updateFolding()
     repeat.addEventListener('change', updateFolding)
     const body = el('div', { children: [
       el('p', { text: regional ? 'Scope: selected region, expanded to every touching staple.' : 'Scope: entire structure.' }),
-      !hc ? el('p', { text: 'Experimental routing currently requires a honeycomb lattice.' }) : null,
+      field(repeatLabel, repeat), field('Pattern', pattern),
+      el('p', { className: 'tool-help', text: `Every repeat keeps the usual crossover density. Alternate repeats use ${2 * period} bp spacing, with pattern A or B selecting the retained pairs.` }),
+      field('Minimum staple length (nt)', minimum), field('Staple merge limit (nt)', maximum),
+      field('Maximum staple length (nt)', cap),
+      el('label', { className: 'autostaple-toggle', children: [preserve, el('span', { text: 'Preserve overhang-compatible nicks' })] }),
+      el('p', { className: 'tool-help', text: `Move nearby nicks up to ${hc ? 3 : 4} bp so both ends face the same vacant exterior cell. No overhangs are added.` }),
+      el('p', { className: 'tool-help', text: 'Nicks favor higher folding probabilities at 50 °C. Unknown sequences use length-based routing. Fitted bridges stay intact.' }),
+      el('p', { className: 'tool-help', text: 'The maximum includes loops, skips, extensions and junction inserts. A protected staple above this limit prevents routing.' }),
       field('Folding-order routing', folding),
       el('p', { className: 'folding-plan', text: foldingPlanText(design) }),
-      el('p', { className: 'tool-help', text: 'Ordering requires the entire part and at least two distinct stages. The first stage uses 42 bp crossover repeats to favor longer binding domains; later stages use 21 bp repeats and may receive additional nicks. Undefined and inter-cluster crossover sites use the default settings below. Each earlier cluster must exceed the next stage’s median estimated staple Tfold by the requested gap, or nothing is applied.' }),
+      el('p', { className: 'tool-help', text: `Ordering requires the entire part and two or more assigned stages. The first uses ${2 * period} bp spacing and later stages use ${period} bp. Other sites follow the selection above. All stages must meet the requested median Tfold gap.` }),
       field('Temperature gap (°C)', gap),
       el('p', { className: 'tool-help', text: 'Estimates use 10 mM free Mg²⁺ and 200 nM staple. Median separation does not guarantee cooperative folding order; temperature ranges can overlap.' }),
-      field('HC crossover repeat', repeat), field('Pattern', pattern),
-      el('p', { className: 'tool-help', text: '42 bp retains alternate repeats of each eligible crossover pair. Nicks in omitted repeats are also skipped to favor longer binding domains. Boundaries and protected connections can interrupt the pattern.' }),
-      field('Maximum staple length (nt)', cap),
-      el('p', { className: 'tool-help', text: 'Hard limit for experimental routing, including insertions, deletions, overhangs, extension bases and junction inserts. Takes priority over growth settings and may add nicks, shortening binding domains. Protected staples above the limit prevent routing. Staples outside the chosen scope remain unchanged.' }),
-      field('Minimum staple length (nt)', minimum), field('Staple merge limit (nt)', maximum),
-      el('p', { className: 'tool-help', text: 'Growth limits use lattice spans. The merge limit is a growth parameter, not a strict length cap. Short-fragment repair and protected strands may exceed it. Actual length distributions are shown after routing. These settings do not predict folding temperature.' }),
       error,
     ] })
-    const modal = createModal({ title: 'Experimental autostaple', body, actions: [
+    const modal = createModal({ title: 'Thermodynamic autostaple', body, actions: [
       createButton({ label: 'Cancel', onClick: () => modal.close() }), apply,
     ], onClose: () => resolve(choice) })
     modal.root.classList.add('autostaple-options')
-    modal.root.setAttribute('aria-label', 'Experimental autostaple')
+    modal.root.setAttribute('aria-label', 'Thermodynamic autostaple')
     modal.open()
   })
 }
 
 export function showExperimentalAutostapleReport(report) {
+  const nicks = report.nick_report
+  const thermal = nicks?.thermodynamics
+  const alignment = nicks?.overhang_alignment
+  const short = Object.entries(report.staple_lengths ?? {}).reduce(
+    (sum, [length, count]) => sum + (Number(length) < report.min_length ? count : 0), 0)
   const distribution = (title, values) => el('div', { children: [el('h3', { text: title }),
     el('p', { text: Object.entries(values ?? {}).map(([nt, count]) => `${nt} nt: ${count}`).join(' · ') || 'No staples' })] })
-  const modal = createModal({ title: 'Experimental autostaple results', body: el('div', { children: [
-    el('p', { text: `${report.crossover_repeat_bp} bp repeat · pattern ${report.pattern === 0 ? 'A' : 'B'}` }),
+  const modal = createModal({ title: 'Thermodynamic autostaple results', body: el('div', { children: [
+    el('p', { text: `${report.crossover_repeat_bp} bp repeat · ${[21, 32].includes(report.crossover_repeat_bp) && !report.folding_result ? 'every repeat' : 'pattern ' + (report.pattern === 0 ? 'A' : 'B')}` }),
+    nicks ? el('p', { text: `Balanced paths received ${nicks.placed_nicks} nicks. ${nicks.tight_nicks} of those cuts have less than 7 bp of clearance.` }) : null,
+    alignment ? el('p', { text: `Overhang-compatible nicks on balanced paths · ${alignment.aligned_nicks} aligned · ${alignment.moved_nicks} moved up to ${alignment.radius_bp} bp` }) : null,
+    nicks ? el('p', { text: short
+      ? `${short} ${short === 1 ? 'staple is' : 'staples are'} below the preferred ${report.min_length} nt minimum. Crossovers and bridges can limit where nicks can move.`
+      : `All routed staples meet the ${report.min_length} nt minimum.` }) : null,
+    thermal ? el('p', { text: `Nick optimization at ${thermal.temperature_c} °C scored ${thermal.scored_staples} staples. ${thermal.fallback_staples} used length-based routing because sequence or pairing information was unavailable.` }) : null,
+    thermal?.paired_nt ? el('p', { className: 'tool-help', text: `Log probability per paired base on scored stretches went from ${(-thermal.initial_cost / thermal.paired_nt).toPrecision(4)} to ${(-(thermal.final_cost + (alignment?.cost_change ?? 0)) / thermal.paired_nt).toPrecision(4)}. Higher is better. Fixed staples are excluded.` }) : null,
     report.folding_result ? foldingResult(report.folding_result) : null,
     distribution('Staple lengths', report.staple_lengths), distribution('Binding-domain spans', report.domain_lengths),
     el('p', { className: 'tool-help', text: 'Domain spans are lattice bp spans; insertions, deletions and unpaired domains can change hybridized lengths. Results cover the routed scope, including protected staples.' }),
   ] }), actions: [createButton({ label: 'Close', onClick: () => modal.close() })] })
-  modal.root.setAttribute('aria-label', 'Experimental autostaple results')
+  modal.root.classList.add('autostaple-options')
+  modal.root.setAttribute('aria-label', 'Thermodynamic autostaple results')
   modal.open()
 }
 

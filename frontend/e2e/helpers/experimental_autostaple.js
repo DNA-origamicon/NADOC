@@ -6,11 +6,11 @@ import { readFile } from 'node:fs/promises'
 // Inventory: guarded __e2e__ parts + autosaved project revisions in the isolated
 // workspace; global-teardown removes both. Screenshots stay in testInfo.outputPath.
 // The launcher's finally removes the whole owned scratch root on any failure.
-test.describe('Experimental autostaple', () => {
+test.describe('Thermodynamic autostaple', () => {
 test.skip(!process.env.NADOC_SMOKE_E2E_ROOT, 'Requires isolated smoke workspace')
 const API = process.env.NADOC_E2E_API_BASE
 for (const count of [6, 18]) {
-  test(`${count}HB: choose Experimental, route 42 bp, and return to Standard`, async ({ page, request }, testInfo) => {
+  test(`${count}HB: choose Thermodynamic, route 42 bp, and return to Standard`, async ({ page, request }, testInfo) => {
     test.setTimeout(90_000)
     const filename = path.join(process.env.NADOC_WORKSPACE, `__e2e__autostaple_${count}hb.nadoc`)
     execFileSync('uv', ['run', 'python', '-m', 'scripts.build_autostaple_review', String(count), filename],
@@ -46,7 +46,7 @@ for (const count of [6, 18]) {
     await method.getByLabel('Method', { exact: true }).selectOption('experimental')
     await expect(method.getByLabel('Maximum staple length')).toHaveCount(0)
     await method.getByRole('button', { name: 'OK', exact: true }).click()
-    const options = page.getByRole('dialog', { name: 'Experimental autostaple', exact: true })
+    const options = page.getByRole('dialog', { name: 'Thermodynamic autostaple', exact: true })
     await expect(options.getByLabel('HC crossover repeat')).toHaveValue('42')
     await options.getByLabel('Maximum staple length').fill('42')
     await page.evaluate(() => window.__nadocTest.renderViewerFrameForTest())
@@ -59,7 +59,7 @@ for (const count of [6, 18]) {
     expect(body.full_autostaple.experimental.crossover_repeat_bp).toBe(42)
     expect(body.full_autostaple.length_limit.maximum_nt).toBe(42)
     expect(body.full_autostaple.length_limit.longest_nt).toBeLessThanOrEqual(42)
-    const results = page.getByRole('dialog', { name: 'Experimental autostaple results', exact: true })
+    const results = page.getByRole('dialog', { name: 'Thermodynamic autostaple results', exact: true })
     await expect(results).toContainText('Staple lengths')
     await results.getByRole('button', { name: 'Close', exact: true }).last().click()
     await page.evaluate(() => window.__nadocTest.renderViewerFrameForTest())

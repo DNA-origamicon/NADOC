@@ -54,14 +54,30 @@ it('reports achieved cluster temperatures and actual nick choices', () => {
 })
 afterEach(() => { button('Cancel')?.click(); button('Close')?.click(); document.body.innerHTML = '' })
 
-it('defaults to Standard, accepts Experimental, and cancels without running', async () => {
+it('defaults to Standard, offers Thermodynamic, and cancels without running', async () => {
   let pending = chooseAutostapleMethod()
   expect(input('Method').value).toBe('standard')
+  expect(input('Method').options[1].textContent).toBe('Thermodynamic')
   expect(input('Maximum staple length')).toBeNull()
   input('Method').value = 'experimental'; button('OK').click()
   expect(await pending).toBe('experimental')
   pending = chooseAutostapleMethod(); button('Cancel').click()
   expect(await pending).toBeNull()
+})
+it('uses the assigned scaffold and reports sequence fallback without a fabricated score', async () => {
+  const autostaple = vi.fn(async () => ({ full_autostaple: { experimental: {
+    min_length: 21, crossover_repeat_bp: 32, staple_lengths: { 42: 4 },
+    nick_report: { placed_nicks: 3, tight_nicks: 0, thermodynamics: {
+      temperature_c: 50, paired_nt: 0, scored_staples: 0, fallback_staples: 4,
+    } },
+  } } }))
+  await runAutostapleCommand({ design: { helices: [{}], strands: [{ strand_type: 'scaffold', sequence: 'NNN' }] },
+    chooseMethod: async () => 'experimental', chooseExperimental: async () => ({}),
+    autostaple, showProgress: vi.fn(), hideProgress: vi.fn(), toast: vi.fn() })
+  expect(autostaple).toHaveBeenCalledWith({ scaffold_name: 'assigned', experimental: {} })
+  const report = input('Thermodynamic autostaple results')
+  expect(report.textContent).toContain('4 used length-based routing')
+  expect(report.textContent).not.toContain('Log probability')
 })
 it('shows 42 bp options only in Experimental, validates and submits chosen values', async () => {
   const pending = chooseExperimentalAutostaple({ design: { lattice_type: 'HONEYCOMB' }, regional: true })
@@ -70,16 +86,30 @@ it('shows 42 bp options only in Experimental, validates and submits chosen value
   input('Minimum staple length').value = '80'; button('Apply').click()
   expect(document.querySelector('[role="alert"]').textContent).toContain('minimum')
   input('Staple merge limit').value = '84'; input('Pattern').value = '1'; button('Apply').click()
-  expect(await pending).toEqual({ crossover_repeat_bp: 42, pattern: 1, min_length: 80, max_merged_length: 84, max_staple_length: 60 })
+  expect(await pending).toEqual({ crossover_repeat_bp: 42, pattern: 1, preserve_overhang_nicks: true, min_length: 80, max_merged_length: 84, max_staple_length: 60 })
 })
 it('rejects empty inputs and disables unsupported lattices', async () => {
   let pending = chooseExperimentalAutostaple({ design: { lattice_type: 'HONEYCOMB' } })
   input('Minimum staple length').value = ''; button('Apply').click()
   expect(document.querySelector('[role="alert"]').textContent).toBeTruthy()
   button('Cancel').click(); expect(await pending).toBeNull()
-  pending = chooseExperimentalAutostaple({ design: { lattice_type: 'SQUARE' } })
+  pending = chooseExperimentalAutostaple({ design: { lattice_type: 'UNKNOWN' } })
   expect(button('Apply').disabled).toBe(true)
   button('Cancel').click(); expect(await pending).toBeNull()
+})
+it.each([['SQUARE', 'Square', 32], ['HONEYCOMB', 'HC', 21]])('keeps full density on %s Joins by default', async (lattice_type, label, period) => {
+  const pending = chooseExperimentalAutostaple({ design: { lattice_type, helices: [{ phase_miter: { paired: {} } }] } })
+  expect(input('Preserve overhang-compatible nicks').checked).toBe(true)
+  expect(document.body.textContent).toContain('up to ' + (period === 21 ? 3 : 4) + ' bp')
+  const repeat = input(label + ' crossover repeat')
+  expect(repeat.value).toBe(String(period))
+  expect(input('Pattern').disabled).toBe(true)
+  expect(button('Apply').disabled).toBe(false)
+  repeat.value = String(2 * period)
+  repeat.dispatchEvent(new Event('change'))
+  expect(input('Pattern').disabled).toBe(false)
+  button('Apply').click()
+  expect(await pending).toMatchObject({ crossover_repeat_bp: 2 * period, max_staple_length: 60 })
 })
 it('passes experimental options and scope together, and displays realized results', async () => {
   const experimental = { crossover_repeat_bp: 42, pattern: 0, min_length: 21, max_merged_length: 84 }
@@ -105,17 +135,34 @@ it('reports empty scope distributions', () => {
   expect(document.body.textContent).toContain('No staples')
 })
 
+it('distinguishes short staples from cuts near crossovers', () => {
+  showExperimentalAutostapleReport({ crossover_repeat_bp: 21, min_length: 21,
+    staple_lengths: { 6: 12, 21: 1, 33: 4 }, nick_report: { placed_nicks: 55, tight_nicks: 0 } })
+  expect(document.body.textContent).toContain('0 of those cuts')
+  expect(document.body.textContent).toContain('12 staples are below the preferred 21 nt minimum')
+  expect(document.body.textContent).toContain('every repeat')
+})
+it('confirms when shorter terminal domains allow all staples to meet the minimum', () => {
+  showExperimentalAutostapleReport({ crossover_repeat_bp: 32, min_length: 21,
+    staple_lengths: { 25: 20, 60: 2 }, nick_report: { placed_nicks: 12, tight_nicks: 5 } })
+  expect(document.body.textContent).toContain('All routed staples meet the 21 nt minimum')
+  expect(document.body.textContent).toContain('5 of those cuts')
+})
+
 it('validates the hard maximum inside Experimental and sends the user value', async () => {
   const pending = chooseExperimentalAutostaple({ design: { lattice_type: 'HONEYCOMB' } })
   input('Maximum staple length').value = '20'; button('Apply').click()
   expect(document.querySelector('[role="alert"]').textContent).toContain('21 and 300')
+  const preserve = input('Preserve overhang-compatible nicks')
+  expect(preserve.checked).toBe(true)
+  preserve.click()
   input('Maximum staple length').value = '80'; button('Apply').click()
   const settings = await pending
   const autostaple = vi.fn(async () => ({}))
   await runAutostapleCommand({ design: { helices: [{}] }, chooseMethod: async () => 'experimental',
     chooseExperimental: async () => settings, autostaple, showProgress: vi.fn(), hideProgress: vi.fn(), toast: vi.fn() })
   expect(autostaple).toHaveBeenCalledWith({ scaffold_name: 'M13mp18', max_staple_length: 80,
-    experimental: { crossover_repeat_bp: 42, pattern: 0, min_length: 21, max_merged_length: 56 } })
+    experimental: { crossover_repeat_bp: 42, pattern: 0, preserve_overhang_nicks: false, min_length: 21, max_merged_length: 56 } })
 })
 it('keeps the Standard request unchanged and never opens Experimental settings', async () => {
   const pending = chooseAutostapleMethod()
@@ -128,4 +175,16 @@ it('keeps the Standard request unchanged and never opens Experimental settings',
     chooseExperimental, autostaple, showProgress: vi.fn(), hideProgress: vi.fn(), toast: vi.fn() })
   expect(chooseExperimental).not.toHaveBeenCalled()
   expect(autostaple).toHaveBeenCalledWith({ scaffold_name: 'M13mp18' })
+})
+
+it('reports moved overhang pairs and includes their cost in the displayed score', () => {
+  showExperimentalAutostapleReport({ crossover_repeat_bp: 32, min_length: 21,
+    nick_report: { placed_nicks: 10, tight_nicks: 0,
+      overhang_alignment: { aligned_nicks: 6, moved_nicks: 4, radius_bp: 4, cost_change: 2 },
+      thermodynamics: { temperature_c: 50, paired_nt: 100, scored_staples: 3, fallback_staples: 0,
+        initial_cost: 20, final_cost: 15 },
+    } })
+  const text = input('Thermodynamic autostaple results').textContent
+  expect(text).toContain('6 aligned · 4 moved up to 4 bp')
+  expect(text).toContain('from -0.2000 to -0.1700')
 })

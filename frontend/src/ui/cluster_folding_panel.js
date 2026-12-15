@@ -64,7 +64,7 @@ export function initClusterFoldingPanel({ store, api }) {
       content.append(el('label', { className: 'folding-row', children: [el('span', { text: cluster.name || cluster.id }), input] }))
     }
     content.append(error, el('p', { className: 'folding-plan', text: foldingPlanText(design) }),
-      el('p', { className: 'tool-help', text: 'Use this plan in Experimental autostaple to target higher median staple folding temperatures in earlier stages. Undefined keeps default routing.' }))
+      el('p', { className: 'tool-help', text: 'Use this plan in Thermodynamic autostaple to target higher median staple folding temperatures in earlier stages. Undefined keeps default routing.' }))
   }
   const unsubscribe = store.subscribe((next, prev) => {
     if (next.currentDesign !== prev.currentDesign || next.assemblyActive !== prev.assemblyActive) render()

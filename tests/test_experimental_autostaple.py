@@ -92,13 +92,14 @@ def test_42bp_bundle_recorded_roundtrip(cells, pattern, tmp_path):
 
 def test_invalid_options():
     with pytest.raises(ValueError):
-        ExperimentalAutostaple(crossover_repeat_bp=32)
+        ExperimentalAutostaple(crossover_repeat_bp=31)
     with pytest.raises(ValueError):
         ExperimentalAutostaple(min_length=80, max_merged_length=56)
     with hb.scratch_session():
         hb.create_bundle([(0, 0), (0, 1)], 84, lattice=LatticeType.SQUARE)
-        with pytest.raises(HTTPException, match='honeycomb'):
-            hb.full_autostaple(experimental={})
+        with pytest.raises(HTTPException, match='32 or 64'):
+            hb.full_autostaple(experimental={'crossover_repeat_bp': 42})
+        assert hb.full_autostaple(experimental={}).feature_log[-1].params['experimental']['crossover_repeat_bp'] == 32
 
 
 def topology(design):
@@ -114,7 +115,7 @@ def test_standard_compatibility_and_regional_isolation():
         hb.create_bundle(HC6, 168, lattice=LatticeType.HONEYCOMB)
         hb.auto_scaffold()
         standard = hb.full_autostaple()
-        every = hb.full_autostaple(experimental={'crossover_repeat_bp': 21})
+        every = hb.full_autostaple(experimental={'crossover_repeat_bp': 21, 'preserve_overhang_nicks': False})
         assert topology(every) == topology(standard)
         region = [{'helix_id': every.helices[0].id, 'lo_bp': 0, 'hi_bp': 30}]
         inside = region_staple_ids(every, [_RegionInterval(**r) for r in region])
@@ -152,14 +153,16 @@ def test_hard_maximum_native_replay(cells, experimental, tmp_path):
         original = hb.create_bundle(cells, 168, lattice=LatticeType.HONEYCOMB)
         hb.auto_scaffold()
         uncapped = hb.full_autostaple(experimental=experimental)
-        capped = hb.full_autostaple(experimental=experimental, max_staple_length=42)
-        assert max(staple_lengths(uncapped)[0].values()) > 42
-        assert max(staple_lengths(capped)[0].values()) <= 42
+        # Standard now balances this six-helix example to exactly 42 nt.
+        cap = 40 if experimental is None and cells == HC6 else 42
+        capped = hb.full_autostaple(experimental=experimental, max_staple_length=cap)
+        assert max(staple_lengths(uncapped)[0].values()) > cap
+        assert max(staple_lengths(capped)[0].values()) <= cap
         assert coverage(capped) == coverage(original)
         assert sites(capped) == sites(uncapped)
         assert not occupancy_conflicts(capped)[0]
-        assert capped.feature_log[-1].params['max_staple_length'] == 42
-        assert all(len(s.sequence) <= 42 for s in capped.strands if s.strand_type == StrandType.STAPLE)
+        assert capped.feature_log[-1].params['max_staple_length'] == cap
+        assert all(len(s.sequence) <= cap for s in capped.strands if s.strand_type == StrandType.STAPLE)
         saved = tmp_path / 'capped.nadoc'
         try:
             assert publish(capped, saved)['status'] == 'verified'

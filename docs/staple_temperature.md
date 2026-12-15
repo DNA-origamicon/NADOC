@@ -131,11 +131,67 @@ VoltronCoreArmV2 with both scaffolds covered. Lint passed. The source files
 are unchanged, and temporary test artifacts were removed. Human
 mixed-spacing readability review remains tracked as MV-58.
 
-## Experimental folding-order routing
+## Thermodynamic nick placement
+
+Standard and Thermodynamic AutoStaple use the same graph of legal cuts
+on each free path. Edges represent candidate staples. The editor keeps the
+assigned scaffold sequence when available. Otherwise it assigns M13mp18,
+padding excess positions with N. The [length and clearance priorities](phase_join_residual.md#standard-and-thermodynamic-nick-placement)
+use topology alone. Standard breaks remaining ties by length balance.
+
+The [PNAS method, equations 2–6](https://doi.org/10.1073/pnas.2406769121)
+scores candidate staples by log binding probability using binding,
+hybridization and loop-closure contributions. Thermodynamic AutoStaple
+uses this objective before the length-balance tie breaker, at 50 °C
+under the temperature view conditions above. For each candidate, it
+computes ΔG = ΔH − TΔS and minimizes the sum of log(1 + exp(ΔG/RT)).
+The stable implementation avoids exponentiating large positive values.
+The results panel reports the negative of this sum per scored paired base,
+so higher values are better. These are model scores, not measured yields.
+
+The first pass partitions each path using lengths alone. Each resulting
+staple with unknown bases, ambiguous pairing, discontinuous duplex coverage
+or multiple scaffold partners keeps its two boundaries. The second pass
+optimizes each remaining run independently and excludes unsupported
+alternatives. This keeps the compared paired bases identical. If no
+interval is supported, length-based routing supplies all initial cuts.
+The displayed score includes any overhang alignment, before absorbing short
+bridge tips and any optional folding-order adjustments. Protected staples
+are excluded. The balancing cuts follow the 3-base margin and scaffold
+double-crossover exclusion in the authors' [all3 breakpoint rule](https://pmc.ncbi.nlm.nih.gov/articles/PMC10983894/pdf/#page=18).
+Existing crossovers and fitted connections are held fixed during balancing.
+NADOC also applies its own terminal clearance preference and length limits.
+
+### Preserve overhang-compatible nicks
+
+Thermodynamic AutoStaple enables this option by default. After sequence
+scoring, it looks up both the 3′ and 5′ ends of each free nick using the
+Overhang tool’s crossover table. Both must address the same vacant cell.
+The cell must also connect to the exterior through empty neighboring cells
+at each end’s height. This excludes sealed holes in a bundle. The operation
+leaves actual overhangs intact and creates no new ones.
+
+An already aligned cut stays in place. The router searches within 4 bp on
+square lattices and 3 bp on honeycomb, along consecutive legal cuts on
+the same domain. It keeps the nick count, respects the hard maximum,
+and never worsens an existing minimum or merge-limit violation. It keeps
+at least 7 bases of terminal clearance where available and never reduces
+clearance on tighter cuts. Protected bridges and boundaries between scored
+and unscored runs stay fixed.
+
+For each path, the router maximizes the number of aligned pairs, then
+prefers higher predicted binding probability on scored stretches and
+smaller shifts. Matching the exterior can lower the thermodynamic score.
+Unscored stretches can still align by position. Disable the option to keep
+the thermodynamic or length-based cuts unchanged. The results count only
+nicks selected during path balancing. Fixed breaks can provide additional
+overhang sites.
+
+## Optional folding-order routing
 
 The Folding Order card assigns cluster stages; lower numbers target higher
-**median estimated staple Tfold**. Ties share a stage. Experimental autostaple
-applies this objective to a whole honeycomb part, with a configurable 0.1–20 °C
+**median estimated staple Tfold**. Ties share a stage. Thermodynamic AutoStaple
+applies this objective to a whole honeycomb or square part, with a configurable 0.1–20 °C
 gap (default 2 °C). This is an engineering objective, not a measured cluster
 transition temperature or a guarantee of kinetic folding order.
 
@@ -148,9 +204,11 @@ crossover interval or a median-Tfold gap. Their experiments used 18 mM MgCl2,
 200 nM staples, NaCl, Tris and EDTA. NADOC retains the temperature-view model
 above (10 mM free Mg, 200 nM staples); it does not reproduce those buffer conditions.
 
-Our honeycomb adaptation uses the existing valid crossover slots: alternate
-21-bp repeats (42-bp repeat, selected A/B pattern) in the earliest stage, and
-21-bp repeats in later stages. Tick nicking follows the same local policy.
+The earliest stage uses alternating crossover repeats (pattern A or B)
+at 42 bp on honeycomb and 64 bp on square. Later stages use every repeat
+at 21 bp and 32 bp respectively. Tick nicking follows the same local policy.
+The [nick placement step](phase_join_residual.md#standard-and-thermodynamic-nick-placement)
+preserves fitted Corner and Join bridges throughout the search.
 Undefined sites and interfaces between stages use the selected baseline repeat.
 These repeat lengths describe retained slot patterns, not every individual
 binding-domain length. The existing growth limits and hard maximum still apply.
@@ -158,7 +216,8 @@ binding-domain length. The existing growth limits and hard maximum still apply.
 After routing, each later stage must have its highest cluster median below the
 previous stage's lowest cluster median by the requested gap. If necessary, the
 router tests decreasing staple-length caps in 7-nt steps down to 21 nt using
-native nicks and existing junction/protection constraints. It accepts the first
+native nicks and existing junction/protection constraints. New routes
+reject stage adjustments that introduce undersized staples. It accepts the first
 feasible cap. This bounded search may fail even if another pattern would work.
 
 Only staples wholly contained in an assigned cluster enter its objective and

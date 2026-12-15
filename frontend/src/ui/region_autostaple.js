@@ -99,7 +99,7 @@ export function chooseAutostapleScope(region) {
 }
 
 /**
- * Choose the routing method, then scope, and (for Experimental) its settings.
+ * Choose the routing method, then scope and thermodynamic settings.
  */
 export async function runAutostapleCommand({ design, region = [], autostaple, routeForPolymerization, chooseSeam = chooseRevoluteSeam, lastError, toast, showProgress, hideProgress, choose = chooseAutostapleScope, chooseMethod = chooseAutostapleMethod, chooseExperimental = chooseExperimentalAutostaple, showExperimentalReport = showExperimentalAutostapleReport }) {
   if (!design?.helices?.length) { toast('No design loaded.', { severity: 'error' }); return null }
@@ -119,7 +119,9 @@ export async function runAutostapleCommand({ design, region = [], autostaple, ro
   showProgress(regional ? 'Region autostaple' : 'Full autostaple',
     regional ? 'Restapling the selected region…' : 'Assigning sequences and routing staples…')
   let result
-  try { result = await autostaple({ scaffold_name: 'M13mp18', ...(maxStapleLength != null ? { max_staple_length: maxStapleLength } : {}), ...(regional ? { region } : {}), ...(experimental ? { experimental: routing } : {}) }) } finally { hideProgress() }
+  const scaffold = design.strands?.find(s => !s.is_reference && (s.is_scaffold || s.strand_type === 'scaffold'))
+  const scaffoldName = scaffold?.sequence ? 'assigned' : 'M13mp18'
+  try { result = await autostaple({ scaffold_name: scaffoldName, ...(maxStapleLength != null ? { max_staple_length: maxStapleLength } : {}), ...(regional ? { region } : {}), ...(experimental ? { experimental: routing } : {}) }) } finally { hideProgress() }
   if (!result) {
     toast(`${regional ? 'Region' : 'Full'} autostaple failed: ${lastError()?.message ?? 'unknown error'}`, { severity: 'error' })
     return null
@@ -129,8 +131,12 @@ export async function runAutostapleCommand({ design, region = [], autostaple, ro
     if (!seam) toast('Autostaple completed, but Revolute seam routing failed: ' + (lastError()?.message ?? 'unknown error'), { severity: 'error' })
   }
   const report = result.full_autostaple ?? {}
+  const nicks = report.experimental?.nick_report
+  const nickSummary = nicks
+    ? `${nicks.placed_nicks} nicks placed during balancing, ${report.length_limit?.added_nicks ?? 0} added afterward.`
+    : `${report.length_limit?.added_nicks ?? 0} added nick(s).`
   const lengthSummary = report.length_limit
-    ? ` Maximum ${report.length_limit.maximum_nt} nt; longest routed staple ${report.length_limit.longest_nt} nt; ${report.length_limit.added_nicks} added nick(s).` : ''
+    ? ` Maximum ${report.length_limit.maximum_nt} nt; longest routed staple ${report.length_limit.longest_nt} nt; ${nickSummary}` : ''
   toast((regional
     ? `Region autostaple complete: restapled ${report.region?.restapled ?? 0} staple(s); ${report.region?.kept ?? 0} kept unchanged.`
     : `Full autostaple complete: ${report.auto_crossover?.placed ?? 0} crossovers placed.`) + lengthSummary)

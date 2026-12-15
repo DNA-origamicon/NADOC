@@ -15,17 +15,17 @@ from backend.core.staple_thermodynamics import estimate_staple_temperatures
 class ClusterCrossoverPolicy:
     """Marras 2016 mechanism: remove selected crossovers in the early component.
 
-    Our HC adaptation retains alternate 21-bp repeats (42 bp) in the earliest
-    stage, and every repeat (21 bp) in later stages. Undefined/interface sites
-    use the caller's baseline. This is not an assertion that the paper prescribes
-    a universal 42-bp interval. Temperature verification follows actual routing.
+    The earliest stage retains alternate lattice repeats, later stages every
+    repeat. Undefined and interface sites use the caller's baseline.
+    Temperature verification follows actual routing.
     """
     def __init__(self, source, policy, *, regional=False):
         clusters, stages, coverage = folding_scope(source, regional=regional)
         self.clusters, self.coverage = clusters, coverage
         self.first_stage, self.default = stages[0], policy
-        self.early = policy.model_copy(update={'crossover_repeat_bp': 42})
-        self.late = policy.model_copy(update={'crossover_repeat_bp': 21})
+        period = 21 if source.lattice_type.value == "HONEYCOMB" else 32
+        self.early = policy.model_copy(update={'crossover_repeat_bp': 2 * period})
+        self.late = policy.model_copy(update={'crossover_repeat_bp': period})
 
     def for_boundary(self, lower_bp, helix_ids):
         if not helix_ids:
@@ -107,7 +107,8 @@ def folding_scope(source, *, regional=False):
     return clusters, stages, coverage
 
 
-def route_folding_order(source, design, policy, *, regional=False):
+def route_folding_order(source, design, policy, *, regional=False, protected_ids=frozenset(),
+                        preserve_minimum=False):
     """Verify routed medians, adding native nicks to later stages when needed.
 
     The incoming topology already uses cluster-specific crossover thinning.
@@ -127,7 +128,7 @@ def route_folding_order(source, design, policy, *, regional=False):
         if ceiling is not None and max(r['median_c'] for r in rows) > ceiling:
             target = set().union(*members.values())
             lengths, _ = staple_lengths(result)
-            keep = frozenset(lengths.keys()-target)
+            keep = frozenset(lengths.keys()-target) | protected_ids
             longest = max(lengths[sid] for sid in target)
             # Seven-base increments respect the existing nick safety margins;
             # 21 nt is the lowest length cap supported by the autostaple UI.
@@ -138,6 +139,12 @@ def route_folding_order(source, design, policy, *, regional=False):
                 try:
                     candidate, report = enforce_staple_maximum(result, cap, kept_ids=keep,
                                                                minimum=min(policy.min_length, cap))
+                    if preserve_minimum:
+                        updated, _ = staple_lengths(candidate)
+                        if any(n < policy.min_length and lengths.get(sid) != n
+                               for sid, n in updated.items() if sid not in keep):
+                            last_error = 'Additional nicks would violate the requested minimum.'
+                            continue
                     assigned = assign_staple_sequences(candidate)
                     originals = {s.id: s for s in result.strands if s.id in keep}
                     candidate = assigned.copy_with(strands=[originals.get(s.id, s) for s in assigned.strands])
@@ -155,7 +162,8 @@ def route_folding_order(source, design, policy, *, regional=False):
                                  f'for stage {stage} using supported staple lengths (21–300 nt). '
                                  f'Target median ≤ {ceiling:.2f} °C. Routing was not applied.{detail}')
         previous_floor = min(r['median_c'] for r in rows)
-        plans.append({'stage': stage, 'crossover_repeat_bp': 42 if stage == stages[0] else 21,
+        period = 21 if source.lattice_type.value == "HONEYCOMB" else 32
+        plans.append({'stage': stage, 'crossover_repeat_bp': 2 * period if stage == stages[0] else period,
                       'length_cap_nt': selected_cap, 'added_nicks': added_nicks})
     after, members = _statistics(result, coverage, clusters)
     all_ids = set(staple_lengths(result)[0])

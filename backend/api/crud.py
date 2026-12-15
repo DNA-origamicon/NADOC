@@ -3541,6 +3541,7 @@ def _place_auto_crossovers(
     tip_only_strand_ids: frozenset[str] = frozenset(),
     kept_strand_ids: frozenset[str] = frozenset(),
     avoid_loop_skips: bool = False,
+    separate_join_clusters: bool = False,
     frame_scoped: bool = True,
     experimental=None,
 ) -> tuple[Design, dict]:
@@ -3647,6 +3648,11 @@ def _place_auto_crossovers(
     from backend.core.experimental_autostaple import retain_boundary
 
     sites = all_valid_crossover_sites(design, frame_scoped=frame_scoped)
+    if separate_join_clusters:
+        # The stem may still neighbor the bar in the original lattice drawing.
+        # Only the authored Join bridges connect their different placements.
+        owners = {hid: c.id for c in design.cluster_transforms for hid in c.helix_ids}
+        sites = [s for s in sites if owners.get(s["helix_a_id"]) == owners.get(s["helix_b_id"])]
     min_autocrossover_segment_nt = 7 if is_hc else 8
     seen_pairs: set[tuple[str, str, int]] = set()
     current = design
