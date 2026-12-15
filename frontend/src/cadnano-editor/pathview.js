@@ -390,7 +390,6 @@ export function initPathview(canvasEl, containerEl, {
   let _rowMap  = new Map()   // helix.id → { fwdY, revY, scaffoldFwd, cell, idx }
   let _rowByHelix = new Map() // every segment ID → its shared visible row
   let _rowBands = []         // sorted [{lo, hi, hid, info}] for pointer row lookup
-  let _pairedJoin = false
   let _helixById = new Map() // helix.id → helix; rebuilt in _rebuildLayout. O(1) lookups
                              // in the hot crossover-draw loops (was O(helices) _helices.find).
   let _totalBp = 0   // max bp end across all helices
@@ -757,10 +756,10 @@ export function initPathview(canvasEl, containerEl, {
     return ((info.fwdY + info.revY) / 2) * _zoom + _panY
   }
 
-  // Keep neighboring Join labels distinct at fit-to-content zoom.
+  // Keep neighboring labels distinct at fit-to-content zoom.
   // Use the same bounds for drawing and picking.
   function _gutterRadius() {
-    return _pairedJoin ? Math.min(LABEL_R, ROW_H * _zoom * .45) : LABEL_R
+    return Math.min(LABEL_R, ROW_H * _zoom * .45)
   }
 
   /** Helix ID whose gutter circle contains screen point (sx, sy), or null. */
@@ -801,7 +800,6 @@ export function initPathview(canvasEl, containerEl, {
   function _rebuildLayout() {
     _layoutRevision++
     _helices = sortedHelices(_design)
-    _pairedJoin = _helices.some(h => h.phase_miter?.paired)
     // When not in native (cadnano) orientation, reverse the vertical helix order
     // so that the pathview matches the slice view's Y-up arrangement.
     if (!_nativeOrientation) _helices.reverse()
@@ -3957,10 +3955,22 @@ export function initPathview(canvasEl, containerEl, {
         ctx.lineWidth = 1.5
       }
       ctx.stroke()
-      ctx.font = `bold ${radius * 1.15}px sans-serif`
+      const label = String(info.label ?? info.idx)
+      const maxWidth = radius * 1.6
+      const normalSize = radius * 1.15
+      ctx.font = `bold ${normalSize}px sans-serif`
+      // Split descriptive labels such as "AuNP DNA 10" at a word boundary.
+      const split = label.indexOf(' ')
+      const lines = split > 0 && ctx.measureText(label).width > maxWidth
+        ? [label.slice(0, split), label.slice(split + 1)] : [label]
+      const width = Math.max(...lines.map(line => ctx.measureText(line).width))
+      const size = Math.min(normalSize / lines.length, normalSize * maxWidth / width)
+      ctx.font = `bold ${size}px sans-serif`
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
       ctx.fillStyle = CLR_LABEL_TEXT
-      ctx.fillText(info.label ?? info.idx, cx, screenY)
+      for (const [i, line] of lines.entries()) {
+        ctx.fillText(line, cx, screenY + (i - (lines.length - 1) / 2) * size, maxWidth)
+      }
     }
     ctx.textBaseline = 'alphabetic'
     ctx.restore()
