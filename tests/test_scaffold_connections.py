@@ -79,7 +79,7 @@ def test_legacy_mixed_connection_route_keeps_old_behavior():
 
 
 def test_version_rejects_unknown_and_boolean():
-    for version in [True, 3, -1]:
+    for version in [True, 4, -1]:
         with pytest.raises(ValueError):
             with connection_routing_version(version):
                 pass

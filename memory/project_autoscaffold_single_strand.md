@@ -9,6 +9,24 @@ metadata:
 
 # Single-scaffold routing
 
+## Phase-Aware honeycomb T joins — 2026-12-15
+
+New Seamed commands on honeycomb designs with two miter ports on one
+crossbar helix record `connection_routing: 3`. Versions 1 and 2 replay
+unchanged. The track solver contracts ordinary runs and authored miter
+connections, keeping the two crossbar arms separate. It chooses directed
+end turns and reciprocal pairs, removes detached cycles, and retries
+with a second pair per track only after the preferred model proves
+infeasible. The expanded route must pass the nucleotide constraints.
+An inconclusive search falls back to the original solver.
+
+HC4 at 66.5°, bp 121, depth 2 reached the 30-second Seamed limit.
+It now routes 42 tracks as one 11,047-nt scaffold with 20 reciprocal
+pairs and 42 turns. Depths 0.5 and 1.5 retain all 11 and 3 prescribed
+returns respectively. Seamless is infeasible at these three depths under
+the existing end bounds. Depth 1 fails during Join because at most six
+of seven required return pairs fit. See `tests/test_phase_join_track_router.py`.
+
 ## Connection-based scaffold graph — 2026-12-07
 
 New Seamed/Seamless commands record `connection_routing: 1`. The solver pins both

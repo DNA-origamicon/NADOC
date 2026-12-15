@@ -90,8 +90,10 @@ def _route_component_impl(design, result_type, *, seams=True, centered=False, bo
                   "auto_scaffold_corner_v4" if single_seam else
                   "auto_scaffold_corner_v3" if distributed else
                   "auto_scaffold_corner_v2" if optimized else "auto_scaffold_join")
-    from backend.core.scaffold_connections import enabled, protect_miter_ports, scaffold_connections
-    if enabled():
+    from backend.core.scaffold_connections import enabled, protect_miter_ports, route_join_tracks, scaffold_connections
+    if route_join_tracks():
+        process_id = "auto_scaffold_connections_v3"
+    elif enabled():
         process_id = "auto_scaffold_connections_v2" if protect_miter_ports() else "auto_scaffold_connections_v1"
     bond_label = "authored connection" if enabled() else "Corner" if corner_routing_links(design) else "Join"
     scaffolds = [s for s in design.scaffolds() if not s.is_reference]
@@ -121,7 +123,9 @@ def _route_component_impl(design, result_type, *, seams=True, centered=False, bo
                     for h in design.helices if h.phase_miter_right}
     minimum_seams = minimum_seamed_crossovers(originals, fixed, right_starts) if distributed else 2
     preference_satisfied = True
-    if retry_preference and seams:
+    # A completed v3 route can have a necessary second exchange. Reusing
+    # that route also avoids treating its extensions as new input material.
+    if retry_preference and seams and not route_join_tracks():
         tracks = continuous_scaffold_tracks(originals, sorted(fixed), right_starts)
         incidence = defaultdict(int)
         for xo in interior_scaffold_crossovers(design):
@@ -381,6 +385,7 @@ def _route_component_impl(design, result_type, *, seams=True, centered=False, bo
             seam_cap_rows.append(len(rows))
             constraint(coefficients, 0, 2)
     direct = None
+    count_proven = True
     if protect_miter_ports() and not honeycomb and distributed:
         from backend.core.phase_miter_scaffold import rectangular_route
         direct = rectangular_route(helices, originals, edges, pairs, fixed_indices, head, tail, seams,
@@ -392,6 +397,15 @@ def _route_component_impl(design, result_type, *, seams=True, centered=False, bo
         if direct is not None:
             selected, path = direct
             visited = set(path)
+    if honeycomb and seams and single_seam and route_join_tracks() and right_starts:
+        from backend.core.phase_join_track_router import track_route
+        direct = track_route(originals, edges, pairs, fixed_indices, head, tail, seam_indices, rows,
+                             lower, upper, returns, right_starts, tracks, minimum_seams, seam_cap_rows)
+        if direct is not None:
+            selected, path, seam_cap_relaxed = direct
+            visited = set(path)
+            # The splice can use one more pair than the theoretical minimum.
+            count_proven = len(selected.intersection(seam_indices)) == minimum_seams + minimum_seams % 2
     variable_count = len(edges)
     flow_bound = 0
     if optimized and direct is None:
@@ -405,7 +419,6 @@ def _route_component_impl(design, result_type, *, seams=True, centered=False, bo
     # extensions without adding crossovers. Work limits are deterministic for
     # independent history replay; larger graphs get fewer branch-and-bound nodes.
     count_phase = optimized
-    count_proven = True
     connected_incumbent = None
     extension_refined = True
     objective = np.array(([int(i in junctions) for i in range(len(edges))]
