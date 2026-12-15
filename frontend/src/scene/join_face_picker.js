@@ -2,6 +2,13 @@
 import * as THREE from 'three'
 import { buildBundleGeometry, buildPanelSurface, buildPrismGeometry } from './joint_renderer.js'
 
+export function previewJoinCluster(event, manager, catalog, design, excluded) {
+  const hidden = new Set(design?.visibility_state?.hidden_cluster_ids ?? [])
+  const ids = catalog.filter(c => c.eligible && c.cluster_id !== excluded && !hidden.has(c.cluster_id))
+    .map(c => c.cluster_id)
+  return manager?.previewToolCluster?.(event.clientX, event.clientY, ids)
+}
+
 /** The honeycomb face catalog owns its supporting prism, including 30° faces. */
 export function catalogPrismGeometry({start, end}) {
   const a=start.map(p=>new THREE.Vector3(...p)), b=end.map(p=>new THREE.Vector3(...p))
@@ -23,7 +30,7 @@ export function catalogPrismGeometry({start, end}) {
   return geometry
 }
 
-export function createJoinFacePicker({ scene, canvas, getCamera, getState, onPick }) {
+export function createJoinFacePicker({ scene, canvas, getCamera, getState, onPick, includePoint = false }) {
   const root = new THREE.Group(); root.name = 'join-face-selector'; scene.add(root)
   const ray = new THREE.Raycaster()
   let catalog = [], stage = 'side-cluster', selected = null, excluded = null
@@ -75,7 +82,7 @@ export function createJoinFacePicker({ scene, canvas, getCamera, getState, onPic
     const face = faceFor(mesh, new THREE.Vector3().fromBufferAttribute(mesh.geometry.getAttribute('normal'), intersection.face.a))
     if (stage.endsWith('cluster')) return { cluster_id: mesh.userData.clusterId, mesh, face: null }
     if (!face || face.kind !== (stage === 'side-face' ? 'side' : 'end')) return null
-    return { cluster_id: mesh.userData.clusterId, mesh, face }
+    return { cluster_id: mesh.userData.clusterId, mesh, face, point: intersection.point }
   }
   return {
     configure, clear,
@@ -85,7 +92,13 @@ export function createJoinFacePicker({ scene, canvas, getCamera, getState, onPic
       canvas.style.cursor = value ? 'crosshair' : ''
       return !!value
     },
-    pick(event) { const value = hit(event); if (!value) return false; onPick(value.cluster_id, value.face?.id); return true },
+    pick(event) {
+      const value = hit(event)
+      if (!value) return false
+      if (includePoint && value.point) onPick(value.cluster_id, value.face.id, value.point.toArray())
+      else onPick(value.cluster_id, value.face?.id)
+      return true
+    },
     dispose() { clear(); scene.remove(root); materials.forEach(m => m.dispose()) },
   }
 }

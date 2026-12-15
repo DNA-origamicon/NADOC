@@ -19,6 +19,7 @@ from backend.core.cluster_join_t import TCornerJoinRequest
 
 from backend.core.join_end_side import EndSideJoinRequest
 from backend.core.phase_join import PhaseJoinRequest
+from backend.core.brace import BraceRequest, brace_faces
 
 router = APIRouter()
 
@@ -50,7 +51,8 @@ def candidates(cluster_id: str | None = None):
 
 @router.post("/design/cluster-join/preview")
 def preview(
-    body: PhaseJoinRequest
+    body: BraceRequest
+    | PhaseJoinRequest
     | EndSideJoinRequest
     | TCornerJoinRequest
     | CornerJoinRequest
@@ -60,6 +62,9 @@ def preview(
     if isinstance(body, PhaseJoinRequest):
         from backend.api import part_phase_join
         return part_phase_join.preview(body)
+    if isinstance(body, BraceRequest):
+        from backend.api import part_brace
+        return part_brace.preview(body)
     _current_end_side(body)
     if isinstance(body, (CornerJoinRequest, TCornerJoinRequest)):
         from backend.api.part_corner_join_commands import preview_corner
@@ -98,7 +103,8 @@ def preview(
 
 @router.post("/design/cluster-join/apply")
 def apply(
-    body: PhaseJoinRequest
+    body: BraceRequest
+    | PhaseJoinRequest
     | EndSideJoinRequest
     | TCornerJoinRequest
     | CornerJoinRequest
@@ -108,6 +114,9 @@ def apply(
     if isinstance(body, PhaseJoinRequest):
         from backend.api import part_phase_join
         return part_phase_join.apply(body)
+    if isinstance(body, BraceRequest):
+        from backend.api import part_brace
+        return part_brace.apply(body)
     _current_end_side(body)
     if isinstance(body, (CornerJoinRequest, TCornerJoinRequest)):
         from backend.api.part_corner_join_commands import apply_corner
@@ -170,12 +179,11 @@ def apply(
 
 @router.get("/design/cluster-join/faces")
 def faces():
-    from backend.core.join_end_side import face_catalog
-
     design, revision = state.copy_for_persist()
     if design is None:
         raise HTTPException(404, detail="No active design.")
-    return {**face_catalog(design), "revision": revision, "phase_join": design.lattice_type.value in ("SQUARE", "HONEYCOMB")}
+    return {**brace_faces(design), "revision": revision,
+            "phase_join": design.lattice_type.value in ("SQUARE", "HONEYCOMB")}
 
 
 @router.post("/design/cluster-join/placement")

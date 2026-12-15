@@ -6,6 +6,15 @@ from backend.core.cluster_reconcile import MutationReport
 from backend.core.models import ClusterRigidTransform
 
 
+def next_cluster_name(design):
+    """Allocate the first unused numbered name, including gaps after deletion."""
+    names = {c.name for c in design.cluster_transforms}
+    number = 1
+    while f'Cluster {number}' in names:
+        number += 1
+    return f'Cluster {number}'
+
+
 def extrusion_clusters(before, after, origins, *, placement_helix_id=None, identity_seed=None):
     """Fresh cells form one cluster; a mixed extrusion follows its continuation.
 
@@ -39,13 +48,9 @@ def extrusion_clusters(before, after, origins, *, placement_helix_id=None, ident
     if placements:
         source = placements[-1]
         pose = {key: getattr(source, key) for key in ('translation', 'rotation', 'pivot')}
-    names = {c.name for c in after.cluster_transforms}
-    number = 1
-    while f'Cluster {number}' in names:
-        number += 1
     cluster = ClusterRigidTransform(
         id=str(uuid5(NAMESPACE_URL, 'nadoc:extrusion:' + json.dumps([str(identity_seed) if identity_seed else before.id, added]))),
-        name=f'Cluster {number}', helix_ids=added, auto_created=False,
+        name=next_cluster_name(after), helix_ids=added, auto_created=False,
         is_default=False, **pose)
     clusters = [c.model_copy(update={'helix_ids': [h for h in c.helix_ids if h not in added]})
                 for c in after.cluster_transforms]

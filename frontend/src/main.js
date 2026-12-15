@@ -271,6 +271,7 @@ import {
 } from './scene/selection_model.js'
 import { isSelectionRefLive } from './scene/selection_ref.js'
 import { initForceCrossoverTool }   from './scene/force_crossover_tool.js'
+import { initBraceTool } from './ui/brace_panel.js'
 import { initClusterJoinTool }      from './scene/cluster_join_tool.js'
 import { baseKey as joinBaseKey }   from './scene/base_ref.js'
 import { forceLigateSelectedEnds }  from './scene/force_ligation.js'
@@ -945,7 +946,7 @@ async function main() {
     controls,
     getHoverEntry: () => zoomScope.getHoverEntry(),
     getCamera:     () => sceneCtx.getRenderCamera(),
-    isDisabled:    () => slicePlane?.isContinuation() || store.getState().forceXoverActive || store.getState().sweepActive || store.getState().joinActive,
+    isDisabled:    () => slicePlane?.isContinuation() || store.getState().forceXoverActive || store.getState().sweepActive || store.getState().joinActive || store.getState().braceActive,
   })
   store.subscribe((newState, prevState) => {
     if (newState.currentDesign === prevState.currentDesign || !newState.currentDesign) return
@@ -2609,7 +2610,7 @@ async function main() {
       if (isDeformActive()) return true
       const s = store.getState()
       if (s.sweepActive) return true
-      if (s.joinActive) return true
+      if (s.joinActive || s.braceActive) return true
       if (s.deformToolActive) return true
       if (s.translateRotateActive || s.nucleotideTransformActive) return true
       return false
@@ -3909,6 +3910,32 @@ async function main() {
     getCamera: () => sceneCtx.getRenderCamera(),
   })
 
+  async function prepareJoinDisplay() {
+    forceCrossoverTool.deactivate()
+    deformationToolLauncher.cancel()
+    await waitForDeformationIdle()
+    if (_translateRotateActive) await _cancelTranslateRotateTool()
+    if (_nucleotideTransformTool.isActive()) await _nucleotideTransformTool.cancel()
+    sweepPanel.hide()
+    dimensionsTool?.close?.()
+    jointRenderer.exitDefineMode()
+    selectionManager.clearSelection()
+    if (_isUnfoldActive()) await _toggleUnfold()
+    expandedSpacing.forceOff()
+    if (!deformView.isActive()) await deformView.activate()
+    _setRepresentation('full')
+    slicePlane.hide()
+    _extrudePanel.hide()
+    crossSectionMinimap.clearSlice(); crossSectionMinimap.hide(); sliceHighlighter.clear()
+    return true
+  }
+  const braceTool = initBraceTool({
+    store, api, canvas, scene, getDocId, showToast, selectionManager,
+    getHelixCtrl: () => designRenderer.getHelixCtrl(),
+    getCamera: getRenderCamera, deferSceneDraws,
+    getLiveRoot: () => designRenderer.getDisplayGeometry()?.root,
+    prepare: async () => { if (clusterJoinTool?.isActive()) clusterJoinTool.deactivate(); await prepareJoinDisplay() },
+  })
   clusterJoinTool = initClusterJoinTool({
     addFrameCallback, removeFrameCallback,
     selectionManager, deferSceneDraws, getLiveRoot: () => designRenderer.getDisplayGeometry()?.root,
@@ -3919,30 +3946,13 @@ async function main() {
     getDocumentToken: () => `${getDocId() ?? ''}:${store.getState().currentDesign?.id ?? ''}`,
     isSiteVisible: site => [site.from, site.to].every(endpoint =>
       !endpoint?.helix_id || visibilityController?.isBaseShown(joinBaseKey(endpoint)) !== false),
-    onActivate: async () => {
-      forceCrossoverTool.deactivate()
-      deformationToolLauncher.cancel()
-      await waitForDeformationIdle()
-      if (_translateRotateActive) await _cancelTranslateRotateTool()
-      if (_nucleotideTransformTool.isActive()) await _nucleotideTransformTool.cancel()
-      sweepPanel.hide()
-      dimensionsTool?.close?.()
-      jointRenderer.exitDefineMode()
-      selectionManager.clearSelection()
-      if (_isUnfoldActive()) await _toggleUnfold()
-      expandedSpacing.forceOff()
-      if (!deformView.isActive()) await deformView.activate()
-      _setRepresentation('full')
-      slicePlane.hide()
-      _extrudePanel.hide()
-      crossSectionMinimap.clearSlice(); crossSectionMinimap.hide(); sliceHighlighter.clear()
-      return true
-    },
+    onActivate: prepareJoinDisplay,
     onApplied: response => api._syncFromDesignResponse(response),
   })
   const joinButtons = [document.getElementById('menu-tools-join'), document.querySelector('#view-tools [data-key="join"]')].filter(Boolean)
   for (const button of joinButtons) button.addEventListener('click', async () => {
     try {
+      if (!braceTool.close()) return
       if (clusterJoinTool.isActive()) clusterJoinTool.deactivate()
       else await clusterJoinTool.activate()
     } catch (error) { showToast(error?.message || 'Join could not start.', { severity: 'error' }) }
@@ -5568,7 +5578,7 @@ async function main() {
     },
     onEditFeature: _onEditFeature,
     onEditCorner: cornerTool.openEdit,
-    onEditJoin: entry => clusterJoinTool.openEdit(entry),
+    onEditJoin: entry => entry.params.method === 'brace' ? braceTool.openEdit(entry) : clusterJoinTool.openEdit(entry),
     onEditBevel: bevelTool.openEdit,
     onEditNanoparticle: async id => {
       const particle = store.getState().currentDesign?.nanoparticles?.find(item => item.id === id)

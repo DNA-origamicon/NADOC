@@ -5,7 +5,7 @@ import { phaseDepthLimit } from '../ui/join_solve_display.js'
 import { helixDisplayLabel } from '../ui/design_display_labels.js'
 /** Native cluster Join: backend-owned ports, pose preview and atomic scaffold splice. */
 import * as THREE from 'three'
-import { createJoinFacePicker } from './join_face_picker.js'
+import { createJoinFacePicker, previewJoinCluster } from './join_face_picker.js'
 import { createCornerPreview } from './corner_preview.js'
 import { phaseJoinDrag } from './phase_join_drag.js'
 import { endSidePreview } from './end_side_preview.js'
@@ -724,10 +724,8 @@ export function initClusterJoinTool({
     }
   }
   function snapCluster(event) {
-    const ids = faceCatalog.filter(c => c.eligible &&
-      !(faceStage === 'end-cluster' && c.cluster_id === first?.cluster_id) &&
-      !(store.getState().currentDesign?.visibility_state?.hidden_cluster_ids ?? []).includes(c.cluster_id)).map(c => c.cluster_id)
-    return selectionManager?.previewToolCluster?.(event.clientX,event.clientY,ids)
+    return previewJoinCluster(event, selectionManager, faceCatalog, store.getState().currentDesign,
+      faceStage === 'end-cluster' ? first?.cluster_id : null)
   }
   function onMove(event) { if (!event.buttons) updateHover(event) }
   function onDown(event) {

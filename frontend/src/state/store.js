@@ -71,6 +71,7 @@ const _initialState = {
 
   /** Join owns side/end attachment picking while its native tool is open. */
   joinActive: false,
+  braceActive: false,
 
   /** The current ValidationReport from the API, or null. */
   validationReport: null,
@@ -380,7 +381,7 @@ const _SLICES = {
   /** Selection, multi-select, active tools, crossover placement */
   selection: new Set(['selection',
                       'selectableTypes', 'crossoverPlacement', 'deformToolActive',
-                      'activeClusterId', 'translateRotateActive', 'nucleotideTransformActive', 'sweepActive', 'joinActive', 'debugOverlayActive',
+                      'activeClusterId', 'translateRotateActive', 'nucleotideTransformActive', 'sweepActive', 'joinActive', 'braceActive', 'debugOverlayActive',
                       'domainDesigner']),
 
   /** Design topology + derived geometry */

@@ -78,7 +78,11 @@ def replay(design, params):
     ):
         raise ValueError("Incomplete Phase-Aware Join history.")
     records = [MiterTransfer.model_validate(v) for v in params["transfers"]]
-    plan = replace(registration(design, body), retry=retry)
+    return replay_registration(design, body, params, registration(design, body), records, version)
+
+
+def replay_registration(design, body, params, initial, records, version):
+    plan = replace(initial, retry=params.get("retry", False))
     if "stem_offset" in params:
         offset = params["stem_offset"]
         if (

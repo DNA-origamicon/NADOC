@@ -285,6 +285,7 @@ def stem_pivot(plan):
 
 def placements(plan, bp):
     from backend.core.phase_join_fit import solve
+    from backend.core.phase_join_sections import HostArmTooShort
 
     if plan.hex_section:
         from backend.core.phase_join_hex import placements as hex_placements
@@ -298,7 +299,9 @@ def placements(plan, bp):
         flank = plan.beam.flank(side)
         pivot = plan.pivot + flank.stem
         available = (bp if side == 1 else plan.length - 1 - bp) - flank.host - 1
-        if min(available, plan.stem_length - 2 - pivot) < 1:
+        if available < 1:
+            raise HostArmTooShort("Insufficient arm length for the selected beam angle.")
+        if plan.stem_length - 2 - pivot < 1:
             raise ValueError("Insufficient arm length for the selected beam angle.")
         hframe = np.column_stack((side * plan.lateral, plan.normal, side * FORWARD))
         sframe = nominal.T @ np.column_stack(

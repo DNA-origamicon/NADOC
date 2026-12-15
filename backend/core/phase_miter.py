@@ -229,9 +229,10 @@ def tail_sites(design):
     paired = []
     for h in design.helices:
         spec = h.phase_miter
-        if spec and spec.paired:
+        if spec and (spec.paired or h.brace_ports):
             paired.append(h)
-            continue
+            if spec.paired:
+                continue
         if spec and spec.transfer:
             key = spec.angle_deg, spec.position_bp, spec.version == 3, spec.transfer.direction_deg
             transfers.setdefault(key, {})[h.id] = spec

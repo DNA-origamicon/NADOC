@@ -23,6 +23,8 @@ class Beam:
     inset: float
     radius: float
     transverse: tuple[float, ...] = ()
+    # Signed distance from the ideal hinge to the shared integer stock station.
+    axial_offset: float = 0.0
 
     @classmethod
     def at(cls, angle, span, depth):
@@ -54,5 +56,5 @@ class Beam:
             h,
             s,
             host - h * RISE,
-            s * RISE - stem,
+            s * RISE - stem + self.axial_offset,
         )

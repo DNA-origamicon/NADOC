@@ -70,6 +70,7 @@ family('Color', 'strands-color-bulk')
 family('Loop/Skip', 'loop-skip-insert loop-skip-clear loop-skip-clear-all loop-skip-twist loop-skip-bend')
 
 export function featureOperationName(entry) {
+  if (entry?.op_kind === 'cluster-join' && entry.params?.method === 'brace') return 'Brace'
   if (entry?.feature_type === 'cluster_op' && entry.source === 'folding-order') return 'Folding Order'
   if (entry?.feature_type === 'cluster_op' && entry.source === 'rename') return 'Rename Cluster'
   if (entry?.op_kind === 'diagnostic-process') {

@@ -44,6 +44,7 @@ def recorded_candidate(source, candidate, params):
         source,
         candidate,
         "cluster-join",
+        "Brace" if params.get("method") == "brace" else
         "Phase-Aware Join" if params.get("method") == "phase_join" else
         "End to side" if params.get("method") == "end_to_side" else "Corner-style T Join"
         if params.get("method") == "corner_t"

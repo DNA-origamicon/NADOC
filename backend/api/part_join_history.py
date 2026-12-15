@@ -15,8 +15,9 @@ from backend.core.cluster_join_free import (
 )
 from backend.core.phase_join import PhaseJoinRequest, registration
 from backend.core.phase_join_search import search
+from backend.core.brace import BraceRequest, brace_faces, motion
 
-JoinEdit = PhaseJoinRequest | ClusterJoinRequest | FreeClusterJoinRequest
+JoinEdit = BraceRequest | PhaseJoinRequest | ClusterJoinRequest | FreeClusterJoinRequest
 
 
 def _target(source, feature_id):
@@ -30,6 +31,8 @@ def _target(source, feature_id):
             break
         if p.get("method") == "phase_join":
             return index, entry, PhaseJoinRequest
+        if p.get("method") == "brace":
+            return index, entry, BraceRequest
         if "first" in p and "second" in p:
             return index, entry, ClusterJoinRequest
         if p.get("mode") == "free":
@@ -49,7 +52,20 @@ def context(feature_id):
         raise HTTPException(404, detail="No active design.")
     index, entry, schema = _target(source, feature_id)
     prefix = replay_prefix(source, source.feature_log[:index])
-    phase = schema is PhaseJoinRequest
+    phase = schema in (PhaseJoinRequest, BraceRequest)
+    if schema is BraceRequest:
+        faces = brace_faces(prefix)
+        # The current part can already contain the brace, later edits and a
+        # moved host. Restore the original selectable groups and lattice.
+        faces["brace_source"] = dict(
+            cluster_transforms=[
+                dict(id=c.id, helix_ids=c.helix_ids) for c in prefix.cluster_transforms
+            ],
+            helices=[dict(id=h.id, grid_pos=h.grid_pos) for h in prefix.helices],
+            visibility_state=prefix.visibility_state.model_dump(mode="json"),
+        )
+    else:
+        faces = face_catalog(prefix) if phase else {}
     return dict(
         feature_id=feature_id,
         design_id=source.id,
@@ -68,7 +84,7 @@ def context(feature_id):
             }
         },
         sites=cluster_join_candidates(prefix) if not phase else {},
-        faces=face_catalog(prefix) if phase else {},
+        faces=faces,
         axes=deformed_helix_axes(prefix) if not phase else {},
         helices=[h.model_dump(mode="json") for h in prefix.helices]
         if not phase
@@ -101,25 +117,36 @@ def _fit(prefix, body, seed):
 
 
 def preview(feature_id, body):
+    from backend.api import part_brace
     from backend.api.phase_miter_preview import _component
     from backend.core.part_history_proof import ProofBudgetExceeded
     from backend.core.phase_join_sections import DirectionConflict
 
     source, owner = corner_prepared.capture(body)
     index, entry, schema = _target(source, feature_id)
-    if isinstance(body, PhaseJoinRequest) != (schema is PhaseJoinRequest):
+    if isinstance(body, PhaseJoinRequest) != (schema is PhaseJoinRequest) or isinstance(
+        body, BraceRequest
+    ) != (schema is BraceRequest):
         raise HTTPException(409, detail="Reopen the recorded Join method.")
     report = {}
+    screen = []
 
     def bind(kind, params, prefix):
         # Replace the *entire* command. Old retry flags, cuts and torsions must
         # not leak into a different depth, phase, or full-depth interface.
-        replacement, info = _fit(prefix, body, entry.params["bridge_identity_seed"])
+        seed = entry.params["bridge_identity_seed"]
+        if isinstance(body, BraceRequest):
+            _, info, replacement = part_brace.fit(prefix, body, seed, screen)
+        else:
+            replacement, info = _fit(prefix, body, seed)
         report.update(info)
         return replacement
 
     base = dict(design_id=source.id, revision=owner.revision)
     try:
+        if isinstance(body, BraceRequest) and body.drag_preview:
+            prefix = replay_prefix(source, source.feature_log[:index])
+            return dict(**base, **motion(prefix, body, screen))
         if isinstance(body, PhaseJoinRequest) and body.drag_preview:
             prefix = replay_prefix(source, source.feature_log[:index])
             _, _, _, paths = search(prefix, body, None, registration(prefix, body))
@@ -130,6 +157,12 @@ def preview(feature_id, body):
             source, source, index, lambda: None, params={}, input_binder=bind
         )
         edited = candidate.feature_log[index]
+        if isinstance(body, BraceRequest) and entry.label == part_brace.label(
+            entry.params
+        ):
+            candidate.feature_log[index] = edited.model_copy(
+                update={"label": part_brace.label(edited.params)}
+            )
         if isinstance(body, PhaseJoinRequest) and entry.label == part_phase_join.label(
             entry.params
         ):
@@ -137,6 +170,8 @@ def preview(feature_id, body):
                 update={"label": part_phase_join.label(edited.params)}
             )
         packet = _component(candidate)
+        if isinstance(body, BraceRequest):
+            part_brace.regions(packet, candidate, report)
         if isinstance(body, PhaseJoinRequest):
             stem_ids = {
                 h
@@ -170,6 +205,14 @@ def preview(feature_id, body):
             **base,
             valid=False,
             errors=[str(exc)],
+            **(
+                dict(
+                    rotations=screen,
+                    invalid_locations=getattr(exc, "invalid_locations", []),
+                )
+                if isinstance(body, BraceRequest)
+                else {}
+            ),
             warnings=[],
             compatibility=exc.compatibility
             if isinstance(exc, DirectionConflict)

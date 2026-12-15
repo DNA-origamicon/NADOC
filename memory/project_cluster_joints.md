@@ -1,3 +1,24 @@
+## Brace limits — 2026-12-15
+
+Use `phaseAngleRange` for each H attachment with the painted section as the
+stem. The end-specific `rotations` checks supply the resolved depth, stock
+length and square return partners indexed by painted-cell order. The
+catalog's `brace_min_bp` and `brace_max_bp` include the 24 bp margins.
+Keep face picking on the original full interval. Preview and edit failures
+identify `invalid_locations` by zero-based selection order, including A
+offsets. Shared length failures on H should not mark the attachment fields.
+
+## Brace attachment depth — 2026-12-15
+
+Brace records each requested `sites[i].corner_depth` separately from the
+resolved `solution.ends[i].corner_depth`. A blank input keeps Auto at that
+end. The face catalog supplies the step, one layer on square lattices
+and half a layer on honeycomb. H uses absolute bp stations and A uses
+offsets from the fixed apex. Shallow fits may route residual staple links
+that trigger bond review. Keep the review gate independent of feature replay.
+See [Brace](../docs/figures/brace/README.md), `tests/test_brace.py` and the
+square and honeycomb history cases in `frontend/e2e/brace.spec.js`.
+
 ## Crossbar identity — 2026-12-14
 
 New Phase-Aware Joins use replay versions 5–8. Both fixed ports

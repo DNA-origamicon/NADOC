@@ -78,7 +78,7 @@ export function isNativeJoinFeature(entry) {
   const p = entry?.params
   return entry?.op_kind === 'cluster-join' && !entry.suppressed && p?._proof_version === 1 &&
     !p._generator && !!p.bridge_identity_seed && !!p.flexible_choices &&
-    (p.method === 'phase_join' || p.mode === 'free' || !!(p.first && p.second))
+    (p.method === 'phase_join' || p.method === 'brace' || p.mode === 'free' || !!(p.first && p.second))
 }
 
 export function initFeatureLogPanel(store, { api, onHighlightFeatures, onEditFeature, onEditSweep, onEditJoin, onEditCorner, onEditBevel, onEditRevolute, onEditExtrude, onEditNanoparticle, onAnimateConfiguration, onOpenOverhangsManager, showSeekPreview, sweepHistoryEnabled = SWEEP_HISTORY_EDITOR_ENABLED, transformHistoryEnabled = TRANSFORM_HISTORY_EDITOR_ENABLED, routingHistoryEnabled = ROUTING_HISTORY_EDITOR_ENABLED }) {

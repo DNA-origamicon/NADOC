@@ -5,6 +5,7 @@ from uuid import uuid5, NAMESPACE_URL
 from functools import lru_cache
 import numpy as np
 from backend.core.phase_join_routing import stem_turns, staple_windows
+from backend.core.phase_join_sections import HostArmTooShort
 from backend.core.phase_join_retry import InsertLengthError, align_returns
 from backend.core.phase_miter import table, RISE
 from backend.core.phase_miter_fit import virtual
@@ -105,7 +106,7 @@ def schedule(plan, bp):
         if not cuts:
             if plan.retry and plan.beam.angle != 90:
                 return schedule(replace(plan, retry=False), bp)
-            raise ValueError("Move the attachment farther from the crossbar end.")
+            raise HostArmTooShort("Move the attachment farther from the crossbar end.")
         _, cut, first, last = min(score(k) for k in cuts)
         # A recovered paired cut may already work with the original returns.
         # Keep those if advancing a turn would exceed the insert limit.

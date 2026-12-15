@@ -270,6 +270,8 @@ class Helix(BaseModel):
     native_residues: List[NativeResidue] = Field(default_factory=list)
     native_source: Optional[str] = None
     phase_miter: PhaseMiterLane | None = Field(default=None, exclude_if=lambda value: value is None)
+    # Brace adds a second stem end, or two side ports beside a preserved apex.
+    brace_ports: tuple[PhaseMiterLane, ...] = Field(default=(), exclude_if=lambda v: not v)
     # Phase-Aware Join keeps both fixed ports on the same original crossbar.
     phase_miter_right: PhaseMiterLane | None = Field(default=None, exclude_if=lambda value: value is None)
     phase_offset: float = 0.0  # radians
@@ -301,10 +303,27 @@ class Helix(BaseModel):
     def miter_lanes(self):
         if self.phase_miter_right is not None:
             return self.phase_miter, self.phase_miter_right
-        return (self.phase_miter,) if self.phase_miter else ()
+        return (self.phase_miter, *self.brace_ports) if self.phase_miter else ()
 
     @model_validator(mode="after")
     def _validate_crossbar(self) -> "Helix":
+        if self.brace_ports:
+            first = self.phase_miter
+            if not first or self.phase_miter_right or any(not p.paired for p in self.brace_ports):
+                raise ValueError("Brace requires a primary port and recorded paired ends.")
+            if first.paired:
+                if not first.moving or len(self.brace_ports) != 1 or not self.brace_ports[0].moving:
+                    raise ValueError("Expected two brace ends.")
+                left, right = self.miter_lanes
+                steps = (-1, 1)
+            else:
+                if len(self.brace_ports) != 2 or any(p.moving for p in self.brace_ports):
+                    raise ValueError("Expected two side ports beside the apex.")
+                left, right = self.brace_ports
+                steps = (1, -1)
+            if ((left.paired.step, right.paired.step) != steps or left.paired.root_bp >= right.paired.root_bp
+                    or left.paired.pair == right.paired.pair or left.version != right.version):
+                raise ValueError("Overlapping or inconsistent brace ports.")
         if self.phase_miter_right is not None:
             left, right = self.miter_lanes
             if not (left and left.paired and right.paired and not left.moving and not right.moving

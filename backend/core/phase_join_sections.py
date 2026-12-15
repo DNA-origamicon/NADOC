@@ -4,6 +4,10 @@ import numpy as np
 from backend.core.models import Direction
 
 
+class HostArmTooShort(ValueError):
+    """The chosen attachment leaves too little of the crossbar for a flank."""
+
+
 class DirectionConflict(ValueError):
     def __init__(self, pairs, roll, shift):
         super().__init__(

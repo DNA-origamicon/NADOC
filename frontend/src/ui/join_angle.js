@@ -6,9 +6,9 @@ export const validPhaseAngle = (angle, range = phaseRange) => Number.isFinite(an
   angle >= range[0] && angle <= range[1]
 
 export function bindJoinAngle(root, onParameters) {
-  const number = root.querySelector('#join-intersection-angle')
-  const slider = root.querySelector('#join-angle-slider')
-  const limit = root.querySelector('#join-angle-limit')
+  const number = root.querySelector('#join-intersection-angle, [data-angle-number]')
+  const slider = root.querySelector('#join-angle-slider, [data-angle-slider]')
+  const limit = root.querySelector('#join-angle-limit, [data-angle-limit]')
   const track = slider.parentElement
   let current, range
 

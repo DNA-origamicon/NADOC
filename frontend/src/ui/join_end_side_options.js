@@ -1,16 +1,20 @@
 import { bindJoinAngle, phaseAngleRange } from './join_angle.js'
 
+export function joinFaceSteps(brace = false) {
+  return `<ol class="join-face-steps" aria-label="${brace ? 'Brace' : 'Join'} selection steps">
+      <li><button type="button" class="def-btn" data-stage="side-cluster">1 · ${brace ? 'Fixed' : 'Crossbar'}<span data-side-name>Choose cluster</span></button></li>
+      <li><button type="button" class="def-btn" data-stage="side-face">2 · Side face<span data-side-face>Choose side</span></button></li>
+      <li><button type="button" class="def-btn" data-stage="end-cluster">3 · ${brace ? 'Second' : 'Stem'}<span data-end-name>Choose cluster</span></button></li>
+      <li><button type="button" class="def-btn" data-stage="end-face">4 · ${brace ? 'Side face' : 'End face'}<span data-end-face>Choose ${brace ? 'side' : 'end'}</span></button></li>
+    </ol>`
+}
+
 /** Compact staged face selection, shared by mouse and keyboard controls. */
 export function createEndSideOptions({ onPick, onStage, onParameters }) {
   const root = document.createElement('fieldset')
   root.className = 'tool-section join-end-side'; root.hidden = true
   root.innerHTML = `<legend>End to side</legend>
-    <ol class="join-face-steps" aria-label="Join selection steps">
-      <li><button type="button" class="def-btn" data-stage="side-cluster">1 · Crossbar<span data-side-name>Choose cluster</span></button></li>
-      <li><button type="button" class="def-btn" data-stage="side-face">2 · Side face<span data-side-face>Choose side</span></button></li>
-      <li><button type="button" class="def-btn" data-stage="end-cluster">3 · Stem<span data-end-name>Choose cluster</span></button></li>
-      <li><button type="button" class="def-btn" data-stage="end-face">4 · End face<span data-end-face>Choose end</span></button></li>
-    </ol>
+    ${joinFaceSteps()}
     <p class="tool-picking-hint" data-face-hint></p>
     <p class="tool-help">End arrows point 5′ → 3′ along the scaffold. Unknown or mixed directions have no arrow.</p>
     <div class="def-row" data-choice-row><label for="join-face-choice">Select</label><select id="join-face-choice" aria-label="Join cluster or face"></select></div>
