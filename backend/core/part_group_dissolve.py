@@ -254,11 +254,12 @@ def _walk(record, path, owner, budget, incoming, depth=0):
                 incoming.append((identity, owner, [*path, field, *([index] if type(value) is list else [])]))
     for field in schema.children:
         value = getattr(record, field)
-        values = value if type(value) is list else [value]
+        sequence = type(value) in (list, tuple)
+        values = value if sequence else [value]
         budget.reserve(len(values))
         for index, child in enumerate(values):
             if child is not None:
-                _walk(child, [*path, field, *([index] if type(value) is list else [])],
+                _walk(child, [*path, field, *([index] if sequence else [])],
                     owner, budget, incoming, depth + 1)
     if type(record) is m.DeformationOp:
         _targets(record.targets, [*path, "targets"], owner, budget, incoming)

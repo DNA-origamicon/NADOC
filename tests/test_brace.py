@@ -143,6 +143,14 @@ def test_preview_apply(session, kind, monkeypatch):
     assert set(brace.helix_ids) == added
     assert all(added.isdisjoint(c.helix_ids) for c in saved.cluster_transforms[:-1])
     audit(saved)
+    # Bend/Twist inventory visits every helix, including ordinary beams with
+    # empty port tuples. Remapping must preserve both ports and their order.
+    from backend.core.part_scope_references import referenced_resources, remap_design
+
+    assert any(h.brace_ports for h in saved.helices)
+    for helix in saved.helices:
+        referenced_resources(helix)
+    assert remap_design(saved, {}).helices == saved.helices
     from backend.core.backbone_continuations import backbone_continuation_edges
     from backend.core.phase_miter import tail_sites
     from backend.core.topology_integrity import junction_errors, occupancy_errors

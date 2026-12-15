@@ -330,7 +330,7 @@ def _visit_references(value, references, reference):
             reference(kind, identity)
     for field in schema.children:
         child = getattr(value, field)
-        for item in child if isinstance(child, list) else [child]:
+        for item in child if isinstance(child, (list, tuple)) else [child]:
             if item is not None:
                 _visit_references(item, references, reference)
     if isinstance(value, models.DeformationOp):
@@ -377,9 +377,9 @@ def remap_design(design, mapping):
                              if isinstance(value, list) else resolve(kind, value))
         for field in schema.children:
             value = getattr(model, field)
-            if value is None and field not in result:
-                continue  # Keep native exclude-if-None fields omitted in saved definitions.
-            result[field] = ([mapped(item, resolve) for item in value] if isinstance(value, list)
+            if field not in result and (value is None or value == ()):
+                continue  # Preserve omitted optional fields and empty brace ports.
+            result[field] = ([mapped(item, resolve) for item in value] if isinstance(value, (list, tuple))
                              else mapped(value, resolve) if value is not None else None)
         if isinstance(model, models.DeformationOp):
             result["targets"] = _targets(model.targets, resolve)
