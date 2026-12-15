@@ -73,8 +73,10 @@ export function colorCornerRegions(native, extras, topology, bounds, residual = 
     if (window && nuc.bp_index >= window[0] && nuc.bp_index <= window[1]) return residualColor
     const region = regions.get(nuc.helix_id)
     if (!region) return
-    const [out, lo, hi] = region
-    return nuc.bp_index >= lo && nuc.bp_index <= hi ? transition : out ? moving : fixed
+    for (let i = 1; i + 1 < region.length; i += 2) {
+      if (nuc.bp_index >= region[i] && nuc.bp_index <= region[i + 1]) return transition
+    }
+    return region[0] ? moving : fixed
   }
   function bond(a, b) {
     const x = site(a), y = site(b)

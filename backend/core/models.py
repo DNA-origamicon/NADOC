@@ -270,6 +270,8 @@ class Helix(BaseModel):
     native_residues: List[NativeResidue] = Field(default_factory=list)
     native_source: Optional[str] = None
     phase_miter: PhaseMiterLane | None = Field(default=None, exclude_if=lambda value: value is None)
+    # Phase-Aware Join keeps both fixed ports on the same original crossbar.
+    phase_miter_right: PhaseMiterLane | None = Field(default=None, exclude_if=lambda value: value is None)
     phase_offset: float = 0.0  # radians
     twist_per_bp_rad: float = math.radians(34.3)  # radians/bp  (default = B-DNA 34.3°)
     length_bp: int
@@ -294,6 +296,22 @@ class Helix(BaseModel):
     Modifications affect both strands at the given bp position.
     See LoopSkip for the physical mechanism.
     """
+
+    @property
+    def miter_lanes(self):
+        if self.phase_miter_right is not None:
+            return self.phase_miter, self.phase_miter_right
+        return (self.phase_miter,) if self.phase_miter else ()
+
+    @model_validator(mode="after")
+    def _validate_crossbar(self) -> "Helix":
+        if self.phase_miter_right is not None:
+            left, right = self.miter_lanes
+            if not (left and left.paired and right.paired and not left.moving and not right.moving
+                    and left.version == right.version and left.paired.step == 1 and right.paired.step == -1
+                    and left.paired.pair != right.paired.pair and left.paired.root_bp < right.paired.root_bp):
+                raise ValueError("Expected two distinct, opposed crossbar ports.")
+        return self
 
     @model_validator(mode="after")
     def _recover_grid_pos(self) -> "Helix":

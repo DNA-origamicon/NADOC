@@ -390,6 +390,7 @@ export function initPathview(canvasEl, containerEl, {
   let _rowMap  = new Map()   // helix.id → { fwdY, revY, scaffoldFwd, cell, idx }
   let _rowByHelix = new Map() // every segment ID → its shared visible row
   let _rowBands = []         // sorted [{lo, hi, hid, info}] for pointer row lookup
+  let _pairedJoin = false
   let _helixById = new Map() // helix.id → helix; rebuilt in _rebuildLayout. O(1) lookups
                              // in the hot crossover-draw loops (was O(helices) _helices.find).
   let _totalBp = 0   // max bp end across all helices
@@ -756,11 +757,18 @@ export function initPathview(canvasEl, containerEl, {
     return ((info.fwdY + info.revY) / 2) * _zoom + _panY
   }
 
+  // Keep neighboring Join labels distinct at fit-to-content zoom.
+  // Use the same bounds for drawing and picking.
+  function _gutterRadius() {
+    return _pairedJoin ? Math.min(LABEL_R, ROW_H * _zoom * .45) : LABEL_R
+  }
+
   /** Helix ID whose gutter circle contains screen point (sx, sy), or null. */
   function _helixAtGutter(sx, sy) {
     if (sx > GUTTER || sy < RULER_H) return null
+    const radius = _gutterRadius()
     for (const { hid, info } of _rowBands) {
-      if (Math.hypot(sx - GUTTER / 2, sy - _gutterCircleSY(info)) <= LABEL_R) return hid
+      if (Math.hypot(sx - GUTTER / 2, sy - _gutterCircleSY(info)) <= radius) return hid
     }
     return null
   }
@@ -793,6 +801,7 @@ export function initPathview(canvasEl, containerEl, {
   function _rebuildLayout() {
     _layoutRevision++
     _helices = sortedHelices(_design)
+    _pairedJoin = _helices.some(h => h.phase_miter?.paired)
     // When not in native (cadnano) orientation, reverse the vertical helix order
     // so that the pathview matches the slice view's Y-up arrangement.
     if (!_nativeOrientation) _helices.reverse()
@@ -3922,6 +3931,7 @@ export function initPathview(canvasEl, containerEl, {
   function _drawGutter() {
     // Screen-space: fixed left panel regardless of horizontal pan/zoom.
     const H = canvasEl.height
+    const radius = _gutterRadius()
     ctx.fillStyle = CLR_BG
     ctx.fillRect(0, 0, GUTTER, H)
     ctx.strokeStyle = '#c0c8d0'
@@ -3934,9 +3944,9 @@ export function initPathview(canvasEl, containerEl, {
     for (const { hid, info } of _rowBands) {
       const cy      = (info.fwdY + info.revY) / 2
       const screenY = cy * _zoom + _panY
-      if (screenY + LABEL_R < RULER_H || screenY - LABEL_R > H) continue
+      if (screenY + radius < RULER_H || screenY - radius > H) continue
       const cx = GUTTER / 2
-      ctx.beginPath(); ctx.arc(cx, screenY, LABEL_R, 0, 2 * Math.PI)
+      ctx.beginPath(); ctx.arc(cx, screenY, radius, 0, 2 * Math.PI)
       ctx.fillStyle   = info.scaffoldFwd ? CLR_LABEL_FWD_FILL   : CLR_LABEL_REV_FILL
       ctx.fill()
       if (_selectedHelices.has(hid)) {
@@ -3947,8 +3957,7 @@ export function initPathview(canvasEl, containerEl, {
         ctx.lineWidth = 1.5
       }
       ctx.stroke()
-      // Circle radius is LABEL_R screen pixels (fixed, doesn't scale with zoom).
-      ctx.font = `bold ${LABEL_R * 1.15}px sans-serif`
+      ctx.font = `bold ${radius * 1.15}px sans-serif`
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
       ctx.fillStyle = CLR_LABEL_TEXT
       ctx.fillText(info.label ?? info.idx, cx, screenY)
@@ -4001,7 +4010,7 @@ export function initPathview(canvasEl, containerEl, {
     const selSY = []
     for (const [hid, info] of _rowMap) if (_selectedHelices.has(hid)) selSY.push(_gutterCircleSY(info))
     if (selSY.length > 0) {
-      const blkH = (Math.max(...selSY) - Math.min(...selSY)) + 2 * LABEL_R + 6
+      const blkH = (Math.max(...selSY) - Math.min(...selSY)) + 2 * _gutterRadius() + 6
       const top  = _helixDragCursorSY - blkH / 2
       ctx.setLineDash([])
       ctx.strokeStyle = '#388bfd'; ctx.lineWidth = 2

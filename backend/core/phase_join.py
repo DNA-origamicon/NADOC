@@ -416,7 +416,38 @@ def _check_attachment(plan, pairs):
         raise ValueError("A paired miter fails its chemical attachment check.")
 
 
-def construct(design, body, seed, records, plan=None, *, rotations=None):
+def _original_axes(design, pairs):
+    """The fixed domains flank a gap on one axis, with no bond across it."""
+    fixed = {}
+    updated = {}
+    for arm, stem in pairs:
+        ports = fixed.setdefault(arm.id, {})
+        lane = arm.phase_miter
+        ports[lane.paired.step] = lane
+        updated[stem.id] = stem
+    for axis in design.helices:
+        if axis.id not in fixed:
+            continue
+        ports = fixed[axis.id]
+        if set(ports) != {-1, 1}:
+            raise ValueError("Incomplete crossbar port pair.")
+        left, right = ports[1], ports[-1]
+        # Each strand has its own tail on one side. Never put two bases
+        # on the same (helix, direction, bp), or fill the cut between them.
+        for lane in (left, right):
+            fit = lane.transfer
+            tail = fit.staple if fit.donor % 2 else fit.scaffold
+            if left.paired.root_bp + len(tail) >= right.paired.root_bp:
+                raise ValueError("The two crossbar arms overlap at this attachment.")
+        updated[axis.id] = axis.model_copy(
+            update=dict(phase_miter=left, phase_miter_right=right)
+        )
+    return [updated.get(h.id, h) for h in design.helices]
+
+
+def construct(
+    design, body, seed, records, plan=None, *, rotations=None, split_crossbar=False
+):
     """Join the paired flanks and route the straight core without cutting through scaffolds."""
     from uuid import uuid5, NAMESPACE_URL
     from backend.core.models import PhaseMiterLane, PhaseJoinPort
@@ -452,8 +483,10 @@ def construct(design, body, seed, records, plan=None, *, rotations=None):
         if fit.donor % 2 != parity:
             raise ValueError("Miter donor polarity mismatch.")
         identity = uuid5(NAMESPACE_URL, f"phase-join/{seed}/{h.id}/{s.id}")
-        host_id = h.id if side == 1 else str(uuid5(identity, "arm"))
-        if side < 0:
+        host_id = h.id
+        if split_crossbar and side < 0:
+            # Preserve the generated IDs for pre-existing feature histories.
+            host_id = str(uuid5(identity, "arm"))
             added[host_id] = h.id
         changed.update([h.id, s.id])
         flank = hx.flank(plan.beam, side, depth) if hx else plan.beam.flank(side)
@@ -529,7 +562,11 @@ def construct(design, body, seed, records, plan=None, *, rotations=None):
     )
     result = design.model_copy(
         update=dict(
-            helices=[h for h in design.helices if h.id not in changed] + helices,
+            helices=(
+                [h for h in design.helices if h.id not in changed] + helices
+                if split_crossbar
+                else _original_axes(design, pairs)
+            ),
             strands=[s for s in design.strands if s.domains[0].helix_id not in changed]
             + strands,
             cluster_transforms=[

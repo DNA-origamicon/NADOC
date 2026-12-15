@@ -23,10 +23,12 @@ def _unsupported(detail):
 
 def _model(model, value):
     fields = set(model.model_fields)
-    # Native Helix serialization omits a None miter, matching saved definitions
-    # from before miters existed. Every other declared field remains required.
-    if model is models.Helix and isinstance(value, dict) and "phase_miter" not in value:
-        fields.remove("phase_miter")
+    # Native serialization omits inactive miter ports and Join insert fields.
+    # The canonical round trip below still rejects any missing required data.
+    if isinstance(value, dict):
+        for name, field in model.model_fields.items():
+            if field.exclude_if is not None and name not in value:
+                fields.remove(name)
     if not isinstance(value, dict) or set(value) != fields:
         _unsupported(f"incomplete or unknown {model.__name__} fields")
     try:

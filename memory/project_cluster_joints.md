@@ -1,10 +1,19 @@
+## Crossbar identity — 2026-12-14
+
+New Phase-Aware Joins use replay versions 5–8. Both fixed ports
+(`phase_miter` and `phase_miter_right`) belong to the original crossbar
+helix. Resolve each connection by pair and bp. Do not join the two
+scaffold spans across the gap. Keep the original helix list order for
+automatic labels. Versions 1–4 still replay the historical arm IDs.
+caDNAno shows the two historical segments on one row with one slice label.
+
 ## Continuous Phase-Aware Join — 2026-12-14
 
 The part editor accepts two independent unassigned, unrouted square or honeycomb footprints
 with a continuous beam angle, nominally 5°–175°. The beam pivots on the
 selected side face. Solve the two complementary turns independently.
 Angle, projected stem span and inset set both axial setbacks. Oblique
-features use replay version 3 on the first pass. Version 4 records repeat-aligned returns. Square joins may choose
+features use replay version 7 on the first pass. Version 8 records repeat-aligned returns. Square joins may choose
 these early to shorten 16-base inserts. Flanks turning at least 165°
 revisit contacting or missing bridges. Through-staple retries retain
 closure and a strict subset of earlier insert contacts. Honeycomb uses

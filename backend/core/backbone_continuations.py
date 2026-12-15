@@ -24,7 +24,11 @@ def fitted_miter_join(helices, src, dst):
     a, b = helices.get(src.helix_id), helices.get(dst.helix_id)
     if not (a and b and a.phase_miter and b.phase_miter):
         return False
-    left, right = a.phase_miter, b.phase_miter
+    return any(_matched_ports(a, b, src, dst, left, right)
+               for left in a.miter_lanes for right in b.miter_lanes)
+
+
+def _matched_ports(a, b, src, dst, left, right):
     ports = left.scaffold_join if a.direction == src.direction else left.staple_join
     if left.paired or right.paired:
         return bool(left.paired and right.paired and left.paired.pair == right.paired.pair

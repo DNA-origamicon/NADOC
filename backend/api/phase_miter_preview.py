@@ -1,6 +1,7 @@
 """Detached Phase-Aware Miter authoring and edit previews."""
 
 from contextvars import copy_context
+from itertools import chain
 from uuid import uuid4
 
 from fastapi import HTTPException
@@ -12,7 +13,7 @@ from backend.api.feature_recording import record_feature
 from backend.api.part_recipe_edit import prepare_change
 from backend.core import phase_miter_honeycomb as hc
 from backend.core.models import LatticeType
-from backend.core.phase_miter_ports import port_bounds
+from backend.core.phase_miter_ports import port_intervals
 from backend.core.deformation import deformed_helix_axes
 from backend.core.design_geometry import (
     _apply_ovhg_rotations_to_axes,
@@ -66,7 +67,7 @@ def _component(candidate):
     _apply_ovhg_rotations_to_axes(candidate, axes, records)
     return dict(component_kind="corner-preview-dna", component_version=1, representation="native-full-v1",
                 units="nm", display_topology=display_topology(candidate), seam_inserts=[],
-                miter_regions={h.id: [h.phase_miter.moving, *port_bounds(h)]
+                miter_regions={h.id: [h.phase_miter.moving, *chain.from_iterable(port_intervals(h))]
                                for h in candidate.helices if h.phase_miter},
                 nucleotides_compact=_compact_geometry_from_nucleotides(records), helix_axes=axes)
 

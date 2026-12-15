@@ -91,7 +91,7 @@ def test_angle_preview_apply_reopen(square, angle, depth, face, end):
     saved = Design.model_validate_json(state.get_or_404().model_dump_json())
     params = saved.feature_log[-1].params
     assert params["intersection_angle_deg"] == angle
-    assert params["phase_join_version"] == 3
+    assert params["phase_join_version"] == 7
     assert {h.phase_miter.angle_deg for h in saved.helices if h.phase_miter} == {
         angle,
         180 - angle,
@@ -150,7 +150,7 @@ def test_recover_and_replay(square, angle, depth, arm, length, monkeypatch):
     apply(body.model_copy(update={"preview_token": report["preview_token"]}))
     saved = Design.model_validate_json(state.get_or_404().model_dump_json())
     params = saved.feature_log[-1].params
-    assert params["phase_join_version"] == 4 and params["retry"]
+    assert params["phase_join_version"] == 8 and params["retry"]
     result, _ = replay(source, params)
     assert result.helices == saved.helices
     assert result.strands == saved.strands

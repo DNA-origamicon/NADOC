@@ -162,9 +162,17 @@ def bound_corner_end_turns():
     return _version.get() >= 7
 
 
-def continuous_scaffold_tracks(originals, fixed):
+def scaffold_arm(node, right_starts=None):
+    hid, bp, direction = node
+    if right_starts and hid in right_starts and bp >= right_starts[hid]:
+        return hid, direction, "right"
+    return hid, direction
+
+
+def continuous_scaffold_tracks(originals, fixed, right_starts=None):
     """Map directed helix arms to continuous tracks across authored bonds."""
-    parent = {(node[0], node[2]): (node[0], node[2]) for node in originals}
+    keys = {scaffold_arm(node, right_starts) for node in originals}
+    parent = {key: key for key in keys}
 
     def root(key):
         while parent[key] != key:
@@ -173,29 +181,17 @@ def continuous_scaffold_tracks(originals, fixed):
         return key
 
     for a, b in fixed:
-        left, right = (a[0], a[2]), (b[0], b[2])
+        left, right = scaffold_arm(a, right_starts), scaffold_arm(b, right_starts)
         if left in parent and right in parent:
             parent[root(right)] = root(left)
     return {key: root(key) for key in parent}
 
 
-def minimum_seamed_crossovers(originals, fixed):
+def minimum_seamed_crossovers(originals, fixed, right_starts=None):
     """n counts continuous directed helices, joining their authored corner arms.
 
     Count independently of current strand routing, cluster subdivisions and the
     number of Corner operations. Reciprocal pairing rounds odd lower bounds up.
     """
-    parent = {(node[0], node[2]): (node[0], node[2]) for node in originals}
-
-    def root(key):
-        while parent[key] != key:
-            parent[key] = parent[parent[key]]
-            key = parent[key]
-        return key
-
-    for a, b in fixed:
-        left, right = (a[0], a[2]), (b[0], b[2])
-        if left in parent and right in parent:
-            parent[root(right)] = root(left)
-    n = len({root(key) for key in parent})
-    return max(2, n - 2)
+    tracks = continuous_scaffold_tracks(originals, fixed, right_starts)
+    return max(2, len(set(tracks.values())) - 2)

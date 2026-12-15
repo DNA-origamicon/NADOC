@@ -373,9 +373,9 @@ def chains(records, hc=False):
 
 def paired_sites(helices):
     """Project each tail in its native lattice frame, before any cluster transforms."""
+    ports = [(h, spec) for h in helices for spec in h.miter_lanes]
     records = []
-    for h in helices:
-        spec = h.phase_miter
+    for h, spec in ports:
         port = spec.paired
         records.append(
             (
@@ -391,10 +391,10 @@ def paired_sites(helices):
             )
         )
     result = {}
-    for h, chain in zip(
-        helices, chains(records, helices[0].phase_miter.version == 3), strict=True
+    for (h, spec), chain in zip(
+        ports, chains(records, helices[0].phase_miter.version == 3), strict=True
     ):
-        port = h.phase_miter.paired
+        port = spec.paired
         direction = "FORWARD" if port.step == 1 else "REVERSE"
         for j, xyz in enumerate(chain, 1):
             result[h.id, port.root_bp + j * port.step, direction] = (xyz, 0)

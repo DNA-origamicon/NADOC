@@ -161,3 +161,15 @@ it('keeps residual insert beads, returns and through windows purple without tint
   }
   mesh.dispose(); mesh.geometry.dispose(); mesh.material.dispose()
 })
+
+it('colors both Join ports without coloring the whole original crossbar', async () => {
+  const { colorCornerRegions } = await import('./corner_preview_regions.js')
+  const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(), new THREE.MeshBasicMaterial(), 6)
+  const entries = [20, 21, 22, 68, 69, 70].map((bp_index, id) =>
+    ({ instMesh: mesh, id, nuc: { helix_id: 'bar', bp_index } }))
+  colorCornerRegions({ backboneEntries: entries, slabEntries: [], coneEntries: [] }, {},
+    { helices: [{ id: 'bar' }] }, { bar: [false,21,22,68,69] })
+  const color = new THREE.Color()
+  expect(entries.map(({id}) => { mesh.getColorAt(id,color); return color.getHex() }))
+    .toEqual([0x318acb,0x43bfa9,0x43bfa9,0x43bfa9,0x43bfa9,0x318acb])
+})

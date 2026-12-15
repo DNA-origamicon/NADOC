@@ -35,7 +35,9 @@ def _params(body, token, choices):
         flexible_choices={},
         _proof_version=1,
         table_sha256=HC_DIGEST if body.side_face.startswith("hc-") else DIGEST,
-        phase_join_version=_version(
+        # Versions 5–8 use the original crossbar IDs with two fixed ports.
+        phase_join_version=4
+        + _version(
             body.intersection_angle_deg,
             "staple_rotations" in choices,
             choices.get("retry", False),
@@ -53,10 +55,14 @@ def replay(design, params):
     ):
         raise ValueError("Invalid Phase-Aware Join recovery mode.")
     digest = HC_DIGEST if design.lattice_type.value == "HONEYCOMB" else DIGEST
-    if params.get("table_sha256") != digest or params.get(
-        "phase_join_version"
-    ) != _version(
+    version = params.get("phase_join_version")
+    expected = _version(
         params.get("intersection_angle_deg"), "staple_rotations" in params, retry
+    )
+    if (
+        params.get("table_sha256") != digest
+        or type(version) is not int
+        or version not in (expected, expected + 4)
     ):
         raise ValueError("Missing or unsupported Phase-Aware Join library.")
     values = {
@@ -89,7 +95,13 @@ def replay(design, params):
     if plan.core and not isinstance(rotations, list):
         raise ValueError("Missing residual staple rotations.")
     return construct(
-        design, body, params["bridge_identity_seed"], records, plan, rotations=rotations
+        design,
+        body,
+        params["bridge_identity_seed"],
+        records,
+        plan,
+        rotations=rotations,
+        split_crossbar=version <= 4,
     )
 
 

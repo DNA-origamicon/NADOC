@@ -914,9 +914,8 @@ def apply_loop_skips(
             continue
         new_ls = modifications[h.id]
         if h.phase_miter and h.phase_miter.scaffold_join:
-            from backend.core.phase_miter_ports import port_bounds
-            lo, hi = port_bounds(h)
-            if any(lo <= m.bp_index <= hi for m in new_ls):
+            from backend.core.phase_miter_ports import port_intervals
+            if any(lo <= m.bp_index <= hi for lo, hi in port_intervals(h) for m in new_ls):
                 raise ValueError("A loop or skip cannot overlap a fitted miter port.")
         # Build a dict of existing loop_skips, overwrite with new ones
         existing = {ls.bp_index: ls for ls in h.loop_skips}
@@ -1069,9 +1068,9 @@ def forbidden_loop_skip_bps(
             )
     for h in design.helices:
         if h.phase_miter and h.phase_miter.scaffold_join:
-            from backend.core.phase_miter_ports import port_bounds
-            lo, hi = port_bounds(h)
-            forb[h.id].update(range(lo, hi + 1))
+            from backend.core.phase_miter_ports import port_intervals
+            for lo, hi in port_intervals(h):
+                forb[h.id].update(range(lo, hi + 1))
     for hid, bps in cov.items():
         if not bps:
             continue

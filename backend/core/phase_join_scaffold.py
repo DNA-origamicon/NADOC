@@ -60,6 +60,7 @@ def residual_route(
     lower,
     upper,
     returns,
+    right_starts,
 ):
     # Determine the common width axis independently in each native frame.
     by_id = {h.id: h for h in design.helices}
@@ -96,6 +97,12 @@ def residual_route(
             track[h.id] = h.phase_miter.paired.pair if h.phase_miter else h.id
     if set(track) != set(by_id):
         return
+
+    def track_at(hid, bp):
+        if hid in right_starts and bp >= right_starts[hid]:
+            return by_id[hid].phase_miter_right.paired.pair
+        return track[hid]
+
     ordinary = {a: i for i, (a, b) in enumerate(edges) if a[0] == b[0]}
     turns = {}
     options = defaultdict(dict)
@@ -105,7 +112,7 @@ def residual_route(
         a, b = edges[i]
         if head in (a, b) or tail in (a, b):
             continue
-        s, t = track[src], track[dst]
+        s, t = track_at(src, bp), track_at(dst, bp)
         if clear:
             if lanes[src] ^ 1 != lanes[dst]:
                 continue
@@ -131,12 +138,17 @@ def residual_route(
             ):
                 continue
             options[s].setdefault(t, (i, j))
+
     # Each continuous track has exactly one outgoing turn at its free 3' end.
-    turns = {
-        k: v for k, v in turns.items() if not any(edges[i][0][0] == k for i in fixed)
-    }
-    for src, (_, _, dst) in turns.items():
-        s, t = track[src], track[dst]
+    def source_track(i):
+        hid, bp, _ = edges[i][0]
+        return hid, track_at(hid, bp)
+
+    fixed_sources = {source_track(i) for i in fixed}
+    turns = {k: v for k, v in turns.items() if source_track(v[1]) not in fixed_sources}
+    for src, (_, i, dst) in turns.items():
+        bp = edges[i][0][1]
+        s, t = track_at(src, bp), track_at(dst, bp)
         if s in mate:
             return
         mate[s] = t

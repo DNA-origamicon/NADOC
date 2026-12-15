@@ -17,7 +17,15 @@ def cuts(angle, pivot, depth, parity, honeycomb=False):
 
 def port_bounds(helix):
     """Inclusive seam interval on this half, from duplex anchor through the last tail base."""
-    lane = helix.phase_miter
+    return _lane_bounds(helix.phase_miter)
+
+
+def port_intervals(helix):
+    """One interval per miter. A Join can have two on a single crossbar axis."""
+    return tuple(_lane_bounds(lane) for lane in helix.miter_lanes)
+
+
+def _lane_bounds(lane):
     depth, col = divmod(lane.lane, 8)
     parity = (depth + col) % 2
     if lane.transfer:

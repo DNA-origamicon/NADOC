@@ -114,14 +114,19 @@ def _route_component_impl(design, result_type, *, seams=True, centered=False, bo
         fixed = scaffold_connections(design)
         if any(a not in originals or b not in originals for a, b in fixed):
             raise RoutingIntegrityError("An authored connection is missing its scaffold attachment.")
-    minimum_seams = minimum_seamed_crossovers(originals, fixed) if distributed else 2
+    # Two disjoint scaffold spans can share a single crossbar helix ID.
+    # Their miter bonds lead to different stem tracks.
+    from backend.core.corner_scaffold_policy import scaffold_arm
+    right_starts = {h.id: h.phase_miter_right.scaffold_join[int(h.direction == Direction.FORWARD)]
+                    for h in design.helices if h.phase_miter_right}
+    minimum_seams = minimum_seamed_crossovers(originals, fixed, right_starts) if distributed else 2
     preference_satisfied = True
     if retry_preference and seams:
-        tracks = continuous_scaffold_tracks(originals, sorted(fixed))
+        tracks = continuous_scaffold_tracks(originals, sorted(fixed), right_starts)
         incidence = defaultdict(int)
         for xo in interior_scaffold_crossovers(design):
             for half in (xo.half_a, xo.half_b):
-                incidence[tracks[half.helix_id, half.strand.value]] += 1
+                incidence[tracks[scaffold_arm((half.helix_id, half.index, half.strand.value), right_starts)]] += 1
         preference_satisfied = all(count <= 2 for count in incidence.values())
     if (
         len(scaffolds) == 1
@@ -160,7 +165,7 @@ def _route_component_impl(design, result_type, *, seams=True, centered=False, bo
                 protected_ends.setdefault(hid, set()).add(bp)
     blocked = defaultdict(set)
     if protect_miter_ports():
-        from backend.core.phase_miter_ports import port_bounds
+        from backend.core.phase_miter_ports import port_intervals
         margin = 14 if honeycomb else 16
         seam_edges = {forced_edge(link) for link in corner_routing_links(design)}
         for h in design.helices:
@@ -170,7 +175,9 @@ def _route_component_impl(design, result_type, *, seams=True, centered=False, bo
             for hid, bp, _ in pair:
                 h = helices[hid]
                 if h.phase_miter and h.phase_miter.scaffold_join:
-                    lo, hi = port_bounds(h)
+                    for lo, hi in port_intervals(h):
+                        blocked[hid].update(range(lo - margin, hi + margin + 1))
+                    continue
                 elif pair in seam_edges:
                     lo = hi = bp
                 else:
@@ -364,11 +371,11 @@ def _route_component_impl(design, result_type, *, seams=True, centered=False, bo
     seam_cap_rows = []
     seam_cap_relaxed = False
     if single_seam and seams:
-        tracks = continuous_scaffold_tracks(originals, ordered_fixed)
+        tracks = continuous_scaffold_tracks(originals, ordered_fixed, right_starts)
         incident = defaultdict(dict)
         for i in seam_indices:
             for a in edges[i]:
-                track = tracks[a[0], a[2]]
+                track = tracks[scaffold_arm(a, right_starts)]
                 incident[track][i] = incident[track].get(i, 0) + 1
         for coefficients in incident.values():
             seam_cap_rows.append(len(rows))
@@ -381,7 +388,7 @@ def _route_component_impl(design, result_type, *, seams=True, centered=False, bo
         if returns and seams:
             from backend.core.phase_join_scaffold import residual_route
             direct = residual_route(design, originals, edges, pairs, fixed_indices, head, tail,
-                                    seam_indices, rows, lower, upper, returns)
+                                    seam_indices, rows, lower, upper, returns, right_starts)
         if direct is not None:
             selected, path = direct
             visited = set(path)
@@ -612,7 +619,7 @@ def _route_component_impl(design, result_type, *, seams=True, centered=False, bo
         incidence = defaultdict(int)
         for xo in interior_scaffold_crossovers(out):
             for half in (xo.half_a, xo.half_b):
-                incidence[tracks[half.helix_id, half.strand.value]] += 1
+                incidence[tracks[scaffold_arm((half.helix_id, half.index, half.strand.value), right_starts)]] += 1
         if any(count > 2 for count in incidence.values()):
             errors.append("Preferred route exceeds two interior crossovers per continuous helix.")
     if errors:

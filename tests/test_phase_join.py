@@ -108,6 +108,11 @@ def test_scope_and_direction(source):
 def test_native_preview_apply_and_replay(source):
     from backend.api.routes_cluster_join import apply, preview
     from backend.core.backbone_continuations import backbone_continuation_edges
+    from backend.core.loop_skip_calculator import (
+        apply_loop_skips,
+        forbidden_loop_skip_bps,
+    )
+    from backend.core.models import LoopSkip
     from backend.core.phase_miter import tail_sites
     from fastapi import HTTPException
     from scripts.agent_structure_guard import audit
@@ -119,7 +124,7 @@ def test_native_preview_apply_and_replay(source):
     assert report["native_preview"]["nucleotides_compact"]
     assert len(report["cuts"]) == 64 and len(report["bridges"]) == 128
     regions = report["native_preview"]["miter_regions"]
-    assert len(regions) == 160 and list(regions.values()).count([False]) == 32
+    assert len(regions) == 128 and list(regions.values()).count([False]) == 32
     assert state.get_or_404().model_dump_json() == before
     with pytest.raises(HTTPException) as exc:
         apply(settings(source, attachment_bp=65, preview_token=report["preview_token"]))
@@ -135,15 +140,30 @@ def test_native_preview_apply_and_replay(source):
     )
     saved = Design.model_validate_json(state.get_or_404().model_dump_json())
     assert saved.feature_log[-1].params["method"] == "phase_join"
-    assert len(saved.helices) == 160 and len(saved.strands) == 192
+    assert len(saved.helices) == 128 and len(saved.strands) == 192
+    assert [h.id for h in saved.helices] == [h.id for h in source.helices]
+    assert sum(bool(h.phase_miter_right) for h in saved.helices) == 32
+    assert not report["arm_origins"]
     assert len(backbone_continuation_edges(saved)) == 128
     assert not saved.forced_ligations and not saved.crossovers
+    forbidden = forbidden_loop_skip_bps(saved)
     for h in saved.helices:
         if h.phase_miter:
-            moving, lo, hi = regions[h.id]
+            moving, lo, hi, *second = regions[h.id]
             assert moving == h.phase_miter.moving
             assert h.bp_start <= lo < hi < h.bp_start + h.length_bp
-            assert lo == h.bp_start or hi == h.bp_start + h.length_bp - 1
+            if moving:
+                assert not second
+                assert lo == h.bp_start or hi == h.bp_start + h.length_bp - 1
+            else:
+                assert (
+                    len(second) == 2
+                    and h.bp_start <= second[0] < second[1] < h.bp_start + h.length_bp
+                )
+                for a, b in ((lo, hi), second):
+                    assert set(range(a, b + 1)) <= forbidden[h.id]
+                    with pytest.raises(ValueError, match="fitted miter port"):
+                        apply_loop_skips(saved, {h.id: [LoopSkip(bp_index=a, delta=1)]})
     assert len(tail_sites(saved)) == sum(
         item["extra_bases"] for item in report["bridges"]
     )
@@ -157,6 +177,39 @@ def test_native_preview_apply_and_replay(source):
     from backend.api.part_phase_join import replay
 
     params = saved.feature_log[-1].params
+    assert params["phase_join_version"] == 5
+    legacy, details = replay(source, params | {"phase_join_version": 1})
+    origins = details["arm_origins"]
+    assert len(legacy.helices) == 160 and len(origins) == 32
+
+    # Legacy playback must retain the old identities. Only the identity
+    # of the extra crossbar arm changes in a newly authored Join.
+    def domains(design, aliases):
+        return [
+            (
+                s.id,
+                s.is_scaffold,
+                [
+                    (
+                        aliases.get(d.helix_id, d.helix_id),
+                        d.start_bp,
+                        d.end_bp,
+                        d.direction,
+                    )
+                    for d in s.domains
+                ],
+            )
+            for s in design.strands
+        ]
+
+    assert domains(legacy, origins) == domains(saved, {})
+    old_sites = tail_sites(legacy)
+    new_sites = tail_sites(saved)
+    assert len(old_sites) == len(new_sites)
+    for (hid, bp, direction), (xyz, _) in old_sites.items():
+        site = new_sites[origins.get(hid, hid), bp, direction]
+        np.testing.assert_allclose(site[0], xyz, atol=1e-10, rtol=0)
+
     for changed in (dict(transfers=[]), dict(roll_deg=-90), dict(table_sha256="")):
         with pytest.raises(ValueError):
             replay(source, params | changed)
@@ -200,7 +253,7 @@ def verify_atoms(saved):
         a, b = atoms[(*first, "O3'")], atoms[(*second, "P")]
         assert (a.serial, b.serial) in bonds and a.strand_id == b.strand_id
         lengths.append(np.linalg.norm([a.x - b.x, a.y - b.y, a.z - b.z]))
-    assert len(lengths) == sum(h.phase_miter is not None for h in saved.helices)
+    assert len(lengths) == sum(len(h.miter_lanes) for h in saved.helices)
     links = {link.id for link in saved.forced_ligations}
     if links:
         attachments = []
@@ -305,7 +358,7 @@ def test_residual_preview_replay_and_complete_scaffold(source, depth, monkeypatc
     assert response["nucleotides_compact"] == packet["nucleotides_compact"]
     saved = Design.model_validate_json(state.get_or_404().model_dump_json())
     assert len(saved.crossovers) == count // 2
-    assert saved.feature_log[-1].params["phase_join_version"] == 2
+    assert saved.feature_log[-1].params["phase_join_version"] == 6
     assert len({k.id for k in saved.forced_ligations}) == count
     assert len(saved.forced_ligations) == count
     assert all(k.phase_join_steps for k in saved.forced_ligations)

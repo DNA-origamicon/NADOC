@@ -128,6 +128,8 @@ def test_apply_replay(honeycomb, depth, angle, end):
     saved = Design.model_validate_json(state.get_or_404().model_dump_json())
     params = saved.feature_log[-1].params
     assert params["method"] == "phase_join" and params["corner_depth"] == depth
+    assert [h.id for h in saved.helices] == [h.id for h in honeycomb.helices]
+    assert sum(bool(h.phase_miter_right) for h in saved.helices) == 4 * depth
     assert {h.phase_miter.version for h in saved.helices if h.phase_miter} == {3}
     assert (
         len(receivers(saved.forced_ligations)) == len(saved.crossovers) == 8 - 4 * depth

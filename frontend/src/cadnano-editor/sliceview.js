@@ -1,5 +1,6 @@
 import { createLatticeFramePicker, helicesInFrame, framePlane } from './lattice_frame_picker.js'
 import { continuedHelixLabels } from './pathview/continued_rows.js'
+import { legacyJoinArms } from './phase_join_layout.js'
 
 /**
  * Sliceview — SVG lattice grid for helix activation/deactivation.
@@ -344,12 +345,15 @@ export function initSliceview(svgEl, containerEl, { onAddHelix, onRemoveHelix })
     const map = new Map()
     if (!_design?.helices) return map
     const isHC = _design.lattice_type === 'HONEYCOMB'
+    const aliases = legacyJoinArms(_design)
     for (const h of helicesInFrame(_design, framePicker.frameId())) {
+      if (aliases.has(h.id)) continue
       const cell = h.grid_pos
         ? { row: h.grid_pos[0], col: h.grid_pos[1] }
         : isHC ? hcNmToCell(h.axis_start.x, h.axis_start.y)
                : sqNmToCell(h.axis_start.x, h.axis_start.y)
-      map.set(`${cell.row}:${cell.col}`, { cell, helix: h })
+      const key = `${cell.row}:${cell.col}`
+      map.set(key, { cell, helix: h })
     }
     return map
   }
@@ -488,7 +492,6 @@ export function initSliceview(svgEl, containerEl, { onAddHelix, onRemoveHelix })
         g.appendChild(stplArrow)
 
         // ── Helix index label (appended last so it renders over arrows) ─────
-        const idx   = helixIdx.get(entry.helix.id) ?? '?'
         const label = document.createElementNS(NS, 'text')
         label.setAttribute('class', 'sv-label')
         label.setAttribute('text-anchor', 'middle')
@@ -497,7 +500,7 @@ export function initSliceview(svgEl, containerEl, { onAddHelix, onRemoveHelix })
         label.setAttribute('font-weight', 'bold')
         label.setAttribute('font-family', 'sans-serif')
         label.setAttribute('fill',        '#ffffff')
-        label.textContent = String(idx)
+        label.textContent = String(helixIdx.get(entry.helix.id) ?? '?')
         g.appendChild(label)
 
         // Store for slice-bar updates

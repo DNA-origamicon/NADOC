@@ -1,4 +1,5 @@
 import { CELL_H, GROUP_GAP, PAIR_Y, ROW_H, RULER_H, TOP_PAD, connectedCellGroups } from './layout.js'
+import { groupJoinRows, legacyJoinArms } from '../phase_join_layout.js'
 
 /** Read authored longitudinal connections; equal cells alone do not join rows.
  * Mirrors backbone_continuations.py's Sweep attachment recognition. No molecular
@@ -69,6 +70,10 @@ export function continuedHelixGroups(design) {
       if (explicit ? !explicit.extra_bases?.length : sweep) parent.set(root(hb.id), root(ha.id))
     }
   }
+  // Display the two historical segments on a single row. This aliases
+  // row coordinates only and never creates a bond across the miter gap.
+  const aliases = legacyJoinArms(design)
+  for (const [right, left] of aliases) parent.set(root(right), root(left))
   const groups = new Map()
   for (const h of helices) {
     const key = root(h.id)
@@ -80,21 +85,25 @@ export function continuedHelixGroups(design) {
   return [...groups.values()].flatMap(members => {
     const sorted = [...members].sort((a, b) => a.bp_start - b.bp_start)
     return sorted.some((h, i) => i && sorted[i - 1].bp_start + sorted[i - 1].length_bp > h.bp_start)
-      ? members.map(h => [h]) : [members]
+      ? members.map(h => [h]) : [members.some(h => aliases.has(h.id)) ? sorted : members]
   }).sort((a, b) => indices.get(a[0].id) - indices.get(b[0].id))
 }
 
 export function buildContinuedRows(design, { cellOf, forwardOf, nativeOrientation = true }) {
   const nativeIndex = new Map((design?.helices ?? []).map((h, i) => [h.id, i]))
   const groups = continuedHelixGroups(design)
+  const owners = groupJoinRows(design, groups)
   if (!nativeOrientation) groups.reverse()
   const cells = groups.map(group => cellOf(group[0]))
   const components = connectedCellGroups(cells)
   const rowMap = new Map(), rows = []
   let fwdY = RULER_H + TOP_PAD
   groups.forEach((members, i) => {
-    if (i && components[i] !== components[i - 1]) fwdY += GROUP_GAP
     const source = members[0]
+    if (i) {
+      const current = owners?.get(source.id), previous = owners?.get(groups[i - 1][0].id)
+      if (current && previous ? current !== previous : components[i] !== components[i - 1]) fwdY += GROUP_GAP
+    }
     const info = { fwdY, revY: fwdY + PAIR_Y, scaffoldFwd: forwardOf(source, cells[i]),
       cell: cells[i], idx: nativeIndex.get(source.id), label: source.label ?? null }
     for (const h of members) rowMap.set(h.id, info)

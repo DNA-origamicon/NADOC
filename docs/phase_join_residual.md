@@ -36,6 +36,19 @@ Two complete 8 × 8 square sections give these counts.
 | 3 | 48 | 40 | 16 | 8 |
 | 4 | 64 | 32 | 0 | 0 |
 
+## Helix identity in caDNAno
+
+Join keeps the original helix labels, order and bp coordinates. Both sides
+of each crossbar cut occupy one path row and share one slice label. The
+empty interval between them has no backbone bond. Each arm connects to
+its own stem track. AutoScaffold follows those connections separately
+and protects both ports. Straight residual tracks stay in their original
+bundles. Joining two 8 × 8 sections therefore leaves 128 helices at every depth.
+
+Older Join histories retain their recorded split identities for replay.
+The editor groups the matching segments on the original helix row and
+uses its label for both. Edits still target the recorded segment at that bp.
+
 ## Moving and settling the beam angle
 
 While the slider moves, the editor draws provisional cylinders and coalesces
