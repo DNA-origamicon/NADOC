@@ -41,7 +41,7 @@ const checkedBlocks = new WeakMap()
 
 function readCompact(value) {
   if (value === null || typeof value !== 'object') fail('invalid compact native DNA transport')
-  const keys = Object.keys(value)
+  const keys = Object.keys(value).filter(key => key !== 'seams')
   if (keys.length !== 4 || !['encoding', 'count', 'rows', 'f64'].every(key => Object.hasOwn(value, key))
       || value.encoding !== COMPACT_ENCODING) fail('invalid compact native DNA transport')
   const { count, rows, f64 } = value
@@ -64,14 +64,21 @@ function readCompact(value) {
     if (!Number.isFinite(floats[i])) fail('nonfinite display coordinates')
   for (const row of rows)
     if (!Array.isArray(row) || row.length !== SCALAR_COLUMNS.length) fail('invalid compact native DNA transport')
-  return { count, rows, floats }
+  const seams = value.seams
+  if (Object.hasOwn(value, 'seams')) {
+    if (!seams || Object.getPrototypeOf(seams) !== Object.prototype) fail('invalid Corner seam data')
+    for (const index of Object.keys(seams)) {
+      if (String(Number(index)) !== index || rows[index]?.[4] !== 'corner-seam-o5-v1') fail('unexpected Corner endpoint')
+    }
+  }
+  return { count, rows, floats, seams }
 }
 
 function decodeCompact(value, reuse = null, checked = null) {
-  const { count, rows, floats } = checked ?? readCompact(value)
+  const { count, rows, floats, seams } = checked ?? readCompact(value)
   // Only an exact scalar inventory permits writing into a caller-owned spare.
   // Mismatches use fresh records and leave every supplied buffer untouched.
-  let matching = reuse?.length === count
+  let matching = !seams && reuse?.length === count
   if (matching) outer: for (let i = 0; i < count; i++) {
     for (let j = 0; j < SCALAR_COLUMNS.length; j++) {
       if (reuse[i][SCALAR_COLUMNS[j]] !== rows[i][j]) { matching = false; break outer }
@@ -88,6 +95,7 @@ function decodeCompact(value, reuse = null, checked = null) {
       record.axis_tangent[0] = f[o + 9]; record.axis_tangent[1] = f[o + 10]; record.axis_tangent[2] = f[o + 11]
       record.slab_position[0] = f[o + 12]; record.slab_position[1] = f[o + 13]; record.slab_position[2] = f[o + 14]
       record.slab_quaternion[0] = f[o + 15]; record.slab_quaternion[1] = f[o + 16]; record.slab_quaternion[2] = f[o + 17]; record.slab_quaternion[3] = f[o + 18]
+      if (!site) continue
       site.axis_point[0] = f[o + 19]; site.axis_point[1] = f[o + 20]; site.axis_point[2] = f[o + 21]
       site.radial_hat[0] = f[o + 22]; site.radial_hat[1] = f[o + 23]; site.radial_hat[2] = f[o + 24]
       site.azimuth_rad = f[o + 25]
@@ -118,6 +126,12 @@ function decodeCompact(value, reuse = null, checked = null) {
       slab_position: [f[o + 12], f[o + 13], f[o + 14]],
       slab_quaternion: [f[o + 15], f[o + 16], f[o + 17], f[o + 18]],
     }
+    if (row[4] === 'authored-residue-o5-v1') delete records[index].helical_site
+    if (row[4] === 'corner-seam-o5-v1') {
+      const [native, inserts] = structuredClone(seams[index])
+      records[index].corner_native_backbone = native
+      records[index].corner_inserts = inserts
+    }
   }
   return records
 }
@@ -134,7 +148,7 @@ export function visitDnaComparisonScalars(value, visit) {
   for (let index = 0; index < block.rows.length; index++) {
     const row = block.rows[index]
     for (let i = 0; i < SCALAR_COLUMNS.length; i++) record[SCALAR_COLUMNS[i]] = row[i]
-    visit(record, block.floats, index * STRIDE)
+    visit(record, block.floats, index * STRIDE, block.seams?.[index])
   }
   decodedCompact.delete(value)
   checkedBlocks.set(value, block)

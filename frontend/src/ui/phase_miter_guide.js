@@ -1,4 +1,4 @@
-import { Vector3, Quaternion } from 'three'
+import { Vector3, Quaternion, Matrix3 } from 'three'
 import { BDNA_RISE_PER_BP as rise, BDNA_TWIST_PER_BP, HONEYCOMB_COL_PITCH,
   HONEYCOMB_LATTICE_RADIUS, HONEYCOMB_ROW_PITCH, SQUARE_HELIX_SPACING } from '../constants.js'
 
@@ -62,7 +62,7 @@ function trimReference(axes, angle, bp, direction, lattice) {
 /** Rigid construction guide only. The outside support line contains the pivot.
  * A lane at depth d meets the bisector d tan(turn/2) before the pivot.
  * This neither moves a nucleotide nor certifies a sequence or a routing. */
-export function phaseMiterGuide(design, cluster, { angleDeg, positionBp, directionDeg }) {
+export function phaseMiterGuide(design, cluster, { angleDeg, positionBp, directionDeg }, pose) {
   const honeycomb = design.lattice_type === 'HONEYCOMB'
   if (!honeycomb && design.lattice_type !== 'SQUARE') throw Error('Select a square or honeycomb lattice.')
   if (!Number.isFinite(angleDeg) || angleDeg < 5 || angleDeg >= 180) throw Error('Choose a turn from 5° to below 180°.')
@@ -74,8 +74,8 @@ export function phaseMiterGuide(design, cluster, { angleDeg, positionBp, directi
   const axes = design.helices.filter(h => members.has(h.id))
   if (!axes.length || axes.length !== members.size || axes.length !== design.helices.length ||
       cluster.parent_cluster_id || cluster.translation?.some(x => x !== 0) ||
-      cluster.rotation?.some((v, i) => v !== Number(i === 3)) || design.deformations?.length)
-    throw Error('Select one straight, untransformed bundle occupying the entire part.')
+      cluster.rotation?.some((v, i) => v !== Number(i === 3)) || (design.deformations?.length && !pose))
+    throw Error('Select one native bundle occupying the entire part.')
   if (honeycomb && axes.some(h => !Number.isSafeInteger(h.grid_pos?.[0]) || !Number.isSafeInteger(h.grid_pos?.[1])))
     throw Error('Select a native honeycomb grid with the original lattice positions.')
   const vec = p => new Vector3(p.x, p.y, p.z)
@@ -136,6 +136,21 @@ export function phaseMiterGuide(design, cluster, { angleDeg, positionBp, directi
     return { incoming_nm: joint.toArray(), outgoing_nm: joint.toArray(),
       incoming_path_nm: [start.toArray(), joint.toArray()], outgoing_path_nm: [joint.toArray(), tip.toArray()] }
   })
+  center.divideScalar(cuts.length)
+  if (pose) {
+    // A deformed part uses Full for the arms. Only the plane, its extent
+    // and the annotation use this rigid map at the seam.
+    const rotation = new Matrix3().set(...pose.rotation.flat())
+    const offset = new Vector3(...pose.offset)
+    const place = point => point.applyMatrix3(rotation).add(offset)
+    place(anchor)
+    place(center)
+    normal.applyMatrix3(rotation)
+    for (const cut of cuts) {
+      cut.incoming_nm = place(new Vector3(...cut.incoming_nm)).toArray()
+      cut.outgoing_nm = place(new Vector3(...cut.outgoing_nm)).toArray()
+    }
+  }
   return { cuts, trim, span, continuous, anchor_nm: anchor.toArray(),
-    center_nm: center.divideScalar(cuts.length).toArray(), plane_normal: normal.toArray() }
+    center_nm: center.toArray(), plane_normal: normal.toArray() }
 }

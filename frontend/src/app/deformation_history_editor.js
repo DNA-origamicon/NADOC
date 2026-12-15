@@ -16,7 +16,11 @@ export function createDeformationHistoryEditor({ store, api, scene, camera, desi
   validateDisplay = validateDeformationPreviewDisplay, events = globalThis.window }) {
   let opening = false, openingBound = false, ready = false, tearingDown = false, disposed = false, visual = true, generation = 0
   let preview = null, lastProjection = null, localError = null, creationSession = null, lastToolState = null
-  let editedFeatureId = null
+  let editedFeatureId = null, saveHold = null
+  function releaseSaves() {
+    saveHold?.release()
+    saveHold = null
+  }
   const feedback = createFeatureHistoryFeedback(store, events)
   function getContext() {
     const state = store.getState(), design = state.currentDesign
@@ -33,6 +37,7 @@ export function createDeformationHistoryEditor({ store, api, scene, camera, desi
     applyPublished: value => api.syncDesignResponse(value) })
 
   function teardown() {
+    releaseSaves()
     feedback.clear()
     if (!ready && !preview) return
     ready = false; tearingDown = true; creationSession = null; lastToolState = null
@@ -46,7 +51,7 @@ export function createDeformationHistoryEditor({ store, api, scene, camera, desi
     // subsequent open→closed transition retires this pending owner generation.
     if (opening) {
       if (state.open) openingBound = true
-      else if (openingBound) { generation++; opening = false; openingBound = false }
+      else if (openingBound) { generation++; opening = false; openingBound = false; releaseSaves() }
     }
     if (!ready) return
     if (!state.open) { teardown(); return }
@@ -94,7 +99,7 @@ export function createDeformationHistoryEditor({ store, api, scene, camera, desi
     const wasOpening = opening
     await controller.cancel()
     const closed = !controller.getState().open
-    if (closed && wasOpening) { generation++; opening = false }
+    if (closed && wasOpening) { generation++; opening = false; releaseSaves() }
     return closed
   }
   function controls(packet) {
@@ -128,11 +133,21 @@ export function createDeformationHistoryEditor({ store, api, scene, camera, desi
     }
     return true
   }
-  async function openPrepared(prepare, configure, label) {
+  async function openPrepared(prepare, configure, label, { holdSaves = false } = {}) {
     if (disposed || opening || controller.getState().open) return false
     const token = ++generation
     opening = true; openingBound = false; localError = null; visual = true
     try {
+      // Make Cluster may have queued an autosave. Bind to its acknowledged
+      // revision and keep that revision stable through preview and Apply.
+      if (holdSaves && api.holdFeatureEditSaves) {
+        const source = store.getState().currentDesign, doc = getDocumentId()
+        saveHold = api.holdFeatureEditSaves()
+        await saveHold.ready
+        if (token !== generation || disposed) return false
+        if (doc !== getDocumentId() || source !== store.getState().currentDesign)
+          throw new Error('The part changed while opening the preview. Select the region again.')
+      }
       const packet = await prepare()
       if (token !== generation || disposed) return false
       if (!packet || !controller.getState().open) throw controller.getState().error ?? new Error('Preview is no longer current')
@@ -170,7 +185,7 @@ export function createDeformationHistoryEditor({ store, api, scene, camera, desi
         onCancel: cancel, onStateChange: watchToolState }, placementHint)
       watchToolState()
       setMode(`NEW ${creation.type.toUpperCase()} — isolated preview · Apply to add · Esc to cancel`)
-    }, 'Deformation creation')
+    }, 'Deformation creation', { holdSaves: true })
   }
   return { open, openCreation, watchToolState, cancel,
     active: () => opening || controller.getState().open,

@@ -230,28 +230,60 @@ function validateNativeComponent(value, scopedSamples) {
       if (!expected.has(siteKey({ helix_id: half.helix_id, bp_index: half.index, direction: half.strand, copy_k: 0 }))) fail('unresolved crossover endpoint')
     }
   }
+  const seams = new Map()
   for (const ligation of topology.forced_ligations) {
     shape(ligation, ['id', 'three_prime_helix_id', 'three_prime_bp', 'three_prime_direction', 'five_prime_helix_id', 'five_prime_bp', 'five_prime_direction', 'extra_bases', 'is_periodic_seam'])
     boolean(ligation.is_periodic_seam)
-    if (ligation.extra_bases !== null && ligation.extra_bases !== '') fail('unsupported inserted ligation bases')
+    if (ligation.extra_bases !== null && ligation.extra_bases !== '') {
+      if (value.component_kind !== 'deformation-preview-dna' || !ligation.id.includes(':seam:'))
+        fail('unsupported inserted ligation bases')
+      text(ligation.extra_bases, MAX_SITES)
+      for (const end of ['three_prime', 'five_prime']) {
+        const key = siteKey({ helix_id: ligation[end + '_helix_id'], bp_index: ligation[end + '_bp'],
+          direction: ligation[end + '_direction'], copy_k: 0 })
+        if (!seams.has(key)) seams.set(key, new Map())
+        seams.get(key).set(ligation.id, ligation.extra_bases.length)
+      }
+    }
     for (const end of ['three_prime', 'five_prime']) if (!expected.has(siteKey({ helix_id: ligation[`${end}_helix_id`], bp_index: ligation[`${end}_bp`], direction: ligation[`${end}_direction`], copy_k: 0 }))) fail('unresolved ligation endpoint')
   }
-  validateRecords(value.nucleotides, expected, !Array.isArray(value.nucleotides))
+  validateRecords(value.nucleotides, expected, !Array.isArray(value.nucleotides), seams)
   validateAxes(value.helix_axes, helices, strands, overhangs, domains, scopedSamples)
   bounds(value.bounds_nm, (Array.isArray(value.nucleotides) ? value.nucleotides.length : value.nucleotides.count) || value.helix_axes.length)
   return value
 }
 
-function validateRecords(records, expected, compact) {
+function validateCornerEndpoint(data, links) {
+  if (!Array.isArray(data) || data.length !== 2) fail('missing Corner endpoint')
+  const [native, inserts] = data
+  vector(native, 3)
+  shape(inserts, [...links.keys()])
+  for (const [id, count] of links) {
+    const poses = inserts[id]
+    if (!poses || Object.keys(poses).length !== count) fail('incomplete Corner insert')
+    for (let k = 0; k < count; k++) {
+      const pose = poses[k]
+      shape(pose, ['backbone_position', 'base_position', 'frame_rotation'])
+      vector(pose.backbone_position, 3); vector(pose.base_position, 3); vector(pose.frame_rotation, 4)
+    }
+  }
+}
+
+function validateRecords(records, expected, compact, seams) {
   const seen = new Set()
-  visitDnaComparisonScalars(records, n => {
+  visitDnaComparisonScalars(records, (n, _block, _offset, seam) => {
     // Both decoders construct this closed record shape themselves; compact
     // decoding also constructs every vector/site shape from checked doubles.
     const key = siteKey(n), owner = expected.get(key)
     if (!owner || seen.has(key) || n.strand_id !== owner.strand.id || n.strand_type !== owner.strand.strand_type || n.domain_index !== owner.index || n.overhang_id !== owner.domain.overhang_id || n.is_reference !== owner.strand.is_reference || n.is_flexible_segment !== false) fail('incomplete or ambiguous DNA record inventory')
     seen.add(key)
     for (const field of ['is_five_prime', 'is_three_prime', 'is_reference', 'is_unpaired']) boolean(n[field])
-    if (n.placement_source !== 'native-full-o5-v1') fail('unsupported DNA placement authority')
+    if (seams.has(key)) {
+      if (!compact || n.placement_source !== 'corner-seam-o5-v1') fail('unsupported Corner endpoint')
+      validateCornerEndpoint(seam, seams.get(key))
+    } else if (n.placement_source !== 'native-full-o5-v1' &&
+        !(compact && n.placement_source === 'authored-residue-o5-v1' && n.copy_k === 0))
+      fail('unsupported DNA placement authority')
     if (!compact) {
       for (const field of ['backbone_position', 'base_position', 'base_normal', 'axis_tangent', 'slab_position']) vector(n[field], 3)
       vector(n.slab_quaternion, 4)

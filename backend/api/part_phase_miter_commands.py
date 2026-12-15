@@ -95,7 +95,6 @@ def inspect_source(design, cluster_id, position_bp=256):
         or design.group_organization is not None
         or design.atomistic_reference is not None
         or design.dimensions
-        or design.deformations
         or design.cluster_joints
         or design.cluster_join_constraints
         or design.nucleotide_transforms
@@ -115,6 +114,9 @@ def inspect_source(design, cluster_id, position_bp=256):
         or design.forced_ligations
     ):
         raise ValueError("Apply requires one unrouted native square or honeycomb bundle with no other geometry.")
+    if design.deformations:
+        from backend.core.phase_miter_transport import check_source
+        check_source(design)
     cluster = design.cluster_transforms[0]
     axes = {h.id: h for h in design.helices}
     if (
@@ -128,7 +130,7 @@ def inspect_source(design, cluster_id, position_bp=256):
         or set(cluster.helix_ids) != set(axes)
         or len(cluster.helix_ids) != len(axes)
     ):
-        raise ValueError("Select the entire straight, untransformed cluster.")
+        raise ValueError("Select the entire cluster without a separate rigid transform.")
     if any(h.grid_pos is None for h in axes.values()) or len(
         {tuple(h.grid_pos) for h in axes.values()}
     ) != len(axes):
@@ -328,6 +330,7 @@ def build(design, params):
         return str(uuid.uuid5(namespace, f"{kind}/{source}"))
 
     helices, strands, moving_ids = [], [], []
+    left = right = bp
     domains = {(s.domains[0].helix_id, int(s.strand_type.value == "staple")): s for s in design.strands}
     for h in design.helices:
         row, col = h.grid_pos
@@ -350,6 +353,7 @@ def build(design, params):
         if bp - fixed < 0 or bp + moving >= h.length_bp:
             raise ValueError("Insufficient length for the exact cuts. Move the plane or reduce the turn.")
         check_marks(h, bp, fixed, moving, counts)
+        left, right = min(left, bp - fixed), max(right, bp + moving)
         shift = (outside, col - donor_col, bp - ref)
         halves = ([], [])
         for mobile in (False, True):
@@ -446,10 +450,15 @@ def build(design, params):
         pivot=pivot,
         rotation=rotation,
     )
+    operations = design.deformations
+    if operations:
+        from backend.core.phase_miter_transport import transport
+        operations = transport(design, helices, arm, bp, (left, right))
     result = reconcile_all_inline_overhangs(
         design.model_copy(
             update={
                 "helices": helices,
+                "deformations": operations,
                 "strands": strands,
                 "cluster_transforms": [*design.cluster_transforms, arm],
             }

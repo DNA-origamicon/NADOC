@@ -48,7 +48,7 @@ _schema("Helix", "helix", refs={"lattice_frame_id": "lattice_frame"}, children="
 _schema("MiterTransfer", plain="direction_deg depth_nm donor fixed moving scaffold staple")
 _schema("PhaseJoinPort", plain="pair root_bp step width")
 _schema("PhaseMiterLane", children="fit transfer paired",
-        plain="version angle_deg position_bp assignment lane moving staple_join scaffold_join grid_shift")
+        plain="version angle_deg position_bp assignment lane moving staple_join scaffold_join grid_shift rigid_span")
 _schema("PhaseMiterFit", plain="sequence rotations")
 _schema("Strand", "strand", children="domains routing_seed loops",
         plain="strand_type sequence custom_scaffold_length color name notes is_reference")

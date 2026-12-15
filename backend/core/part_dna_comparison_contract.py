@@ -40,7 +40,7 @@ def _bp(value):
     return value
 
 
-def check_scope(design, *, checkpoint=lambda: None):
+def check_scope(design, *, checkpoint=lambda: None, corner_preview=False):
     """Count prospective work on a lock-owned source; no derivation or hashing.
 
     Native geometry builds both sides of complete helices before occupancy
@@ -150,9 +150,13 @@ def check_scope(design, *, checkpoint=lambda: None):
             _reject("Chained, auxiliary or animated overhangs need a separate complete projection")
         selectors += len(overhang.sub_domains)
     _limit(selectors, MAX_SELECTORS, "selector count")
+    corner_links = set()
+    if corner_preview and design.forced_ligations:
+        from backend.core.corner_seam_placement import corner_insert_links
+        corner_links = {link.id for link in corner_insert_links(design)}
     for item in [*design.crossovers, *design.forced_ligations]:
         checkpoint()
-        if item.extra_bases:
+        if item.extra_bases and item.id not in corner_links:
             _reject("Inserted crossover bases need a separate complete projection")
     for item in design.nucleotide_transforms:
         checkpoint()
@@ -169,12 +173,12 @@ class Inventory:
     indices: dict
 
 
-def inventory(design, *, previous=None):
+def inventory(design, *, previous=None, corner_preview=False):
     """Validate exact references on already-owned, bounded worker inputs."""
     from backend.core.part_scope_references import COLLECTIONS, referenced_resources
     from backend.core.part_dna_display_scope import validate_owned_organization
 
-    indices = check_scope(design)
+    indices = check_scope(design, corner_preview=corner_preview)
     validate_owned_organization(design)
     resources = {(COLLECTIONS[field], identity) for field, entries in indices.items()
                  if field != "group_organization" for identity in entries}
@@ -187,6 +191,9 @@ def inventory(design, *, previous=None):
                 if field == "deformations":
                     from backend.core.part_dna_display_scope import deformation_references
                     references = deformation_references(item)
+                    if corner_preview and references - resources:
+                        from backend.core.corner_deformation_scope import absorbed_inputs
+                        references = references - absorbed_inputs(design, item)
                 else:
                     references = referenced_resources(item)
             except NotImplementedError as error:

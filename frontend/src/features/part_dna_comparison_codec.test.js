@@ -121,3 +121,23 @@ it('scalar validation supersedes an earlier decoded packet', () => {
   expect(decodeDnaComparisonRecordsCopy(packet)[0].is_reference).toBe(!old[0].is_reference)
   expect(() => visitDnaComparisonScalars(null, () => {})).toThrow(/compact native DNA transport/)
 })
+
+it('retains fitted miter residues without fabricating a helical site on spare updates', () => {
+  const packet = compact(dnaComponent().nucleotides)
+  packet.rows[0][SCALAR_COLUMNS.indexOf('placement_source')] = 'authored-residue-o5-v1'
+  const records = decodeDnaComparisonRecordsCopy(packet)
+  expect(records[0].helical_site).toBeUndefined()
+  expect(decodeDnaComparisonRecordsCopy(packet, records)).toBe(records)
+  expect(records[0].helical_site).toBeUndefined()
+})
+
+it('decodes isolated Corner insert coordinates only on their own endpoint rows', () => {
+  const packet = compact(dnaComponent().nucleotides)
+  packet.seams = { 0: [[1, 2, 3], { seam: { 0: { backbone_position: [4, 5, 6] } } }] }
+  expect(() => decodeDnaComparisonRecordsCopy(packet)).toThrow(/unexpected Corner endpoint/)
+  packet.rows[0][SCALAR_COLUMNS.indexOf('placement_source')] = 'corner-seam-o5-v1'
+  const records = decodeDnaComparisonRecordsCopy(packet)
+  expect(records[0].corner_native_backbone).toEqual([1, 2, 3])
+  expect(records[0].corner_inserts).toEqual(packet.seams[0][1])
+  expect(records[0].corner_inserts).not.toBe(packet.seams[0][1])
+})

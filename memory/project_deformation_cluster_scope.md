@@ -9,6 +9,22 @@ metadata:
 
 # Bend/twist cluster scoping — LIVE REFERENCE
 
+## Bend and Twist around a Corner (2026-12-15)
+
+Select the full cluster before Phase-Aware Miter. The two planes can enclose
+only part of its length. An overlapping deformation preserves the total angle
+and leaves the calibrated junction rigid. The deformation needs some length
+outside that junction. Fixed-endpoint Bend and partial cross-sections remain
+unsupported as Phase-Aware Miter inputs.
+
+After either Corner method, Make Cluster can select bases away from the seam,
+including bases on the same helices. Both the launcher and preview check the
+actual selection against inclusive intervals from `corner_deformation_scope.py`.
+The response field `corner_spans_bp` is display-only. Moving the two planes
+does not release a selected junction. The isolated preview replays Corner and
+preserves its fitted placements. See `tests/test_corner_deformation_scope.py`
+and `frontend/e2e/corner_deformation.spec.js`.
+
 ## Add Loops/Skips history preflight (2026-12-08)
 
 Both editor menu handlers use `ui/loop_skip_history.js` before geometry work or
@@ -211,15 +227,12 @@ Consequences, all real:
   `resolve_cluster_scope` (`routes_loop_skip.py:266-269`). Any change to the resolver's contract
   has a blast radius this file never described.
 
-## Known limitations (unchanged, still true)
+## Known limitations of legacy whole-helix scope
 
-- **Two clusters sharing a helix still conflict.** Disjoint `helix_ids` works; a shared helix has
-  one axis-frame stack, so a bend deforms it for both. Phase 2 (per-cluster sub-axis isolation) is
-  **not implemented and not started** — verified: `deformation.py:2470-2473` samples exactly one
-  `_frame_at_bp` stack per helix. The `seg_geoms` subdivision at `:2477-2482` is cluster **rigid
-  transform** subdivision applied to points already sampled off the single shared curve, which is a
-  different thing. If Phase 2 is ever taken on, the hard parts are `deformed_nucleotide_positions`
-  and `deformed_helix_axes`.
+- A legacy operation with only `affected_helix_ids` affects all bases on
+  the specified helices. Typed `target_ranges` support separate base and domain
+  selections on a shared helix. A strand crossing a selection boundary can be
+  strained because unselected nucleotides retain their positions.
 - Un-affected helices are kept still by *side-stepping* an identity-preservation weakness in the
   frame math (the `_ops_affecting_helix` short-circuit), not by fixing it — see the archive.
 

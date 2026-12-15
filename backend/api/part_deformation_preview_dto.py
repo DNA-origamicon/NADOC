@@ -71,7 +71,7 @@ def _admit(design):
     except CaptureLimit as error:
         _reject(str(error), "preview_limit")
     _work(design, lambda: None)
-    _native(check_scope, design)
+    _native(check_scope, design, corner_preview=True)
 
 
 def _inputs(prefix, evaluated):
@@ -243,7 +243,7 @@ def _remember_rows(result, cache, prefix):
         from backend.core.part_dna_comparison_contract import inventory
         cache.clear()
         cache.update(lease_id=result["lease_id"], rows=deepcopy(result["before"]["nucleotides"]["rows"]))
-        cache["inventory"] = _native(inventory, prefix.model_copy(deep=True))
+        cache["inventory"] = _native(inventory, prefix.model_copy(deep=True), corner_preview=True)
     return result
 
 

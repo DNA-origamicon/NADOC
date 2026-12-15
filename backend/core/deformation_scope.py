@@ -189,8 +189,23 @@ def selection_boundary_warning(design, ranges):
     view = design.copy_with(deformations=[DeformationOp(type='twist', plane_a_bp=0,
         plane_b_bp=1, params=TwistParams(total_degrees=0), target_ranges=ranges)])
     selected = membership_classifier(view)
+    # Make Cluster can select a run of bases entirely inside one domain.
+    # Only a change of membership at a range edge can split that backbone.
+    cuts = defaultdict(set)
+    for r in ranges:
+        if r.start_bp == r.end_bp and r.strand_id is None:
+            cuts[r.helix_id, r.direction].update((r.start_bp, r.end_bp + 1))
+    from bisect import bisect_right
+    for (hid, direction), edges in cuts.items():
+        cuts[hid, direction] = sorted(bp for bp in edges if
+            selected(hid, bp - 1, direction) != selected(hid, bp, direction))
     boundaries = 0
     for strand in design.strands:
+        for d in strand.domains:
+            edges = cuts.get((d.helix_id, d.direction))
+            if edges:
+                lo, hi = sorted((d.start_bp, d.end_bp))
+                boundaries += bisect_right(edges, hi) - bisect_right(edges, lo)
         for left, right in zip(strand.domains, strand.domains[1:]):
             left_bp = max(left.start_bp, left.end_bp) if left.direction == Direction.FORWARD else min(left.start_bp, left.end_bp)
             right_bp = min(right.start_bp, right.end_bp) if right.direction == Direction.FORWARD else max(right.start_bp, right.end_bp)

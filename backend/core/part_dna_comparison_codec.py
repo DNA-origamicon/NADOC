@@ -54,13 +54,18 @@ def pack_records_compact(records, *, coordinate_values=None):
         for record in records:
             for field, _ in VECTOR_FIELDS:
                 extend(record[field])
+            if record["placement_source"] == "authored-residue-o5-v1":
+                extend((0.,) * 9)
+                continue
             site = record["helical_site"]
             extend(site["axis_point"]), extend(site["radial_hat"])
             values.append(site["azimuth_rad"]), values.append(site["groove_offset_rad"]), values.append(site["phase_roll_rad"])
     if len(values) != STRIDE * len(records):
         _invalid("Native DNA coordinates do not match the compact transport layout")
     block = np.asarray(values, dtype="<f8")
-    return {"encoding": COMPACT_ENCODING, "count": len(records),
+    seams = {str(i): [r["corner_native_backbone"], r["corner_inserts"]]
+             for i, r in enumerate(records) if "corner_inserts" in r}
+    return {"encoding": COMPACT_ENCODING, "count": len(records), **({"seams": seams} if seams else {}),
             "rows": [[record[field] for field in SCALAR_COLUMNS] for record in records],
             "f64": base64.b64encode(block.tobytes()).decode("ascii")}
 
@@ -70,7 +75,7 @@ def _unpack_compact(value, limit):
     import binascii
     import numpy as np
 
-    if set(value) != {"encoding", "count", "rows", "f64"} or value["encoding"] != COMPACT_ENCODING:
+    if set(value) - {"seams"} != {"encoding", "count", "rows", "f64"} or value["encoding"] != COMPACT_ENCODING:
         _invalid()
     count, rows = value["count"], value["rows"]
     if (type(count) is not int or not 0 <= count <= limit or type(rows) is not list or len(rows) != count
@@ -95,8 +100,11 @@ def _unpack_compact(value, limit):
         for field, size in SITE_FIELDS:
             site[field] = floats[offset] if size is None else floats[offset:offset + size]
             offset += size or 1
-        record["helical_site"] = site
-        result.append({field: record[field] for field in RECORD_COLUMNS})
+        if record["placement_source"] != "authored-residue-o5-v1":
+            record["helical_site"] = site
+        if record["placement_source"] == "corner-seam-o5-v1":
+            record["corner_native_backbone"], record["corner_inserts"] = value["seams"][str(index)]
+        result.append(record)
     return result
 
 

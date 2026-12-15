@@ -125,19 +125,22 @@ def add_deformation(body: AddDeformationBody) -> dict:
     if body.expected_revision is not None and (not helix_ids or set(body.cluster_ids) != set(cluster_ids)):
         raise HTTPException(409, detail="Bend target no longer crosses the selected planes")
 
+    from backend.core.corner_deformation_scope import CORNER_MESSAGE, separated_targets, touches_corner
     target_ranges = None
-    if body.targets is not None and body.source_operation_id is None:
+    targets = body.targets
+    if targets is None and not body.affected_helix_ids and body.source_operation_id is None:
+        targets = separated_targets(design, body.cluster_ids)
+    if targets is not None and body.source_operation_id is None:
         from backend.core.deformation_scope import resolve_deformation_targets
         try:
-            target_ranges = resolve_deformation_targets(design, body.targets)
+            target_ranges = resolve_deformation_targets(design, targets)
         except ValueError as error:
             raise HTTPException(400, detail=str(error)) from error
         helix_ids = sorted({r.helix_id for r in target_ranges})
-        cluster_ids = [r['id'] for r in body.targets if r.get('kind') == 'cluster']
+        cluster_ids = [r['id'] for r in targets if r.get('kind') == 'cluster']
         if not any(r.start_bp < body.plane_b_bp and r.end_bp > body.plane_a_bp for r in target_ranges):
             raise HTTPException(400, detail="Selection does not intersect the deformation window")
 
-    targets = body.targets
     if body.source_operation_id is not None:
         source = next((e.op_snapshot for e in design.feature_log
                        if getattr(e, 'feature_type', None) == 'deformation'
@@ -154,6 +157,9 @@ def add_deformation(body: AddDeformationBody) -> dict:
         # Replaying an existing operation retains its exact recorded inputs.
         raise HTTPException(409, detail={"code": "invalid_selection",
             "message": "Selected groups are missing or do not intersect the deformation window."})
+
+    if touches_corner(design, helix_ids, target_ranges):
+        raise HTTPException(422, detail=CORNER_MESSAGE)
 
     op = DeformationOp(
         targets=targets,

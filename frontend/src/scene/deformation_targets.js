@@ -23,7 +23,9 @@ export function deformationTargets(state) {
       } else if (ref.kind === 'cluster') {
         const c = design?.cluster_transforms?.find(c => c.id === ref.id)
         if (!c) throw new Error('Selected cluster no longer exists')
-        if (c.domain_ids?.length) c.domain_ids.forEach(d => addDomain(d.strand_id, d.domain_index))
+        if (c.base_ids?.length) {
+          for (const b of c.base_ids) ranges.push({ helixId: b.helix_id, lo: b.bp_index, hi: b.bp_index })
+        } else if (c.domain_ids?.length) c.domain_ids.forEach(d => addDomain(d.strand_id, d.domain_index))
         else for (const id of c.helix_ids ?? []) {
           const h = design?.helices?.find(h => h.id === id)
           if (!h) throw new Error('Selected helix no longer exists')

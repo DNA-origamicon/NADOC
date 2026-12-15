@@ -210,6 +210,8 @@ class PhaseMiterLane(BaseModel):
     fit: PhaseMiterFit | None = Field(default=None, exclude_if=lambda v: v is None)
     lane: int = Field(strict=True, ge=0)  # paired lanes use the registered stem width
     moving: bool
+    # Common duplex anchors around a corner built after Bend/Twist, in absolute bp.
+    rigid_span: tuple[int, int] | None = Field(default=None, exclude_if=lambda v: v is None)
     # Same-track 3′ and 5′ ports for each strand, in absolute bp order of traversal.
     staple_join: tuple[int, int] | None = Field(default=None, exclude_if=lambda v: v is None)
     scaffold_join: tuple[int, int] | None = Field(default=None, exclude_if=lambda v: v is None)
@@ -219,6 +221,11 @@ class PhaseMiterLane(BaseModel):
     @model_validator(mode="after")
     def validate_miter_lane(self):
         honeycomb = self.version == 3
+        if self.rigid_span is not None:
+            lo, hi = self.rigid_span
+            pivot = self.position_bp + (self.grid_shift or (0, 0, 0))[2]
+            if self.paired or not 0 <= lo < pivot < hi:
+                raise ValueError("The rigid corner interval must bracket its plane.")
         if self.paired:
             if (self.version not in (1, 3) or self.angle_deg > 175 or self.assignment != "TT" or
                     not self.transfer or self.transfer.direction_deg or self.grid_shift or

@@ -212,6 +212,34 @@ it.each(['cancel', 'reset'])('ignores late creation geometry after %s without re
   f.unchanged()
 })
 
+it('binds creation after the cluster save acknowledgement and defers saves through Apply', async () => {
+  const f = setup(), pending = deferred(), release = vi.fn()
+  f.api.holdFeatureEditSaves = () => ({ ready: pending.promise, release })
+  f.api.currentRevisionWatermark = () => 6
+  const opening = f.open()
+  expect(f.previewAPI.prepareCreation).not.toHaveBeenCalled()
+  f.api.currentRevisionWatermark = () => 7
+  pending.resolve()
+  expect(await opening).toBe(true)
+  expect(f.previewAPI.prepareCreation.mock.lastCall[0].expected_revision).toBe(7)
+  await f.place()
+  expect(release).not.toHaveBeenCalled()
+  expect(await f.session().onApply({})).toBe(true)
+  expect(release).toHaveBeenCalledOnce()
+})
+
+it.each(['cancel', 'dispose', 'replace'])('releases pending saves on %s before binding creation', async how => {
+  const f = setup(), pending = deferred(), release = vi.fn()
+  f.api.holdFeatureEditSaves = () => ({ ready: pending.promise, release })
+  const opening = f.open()
+  if (how === 'replace') f.store.setState({ currentDesign: { ...f.design, id: 'different' } })
+  else await f.owner[how]()
+  pending.resolve()
+  expect(await opening).toBe(false)
+  expect(f.previewAPI.prepareCreation).not.toHaveBeenCalled()
+  expect(release).toHaveBeenCalledOnce()
+})
+
 it('Cancel before creation preparation completes retires its nonce and never opens the late tool', async () => {
   const f = setup(), held = deferred()
   f.previewAPI.prepareCreation.mockImplementation(() => held.promise)

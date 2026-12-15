@@ -428,6 +428,11 @@ def _subinterval_walk(
     distributed across their unmodified window). Twist seg_len stays at the
     op's stored span; bend seg_len reports the extended width for display.
     """
+    if arm_helices:
+        lane = arm_helices[0].phase_miter
+        if lane and lane.rigid_span:
+            from backend.core.phase_miter_transport import windows
+            relevant_ops = windows(relevant_ops, lane)
     locals_ = []
     for op in relevant_ops:
         plane_a, plane_b = (

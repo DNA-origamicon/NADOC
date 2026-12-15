@@ -307,6 +307,10 @@ def _design_response(
     # Proposals may contain bounded but sizeable action JSON. Never visit it on
     # ordinary response serialization; explicit draft reads own the full body.
     design_dict = design.model_dump(exclude={"repair_draft"})
+    # Display-only selection bounds. Never add derived intervals to a saved part.
+    from backend.core.corner_deformation_scope import corner_spans
+    if spans := corner_spans(design):
+        design_dict["corner_spans_bp"] = spans
     from backend.core.cpd_representation import inject_cpd_representation
     inject_cpd_representation(design_dict)
     # Loadout branch payloads are full compressed design snapshots. They must

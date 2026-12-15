@@ -154,3 +154,15 @@ it('marks the outside hinge at the selected bp, independently of helix order and
   expect(run(0).anchor_nm).toEqual([9, 0, 81 * .334])
   expect(run(212.5).anchor_nm).toEqual([6.75, 0, 81 * .334])
 })
+
+it('transports the plane and anchor with the fitted frame on a twisted bundle', () => {
+  const source = { ...bundle, deformations: [{ type: 'twist' }] }
+  const rest = phaseMiterGuide(bundle, cluster, params)
+  const pose = { rotation: [[0, -1, 0], [1, 0, 0], [0, 0, 1]], offset: [5, -2, 3] }
+  const actual = phaseMiterGuide(source, cluster, params, pose)
+  const point = ([x, y, z]) => [5 - y, x - 2, z + 3]
+  expect(actual.anchor_nm).toEqual(point(rest.anchor_nm))
+  expect(actual.center_nm).toEqual(point(rest.center_nm))
+  expect(actual.plane_normal).toEqual([-rest.plane_normal[1], rest.plane_normal[0], rest.plane_normal[2]])
+  expect(actual.cuts[0].incoming_nm).toEqual(point(rest.cuts[0].incoming_nm))
+})

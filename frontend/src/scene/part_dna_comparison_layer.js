@@ -4,6 +4,7 @@ import * as THREE from 'three'
 import { validateDnaComparisonComponent, validatedDeformationPreviewComponent } from '../features/part_dna_comparison_model.js'
 import { decodeDnaComparisonRecordsCopy, SCALAR_COLUMNS } from '../features/part_dna_comparison_codec.js'
 import { fail } from '../features/part_comparison_validation.js'
+import { buildCrossoverConnections } from './crossover_connections.js'
 import { buildHelixObjects } from './helix_renderer.js'
 import { ordinaryBackboneContinuations } from './backbone_continuations.js'
 import { selfClosingPolymerSeam } from './polymer_seams.js'
@@ -88,8 +89,18 @@ function buildLayer(component, scene, paletteToken, name, arcType) {
       { curvedCylinders: false, axisMeshes: arcType !== 'deformationPreview' })
     const guides = arcType === 'deformationPreview' ? buildDeformationAxisGuides(topology, axes) : null
     if (guides) root.add(guides.line)
-    const connections = native.getCrossHelixConnections()
-    checkInventory(native, geometry, topology, connections)
+    const bridges = topology.forced_ligations.filter(ligation => ligation.extra_bases?.length)
+    const arcs = native.getCrossHelixConnections()
+    let connections = arcs
+    if (bridges.length) {
+      const extras = buildCrossoverConnections(topology, geometry, native.getPaletteColors(), {})
+      if (extras) root.add(extras.group)
+      if (bridges.some(c => !extras?.arcData.some(a => a.xoId === c.id && a.beadCount === c.extra_bases.length)))
+        fail('omitted inserted Corner bases')
+      const inserted = new Set(extras.arcData.map(a => pair(a.nucA, a.nucB)))
+      connections = arcs.filter(a => !inserted.has(pair(a.fromNuc, a.toNuc)))
+    }
+    checkInventory(native, geometry, topology, arcs)
     root.traverse(node => { if (node.userData.setupOnly) node.visible = false })
     const lines = buildNativeConnectionLines(connections, arcType)
     if (lines) root.add(lines.line)
@@ -138,7 +149,7 @@ function buildLayer(component, scene, paletteToken, name, arcType) {
     scene.add(root)
     return { root, dispose,
       update(component) {
-        if (disposed || arcType !== 'deformationPreview') return false
+        if (disposed || bridges.length || arcType !== 'deformationPreview') return false
         validatedDeformationPreviewComponent(component)
         if (signature(component.display_topology) !== initialSignature) return false
         const nextGeometry = decodeDnaComparisonRecordsCopy(component.nucleotides, geometry)

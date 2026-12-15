@@ -1,4 +1,4 @@
-import { validateFrozenDeformationRange } from '../features/part_dna_comparison_model.js'
+import { DNA_DISPLAY_LIMITS, validateFrozenDeformationRange } from '../features/part_dna_comparison_model.js'
 import { shape, list, text } from '../features/part_comparison_validation.js'
 
 /** Fixed private control inputs and delegates; no store or network dependencies. */
@@ -61,7 +61,7 @@ export function deformationHistoryScope(operation, design, scope) {
   }
   let ranges = null
   if (scope.target_ranges !== null) {
-    list(scope.target_ranges, 512 - affected.size)
+    list(scope.target_ranges, DNA_DISPLAY_LIMITS.selectors)
     ranges = scope.target_ranges.map(range => {
       validateFrozenDeformationRange(range, helices)
       return { helixId: range.helix_id, lo: range.start_bp, hi: range.end_bp }

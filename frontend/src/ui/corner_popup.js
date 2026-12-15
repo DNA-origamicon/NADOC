@@ -162,6 +162,7 @@ export function createCornerPopup({ onChange, onCancel, onApply, onSelect, onInv
   parameters.append(bound)
   angleLimits()
   return {
+    root: popup.root,
     guideInput(design) {
       guideInput = design
       updateLimit()

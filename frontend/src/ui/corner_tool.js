@@ -21,7 +21,8 @@ export function initCornerTool({ store, selectionManager, scene, designRenderer,
   let controller = null, timer = null, generation = 0, ready = false, applying = false, opened = false
   let previewToken = null, saveHold = null, committing = false, lastProgress = null
   let display = null
-  const anchor = canvas && createCornerAnchor({ canvas, getRenderCamera, addFrameCallback, removeFrameCallback })
+  const anchor = canvas && createCornerAnchor({ canvas, getRenderCamera, addFrameCallback,
+    removeFrameCallback, avoid: () => popup.root })
   const preview = makePreview({ scene, colorRegions: true, setDesignVisible, anchor,
     getPositionBp: () => values.positionBp, getLiveRoot: () => designRenderer.getDisplayGeometry()?.root })
   const popup = makePopup({ onChange: change, onInvalid: invalidate, onSelect: select,
@@ -109,7 +110,11 @@ export function initCornerTool({ store, selectionManager, scene, designRenderer,
     // Never trim the already split live helices a second time.
     const input = source.featureId ? guideSource : sourceDesign
     let guide
-    if (input) frame = requestAnimationFrame(() => {
+    const deformed = sourceDesign.deformations?.length
+    if (deformed) {
+      preview.clear()
+      popup.guide(message, 'Preparing Full preview in the local bend and twist frame…')
+    } else if (input) frame = requestAnimationFrame(() => {
       frame = null
       if (!current() || ready) return
       try {
@@ -146,10 +151,11 @@ export function initCornerTool({ store, selectionManager, scene, designRenderer,
         // A fast response can arrive before the first animation frame.
         if (!guide && (input || guideSource)) {
           const axes = input ?? guideSource
-          guide = phaseMiterGuide(axes, source.featureId ? axes.cluster_transforms[0] : cluster, next)
-          preview.guide(guide)
+          guide = phaseMiterGuide(axes, source.featureId ? axes.cluster_transforms[0] : cluster, next, result.plane_pose)
+          if (!result.plane_pose) preview.guide(guide)
         }
-        preview.full(result.candidate)
+        if (result.plane_pose) preview.full(result.candidate, { planeGuide: guide })
+        else preview.full(result.candidate)
         assignment = result.assignment
         previewToken = result.preview_token
         ready = true
@@ -162,6 +168,7 @@ export function initCornerTool({ store, selectionManager, scene, designRenderer,
           : result.legacy_scaffold_open ? 'This legacy miter connects staples only.'
           : 'Apply connects the scaffold and staples across the miter.'
         popup.guide(`Full preview · ${message} · ${label}` + (trim ? ` · ${count} unpaired bases` : ''),
+          (result.rigid_span ? `The corner stays rigid from bp ${result.rigid_span.join(' to ')}. Bend and twist angles are distributed over the remaining length. ` : '') +
           (result.contact_advisory ? 'Possible contacts in this fit. ' : '') +
           `${info} Check clashes and piercing with the viewport toggle.` +
           (copies ? ` ${copies} terminal ${copies === 1 ? 'base is' : 'bases are'} copied onto both halves.` : ''), true)

@@ -29,10 +29,10 @@ SUBDOMAIN_FIELDS = {"id", "start_bp_offset", "length_bp", "sequence_override", "
 
 
 def _finite_bulk(values):
-    """``_finite`` over many values at once: exact int/float types, all finite."""
+    """Native Python coordinates and the seam solver's float64 endpoints."""
     import numpy as np
 
-    if not set(map(type, values)) <= {int, float}:
+    if not set(map(type, values)) <= {int, float, np.float64}:
         _reject("Comparison placement contains nonfinite coordinates", "invalid_comparison_geometry")
     if values and not np.isfinite(np.fromiter(values, dtype=np.float64, count=len(values))).all():
         _reject("Comparison placement contains nonfinite coordinates", "invalid_comparison_geometry")
@@ -45,7 +45,7 @@ def _point(value, length=3):
     return value
 
 
-def _records(records, expected):
+def _records(records, expected, *, miter_sites=()):
     from backend.core.native_full_placement import SOURCE
     from backend.core.native_slab_placement import authoritative_slab_poses
 
@@ -62,7 +62,24 @@ def _records(records, expected):
         gather(value)
 
     for record in records:
-        if set(record) != RECORD_FIELDS or record["placement_source"] != SOURCE:
+        authored = record.get("placement_source") == "authored-residue-o5-v1"
+        if authored and set(record) == RECORD_FIELDS - {"helical_site"}:
+            key = record["helix_id"], record["bp_index"], record["direction"]
+            if record["copy_k"] or key not in miter_sites:
+                _reject("Unresolved miter residue", "invalid_comparison_geometry")
+        elif record.get("placement_source") == "corner-seam-o5-v1":
+            if set(record) != RECORD_FIELDS | {"corner_inserts", "corner_native_backbone"}:
+                _reject("Incomplete Corner placement", "invalid_comparison_geometry")
+            _point(record["corner_native_backbone"])
+            for identity, inserts in record["corner_inserts"].items():
+                link = expected.indices["forced_ligations"].get(identity)
+                if not link or len(inserts) != len(link.extra_bases or ""):
+                    _reject("Incomplete Corner insert", "invalid_comparison_geometry")
+                for pose in inserts.values():
+                    _point(pose["backbone_position"])
+                    _point(pose["base_position"])
+                    _point(pose["frame_rotation"], 4)
+        elif set(record) != RECORD_FIELDS or record["placement_source"] != SOURCE:
             _reject("DNA comparison received an unreviewed native record", "unsupported_comparison_scope")
         key = record["helix_id"], record["bp_index"], record["direction"], record["copy_k"]
         owner = record["strand_id"], record["domain_index"], record["overhang_id"], record["is_reference"]
@@ -71,6 +88,11 @@ def _records(records, expected):
         seen.add(key)
         shaped(record["backbone_position"]), shaped(record["base_position"]), shaped(record["base_normal"])
         shaped(record["axis_tangent"]), shaped(record["slab_position"]), shaped(record["slab_quaternion"], 4)
+        if authored:
+            # Fitted residues have no helical site. Reserve the nine unused
+            # doubles in the fixed-stride preview block, omitted on decode.
+            gather((0.,) * 9)
+            continue
         site = record["helical_site"]
         if set(site) != SITE_FIELDS:
             _reject("DNA comparison has unreviewed native site fields", "unsupported_comparison_scope")
@@ -174,12 +196,16 @@ def _project(design, *, scoped_segments=False, compact=False, inventory_cache=No
     from backend.core.deformation import deformed_helix_axes, _apply_ovhg_rotations_to_axes
     from backend.core.native_full_placement import NativePlacementError
 
-    expected = inventory(design, previous=inventory_cache)
+    expected = inventory(design, previous=inventory_cache, corner_preview=compact)
     try:
         records = _geometry_for_design(design)
         axes = deformed_helix_axes(design)
         axes = _apply_ovhg_rotations_to_axes(design, axes, records)
-        coordinate_values = _records(records, expected)
+        miter_sites = ()
+        if compact and any(h.phase_miter and not h.phase_miter.paired for h in design.helices):
+            from backend.core.phase_miter import tail_sites
+            miter_sites = tail_sites(design)
+        coordinate_values = _records(records, expected, miter_sites=miter_sites)
         _axes(axes, expected, scoped_segments=scoped_segments)
     except NativePlacementError as error:
         _reject(str(error), "invalid_comparison_geometry")

@@ -78,12 +78,12 @@ export function createCornerPreview({ scene, getLiveRoot, onFullBuilt, helixDisp
       performance.measure('nadoc.corner.preview.guide', { start: started, end: performance.now() })
     } catch (error) { disposeRoot(next); throw error }
   }
-  function full(component, { colorRegions: paintRegions = colorRegions, joinBridges } = {}) {
+  function full(component, { colorRegions: paintRegions = colorRegions, joinBridges, planeGuide } = {}) {
     const started = performance.now()
     if (component?.component_kind !== 'corner-preview-dna' || component.component_version !== 1)
       throw new Error('Unsupported Corner preview display.')
     const next = new THREE.Group(); next.name = 'corner-full-preview'
-    const guide = lastGuide
+    const guide = planeGuide ?? lastGuide
     const token = Symbol('corner preview palette')
     try {
       const topology = structuredClone(component.display_topology)
@@ -118,6 +118,7 @@ export function createCornerPreview({ scene, getLiveRoot, onFullBuilt, helixDisp
       next.traverse(node => { if (node.userData.setupOnly) node.visible = false })
       if (guide) addPlane(next, guide)
       install(next, true); palette = token; lastGuide = guide
+      if (planeGuide) anchor?.show(planeGuide, getPositionBp())
       onFullBuilt?.({ root: next, native, extras, connections, lines })
       performance.clearMeasures('nadoc.corner.preview.full')
       performance.measure('nadoc.corner.preview.full', { start: started, end: performance.now(),

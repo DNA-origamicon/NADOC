@@ -125,6 +125,13 @@ def evaluate(source, owner, body, feature_id):
         result["legacy_open"] = command.proof_version == 1
         result["legacy_scaffold_open"] = command.proof_version == 2
     packet["_validation"] = report
+    if any(h.phase_miter and h.phase_miter.rigid_span for h in candidate.helices):
+        from backend.core.phase_miter_transport import plane_pose
+
+        frame, offset, (lo, hi) = plane_pose(candidate, body.position_bp)
+        result["plane_pose"] = dict(rotation=frame.tolist(), offset=offset.tolist())
+        if any(op.plane_a_bp < hi and op.plane_b_bp > lo for op in candidate.deformations):
+            result["rigid_span"] = [lo, hi]
     component = _component(candidate)
     token = corner_prepared.retain(owner, body, feature_id, candidate, packet, assignment=result["assignment"])
     return dict(result, candidate=component, preview_token=token)

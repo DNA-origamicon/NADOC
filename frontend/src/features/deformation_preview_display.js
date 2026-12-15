@@ -1,6 +1,6 @@
 /** Closed feature-stage display inputs. This validates; it never constructs a Design. */
 import { fail, finite, integer, text, shape, vector, list, unique } from './part_comparison_validation.js'
-import { validateDeformationPreviewComponent, validateFrozenDeformationRange } from './part_dna_comparison_model.js'
+import { DNA_DISPLAY_LIMITS, validateDeformationPreviewComponent, validateFrozenDeformationRange } from './part_dna_comparison_model.js'
 
 const FLAGS = ['projection_version', 'stage', 'source_equivalence_checked', 'downstream_evaluated', 'physical_validity', 'feasibility', 'selected_scope']
 const ENVELOPE = ['preview_id', 'expected_design_id', 'expected_revision', 'feature_id', 'lease_id', 'doc_id', 'deformation_id', 'request_sequence', 'remaining_seconds']
@@ -95,9 +95,17 @@ function parameters(op, projected, priorIds, string) {
     shape(p, ['kind', 'points_nm', 'origin_nm', 'initial_rotation', 'initial_tangent', 'point_frames',
       'warning_bps', 'auto_loop_skips', 'loop_skip_warnings', 'preceding_op_ids', 'direction', 'start_step',
       'steps', 'path_length_nm', 'bp_positions_nm', 'bp_frames'])
-    if (p.kind !== 'sweep' || ![1, -1].includes(p.direction) || !integer(p.steps) || p.steps < 1 || p.steps > 1024
-        || !finite(p.path_length_nm) || p.path_length_nm <= 0 || typeof p.auto_loop_skips !== 'boolean'
-        || p.bp_positions_nm !== null || p.bp_frames !== null) fail('unsupported retained sweep controls')
+    if (p.kind !== 'sweep' || ![1, -1].includes(p.direction) || !integer(p.steps) || p.steps < 1
+        || !finite(p.path_length_nm) || p.path_length_nm <= 0 || typeof p.auto_loop_skips !== 'boolean') fail('unsupported retained sweep controls')
+    if (p.bp_positions_nm !== null || p.bp_frames !== null) {
+      if (!/:(incoming|outgoing)-bundle:/.test(op.id) || p.steps !== op.plane_b_bp - op.plane_a_bp)
+        fail('unsupported indexed path')
+      for (const [stations, size] of [[p.bp_positions_nm, 3], [p.bp_frames, 9]]) {
+        list(stations, 2048)
+        if (stations.length !== p.steps + 1) fail('incomplete Corner path')
+        for (const station of stations) vector(station, size)
+      }
+    }
     list(p.points_nm, 256)
     if (p.points_nm.length < 2) fail('incomplete retained sweep path')
     for (const point of p.points_nm) vector(point, 3)
@@ -109,7 +117,12 @@ function parameters(op, projected, priorIds, string) {
     }
     list(p.warning_bps, 1024); p.warning_bps.forEach(bp); bp(p.start_step)
     list(p.loop_skip_warnings, 1024); p.loop_skip_warnings.forEach(string)
-    referenceIds(p.preceding_op_ids, priorIds)
+    if (p.bp_positions_nm === null) referenceIds(p.preceding_op_ids, priorIds)
+    else {
+      // Earlier Bend/Twist operations are baked into these saved Corner frames.
+      list(p.preceding_op_ids, DNA_DISPLAY_LIMITS.operations)
+      p.preceding_op_ids.forEach(id => text(id))
+    }
     fields(p, projected, ['direction', 'start_step'])
   } else fail('unsupported deformation control operation')
 }
@@ -213,7 +226,7 @@ export function validateDeformationPreviewDisplay(value, { prepare, requireEnvel
     helixIds.add(id)
   }
   if (scope.target_ranges !== null) {
-    list(scope.target_ranges, 512 - scope.affected_helix_ids.length)
+    list(scope.target_ranges, DNA_DISPLAY_LIMITS.selectors)
     for (const range of scope.target_ranges) validateFrozenDeformationRange(range)
   }
   if (hasEnvelope && scope.id !== value.deformation_id) fail('wrong selected scope identity')

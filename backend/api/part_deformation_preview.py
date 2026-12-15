@@ -15,6 +15,9 @@ from time import monotonic
 from backend.core.models import BendParams, DeformationLogEntry, DeformationOp, Design, TwistParams
 from backend.core.part_command_errors import CommandContractError, ReferenceResolutionError
 from backend.core.part_history_contract import FIELD_ROLES
+from backend.core.corner_deformation_scope import (
+    CORNER_MESSAGE, indexed_corner_path, separated_targets, touches_corner,
+)
 from backend.core.part_history_proof import command_rows, root_design
 from backend.core.part_group_organization import KINDS as ORGANIZATION_KINDS
 from backend.core.part_operation_input import validate_operation_input
@@ -53,7 +56,7 @@ EXTRA_BASES = frozenset({"crossover-extra-bases", "crossover-extra-bases-batch",
 CONSTRAINTS = frozenset({"joint-place", "joint-update", "joint-delete",
                          "flexible-segment-mark", "flexible-segment-unmark"})
 PREFIX_KINDS = EXTRUSIONS | ROUTING | ORGANIZATION_KINDS | TRANSFORMS | EXTRA_BASES | CONSTRAINTS | frozenset({
-    "bundle-create", "sweep", "deformation", "cluster_create", "cluster_op", "placement-poses",
+    "bundle-create", "sweep", "corner", "phase-miter", "deformation", "cluster_create", "cluster_op", "placement-poses",
 })
 # Deterministic ordinary routing/sequence commands that have no dedicated
 # prospective-growth estimate. They replay through the same native executor the
@@ -168,7 +171,13 @@ def _path_work(points):
 def _operation(op, design, *, retained=False):
     if op.type == "sweep" and retained:
         if op.params.bp_positions_nm is not None or op.params.bp_frames is not None:
-            _reject("Sampled generated paths need a separate preview contract")
+            # Routed Corner owns indexed paths. Only replay their retained, validated
+            # stations, never accept sampled paths in a Bend/Twist draft.
+            if not indexed_corner_path(design, op):
+                _reject("Sampled generated paths need a separate preview contract")
+            if (len(op.params.bp_positions_nm or []) != op.params.steps + 1
+                    or len(op.params.bp_frames or []) != op.params.steps + 1):
+                _reject("Incomplete indexed Corner path")
         _path_work(op.params.points_nm)
         if not 1 <= op.params.steps <= MAX_SLOTS:
             _reject("Sweep exceeds the private preview station allowance", "preview_limit")
@@ -570,6 +579,15 @@ def _replay_prefix(captured, rows, check, *, stop=None, runner=None):
         current = updated.copy_with(
             id=captured.id, recipe_root=captured.recipe_root,
         )
+    # Routed seam placement reads ownership from the executed Corner rows.
+    # Retain only the replayed prefix, never a later feature or its recovery.
+    if any(indexed_corner_path(current, op) for op in current.deformations):
+        history = []
+        for entry in captured.feature_log:
+            if entry.id == stop:
+                break
+            history.append(entry.model_copy(deep=True))
+        current = current.copy_with(feature_log=history)
     return current
 
 
@@ -646,7 +664,11 @@ def prepare_creation_from_capture(captured, *, feature_id, deformation_id, kind,
     _work(current, check)
     if len(current.deformations) + len(current.cluster_transforms) >= MAX_OPERATIONS:
         _reject("Creation exceeds the private preview operation allowance", "preview_limit")
-    creation_scope(current, targets, cluster_ids)
+    if targets is None:
+        targets = separated_targets(current, cluster_ids)
+    ids, ranges = creation_scope(current, targets, cluster_ids)
+    if touches_corner(current, ids, ranges):
+        _reject(CORNER_MESSAGE, "corner_deformation")
     _admit(current, check)
     check()
     return PreparedCreation(feature_id, deformation_id, captured.id, current, kind,
@@ -681,6 +703,8 @@ def _evaluate_creation(prepared, prefix, patch, check):
     except ValueError as error:
         _reject(str(error), "invalid_preview_definition")
     ids, ranges = creation_scope(prefix, prepared._targets, cluster_ids, planes=(a, b))
+    if touches_corner(prefix, ids, ranges):
+        _reject(CORNER_MESSAGE, "corner_deformation")
     op = DeformationOp(id=prepared.deformation_id, type=prepared.kind, plane_a_bp=a, plane_b_bp=b,
                        targets=deepcopy(prepared._targets), target_ranges=ranges,
                        affected_helix_ids=ids, cluster_ids=list(cluster_ids), params=native_params)

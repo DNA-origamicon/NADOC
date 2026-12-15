@@ -1,4 +1,5 @@
 import { canonicalSelection } from '../scene/selection_model.js'
+import { showChoice } from './primitives/confirm.js'
 import { deformationTargets } from '../scene/deformation_targets.js'
 import { moveRotateSelectionLabels } from '../scene/move_rotate_panel.js'
 import { startToolForSelection, exitTool, setDeformSessionTargets, waitForDeformationIdle } from '../scene/deformation_editor.js'
@@ -7,6 +8,26 @@ import { armToolClusterSelection } from './tool_cluster_selection.js'
 import { hasOrganization } from '../scene/part_group_display.js'
 
 const ORGANIZATION_UNAVAILABLE = 'Creating Bend / Twist on organized parts requires the owned preview workflow, which is not available yet. Existing deformations can be edited through isolated history editing when enabled.'
+
+function hasCorner(design, ranges) {
+  const helices = new Map(design.helices.map(h => [h.id, h]))
+  return ranges.some(({ helixId, lo, hi }) => {
+    const h = helices.get(helixId)
+    const span = design.corner_spans_bp?.[helixId] ?? h?.phase_miter?.rigid_span
+    if (span) return lo <= span[1] && hi >= span[0]
+    // An older server may supply the arm markers without the protected interval.
+    return (h?.phase_miter && !h.phase_miter.paired) || /:(incoming|outgoing)-frame:/.test(h?.lattice_frame_id)
+  })
+}
+
+function cornerNotice() {
+  return showChoice({
+    title: 'Bend and Twist unavailable',
+    message: 'Bend and Twist cannot operate on a cluster with a corner. Separate the cluster or apply Bend or Twist before creating the corner.',
+    size: 'sm',
+    choices: [{ label: 'OK', value: true, variant: 'primary' }],
+  })
+}
 
 /** Persistent selection → planes → parameters workflow, sharing canonical selection. */
 export function initDeformationToolLauncher({
@@ -76,6 +97,11 @@ export function initDeformationToolLauncher({
       }
       const current = deformationTargets(store.getState())
       if (current.error) return
+      if (hasCorner(store.getState().currentDesign, current.ranges)) {
+        cancel({ localOnly: true })
+        void cornerNotice()
+        return
+      }
       try {
         finishClusterPick?.(); finishClusterPick = null
         selectionManager.setSelectionLevel('default')
@@ -109,6 +135,10 @@ export function initDeformationToolLauncher({
     const state = store.getState()
     if (state.assemblyActive) { showToast('Not available in assembly mode.', { severity: 'error' }); return }
     if (!state.currentDesign?.helices?.length) { showToast('No design loaded.', { severity: 'error' }); return }
+    if (hasCorner(state.currentDesign, deformationTargets(state).ranges)) {
+      void cornerNotice()
+      return
+    }
     if (!deformView.isActive() && state.currentDesign.deformations?.length) {
       showToast('Switch back to deformed view before adding further deformations.', { severity: 'error' }); return
     }

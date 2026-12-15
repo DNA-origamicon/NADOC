@@ -126,3 +126,48 @@ it('rechecks organization before an already queued legacy plane start', async ()
   expect(d.start).not.toHaveBeenCalled(); expect(d.setScope).not.toHaveBeenCalled(); expect(d.exit).not.toHaveBeenCalled()
   expect(d.controller.getState().items).toEqual([{ kind: 'strand', id: 's' }])
 })
+
+it.each(['bend', 'twist'])('explains why a picked corner cannot accept %s', async type => {
+  const d = setup()
+  const source = d.store.getState().currentDesign
+  const corner = type === 'bend' ? { phase_miter: { moving: true } } : { lattice_frame_id: 'op:outgoing-frame:c' }
+  d.store.setState({ currentDesign: { ...source, helices: [{ ...source.helices[0], ...corner }] } })
+  launcher.open(type)
+  d.controller.select({ kind: 'cluster', id: 'c' })
+  await Promise.resolve()
+  expect(document.body.textContent).toContain('Separate the cluster or apply Bend or Twist before creating the corner.')
+  expect(d.start).not.toHaveBeenCalled()
+  expect(d.controller.getState().level).toBe('default')
+  document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+})
+
+it('allows a selection on a separate beam when another cluster has a corner', async () => {
+  const d = setup()
+  const source = d.store.getState().currentDesign
+  d.store.setState({ currentDesign: { ...source,
+    helices: [...source.helices, { id: 'other', phase_miter: { moving: false } }] } })
+  d.controller.select({ kind: 'cluster', id: 'c' })
+  launcher.open('twist')
+  await Promise.resolve()
+  expect(d.start).toHaveBeenCalledExactlyOnceWith('twist')
+})
+
+it.each([
+  ['outside the junction', [4, 5, 6], true],
+  ['at the first protected base', [4, 5, 18], false],
+  ['at the last protected base', [24, 25], false],
+  ['on either side without touching it', [17, 25], true],
+])('checks the actual bases in a separated cluster %s', async (_, stations, allowed) => {
+  const d = setup()
+  const source = d.store.getState().currentDesign
+  d.store.setState({ currentDesign: { ...source, corner_spans_bp: { h: [18, 24] },
+    helices: [{ ...source.helices[0], phase_miter: { moving: true } }],
+    cluster_transforms: [{ id: 'c', helix_ids: ['h'],
+      base_ids: stations.map(bp_index => ({ helix_id: 'h', bp_index, direction: 'FORWARD' })) }] } })
+  d.controller.select({ kind: 'cluster', id: 'c' })
+  launcher.open('bend')
+  await Promise.resolve()
+  expect(d.start).toHaveBeenCalledTimes(allowed ? 1 : 0)
+  expect(document.body.textContent.includes('Separate the cluster')).toBe(!allowed)
+  document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+})

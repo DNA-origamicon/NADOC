@@ -51,8 +51,12 @@ def _named_edit(prefix, original, proposed):
 
 
 def resolve_group_edit(prefix, original, proposed, patch):
+    from backend.core.corner_deformation_scope import CORNER_MESSAGE, touches_corner
+
     if "targets" in patch:
         proposed = _named_edit(prefix, original, proposed)
+        if touches_corner(prefix, proposed.affected_helix_ids, proposed.target_ranges):
+            raise CommandContractError(CORNER_MESSAGE, code="corner_deformation")
     if "cluster_ids" not in patch:
         return proposed
     identities = patch["cluster_ids"]
@@ -88,5 +92,7 @@ def resolve_group_edit(prefix, original, proposed, patch):
         # An empty group/window intersection must never broaden the selection.
         raise ReferenceResolutionError("Selected groups do not intersect the deformation window",
                                        references=references, code="invalid_selection")
+    if touches_corner(prefix, resolved["helix_ids"], None):
+        raise CommandContractError(CORNER_MESSAGE, code="corner_deformation")
     return proposed.model_copy(update={"cluster_ids": resolved["cluster_ids"],
                                        "affected_helix_ids": resolved["helix_ids"]})
