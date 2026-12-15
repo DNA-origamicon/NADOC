@@ -69,9 +69,8 @@ function effectiveColor(strand) {
   return stapleColorOf(strand)
 }
 
-function sortedStrands(design, sortOrder = DEFAULT_SPREADSHEET_SORT_ORDER, index = junctionIndex(design)) {
+function sortedStrands(design, sortOrder = DEFAULT_SPREADSHEET_SORT_ORDER, index = junctionIndex(design), strands = design?.strands ?? []) {
   ensureStapleColors(design)   // pin per-id colours before sorting by colour
-  const strands  = design?.strands ?? []
   const scaffold = strands.filter(s => s.strand_type === 'scaffold')
   const staples  = strands.filter(s => s.strand_type !== 'scaffold')
   const withMeta = staples.map((s) => ({
@@ -134,6 +133,7 @@ export function initStrandsSpreadsheet({ onSelectStrand, onSelectionChange, onEd
   let _selectionRefs = []
   let _renderedSelectedBases = new Map()
   let _design = null
+  let _visibleStrands = []
   const hairpinDimerIndex = createHairpinDimerIndexCache()
 
   // ── Persistent column visibility ──────────────────────────────────
@@ -184,6 +184,7 @@ export function initStrandsSpreadsheet({ onSelectStrand, onSelectionChange, onEd
   function setOpen(open) {
     isOpen = open
     panel.style.height = open ? panelHeight + 'px' : '0'
+    sheetToggle?.setAttribute('aria-expanded', String(open))
     if (sheetToggle) setDisclosureIcon(sheetToggle, open)
     localStorage.setItem(LS_OPEN_KEY, JSON.stringify(open))
     if (open) _rebuildTable()
@@ -206,7 +207,7 @@ export function initStrandsSpreadsheet({ onSelectStrand, onSelectionChange, onEd
 
   if (sheetEdge) {
     sheetEdge.addEventListener('pointerdown', e => {
-      if (e.target === sheetToggle) return
+      if (sheetToggle?.contains(e.target) || e.button !== 0) return
       dragging   = true
       dragStartY = e.clientY
       dragStartH = isOpen ? panelHeight : 0
@@ -219,10 +220,7 @@ export function initStrandsSpreadsheet({ onSelectStrand, onSelectionChange, onEd
       const delta = dragStartY - e.clientY  // up = positive = grow panel
       const newH  = dragStartH + delta
       if (newH > TAB_HEIGHT + 30 && !isOpen) {
-        isOpen = true
-        if (sheetToggle) setDisclosureIcon(sheetToggle, true)
-        localStorage.setItem(LS_OPEN_KEY, 'true')
-        _rebuildTable()
+        setOpen(true)
       } else if (newH <= 10 && isOpen) {
         setOpen(false)
         return
@@ -230,7 +228,7 @@ export function initStrandsSpreadsheet({ onSelectStrand, onSelectionChange, onEd
       if (isOpen) applyHeight(newH)
     })
 
-    sheetEdge.addEventListener('pointerup', () => {
+    sheetEdge.addEventListener('lostpointercapture', () => {
       dragging = false
       document.body.style.cursor = ''
     })
@@ -279,7 +277,7 @@ export function initStrandsSpreadsheet({ onSelectStrand, onSelectionChange, onEd
       return
     }
 
-    const strands = changedIds ? design.strands.filter(s => changedIds.has(s.id)) : sortedStrands(design, sortOrder, index)
+    const strands = changedIds ? _visibleStrands.filter(s => changedIds.has(s.id)) : sortedStrands(design, sortOrder, index, _visibleStrands)
     const displayIds = buildStrandDisplayIdMap(design.strands)
     const hdReport = getHairpinDimerReport()
     const hdIndex = hairpinDimerIndex.get(hdReport, design)
@@ -640,8 +638,9 @@ export function initStrandsSpreadsheet({ onSelectStrand, onSelectionChange, onEd
 
   return {
     /** Update with a new design — rebuilds all rows. */
-    update(design) {
+    update(design, visibleStrands = design?.strands ?? []) {
       _design = design
+      _visibleStrands = visibleStrands
       _rebuildTable()
     },
 

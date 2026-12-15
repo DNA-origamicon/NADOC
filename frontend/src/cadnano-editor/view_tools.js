@@ -21,6 +21,9 @@ export function initEditorViewTools({ store }) {
       else button.classList.toggle('active', !!viewTools[button.dataset.vt])
     }
     document.getElementById('menu-view-periodic-boundary')?.classList.toggle('is-checked', !!viewTools.periodicBoundary)
+    const conjugates = document.getElementById('menu-view-conjugated-strands')
+    conjugates?.classList.toggle('is-checked', !!viewTools.conjugatedStrands)
+    conjugates?.setAttribute('aria-checked', String(!!viewTools.conjugatedStrands))
     if (mode !== 'off' && cachedDesign !== design) {
       cachedDesign = design; estimates = estimateStapleTemperatures(design)
     }

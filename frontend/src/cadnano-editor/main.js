@@ -3,6 +3,8 @@ import { initAutoscaffoldPicker } from '../ui/autoscaffold_picker.js'
 import { openStrandLoopDialog, loopAt } from '../ui/strand_loop_dialog.js'
 import { setStrandLoop } from './api.js'
 import { mountScaffoldSequenceTarget, confirmedScaffoldOptions } from '../ui/scaffold_sequence_target.js'
+import { sliceLatticeDesign } from './lattice_frame_picker.js'
+import { editorViewDesign, fullHelixOrder } from './conjugate_visibility.js'
 import { initEditorViewTools } from './view_tools.js'
 import { registerRecordingSource } from '../record/source.js'
 import { scaffoldSequenceChoice, updateScaffoldCustomInput, wireScaffoldCustomInput, validateScaffoldSequenceChoice } from '../ui/scaffold_custom_input.js'
@@ -1231,6 +1233,11 @@ document.getElementById('menu-view-background')?.addEventListener('click', () =>
   if (_backgroundModal) _backgroundModal.style.display = 'flex'
 })
 
+document.getElementById('menu-view-conjugated-strands')?.addEventListener('click', () => {
+  const cur = editorStore.getState().viewTools
+  editorStore.setState({ viewTools: { ...cur, conjugatedStrands: !cur.conjugatedStrands } })
+})
+
 document.getElementById('menu-view-periodic-boundary')?.addEventListener('click', () => {
   const cur = editorStore.getState().viewTools
   editorStore.setState({ viewTools: { ...cur, periodicBoundary: !cur.periodicBoundary } })
@@ -1783,7 +1790,7 @@ const pathview = initPathview(pathCanvas, pathContainer, {
 
   onShiftDomains: (entries) => shiftDomains(entries),
 
-  onReorderHelices: (orderedIds) => reorderHelices(orderedIds),
+  onReorderHelices: (orderedIds) => reorderHelices(fullHelixOrder(editorStore.getState().design.helices, orderedIds)),
 
   onPaintStrands: async (strandIds) => {
     await patchStrandsColor(strandIds, _getActivePaintColor())
@@ -2013,13 +2020,6 @@ _spreadsheet = initStrandsSpreadsheet({
   onEditSequence: (strandId) => _strandSequenceDialog.open(strandId),
   getHairpinDimerReport: () => editorStore.getState().hairpinDimerReport,
 })
-editorStore.subscribe((s, p) => {
-  if (s.hairpinDimerReport !== p.hairpinDimerReport && s.design === p.design) _spreadsheet?.update(s.design)
-  if (s.hairpinDimerReport !== p.hairpinDimerReport || s.design !== p.design) {
-    pathview.setHairpinDimerMarkers(hairpinDimerMarkers(s.hairpinDimerReport, s.design))
-  }
-})
-
 // ── Store subscriptions ──────────────────────────────────────────────────────
 editorStore.subscribe((state, prev) => {
   // Update tool button active states + notify pathview
@@ -2051,12 +2051,31 @@ editorStore.subscribe((state, prev) => {
     pathview.setViewTools(state.viewTools)
   }
 
-  // Update origami name in toolbar
+  const visibilityChanged = state.viewTools.conjugatedStrands !== prev.viewTools.conjugatedStrands
+  const layoutChanged = state.design !== prev.design || visibilityChanged
+  if (layoutChanged || state.hairpinDimerReport !== prev.hairpinDimerReport) {
+    // Free conjugates have world coordinates, not editable lattice cells.
+    // Projecting them into the slice can overwrite real extrusions.
+    const lattice = editorViewDesign(state.design, false)
+    const view = state.viewTools.conjugatedStrands ? state.design : lattice
+    if (state.design !== prev.design) sliceview.update(sliceLatticeDesign(lattice))
+    if (layoutChanged) pathview.update(view)
+    if (visibilityChanged) {
+      _lastSelectedStrandIds = []
+      _spreadsheet?.setSelectedStrands([])
+      pathview.fitToContent()
+    }
+    _spreadsheet?.update(state.design, view?.strands)
+    const markers = hairpinDimerMarkers(state.hairpinDimerReport, state.design)
+    if (markers.length && view !== state.design) {
+      const visible = new Set(view.strands.map(s => s.id))
+      pathview.setHairpinDimerMarkers(markers.filter(m => visible.has(m.strandId)))
+    } else {
+      pathview.setHairpinDimerMarkers(markers)
+    }
+  }
   if (state.design !== prev.design) {
     _updateLabel()
-    sliceview.update(state.design)
-    pathview.update(state.design)
-    _spreadsheet?.update(state.design)
     // Re-announce with updated name so all registries (3D view + other editors) stay current.
     _announceself('editor-title-changed')
   }

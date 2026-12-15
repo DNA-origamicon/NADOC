@@ -47,3 +47,30 @@ export function createLatticeFramePicker(container, onChange) {
     },
   }
 }
+
+// Older extrusions can have a grid position and belong to a placement cluster
+// without carrying its frame ID. Resolve these for the slice only. Never merge
+// unrelated lattices or let an inferred cell cover an explicitly framed one.
+export function sliceLatticeDesign(design) {
+  if (!design?.lattice_frames?.length || !design.helices?.some(h => h.grid_pos && !h.lattice_frame_id)) return design
+  const clusters = new Map((design.cluster_transforms ?? []).map(c => [c.id, c]))
+  const candidates = new Map()
+  for (const frame of design.lattice_frames) {
+    for (const id of clusters.get(frame.placement_cluster_id)?.helix_ids ?? []) {
+      const plane = /^h_(XY|XZ|YZ)_/.exec(id)?.[1]
+      if (plane && plane !== frame.plane) continue
+      candidates.set(id, candidates.has(id) ? null : frame.id)
+    }
+  }
+  const occupied = new Set(design.helices.filter(h => h.grid_pos && h.lattice_frame_id)
+    .map(h => `${h.lattice_frame_id}:${h.grid_pos}`))
+  const helices = design.helices.map(h => {
+    if (h.lattice_frame_id || !h.grid_pos) return h
+    const frame = candidates.get(h.id)
+    const key = `${frame}:${h.grid_pos}`
+    if (!frame || occupied.has(key)) return h
+    occupied.add(key)
+    return { ...h, lattice_frame_id: frame }
+  })
+  return { ...design, helices }
+}
