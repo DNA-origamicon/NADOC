@@ -51,7 +51,7 @@ _schema("PhaseMiterLane", children="fit transfer paired",
         plain="version angle_deg position_bp assignment lane moving staple_join scaffold_join grid_shift rigid_span")
 _schema("PhaseMiterFit", plain="sequence rotations")
 _schema("Strand", "strand", children="domains routing_seed loops",
-        plain="strand_type sequence custom_scaffold_length color name notes is_reference")
+        plain="strand_type sequence circular custom_scaffold_length color name notes is_reference")
 _schema("StrandLoop", refs={"helix_id": "helix"}, plain="bp_index direction length aspect_ratio rotation_deg")
 _schema("Domain", refs={"helix_id": "helix", "overhang_id": "overhang", "binds_overhang_id": "overhang"},
         plain="start_bp end_bp direction")

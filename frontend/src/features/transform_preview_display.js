@@ -43,8 +43,8 @@ const helix = object({ id, axis_start: xyz, axis_end: xyz, native_residues: arra
   phase_offset: num, twist_per_bp_rad: num, length_bp: uint, bp_start: int,
   loop_skips: array(object({ bp_index: int, delta: literal(-1, 1) }), 1024), label: nstr,
   lattice_frame_id: nid, grid_pos: nullable(vec(2)), direction: nullable(dir) })
-const strand = object({ id, domains: array(domain, 256), strand_type: literal('scaffold', 'staple', 'linker', 'oh_binder'),
-  sequence: nstr, custom_scaffold_length: nullable(int), color: nstr, name: nstr, notes: nstr, is_reference: bool })
+const strand = v => optional(v, { id, domains: array(domain, 256), strand_type: literal('scaffold', 'staple', 'linker', 'oh_binder'),
+  sequence: nstr, custom_scaffold_length: nullable(int), color: nstr, name: nstr, notes: nstr, is_reference: bool }, { circular: literal(true) })
 const subdomain = object({ id, name: str, color: nstr, start_bp_offset: int, length_bp: int, sequence_override: nstr,
   rotation_theta_deg: num, rotation_phi_deg: num, notes: str, tm_celsius: nnum, gc_percent: nnum, hairpin_warning: bool, dimer_warning: bool })
 const jointFields = { id, cluster_id: id, name: str, joint_type: literal('revolute'), local_axis_origin: vec(3),

@@ -288,6 +288,10 @@ for (const kind of ['Join', 'H', 'A'])
     const end = await frames()
     if (!join) await expect(status).toContainText(kind + ' ·')
     if (kind === 'H') await expect(status).toContainText('75° / 110° · Depth 2 / 2 · 172 bp')
+    if (kind === 'A') {
+      await expect(status.locator('.scaffold-closure-warning')).toContainText('8 closed scaffolds')
+      await expect(status).toContainText('8 staple midpoint nicks')
+    } else await expect(status.locator('.scaffold-closure-warning')).toHaveCount(0)
     await page.screenshot({ path: info.outputPath('preview.png') })
     const begin = await page.evaluate(() => window.braceStart)
     await apply.evaluate((b) =>
@@ -310,6 +314,10 @@ for (const kind of ['Join', 'H', 'A'])
       expect(solution.stock_bp).toBe(172)
       expect(solution.ends.map((e) => e.roll_deg)).toEqual([180, 270])
     }
+    const visibleWarnings = () => page.evaluate(() => window.__nadocTest.scene.children.filter(
+      obj => obj.name === 'strand-loop-warning' && obj.visible).length)
+    await expect.poll(visibleWarnings).toBe(kind === 'A' ? 8 : 0)
+    await expect(page.locator('.scaffold-closure-warning:visible')).toHaveCount(0)
     console.log('BRACE_MS', kind, Math.round(end - begin), Math.round(done - click))
     await page.screenshot({ path: info.outputPath('apply.png') })
     if (!join) {
@@ -321,6 +329,7 @@ for (const kind of ['Join', 'H', 'A'])
       await page.evaluate(async () => {
         await (await import('/src/api/client.js')).undo()
       })
+      await expect.poll(visibleWarnings).toBe(0)
       const restored = await inspectViewport(page)
       expect(restored.status).toBe('visible')
       expect(
@@ -482,3 +491,54 @@ for (const hc of [false, true])
       await expect.poll(rows, { timeout: 20000 }).toEqual(original)
       expect(errors).toEqual([])
     })
+
+test('Brace · honeycomb loop markers and complete scaffold routing', async ({ page, context }, info) => {
+  test.setTimeout(220000)
+  const ids = await braceSource(page, 'A', 4, true)
+  const doc = await page.evaluate(async ids => {
+    const api = await import('/src/api/client.js')
+    const f = await api.getClusterJoinFaces()
+    const body = {
+      method: 'brace', expected_design_id: f.design_id, expected_revision: f.revision,
+      sites: ids.map((id, i) => ({ cluster_id: id, side_face: 'hc-6', attachment_bp: i ? 240 : 80 })),
+      cells: Array.from({ length: 16 }, (_, i) => [Math.floor(i / 4), i % 4]),
+    }
+    const preview = await api.previewClusterJoin(body)
+    if (!preview?.valid) throw Error(JSON.stringify(preview?.errors))
+    await api._syncFromDesignResponse(await api.applyClusterJoin({ ...body, preview_token: preview.preview_token }))
+    return (await import('/src/shared/doc_id.js')).getDocId()
+  }, ids)
+  const markers = () => page.evaluate(() => window.__nadocTest.scene.children.filter(
+    obj => obj.name === 'strand-loop-warning' && obj.visible).length)
+  await expect.poll(markers).toBe(8)
+  await expect(page.locator('.scaffold-closure-warning')).toHaveCount(0)
+  await page.screenshot({ path: info.outputPath('ring-before.png') })
+  const editor = await context.newPage()
+  try {
+    await editor.addInitScript(() => {
+      const draw = CanvasRenderingContext2D.prototype.fillText
+      window.drawnWarnings = new Set()
+      CanvasRenderingContext2D.prototype.fillText = function (text, x, y, ...rest) {
+        if (text === '⚠') window.drawnWarnings.add([x, y].join(','))
+        return draw.call(this, text, x, y, ...rest)
+      }
+    })
+    await editor.goto('/cadnano-editor.html?doc=' + encodeURIComponent(doc))
+    await expect.poll(() => editor.evaluate(() => window.drawnWarnings.size), { timeout: 25000 }).toBe(8)
+    await expect(editor.locator('.scaffold-closure-warning')).toHaveCount(0)
+    await editor.screenshot({ path: info.outputPath('ring-path.png') })
+  } finally {
+    await editor.close()
+  }
+  await page.evaluate(async () => {
+    const api = await import('/src/api/client.js')
+    const preview = await api.previewAutoScaffold('seamed')
+    await api.autoScaffoldSeamed(preview.confirmation)
+  })
+  await expect.poll(markers).toBe(0)
+  expect(await page.evaluate(() => window.__nadocTest.store.getState().currentDesign.strands
+    .filter(s => s.strand_type === 'scaffold').map(s => Boolean(s.circular)))).toEqual([false])
+  await page.screenshot({ path: info.outputPath('ring-after.png') })
+  await page.evaluate(async () => (await import('/src/api/client.js')).undo())
+  await expect.poll(markers).toBe(8)
+})

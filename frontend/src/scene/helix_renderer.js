@@ -625,6 +625,16 @@ export function buildHelixObjects(geometry, design, scene, customColors = {}, lo
   }
 
   for (const [, nucs] of byStrand) orderStrandNucleotides(nucs)
+  // Only the backbone walk repeats the origin. Never add a second bead,
+  // or bridge a clipped view whose actual closure sites are absent.
+  for (const strand of design.strands ?? []) {
+    if (!strand.circular || isolatedBases) continue
+    const chain = byStrand.get(strand.id)
+    const first = strand.domains[0], last = strand.domains.at(-1)
+    const a = chain?.at(-1), b = chain?.[0]
+    if (a && b && a.helix_id === last.helix_id && a.bp_index === last.end_bp &&
+        b.helix_id === first.helix_id && b.bp_index === first.start_bp) chain.push(b)
+  }
   const _ordinaryContinuations = ordinaryBackboneContinuations(design)
 
   // ── Periodic-seam connectors ───────────────────────────────────────────────

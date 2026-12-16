@@ -1202,12 +1202,10 @@ def append_single_strand_warning(design: Design, result) -> None:
 def _scaffold_end_join_xover(design: Design, strand: Strand) -> Crossover | None:
     """Return the crossover joining ``strand``'s 3' terminus to its own 5' terminus.
 
-    The NADOC model cannot store a truly circular strand, so a routed loop is a
-    linear strand whose first-domain 5' and last-domain 3' sit on a shared
-    crossover (which ``_ligate_xover`` left unligated to avoid self-circularizing).
-    Its presence is exactly the 'circular scaffold' condition the UI warns about.
+    This handles a pending crossover on a linear precursor. An explicitly
+    closed scaffold has no termini and no pending crossover at its origin.
     """
-    if len(strand.domains) < 2:
+    if strand.circular or len(strand.domains) < 2:
         return None
     f, l = strand.domains[0], strand.domains[-1]
     target = {(f.helix_id, f.start_bp), (l.helix_id, l.end_bp)}
@@ -1565,6 +1563,7 @@ def _clear_auto_scaffold_route_for_seamed(
                     update={
                         "id": f"{strand.id}_advanced_seed_{i}",
                         "domains": [dom],
+                        "circular": False,
                         "sequence": None,
                     }
                 )

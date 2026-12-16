@@ -1,7 +1,7 @@
 /**
  * Unligated crossover markers — amber ⚠ sprites at the midpoint of each
  * crossover that the backend left unligated because joining its two halves
- * would close a strand into a circle (not a first-class concept in the model).
+ * would close a strand into a circle, and at explicit scaffold closure bonds.
  *
  * Backend's `unligated_crossover_ids` field on every design-bearing response
  * drives the marker set. Recomputed every response, so the marker auto-clears
@@ -25,6 +25,7 @@
  */
 
 import * as THREE from 'three'
+import { scaffoldClosures } from '../design/scaffold_closures.js'
 
 // Amber matches the broken-delta ⚠ used in feature_log_panel for consistency.
 const MARKER_COLOR = '#f5a623'
@@ -84,6 +85,7 @@ export function initUnligatedCrossoverMarkers(scene) {
   function _ensurePool(n) {
     while (_sprites.length < n) {
       const s = new THREE.Sprite(_newMaterial())
+      s.name = 'strand-loop-warning'
       s.scale.setScalar(MARKER_SCALE)
       s.renderOrder = 1000   // late, so it draws over arcs/beads
       s.visible = false
@@ -105,7 +107,8 @@ export function initUnligatedCrossoverMarkers(scene) {
         : new Set(unligatedIds ?? [])
       const xovers = design?.crossovers ?? []
       _markers = []
-      if (!geometry?.length || !ids.size || !xovers.length) {
+      const closures = scaffoldClosures(design)
+      if (!geometry?.length || (!closures.length && (!ids.size || !xovers.length))) {
         for (const s of _sprites) s.visible = false
         return
       }
@@ -113,19 +116,25 @@ export function initUnligatedCrossoverMarkers(scene) {
       for (const nuc of geometry) {
         nucMap.set(`${nuc.helix_id}:${nuc.bp_index}:${nuc.direction}`, nuc)
       }
-      for (const xo of xovers) {
-        if (!ids.has(xo.id)) continue
-        const ka = `${xo.half_a.helix_id}:${xo.half_a.index}:${xo.half_a.strand}`
-        const kb = `${xo.half_b.helix_id}:${xo.half_b.index}:${xo.half_b.strand}`
+      function add(ka, kb) {
         const a = nucMap.get(ka)
         const b = nucMap.get(kb)
-        if (!a || !b) continue
+        if (!a || !b) return
         const ap = a.backbone_position
         const bp = b.backbone_position
         _markers.push({
           keyA: ka, keyB: kb,
           fallback: [(ap[0] + bp[0]) * 0.5, (ap[1] + bp[1]) * 0.5, (ap[2] + bp[2]) * 0.5],
         })
+      }
+      for (const xo of xovers) {
+        if (ids.has(xo.id)) add(
+          `${xo.half_a.helix_id}:${xo.half_a.index}:${xo.half_a.strand}`,
+          `${xo.half_b.helix_id}:${xo.half_b.index}:${xo.half_b.strand}`,
+        )
+      }
+      for (const { helix, direction, from, to } of closures) {
+        add(`${helix}:${from}:${direction}`, `${helix}:${to}:${direction}`)
       }
       _ensurePool(_markers.length)
       for (let i = 0; i < _sprites.length; i++) {

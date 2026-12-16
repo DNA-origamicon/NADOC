@@ -104,8 +104,13 @@ Synthetic linker/overhang paths have their own explicit attachment model.
         if s.is_reference or not s.domains:
             continue
         first, last = s.domains[0], s.domains[-1]
-        terminals_5.add(slot(first.helix_id, first.start_bp, first.direction))
-        terminals_3.add(slot(last.helix_id, last.end_bp, last.direction))
+        start = slot(first.helix_id, first.start_bp, first.direction)
+        end = slot(last.helix_id, last.end_bp, last.direction)
+        if s.circular:
+            transitions.add((end, start))
+        else:
+            terminals_5.add(start)
+            terminals_3.add(end)
         for a, b in zip(s.domains, s.domains[1:]):
             transitions.add((slot(a.helix_id, a.end_bp, a.direction), slot(b.helix_id, b.start_bp, b.direction)))
 

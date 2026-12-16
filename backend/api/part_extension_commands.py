@@ -132,6 +132,9 @@ def build(kind, design, params):
                 [*path, "strand_id"],
                 ambiguous=ext["strand_id"] in strands,
             )
+        if strands[ext["strand_id"]][0].circular:
+            raise CommandContractError("Nick the closed scaffold before adding a terminal extension.",
+                                       code="invalid_selection")
         matches = extensions.get(ext["id"], [])
         occupied = termini.get((ext["strand_id"], ext["end"]), [])
         if item["create"]:

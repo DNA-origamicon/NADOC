@@ -47,8 +47,7 @@ def _is_loop_strand(strand: Strand) -> bool:
     position visited by more than one domain in the strand.  This catches
     strands that physically thread through the same helix position twice.
 
-    Note: the NADOC model cannot represent truly circular strands (they are
-    linearised on import), so there is no adjacency-based heuristic here.
+    Scaffold closure is explicit and distinct from duplicate occupancy.
     Two free ends that happen to sit on neighbouring base positions are *not*
     connected and must not be flagged.
     """
@@ -164,6 +163,11 @@ def validate_design(design: Design) -> ValidationReport:
             )
         )
 
+    closed = sum(s.circular for s in design.strands if not s.is_reference)
+    if closed:
+        report.results.append(ValidationResult(
+            True, f"{closed} closed scaffold(s) have no free ends. Routing remains available."))
+
     # Shared sequence accounting includes insertions and the binder/overhang contract.
     from backend.core.sequences import _build_loop_skip_map, strand_sequence_length
     from backend.core.topology_integrity import domain_order_errors, occupancy_errors, junction_errors
@@ -221,6 +225,7 @@ def validate_design(design: Design) -> ValidationReport:
     for strand in design.strands:
         if (
             strand.is_reference
+            or strand.circular
             or not strand.domains
             or strand.strand_type == StrandType.LINKER
         ):

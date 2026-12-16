@@ -10,10 +10,9 @@ defects remain reasons to stop regardless of the percentage.
 ## What is measured
 
 The read-only report counts unique realized covalent backbone edges from the
-strand paths, including insertion/deletion routing. It does not invent circular
-closure: the current Strand model has no circular-state flag, and a pending
-terminal connection record does not establish an edge in the realized path. A
-pending crossover annotation is not a bond. A forced-ligation record counts only
+strand paths, including insertion/deletion routing. A scaffold with an explicit
+`circular` flag contributes its last-to-first bond. Adjacent free ends and
+pending crossover annotations alone do not establish a bond. A forced-ligation record counts only
 when it matches a realized edge. Ordinary and forced junctions share the same
 denominator; replacing a crossover record cannot make the problem disappear.
 

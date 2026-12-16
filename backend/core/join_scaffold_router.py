@@ -54,6 +54,39 @@ def _route_component(design, result_type, *, seams=True):
         return out, result
 
 
+def _isolated_circles(scaffolds, edges, junctions, pairs, seams, head):
+    """Keep only explicit circles unreachable even in the legal candidate graph.
+
+    A reciprocal pair can splice a ring into the main route. A protected,
+    short track may have no such site. Never waive connectivity for a new
+    cycle or a detached linear path.
+    """
+    circles = [s for s in scaffolds if s.circular]
+    if not circles:
+        return set(), set()
+    neighbors = defaultdict(list)
+    for i, (a, b) in enumerate(edges):
+        if i in junctions and i not in seams and not pairs[a[0], b[0], a[1]][1]:
+            continue
+        neighbors[a].append(b)
+        neighbors[b].append(a)
+    reachable = {head}
+    pending = [head]
+    while pending:
+        for other in neighbors[pending.pop()]:
+            if other not in reachable:
+                pending.append(other)
+                reachable.add(other)
+    keep, slots = set(), set()
+    for strand in circles:
+        keys = {slot(d.helix_id, bp, d.direction)
+                for d in strand.domains for bp in domain_bp_range(d)}
+        if keys.isdisjoint(reachable):
+            keep.add(strand.id)
+            slots.update(keys)
+    return keep, slots
+
+
 def _route_component_impl(design, result_type, *, seams=True, centered=False, bounded_ends=False):
     from backend.core.constants import HC_CROSSOVER_PERIOD, SQ_CROSSOVER_PERIOD
     from backend.core.crossover_positions import (
@@ -91,7 +124,11 @@ def _route_component_impl(design, result_type, *, seams=True, centered=False, bo
                   "auto_scaffold_corner_v3" if distributed else
                   "auto_scaffold_corner_v2" if optimized else "auto_scaffold_join")
     from backend.core.scaffold_connections import enabled, protect_miter_ports, route_join_tracks, scaffold_connections
-    if route_join_tracks():
+    from backend.core.scaffold_connections import route_closed_tracks
+    reconnect = route_closed_tracks() and seams
+    if reconnect:
+        process_id = "auto_scaffold_connections_v4"
+    elif route_join_tracks():
         process_id = "auto_scaffold_connections_v3"
     elif enabled():
         process_id = "auto_scaffold_connections_v2" if protect_miter_ports() else "auto_scaffold_connections_v1"
@@ -168,6 +205,7 @@ def _route_component_impl(design, result_type, *, seams=True, centered=False, bo
             for hid, bp, _ in (a, b):
                 protected_ends.setdefault(hid, set()).add(bp)
     blocked = defaultdict(set)
+    buffer_distance = {}
     if protect_miter_ports():
         from backend.core.phase_miter_ports import port_intervals
         margin = 14 if honeycomb else 16
@@ -180,7 +218,17 @@ def _route_component_impl(design, result_type, *, seams=True, centered=False, bo
                 h = helices[hid]
                 if h.phase_miter and h.phase_miter.scaffold_join:
                     for lo, hi in port_intervals(h):
-                        blocked[hid].update(range(lo - margin, hi + margin + 1))
+                        if reconnect:
+                            from backend.core.corner_scaffold_policy import CORNER_CROSSOVER_CLEARANCE_BP
+                            for pos in range(lo - margin, hi + margin + 1):
+                                distance = max(lo - pos, pos - hi, 0)
+                                if distance <= CORNER_CROSSOVER_CLEARANCE_BP:
+                                    blocked[hid].add(pos)
+                                else:
+                                    key = (hid, pos)
+                                    buffer_distance[key] = min(distance, buffer_distance.get(key, margin))
+                        else:
+                            blocked[hid].update(range(lo - margin, hi + margin + 1))
                     continue
                 elif pair in seam_edges:
                     lo = hi = bp
@@ -249,6 +297,7 @@ def _route_component_impl(design, result_type, *, seams=True, centered=False, bo
         if distributed else sorted(fixed))
     fixed_indices = [edge(a, b) for a, b in ordered_fixed]
     pairs = {}
+    buffered = {}
     grid = defaultdict(list)
     for hid, direction in ranges:
         h = helices[hid]
@@ -284,9 +333,21 @@ def _route_component_impl(design, result_type, *, seams=True, centered=False, bo
                 half_b=HalfCrossover(helix_id=b[0], index=b[1], strand=b[2]),
                 process_id=process_id,
             )
+            if buffer_distance:
+                distance = min(buffer_distance.get((k[0], k[1]), margin + 1) for k in (a, b))
+                if distance <= margin:
+                    if (not clear and a in originals and b in originals
+                            and a not in fixed_out and b not in fixed_in):
+                        buffered[a[0], b[0], a[1]] = (a, b, xo, distance)
+                    continue
             i = edge(a, b, 10, xo)
             if i is not None:
                 pairs[a[0], b[0], a[1]] = (i, clear)
+    if buffered:
+        from backend.core.scaffold_ring_seams import connecting_seams
+        for a, b, xo in connecting_seams(originals, edges, junctions, pairs, buffered, period, bow):
+            i = edge(a, b, 10, xo)
+            pairs[a[0], b[0], a[1]] = (i, False)
     rows, lower, upper = [], [], []
 
     def constraint(coeff, lo, hi):
@@ -384,6 +445,21 @@ def _route_component_impl(design, result_type, *, seams=True, centered=False, bo
         for coefficients in incident.values():
             seam_cap_rows.append(len(rows))
             constraint(coefficients, 0, 2)
+    retained_ids, retained = _isolated_circles(
+        scaffolds, edges, junctions, pairs, set(seam_indices), head)
+    if retained:
+        # Fix each preserved molecule in its original traversal, including
+        # the last-to-first bond. Its nucleotides still have degree one.
+        for s in scaffolds:
+            if s.id not in retained_ids:
+                continue
+            path = [slot(d.helix_id, bp, d.direction)
+                    for d in s.domains for bp in domain_bp_range(d)]
+            for a, b in zip(path, path[1:] + path[:1]):
+                if (a, b) not in edge_index:
+                    raise RoutingIntegrityError("A closed scaffold has an unavailable routing bond.")
+                constraint({edge_index[a, b]: 1}, 1, 1)
+        scaffolds = [s for s in scaffolds if s.id not in retained_ids]
     direct = None
     count_proven = True
     if protect_miter_ports() and not honeycomb and distributed:
@@ -411,7 +487,7 @@ def _route_component_impl(design, result_type, *, seams=True, centered=False, bo
     if optimized and direct is None:
         from backend.core.scaffold_connectivity import add_connectivity
         variable_count, flow_bound = add_connectivity(
-            nodes, originals, edges, incoming, outgoing, head, tail, constraint,
+            nodes, ([node for node in originals if node not in retained] if retained else originals), edges, incoming, outgoing, head, tail, constraint,
             all_required=distributed)
     extension_costs = [cost - (10 if i in junctions else 0)
                        for i, cost in enumerate(costs)]
@@ -495,7 +571,7 @@ def _route_component_impl(design, result_type, *, seams=True, centered=False, bo
             raise RoutingIntegrityError(
                 "Joined scaffold routing produced an invalid open path."
             )
-        unseen = set(successor) - visited
+        unseen = set(successor) - visited - retained
         if distributed and connected_incumbent is not None and unseen:
             # Refinement is optional: do not chase equivalent detached cycles
             # after a complete route satisfying the seam minimum already exists.
@@ -506,7 +582,7 @@ def _route_component_impl(design, result_type, *, seams=True, centered=False, bo
                 path.append(node)
                 visited.add(node)
                 node = successor.get(node)
-            unseen = set(successor) - visited
+            unseen = set(successor) - visited - retained
             extension_refined = False
         if not unseen:
             if count_phase:
@@ -547,10 +623,14 @@ def _route_component_impl(design, result_type, *, seams=True, centered=False, bo
                 constraint(
                     {i: 1 for i in selected if edges[i][0] in cycle}, 0, len(cycle) - 1
                 )
-    if not originals.keys() <= visited:
+    if not originals.keys() <= visited | retained:
         raise RoutingIntegrityError(
             "Joined routing omitted original scaffold nucleotides."
         )
+    if retained:
+        # These cycles are copied unchanged below. Seam centering and
+        # route statistics apply to the new connected path only.
+        selected = {i for i in selected if edges[i][0] not in retained}
     if centered and seams:
         from backend.core.scaffold_seam_centering import center_seams
         selected, path = center_seams(edges, selected, seam_indices, head, tail)
@@ -576,6 +656,7 @@ def _route_component_impl(design, result_type, *, seams=True, centered=False, bo
         update={
             "domains": domains,
             "routing_seed": [],
+            "circular": False,
             "sequence": None,
             "custom_scaffold_length": None,
         },
@@ -600,7 +681,7 @@ def _route_component_impl(design, result_type, *, seams=True, centered=False, bo
         extents[hid].append(bp)
     out = design.copy_with(
         strands=[s for s in design.strands if not s.is_scaffold or s.is_reference]
-        + [strand],
+        + [strand] + [s for s in design.strands if s.id in retained_ids],
         helices=[
             _set_helix_extent(
                 h,
@@ -615,7 +696,7 @@ def _route_component_impl(design, result_type, *, seams=True, centered=False, bo
             xo
             for xo in design.crossovers
             if slot(xo.half_a.helix_id, xo.half_a.index, xo.half_a.strand)
-            not in originals
+            not in originals or slot(xo.half_a.helix_id, xo.half_a.index, xo.half_a.strand) in retained
         ]
         + [junctions[i] for i in sorted(selected) if i in junctions],
         flexible_segment_marks=marks,
@@ -642,6 +723,9 @@ def _route_component_impl(design, result_type, *, seams=True, centered=False, bo
             f"Routed one scaffold preserving all {len(fixed)} authored connections."
         ]
     )
+    if retained_ids:
+        result.warnings.append(
+            f"Kept {len(retained_ids)} closed scaffold(s). No connection to the main route was found under the current routing constraints.")
     if optimized and not extension_refined:
         result.warnings.append("Extension refinement reached its search bound; retained the connected crossover-count solution.")
     if optimized and not count_proven:

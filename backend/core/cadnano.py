@@ -939,8 +939,8 @@ def export_cadnano(design: Design) -> dict:
             # Shift all bp indices by the global offset so nothing is negative.
             bp_list = [b + offset for b in domain_bp_range(domain)]
             n = len(bp_list)
-            prev_d = domains[d_idx - 1] if d_idx > 0 else None
-            next_d = domains[d_idx + 1] if d_idx < n_domains - 1 else None
+            prev_d = domains[d_idx - 1] if d_idx > 0 or strand.circular else None
+            next_d = domains[(d_idx + 1) % n_domains] if d_idx < n_domains - 1 or strand.circular else None
             for i, bp in enumerate(bp_list):
                 if i > 0:
                     ph, pp = h_num, bp_list[i - 1]

@@ -1116,6 +1116,9 @@ class Strand(BaseModel):
     domains: List[Domain] = Field(default_factory=list)
     strand_type: StrandType = StrandType.STAPLE
     sequence: Optional[str] = None
+    # The domain order fixes a sequence origin. Only an explicit closure
+    # bonds its last nucleotide to its first, never adjacency alone.
+    circular: bool = Field(default=False, strict=True, exclude_if=lambda value: not value)
     # Full length of an explicitly supplied custom scaffold source, before the
     # sequence assigner truncates/pads it to the routed domains. Never infer this
     # from Strand.sequence: that may contain only a prefix of a supplied source.
@@ -1157,6 +1160,19 @@ class Strand(BaseModel):
         if isinstance(v, list):
             return [d for d in v if d is not None]
         return v
+
+    @model_validator(mode="after")
+    def _validate_closure(self):
+        if self.circular:
+            if not self.is_scaffold or len(self.domains) < 2:
+                raise ValueError("Only a scaffold with a continuous backbone may be closed.")
+            first, last = self.domains[0], self.domains[-1]
+            step = 1 if last.direction == Direction.FORWARD else -1
+            if (first.helix_id != last.helix_id or first.direction != last.direction
+                    or first.start_bp != last.end_bp + step
+                    or first.overhang_id or last.overhang_id):
+                raise ValueError("A circular scaffold requires an ordinary bond at its sequence origin.")
+        return self
 
     @property
     def is_scaffold(self) -> bool:

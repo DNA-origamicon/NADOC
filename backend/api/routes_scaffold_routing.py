@@ -62,6 +62,8 @@ def _routing_params(kind, design, seed=None):
         if (kind == "auto-scaffold-seamed" and design.lattice_type.value == "HONEYCOMB"
                 and any(h.phase_miter_right for h in design.helices)):
             version = 3
+        elif kind == "auto-scaffold-seamed" and any(h.brace_ports for h in design.helices):
+            version = 4
         params.update(connection_routing=version, corner_routing=7, corner_connection_ids=[link.id for link in links])
         from backend.api.part_scaffold_join_geometry import honeycomb_join_groups
         if honeycomb_join_groups(design) is not None:

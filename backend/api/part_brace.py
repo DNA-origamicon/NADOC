@@ -20,7 +20,7 @@ from backend.core.phase_miter_honeycomb import DIGEST as HC_DIGEST
 
 
 def _solve(
-    design, body, seed, choices=None, recorded_ends=None, *, legacy=False, screen=None
+    design, body, seed, choices=None, recorded_ends=None, *, legacy=False, screen=None, close_scaffolds=True
 ):
     if screen is None:
         screen = []
@@ -61,7 +61,8 @@ def _solve(
             raise ValueError(f"Join {i + 1} · {exc}") from exc
         reports.append(report)
         results.append(result)
-    result, nicks = compose(design, stock, results, seed, connected=kind == "A")
+    result, nicks = compose(design, stock, results, seed, connected=kind == "A",
+                            close_scaffolds=close_scaffolds)
     return (
         result,
         dict(
@@ -74,6 +75,7 @@ def _solve(
             if kind == "H" and not legacy
             else None,
             nicks=nicks,
+            circular_scaffolds=[s.id for s in result.scaffolds() if s.circular and not s.is_reference],
             ends=reports,
             rotations=rotation_report(ends, screen),
             bridges=[b for r in reports for b in r["bridges"]],
@@ -90,7 +92,7 @@ def _digest(design):
 
 
 def replay(design, params):
-    if params.get("brace_version") not in (1, 2, 3) or params.get(
+    if params.get("brace_version") not in (1, 2, 3, 4) or params.get(
         "table_sha256"
     ) != _digest(design):
         raise ValueError(
@@ -117,6 +119,7 @@ def replay(design, params):
         params["transfers"],
         ends,
         legacy=params["brace_version"] == 1,
+        close_scaffolds=params["brace_version"] >= 4,
     )
     # Earlier histories recorded the literal name in the solved transform.
     if params["brace_version"] < 3:
@@ -136,6 +139,7 @@ def _solution(result, report):
             else {}
         ),
         nicks=report["nicks"],
+        **({"circular_scaffolds": report["circular_scaffolds"]} if report["circular_scaffolds"] else {}),
         case=report["case"],
         stock_bp=report["stock_bp"],
         transform=result.cluster_transforms[-1].model_dump(mode="json"),
@@ -154,7 +158,7 @@ def fit(design, body, seed, screen):
     params = dict(
         body.model_dump(mode="json", exclude={"preview_token"}),
         _proof_version=1,
-        brace_version=3,
+        brace_version=4,
         flexible_choices={},
         bridge_identity_seed=seed,
         table_sha256=_digest(design),

@@ -9,6 +9,16 @@ metadata:
 
 # Single-scaffold routing
 
+## Seamed Brace circles — 2026-12-15
+
+Seamed commands on Brace parts with extra miter ports use connection routing
+version 4. Versions 1–3 keep their original candidate graphs. When the usual
+14 bp HC or 16 bp square margin isolates a closed track, the router can add
+reciprocal seam candidates beyond the fitted intervals plus 3 bp. It uses
+authored connections and ordinary tracks so manual crossover edits do not
+hide a ring. End turns keep their full margins. Both 4×4 A examples and the
+edited HC example route to one strand. See `tests/test_circular_scaffolds.py`.
+
 ## Phase-Aware honeycomb T joins — 2026-12-15
 
 New Seamed commands on honeycomb designs with two miter ports on one

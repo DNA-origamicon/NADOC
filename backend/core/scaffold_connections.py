@@ -9,7 +9,7 @@ _version = ContextVar('scaffold_connection_routing', default=0)
 
 @contextmanager
 def connection_routing_version(version):
-    if type(version) is not int or version not in (0, 1, 2, 3):
+    if type(version) is not int or version not in (0, 1, 2, 3, 4):
         raise ValueError('Unsupported scaffold connection-routing version')
     token = _version.set(version)
     try:
@@ -19,11 +19,15 @@ def connection_routing_version(version):
 
 
 def enabled():
-    return _version.get() in (1, 2, 3)
+    return _version.get() in (1, 2, 3, 4)
 
 
 def protect_miter_ports():
-    return _version.get() in (2, 3)
+    return _version.get() in (2, 3, 4)
+
+
+def route_closed_tracks():
+    return _version.get() == 4
 
 
 def route_join_tracks():

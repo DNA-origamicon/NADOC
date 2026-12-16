@@ -112,7 +112,10 @@ function validateNativeComponent(value, scopedSamples) {
   }
   for (const strand of topology.strands) {
     shape(strand, ['id', 'domains', 'strand_type', 'sequence', 'color', 'is_reference',
+      ...(Object.hasOwn(strand, 'circular') ? ['circular'] : []),
       ...(Object.hasOwn(strand, 'loops') ? ['loops'] : [])])
+    if (Object.hasOwn(strand, 'circular') && (strand.circular !== true || strand.strand_type !== 'scaffold'))
+      fail('invalid scaffold closure')
     // Current native projections include the strand-loop inventory, including
     // an empty list on ordinary DNA. Older v2/v3 packets omit it. Nonempty
     // unpaired loops need their own complete nucleotide projection.

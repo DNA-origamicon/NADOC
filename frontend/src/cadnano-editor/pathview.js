@@ -1,3 +1,4 @@
+import { scaffoldClosures } from '../design/scaffold_closures.js'
 import { drawStrandLoops } from './strand_loop_glyph.js'
 import { createCanvasLayerCache } from './pathview/canvas_layer_cache.js'
 import { createTemperatureStyles } from './pathview/temperature_styles.js'
@@ -377,6 +378,7 @@ export function initPathview(canvasEl, containerEl, {
 
   // ── Design state ─────────────────────────────────────────────────────────────
   let _design  = null
+  let _closures = []
   let _helices = []
   // IDs of crossovers the backend left unligated to avoid circularizing a
   // strand. Painted with an amber ⚠ next to each arc. Set on every design
@@ -1631,7 +1633,7 @@ export function initPathview(canvasEl, containerEl, {
       return bucket
     }
     for (const strand of _design?.strands ?? []) {
-      if (!strand.domains.length) continue
+      if (strand.circular || !strand.domains.length) continue
       const first = strand.domains[0], last = strand.domains[strand.domains.length - 1]
       bucketFor(last.helix_id, last.direction).three.push(last.end_bp)
       bucketFor(first.helix_id, first.direction).five.push(first.start_bp)
@@ -2186,8 +2188,8 @@ export function initPathview(canvasEl, containerEl, {
         const dir     = dom.direction
         const fiveBp  = dir === 'FORWARD' ? lo : hi
         const threeBp = dir === 'FORWARD' ? hi : lo
-        const prev = di > 0     ? strand.domains[di - 1] : null
-        const next = di < n - 1 ? strand.domains[di + 1] : null
+        const prev = di > 0 || strand.circular ? strand.domains.at(di - 1) : null
+        const next = di < n - 1 || strand.circular ? strand.domains[(di + 1) % n] : null
         // Registered crossover: body stops at cell centre (visualises the gap at N|N+1).
         const xoverSlot5 = _components.isXoverSlot(dom.helix_id, fiveBp,  dir)
         const xoverSlot3 = _components.isXoverSlot(dom.helix_id, threeBp, dir)
@@ -2475,6 +2477,20 @@ export function initPathview(canvasEl, containerEl, {
     }
   }
 
+  function _drawLoopWarning(apexX, apexY, minPixels = 7) {
+    ctx.save()
+    ctx.shadowBlur = 0
+    ctx.fillStyle    = '#f5a623'   // amber — same as feature-log broken-delta marker
+    ctx.strokeStyle  = '#000'
+    ctx.lineWidth    = 0.5 / _zoom
+    ctx.font         = `bold ${Math.max(BP_W * 1.4, minPixels / _zoom)}px sans-serif`
+    ctx.textAlign    = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.strokeText('⚠', apexX, apexY)
+    ctx.fillText  ('⚠', apexX, apexY)
+    ctx.restore()
+  }
+
   function _drawCrossoverArcs() {
     _ensureStrandIndex()
     const hasXovers = _design?.crossovers?.length > 0
@@ -2544,17 +2560,7 @@ export function initPathview(canvasEl, containerEl, {
       if (_unligatedCrossoverIds.has(xo.id)) {
         const apexX = x + 0.5 * bowDir * bowAmt
         const apexY = midY
-        ctx.save()
-        ctx.shadowBlur = 0
-        ctx.fillStyle    = '#f5a623'   // amber — same as feature-log broken-delta marker
-        ctx.strokeStyle  = '#000'
-        ctx.lineWidth    = 0.5 / _zoom
-        ctx.font         = `bold ${Math.max(BP_W * 1.4, 7)}px sans-serif`
-        ctx.textAlign    = 'center'
-        ctx.textBaseline = 'middle'
-        ctx.strokeText('⚠', apexX, apexY)
-        ctx.fillText  ('⚠', apexX, apexY)
-        ctx.restore()
+        _drawLoopWarning(apexX, apexY)
       }
 
       // Extra-base tick marks — one bar per extra base, sampled evenly along
@@ -4156,6 +4162,14 @@ export function initPathview(canvasEl, containerEl, {
     if (_viewTools.loopSkips !== false) drawStrandLoops(ctx, _design, _rowMap, _bpCenterX, CELL_H, _zoom, _viewTools.referenceGeometry !== false)
     _drawOverhangNames()
     _drawQuadruplexMarkers()
+    if (_ghostPass === 0) {
+      for (const { helix, direction, from, to } of _closures) {
+        const row = _rowMap.get(helix)
+        if (!row) continue
+        const y = direction === 'FORWARD' ? row.fwdY : row.revY
+        _drawLoopWarning(_bpCenterX((from + to) / 2), y, 12)
+      }
+    }
   }
 
   let _drawFrame = null
@@ -5395,6 +5409,7 @@ export function initPathview(canvasEl, containerEl, {
         }
       }
       _design = design
+      _closures = scaffoldClosures(design)
       _selectedElements = new Set()   // clear selection on design change
       _featureLoopMarks = []
       _selectedHelices  = new Set()   // clear gutter-circle selection too

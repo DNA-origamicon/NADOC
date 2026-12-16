@@ -58,6 +58,8 @@ def build(kind, design, params):
         )
         if a is None or b is None:
             raise HTTPException(404, detail="Missing ligation strand")
+        if a.circular or b.circular:
+            raise HTTPException(409, detail="Nick the closed scaffold before connecting its ends.")
         if a.id == b.id:
             raise HTTPException(409, detail="Cannot ligate a strand to itself")
         ad, bd = a.domains[-1], b.domains[0]
@@ -115,6 +117,11 @@ def _desplice_forced(design, fl):
                 fl.five_prime_bp,
                 fl.five_prime_direction,
             ):
+                if strand.circular:
+                    from backend.core.lattice import open_circular_strand
+
+                    return open_circular_strand(
+                        design, strand, strand.domains[: index + 1], strand.domains[index + 1 :])
                 left = strand.model_copy(
                     update={"domains": list(strand.domains[: index + 1])}
                 )
@@ -213,8 +220,20 @@ def ligate(design, body):
                 f"direction={direction.value}."
             ),
         )
+    if strand_a.circular or strand_b.circular:
+        raise HTTPException(409, detail="A closed scaffold has no free ends. Nick it first.")
     if strand_b.id == strand_a.id:
-        raise HTTPException(409, detail="Cannot ligate a strand to itself.")
+        if not strand_a.is_scaffold or strand_a.is_reference:
+            raise HTTPException(409, detail="Cannot ligate a strand to itself.")
+        if any(ext.strand_id == strand_a.id for ext in design.extensions):
+            raise HTTPException(409, detail="Remove terminal extensions before closing the scaffold.")
+        closed = strand_a.model_copy(update={"circular": True})
+        try:
+            closed._validate_closure()
+        except ValueError as exc:
+            raise HTTPException(409, detail=str(exc)) from exc
+        return design.copy_with(strands=[
+            closed if s.id == closed.id else s for s in design.strands])
 
     # Merge the two touching domains into one, combine domain lists
     dom_a_last = strand_a.domains[-1]

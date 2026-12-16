@@ -54,3 +54,30 @@ requires matched ends. Repeated routing measures the window from structural
 ends, not previously extended scaffold caps. The Sweep/loadout regression is
 covered by `tests/test_scaffold_continuation_fallback.py` and
 `frontend/e2e/sweep_history.spec.js`.
+
+## Closed scaffolds
+
+An A-style Brace can close several paths at once. The Brace preview shows
+the count. After Apply, an amber ⚠ marks each circular scaffold at its
+sequence origin in the 3D viewport and the caDNAno path view. Markers can
+overlap when viewed along a lattice axis. Rotate the model or zoom in to
+inspect them. A staple that would close gets a nick at the brace midpoint.
+
+**AutoScaffold → Seamed** can incorporate a circle into the main route.
+If the usual miter clearance leaves a closed track disconnected, the router
+considers reciprocal crossover pairs closer to the corners, starting with
+the greatest available clearance. Both halves must clear the fitted ports
+by more than three bp. End turns keep the usual clearance. AutoScaffold may
+choose different sites from manual crossovers. A circle with no available
+connection stays intact and marked. AutoStaple preserves scaffold topology.
+
+To open a circle, use **Nick** on an ordinary backbone bond away from
+the junctions. This produces one linear strand. The sequence rotates to
+start at the new 5′ end and each base keeps its assignment. **Ligate** at
+the same nick closes the scaffold again.
+
+Native parts store an explicit `circular` flag on a closed scaffold. Its
+domain order gives the sequence origin. The last and first bases share
+an ordinary backbone bond on one helix. Adjacent ends on a linear strand
+remain a nick. Brace history versions 1–3 replay their original midpoint
+nicks. Version 4 records the closed scaffold IDs and staple nicks separately.

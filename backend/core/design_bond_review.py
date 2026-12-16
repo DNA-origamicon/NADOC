@@ -78,6 +78,8 @@ def _realized_edges(design):
     matched_records = set()
     edges = {}
     for path in paths.values():
+        if path[0].strand.circular:
+            path.append(path[0])
         for first, second in zip(path, path[1:]):
             extra = first if first.is_extra_base else second if second.is_extra_base else None
             if extra is not None:

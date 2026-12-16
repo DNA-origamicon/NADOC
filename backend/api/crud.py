@@ -3085,6 +3085,11 @@ def _desplice_strands_for_crossover(
                     continue
                 if d1.start_bp != index:
                     continue
+                if strand.circular:
+                    from backend.core.lattice import open_circular_strand
+
+                    return open_circular_strand(
+                        design, strand, strand.domains[: di + 1], strand.domains[di + 1 :])
                 part_a = strand.model_copy(
                     update={"domains": list(strand.domains[: di + 1])}
                 )
@@ -3140,7 +3145,7 @@ def _build_terminal_maps(design: "Design") -> tuple[dict, dict]:
     three_prime: dict[tuple[str, int, "Direction"], "Strand"] = {}
     five_prime: dict[tuple[str, int, "Direction"], "Strand"] = {}
     for s in design.strands:
-        if not s.domains:
+        if s.circular or not s.domains:
             continue
         ld = s.domains[-1]
         three_prime[(ld.helix_id, ld.end_bp, ld.direction)] = s
@@ -3158,8 +3163,8 @@ def _ligate_crossover(design: "Design", xover: "Crossover") -> tuple["Design", b
 
     Returns (design, ligated) where ligated is True iff a merge happened.
     Returns (design unchanged, False) when no matching pair is found OR when
-    both halves resolve to the same strand (would close a cycle — circular
-    strands aren't a first-class concept in the model). Callers can use the
+    both halves resolve to the same strand (a pending crossover is not
+    an explicit same-track scaffold closure). Callers can use the
     bool to surface a placement_warning.
     """
     from backend.core.lattice import _ligate

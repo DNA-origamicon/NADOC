@@ -1944,6 +1944,22 @@ def _find_strand_at(
     )
 
 
+def open_circular_strand(design, strand, left_domains, right_domains):
+    """One cut leaves a single molecule starting immediately after the cut."""
+    opened = strand.model_copy(update={
+        "circular": False,
+        "domains": _merge_adjacent_domains(right_domains + left_domains),
+    })
+    if strand.sequence is not None:
+        from backend.core.sequences import strand_sequence_length
+
+        # Carry each assigned base with its nucleotide, including loops and skips.
+        prefix = opened.model_copy(update={"domains": left_domains})
+        count = strand_sequence_length(design, prefix)
+        opened.sequence = strand.sequence[count:] + strand.sequence[:count]
+    return [opened if s.id == strand.id else s for s in design.strands]
+
+
 def make_nick(
     existing_design: Design,
     helix_id: str,
@@ -1979,6 +1995,10 @@ def make_nick(
     is_last_domain = domain_idx == len(strand.domains) - 1
     is_last_bp_of_dom = bp_index == domain.end_bp
 
+    if strand.circular and is_last_domain and is_last_bp_of_dom:
+        opened = strand.model_copy(update={"circular": False})
+        return existing_design.copy_with(strands=[
+            opened if s.id == strand.id else s for s in existing_design.strands])
     if is_last_domain and is_last_bp_of_dom:
         raise ValueError(
             f"bp_index={bp_index} is the 3′ terminus of the strand — cannot nick there."
@@ -2035,6 +2055,17 @@ def make_nick(
             )
         left_domains = list(strand.domains[:domain_idx]) + [left_dom]
         right_domains = [right_dom] + list(strand.domains[domain_idx + 1 :])
+
+    if strand.circular:
+        # One cut in a ring produces one linear molecule. Its sequence must
+        # follow the new origin, including insertions and skips.
+        if is_last_bp_of_dom:
+            raise ValueError("Nick the scaffold on an ordinary backbone bond, away from junctions.")
+        if any(loop.helix_id == helix_id and loop.bp_index == bp_index
+               and loop.direction == direction for loop in strand.loops):
+            raise ValueError("Cannot nick inside a loop attachment.")
+        return existing_design.copy_with(strands=open_circular_strand(
+            existing_design, strand, left_domains, right_domains))
 
     # ── Build new strands ──────────────────────────────────────────────────
     new_strand_left = strand.model_copy(deep=True)
@@ -2104,7 +2135,7 @@ def _find_strand_by_3prime(
 ) -> "Strand | None":  # type: ignore[name-defined]
     """Return the strand of the given type whose last domain ends at (helix_id, end_bp)."""
     for s in design.strands:
-        if s.strand_type != strand_type or not s.domains:
+        if s.circular or s.strand_type != strand_type or not s.domains:
             continue
         last = s.domains[-1]
         if last.helix_id == helix_id and last.end_bp == end_bp:
@@ -2120,7 +2151,7 @@ def _find_strand_by_5prime(
 ) -> "Strand | None":  # type: ignore[name-defined]
     """Return the strand of the given type whose first domain starts at (helix_id, start_bp)."""
     for s in design.strands:
-        if s.strand_type != strand_type or not s.domains:
+        if s.circular or s.strand_type != strand_type or not s.domains:
             continue
         first = s.domains[0]
         if first.helix_id == helix_id and first.start_bp == start_bp:
@@ -2130,6 +2161,8 @@ def _find_strand_by_5prime(
 
 def _ligate(design: Design, s1: "Strand", s2: "Strand") -> Design:  # type: ignore[name-defined]
     """Join s2's domains onto the 3' end of s1. Returns updated Design."""
+    if s1.circular or s2.circular:
+        raise ValueError("Nick the closed scaffold before ligating its ends.")
     new_domains = _merge_adjacent_domains(list(s1.domains) + list(s2.domains))
     updates = {"domains": new_domains, "loops": [*s1.loops, *s2.loops]}
     native_ids = {h.id for h in design.helices if h.native_residues}
@@ -5446,6 +5479,8 @@ def resize_strand_ends(design: Design, entries: list[dict], *, lineage=None, ref
 
     for entry in entries:
         strand = strands_by_id[entry["strand_id"]]
+        if strand.circular:
+            raise ValueError("Nick the closed scaffold before resizing its ends.")
         helix = helices_by_id[entry["helix_id"]]
         delta = int(entry["delta_bp"])
         end = entry["end"]  # '5p' or '3p'

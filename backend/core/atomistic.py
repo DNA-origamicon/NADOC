@@ -2574,6 +2574,7 @@ def build_atomistic_model(
         if _emit_strand_ids is not None and strand.id not in _emit_strand_ids:
             continue
         direction = None
+        first_p_serial = None
         prev_o3_serial: Optional[int] = None
         prev_nuc_key: Optional[tuple[str, int, str]] = None
         for domain in strand.domains:
@@ -2591,6 +2592,8 @@ def build_atomistic_model(
                 # Connect loop copies in the SAME 5′→3′ traversal order as placement.
                 for copy_k2 in _loop_copy_order(direction, _n_copies):
                     o3_serial, p_serial = bp_to_serials[(h_id, bp, dir_str, copy_k2)]
+                    if strand.circular and first_p_serial is None:
+                        first_p_serial = p_serial
                     if prev_o3_serial is not None and p_serial is not None:
                         # Skip direct bond if the previous nucleotide is the 3′
                         # junction of an extra-base crossover (handled separately).
@@ -2602,6 +2605,9 @@ def build_atomistic_model(
                             bonds.append((prev_o3_serial, p_serial))
                     prev_o3_serial = o3_serial
                     prev_nuc_key = (h_id, bp, dir_str)
+
+        if strand.circular and prev_o3_serial is not None and first_p_serial is not None:
+            bonds.append((prev_o3_serial, first_p_serial))
 
     def _bridge_atom_position(key, name):
         serials = bp_to_sugar_serials.get(key)

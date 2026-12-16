@@ -927,6 +927,9 @@ def topology_rows(design: Design) -> tuple[list[tuple[int, str, int, int]], int]
     strand_nuc_indices: list[int] = []
 
     def _thread(indices: list[int]) -> None:
+        if indices and cur_strand.circular:
+            three_prime_nbr[indices[-1]] = indices[0]
+            five_prime_nbr[indices[0]] = indices[-1]
         for k, idx in enumerate(indices):
             if k + 1 < len(indices):
                 three_prime_nbr[idx] = indices[k + 1]

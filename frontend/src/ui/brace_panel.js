@@ -1,3 +1,4 @@
+import { closureWarning } from './scaffold_closure.js'
 import { braceStyles, braceHosts, attachmentLocation } from './brace_styles.js'
 import { createToolPopup } from './tool_popup.js'
 import { joinFaceSteps } from './join_end_side_options.js'
@@ -503,8 +504,10 @@ export function initBraceTool({
           cells.length + ' sites',
           'Both joins pass 5′–3′',
           ...(residual.some(Boolean) ? ['Forced staple links ' + residual.join(' / ')] : []),
-          ...(nicks ? [nicks + ' midpoint nick' + (nicks === 1 ? '' : 's')] : []),
+          ...(nicks ? [nicks + ' staple midpoint nick' + (nicks === 1 ? '' : 's')] : []),
         ].join(' · ')
+        const warning = closureWarning(result.circular_scaffolds?.length)
+        if (warning) status.append(' · ', warning)
         watchPreview()
       } catch (e) {
         if (current() && version === epoch) {

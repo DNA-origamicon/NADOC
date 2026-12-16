@@ -269,8 +269,8 @@ def _strand_nucleotide_info(
                 info[key] = {
                     "strand_id": strand_id,
                     "strand_type": strand_type,
-                    "is_five_prime": key == five_prime_key,
-                    "is_three_prime": key == three_prime_key,
+                    "is_five_prime": not strand.circular and key == five_prime_key,
+                    "is_three_prime": not strand.circular and key == three_prime_key,
                     "domain_index": di,
                     "overhang_id": overhang_id,
                     "is_reference": reference,
@@ -871,8 +871,8 @@ def _emit_bridge_nucs(design: Design, nuc_info: dict, result: list[dict]) -> Non
                     {
                         "strand_id": strand.id,
                         "strand_type": strand.strand_type.value,
-                        "is_five_prime": key == five_prime_key,
-                        "is_three_prime": key == three_prime_key,
+                        "is_five_prime": not strand.circular and key == five_prime_key,
+                        "is_three_prime": not strand.circular and key == three_prime_key,
                         "domain_index": dom_idx,
                         "overhang_id": None,
                     },
