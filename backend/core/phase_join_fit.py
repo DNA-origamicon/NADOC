@@ -89,7 +89,9 @@ def _phase_candidates(e, angle, p, left, right, r, k):
     return keys, cand.reshape(depth, -1, 4)[np.arange(depth)[:, None], rank]
 
 
-def _shifted_search(e, angle, p, height, reg, limits, left, right, blocked=()):
+def _shifted_search(
+    e, angle, p, height, reg, limits, left, right, blocked=(), **projection
+):
     """Re-query phases near the hinge, then rank the registered cuts for both strands."""
     from backend.core.phase_join_retry import _port_distances
 
@@ -147,6 +149,7 @@ def _shifted_search(e, angle, p, height, reg, limits, left, right, blocked=()):
         np.array([limits[:2]]),
         np.array([height]),
         reg,
+        **projection,
     )
     # Leave advisory placements to the broad search if none are clear.
     if pick[0] < 0 or trace[0, pick[0]] != 4:
@@ -167,14 +170,15 @@ def solve(
     *,
     flank,
     retry=False,
-    hex_lane=None,
+    single_lane=None,
+    hc=False,
+    gap=0.0,
     layer=None,
     blocked=None,
     compact=False,
     expand_ports=False,
     recut=None,
 ):
-    hc = hex_lane is not None
     e = engine(True) if hc else engine()
     twist = 4 * np.pi / 21 if hc else _TWIST
     reg = np.array(
@@ -190,7 +194,9 @@ def solve(
         ]
     )
     heights = (
-        np.array([hex_lane[1]]) if hc else np.repeat(np.arange(depth) * m.PITCH, 2)
+        np.array([single_lane[1]])
+        if single_lane
+        else np.repeat(np.arange(depth) * m.PITCH, 2)
     )
 
     # Closest donor phases on each side of a paired cut, measured after registration.
@@ -201,11 +207,16 @@ def solve(
     delta = phase(reg[0]) - phase(reg[1])
     left = (phase(reg[0]) - phase(e.master)) / twist
     right = left - np.angle(np.exp(1j * delta)) / twist
+    # Measure both phases about their own axes before translating the stem
+    # into the common frame used for distance ranking and chemical closure.
+    projection = {"gap": gap} if gap else {}
+    if gap:
+        reg[1, ..., 0] += gap
     orders = []
     options = []
     slope = 1.0 if flank.angle == 90 else np.tan(np.deg2rad(flank.angle / 2))
-    for p in [hex_lane[0]] if hc else range(2):
-        r = ((heights if hc else heights[p::2]) + 1.0) * slope / m.RISE
+    for p in [single_lane[0]] if single_lane else range(2):
+        r = ((heights if single_lane else heights[p::2]) + 1.0) * slope / m.RISE
         k = np.rint(r).astype(int)
         donors, candidates = _phase_candidates(e, flank.angle, p, left, right, r, k)
         orders.append(donors)
@@ -217,8 +228,8 @@ def solve(
     selected = {}
     guards = []
     for i, height in enumerate(heights):
-        parity = hex_lane[0] if hc else i % 2
-        key = (side, layer if hc else i // 2, parity)
+        parity = single_lane[0] if single_lane else i % 2
+        key = (side, layer if single_lane else i // 2, parity)
         guard = () if blocked is None else blocked.get(key, ())
         guards.append(guard)
         if blocked is None:
@@ -249,7 +260,7 @@ def solve(
                         "No clear initial trim. Release to check alternate cuts."
                     )
                 ports = recovery[1][:, :2]
-            lookup = PairedLookup(e, flank.angle, height, parity, reg, limits)
+            lookup = PairedLookup(e, flank.angle, height, parity, reg, limits, gap=gap)
             selected[i] = _drag_fit(lookup, ports)
             continue
         if not len(options):
@@ -258,7 +269,7 @@ def solve(
         # its phase-ranked trim decision in place before independent fitting.
         if flank.angle >= 165 and not retry:
             continue
-        lookup = PairedLookup(e, flank.angle, height, parity, reg, limits)
+        lookup = PairedLookup(e, flank.angle, height, parity, reg, limits, gap=gap)
         f, h = map(int, cuts[i, options[0], :2])
         fit = lookup.solve(f, h, compact=False)
         if fit is not None:
@@ -279,11 +290,12 @@ def solve(
             np.tile(limits[:2], (len(pending), 1)),
             heights[pending],
             reg,
+            **projection,
         )
     if retry or flank.angle >= 165:
         # On the second pass retain every clean lane of the first pass.
         for row in pending[~(trace[pending] == 4).any(axis=1)]:
-            parity = hex_lane[0] if hc else row % 2
+            parity = single_lane[0] if single_lane else row % 2
             result = None
             if pick[row] < 0 and not retry:
                 continue
@@ -298,6 +310,7 @@ def solve(
                     left,
                     right,
                     guards[row],
+                    **projection,
                 )
             if result is None:
                 result = retry_lane(
@@ -308,6 +321,7 @@ def solve(
                     reg,
                     limits,
                     blocked=guards[row],
+                    **projection,
                 )
             if result is None:
                 continue
@@ -318,13 +332,13 @@ def solve(
                 trace[row, 0] = 4 if clear else 3
 
     def alternative(i, exclude=None):
-        parity = hex_lane[0] if hc else i % 2
+        parity = single_lane[0] if single_lane else i % 2
         options = retry_candidates(
             e, flank.angle, parity, heights[i], reg, limits, guards[i]
         )
         if options is None:
             return None
-        lookup = PairedLookup(e, flank.angle, heights[i], parity, reg, limits)
+        lookup = PairedLookup(e, flank.angle, heights[i], parity, reg, limits, gap=gap)
         seen = set()
         for row in options[1]:
             ports = tuple(map(int, row[:2]))
@@ -366,8 +380,10 @@ def solve(
         )
     if blocked is not None:
         for i, fit in enumerate(fits):
-            parity = hex_lane[0] if hc else i % 2
-            lookup = PairedLookup(e, flank.angle, heights[i], parity, reg, limits)
+            parity = single_lane[0] if single_lane else i % 2
+            lookup = PairedLookup(
+                e, flank.angle, heights[i], parity, reg, limits, gap=gap
+            )
             # Look for independent rescue at a fallback cut and refine only
             # after motion stops. Never lengthen a clear pair in refinement.
             if i not in selected and (trace[i, pick[i]] != 4 or flank.angle >= 165):
@@ -383,7 +399,9 @@ def solve(
                     fits[i] = shorter
     if recut:
         for i in range(len(heights)):
-            key = (side, layer, hex_lane[0]) if hc else (side, i // 2, i % 2)
+            key = (
+                (side, layer, single_lane[0]) if single_lane else (side, i // 2, i % 2)
+            )
             if key in recut:
                 found = alternative(i, recut[key])
                 if found is not None:

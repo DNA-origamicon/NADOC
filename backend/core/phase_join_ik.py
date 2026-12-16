@@ -82,6 +82,26 @@ def project(a, b, initial, obstacles, trial=0):
     return err, q, z
 
 
+def _skew_reach(tails, stem, plan, pivot):
+    """Bound all skew tail atoms along both bundles, including adjacent lanes."""
+    valid = f.library()[0][0] > 0
+    points = np.array([xyz[valid] for xyz, _ in tails.values()])
+    moving = np.array([hid in stem for hid, _, _ in tails])
+    points[~moving] -= plan.hinge
+    points[moving] = (
+        points[moving] - plan.center - [0, 0, pivot * m.RISE]
+    ) @ plan.rotation.T
+
+    # Include the native residue envelope, the ring detector neighborhood
+    # and both ends of a bond at the edge of the interval.
+    def span(projection):
+        return 1 + int(
+            np.ceil((np.max(abs(projection)) + m.PITCH + f.SEARCH_NM) / m.RISE)
+        )
+
+    return span(points[..., 2]), span(points @ plan.rotation[:, 2])
+
+
 def surroundings(design, plan, *, include_tails=False):
     """Native contacts in the crossbar frame, including the two already fitted flanks."""
     from backend.core.phase_join import stem_pivot
@@ -112,6 +132,13 @@ def surroundings(design, plan, *, include_tails=False):
                 port_reach[hid] = max(port_reach.get(hid, 0), abs(bp - center))
     tails = m.tail_sites(design)
     if include_tails:
+        if plan.azimuth and tails:
+            # The neighboring duplex may continue past its own fitted tail
+            # and still meet a laterally displaced tail on another lane.
+            host_span, stem_span = _skew_reach(tails, stem, plan, pivot)
+            for hid in plan.host.helix_ids + plan.stem.helix_ids:
+                span = stem_span if hid in stem else host_span
+                port_reach[hid] = max(port_reach.get(hid, 0), span)
         for hid, bp, _ in tails:
             center = pivot if hid in stem else int(round(plan.hinge[2] / m.RISE))
             port_reach[hid] = max(port_reach.get(hid, 0), abs(bp - center) + 6)

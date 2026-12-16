@@ -668,6 +668,13 @@ it('defaults Phase-Aware Join to full depth and applies the revised residual pre
   expect(api.previewClusterJoin).toHaveBeenCalledTimes(1)
   expect(document.querySelector('#join-intersection-angle').disabled).toBe(false)
   expect(document.querySelector('[data-arrangement-row]')).toBeNull()
+  const azimuth = document.querySelector('#join-azimuth')
+  azimuth.value = '181'
+  azimuth.dispatchEvent(new Event('input'))
+  await vi.advanceTimersByTimeAsync(150)
+  expect(api.previewClusterJoin).toHaveBeenCalledTimes(1)
+  azimuth.value = '-12.875'
+  azimuth.dispatchEvent(new Event('input'))
   tool.testApi.updateParameters({ attachment_bp: 65, corner_depth: 2, intersection_angle_deg:104.73 })
   expect(document.querySelector('[data-join-apply]').disabled).toBe(true)
   await vi.advanceTimersByTimeAsync(150)
@@ -689,7 +696,7 @@ it('defaults Phase-Aware Join to full depth and applies the revised residual pre
     await vi.advanceTimersByTimeAsync(1)
     expect(refresh).not.toHaveBeenCalled()
   } finally { sync.dispose() }
-  expect(api.applyClusterJoin).toHaveBeenCalledWith({ ...expected, attachment_bp: 65, corner_depth: 2, intersection_angle_deg:104.73, preview_token: 'token-1' })
+  expect(api.applyClusterJoin).toHaveBeenCalledWith({ ...expected, attachment_bp: 65, corner_depth: 2, intersection_angle_deg:104.73, azimuth_deg:-12.875, preview_token: 'token-1' })
 })
 
 it('tracks the selected side-face pivot and removes it when picks are reset', async () => {

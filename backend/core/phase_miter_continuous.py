@@ -26,7 +26,7 @@ def _kernel(paired=False):
     path = Path(__file__).with_name("_phase_miter_continuous.so")
     try:
         lib = ct.CDLL(str(path)) if path.exists() else None
-        if lib is None or (paired and not hasattr(lib, "nadoc_join_features")):
+        if lib is None or (paired and not hasattr(lib, "nadoc_join_offset_solos")):
             with tempfile.TemporaryDirectory(prefix="nadoc-continuous-") as tmp:
                 candidate = Path(tmp) / path.name
                 source = (
@@ -58,6 +58,9 @@ def _kernel(paired=False):
         ct.c_void_p
     ] * 13
     fn.restype = ct.c_int
+    if paired:
+        lib.nadoc_offset_paired_miter.argtypes = [ct.c_double, *fn.argtypes]
+        lib.nadoc_offset_paired_miter.restype = ct.c_int
     return fn, lib
 
 
@@ -146,7 +149,9 @@ class Continuous(Index):
         self.fn, self.native = _kernel(paired)
         self.paired = paired
 
-    def project(self, angle, offset, order, cuts, available, heights, registered):
+    def project(
+        self, angle, offset, order, cuts, available, heights, registered, *, gap=0.0
+    ):
         # A duplex port must survive on each arm. Filter candidates before solving,
         # so shorter arms can use another fit for the same turn.
         cuts[np.any(cuts[:, :, :2] > available[:, None, :], axis=2), :2] = 0
@@ -174,9 +179,18 @@ class Continuous(Index):
         ]
         if not all(v.flags.c_contiguous for v in args):
             raise ValueError("Non-contiguous miter data.")
-        status = self.fn(
-            lanes, self.period, offset, angle, count, *[x.ctypes.data for x in args]
+        inputs = (
+            lanes,
+            self.period,
+            offset,
+            angle,
+            count,
+            *(x.ctypes.data for x in args),
         )
+        if gap and self.paired:
+            status = self.native.nadoc_offset_paired_miter(gap, *inputs)
+        else:
+            status = self.fn(*inputs)
         if status < 0:
             raise ValueError("Invalid donor table index.")
         return trace, pick, q

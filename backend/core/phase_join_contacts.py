@@ -132,7 +132,7 @@ def seam_findings(design, plan):
     axes = {h.id: h for h in design.helices}
     owner = np.full(len(x), -1)
     keys = []
-    for h, stem, side, layer, _ in plan.pairs:
+    for slot, (h, stem, side, layer, _) in enumerate(plan.pairs):
         parity = sum(h.grid_pos) % 2 ^ int(side < 0)
         for hid in (h.id, stem.id):
             lane = next(
@@ -149,7 +149,10 @@ def seam_findings(design, plan):
                 tag = hid, lane.paired.root_bp + j * step, direction
                 owner[site[tag]] = len(keys)
         keys.append(
-            ((side, layer, parity), (lane.transfer.fixed, lane.transfer.moving))
+            (
+                (side, slot if plan.azimuth else layer, parity),
+                (lane.transfer.fixed, lane.transfer.moving),
+            )
         )
 
     # InsertScreen expects a fixed prefix. Remap both ends of every edge

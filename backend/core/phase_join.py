@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 from typing import Literal
 from backend.core.phase_join_hex import HexSection, lane_keys
+from backend.core import phase_join_azimuth
 
 import numpy as np
 from backend.core.phase_join_angle import Beam
@@ -25,6 +26,9 @@ class PhaseJoinRequest(BaseModel):
     corner_depth: StrictInt | float = Field(ge=0.5, multiple_of=0.5)
     quarter_turns: StrictInt | None = Field(default=None, ge=0, le=3)
     intersection_angle_deg: StrictInt | float = Field(ge=5, le=175)
+    azimuth_deg: float = Field(
+        default=0.0, allow_inf_nan=False, ge=-180, le=180, exclude_if=lambda v: v == 0
+    )
     expected_design_id: str
     expected_revision: StrictInt
     # A transient drag is never an authoring parameter or an Apply credential.
@@ -55,6 +59,7 @@ class Registration:
     width: int
     shift: float
     beam: Beam
+    azimuth: float = 0.0
     retry: bool = False
     hex_section: HexSection | None = None
     blocked: dict | None = None
@@ -66,6 +71,9 @@ class Registration:
     extend_closure: bool = False
     return_sites: tuple[tuple[int, int], ...] = ()
     minimax: bool = False
+    # Continuous shift in the rotated bend frame, separate from the
+    # discrete registration on the selected lattice face.
+    lateral_offset_nm: float = 0.0
 
 
 def _section(design, cluster, by_id):
@@ -119,6 +127,13 @@ def _section(design, cluster, by_id):
 
 
 def registration(design, body):
+    plan = _face_registration(design, body)
+    if body.azimuth_deg:
+        return phase_join_azimuth.turn(plan, body.azimuth_deg)
+    return plan
+
+
+def _face_registration(design, body):
     if (
         design.lattice_type not in (LatticeType.SQUARE, LatticeType.HONEYCOMB)
         or len(design.cluster_transforms) != 2
@@ -287,10 +302,8 @@ def placements(plan, bp):
     from backend.core.phase_join_fit import solve
     from backend.core.phase_join_sections import HostArmTooShort
 
-    if plan.hex_section:
-        from backend.core.phase_join_hex import placements as hex_placements
-
-        return hex_placements(plan, bp)
+    if plan.azimuth or plan.hex_section:
+        return phase_join_azimuth.placements(plan, bp)
     records = []
     # The native projection kernel performs the complementary turn. Supply
     # the unbent stem basis so the oblique tilt is applied exactly once.
@@ -300,7 +313,9 @@ def placements(plan, bp):
         pivot = plan.pivot + flank.stem
         available = (bp if side == 1 else plan.length - 1 - bp) - flank.host - 1
         if available < 1:
-            raise HostArmTooShort("Insufficient arm length for the selected beam angle.")
+            raise HostArmTooShort(
+                "Insufficient arm length for the selected beam angle."
+            )
         if plan.stem_length - 2 - pivot < 1:
             raise ValueError("Insufficient arm length for the selected beam angle.")
         hframe = np.column_stack((side * plan.lateral, plan.normal, side * FORWARD))
@@ -468,9 +483,13 @@ def construct(
 
     plan = plan or registration(design, body)
     hx = plan.hex_section
-    slots = {k: i for i, k in enumerate(lane_keys(hx))} if hx else None
-    if len(records) != (len(slots) if hx else 4 * plan.depth):
-        raise ValueError("Both corners need two polarities per selected layer.")
+    expected = (
+        len(plan.pairs)
+        if plan.azimuth
+        else (len(lane_keys(hx)) if hx else 4 * plan.depth)
+    )
+    if len(records) != expected:
+        raise ValueError("Incomplete paired transfers for the selected Join.")
     if any(f.direction_deg for f in records):
         raise ValueError("Unexpected independent rotation on a paired T.")
     stem, delta = _pose(plan)
@@ -485,13 +504,8 @@ def construct(
     cuts = []
     bridges = []
     bp = body.attachment_bp
-    for h, s, side, depth, w in plan.pairs:
-        parity = sum(h.grid_pos) % 2 ^ int(side < 0)
-        fit = records[
-            slots[side, depth, parity]
-            if hx
-            else 2 * plan.depth * int(side < 0) + 2 * depth + parity
-        ]
+    for (h, s, side, depth, w), parity, port in phase_join_azimuth.ports(plan, bp):
+        fit = records[port.slot]
         if fit.donor % 2 != parity:
             raise ValueError("Miter donor polarity mismatch.")
         identity = uuid5(NAMESPACE_URL, f"phase-join/{seed}/{h.id}/{s.id}")
@@ -501,7 +515,7 @@ def construct(
             host_id = str(uuid5(identity, "arm"))
             added[host_id] = h.id
         changed.update([h.id, s.id])
-        flank = hx.flank(plan.beam, side, depth) if hx else plan.beam.flank(side)
+        flank = port.flank
         roots = (
             bp - side * (flank.host + fit.fixed),
             stem_pivot(plan) + plan.stem_sign * (flank.stem + fit.moving),
@@ -608,11 +622,13 @@ def construct(
         donor_world_delta=delta,
         roll_deg=plan.roll,
         lateral_shift=plan.shift,
+        lateral_offset_nm=plan.lateral_offset_nm,
         donor_helix_ids=stem.helix_ids,
         connection_count=len(bridges),
         stem_returns=len(result.crossovers),
         residual_staples=len(result.forced_ligations),
         attachment_bp=bp,
         intersection_angle_deg=plan.beam.angle,
+        azimuth_deg=plan.azimuth,
         corner_depth=plan.depth,
     )

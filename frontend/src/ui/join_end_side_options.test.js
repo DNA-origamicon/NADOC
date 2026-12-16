@@ -66,16 +66,21 @@ it('bounds both crossbar arms and shifts the usable slider sector when the pivot
   const stem = {cluster_id:'s',min_bp:0,max_bp:688,display_frame:{
     axis:[0,0,1],row:[0,1,0],axes:[{start:[0,0,0]},{start:[15.75,15.75,0]}]}}
   const slider = options.root.querySelector('#join-angle-slider')
-  function render(bp) {
+  function render(bp, azimuth_deg = 0) {
     options.render({method:'phase_join',faceStage:'review',faceCatalog:[host,stem],
       first:{cluster_id:'h', face_id:'row+'},second:{cluster_id:'s', face_id:'start'},
-      params:{phaseAware:true,attachment_bp:bp,corner_depth:1,quarter_turns:0,intersection_angle_deg:90}})
+      params:{phaseAware:true,attachment_bp:bp,corner_depth:1,quarter_turns:0,intersection_angle_deg:90,azimuth_deg}})
     return [Number(slider.min),Number(slider.max),parseFloat(slider.parentElement.style.getPropertyValue('--valid-offset'))]
   }
   const [lo,hi,offset] = render(28)
   expect(lo).toBeGreaterThan(60)
   expect(hi).toBeGreaterThan(120)
   expect(offset).toBeGreaterThan(0)
+  // The face-aligned arm bound does not apply to a turned beam.
+  for (const azimuth of [-180, 180]) {
+    expect(render(28, azimuth).slice(0, 2)).toEqual([5, 175])
+    expect(options.root.querySelector('#join-azimuth').getAttribute('aria-invalid')).toBe('false')
+  }
   const [left,right,reverse] = render(100)
   expect(left).toBeCloseTo(180-hi)
   expect(right).toBeCloseTo(180-lo)
@@ -106,4 +111,29 @@ it('uses quarter turns and auto roll for honeycomb',()=>{
   expect(options.root.querySelector('[data-rotation-help]').textContent).toContain('same polarity')
   options.root.querySelector('[data-turn="2"]').click()
   expect(onParameters).toHaveBeenCalledWith({quarter_turns:2,autoRoll:false})
+})
+
+it('keeps signed, fractional azimuth separate from the beam angle and roll', () => {
+  const onParameters = vi.fn()
+  const options = createEndSideOptions({onParameters})
+  const state = {method:'phase_join', faceStage:'review', faceCatalog:[], second:{face_id:'end'}}
+  options.render({...state, params:{intersection_angle_deg:90, azimuth_deg:-12.375}})
+  const slider = options.root.querySelector('#join-azimuth-slider')
+  const number = options.root.querySelector('#join-azimuth')
+  expect(number.value).toBe('-12.375')
+  number.value = '19.735'
+  number.dispatchEvent(new Event('input'))
+  expect(onParameters).toHaveBeenLastCalledWith({azimuth_deg:19.735})
+  slider.value = '-26.5'
+  slider.dispatchEvent(new Event('input'))
+  expect(onParameters).toHaveBeenLastCalledWith({azimuth_deg:-26.5}, 'drag')
+  slider.dispatchEvent(new Event('change'))
+  expect(onParameters).toHaveBeenLastCalledWith({azimuth_deg:-26.5}, 'release')
+  expect(number.value).toBe('-26.5')
+  number.value = ''
+  number.dispatchEvent(new Event('input'))
+  expect(number.getAttribute('aria-invalid')).toBe('true')
+  options.render({...state, applying:true, params:{}})
+  expect(slider.disabled && number.disabled).toBe(true)
+  expect(number.value).toBe('0')
 })

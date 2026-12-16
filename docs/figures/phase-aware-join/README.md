@@ -15,11 +15,12 @@ Open the HTML file locally to change the example. These diagrams describe ideal 
 | Term | Meaning |
 |---|---|
 | **Crossbar** | Fixed bundle, called the **Side cluster** in Join. Increasing base-pair index defines its forward direction **x**. |
-| **Side face** | Selected lateral face of the crossbar. Its outward normal **n** points toward the stem. The join plane contains **x** and **n**. |
+| **Side face** | Selected lateral face of the crossbar. Its outward normal **n** defines zero azimuth. The figures show this setting. |
 | **Stem** | Moving bundle, called the **End cluster**. Its selected **end face** can be its start or its end. **s** points away from the junction along the stem in either case. |
 | **Attachment** (b₀) | User-selected bp station on the crossbar. **O** is the point at that station on the centerline of the side face. The selected stem end is initially centered there. |
 | **Left / right** | The arms extending toward decreasing / increasing crossbar bp, respectively. The left arm approaches along **+x** and the right along **−x**. These names follow the arms as the camera moves, even if an oblique angle places both anchors on the same side of O. |
-| **Beam angle** β | Angle from **+x** toward **n** to reach **s**. At 90° the stem is normal to the face. |
+| **[Azimuth](../../phase_join_residual.md#azimuth-around-the-crossbar)** | Right-handed turn of the join plane about **+x** through the registered face pivot. The selected ports stay fixed. |
+| **Beam angle** β | Angle from **+x** to **s** in the rotated plane. At 90° and zero azimuth the stem is normal to the face. |
 | **Roll** ρ | Rotation of the stem section around its oriented native axis after aiming the stem. It changes which helices lie on each flank. Record the selected end with the roll. |
 | **Axial slide** | A translation of the stem along **s** after initial alignment. Define a positive slide as moving away from O. It changes the available terminal bp and phase on both sides together. |
 | **Width** | Direction perpendicular to the join plane. Panel A shows one section at a single width position. Panel B shows the full cross-sections. |

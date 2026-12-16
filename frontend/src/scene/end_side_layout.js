@@ -10,11 +10,18 @@ function layers(axes, direction) {
   return groups
 }
 
-// Fixed point O of the beam angle, on the selected side face. The two
-// miter hinges move relative to this point as depth or angle changes.
-export function joinPivot(host, side, bp) {
+// Discrete columns move along the original face. The settled continuous
+// registration moves in the rotated lateral direction, already in nm.
+export function joinPivot(host, side, bp, shift = 0, azimuth = 0, offsetNm = 0) {
   const { axis, rise } = host.display_frame
-  return vec(side.center).addScaledVector(vec(axis), rise * (bp - (host.min_bp + host.max_bp) / 2))
+  const u = vec(axis)
+  const pivot = vec(side.center).addScaledVector(u, rise * (bp - (host.min_bp + host.max_bp) / 2))
+  if (shift || offsetNm) {
+    const lateral = vec(side.normal).cross(u)
+    pivot.addScaledVector(lateral, (host.lattice_type === 'HONEYCOMB' ? 1 : 2.25) * shift)
+    pivot.addScaledVector(lateral.applyAxisAngle(u, azimuth * Math.PI / 180), offsetNm)
+  }
+  return pivot
 }
 
 /** Shared selected-pose alignment for the display and direction precheck. */
@@ -25,7 +32,9 @@ export function endSidePose({catalog, first, second, params}) {
   const side = host.faces.find(f => f.id === first.face_id), end = stem.faces.find(f => f.id === second.face_id)
   if (!side || !end) return null
   const angle=(params.intersection_angle_deg ?? 90)*Math.PI/180
-  const u = vec(host.display_frame.axis), away=u.clone().multiplyScalar(Math.cos(angle)).addScaledVector(vec(side.normal),Math.sin(angle))
+  const u = vec(host.display_frame.axis)
+  const normal = vec(side.normal).applyAxisAngle(u, (params.azimuth_deg ?? 0) * Math.PI / 180)
+  const away = u.clone().multiplyScalar(Math.cos(angle)).addScaledVector(normal,Math.sin(angle))
   const v=away.clone().negate(), cosine=u.dot(v), sine=new THREE.Vector3().crossVectors(u,v).length()
   const hn=v.clone().addScaledVector(u,-cosine).divideScalar(sine), sn=u.clone().addScaledVector(v,-cosine).divideScalar(sine)
   const w = new THREE.Vector3().crossVectors(u,v).normalize()
@@ -35,8 +44,7 @@ export function endSidePose({catalog, first, second, params}) {
   const source = new THREE.Matrix4().makeBasis(sourceRow,new THREE.Vector3().crossVectors(sourceAxis,sourceRow),sourceAxis)
   const rotation = new THREE.Matrix4().makeRotationAxis(targetAxis,(params.rotation_deg ?? params.quarter_turns*90)*Math.PI/180)
     .multiply(new THREE.Matrix4().makeBasis(transverse,new THREE.Vector3().crossVectors(targetAxis,transverse),targetAxis)).multiply(source.transpose())
-  const target = joinPivot(host, side, params.attachment_bp)
-  if (params.lateralShift) target.addScaledVector(w, (host.lattice_type === 'HONEYCOMB' ? 1 : 2.25) * params.lateralShift)
+  const target = joinPivot(host, side, params.attachment_bp, params.lateralShift)
   const translation = target.sub(vec(end.center).applyMatrix4(rotation))
   const convert = (a, moving) => ({id:a.helix_id, scaffoldDirection:a.scaffold_direction, start: moving ? vec(a.start).applyMatrix4(rotation).add(translation) : vec(a.start), end:moving ? vec(a.end).applyMatrix4(rotation).add(translation) : vec(a.end)})
   const hs=host.display_frame.axes.map(a=>convert(a,false)), ss=stem.display_frame.axes.map(a=>convert(a,true))

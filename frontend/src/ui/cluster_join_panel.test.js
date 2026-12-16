@@ -67,6 +67,17 @@ it('offers only Phase-Aware and Attachment-Site Join', () => {
   expect(onParameters).toHaveBeenLastCalledWith(expect.objectContaining({ corner_depth: 1 }))
 })
 
+it('reports the signed lateral adjustment only on a shifted Join', () => {
+  panel = createClusterJoinPanel()
+  const render = offset => panel.render({method:'phase_join', params:{phaseAware:true, corner_depth:2},
+    preview:{valid:true, roll_deg:0, lateral_offset_nm:offset, cuts:[]}})
+  render(-.7143)
+  const status = panel.panel.querySelector('[data-join-status]')
+  expect(status.textContent).toContain('Lateral shift -0.714 nm')
+  render(0)
+  expect(status.textContent).not.toContain('Lateral shift')
+})
+
 it('keeps honeycomb depth guidance in tooltips and returns to whole steps for square',()=>{
   panel=createClusterJoinPanel()
   panel.render({method:'phase_join',faceCatalog:[{cluster_id:'h',lattice_type:'HONEYCOMB',depth_step:.5,faces:[]}],

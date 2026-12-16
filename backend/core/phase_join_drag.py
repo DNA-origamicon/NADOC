@@ -3,7 +3,8 @@
 import numpy as np
 from scipy.spatial.transform import Rotation
 
-from backend.core.phase_join import FORWARD, stem_pivot, lane_keys
+from backend.core.phase_join import FORWARD, stem_pivot
+from backend.core.phase_join_azimuth import ports
 from backend.core.phase_join_fit import chains, ProvisionalCut
 from backend.core.phase_miter import RISE
 
@@ -28,16 +29,9 @@ def drag_paths(design, plan, bp, records):
     cylinders = []
     tails = []
     hx = plan.hex_section
-    slots = {key: i for i, key in enumerate(lane_keys(hx))} if hx else None
-    for h, s, side, layer, _ in plan.pairs:
-        parity = sum(h.grid_pos) % 2 ^ int(side < 0)
-        slot = (
-            slots[side, layer, parity]
-            if hx
-            else 2 * plan.depth * int(side < 0) + 2 * layer + parity
-        )
-        tr = records[slot]
-        flank = hx.flank(plan.beam, side, layer) if hx else plan.beam.flank(side)
+    for (h, s, side, _, _), _, port in ports(plan, bp):
+        tr = records[port.slot]
+        flank = port.flank
         f = bp - side * (flank.host + tr.fixed)
         t = stem_pivot(plan) + plan.stem_sign * (flank.stem + tr.moving)
         for axis, moving, direction, root in (

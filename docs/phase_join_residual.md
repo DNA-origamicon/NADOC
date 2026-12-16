@@ -36,6 +36,60 @@ Two complete 8 × 8 square sections give these counts.
 | 3 | 48 | 40 | 16 | 8 |
 | 4 | 64 | 32 | 0 | 0 |
 
+## Azimuth around the crossbar
+
+**Azimuth** turns the stem about a line through the registered face pivot
+parallel to the forward crossbar axis. Set 0° to follow the selected face.
+Positive angles follow the right-hand rule about increasing crossbar bp.
+The slider covers −180° to 180° in 0.1° steps. The number field accepts
+finer values. The face, depth, and stem roll still select the directed
+pairs. Select another side face to change those attachments.
+
+At fixed beam angle β, rotate the face normal **n** by the azimuth to
+obtain **n′**. The outgoing stem points along
+**n′** sin β + **z** cos β, where **z** is the forward crossbar axis.
+For each pair let **d** run from the crossbar axis at the attachment bp
+to the stem axis at the pivot station. Travel along the stem by
+t = −(**d** · **n′**) / sin β. The corresponding crossbar displacement
+is **d** · **z** + t cos β. The remaining separation lies along
+**n′** × **z**. Its sign in the lookup frame reverses on the opposite flank.
+
+The two duplex phases are measured about their own axes. The paired lookup
+uses the registered cut stations and phases, then fits the bridges with
+the signed separation and checks containment against the corresponding
+half-cylinder on each side. At nonzero azimuth every pair has its own
+recorded transfer, including pairs of equal layer and polarity. Replaying
+the Join uses the stored cuts and torsions and checks both attachments.
+Zero retains the original layer-based lookup and feature format.
+
+### Automatic lateral registration
+
+On release, Join first tries the requested pose at the original pivot. If
+a nonzero-azimuth join cannot close or still has seam contacts after local
+refinement, Join can slide the stem along **n′** × **z**. The panel shows
+the signed shift in nm and the marker follows the shifted pivot. The beam
+angle, azimuth, attachment bp, depth, roll and directed lattice pairs stay
+fixed. The moving preview uses the original registration.
+
+In a common lateral direction, let the smallest and largest signed axis
+gaps be *a* and *b*. Moving by −(*a* + *b*) / 2 minimizes the largest
+absolute gap. Join tries that shift and then either side at 0.15 nm.
+If a bridge closes with contacts, Join probes smaller displacements around
+the closed fit. Each trial repeats the clearance and phase checks. Only a
+closed fit that clears the seam screen can replace the original result.
+If none qualifies, the original error or advisory result remains.
+
+The continuous registration is separate from the occupied column selected
+on the original face. Shifted features record `lateral_offset_nm` along
+with the chosen cuts and transfers. Apply and history replay restore that
+exact registration without running the fallback again.
+
+The angular controls describe the requested pose. For a skew Join, the
+beam slider shows the nominal 5°–175° interval and the solver checks stock
+at the individual projected stations. Some angles cannot close for a given
+footprint. Try a smaller azimuth or another face if the fit fails. A
+successful preview still requires checking contacts after Apply.
+
 ## Helix identity in caDNAno
 
 Join keeps the original helix labels, order and bp coordinates. Both sides
@@ -159,7 +213,7 @@ lookup seeds the inverse kinematics. A bridge must close on its actual
 duplex ports before Apply. No interpolation between solved angles is used.
 
 The two turns each require at least 5°, giving a nominal beam interval
-of 5°–175°. The slider bounds the two ends independently. Its red zones
+of 5°–175°. At zero azimuth the slider bounds the two ends independently. Its red zones
 exclude angles that lack material on either crossbar arm or the stem, or
 that would leave a residual axis without a legal return partner. An angle
 inside the interval still requires complete matching and chemical closure.
@@ -264,8 +318,8 @@ them without fitting again. Versions 1–3 retain their original registration.
 
 ## Completing the scaffold
 
-Apply records one Join operation including the exact beam angle, resolved
-roll and lateral shift. Run **Seamed AutoScaffold** separately to
+Apply records one Join operation including the exact beam angle, azimuth,
+resolved roll, face registration and any lateral offset. Run **Seamed AutoScaffold** separately to
 connect the remaining paths. The router preserves the stem returns and keeps
 new crossovers out of the 16 bp interval on each side of each through-staple
 port. It joins two-track loops through reciprocal seams, traces the resulting

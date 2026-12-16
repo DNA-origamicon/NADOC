@@ -12,13 +12,13 @@ static void arms(Trial &t, int p, int period, Pose pose, int fixed, int moving, 
                     t.arm[role][s][k][z] = pose.put(v[z], bp, s);
             }
 }
-extern "C" int nadoc_join_solos(int n, int role, int period, int fixed, int moving, int wf, int wm,
-                                double angle, double height, const int64_t *ids, const int64_t *cuts,
+extern "C" int nadoc_join_offset_solos(int n, int role, int period, int fixed, int moving, int wf, int wm,
+                                double angle, double height, double lateral, const int64_t *ids, const int64_t *cuts,
                                 const V *master, const V *body, const int64_t *idx,
                                 const double *torsions, const double *radii, const V *reg, double *q,
                                 int *trace, double *rad, V *out) {
     const double a = angle * pi_rad / 180.;
-    Pose pose = {cos(a / 2), sin(a / 2), cos(a), sin(a), height * tan(a / 2) / .334};
+    Pose pose = {cos(a / 2), sin(a / 2), cos(a), sin(a), height * tan(a / 2) / .334, lateral};
     int lengths[] = {wf, wm};
     Trial t;
     int par = ids[0] % 2, d = role ^ par;

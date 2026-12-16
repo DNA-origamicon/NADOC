@@ -35,7 +35,7 @@ def _library(engine):
     api = SimpleNamespace(
         features=bind("features", 2, 0, 6),
         scores=bind("scores", 5, 2, 4),
-        solos=bind("solos", 7, 2, 12, ct.c_int),
+        solos=bind("offset_solos", 7, 3, 12, ct.c_int),
         pairs=bind("pairs", 7, 2, 5, ct.c_int, (ct.c_int,)),
         gaps=bind("gaps", 8, 2, 5, ct.c_int),
         combine=bind("combine", 1, 0, 4),
@@ -59,7 +59,7 @@ def _library(engine):
 
 
 class PairedLookup:
-    def __init__(self, engine, angle, height, parity, reg, limits):
+    def __init__(self, engine, angle, height, parity, reg, limits, *, gap=0.0):
         self.engine = engine
         self.bank = engine.bank.cuts.reshape(-1, 4)
         self.api, self.features, joint = _library(engine)
@@ -67,6 +67,7 @@ class PairedLookup:
         self.p = parity
         self.sizes = self.bank[parity::2, 2:]
         self.reg = reg
+        self.lateral_gap = gap
         self.pose = (angle, height)
         self.limits = limits
 
@@ -108,6 +109,7 @@ class PairedLookup:
             role,
             e.period,
             *window,
+            self.lateral_gap,
             *_addresses(
                 ids,
                 self.bank,

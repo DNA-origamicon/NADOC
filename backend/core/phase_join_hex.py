@@ -10,7 +10,7 @@ import numpy as np
 from backend.core.constants import HONEYCOMB_LATTICE_RADIUS as R
 from backend.core.lattice import honeycomb_position
 from backend.core.phase_join_angle import Beam, Flank, RISE
-from backend.core.phase_join_sections import DirectionConflict, HostArmTooShort
+from backend.core.phase_join_sections import DirectionConflict
 from backend.core.join_honeycomb import slice_count
 
 Z = np.array([0.0, 0.0, 1.0])
@@ -271,44 +271,3 @@ def lane_keys(item):
             for h, s, side, i, w in item.pairs
         )
     )
-
-
-def placements(plan, bp):
-    from backend.core.phase_join import stem_pivot
-    from backend.core.phase_join_fit import solve
-
-    item = plan.hex_section
-    result = []
-    for side, layer, p in lane_keys(item):
-        flank = item.flank(plan.beam, side, layer)
-        pivot = plan.pivot + flank.stem
-        avail = (bp if side == 1 else plan.length - 1 - bp) - flank.host - 1
-        if avail < 1:
-            raise HostArmTooShort("Insufficient arm length for this honeycomb attachment.")
-        if plan.stem_length - 2 - pivot < 1:
-            raise ValueError("Insufficient arm length for this honeycomb attachment.")
-        hframe = np.column_stack((side * plan.lateral, plan.normal, side * Z))
-        sframe = item.rotation.T @ np.column_stack(
-            (side * plan.lateral, -side * Z, plan.normal)
-        )
-        result.extend(
-            solve(
-                side,
-                bp - side * flank.host,
-                stem_pivot(plan) + plan.stem_sign * flank.stem,
-                plan.stem_sign,
-                hframe,
-                sframe,
-                [avail, plan.stem_length - 2 - pivot, pivot],
-                1,
-                flank=flank,
-                retry=plan.retry,
-                hex_lane=(p, item.heights[layer]),
-                layer=layer,
-                blocked=plan.blocked,
-                compact=plan.compact,
-                expand_ports=plan.expand_ports,
-                recut=plan.recut,
-            )
-        )
-    return result

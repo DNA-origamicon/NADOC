@@ -127,7 +127,7 @@ export function initClusterJoinTool({
   let freeMovement = false, selectionTarget = 'second', hintCount = 0
   let freePose = { world_translation: [0, 0, 0], world_rotation: [0, 0, 0, 1] }
   const defaults = phaseAware => ({
-    phaseAware, autoRoll: phaseAware, autoDepth: phaseAware, intersection_angle_deg: 90,
+    phaseAware, autoRoll: phaseAware, autoDepth: phaseAware, intersection_angle_deg: 90, azimuth_deg: 0,
     gap_nm: 0.8, roll_deg: 0, tilt_deg: 0, reach_nm: 3, min_bridge_nt: 0, max_bridge_nt: 8,
     method: 'corner', max_trim_bp: 8, max_extend_bp: 8, corner_depth: phaseAware ? 4 : 1,
     attachment_bp: null, quarter_turns: 0,
@@ -140,14 +140,12 @@ export function initClusterJoinTool({
     labelText: (bp, guide) => `Beam pivot · ${bp} bp · ${guide.angle}°`,
     avoid: () => panel.root,
   })
-  function showPivot(shift = 0) {
+  function showPivot(shift = 0, offsetNm = 0) {
     const host = faceCatalog.find(c => c.cluster_id === first?.cluster_id)
     const face = host?.faces.find(f => f.id === first.face_id)
     const bp = params.attachment_bp
     if (!pivot || !host?.display_frame || !finitePoint(face?.center) || bp < host.min_bp || bp > host.max_bp) return
-    const origin = joinPivot(host, face, bp)
-    if (shift) origin.addScaledVector(new THREE.Vector3().fromArray(face.normal)
-      .cross(new THREE.Vector3().fromArray(host.display_frame.axis)), (host.lattice_type === 'HONEYCOMB' ? 1 : 2.25) * shift)
+    const origin = joinPivot(host, face, bp, shift, params.azimuth_deg, offsetNm)
     const directionError = compatibility?.state === 'incompatible' && compatibility.kind === 'direction'
     pivot.show({ anchor_nm: origin.toArray(), center_nm: face.center, directionError,
       angle: params.intersection_angle_deg }, bp)
@@ -351,6 +349,7 @@ export function initClusterJoinTool({
       Object.assign(params, {
         attachment_bp: saved.attachment_bp, corner_depth: saved.corner_depth,
         intersection_angle_deg: saved.intersection_angle_deg, autoDepth: false,
+        azimuth_deg: saved.azimuth_deg ?? 0,
         quarter_turns: saved.quarter_turns ?? 0, autoRoll: saved.quarter_turns == null,
       })
       return
@@ -443,6 +442,7 @@ export function initClusterJoinTool({
     if (params.phaseAware) return { method: 'phase_join', fixed_cluster_id: first.cluster_id,
       moving_cluster_id: second.cluster_id, side_face: first.face_id, end_face: second.face_id,
       attachment_bp: params.attachment_bp, corner_depth: params.corner_depth, intersection_angle_deg: params.intersection_angle_deg,
+      ...(params.azimuth_deg ? {azimuth_deg:params.azimuth_deg} : {}),
       ...(params.autoRoll ? {} : {quarter_turns:params.quarter_turns}),
       expected_design_id: bound.design.id, expected_revision: bound.revision }
     const bounds = { method: params.method, max_trim_bp: params.max_trim_bp, max_extend_bp: params.max_extend_bp, min_bridge_nt: params.min_bridge_nt, max_bridge_nt: params.max_bridge_nt }
@@ -452,7 +452,8 @@ export function initClusterJoinTool({
   }
   function validParameters() {
     const layerScale = bound?.design.lattice_type === 'HONEYCOMB' ? 2 : 1
-    if (params.phaseAware) return validPhaseAngle(params.intersection_angle_deg, phaseAngleRange(faceCatalog, second, params, first)) && Number.isInteger(params.attachment_bp) && Number.isInteger(params.corner_depth * layerScale) && params.corner_depth * layerScale >= 1 &&
+    if (params.phaseAware) return Number.isFinite(params.azimuth_deg) && Math.abs(params.azimuth_deg) <= 180 &&
+      validPhaseAngle(params.intersection_angle_deg, phaseAngleRange(faceCatalog, second, params, first)) && Number.isInteger(params.attachment_bp) && Number.isInteger(params.corner_depth * layerScale) && params.corner_depth * layerScale >= 1 &&
       (params.autoRoll || (Number.isInteger(params.quarter_turns) && params.quarter_turns >= 0 && params.quarter_turns < 4))
     if (!['flexible', 'end_to_end', 'corner'].includes(params.method) || ![params.max_trim_bp, params.max_extend_bp].every(v => Number.isInteger(v) && v >= 0 && v <= 32)) return false
     if (!Number.isInteger(params.min_bridge_nt) || !Number.isInteger(params.max_bridge_nt) || params.min_bridge_nt < 0 || params.max_bridge_nt > 64 || params.min_bridge_nt > params.max_bridge_nt) return false
@@ -499,6 +500,12 @@ export function initClusterJoinTool({
     if (freeMovement) hintCount = movement.showHints(params.reach_nm, first?.cluster_id)
     const depthLimit = params.phaseAware ? phaseDepthLimit(faceCatalog, first, second, params) : null
     if (depthLimit != null && params.corner_depth > depthLimit) { status = `Maximum corner depth for these faces is ${depthLimit}.`; compatibility = {state:'incompatible',kind:'alignment',reason:status,pairs:[]}; renderPanel(); showRejectedEndSideLayout(); return }
+    if (params.phaseAware && !(Math.abs(params.azimuth_deg) <= 180)) {
+      nativePreview.clear()
+      status = 'Enter an azimuth from −180° to 180°.'
+      renderPanel()
+      return
+    }
     if (!validParameters()) { nativePreview.clear(); movement.clearHints(); status = params.phaseAware ? 'Choose a supported beam angle, a whole-number attachment bp and a supported layer depth.' : 'Enter whole-number bridge lengths from 0–64 nt, with minimum ≤ maximum. ' + (freeMovement ? 'Connection reach must be 0.3–10 nm.' : 'Gap must be 0.3–10 nm, roll −180–180°, and tilt −60–60°.'); renderPanel(); return }
     if (!documentMatches(bound)) { status = 'The design changed. Refresh attachment sites before joining.'; renderPanel(); return }
     if (!revisionCurrent(bound)) { void refreshSites({ preserveSelection: true }); return }
@@ -563,7 +570,7 @@ export function initClusterJoinTool({
         if (!result.valid) nativePreview.clear()
         compatibility = result.compatibility ?? null
         const shift = result.lateral_shift ?? compatibility?.lateral_shift ?? 0
-        showPivot(shift)
+        showPivot(shift, result.lateral_offset_nm)
         if (compatibility?.state === 'incompatible') {
           showRejectedEndSideLayout({...params, rotation_deg:compatibility.roll_deg, lateralShift:shift})
         }
@@ -633,7 +640,7 @@ export function initClusterJoinTool({
   }
   function updateParameters(next, mode) {
     if (!active || applying) return
-    if (mode === 'release' && next.intersection_angle_deg === params.intersection_angle_deg) {
+    if (mode === 'release' && Object.keys(next).every(key => next[key] === params[key])) {
       settleAngle()
       return
     }

@@ -28,6 +28,14 @@ export function createEndSideOptions({ onPick, onStage, onParameters }) {
         </div>
         <div id="join-angle-limit"></div>
       </div>
+      <div class="join-angle" title="Rotate around the forward crossbar axis at the attachment. The selected face is 0°. Each pair must still close.">
+        <div class="def-row">
+          <label for="join-azimuth">Azimuth</label>
+          <input type="range" id="join-azimuth-slider" aria-label="Azimuth slider" min="-180" max="180" step="0.1" value="0">
+          <input type="number" id="join-azimuth" aria-label="Join azimuth" min="-180" max="180" step="any" value="0"><span class="unit">°</span>
+        </div>
+        <div class="join-azimuth-hint">0° follows the selected face</div>
+      </div>
       <div class="def-row" data-rotation-row><label>Stem roll</label><div class="join-quarter-turns" role="group" aria-label="End rotation"><button type="button" class="def-btn" data-auto-roll>Auto</button>${[0,1,2,3].map(i => `<button type="button" class="def-btn" data-turn="${i}" aria-pressed="false">${i*90}°</button>`).join('')}</div></div>
       <p class="tool-help" data-rotation-help></p>
     </div>`
@@ -42,6 +50,22 @@ export function createEndSideOptions({ onPick, onStage, onParameters }) {
   }
   q('#join-attachment-bp').oninput = event => onParameters({ attachment_bp: event.target.value === '' ? NaN : Number(event.target.value) })
   const renderAngle = bindJoinAngle(root, onParameters)
+  const azimuth = q('#join-azimuth'), slider = q('#join-azimuth-slider')
+  function syncAzimuth(value) {
+    const valid = Number.isFinite(value) && Math.abs(value) <= 180
+    azimuth.setAttribute('aria-invalid', String(!valid))
+    if (valid) slider.value = String(value)
+  }
+  azimuth.oninput = () => {
+    syncAzimuth(azimuth.valueAsNumber)
+    onParameters({azimuth_deg: azimuth.valueAsNumber})
+  }
+  slider.oninput = () => {
+    azimuth.value = slider.value
+    syncAzimuth(slider.valueAsNumber)
+    onParameters({azimuth_deg: slider.valueAsNumber}, 'drag')
+  }
+  slider.onchange = () => onParameters({azimuth_deg: slider.valueAsNumber}, 'release')
   q('[data-center]').onclick = () => onParameters({ attachment_bp: state.faceCatalog.find(c => c.cluster_id === state.first?.cluster_id)?.midpoint_bp })
   q('[data-auto-roll]').onclick = () => onParameters({ autoRoll: true })
   for (const b of root.querySelectorAll('[data-turn]')) b.onclick = () => onParameters({ quarter_turns: Number(b.dataset.turn), autoRoll: false })
@@ -78,6 +102,10 @@ export function createEndSideOptions({ onPick, onStage, onParameters }) {
     if (document.activeElement !== input) input.value = Number.isFinite(params.attachment_bp) ? params.attachment_bp : ''
     input.disabled = blocked || !host
     q('[data-center]').disabled = blocked || !host
+    const degrees = params.azimuth_deg ?? 0
+    azimuth.disabled = slider.disabled = blocked || !second?.face_id
+    if (document.activeElement !== azimuth) azimuth.value = Number.isFinite(degrees) ? String(degrees) : ''
+    syncAzimuth(degrees)
     renderAngle(params, blocked || !second?.face_id, phaseAngleRange(faceCatalog, second, params, first))
     for (const b of root.querySelectorAll('[data-turn]')) { b.disabled = blocked || !second?.face_id; b.setAttribute('aria-pressed', String(!params.autoRoll && Number(b.dataset.turn) === params.quarter_turns)) }
   } }

@@ -16,6 +16,7 @@ from backend.core.phase_join import (
 from backend.core.phase_miter import DIGEST
 from backend.core.phase_miter_honeycomb import DIGEST as HC_DIGEST
 from backend.core.phase_join_search import search
+from backend.core.phase_join_azimuth import translated
 from backend.core.phase_join_sections import DirectionConflict
 
 
@@ -36,7 +37,11 @@ def _params(body, token, choices):
         _proof_version=1,
         table_sha256=HC_DIGEST if body.side_face.startswith("hc-") else DIGEST,
         # Versions 5–8 use the original crossbar IDs with two fixed ports.
-        phase_join_version=(8 if "residual_recovery" in choices else 4)
+        # Versions 13–20 store one transfer per pair at nonzero azimuth.
+        # Versions 21–28 also replay an explicit lateral translation in nm.
+        phase_join_version=(8 if "lateral_offset_nm" in choices else 0)
+        + (8 if body.azimuth_deg else 0)
+        + (8 if "residual_recovery" in choices else 4)
         + _version(
             body.intersection_angle_deg,
             "staple_rotations" in choices,
@@ -59,14 +64,18 @@ def replay(design, params):
     expected = _version(
         params.get("intersection_angle_deg"), "staple_rotations" in params, retry
     )
+    offset = 8 if "residual_recovery" in params else 4
+    if params.get("azimuth_deg"):
+        offset += 8
+    if "lateral_offset_nm" in params:
+        offset += 8
+    accepted = {expected + offset}
+    if offset == 4:
+        accepted.add(expected)  # Original split-crossbar histories.
     if (
         params.get("table_sha256") != digest
         or type(version) is not int
-        or (
-            version != expected + 8
-            if "residual_recovery" in params
-            else version not in (expected, expected + 4)
-        )
+        or version not in accepted
     ):
         raise ValueError("Missing or unsupported Phase-Aware Join library.")
     values = {
@@ -78,11 +87,15 @@ def replay(design, params):
     ):
         raise ValueError("Incomplete Phase-Aware Join history.")
     records = [MiterTransfer.model_validate(v) for v in params["transfers"]]
-    return replay_registration(design, body, params, registration(design, body), records, version)
+    return replay_registration(
+        design, body, params, registration(design, body), records, version
+    )
 
 
 def replay_registration(design, body, params, initial, records, version):
     plan = replace(initial, retry=params.get("retry", False))
+    if "lateral_offset_nm" in params:
+        plan = translated(plan, params["lateral_offset_nm"])
     if "stem_offset" in params:
         offset = params["stem_offset"]
         if (
@@ -138,6 +151,8 @@ def recorded_choices(initial, plan, records, result):
         lateral_shift=plan.shift,
         transfers=[fit.model_dump(mode="json") for fit in records],
     )
+    if plan.lateral_offset_nm:
+        choices["lateral_offset_nm"] = plan.lateral_offset_nm
     if plan.pivot != initial.pivot:
         choices["stem_offset"] = plan.pivot - initial.pivot
     if plan.retry:
@@ -157,6 +172,12 @@ def label(params):
     return (
         f"Phase-Aware Join · {params['intersection_angle_deg']:g}° T at {params['attachment_bp']} bp"
         f" · Depth {params['corner_depth']} · Roll {params['roll_deg']}°"
+        + (f" · Azimuth {params['azimuth_deg']}°" if params.get("azimuth_deg") else "")
+        + (
+            f" · Lateral {params['lateral_offset_nm']:+.3f} nm"
+            if params.get("lateral_offset_nm")
+            else ""
+        )
     )
 
 

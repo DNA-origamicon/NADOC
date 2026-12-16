@@ -11,6 +11,7 @@ from backend.core.phase_join_retry import (
 )
 from backend.core.phase_join_clearance import DuplexInterference
 from backend.core.phase_join_recovery import residual_plans
+from backend.core.phase_join_azimuth import centered_offset, translated
 
 
 def _checked(design, body, plan):
@@ -155,14 +156,15 @@ def _recover(design, body, seed, plan, error, obstructions):
     raise error
 
 
-def search(design, body, seed, plan):
+def _at_registration(design, body, seed, plan):
+    """Return the fitted pose and whether it needs contact refinement."""
     obstructions = []
     try:
         best = _primary(design, body, seed, plan, obstructions)
     except (BridgeSearchError, DuplexInterference, InsertClosureError) as failure:
         best = _recover(design, body, seed, plan, failure, obstructions)
     if body.drag_preview:
-        return best
+        return best, False
 
     from backend.core.phase_join_contacts import seam_findings
     from backend.core.phase_join_ik import solve
@@ -171,7 +173,7 @@ def search(design, body, seed, plan):
     selected, records, result, report = best
     lanes, inserts, score = seam_findings(result, selected)
     if not score:
-        return best
+        return best, False
     # A contacting result is advisory. Optional refinements may never
     # displace it with another defective result or prevent Apply.
     try:
@@ -181,9 +183,65 @@ def search(design, body, seed, plan):
             steps = solve(result, selected, resume=True)
             trial = selected, records, fit(result, selected, steps), report
         else:
-            return best
+            return best, True
         if not seam_findings(trial[2], trial[0])[2]:
-            return trial
+            return trial, False
     except ValueError:
         pass
-    return best
+    return best, True
+
+
+def _lateral_fit(design, body, seed, plan, original):
+    """Try the minimax center, then refine only near closed registrations."""
+    center = centered_offset(plan, body.attachment_bp)
+    tried = {0.0}
+    anchors = []
+
+    def try_offset(offset, *, refine=False):
+        key = round(offset, 12)
+        if key in tried:
+            return None
+        tried.add(key)
+        try:
+            trial, contacts = _at_registration(
+                design, body, seed, translated(plan, offset)
+            )
+        except ValueError:
+            return None
+        if not contacts:
+            return trial
+        if not refine:
+            anchors.append(offset)
+        return None
+
+    for offset in (center, center - 0.15, center + 0.15):
+        if trial := try_offset(offset):
+            return trial
+
+    # Contact-free intervals can be narrow. Probe either side of a closed
+    # fit, without recursively seeding new searches from the refinements.
+    if original is not None:
+        anchors.append(0.0)
+    for step in (0.025, 0.01, 0.005, 0.05):
+        for origin in anchors:
+            for offset in (origin - step, origin + step):
+                if trial := try_offset(offset, refine=True):
+                    return trial
+    return None
+
+
+def search(design, body, seed, plan):
+    """Keep the original fit whenever possible. Never shift a drag preview."""
+    try:
+        original, contacts = _at_registration(design, body, seed, plan)
+    except (BridgeSearchError, DuplexInterference, InsertClosureError):
+        if not body.drag_preview and plan.azimuth:
+            trial = _lateral_fit(design, body, seed, plan, None)
+            if trial is not None:
+                return trial
+        raise
+    # Shifted results must be clean. Retain the existing advisory behavior
+    # for an original closed fit if all refinements fail.
+    if contacts and plan.azimuth:
+        return _lateral_fit(design, body, seed, plan, original) or original
+    return original

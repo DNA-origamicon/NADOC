@@ -106,6 +106,9 @@ function footprint(frame, roll, depth) {
  * The rounding envelopes only reject angles known to lack stock.
  */
 export function phaseAngleRange(catalog, second, params, first) {
+  // Face-aligned stock bounds assume intersecting axes. At a skew angle
+  // the native solver checks the individual projected stations instead.
+  if (params.azimuth_deg) return phaseRange
   const stem = catalog?.find(c => c.cluster_id === second?.cluster_id)
   const host = catalog?.find(c => c.cluster_id === first?.cluster_id)
   if (host?.lattice_type === 'HONEYCOMB' && stem)

@@ -7,6 +7,7 @@ import numpy as np
 
 from backend.core.phase_miter import RISE, PITCH
 from backend.core.phase_join import stem_pivot
+from backend.core.phase_join_azimuth import ports
 
 
 class DuplexInterference(ValueError):
@@ -77,14 +78,9 @@ def screen(design, plan, bp, engine):
     sign = plan.stem_sign
     pivot = stem_pivot(plan)
     beam = plan.beam
-    for h, s, side, layer, _ in plan.pairs:
-        key = (side, layer, sum(h.grid_pos) % 2 ^ int(side < 0))
-        flank = (
-            plan.hex_section.flank(beam, side, layer)
-            if plan.hex_section
-            else beam.flank(side)
-        )
-        height = plan.hex_section.heights[layer] if plan.hex_section else layer * PITCH
+    for (h, s, side, layer, _), parity, port in ports(plan, bp):
+        key = (side, port.slot if plan.azimuth else layer, parity)
+        flank, height = port.flank, port.height
         nominal = (height + 1) * math.tan(math.radians(flank.angle / 2)) / RISE
         targets[key] = nominal
         minimum[key] = max(1, round(nominal) - 6)

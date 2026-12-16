@@ -93,7 +93,9 @@ def retry_candidates(engine, angle, parity, height, registered, limits, blocked=
     return order, cuts
 
 
-def retry_lane(engine, angle, parity, height, registered, limits, blocked=()):
+def retry_lane(
+    engine, angle, parity, height, registered, limits, blocked=(), **projection
+):
     candidates = retry_candidates(
         engine, angle, parity, height, registered, limits, blocked
     )
@@ -108,6 +110,7 @@ def retry_lane(engine, angle, parity, height, registered, limits, blocked=()):
         np.array([limits[:2]]),
         np.array([height]),
         registered,
+        **projection,
     )
     j = pick[0]
     if j < 0:

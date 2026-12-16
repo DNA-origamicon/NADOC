@@ -1,3 +1,26 @@
+## Phase-Aware Join azimuth — 2026-12-16
+
+`azimuth_deg` is a signed right-handed turn from the selected face about
+the forward crossbar axis through the registered pivot. Face, roll and
+depth still determine the directed pairs. Nonzero azimuth uses Corner's
+bend basis and resolves each pair's closest stations and signed lateral
+gap before the paired phase lookup. Keep the two cylinder centers distinct
+during closure. Versions 13–20 replay one transfer per pair. Zero omits
+the parameter and retains versions 5–12 with shared layer fits.
+
+Settled skew previews retain clean original fits. After closure failure or
+unresolved seam contacts, balance the signed gaps in one common lateral
+frame and probe nearby offsets. Each trial starts from the same directed
+pairs. Shifted results use versions 21–28 and replay `lateral_offset_nm`
+along the rotated lateral axis, separately from the original discrete
+`lateral_shift`. The contact screen projects actual tail atoms onto both
+bundle axes so it includes neighboring duplexes past their own tails.
+See `tests/test_phase_join_lateral.py` and the local verification records
+under `.development-artifacts/join-fallback-20261216/final/`.
+See [azimuth geometry](../docs/phase_join_residual.md#azimuth-around-the-crossbar)
+and `tests/test_phase_join_azimuth.py`. Specific successful examples do
+not establish closure for arbitrary footprints or angles.
+
 ## Brace limits — 2026-12-15
 
 Use `phaseAngleRange` for each H attachment with the painted section as the
@@ -21,9 +44,9 @@ square and honeycomb history cases in `frontend/e2e/brace.spec.js`.
 
 ## Crossbar identity — 2026-12-14
 
-New Phase-Aware Joins use replay versions 5–8. Both fixed ports
-(`phase_miter` and `phase_miter_right`) belong to the original crossbar
-helix. Resolve each connection by pair and bp. Do not join the two
+Phase-Aware Joins from version 5 onward keep both fixed ports
+(`phase_miter` and `phase_miter_right`) on the original crossbar helix.
+Resolve each connection by pair and bp. Do not join the two
 scaffold spans across the gap. Keep the original helix list order for
 automatic labels. Versions 1–4 still replay the historical arm IDs.
 caDNAno shows the two historical segments on one row with one slice label.
@@ -33,7 +56,7 @@ caDNAno shows the two historical segments on one row with one slice label.
 The part editor accepts two independent unassigned, unrouted square or honeycomb footprints
 with a continuous beam angle, nominally 5°–175°. The beam pivots on the
 selected side face. Solve the two complementary turns independently.
-Angle, projected stem span and inset set both axial setbacks. Oblique
+Angle, projected stem span and inset set both axial setbacks. At zero azimuth, oblique
 features use replay version 7 on the first pass. Version 8 records repeat-aligned returns. Square joins may choose
 these early to shorten 16-base inserts. Flanks turning at least 165°
 revisit contacting or missing bridges. Through-staple retries retain

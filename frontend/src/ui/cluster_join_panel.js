@@ -179,7 +179,12 @@ export function createClusterJoinPanel({ onApply, onReset, onCancel, onParameter
             message.append(key, ` · ${preview.residual_staples} staples · ${preview.stem_returns} returns`, document.createElement('br'),
               'Finish with Seamed AutoScaffold. ')
           }
-          message.append(`Stem roll ${preview.roll_deg}° · Check contacts after Apply.`)
+          message.append(`Stem roll ${preview.roll_deg}° · `)
+          if (preview.lateral_offset_nm) {
+            const offset = preview.lateral_offset_nm
+            message.append(`Lateral shift ${offset > 0 ? '+' : ''}${offset.toFixed(3)} nm · `)
+          }
+          message.append('Check contacts after Apply.')
         }
         if (previewLoading) panel.querySelector('[data-join-progress] label').textContent = phaseDrag ? 'Previewing both corners…' : 'Refining both corners…'
       }

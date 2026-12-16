@@ -32,7 +32,7 @@ async function source(page) {
 
 const history = page => page.evaluate(async () => {
   const d = (await import('/src/state/store.js')).store.getState().currentDesign
-  return d.feature_log.map(({ id,label,params:p }) => ({id,label,depth:p?.corner_depth,gap:p?.gap_nm}))
+  return d.feature_log.map(({ id,label,params:p }) => ({id,label,depth:p?.corner_depth,gap:p?.gap_nm,azimuth:p?.azimuth_deg}))
 })
 
 for (const phase of [true, false]) test('Join history ' + (phase ? 'phase-aware' : 'attachment sites'), async ({page}, info) => {
@@ -50,6 +50,10 @@ for (const phase of [true, false]) test('Join history ' + (phase ? 'phase-aware'
   const field = page.locator(phase ? '#join-corner-depth' : '#cluster-join-gap')
   await expect(method).toBeEnabled()
   await expect(method).toHaveValue('phase_join')
+  await page.waitForFunction(() => {
+    const s = window.__nadocTest.clusterJoin.getState()
+    return s.active && !s.opening && !s.loading && s.faceCatalog.length === 2
+  })
   await expect(method.locator('option')).toHaveText(['Phase-Aware Join','Attachment-Site Join'])
   if (!phase) {
     await method.selectOption('standard')
@@ -70,6 +74,12 @@ for (const phase of [true, false]) test('Join history ' + (phase ? 'phase-aware'
     await expect(apply).toBeEnabled()
   }
   await ready()
+  if (phase) {
+    await page.screenshot({path:info.outputPath('face.png')})
+    await page.locator('#join-azimuth').fill('15.25')
+    await ready()
+    await page.screenshot({path:info.outputPath('azimuth.png')})
+  }
   await apply.click()
   await expect.poll(async ()=>(await history(page)).length).toBe(count+1)
   const row=(await history(page)).at(-1)
@@ -79,6 +89,11 @@ for (const phase of [true, false]) test('Join history ' + (phase ? 'phase-aware'
   await expect(method).toBeDisabled()
   await expect(method).toHaveValue(phase?'phase_join':'standard')
   await expect(field).toHaveValue('2')
+  if (phase) {
+    expect(row.azimuth).toBe(15.25)
+    await expect(page.locator('#join-azimuth')).toHaveValue('15.25')
+    await page.locator('#join-azimuth').fill('0')
+  }
   await ready()
   await field.fill(phase?'1':'2.1')
   await ready()
@@ -89,6 +104,7 @@ for (const phase of [true, false]) test('Join history ' + (phase ? 'phase-aware'
   const edited=await history(page)
   expect(edited).toHaveLength(count+1)
   expect(edited.at(-1).id).toBe(row.id)
+  if (phase) expect(edited.at(-1).azimuth).toBeUndefined()
   await page.getByTitle('Revert to before '+edited.at(-1).label,{exact:true}).click()
   await page.getByRole('button',{name:'Revert',exact:true}).click()
   await expect.poll(async ()=>(await history(page)).length).toBe(count)

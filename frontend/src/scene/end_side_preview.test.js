@@ -1,6 +1,7 @@
 import { Vector3 } from 'three'
 import { C } from './helix_renderer/palette.js'
 import { expect, it } from 'vitest'
+import { endSidePose, joinPivot } from './end_side_layout.js'
 import { endSidePreview } from './end_side_preview.js'
 function fixture() {
   const axes = offset => Array.from({length:16},(_,i)=>({helix_id:`${offset}-${i}`,start:[offset+2.5*(Math.floor(i/4)-1.5),2.5*(i%4-1.5),0],end:[offset+2.5*(Math.floor(i/4)-1.5),2.5*(i%4-1.5),32]}))
@@ -221,5 +222,25 @@ it('marks only the contacting through windows and the straight stem tips purple'
       expect(mesh.material.filter(m => m.color.getHex() === 0x7141ad)).toHaveLength(1)
       expect(mesh.material[0].color.getHex()).not.toBe(0x7141ad)
     }
+  }
+})
+
+it('keeps the discrete shift on the face and the lateral offset in the rotated frame', () => {
+  const host = fixture().catalog[0]
+  const point = joinPivot(host, host.faces[0], 50, 1, 90, -.75)
+  expect(point.distanceTo(new Vector3(-4.125, 2.25, 16))).toBeLessThan(1e-10)
+})
+
+it('rotates the provisional stem around the fixed face pivot for either end', () => {
+  for (const face_id of ['start', 'end']) {
+    const input = fixture()
+    input.second.face_id = face_id
+    Object.assign(input.params, {intersection_angle_deg:60, azimuth_deg:30, lateralShift:1})
+    const pose = endSidePose(input)
+    expect(pose.v.x).toBeCloseTo(.75)
+    expect(pose.v.y).toBeCloseTo(Math.sqrt(3)/4)
+    expect(pose.v.z).toBeCloseTo(-.5)
+    const pivot = pose.ss.reduce((sum, axis) => sum.add(axis[face_id]), new Vector3()).divideScalar(pose.ss.length)
+    expect(pivot.distanceTo(new Vector3(-4.875, 2.25, 16))).toBeLessThan(1e-10)
   }
 })
