@@ -44,8 +44,8 @@ def analysis_geometry(particles):
         raise ValueError('Finite coordinates and gold diameters from 5 to 100 nm are required.')
     gaps = [float(np.linalg.norm(centers[j] - centers[i]) - radii[i] - radii[j])
             for i in range(len(centers)) for j in range(i + 1, len(centers))]
-    if gaps and min(gaps) < 2:
-        raise ValueError('Experimental EM analysis requires metal surface gaps of at least 2 nm; contact and quantum-gap models are not implemented.')
+    if gaps and min(gaps) <= 0:
+        raise ValueError(f'Metal spheres touch or overlap (minimum gap {min(gaps):.4g} nm). Classical EM requires positive gaps. Conductive contact is unsupported.')
     origin = centers.mean(axis=0)
     axis = centers[1] - centers[0] if len(centers) > 1 else np.array([1., 0., 0.])
     axis /= np.linalg.norm(axis)
@@ -59,6 +59,69 @@ def analysis_geometry(particles):
     if np.max(upper - lower) > 100000:
         raise ValueError('The experimental field volume is limited to 100000 nm per axis.')
     return centers, radii, origin, basis, local, lower, upper, gaps
+
+
+def gap_warning(gaps):
+    if gaps and min(gaps) < 2:
+        regime = 'Sub-nanometer gap' if min(gaps) < 1 else 'Small gap'
+        return (f'{regime} ({min(gaps):.3g} nm). Classical estimate only. '
+                'Nonlocal screening, tunneling and charge transfer are excluded.')
+    return ''
+
+
+def multipole_orders(gaps, compute='cpu'):
+    # Orders above the native sampling kernels use the CPU reference evaluator.
+    return range(4, 31, 2)
+
+
+def checked_shell(particles, payload, centers, radii):
+    from backend.physics.em_shell import shell_parameters
+    shell = shell_parameters(particles, payload.get('shell') or {})
+    thicknesses = np.array(shell['thickness_by_particle_nm'])
+    coated = np.any(thicknesses > 0)
+    if coated:
+        for i in range(len(centers)):
+            for j in range(i + 1, len(centers)):
+                separation = np.linalg.norm(centers[j] - centers[i])
+                if separation <= radii[i] + radii[j] + thicknesses[i] + thicknesses[j]:
+                    raise ValueError(
+                        'DNA dielectric shells overlap or touch. '
+                        f'This pair has a {separation - radii[i] - radii[j]:.2f} nm metal gap, '
+                        f'but its shells require {thicknesses[i] + thicknesses[j]:.2f} nm '
+                        f'({thicknesses[i]:.2f} + {thicknesses[j]:.2f} nm). '
+                        'Concentric-shell multipoles require separated shells. '
+                        'Choose a measured smaller thickness or calculate without DNA coating; '
+                        'compressed/interpenetrating DNA needs a spatial dielectric solver.')
+    return shell, thicknesses
+
+
+def coupled_cluster(centers, radii, source, wavelength, eps, order, shell, thicknesses,
+                    solver_version, progress=lambda **kw: None):
+    import miepy
+    from backend.physics.em_shell import apply_shell
+    blocked = len(radii) > 64
+    if not blocked:
+        try:
+            admit_multipole_order(len(radii), order)
+        except ValueError:
+            blocked = True
+    if blocked and solver_version != '1.1.0':
+        raise ValueError('Bounded coupled assembly solves require the qualified MiePy 1.1.0 engine.')
+    cluster = miepy.sphere_cluster(position=centers, radius=radii,
+        material=miepy.constant_material(eps=eps), source=source, wavelength=wavelength,
+        lmax=order, medium=miepy.constant_material(index=1.333), interactions=False)
+    if np.any(thicknesses > 0):
+        apply_shell(cluster, thicknesses, shell['refractive_index'])
+    cluster.optical_thickness = thicknesses
+    if len(radii) == 1:
+        cluster.linear_solve = {'method': 'single sphere', 'residual': 0., 'backward_error': 0.}
+    elif blocked:
+        from backend.physics.em_block_solve import solve_blocked
+        solve_blocked(cluster, progress)
+    else:
+        from backend.physics.em_balance import solve_dense
+        solve_dense(cluster)
+    return cluster
 
 
 def solve(payload, *, reference=False, arrays=False, tile_sink=None, progress=lambda **kw: None, tile_workers=1, tile_transform=None):
@@ -90,23 +153,10 @@ def solve(payload, *, reference=False, arrays=False, tile_sink=None, progress=la
         device = device_info()
     particles = payload['particles']
     _, radii, origin, basis, centers, lower, upper, gaps = analysis_geometry(particles)
-    from backend.physics.em_shell import shell_parameters, apply_shell, coated_field
-    shell = shell_parameters(particles, payload.get('shell') or {})
-    thicknesses = np.array(shell['thickness_by_particle_nm'])
+    from backend.physics.em_shell import coated_field
+    shell, thicknesses = checked_shell(particles, payload, centers, radii)
     coated = np.any(thicknesses > 0)
     if coated:
-        for i in range(len(centers)):
-            for j in range(i + 1, len(centers)):
-                separation = np.linalg.norm(centers[j] - centers[i])
-                if separation <= radii[i] + radii[j] + thicknesses[i] + thicknesses[j]:
-                    raise ValueError(
-                        'DNA dielectric shells overlap or touch. '
-                        f'This pair has a {separation - radii[i] - radii[j]:.2f} nm metal gap, '
-                        f'but its shells require {thicknesses[i] + thicknesses[j]:.2f} nm '
-                        f'({thicknesses[i]:.2f} + {thicknesses[j]:.2f} nm). '
-                        'Concentric-shell multipoles require separated shells. '
-                        'Choose a measured smaller thickness or calculate without DNA coating; '
-                        'compressed/interpenetrating DNA needs a spatial dielectric solver.')
         outer = radii + thicknesses
         lower = np.min(centers - outer[:, None], axis=0) - 10
         upper = np.max(centers + outer[:, None], axis=0) + 10
@@ -172,10 +222,13 @@ def solve(payload, *, reference=False, arrays=False, tile_sink=None, progress=la
             if tiled and (i, j) not in nearest_pairs and np.linalg.norm(direction) - radii[i] - radii[j] > 10:
                 continue
             direction /= np.linalg.norm(direction)
-            a, b = centers[i] + direction * (radii[i] + .1), centers[j] - direction * (radii[j] + .1)
+            offset = min(.1, (np.linalg.norm(centers[j] - centers[i]) - radii[i] - radii[j]) / 4)
+            a, b = centers[i] + direction * (radii[i] + offset), centers[j] - direction * (radii[j] + offset)
             probe_batches.append(np.linspace(a, b, 25))
     probes = np.concatenate(probe_batches)
-    probes = probes[exterior_mask(probes, centers, radii)]
+    # The display mask still excludes 0.05 nm. Convergence must also
+    # cover the interior of narrow gaps even when the display masks them.
+    probes = probes[exterior_mask(probes, centers, radii, margin=min(.05, min(gaps, default=2) / 8))]
     # Probe convergence stays on the qualified CPU path; tiny GPU launches would
     # add overhead and should not change the selected truncation order.
     probe_field = evaluate_field
@@ -188,24 +241,10 @@ def solve(payload, *, reference=False, arrays=False, tile_sink=None, progress=la
     error = None
     preparation_seconds = time.monotonic() - started
     convergence_started = time.monotonic()
-    blocked = len(particles) > 64
-    for order in (4, 6, 8, 10, 12):
+    for order in multipole_orders(gaps, compute):
         progress(stage=f'Multipole convergence · order {order}')
-        if not blocked:
-            try:
-                admit_multipole_order(len(particles), order)
-            except ValueError:
-                blocked = True
-        if blocked and solver_version != '1.1.0':
-            raise ValueError('Bounded coupled assembly solves require the qualified MiePy 1.1.0 engine.')
-        cluster = miepy.sphere_cluster(position=centers, radius=radii,
-            material=miepy.constant_material(eps=eps), source=source, wavelength=wavelength,
-            lmax=order, medium=miepy.constant_material(index=1.333), interactions=not blocked)
-        if coated:
-            apply_shell(cluster, thicknesses, shell['refractive_index'])
-        if blocked:
-            from backend.physics.em_block_solve import solve_blocked
-            solve_blocked(cluster, progress)
+        cluster = coupled_cluster(centers, radii, source, wavelength, eps, order, shell,
+                                  thicknesses, solver_version, progress)
         fields = probe_field(cluster, probes)
         if previous is not None:
             error = float(np.max(np.linalg.norm(fields - previous, axis=0) / np.maximum(np.linalg.norm(fields, axis=0), 1.)))
@@ -215,6 +254,9 @@ def solve(payload, *, reference=False, arrays=False, tile_sink=None, progress=la
     if error is None or not np.isfinite(error) or error >= .01:
         raise ValueError('Multipole probe convergence did not reach 1%. No field map was published; this geometry needs a higher-order solver.')
     convergence_seconds = time.monotonic() - convergence_started
+    if order > 12 and compute == 'gpu':
+        evaluate_field = probe_field
+        compute, device = 'cpu', None
     field_started = time.monotonic()
     def sample(sample_points, *, label=""):
 
@@ -231,7 +273,7 @@ def solve(payload, *, reference=False, arrays=False, tile_sink=None, progress=la
         return intensity, mask
 
     from backend.physics.em_native import runtime as native_runtime
-    native_cpu = optimized and compute == 'cpu' and native_runtime() is not None
+    native_cpu = optimized and order <= 12 and compute == 'cpu' and native_runtime() is not None
     evaluator_name = ('nadoc-cuda-exterior-vsh-v1' if compute == 'gpu' else
                       'nadoc-native-exterior-vsh-v1' if native_cpu else
                       'nadoc-exterior-vsh-v1' if optimized else 'miepy-reference')
@@ -240,7 +282,7 @@ def solve(payload, *, reference=False, arrays=False, tile_sink=None, progress=la
         return evaluate_tiles(tiles, sample, centers, radii, thicknesses, resolution, sampling,
             tile_sink, progress, workers=tile_workers if native_cpu else 1, transform=tile_transform, payload=payload, origin=origin, basis=basis, lower=lower, upper=upper,
             shell=shell, gaps=gaps, order=order, error=error, started=started,
-            solver_version=solver_version, metadata={
+            solver_version=solver_version, metadata={'gap_warning': gap_warning(gaps), 'linear_solve': cluster.linear_solve,
                 'probe_count': len(probes),
                 'field_evaluator': evaluator_name,
                 'timing_seconds': {'preparation': preparation_seconds, 'convergence': convergence_seconds}})
@@ -274,7 +316,7 @@ def solve(payload, *, reference=False, arrays=False, tile_sink=None, progress=la
         # scalars. The existing interactive JSON contract remains unchanged.
         'intensity': values if arrays else np.round(values, 6).tolist(),
         'outside': outside if arrays else outside.tolist(),
-        'gap_nm': min(gaps) if gaps else None, 'multipole_order': order,
+        'linear_solve': cluster.linear_solve, 'gap_warning': gap_warning(gaps), 'gap_nm': min(gaps) if gaps else None, 'multipole_order': order,
         'probe_relative_error': error, 'probe_count': len(probes),
         'peak_intensity': float(values[peak]), 'peak_position_nm': (origin + points[peak] @ basis).tolist(),
         'polarization_world': basis[0 if polarization == 'parallel' else 1].tolist(),
@@ -292,7 +334,19 @@ if __name__ == '__main__':
     import sys
     def output(request):
         with contextlib.redirect_stdout(sys.stderr):
-            result = solve(request)
+            if request.get('analysis') == 'strain':
+                from backend.physics.em_strain import strain_sweep
+                path = Path(request['progress_path'])
+                def report(done, total, frame, mode):
+                    temporary = path.with_suffix('.tmp')
+                    temporary.write_text(json.dumps(dict(done=done, total=total, frame=frame, mode=mode)))
+                    temporary.replace(path)
+                result = strain_sweep(request, report)
+            elif request.get('analysis') == 'spectrum':
+                from backend.physics.em_spectrum import spectrum
+                result = spectrum(request)
+            else:
+                result = solve(request)
         print(json.dumps(result, allow_nan=False, separators=(',', ':')), flush=True)
 
     try:

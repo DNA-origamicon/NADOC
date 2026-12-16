@@ -1,3 +1,5 @@
+import {initStrain} from './em_strain.js'
+import {initSpectrum} from './em_spectrum.js'
 import {createEMMapJob} from './em_map_job.js'
 import {createEMMapDisplay} from '../scene/em_map_display.js'
 import {initEMKeyframes} from './em_keyframes.js'
@@ -9,7 +11,7 @@ import * as THREE from 'three'
 import { createEMFieldOverlay } from '../scene/em_field.js'
 import { registerEMExport, registerEMCloud } from '../scene/em_export.js'
 import { nanoparticlePoseMatrix } from '../scene/nanoparticle_display.js'
-import {EM_PANEL_HTML, updateEMPanel, prepareEMPanel} from './em_analysis_panel.js'
+import {EM_PANEL_HTML, updateEMPanel, setSolverHint} from './em_analysis_panel.js'
 import {registerEMClear} from '../scene/em_export.js'
 import './em_analysis.css'
 import { initEMTabAvailability } from './em_tab_availability.js'
@@ -40,6 +42,12 @@ export function captureEMParticles({ state, nanoparticleSubsystem, assemblyRende
 export function initEMAnalysis({ scene, store, nanoparticleSubsystem, assemblyRenderer, api,
   rightSidebar = null, addFrameCallback, removeFrameCallback, overlayFactory = createEMFieldOverlay, simulationDisplays = null }) {
   let panel = null, overlay = null, result = null, controller = null, generation = 0, signature = null
+  let spectra = null, strain = null
+  const warnings={}
+  function gapHint(source,message){
+    warnings[source]=message
+    if(panel)setSolverHint(panel,Object.values(warnings))
+  }
   let lastCheck = 0, mapJob = null, retirement = null
   const progress = ({stage, completed, total} = {}) => {
     if (!panel) return
@@ -62,7 +70,7 @@ export function initEMAnalysis({ scene, store, nanoparticleSubsystem, assemblyRe
   const fingerprint = () => JSON.stringify([store.getState().currentDesign?.id, store.getState().currentAssembly?.id,
     store.getState().assemblyActive, capture()])
   const status = text => { if (panel) panel.querySelector('[data-status]').textContent = text }
-  const unregisterClear = registerEMClear(scene,()=>{invalidate();status('Field cleared. Calculate to begin.')})
+  const unregisterClear = registerEMClear(scene,()=>{spectra?.hide();invalidate();status('Field cleared. Calculate to begin.')})
   const unregisterExport = registerEMExport(scene, () => {
     if (!panel || (!result && !controller)) return
     if (controller) throw new Error('Wait for the EM calculation to finish before exporting.')
@@ -75,17 +83,21 @@ export function initEMAnalysis({ scene, store, nanoparticleSubsystem, assemblyRe
     if(previousJob)retirement=Promise.all([retirement,previousJob.dispose()]).then(()=>{},()=>{})
     mapDisplay.clear(); result=null; overlay?.clear()
     if(panel)panel.querySelector('[data-download]').disabled=true
+    gapHint('map',null)
     if (panel) { panel.querySelector('[data-bare-retry]').hidden = true; panel.querySelector('[data-run]').disabled = false; panel.querySelector('[data-cancel]').disabled = true }
     status(message); progress({stage:message,completed:0,total:1})
   }
-  function invalidate() {
-    cancel('Particle configuration changed. Recalculate the field map.')
+  function invalidate(message) {
+    cancel(typeof message==='string' ? message : 'Particle configuration changed. Recalculate the field map.')
     result = null; signature = null
     if (panel) panel.querySelector('[data-download]').disabled = true
   }
   function check() {
-    if (!panel || !signature || performance.now() - lastCheck < 250) return
+    if (!panel || performance.now() - lastCheck < 250) return
     lastCheck = performance.now()
+    strain?.check()
+    spectra?.check()
+    if (!signature) return
     try { if (fingerprint() !== signature) invalidate() } catch { invalidate() }
   }
   function redraw(strict=false) {
@@ -117,6 +129,7 @@ export function initEMAnalysis({ scene, store, nanoparticleSubsystem, assemblyRe
       if (fingerprint() !== signature) { invalidate(); return }
       if (!next) throw new Error('The EM request ended without a result. Try Calculate again.')
       result = next
+      gapHint('map',next.gap_warning)
       panel.querySelector('[data-download]').disabled = false
       status(`${particles.length} sphere(s) · minimum gap ${next.gap_nm === null ? 'n/a' : next.gap_nm.toFixed(2) + ' nm'}\n` +
         `${next.dna_shell ? 'DNA shell: ' + next.dna_shell.thickness_nm.toFixed(2) + ' nm, n=' + next.dna_shell.refractive_index + ' (' + next.dna_shell.model + ')\n' : ''}` +
@@ -163,10 +176,20 @@ export function initEMAnalysis({ scene, store, nanoparticleSubsystem, assemblyRe
     panel = document.createElement('section'); panel.id = 'em-analysis-panel'
     panel.setAttribute('role', 'region'); panel.setAttribute('aria-label', 'EM analysis')
     panel.innerHTML = EM_PANEL_HTML
-    prepareEMPanel(panel)
+    setSolverHint(panel,Object.values(warnings))
     const saved = loadEMSettings()
     for (const key of Object.keys(EM_DEFAULTS)) panel.querySelector(`[data-${key}]`).value = saved[key]
     panel.querySelector('[data-dot-size-value]').textContent = `${saved['dot-size']} px`
+    const spectrumSettings = () => opticalSettings(Object.fromEntries(Object.keys(EM_DEFAULTS)
+        .map(key=>[key,panel.querySelector(`[data-${key}]`).value])))
+    const spectrumInput = () => {
+      const {polarization,shell} = spectrumSettings()
+      return {particles:capture(),polarization,shell}
+    }
+    strain=initStrain({api,source:()=>simulationDisplays?.oxdna?.(),capture,shell:()=>spectrumSettings().shell,peak:()=>spectra?.peak()})
+    panel.querySelector('[data-strain]').onclick=strain.open
+    spectra = initSpectrum({toggle:panel.querySelector('[data-spectra]'),api,input:spectrumInput,onGap:message=>gapHint('spectrum',message),
+      fingerprint:()=>JSON.stringify([store.getState().currentDesign?.id,store.getState().currentAssembly?.id,spectrumInput()])})
     panel.addEventListener('input', persist)
     panel.addEventListener('change', persist)
     const host=document.getElementById('right-tab-content-em')
@@ -204,7 +227,11 @@ export function initEMAnalysis({ scene, store, nanoparticleSubsystem, assemblyRe
     shellControls()
     for (const selector of ['[data-wavelength]', '[data-sampling]', '[data-resolution]', '[data-polarization]', '[data-solver]', '[data-shell]',
       '[data-oligo-length]', '[data-persistence]', '[data-thickness]', '[data-shell-index]']) {
-      panel.querySelector(selector).onchange = () => { shellControls(); invalidate() }
+      panel.querySelector(selector).onchange = () => {
+        shellControls()
+        invalidate(result || controller ? 'Optical settings changed. Recalculate the field map.' : 'Ready to calculate.')
+        spectra.check()
+      }
     }
     panel.querySelector('[data-download]').onclick = () => {
       if (!result) return
@@ -220,10 +247,10 @@ export function initEMAnalysis({ scene, store, nanoparticleSubsystem, assemblyRe
   }
   window.addEventListener('nadoc:em-colors',redraw)
   const simulation = simulationDisplays ? initEMSimulation({ scene, api, store, capture, openSettings:() => open(true),
-    displays:simulationDisplays, addFrameCallback, removeFrameCallback,
+    displays:simulationDisplays, onGap:message=>gapHint('simulation',message), addFrameCallback, removeFrameCallback,
     captureSimulation:() => captureEMParticles({ state:{}, nanoparticleSubsystem }) }) : null
   const keyframes = simulationDisplays ? initEMKeyframes({scene,api,displays:simulationDisplays,onStart:invalidate,captureSimulation:()=>captureEMParticles({state:{},nanoparticleSubsystem})}) : null
   railButton?.addEventListener('click',standalone)
   button?.addEventListener('click', open)
-  return { open, close, dispose() { availability.dispose(); unregisterCloud(); unregisterClear(); unregisterExport(); simulation?.dispose(); keyframes?.dispose(); cancel(); removeFrameCallback?.(check); overlay?.dispose(); mapDisplay.dispose(); panel?.remove(); panel=null; legend.dispose(); railButton?.removeEventListener('click',standalone); window.removeEventListener('nadoc:em-colors',redraw); button?.removeEventListener('click', open) } }
+  return { open, close, dispose() { strain?.dispose(); spectra?.dispose(); availability.dispose(); unregisterCloud(); unregisterClear(); unregisterExport(); simulation?.dispose(); keyframes?.dispose(); cancel(); removeFrameCallback?.(check); overlay?.dispose(); mapDisplay.dispose(); panel?.remove(); panel=null; legend.dispose(); railButton?.removeEventListener('click',standalone); window.removeEventListener('nadoc:em-colors',redraw); button?.removeEventListener('click', open) } }
 }

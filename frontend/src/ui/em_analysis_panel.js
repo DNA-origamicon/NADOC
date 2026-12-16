@@ -1,5 +1,7 @@
 /** EM panel layout and contextual controls; no solver or document state. */
 export const EM_PANEL_HTML = `<header><strong>EM analysis</strong><button data-close aria-label="Close EM analysis">×</button></header>
+      <label class="em-spectra-toggle"><input type="checkbox" data-spectra>Show spectra</label>
+      <button data-strain>Strain spectroscopy…</button>
       <div class="em-actions em-run"><button data-run title="Uses the current particle positions, including hidden gold.">Calculate 520 nm map</button></div>
       <div class="em-actions em-secondary"><button data-clear>Clear field</button><button data-cancel disabled>Cancel</button></div>
       <div data-progress-region><progress data-progress aria-label="EM calculation progress" max="1" value="0"></progress><p data-progress-label role="status" aria-live="polite">Ready to calculate.</p></div>
@@ -7,7 +9,7 @@ export const EM_PANEL_HTML = `<header><strong>EM analysis</strong><button data-c
       <button data-bare-retry hidden>Calculate without DNA coating</button>
       <section class="em-section"><h3>Optical field</h3>
       <label title="Plane wave in water (n = 1.333) on coupled, full-wave gold spheres. Range 187.9–1937 nm, supported by the bundled Johnson–Christy optical constants.">Wavelength (nm)<input data-wavelength type="number" min="187.9" max="1937" step="any" value="520"></label>
-      <label title="MODEL_SCOPE">Solver<select data-solver><option value="multipole">Multipole Maxwell · optimized</option><option value="multipole_reference">Multipole Maxwell · reference</option></select></label>
+      <label>Solver<select data-solver><option value="multipole">Multipole Maxwell · optimized</option><option value="multipole_reference">Multipole Maxwell · reference</option></select></label>
       <label title="Optical coverage is independent of explicitly modeled conjugates. These shell settings apply to every particle.">DNA coating<select data-shell><option value="ssdna_wlc">ssDNA shell · length-based</option><option value="manual">Shell · specified thickness</option><option value="none">Bare spheres</option></select><span class="em-hint" data-shell-estimate></span></label>
       <label title="The length-based shell uses worm-like-chain RMS size with 0.59 nm per nucleotide as an effective radial-size proxy, not a calibrated optical thickness.">Conjugated oligo length (nt)<input data-oligo-length type="number" min="1" max="200" step="1" value="20"></label>
       <label title="Persistence length depends on salt and sequence; 2.5 nm is a poly-T pure-water literature value.">ssDNA persistence length (nm)<input data-persistence type="number" min="0.1" max="10" step="0.1" value="2.5"></label>
@@ -32,12 +34,14 @@ export const EM_PANEL_HTML = `<header><strong>EM analysis</strong><button data-c
       </section>
       <div class="em-actions em-footer"><button data-download disabled title="Download the calculated field with its inputs (JSON).">Download field</button></div>`
 
-const MODEL_SCOPE='Bulk Johnson–Christy gold in water. Optional full-coverage dielectric DNA shells include fields within the shell; origami bodies and substrates are excluded. Overlapping shells are rejected; compression and interpenetration require another dielectric geometry model. This is a static snapshot, not a trajectory average or fluorescence prediction. Diameters 5–100 nm; metal gaps ≥2 nm. Metal interiors are masked. A 1% multipole probe check does not certify grid convergence; compare resolutions before interpreting a peak.'
+const MODEL_SCOPE='Bulk Johnson–Christy gold in water. Optional full-coverage dielectric DNA shells include fields within the shell; origami bodies and substrates are excluded. Overlapping shells are rejected; compression and interpenetration require another dielectric geometry model. This is a static snapshot, not a trajectory average or fluorescence prediction. Diameters 5–100 nm; positive metal gaps only. Below 2 nm the classical model excludes nonlocal response, tunneling and charge transfer. Metal interiors are masked. A 1% multipole probe check does not certify grid convergence; compare resolutions before interpreting a peak.'
 
 /** Fill long-form tooltips; layout and labels live in EM_PANEL_HTML. */
-export function prepareEMPanel(panel) {
-  const solver=panel.querySelector('[data-solver]').closest('label')
-  if(solver.title==='MODEL_SCOPE')solver.title=MODEL_SCOPE
+export function setSolverHint(panel, warnings) {
+  const solver=panel.querySelector('[data-solver]')
+  const hint=[...new Set(warnings.filter(Boolean)),MODEL_SCOPE].join('\n\n')
+  solver.title=solver.closest('label').title=hint
+  solver.setAttribute('aria-description',hint)
 }
 
 export function updateEMPanel(panel) {

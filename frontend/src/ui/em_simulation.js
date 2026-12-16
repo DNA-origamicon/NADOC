@@ -44,7 +44,7 @@ export async function collectTrajectoryEMFrames(data, particles, stationary, liv
   return frames
 }
 
-export function initEMSimulation({ scene, api, store, displays, captureSimulation, openSettings,
+export function initEMSimulation({ scene, api, store, displays, captureSimulation, openSettings, onGap=()=>{},
   addFrameCallback, removeFrameCallback, overlayFactory = createEMFieldOverlay }) {
   const controls = []
   let overlay = null
@@ -90,6 +90,7 @@ export function initEMSimulation({ scene, api, store, displays, captureSimulatio
     return data
   }
   function clearBatch() {
+    onGap(null)
     const previous = batch; batch = null; shown = ''
     previous?.releasePlayback?.()
     previous?.cache.dispose()
@@ -103,6 +104,7 @@ export function initEMSimulation({ scene, api, store, displays, captureSimulatio
   }
   async function snapshot(particles, key) {
     const token = ++generation; abort?.abort(); abort = new AbortController(); busy = true
+    onGap(null)
     result = null; overlay?.clear(); status('Calculating EM for the displayed state…')
     try {
       await pendingCancel
@@ -110,7 +112,7 @@ export function initEMSimulation({ scene, api, store, displays, captureSimulatio
       const next = await request('POST', '/em-analysis/solve', { particles, ...opticalSettings(settings) }, abort.signal)
       if (token !== generation || disposed) return
       if (context(displays[active.engine]()) + JSON.stringify(captureSimulation()) !== key) return
-      result = next; resultParticles = particles; last = key; redraw(); status('EM applied to the displayed state.')
+      result = next; resultParticles = particles; last = key; redraw(); onGap(next.gap_warning); status('EM applied to the displayed state.')
     } catch (error) { if (token === generation) { last = key; status(error.message) } }
     finally { if (token === generation) busy = false }
   }
@@ -262,7 +264,11 @@ export function initEMSimulation({ scene, api, store, displays, captureSimulatio
           onError: error => { if (token === generation) status(error.message) },
           onReady: () => { if (token === generation) showCachedFrame() },
           load: (index, ordinal, signal) => request('GET', `/em-analysis/trajectories/${job.id}/frames/${ordinal}`, undefined, signal),
-          prepare: volume => { if (volume.intensity) prepareEMField(volume, displaySettings(settings)) },
+          prepare: volume => {
+            if (volume.gap_warning && token === generation) {
+              onGap('Some trajectory gaps are below 2 nm. Classical EM excludes nonlocal screening, tunneling and charge transfer.')
+            }
+            if (volume.intensity) prepareEMField(volume, displaySettings(settings)) },
         })
         const currentBatch = batch
         display.setEMPlaybackPreparation?.(createEMPlaybackPreparation({batch:currentBatch,

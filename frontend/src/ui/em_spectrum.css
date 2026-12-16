@@ -1,0 +1,48 @@
+#em-analysis-panel .em-spectra-toggle {
+  display:flex; align-items:center; gap:8px; cursor:pointer; font-weight:600;
+}
+#em-analysis-panel input[data-spectra] { width:16px; height:16px; accent-color:#63d9ff; }
+#em-spectrum {
+  position:absolute; top:52px; left:18px; z-index:var(--z-overlay,20);
+  box-sizing:border-box; width:min(440px,100%); max-height:100%; overflow:auto;
+  padding:8px 10px; background:#101a29f7; color:#dbe7f7;
+  border:4px solid #53677f; border-radius:12px; box-shadow:0 6px 20px #0005;
+  font:12px/1.4 var(--font-ui,sans-serif); cursor:move; touch-action:none;
+}
+#em-spectrum .series[hidden], #em-spectrum [hidden], #em-spectrum[hidden] {display:none}
+#em-spectrum header, #em-spectrum footer, #em-spectrum .series, #em-spectrum label {
+  display:flex; align-items:center; gap:6px;
+}
+#em-spectrum header {user-select:none}
+#em-spectrum strong {margin-right:auto; font-size:13px}
+#em-spectrum .series {justify-content:center; flex-wrap:wrap; margin:8px 0 4px; gap:12px}
+#em-spectrum label, #em-spectrum input, #em-spectrum button, #em-spectrum select {cursor:pointer}
+#em-spectrum input[type=checkbox] {margin:0; accent-color:currentColor; color:inherit}
+#em-spectrum button, #em-spectrum select, #em-spectrum input:not([type=checkbox]) {
+  border:1px solid #42566f; border-radius:5px; background:#1e2d43; color:inherit;
+  font:inherit; padding:4px 6px; box-sizing:border-box; min-width:0;
+}
+#em-spectrum button:hover {background:#31445f}
+#em-spectrum button:disabled {opacity:.45}
+#em-spectrum button[data-gear] {display:flex}
+#em-spectrum [data-graph] {display:block; width:100%; cursor:default; color:#aab9ce; text-anchor:middle}
+#em-spectrum text {fill:currentColor}
+#em-spectrum .grid {stroke:#34455b}
+#em-spectrum p {margin:2px 4px; white-space:pre-line; color:#ffd599; cursor:text}
+#em-spectrum form {position:absolute; top:42px; min-height:calc(100% - 48px); box-sizing:border-box; inset-inline:6px; background:#172538;
+  box-shadow:0 6px 14px #0007; border:1px solid #53677f; border-radius:8px; padding:12px; cursor:default}
+#em-spectrum .options {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px}
+#em-spectrum .options label {flex-direction:column; align-items:stretch}
+#em-spectrum .options input {width:100%}
+#em-spectrum footer {justify-content:space-between; margin-top:12px}
+#em-spectrum .overlays, #em-spectrum [data-peaks] {
+  display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px;
+}
+#em-spectrum .overlays {margin-top:12px; justify-content:space-between}
+#em-spectrum:has(form:not([hidden])) {min-height:min(376px,100%)}
+#em-spectrum [data-reference] {margin:0 4px 6px; color:#c8d6ee}
+#em-spectrum [data-peaks] {margin:0 4px; color:#fff; font-variant-numeric:tabular-nums}
+#em-spectrum [data-peaks] span+span {color:#df9cff}
+#em-spectrum .scale {margin-top:10px}
+#em-spectrum .scale select {flex:1}
+#em-spectrum [data-y-label], #em-spectrum .scale {cursor:help}

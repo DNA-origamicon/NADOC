@@ -1,0 +1,78 @@
+import {test,expect} from '@playwright/test'
+import {existsSync,readFileSync} from 'node:fs'
+import {createHash} from 'node:crypto'
+
+// Inventory: read-only design with saves intercepted, no downloads or job files.
+// Session cache disabled by smoke config, temporary bridge key removed by global
+// teardown. Screenshots go only to the configured Playwright output directory.
+test('spectra from the current viewport, border drag and graph settings', async ({page},info)=>{
+  const file='Plasmonic_test.nadoc'
+  const source=new URL('../../workspace/'+file,import.meta.url)
+  test.skip(!existsSync(source),'Local optical input unavailable')
+  test.setTimeout(120000)
+  const digest=()=>createHash('sha256').update(readFileSync(source)).digest('hex')
+  const before=digest(), errors=[]
+  page.on('pageerror',error=>{errors.push(error.message); console.error(error.message)})
+  await page.setViewportSize({width:1500,height:900})
+  await page.route(/^https?:\/\/[^/]+\/api\//,route=>/save/i.test(new URL(route.request().url()).pathname)
+    ?route.fulfill({json:{identity_disposition:'confirmed'}}):route.continue())
+  try {
+    await page.goto('/?doc=__e2e__em-spectrum&open='+file+'&open-type=part')
+    await page.waitForFunction(()=>window.__nadocTest?.nanoparticles.rendered().length===2,undefined,{timeout:40000})
+    await page.evaluate(()=>window.__nadocTest.setRepresentation('cylinders'))
+    for(const side of ['left','right']){
+      const close=page.locator('#'+side+'-panel .sidebar-close:visible')
+      while(await close.count())await close.first().click()
+    }
+    await page.locator('#right-tab-strip [data-tab="em"]').click()
+    const panel=page.locator('#em-analysis-panel'), plot=page.locator('#canvas-area #em-spectrum')
+    await panel.locator('[data-shell]').selectOption('none')
+    await expect(plot).toBeHidden()
+    await page.screenshot({path:info.outputPath('off.png')})
+    await panel.locator('[data-spectra]').check()
+    await expect(plot.locator('polyline')).toHaveCount(3,{timeout:60000})
+    await page.screenshot({path:info.outputPath('on.png')})
+    const box=await plot.boundingBox()
+    await page.mouse.move(box.x+2,box.y+60)
+    await page.mouse.down()
+    await page.mouse.move(box.x+92,box.y+125,{steps:5})
+    await page.mouse.up()
+    expect((await plot.boundingBox()).x-box.x).toBeCloseTo(90,0)
+    await plot.locator('[data-gear]').click()
+    await plot.locator('[name=start_nm]').fill('500')
+    await plot.locator('[name=stop_nm]').fill('580')
+    await plot.locator('[name=peakFit]').check()
+    await plot.locator('[name=compare]').check()
+    await plot.locator('[name=grid]').selectOption('off')
+    await plot.locator('[name=labels]').uncheck()
+    await page.screenshot({path:info.outputPath('options.png')})
+    await plot.locator('[type=submit]').click()
+    await expect(plot.locator('[data-isolated]')).toHaveCount(3,{timeout:30000})
+    await expect(plot.locator('[data-fit]')).toHaveCount(2)
+    await expect(plot.locator('[data-peaks]')).toContainText('Δλ')
+    await page.screenshot({path:info.outputPath('comparison.png')})
+    await expect(plot.locator('[data-graph]')).toContainText('580')
+    await expect(plot.locator('[data-graph]')).not.toContainText('Wavelength')
+    await expect(plot.locator('.grid')).toHaveCount(0)
+    await plot.locator('[data-gear]').click()
+    await plot.locator('[name=labels]').check()
+    await plot.locator('[name=scale]').selectOption('peak')
+    await plot.locator('[type=submit]').click()
+    await expect(plot.locator('[data-graph]')).toContainText('Normalized')
+    await page.screenshot({path:info.outputPath('normalized.png')})
+    await plot.locator('[data-gear]').click()
+    await plot.locator('[name=scale]').selectOption('relative')
+    await page.screenshot({path:info.outputPath('relative-settings.png')})
+    await plot.locator('[type=submit]').click()
+    await expect(plot.locator('[data-isolated]')).toHaveCount(1)
+    await expect(plot.locator('.series')).toBeHidden()
+    await expect(plot.locator('[data-y-label] title')).toContainText('Equal total NP')
+    await expect(plot.locator('.scale')).toHaveAttribute('title',/Equal total NP/)
+    await expect(panel.locator('[data-solver]')).toHaveAttribute('title',/tunneling/)
+    await expect(plot.locator('[data-fit]')).toHaveCount(2)
+    await page.screenshot({path:info.outputPath('relative.png')})
+    await plot.locator('[data-close]').click()
+    await expect(panel.locator('[data-spectra]')).not.toBeChecked()
+    expect(errors).toEqual([])
+  } finally {expect(digest()).toBe(before)}
+})

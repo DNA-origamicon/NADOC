@@ -8,16 +8,19 @@ from pathlib import Path
 import shutil
 
 import numpy as np
-from scipy.sparse.linalg import LinearOperator, bicgstab, gmres
+from backend.physics.em_balance import factors, checked_solve, finish
 
 
-def solve_blocked(cluster, progress=lambda **kw: None):
+def solve_blocked(cluster, progress=lambda **kw: None, scheme='stout', method='gmres'):
     import miepy
     count = len(cluster.position)
     width = 2 * cluster.lmax * (cluster.lmax + 2)
     size = count * width
     # At most 16 particles per native construction, and 32 MiB per read.
-    groups = [np.arange(i, min(i + 8, count)) for i in range(0, count, 8)]
+    degrees = np.array([n - 1 for _, n, _ in miepy.mode_indices(cluster.lmax)])
+    scale = factors(cluster, degrees, scheme)
+    group = min(8, max(1, 4096 // width))
+    groups = [np.arange(i, min(i + group, count)) for i in range(0, count, group)]
     with tempfile.TemporaryDirectory(prefix='nadoc-em-coupling-') as directory:
         required = 16 * size * size
         if shutil.disk_usage(directory).free < required + 256 * 1024**2:
@@ -39,43 +42,24 @@ def solve_blocked(cluster, progress=lambda **kw: None):
                         (left, right, matrix[:len(left)*width, len(left)*width:]),
                         (right, left, matrix[len(left)*width:, :len(left)*width])]
                     for rows, cols, block in pairs:
+                        block *= scale[rows[0]*width:(rows[-1]+1)*width, None]
+                        block /= scale[None, cols[0]*width:(cols[-1]+1)*width]
+                        if not np.all(np.isfinite(block)):
+                            raise ValueError('Nonfinite multipole interaction coefficients.')
                         for i, row in enumerate(block):
                             stream.seek(((rows[0]*width + i)*size + cols[0]*width)*16)
                             stream.write(row.tobytes())
                     completed += 1
                     progress(stage=f'Coupled interactions · order {cluster.lmax}', completed=completed, total=total)
+                    del row, block, pairs, matrix
             stream.flush()
             batch = max(1, (32 * 1024**2) // (size * 16))
-            def multiply(vector):
-                result = vector.copy()
+            def blocks():
                 stream.seek(0)
                 for start in range(0, size, batch):
                     rows = min(batch, size - start)
                     block = np.frombuffer(stream.read(rows * size * 16), dtype=np.complex128).reshape(rows, size)
-                    result[start:start + rows] += block @ vector
-                return result
-            operator = LinearOperator((size, size), matvec=multiply, dtype=np.complex128)
-            source = cluster.p_src.reshape(-1)
+                    yield start, block
             progress(stage=f'Solving coupled coefficients · order {cluster.lmax}')
-            solution, status = bicgstab(operator, source, rtol=1e-10, atol=0, maxiter=2000)
-            defect = source - multiply(solution)
-            residual = np.linalg.norm(defect) / max(np.linalg.norm(source), 1e-30)
-            # Recompute the true residual: recursive BiCGSTAB residuals can drift
-            # for high-order translation coefficients. Correct using independent
-            # restarted GMRES before failing, never accept its status alone.
-            if np.isfinite(residual) and residual > 1e-8:
-                progress(stage=f'Checking coupled residual · order {cluster.lmax}')
-                correction, _ = gmres(operator, defect, rtol=1e-3, atol=0, restart=20, maxiter=5)
-                corrected = solution + correction
-                checked = np.linalg.norm(source - multiply(corrected)) / max(np.linalg.norm(source), 1e-30)
-                if checked < residual:
-                    solution, residual = corrected, checked
-            # Seven decimal places in the linear residual, independently of the
-            # much looser 1% truncation/probe requirement. Values remain float64.
-            if not np.isfinite(residual) or residual > 1e-7:
-                raise ValueError(f'Coupled EM solve did not converge (residual {residual:.3g}, iterative status {status}). No field map was published.')
-    cluster.p_inc[...] = solution.reshape(cluster.p_inc.shape)
-    degrees = np.array([n - 1 for _, n, _ in miepy.mode_indices(cluster.lmax)])
-    cluster.p_scat[...] = cluster.p_inc * cluster.mie_scat[:, :, degrees]
-    cluster.p_int[...] = cluster.p_inc * cluster.mie_int[:, ::-1, degrees]
-    return residual
+            solution, diagnostics = checked_solve(cluster.p_src.reshape(-1), scale, blocks, method)
+    return finish(cluster, degrees, solution, diagnostics, scheme, 'disk')

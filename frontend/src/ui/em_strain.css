@@ -1,0 +1,31 @@
+.em-strain {font-size:12px; color:#cbd9ec; --extinction:#63d9ff; --absorption:#ffb15e; --scattering:#a4e681}
+.em-strain fieldset {display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px 12px; border:0; padding:0; margin:0}
+.em-strain label {display:grid; gap:4px}
+.em-strain .wide {grid-column:span 2}
+.em-strain input,.em-strain select,.em-strain button {min-width:0; color:inherit; padding:6px; background:#172538; border:1px solid #445975; border-radius:5px; font:inherit}
+.em-strain button {cursor:pointer}
+.em-strain button[type=submit] {background:#135382; color:white}
+.em-strain button:disabled {opacity:.45; cursor:default}
+.em-strain .strain-tools {display:flex; gap:8px; align-items:center; flex-wrap:wrap}
+.em-strain p {margin:6px 0}
+.em-strain p[role=status] {white-space:pre-line; color:#ffd599}
+.em-strain progress,.em-strain canvas {width:100%;margin-top:8px}
+.em-strain canvas,.em-strain svg {background:#101a29; border-radius:6px}
+.em-strain .strain-results {display:grid; grid-template-columns:40% 60%; margin-top:10px}
+.em-strain svg {display:block; width:100%; text-anchor:middle; margin-top:6px; font-size:14px}
+.em-strain svg text {fill:currentColor}
+.em-strain svg .grid {stroke:#34455b}
+.em-strain .strain-scroll {max-height:198px; overflow:auto; margin-left:10px}
+.em-strain table {width:100%; font-size:11px; text-align:right; font-variant-numeric:tabular-nums}
+.em-strain td,.em-strain th {padding:4px; white-space:nowrap}
+.em-strain th {position:sticky; top:0; background:#172538}
+.em-strain tbody tr:hover {background:#30435b; cursor:pointer}
+#em-analysis-panel [data-strain] {width:100%; margin-bottom:10px}
+.em-strain fieldset + .strain-tools {margin-top:10px}
+.em-strain .strain-results.show-frames {grid-template-columns:100%;gap:10px}
+.em-strain .show-frames .strain-scroll {margin-left:0}
+.em-strain [data-strain-key]:not([hidden]) {display:flex; gap:8px; align-items:center; margin:8px 0; font-variant-numeric:tabular-nums}
+.em-strain [data-strain-key] i {flex:1; height:7px; border-radius:4px}
+.em-strain svg [data-frame] {cursor:crosshair}
+.em-strain svg:has([data-frame]:hover) [data-frame]:not(:hover) {opacity:.24}
+.em-strain svg [data-frame]:hover {stroke-width:3}

@@ -1,5 +1,95 @@
 # EM analysis
 
+## Snapshot spectra and small gaps
+
+Choose the coating and polarization in **EM analysis**, then enable **Show spectra**.
+The plot uses the displayed gold positions, including hidden particles. Pause
+playback before calculating. Drag the border or header to reposition it. The gear
+sets wavelength endpoints and step in nm (default 400–800 by 5), curve colors,
+axis titles, tick intervals and grid lines. Apply a changed wavelength range
+to solve again. Toggle individual curves in the legend to rescale the vertical
+axis. CSV includes all curves, multipole order and maximum fractional change
+at each wavelength. Use Recalculate after moving particles or changing optics.
+The inset is an interactive viewport overlay and is independent of field exports.
+
+### Choosing the Y scale
+
+Use the inset gear to switch scales without rerunning the coupled solver.
+Hover over the Y-axis label or **Y scale** selector for the scale definition.
+CSV always retains the raw cross sections and adds columns for the chosen
+transformation. Peak fits follow the same scaling as their extinction curve.
+
+- **Whole design** compares one assembly with one isolated sphere. At equal
+  object concentration a twelve-sphere assembly contains twelve times the
+  number of gold cores.
+- **Per nanoparticle** divides each assembly cross section by the total
+  number of gold spheres N. The isolated curve remains per sphere. This
+  preserves the effect of coupling at equal total NP number concentration.
+  For mixed sizes this does not ensure equal gold mass or size distribution.
+- **Normalized** divides each individual trace by its own sampled maximum in
+  the sweep. This compares shapes only. A zero trace stays zero. Fitted
+  maxima can differ slightly from the highest sampled point.
+- **Relative OD** shows only extinction and enables the isolated comparison.
+  Both per-NP curves share the same divisor, the selected isolated sphere's
+  largest sampled extinction cross section. Values can exceed one. Changing
+  the reference size or sweep can change the common scale.
+
+For dilute samples with negligible multiple scattering and negligible collection
+of scattered light, the transmission estimate is A = n L ⟨Cext⟩ / ln(10).
+Here n counts independently dispersed objects per volume, L is optical path
+length, and ⟨Cext⟩ averages over the sample's orientations and conformations.
+See [Shard, Wright and Minelli](https://doi.org/10.1116/1.5054780).
+Matching total core concentration makes the assembly concentration n/N
+when the free-sphere concentration is n. Relative OD assumes matched paths
+and this concentration convention. The inset uses the displayed orientation
+and reports arbitrary units. Predicting a solution measurement requires
+appropriate averaging and instrument conditions.
+
+### Peak fit and isolated particles
+
+Open the inset gear and enable either overlay, then select **Apply**.
+
+- **Plasmon peak fit** draws a white quadratic fit through the region around
+  the highest sampled extinction value and marks its vertex. The fit uses
+  least squares on five actual wavelengths, including two on each side.
+  The samples must rise and fall around the maximum. The parabola must open
+  downward, with its vertex inside the two neighboring wavelengths and
+  R² ≥ 0.90. An unresolved peak produces no fitted wavelength. This is a
+  local estimate, with no mode assignment or separation of overlapping peaks.
+- **Compare isolated particles** overlays dotted cross sections for one
+  isolated gold sphere. Select a diameter below the graph for mixed sizes.
+  The count indicates how many particles have that diameter. The reference
+  is per sphere, without scaling by the count. It uses the same coating,
+  medium, wavelength grid and convergence checks as the coupled calculation.
+  CSV includes the selected reference when displayed.
+- With both options enabled, the purple fit marks the isolated peak.
+  Δλ equals the coupled peak wavelength minus the isolated peak wavelength.
+  A positive shift is redward. Refine the wavelength step before interpreting
+  small shifts. The difference compares the highest peaks in the selected
+  range and may compare different modes when their relative strengths change.
+
+### Solver and interpretation
+
+POST `/em-analysis/spectrum` uses the same coupled sphere coefficients, shell
+checks and water background as the field map. Each wavelength must pass a 1%
+successive-order check on extinction, absorption and scattering, with a
+denominator floor of 10⁻¹² times extinction. The energy balance check is an
+internal consistency check. The sampled extinction maximum can be an endpoint
+and has no sub-grid refinement. Narrow the sweep and reduce the step to resolve
+a peak. Cross sections are in nm² per assembly. For dilute transmission,
+optical density is approximately number density times path length times
+orientation-averaged extinction divided by ln(10), using consistent units.
+The inset calculates one oriented snapshot, without concentration scaling.
+
+Hover over the **Solver** dropdown for the model assumptions and any gap
+warnings from the current map or spectrum. Gaps below 2 nm trigger a
+classical-model warning. Numerical convergence cannot
+validate the local dielectric approximation. Nonlocal screening, charge transfer
+and tunneling can change both spectra and fields, particularly below 1 nm.
+Touching and overlapping metal cores remain unsupported. Dielectric shells
+must also stay separated. Choose **Bare spheres** to explicitly omit the shells
+for a baseline. No particle or shell is moved or shrunk automatically.
+
 Smooth 3D glow reuses its existing scalar cells and GPU geometry when only the
 palette or legend color bounds change. It updates a 256-entry palette texture
 and color-bound uniforms, then invalidates the camera integration cache so the
@@ -8,6 +98,61 @@ the GPU still integrates the volume with the new transfer function. Changes
 during initial loading apply to the completed mesh without restarting the load.
 The visibility cutoff still requires rebuilding retained cells. Scene-illuminating
 mode retains its full update path to recompute colored light contributions.
+
+## Strain spectroscopy
+
+Load an unwrapped oxDNA trajectory with mobile gold cores, enable its display
+and open **EM analysis → Strain spectroscopy**. Frame numbers start at one
+within the loaded selection. The default stride samples up to eleven frames,
+including the last. Set stride to one for all frames. A failed frame stops the sweep.
+
+**Restore suggested values** fills the numeric fields using the full loaded
+range and current gauge. The tool reads at most two endpoint frames for
+the reference length and an initial bin width targeting about ten intervals.
+Nonmonotonic trajectories may need manual adjustment. A current fitted inset
+peak can extend the initial gold sweep and supply the numerator wavelength.
+Otherwise the starting range is 460–700 nm with a 550/520 nm ratio. These
+are editable starting values. No EM solve runs to populate the form.
+
+- Choose two NP centers or DNA sites. The default first-to-last particle span
+  is a proxy. For engineering strain use the actual gauge sites and enter their
+  unloaded separation L₀. The suggested length uses the first selected frame.
+  Strain in percent is 100 × (L − L₀) / L₀. No periodic unwrapping is applied.
+- Along and across refer to the electric field. Propagation is perpendicular
+  to the gauge and a transverse direction set by the most off-axis core
+  relative to the particle centroid. Collinear cores use an arbitrary
+  perpendicular. This axis can change as particles move.
+  Orientation average samples both transverse polarizations for each of six
+  signed axial directions with equal weights. This is an approximation.
+  Compare all computes all three series separately (14 solves per wavelength
+  per frame, before multipole refinement).
+- Use the sidebar coating or explicitly select bare spheres. The same
+  positive-gap and coating checks apply as in snapshot calculations.
+  Start with a sparse frame sample and refine around the peak. Keep both
+  ratio wavelengths inside the sweep.
+- Each frame is solved separately. The heatmap shows mean cross sections in
+  nm² by strain bin and wavelength. Bin centers are multiples of the chosen
+  width, with ties assigned upward. Empty bins are blank. Click a table row
+  to see its mean spectrum. The overall spectrum weights each frame equally.
+- In the spectra selector, choose **All spectra · by strain** to overlay each
+  calculated frame using a shared vertical scale. Colors follow the actual
+  gauge strain from blue at the minimum to red at the maximum, independent
+  of playback order. Hover over a curve for its source frame and strain.
+  Change orientation or cross section to compare the same frames without
+  rerunning the calculation. **All frames · mean** restores the average.
+- Peak positions come from the five-point fit on mean extinction. Δλ is
+  relative to the bin containing the first selected frame, even when L₀ is
+  entered separately. Sensitivity is the unweighted linear slope of resolved
+  bin peaks against mean strain per bin, in nm per percentage point.
+  SD is the sample standard deviation of resolved individual frame peaks.
+  It describes spread and does not estimate independent uncertainty for
+  correlated trajectory frames. FWHM requires crossings on both sides of the
+  peak at half its absolute height. The ratio uses linearly interpolated
+  extinction at λ₁ divided by extinction at λ₂. Missing estimates show a dash.
+- CSV includes frame, bin and ensemble spectra. Full JSON also includes the
+  optical input, gauge choices and all pair gaps in particle order (i then
+  j, with j > i). JSON source frame indices start at zero. CSV uses one-based
+  source frame numbers. Export before changing inputs or unloading the trajectory.
 
 ## Smooth assembly map acceleration (December 5, 2026)
 
@@ -243,7 +388,7 @@ changes both the calculation and button label; the default remains 520 nm.
 The analysis reads the current scene's gold sphere positions (including hidden
 particles and live particle poses); it never edits the design, DNA, history or
 simulation. Assembly inputs use each instance's world transform. Snapshot maps admit
-1–1024 spheres, 5–100 nm diameters and gaps ≥2 nm. Field extents can reach 100 µm
+1–1024 spheres, 5–100 nm diameters and strictly positive metal gaps. Field extents can reach 100 µm
 per axis, subject to a 16,384-tile job limit and available scratch storage.
 Other nanoparticle materials reject rather than silently disappearing.
 
@@ -294,8 +439,17 @@ snapshot refuses calculation rather than omitting unloaded instances.
 Snapshot maps use one coupled optical solution for all particles and evaluate the
 field in bounded spatial tiles. Larger coupled systems use MiePy's interaction
 blocks stored on disk, read in 32 MiB batches by an iterative linear solver. No
-particle pairs are omitted. An independently recomputed relative linear residual
-must be ≤1e-7, and the existing 1% multipole field-probe check must also pass.
+particle pairs are omitted. The dense and disk-backed paths solve for incident multipoles
+using the regular Riccati–Bessel normalization of [Stout et al., section 3](https://www.fresnel.fr/perso/stout/articles/38_T-matrix_plasmons_2008.pdf).
+The outgoing-wave normalization cancels in the product of translation and
+scattering matrices. The scale for each incident coefficient is ψₙ(kR), using
+the outer optical radius. Near zeros use the square root of the magnitude
+of the single-particle response. GMRES solves the scaled equations, with
+BiCGSTAB and full square-root scaling available as programmatic alternatives.
+Both the recomputed scaled relative residual and componentwise backward
+error must be ≤1e-7. Field maps must separately pass the 1% field-probe check.
+Above order 12 sampling switches to the general CPU evaluator even for GPU
+requests. Independent physical benchmarking remains outstanding.
 The conservative 4 GiB dense-matrix estimate selects this disk-backed path when
 needed; it no longer rejects an otherwise supported map. Shell-overlap and
 metal-gap restrictions remain. These are finite resource limits, not a promise of
@@ -602,7 +756,7 @@ available. Preview, Standard and Fine enforce maximum base spacings of 4, 2 and
 1 nm respectively, independently of assembly extent. These control output sampling,
 not the Maxwell solver or multipole order. Metal
 interiors and points within 0.05 nm of their surfaces are masked. Multipole orders
-4, 6, 8, 10, 12 are tried until the maximum relative vector-field change is below
+4 through 30 in steps of two are tried until the maximum relative vector-field change is below
 1% at exterior volume and gap probes; normalization uses max(|E|, 1). Failure to
 converge rejects the map. This is a probe check, not a full spatial convergence
 certificate. The reported maximum is the largest sampled grid value; refine the

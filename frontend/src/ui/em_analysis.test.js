@@ -251,3 +251,21 @@ it('refuses incomplete assembly captures and oversized snapshots without silentl
   expect(secondary.querySelector('[data-cancel]')).not.toBeNull()
   expect(secondary.nextElementSibling).toBe(panel.querySelector('[data-progress-region]'))
  })
+
+it('keeps independent map and spectrum gap warnings on the solver tooltip',async()=>{
+  const request=vi.fn(async(_method,path)=>path.endsWith('spectrum')
+    ?{gap_warning:'Sub-nanometer gap (0.8 nm)',samples:[500,550].map(wavelength_nm=>({wavelength_nm,extinction_nm2:2,absorption_nm2:1,scattering_nm2:1}))}
+    :{...result,gap_warning:'Small gap (1.2 nm)'})
+  feature=initEMAnalysis({scene:{},store:createMockStore({}),nanoparticleSubsystem:np,
+    api:{_request:request},overlayFactory:()=>({show:vi.fn(),clear:vi.fn(),dispose:vi.fn()})})
+  feature.open()
+  const solver=document.querySelector('[data-solver]')
+  document.querySelector('[data-run]').click()
+  await vi.waitFor(()=>expect(solver.title).toContain('Small gap'))
+  document.querySelector('[data-spectra]').click()
+  await vi.waitFor(()=>expect(solver.title).toContain('Sub-nanometer gap'))
+  expect(document.body.textContent).not.toContain('Sub-nanometer gap')
+  document.querySelector('[data-spectra]').click()
+  expect(solver.title).not.toContain('Sub-nanometer gap')
+  expect(solver.title).toContain('Small gap')
+})
