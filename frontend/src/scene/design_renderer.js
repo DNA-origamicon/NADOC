@@ -1633,9 +1633,13 @@ export function initDesignRenderer(scene, storeRef, { addFrameCallback, removeFr
     subscribeSimulation(fn) { simulationListeners.add(fn); return () => simulationListeners.delete(fn) },
     hasFemPositions() { return !!_activeFemUpdates?.length },
     getSimulationGeometry() { return simulationGeometry },
+    getExternalDesign() { return _externalActive ? simulationDesign : null },
     getSimulationDesign() { return simulationDesign },
 
     /** Snapshot of the simulation/FEM positions currently driving the model. */
+    getDisplayPositions() {
+      return _activeFemUpdates?.map(u => displayGeometry.simulationRecord(u) ?? u)
+    },
     getFemPositions() {
       return _activeFemUpdates?.map(u => ({ ...u, backbone_position: [...u.backbone_position] })) ?? null
     },

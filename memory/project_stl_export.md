@@ -1,11 +1,113 @@
 # STL export (3D printing) — shipped 2026-05-27
 
 Export the **surface representation** as a binary STL for 3D printing.
-File menu → "Export Surface STL (3D print)".
+Export → 3D Printing → Surface (STL).
 
-## Pipeline
-- Reuses the existing molecular-surface mesh: `compute_surface()` in
-  `backend/core/surface.py` → `SurfaceMesh` (vertices nm, faces).
+## Current print pipeline (December 2026)
+
+Export → 3D Printing offers STL and multi-colour 3MF for the active part
+or assembly. Both downloads use `backend/api/routes_export_3dprint.py`.
+The client sends `assembly=true` in the assembly host. Part exports use
+`_design_for_export`. Assembly exports resolve visible instances with the
+display overrides, remove reference strands, transform local atoms into
+assembly world space, and scope strand IDs by instance. The print path
+does not convert periodic seam strands into extensions. Assembly-level
+physical linker domains are projected separately. Virtual scaffold
+guides, joint graphics and other annotations are excluded.
+
+For simulations with displayed nucleotide positions the print popup defaults to the view captured
+when it opened. Original design selects the existing native path. A POST to
+`/design/export/print/{format}/visualized` sends the captured nucleotide
+positions and available particle and protein transforms. The server rebuilds
+the printable surface on the active part or renderer-owned external design
+snapshot without reloading a job.
+Complete oxDNA orientations use the oxDNA display builder. Position-only
+frames (including typical RMSF averages) use deformed helix centerlines.
+This exports a molecular envelope, excluding viewport annotations, solvent,
+and sites absent from the displayed design topology. An assembly can use a
+simulation when the renderer owns an external job design snapshot. The native
+assembly remains available separately.
+
+3MF offers a map when the viewer supplies keyed scalar data and bounds.
+The displayed colormap is sampled across equal bands with clamped extremes.
+Unmapped material shares filament 1 by default and can be reassigned.
+The filament and small-region controls work for scalar and semantic colors.
+STL contains the reconstructed surface only.
+
+- `backend/core/print_scene.py` gathers the all-atom model with visible proteins
+  and insertion-loop display geometry enabled, including crossover inserts,
+  forced-ligation inserts and supported thiol/biotin linkers. Visible gold
+  and quantum dot bodies use half the authored diameter. Coating protein
+  placements compose the instance, particle and tetramer transforms.
+- `print_surface.py` stamps atomic envelopes and uninflated particle bodies
+  into a shared volume before morphological closing. Mixed models still
+  use a dense grid, so wide bounds and small grid spacing can be expensive.
+  `print_particles.py` directly tessellates disjoint bare spheres without
+  allocating the space between them. Their exact poles and equators need
+  no Taubin smoothing. For a mixed model, track the grid edges that actually
+  cross the original spherical core. After smoothing, project those vertices
+  onto the authored radius, including both sides of a shared 3MF wall.
+  The union stays connected at the attachment without an internal shell.
+- The pre-export dialog for either format offers **Thicken ssDNA and other
+  thin connections**. It starts unchecked with a 1 mm target. The query
+  parameter `min_thickness_mm` defaults to zero and must be smaller than
+  `target_mm`. The value describes the full width at final print scale.
+  `print_repair.reinforce` estimates local clearance using tiled Euclidean
+  distance transforms. It adds material around thin ridges outside the
+  thick bulk, pads the grid, preserves its world coordinates and recalculates
+  for changes to the fit. General detection is geometric. Independently stamp
+  the recorded thiol and biotin linker bonds, including their DNA ends, since
+  bulk exclusion near a particle can mask the entire neck. A recorded spacer
+  without atomistic chemistry uses its surface site and terminal oxygen as a
+  print-only support. Do not bridge failed biotin fits. Use a two-voxel
+  minimum stamping radius on these paths when reinforcement is enabled.
+  This can exceed the selected width and may fuse nearby features. Direct
+  bare spheres stay unchanged. Voxel sampling and smoothing make the width
+  approximate.
+- Every print uses classic marching cubes to separate diagonal foreground
+  contacts at binary saddles. `verify_manifold` checks finite and unique
+  output positions, nondegenerate triangles, two opposite incident faces
+  per edge and one closed fan per vertex. The exporter retries without
+  smoothing if needed and returns HTTP 422 if validation still fails.
+  Checks apply to the STL or each individual 3MF material. They do not
+  test arbitrary triangle self-intersections or inter-material tolerances.
+- `X-NADOC-Print` reports face-connected voxel components before smoothing
+  (or direct sphere count), edge validation, model warnings and a
+  spherical-opening thickness screen at the requested width (0.4 mm when
+  disabled). Sampling coarser than half the width leaves it unresolved.
+  Check the slicer preview for support and wall thickness.
+### Multicolour printing
+
+- The 3MF popup queries `GET /design/export/3mf/options` with the same
+  assembly selection as export. It derives available categories from the
+  actual atom model and visible cores. This adds an atom build when opening
+  the dialog. Export rebuilds and checks the assignments against the current
+  categories before meshing. No source geometry or strand colours are edited.
+- `frontend/src/ui/print_colors.js` compiles Structural, Functional, Material,
+  Conjugation, DNA architecture and Custom schemes into a zero-based slot
+  map. Functional is suggested for particles or proteins. Other designs
+  start with Structural staple map colouring. Four slots are initially
+  available. Changing the scheme or filament count regenerates assignments.
+  Each colour swatch edits all categories sharing that slot.
+- `color_plan` is a JSON query parameter with `slots`, `palette`,
+  `staple_sets` and `island_mm3`. Requests without a plan retain the
+  original structural grouping. `backend/core/print_colors.py` classifies
+  overhangs, extensions, loops, inserts, unpaired and paired strand regions,
+  chemical linkers, proteins, coatings, gold and quantum dots. Core labels
+  take precedence over nearby atoms. Reinforced voxels follow the nearest
+  molecular atom. Each used filament becomes a named 3MF material and
+  a closed mesh. Slicer hardware slot mapping remains slicer-dependent.
+- Optional cleanup merges small face-connected colour regions below the
+  selected printed volume (initially 0.5 mm³) into the material sharing the
+  most voxel faces. Air and disconnected islands without a material neighbour
+  stay untouched. The estimate uses the combined surface scale before final
+  per-colour welded smoothing. Both formats fit the final longest dimension.
+- Coverage includes `tests/test_print_colors.py`, `tests/test_print_repair.py`,
+  `tests/test_print_surface.py`, the original STL and 3MF tests,
+  `print_colors.test.js`, `export_menu.test.js` and `e2e/print_export.spec.js`.
+
+## Original implementation notes (historical)
+
 - New module `backend/core/stl_export.py`:
   - `auto_scale(mesh, target_mm=200.0)` — scale so longest bbox dim = target_mm.
   - `export_stl(mesh, scale, name)` — vectorized binary STL via packed numpy
@@ -19,10 +121,8 @@ File menu → "Export Surface STL (3D print)".
   next to PDB/PSF handlers.
 
 ## Decisions
-- Auto-fit longest dimension to **200 mm** (consumer printer bed). No dialog.
+- Auto-fit longest dimension to **200 mm** (consumer printer bed).
 - **Monochrome** single STL (standard STL carries no color). Strand colors dropped.
-- **Loaded design only** (no assembly export). Assembly surface route exists
-  (`/assembly/instances/{id}/surface-geometry`) if extended later.
 - **Auto-inflate +30% over the displayed surface** (`radius_inflate=1.30` →
   `compute_surface(radius_scale=1.2 × 1.30 = 1.56)`) — thin features fatten and
   fuse into printable solids. Display surface unchanged (`radius_scale=1.2`).
@@ -41,14 +141,9 @@ File menu → "Export Surface STL (3D print)".
   → negligible render impact. Pass `radius_inflate=1.0&smooth=0` on any of those
   routes to recover the raw molecular surface.
 
-## Watertightness reality (important)
-The marching-cubes surface is **closed (no boundary/hole edges)** at both grid
-0.20 and 0.30 — verified. But skimage marching_cubes emits a *handful* (≈6) of
-**non-manifold junction edges** (shared by 4 triangles) where two surface lobes
-touch. This is a normal marching-cubes artifact; slicers (Cura/PrusaSlicer)
-auto-repair it on import. The print-critical invariant is "no odd-count edges"
-(no holes), NOT "every edge shared by exactly 2 triangles" — `test_stl_export.py`
-asserts the former.
+## Historical surface tests
+The shared display surface can have four-face saddle edges. The December
+print pipeline resolves these at extraction and checks each output mesh.
 
 ## Tests
 `tests/test_stl_export.py` — binary layout, unit normals, closedness (no holes,
@@ -122,8 +217,7 @@ The 3MF spec REQUIRES watertight meshes, so open shells are spec-violating.
 - Result on 6hb_test live: 4 parts, **boundary edges = 0 on every part** (was
   ~4300). Residual ~6-9 marching-cubes junction edges (4-tri, where lobes touch)
   remain — IDENTICAL kind/count to the STL the user already prints; Bambu
-  auto-repairs them on import. If zero-junction is ever needed → true manifold
-  repair is a follow-up (see TODO).
+  auto-repaired them on import. Superseded by the validated print pipeline above.
 - Cost: route now computes the single surface (for coloring) PLUS one marching
   cubes per color (~Ngroups×). Acceptable for an export action; not interactive.
 - Tests added (`tests/test_threemf_export.py`, now 17): parts-are-closed
@@ -147,14 +241,8 @@ identity bookkeeping only; geometry, topology, and surface settings are unchange
 build.
 
 ## TODO if revisited
-- Color mappings beyond scaffold/staple-sets (cluster / strand-group / manual
-  pick). The staple coloring is map-based on surface adjacency; a different
-  semantic grouping would be a new grouper alongside `scaffold_staple_*`.
-- Assembly export. Optional explicit-scale dialog (currently `target_mm` param only).
-- True manifold repair to kill the residual ~6-9 marching-cubes junction edges
-  (4-triangle, lobe-touch) if a slicer ever chokes on them. Bambu auto-repairs
-  today, and the STL has the same artifact, so low priority. Would split the
-  shared junction vertex/edge per incident lobe.
+- Per-instance and per-cluster assignments beyond category-level grouping.
+- Optional explicit-scale dialog (currently `target_mm` param only).
 - Per-color-solid extraction triple-junction lines (g/h/empty) can leave tiny
   sub-voxel mismatches between parts (each part still closed). Not observed to
   matter for Bambu AMS; revisit only if interface seams print poorly.

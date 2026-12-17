@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { clearDom } from '../test-helpers/factory_dom.js'
-import { dismissToast, showPersistentToast, showToast } from './toast.js'
+import { showActivityToast, dismissToast, showPersistentToast, showToast } from './toast.js'
 
 describe('persistent loading toast', () => {
   beforeEach(() => {
@@ -8,6 +8,20 @@ describe('persistent loading toast', () => {
     dismissToast()
     vi.runAllTimers()
     clearDom()
+  })
+
+  it('keeps independent activity visible until its operation finishes', () => {
+    const finish = showActivityToast('Building surface STL…')
+    showPersistentToast('Another task')
+    dismissToast()
+    vi.advanceTimersByTime(60000)
+    const bar = document.querySelector('[role=progressbar]')
+    expect(bar.getAttribute('aria-label')).toBe('Building surface STL…')
+    expect(bar.hasAttribute('aria-valuenow')).toBe(false)
+    expect(document.querySelector('.nadoc-spinner')).not.toBeNull()
+    finish()
+    vi.advanceTimersByTime(200)
+    expect(document.querySelector('.toast')).toBeNull()
   })
 
   it('shows an accessible animated spinner until dismissed', () => {

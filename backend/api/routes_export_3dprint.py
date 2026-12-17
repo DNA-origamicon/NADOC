@@ -1,44 +1,213 @@
-"""
-API layer — 3D-printing surface exports (extracted from crud.py).
-
-This module hosts the routes that emit a *printable 3D mesh* of the molecular
-surface for slicers / 3D printers:
-
-  - ``/design/export/stl``  — binary STL of the (single) molecular surface,
-    nm→mm auto-scaled to a target bed dimension.
-  - ``/design/export/3mf``  — manifold multi-colour 3MF: each strand-colour
-    group re-surfaced as its own closed, watertight solid (per-filament parts).
-
-One reason to change: the printable-mesh file formats NADOC emits for 3D
-printing (STL / 3MF). The on-screen *display* surface (``/design/surface`` and
-``/design/surface/region``, which feed the Three.js renderer as JSON) and the
-atomistic display route are a different concern and stay in crud.py — they share
-the surface *pipeline* (build_atomistic_model → compute_surface → smooth_mesh)
-but not the reason-to-change (render feed vs downloadable print file). See
-``memory/project_stl_export.md``.
-
-The shared export resolver ``_design_for_export`` stays in crud.py (used across
-crud.py + assembly.py + core) and is imported back here — same shared-kernel
-convention as ``routes_sequences.py`` / ``routes_export_structure.py``.
-
-URLs are unchanged from their previous home in crud.py. Mounting is done in
-``backend/api/main.py`` via ``app.include_router(...)``.
-"""
+"""Downloadable print surfaces for the active part or visible assembly."""
 
 from __future__ import annotations
 
+import math
+from typing import Literal
+
+import numpy as np
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import Response
 
-# Shared export resolver used by many routes across crud.py + assembly.py + core;
-# it stays in crud.py and is imported back here (same convention as
-# routes_sequences.py / routes_export_structure.py).
-from backend.api.crud import _design_for_export
+from backend.api.crud import _design_for_export, _export_filename_stem
+from backend.core.models import Design
+from backend.api.print_visualization import PrintVisualization, visualized_scene
 
 router = APIRouter()
 
 
-# ── 3D-printing surface exports (STL / 3MF) ───────────────────────────────────
+def _print_scene(assembly, *, classify=False):
+    from backend.core.print_scene import PrintScene, assembly_print_scene
+
+    if assembly:
+        from backend.api import assembly_state
+        from backend.api.assembly import (
+            _assembly_source_path,
+            _design_with_instance_overrides,
+            _display_design,
+        )
+
+        document = assembly_state.get_or_404()
+        path = _assembly_source_path(document)
+        return assembly_print_scene(
+            document,
+            lambda inst: _display_design(_design_with_instance_overrides(inst, path)),
+            classify=classify,
+        )
+    design = _design_for_export()
+    scene = PrintScene(design.metadata.name or "design", classify=classify)
+    scene.add_part(design, np.eye(4))
+    return scene
+
+
+@router.get("/design/export/3mf/options")
+def print_color_options(assembly: bool = False):
+    """Use actual visible atoms and placed cores, including assembly overrides."""
+    from backend.core.print_colors import inventory
+
+    try:
+        return inventory(_print_scene(assembly, classify=True))
+    except ValueError as exc:
+        raise HTTPException(422, detail=str(exc)) from exc
+
+
+def _display_part(design):
+    return design.model_copy(update={"strands": design.active_strands()})
+
+
+@router.post("/design/export/3mf/options")
+def snapshot_color_options(design: Design):
+    """Use the same read-only external topology as the simulation renderer."""
+    from backend.core.print_colors import inventory
+    from backend.core.print_scene import PrintScene
+
+    try:
+        scene = PrintScene("view", classify=True)
+        scene.add_part(_display_part(design), np.eye(4))
+        return inventory(scene)
+    except ValueError as exc:
+        raise HTTPException(422, detail=str(exc)) from exc
+
+
+def _color_parts(
+    volume, mesh, scene, plan, staple_colors, smooth, scale, spacing, probe
+):
+    if plan is not None:
+        if volume is None:
+            parts, merged = plan.spheres(scene, spacing, probe), 0
+        else:
+            parts, merged = volume.planned_parts(mesh, scene, plan, smooth, scale)
+        report = f"{len(parts)} filament" + ("s" if len(parts) != 1 else "")
+        if plan.island_mm3:
+            report += f", {merged} small regions merged"
+        return parts, report
+    if volume is None:
+        return [(mesh, "particles", "#29B6F6")], "1 filament"
+    parts, stats, k = volume.colored(mesh, scene.strands, staple_colors, smooth)
+    return parts, (
+        f"{k} staple colors, {stats['n_staples']} staples, "
+        f"{stats['conflicts']} adjacent same-color"
+    )
+
+
+def _export(
+    assembly,
+    grid_spacing,
+    probe_radius,
+    target_mm,
+    radius_inflate,
+    smooth,
+    staple_colors=None,
+    min_thickness_mm=0,
+    color_plan=None,
+    visualization=None,
+):
+    from backend.core.print_repair import reinforce
+    from backend.core.print_particles import isolated_particles
+    from backend.core.print_surface import print_report, rasterize
+    from backend.core.stl_export import auto_scale, export_stl
+    from backend.core.threemf_export import export_3mf_parts
+
+    color = staple_colors is not None
+    ext = "3mf" if color else "stl"
+    try:
+        if not all(
+            math.isfinite(x) and x > 0
+            for x in (grid_spacing, target_mm, radius_inflate)
+        ):
+            raise ValueError(
+                "Grid spacing, print size and radius multiplier must be finite and positive."
+            )
+        if smooth < 0 or not math.isfinite(probe_radius) or probe_radius < 0:
+            raise ValueError(
+                "Smoothing and probe radius must be nonnegative and finite."
+            )
+        if not 0 <= min_thickness_mm < target_mm:
+            raise ValueError(
+                "Thickness must be nonnegative and smaller than the printed size."
+            )
+        plan = None
+        if color_plan is not None:
+            from backend.core.print_colors import ColorPlan
+
+            plan = ColorPlan.model_validate_json(color_plan)
+        if visualization is not None:
+            if assembly and not visualization.design:
+                raise ValueError("An assembly simulation needs its display snapshot.")
+            design = (
+                _display_part(visualization.design)
+                if visualization.design
+                else _design_for_export()
+            )
+            scene = visualized_scene(design, visualization, plan)
+        elif plan:
+            scene = _print_scene(assembly, classify=True)
+            plan.validate_scene(scene)
+        else:
+            scene = _print_scene(assembly)
+        added = 0
+        name = _export_filename_stem(scene.name).replace(" ", "_")
+        volume = None
+        mesh = isolated_particles(scene, grid_spacing, probe_radius)
+        if mesh is None:
+            volume = rasterize(
+                scene, grid_spacing, probe_radius, 1.2 * radius_inflate, color=color
+            )
+            added = reinforce(volume, min_thickness_mm, target_mm)
+        headers = {
+            "Content-Disposition": f'attachment; filename="{name}.{ext}"',
+            "Access-Control-Expose-Headers": "X-NADOC-Coloring, X-NADOC-Print, Content-Disposition",
+        }
+        # A tiny island may collapse at float32 precision after smoothing.
+        # Retry the original closed grid without smoothing before refusing it.
+        for attempt in (smooth, 0):
+            if volume is not None:
+                mesh = volume.surface(attempt)
+            scale = auto_scale(mesh, target_mm)
+            if color:
+                parts, headers["X-NADOC-Coloring"] = _color_parts(
+                    volume,
+                    mesh,
+                    scene,
+                    plan,
+                    staple_colors,
+                    attempt,
+                    scale,
+                    grid_spacing,
+                    probe_radius,
+                )
+                meshes = [p[0] for p in parts]
+                # Welding and smoothing can move the final extrema slightly.
+                lo = np.min([p.vertices.min(0) for p in meshes], axis=0)
+                hi = np.max([p.vertices.max(0) for p in meshes], axis=0)
+                scale = target_mm / float((hi - lo).max())
+            else:
+                meshes = [mesh]
+            try:
+                headers["X-NADOC-Print"] = print_report(
+                    volume,
+                    meshes,
+                    scale,
+                    len(scene.warnings),
+                    isolated=scene.cores if volume is None else (),
+                    width=min_thickness_mm,
+                    added=added,
+                )
+            except ValueError:
+                if not attempt or volume is None:
+                    raise
+                continue
+            if smooth and not attempt:
+                headers["X-NADOC-Print"] += ", smoothing skipped to preserve topology"
+            break
+        data = (
+            export_3mf_parts(parts, scale=scale, name=name)
+            if color
+            else export_stl(mesh, scale=scale, name=name)
+        )
+        return Response(content=data, media_type=f"model/{ext}", headers=headers)
+    except ValueError as exc:
+        raise HTTPException(422, detail=str(exc)) from exc
 
 
 @router.get("/design/export/stl")
@@ -48,47 +217,18 @@ def export_surface_stl(
     target_mm: float = 200.0,
     radius_inflate: float = 1.30,
     smooth: int = 15,
+    assembly: bool = False,
+    min_thickness_mm: float = 0.0,
 ) -> Response:
-    """Export the molecular surface as a binary STL for 3D printing.
-
-    Builds the same marching-cubes surface as the 'surface' representation,
-    inflates it (atoms ×radius_inflate over the displayed surface) so thin
-    features survive printing, applies Taubin smoothing to relax the voxel
-    staircase, then auto-scales it (nm → mm) so the longest bounding-box
-    dimension equals target_mm (default 200 mm — a typical consumer printer
-    bed).  STL is unitless; slicers interpret the coordinates as millimetres.
-
-    Query params:
-      grid_spacing    — surface voxel size in nm (default 0.20; lower = finer).
-      probe_radius    — surface smoothness in nm (default 0.28).
-      target_mm       — longest printed dimension in mm (default 200).
-      radius_inflate  — fattening over the displayed surface (default 1.30 =
-                        +30%; the printed envelope uses atoms at 1.2 × this).
-      smooth          — Taubin smoothing iterations (default 15; 0 = off).
-    """
-    from backend.core.atomistic import build_atomistic_model
-    from backend.core.stl_export import auto_scale, export_stl
-    from backend.core.surface import compute_surface, smooth_mesh
-
-    design = _design_for_export()
-    model = build_atomistic_model(design)
-    mesh = compute_surface(
-        model.atoms,
-        grid_spacing=grid_spacing,
-        probe_radius=probe_radius,
-        radius_scale=1.2 * radius_inflate,
-    )
-    if mesh.faces.shape[0] == 0:
-        raise HTTPException(422, detail="Surface mesh is empty; nothing to export.")
-
-    mesh = smooth_mesh(mesh, iterations=smooth)
-
-    name = (design.metadata.name or "design").replace(" ", "_")
-    stl = export_stl(mesh, scale=auto_scale(mesh, target_mm=target_mm), name=name)
-    return Response(
-        content=stl,
-        media_type="model/stl",
-        headers={"Content-Disposition": f'attachment; filename="{name}.stl"'},
+    """Binary STL. Distances in nm except target_mm, the longest printed dimension."""
+    return _export(
+        assembly,
+        grid_spacing,
+        probe_radius,
+        target_mm,
+        radius_inflate,
+        smooth,
+        min_thickness_mm=min_thickness_mm,
     )
 
 
@@ -100,86 +240,46 @@ def export_surface_3mf(
     radius_inflate: float = 1.30,
     smooth: int = 15,
     staple_colors: int = 3,
+    assembly: bool = False,
+    min_thickness_mm: float = 0.0,
+    color_plan: str | None = None,
 ) -> Response:
-    """Export the molecular surface as a manifold multi-colour 3MF for 3D printing.
-
-    Same surface pipeline as the STL export (same inflate + Taubin smooth + nm→mm
-    auto-scale), but emits each colour as its own **closed, watertight** solid:
-    every occupied surface voxel is labelled by its nearest strand's colour and
-    re-surfaced per colour, so the parts share coincident interface walls and the
-    file satisfies the 3MF watertight requirement slicers enforce (no open
-    seams).  The parts are components of one assembly object so they stay aligned;
-    Bambu Studio / OrcaSlicer / PrusaSlicer map each to a filament slot.
-
-    Staples are map-coloured into ``staple_colors`` sets (default 3 → 4 groups
-    total with the scaffold) so that staples whose surface regions touch get
-    different colours.  The response header ``X-NADOC-Coloring`` reports the
-    staple count and any unavoidable same-colour borders.
-
-    Query params mirror ``/design/export/stl`` plus ``staple_colors`` (1-3).
-    """
-    from backend.core.atomistic import build_atomistic_model
-    from backend.core.surface import (
-        compute_colored_surfaces,
-        compute_surface,
-        smooth_mesh,
-    )
-    from backend.core.threemf_export import (
-        auto_scale,
-        compute_staple_coloring,
-        export_3mf_parts,
+    """Closed colour parts with optional JSON filament assignments."""
+    return _export(
+        assembly,
+        grid_spacing,
+        probe_radius,
+        target_mm,
+        radius_inflate,
+        smooth,
+        staple_colors,
+        min_thickness_mm,
+        color_plan,
     )
 
-    design = _design_for_export()
-    model = build_atomistic_model(design)
-    radius_scale = 1.2 * radius_inflate
 
-    # 1. One smoothed surface drives the staple map-colouring (which staples
-    #    touch on the surface → different colours).
-    mesh = compute_surface(
-        model.atoms,
-        grid_spacing=grid_spacing,
-        probe_radius=probe_radius,
-        radius_scale=radius_scale,
-    )
-    if mesh.faces.shape[0] == 0:
-        raise HTTPException(422, detail="Surface mesh is empty; nothing to export.")
-    mesh = smooth_mesh(mesh, iterations=smooth)
-
-    strand_to_group, names, colors, stats = compute_staple_coloring(
-        mesh, design, n_staple_colors=staple_colors
-    )
-
-    # 2. Re-surface each colour group as its own closed solid (shared walls).
-    parts = compute_colored_surfaces(
-        model.atoms,
-        strand_to_group,
-        n_groups=len(names),
-        grid_spacing=grid_spacing,
-        probe_radius=probe_radius,
-        radius_scale=radius_scale,
-        smooth=smooth,
-    )
-
-    # Scale by the same factor the single surface would have used (so size and
-    # placement match the STL export exactly).
-    scale = auto_scale(mesh, target_mm=target_mm)
-    part_specs = [
-        (parts[g], names[g], colors[g])
-        for g in range(len(names))
-        if parts[g] is not None
-    ]
-    name = (design.metadata.name or "design").replace(" ", "_")
-    data = export_3mf_parts(part_specs, scale=scale, name=name)
-    return Response(
-        content=data,
-        media_type="model/3mf",
-        headers={
-            "Content-Disposition": f'attachment; filename="{name}.3mf"',
-            "X-NADOC-Coloring": (
-                f"{len(colors) - 1} staple colors, {stats['n_staples']} staples, "
-                f"{stats['conflicts']} adjacent same-color"
-            ),
-            "Access-Control-Expose-Headers": "X-NADOC-Coloring",
-        },
+@router.post("/design/export/print/{format}/visualized")
+def export_visualized_print(
+    format: Literal["stl", "3mf"],
+    visualization: PrintVisualization,
+    grid_spacing: float = 0.20,
+    probe_radius: float = 0.28,
+    target_mm: float = 200.0,
+    radius_inflate: float = 1.30,
+    smooth: int = 15,
+    assembly: bool = False,
+    min_thickness_mm: float = 0.0,
+    color_plan: str | None = None,
+) -> Response:
+    return _export(
+        assembly,
+        grid_spacing,
+        probe_radius,
+        target_mm,
+        radius_inflate,
+        smooth,
+        3 if format == "3mf" else None,
+        min_thickness_mm,
+        color_plan,
+        visualization,
     )

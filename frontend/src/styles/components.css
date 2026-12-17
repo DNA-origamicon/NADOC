@@ -815,6 +815,34 @@ body:has(#right-panel.locked-inactive) .toast {
   opacity: 1;
 }
 
+.toast-activity {
+  display: block;
+  height: 4px;
+  margin-top: var(--space-2);
+  border-radius: 2px;
+  overflow: hidden;
+  background: var(--color-border-default);
+}
+
+.toast-activity::before {
+  content: "";
+  display: block;
+  width: 40%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-accent);
+  animation: toast-sweep 1.15s ease-in-out infinite alternate;
+}
+
+@keyframes toast-sweep {
+  to { transform: translateX(150%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast-activity::before { animation: none; width: 100%; opacity: .55; }
+  .toast:has(.toast-activity) .nadoc-spinner { animation: none; }
+}
+
 .toast--success {
   border-left: 3px solid var(--color-success);
 }

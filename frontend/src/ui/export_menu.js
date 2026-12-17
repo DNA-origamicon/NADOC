@@ -14,9 +14,10 @@
  *                              exportCadnano / exportSurfaceStl / exportSurface3mf
  * @returns {object}
  */
-import { showToast, showPersistentToast, dismissToast } from './toast.js'
+import { showActivityToast, showToast, showPersistentToast, dismissToast } from './toast.js'
 import { getStapleColorOrder } from './spreadsheet.js'
 import { createInterchangeExport } from './interchange_warning.js'
+import { choosePrintOptions } from './print_options.js'
 import { buildIdtStrandNames } from './idt_order.js'
 
 /** Last backend error message, or 'unknown'. Pure (reads a plain state object). */
@@ -161,27 +162,37 @@ export function initExportMenu({ store, api, getPdbVisualization = () => null })
     if (!ok) showToast('PSF export failed: ' + exportErrorMessage(store.getState()), { severity: 'error' })
   })
 
-  // ── Export Surface STL (3D print) ──────────────────────────────────────────────
-  document.getElementById('menu-file-export-stl')?.addEventListener('click', async () => {
-    if (!haveDesign()) return
-    showToast('Building surface STL…', { severity: 'info' })
-    const ok = await api.exportSurfaceStl()
-    if (ok) showToast('Surface STL exported (auto-scaled to 200 mm).', { severity: 'success' })
-    else showToast('STL export failed: ' + exportErrorMessage(store.getState()), { severity: 'error' })
-  })
-
-  // ── Export Surface 3MF (multi-color print) ──────────────────────────────────────
-  document.getElementById('menu-file-export-3mf')?.addEventListener('click', async () => {
-    if (!haveDesign()) return
-    showToast('Building multi-color 3MF…', { severity: 'info' })
-    const res = await api.exportSurface3mf()
-    if (res && res.ok) {
-      const detail = res.coloring ? ` (${res.coloring})` : ''
-      showToast('Surface 3MF exported: scaffold + 3 staple colors, 200 mm' + detail + '.', { severity: 'success' })
-    } else {
-      showToast('3MF export failed: ' + exportErrorMessage(store.getState()), { severity: 'error' })
+  let printing = false
+  async function downloadPrint(format) {
+    if (printing) return
+    const state = store.getState()
+    if (state.assemblyActive ? !state.currentAssembly : !haveDesign()) {
+      if (state.assemblyActive) showToast('No assembly loaded.', { severity: 'error' })
+      return
     }
-  })
+    const stl = format === 'STL'
+    let dismissActivity
+    printing = true
+    try {
+      const options = await choosePrintOptions(format, api.getPrintColors,
+        getPdbVisualization(true))
+      if (!options) return
+      dismissActivity = showActivityToast(stl ? 'Building surface STL…' : 'Building multi-color 3MF…')
+      const result = await (stl ? api.exportSurfaceStl(options) : api.exportSurface3mf(options))
+      if (!result || result.ok === false) throw new Error(exportErrorMessage(store.getState()))
+      const detail = result.coloring ? ' (' + result.coloring + ')' : ''
+      showToast(stl ? 'Surface STL exported (auto-scaled to 200 mm).'
+        : 'Surface 3MF exported at 200 mm' + detail + '.', { severity: 'success' })
+      if (result.report) showToast('Print check — ' + result.report, { severity: 'info', duration: 12000 })
+    } catch (error) {
+      showToast(format + ' export failed: ' + error.message, { severity: 'error' })
+    } finally {
+      dismissActivity?.()
+      printing = false
+    }
+  }
+  document.getElementById('menu-file-export-stl')?.addEventListener('click', () => downloadPrint('STL'))
+  document.getElementById('menu-file-export-3mf')?.addEventListener('click', () => downloadPrint('3MF'))
 
   return {}
 }

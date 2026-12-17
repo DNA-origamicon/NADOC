@@ -509,6 +509,7 @@ export function initNanoparticleSubsystem({ scene, store, controls, camera, canv
       externalView = null
       rebuild()
     },
+    getOxdnaPoses: () => Object.fromEntries(oxdnaPoses),
     applyOxdnaPoses(poses) {
       if (!poses?.length) { this.clearOxdnaPoses(); return }
       oxdnaPoses = new Map((poses || []).map(p => [p.id, p.pose]))

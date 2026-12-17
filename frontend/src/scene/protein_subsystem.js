@@ -113,6 +113,7 @@ export function initProteinSubsystem({
     beginLiveTransform: (...args) => allRenderers().forEach(r => r.beginLiveTransform(...args)),
     applyLiveTransform: (...args) => allRenderers().forEach(r => r.applyLiveTransform(...args)),
     endLiveTransform: (...args) => allRenderers().forEach(r => r.endLiveTransform(...args)),
+    getOxdnaTransforms: () => _oxdnaTransforms,
     applyOxdnaTransforms(transforms) {
       _oxdnaTransforms = transforms
       window.dispatchEvent(new CustomEvent('nadoc:coating-oxdna-transforms', { detail: transforms }))

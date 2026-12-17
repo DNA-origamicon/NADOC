@@ -2061,12 +2061,23 @@ export function exportPsf() {
   return _downloadBinaryExport('/design/export/psf', 'design.psf')
 }
 
-export async function exportSurfaceStl({ targetMm = 200, gridSpacing, probeRadius } = {}) {
+function fetchPrint(format, params, visualization) {
+  const path = BASE + '/design/export/' + format
+  if (!visualization) return fetch(path + '?' + params, { headers: docHeaders() })
+  return fetch(BASE + '/design/export/print/' + format + '/visualized?' + params, {
+    method: 'POST', headers: { ...docHeaders(), 'Content-Type': 'application/json' },
+    body: JSON.stringify(visualization),
+  })
+}
+
+export async function exportSurfaceStl({ targetMm = 200, gridSpacing, probeRadius, minThicknessMm = 0, visualization } = {}) {
   assertPlacementExportSafe()
   const params = new URLSearchParams({ target_mm: String(targetMm) })
+  if (store.getState().assemblyActive) params.set('assembly', 'true')
+  if (minThicknessMm > 0) params.set('min_thickness_mm', String(minThicknessMm))
   if (gridSpacing != null) params.set('grid_spacing', String(gridSpacing))
   if (probeRadius != null) params.set('probe_radius', String(probeRadius))
-  const r = await fetch(`${BASE}/design/export/stl?${params}`, { headers: docHeaders() })
+  const r = await fetchPrint('stl', params, visualization)
   if (!r.ok) {
     const json = await r.json().catch(() => null)
     store.setState({ lastError: { status: r.status, message: errorDetailToMessage(json?.detail, r.statusText) } })
@@ -2081,15 +2092,30 @@ export async function exportSurfaceStl({ targetMm = 200, gridSpacing, probeRadiu
   const a = document.createElement('a')
   a.href = url; a.download = filename; a.click()
   URL.revokeObjectURL(url)
-  return true
+  return { ok: true, report: r.headers.get('X-NADOC-Print') }
 }
 
-export async function exportSurface3mf({ targetMm = 200, gridSpacing, probeRadius } = {}) {
+export async function getPrintColors(signal, design) {
+  assertPlacementExportSafe()
+  const suffix = store.getState().assemblyActive ? '?assembly=true' : ''
+  const r = design ? await fetch(BASE + '/design/export/3mf/options', {
+    method: 'POST', headers: { ...docHeaders(), 'Content-Type': 'application/json' },
+    body: JSON.stringify(design), signal,
+  }) : await fetch(`${BASE}/design/export/3mf/options${suffix}`, { headers: docHeaders(), signal })
+  const json = await r.json().catch(() => null)
+  if (!r.ok) throw new Error(errorDetailToMessage(json?.detail, r.statusText))
+  return json
+}
+
+export async function exportSurface3mf({ targetMm = 200, gridSpacing, probeRadius, minThicknessMm = 0, colorPlan, visualization } = {}) {
   assertPlacementExportSafe()
   const params = new URLSearchParams({ target_mm: String(targetMm) })
+  if (store.getState().assemblyActive) params.set('assembly', 'true')
+  if (minThicknessMm > 0) params.set('min_thickness_mm', String(minThicknessMm))
+  if (colorPlan) params.set('color_plan', JSON.stringify(colorPlan))
   if (gridSpacing != null) params.set('grid_spacing', String(gridSpacing))
   if (probeRadius != null) params.set('probe_radius', String(probeRadius))
-  const r = await fetch(`${BASE}/design/export/3mf?${params}`, { headers: docHeaders() })
+  const r = await fetchPrint('3mf', params, visualization)
   if (!r.ok) {
     const json = await r.json().catch(() => null)
     store.setState({ lastError: { status: r.status, message: errorDetailToMessage(json?.detail, r.statusText) } })
@@ -2105,7 +2131,7 @@ export async function exportSurface3mf({ targetMm = 200, gridSpacing, probeRadiu
   const a = document.createElement('a')
   a.href = url; a.download = filename; a.click()
   URL.revokeObjectURL(url)
-  return { ok: true, coloring }
+  return { ok: true, coloring, report: r.headers.get('X-NADOC-Print') }
 }
 
 // ── Deformation endpoints ──────────────────────────────────────────────────

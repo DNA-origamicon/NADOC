@@ -784,25 +784,39 @@ def compute_colored_surfaces(
     label = np.full(grid.shape, -1, dtype=np.int64)
     label[occ[:, 0], occ[:, 1], occ[:, 2]] = atom_group[nn]
 
-    shape = np.array(grid.shape)
+    return meshes_from_labels(label, n_groups, grid_spacing, bbox_min, smooth)
+
+
+def meshes_from_labels(
+    label, n_groups, grid_spacing, bbox_min, smooth, *, method="lewiner", project=None
+):
+    """Extract closed colour parts from a shared grid (-1 denotes air)."""
+    shape = np.array(label.shape)
     raw: list[tuple[np.ndarray, np.ndarray] | None] = []
     for g in range(n_groups):
         mask = label == g
         if not mask.any():
             raw.append(None)
             continue
-        idx = np.argwhere(mask)
-        lo = np.maximum(idx.min(axis=0) - 1, 0)
-        hi = np.minimum(idx.max(axis=0) + 2, shape)
+        # Avoid a 3-column coordinate array for every voxel in a solid core.
+        axes = [np.flatnonzero(mask.any(axis=pair)) for pair in ((1, 2), (0, 2), (0, 1))]
+        lo = np.maximum(np.array([a[0] for a in axes]) - 1, 0)
+        hi = np.minimum(np.array([a[-1] for a in axes]) + 2, shape)
         sub = mask[lo[0] : hi[0], lo[1] : hi[1], lo[2] : hi[2]].astype(np.float32)
         sub = np.pad(sub, 1, mode="constant", constant_values=0.0)
-        v, f, _, _ = marching_cubes(sub, level=0.5, allow_degenerate=False)
+        v, f, _, _ = marching_cubes(sub, level=0.5, allow_degenerate=False, method=method)
         # Undo the +1 pad and the crop origin (lo), then voxel → world (nm).
         v = (v - 1.0 + lo) * grid_spacing + bbox_min
         raw.append((v.astype(np.float64), f.astype(np.int64)))
 
+    original = raw if project is not None else None
     if smooth > 0:
         raw = _weld_smooth_parts(raw, smooth)
+    if project is not None:
+        # Apply identical boundary constraints on either side of welded walls.
+        for source, result in zip(original, raw, strict=True):
+            if result is not None:
+                project(source[0], result[0])
 
     return [
         None

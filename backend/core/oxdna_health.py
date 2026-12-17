@@ -4033,6 +4033,8 @@ def build_display_model(
     frame_sink: dict | None = None,
     close_backbone: bool = True,
     base_orient: str | None = None,
+    *,
+    include_proteins: bool = False,
 ):
     """The canonical relaxed-frame DISPLAY reconstruction — ONE builder shared by the
     atomistic/surface display sinks AND the validation audit, so what's measured is
@@ -4067,6 +4069,7 @@ def build_display_model(
         close_backbone=close_backbone,
         relaxed_oxdna_phase=True,
         frame_sink=frame_sink,
+        include_proteins=include_proteins,
         fast_bridges=True,  # DISPLAY: cheap interpolated phosphate linkers (6× faster; ≤2.4 Å at junctions)
         # The relaxed CG override already supplies each nucleotide's FINAL world position
         # (deformed + cluster-transformed, then simulated) and the axis is fit from those

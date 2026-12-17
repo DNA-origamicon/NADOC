@@ -6,7 +6,8 @@
  *   showToast(msg, 4000)                 — info, custom duration
  *   showToast(msg, { severity, ... })    — full options form
  *   showPersistentToast(msg, options?)   — stays until dismissed
- *   dismissToast()                       — clear all
+ *   showActivityToast(msg)               — returns its own dismiss function
+ *   dismissToast()                       — clear the shared persistent slot
  *
  * Options:
  *   severity:  'info' | 'success' | 'warning' | 'error'   (default 'info')
@@ -152,6 +153,30 @@ export function showToast(msg, optsOrDuration) {
 
   _restack()
   t.timer = setTimeout(() => _removeToast(t), duration)
+}
+
+/** Independent activity with no timeout or estimated completion percentage. */
+export function showActivityToast(msg) {
+  const el = _createToast(msg, 'info')
+  const spinner = document.createElement('span')
+  spinner.className = 'nadoc-spinner'
+  spinner.setAttribute('aria-hidden', 'true')
+  el.prepend(spinner)
+
+  const bar = document.createElement('span')
+  bar.className = 'toast-activity'
+  bar.setAttribute('role', 'progressbar')
+  bar.setAttribute('aria-label', msg)
+  el.querySelector('.toast-message').append(bar)
+
+  // A null timer belongs to the shared persistent slot. This toast is
+  // owned by the individual operation, even when another task finishes.
+  const toast = { el }
+  const dismiss = () => _removeToast(toast)
+  _toasts.push(toast)
+  _addCloseButton(el, dismiss)
+  _restack()
+  return dismiss
 }
 
 /**

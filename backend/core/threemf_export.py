@@ -156,13 +156,18 @@ def compute_staple_coloring(
     strand id to its group index; ``stats`` holds ``n_staples``, ``conflicts``
     (unavoidable same-colour touching borders) and per-set ``counts``.
     """
+    return color_print_strands(mesh, {s.id: s.is_scaffold for s in design.strands if s.id}, n_staple_colors)
+
+
+def color_print_strands(mesh, strands, n_staple_colors):
+    """Colour print-scoped strand IDs, including independently placed copies."""
     k = max(1, min(int(n_staple_colors), len(_STAPLE_SET_COLORS)))
     names = ["scaffold"] + [f"staples {chr(ord('A') + i)}" for i in range(k)]
     colors = ["#29B6F6"] + _STAPLE_SET_COLORS[:k]
     stats = {"n_staples": 0, "conflicts": 0, "counts": [0] * k}
 
-    scaffold_ids = {s.id for s in design.strands if s.is_scaffold and s.id}
-    staple_ids = [s.id for s in design.strands if s.id and not s.is_scaffold]
+    scaffold_ids = {sid for sid, scaffold in strands.items() if scaffold}
+    staple_ids = [sid for sid, scaffold in strands.items() if not scaffold]
     sid_to_staple = {sid: i for i, sid in enumerate(staple_ids)}
 
     strand_to_group: dict[str, int] = {sid: 0 for sid in scaffold_ids}
@@ -254,7 +259,7 @@ def _hex_rgba(hex_rgb: str) -> str:
 
 def _mesh_xml(verts: np.ndarray, faces: np.ndarray) -> str:
     """``<mesh>`` body (vertices + triangles) for one sub-object's geometry."""
-    vx = [f'<vertex x="{x:.6g}" y="{y:.6g}" z="{z:.6g}"/>' for x, y, z in verts]
+    vx = [f'<vertex x="{x:.9g}" y="{y:.9g}" z="{z:.9g}"/>' for x, y, z in verts]
     tr = [f'<triangle v1="{a}" v2="{b}" v3="{c}"/>' for a, b, c in faces]
     return (
         "<mesh><vertices>" + "".join(vx) + "</vertices>"

@@ -13,11 +13,12 @@ import { createMockStore } from '../test-helpers/mock_store.js'
 import { mountIds, clearDom } from '../test-helpers/factory_dom.js'
 
 vi.mock('./toast.js', () => ({
+  showActivityToast: vi.fn(),
   showToast: vi.fn(),
   showPersistentToast: vi.fn(),
   dismissToast: vi.fn(),
 }))
-import { showToast, showPersistentToast, dismissToast } from './toast.js'
+import { showActivityToast, showToast, showPersistentToast, dismissToast } from './toast.js'
 
 import {
   exportErrorMessage,
@@ -96,6 +97,7 @@ function makeDeps(initialState = {}) {
     exportCadnano: vi.fn().mockResolvedValue(true),
     exportScadnano: vi.fn().mockResolvedValue(true),
     exportSurfaceStl: vi.fn().mockResolvedValue(true),
+    getPrintColors: vi.fn().mockResolvedValue({ categories: ['scaffold', 'staple'], scaffold: true, staples: 4 }),
     exportSurface3mf: vi.fn().mockResolvedValue({ ok: true }),
     exportPdb: vi.fn().mockResolvedValue(true),
     exportPsf: vi.fn().mockResolvedValue(true),
@@ -223,9 +225,32 @@ describe('initExportMenu', () => {
     const deps = makeDeps({ currentDesign: { strands: [] } })
     initExportMenu(deps)
     click('menu-file-export-stl')
+    expect(deps.api.exportSurfaceStl).not.toHaveBeenCalled()
+    document.querySelector('#print-options [type=submit]').click()
     await tick()
-    expect(showToast).toHaveBeenCalledWith('Building surface STL…', { severity: 'info' })
+    expect(deps.api.exportSurfaceStl).toHaveBeenCalledWith({ minThicknessMm: 0 })
+    expect(showActivityToast).toHaveBeenCalledWith('Building surface STL…')
     expect(showToast).toHaveBeenCalledWith('Surface STL exported (auto-scaled to 200 mm).', { severity: 'success' })
+  })
+
+  it('keeps the activity toast until a pending export fails', async () => {
+    mountIds(DOM)
+    const deps = makeDeps({ currentDesign: {} })
+    const dismiss = vi.fn()
+    showActivityToast.mockReturnValueOnce(dismiss)
+    let reject
+    deps.api.exportSurface3mf.mockReturnValueOnce(new Promise((_, fail) => { reject = fail }))
+    initExportMenu(deps)
+    click('menu-file-export-3mf')
+    await tick()
+    document.querySelector('#print-options [type=submit]').click()
+    await tick()
+    expect(showActivityToast).toHaveBeenCalledWith('Building multi-color 3MF…')
+    expect(dismiss).not.toHaveBeenCalled()
+    reject(new Error('Interrupted'))
+    await tick()
+    expect(dismiss).toHaveBeenCalledOnce()
+    expect(showToast).toHaveBeenCalledWith('3MF export failed: Interrupted', { severity: 'error' })
   })
 
   it('3MF export appends the coloring detail on success', async () => {
@@ -235,10 +260,49 @@ describe('initExportMenu', () => {
     initExportMenu(deps)
     click('menu-file-export-3mf')
     await tick()
+    document.querySelector('#print-options [type=submit]').click()
+    await tick()
     expect(showToast).toHaveBeenCalledWith(
-      'Surface 3MF exported: scaffold + 3 staple colors, 200 mm (by group).',
+      'Surface 3MF exported at 200 mm (by group).',
       { severity: 'success' },
     )
+  })
+
+  it('prints the active assembly without a part and shows the quality report', async () => {
+    mountIds(DOM)
+    const deps = makeDeps({ assemblyActive: true, currentAssembly: {}, currentDesign: null })
+    deps.api.exportSurfaceStl.mockResolvedValue({ ok: true, report: '2 solid components' })
+    initExportMenu(deps)
+    click('menu-file-export-stl')
+    expect(deps.api.exportSurfaceStl).not.toHaveBeenCalled()
+    document.querySelector('#print-options [type=submit]').click()
+    await tick()
+    expect(showToast).toHaveBeenCalledWith('Print check — 2 solid components', expect.any(Object))
+  })
+
+  it('cancels the popup and validates the reinforcement thickness before export', async () => {
+    mountIds(DOM)
+    const deps = makeDeps({ currentDesign: {} })
+    initExportMenu(deps)
+    click('menu-file-export-stl')
+    document.querySelector('#print-options [data-cancel]').click()
+    await tick()
+    expect(deps.api.exportSurfaceStl).not.toHaveBeenCalled()
+    click('menu-file-export-stl')
+    const form = document.querySelector('#print-options form')
+    const { width, reinforce } = form.elements
+    expect(width.disabled).toBe(true)
+    reinforce.click()
+    expect(width.disabled).toBe(false)
+    width.value = '-1'
+    form.querySelector('[type=submit]').click()
+    await tick()
+    expect(deps.api.exportSurfaceStl).not.toHaveBeenCalled()
+    width.value = '1.25'
+    form.querySelector('[type=submit]').click()
+    await tick()
+    expect(deps.api.exportSurfaceStl).toHaveBeenCalledWith({ minThicknessMm: 1.25 })
+    expect(document.getElementById('print-options')).toBeNull()
   })
 
 })

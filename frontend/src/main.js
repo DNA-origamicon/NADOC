@@ -5840,15 +5840,19 @@ async function main() {
   // ── Export menu ──────────────────────────────────────────────────────────────
   initExportMenu({
     store, api,
-    getPdbVisualization: () => {
-      const positions = designRenderer.getFemPositions?.()
-      if (!positions?.length) return null
+    getPdbVisualization: (print = false) => {
       const active = [
         [mdViz, 'NAMD', 'namd'], [mdDisplayController, 'NAMD', 'namd'], [oxdnaDisplay, 'oxDNA', 'oxdna'], [lammpsDisplay, 'LAMMPS', 'lammps'],
         [snupiDisplay, 'SNUPI', 'snupi'], [bladeDisplay, 'BLADE', 'blade'],
         [candoDisplay, 'CanDo', 'cando'], [mrdnaDisplay, 'mrDNA', 'mrdna'],
-      ].find(([controller]) => controller?.isActive?.() || controller?.deformActive?.() || controller?.mode?.() != null)
+      ].find(([controller]) => controller?.isActive?.() || controller?.deformActive?.() || (controller?.mode?.() != null && controller.mode() !== 'off'))
       if (!active) return null
+      const displayDesign = print && designRenderer.getExternalDesign()
+      if (print && store.getState().assemblyActive && !displayDesign) return null
+      const positions = print
+        ? active[0].displayPositions?.() ?? designRenderer.getDisplayPositions()
+        : designRenderer.getFemPositions()
+      if (!positions?.length) return null
       const mode = active[0].mode?.()
       const modeName = ({ rmsf: 'RMSF', relaxed: 'relaxed', trajectory: 'trajectory', deviation: 'deviation', flex: 'RMSF', deform: 'deformed' })[mode] || mode
       const coloring = active[0].coloringInfo?.() ?? null
@@ -5862,6 +5866,10 @@ async function main() {
         name: `${active[1]}${modeName ? ` ${modeName}` : ''}`,
         engine: active[2], mode, jobId: active[0].activeJobId?.() ?? active[0].deformJobId?.() ?? null,
         positions, trajectory: active[0].trajectoryInfo?.() ?? null, coloring,
+        ...(print && { design_id: displayDesign?.id ?? store.getState().currentDesign?.id,
+          design: displayDesign || undefined, assembly: store.getState().assemblyActive,
+          particle_poses: nanoparticleSubsystem.getOxdnaPoses(),
+          protein_transforms: proteinRenderer.getOxdnaTransforms() ?? {} }),
         align: active[0].alignment?.() ?? true,
       }
     },
