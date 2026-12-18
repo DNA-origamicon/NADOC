@@ -43,7 +43,7 @@ const _sv0     = new THREE.Vector3()
 const _sv1     = new THREE.Vector3()
 const _sCtrl   = new THREE.Vector3()
 
-export function initUnfoldView(scene, designRenderer, getBluntEnds, getLoopSkipHighlight, getSequenceOverlay, getOverhangLocations, _getCrossoverLocations) {
+export function initUnfoldView(scene, designRenderer, getBluntEnds, getLoopSkipHighlight, getSequenceOverlay, getOverhangLocations, _getCrossoverLocations, straightPoses) {
   const displayGeometry = designRenderer.getDisplayGeometry?.()
   let _active       = false
   let _animFrame    = null
@@ -66,7 +66,7 @@ export function initUnfoldView(scene, designRenderer, getBluntEnds, getLoopSkipH
   let _straightAxesMap = null   // Map<helixId, {start: THREE.Vector3, end: THREE.Vector3}>
 
   let _mappedGeometry, _mappedAxes
-  const _straightCache = createStraightPoseCache()
+  const _straightCache = straightPoses ?? createStraightPoseCache()
   function _buildStraightMaps(force = true, state = store.getState(), previousState) {
     const { straightGeometry, straightHelixAxes } = state
     if (!force && straightGeometry === _mappedGeometry && straightHelixAxes === _mappedAxes) return false

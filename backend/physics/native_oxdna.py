@@ -27,6 +27,79 @@ def _physical_record(record):
             if key != "helical_site" and not key.startswith("slab_")}
 
 
+def _miter_atoms(design):
+    """Replay the fitted join atoms in the same posed frame as Full."""
+    from backend.core.atomistic import _build_sequence_map, _native_local_defs
+    from backend.core.phase_miter import tail_sites, world_sites, BASES
+
+    sites = tail_sites(design) if getattr(design, "helices", None) else {}
+    if not sites:
+        return {}
+    sequence = _build_sequence_map(design)
+    atoms = {}
+    for key, xyz in world_sites(design, sites, sequence).items():
+        base = sequence.get(key, "T").upper()
+        definitions = _native_local_defs("D" + (base if base in BASES else "T"), key[2])
+        atoms[key] = (xyz, definitions)
+    return atoms
+
+
+def _miter_particle(record, site, identity):
+    from backend.core.phase_miter import full_landmarks
+    from backend.core.constants import OXDNA_LENGTH_UNIT
+    from backend.core.nucleotide_landmarks import PURINE_RING, PYRIMIDINE_RING
+
+    # Full projects O5′ and the centroid of all base atoms, including
+    # substituents. The oxDNA base site instead uses just the ring.
+    xyz, definitions = site
+    fields = ("backbone_position", "base_position", "axis_tangent", "base_normal")
+    for field, point in zip(fields, full_landmarks(xyz), strict=True):
+        actual = np.asarray(record.get(field), float)
+        if actual.shape != (3,) or not np.allclose(actual, point, rtol=0, atol=1e-6):
+            raise NativePlacementError("Fitted join atoms disagree with the supplied Full geometry.",
+                                       details={"identity": identity, "field": field})
+    # Same C1′→ring-centroid mapping as the atom-based oxDNA projection,
+    # in nm. Select the ring by residue: purines also contain N1 … C6.
+    atoms = {row[0]: point for row, point in zip(definitions, xyz, strict=True)}
+    names = PURINE_RING if "N9" in atoms else PYRIMIDINE_RING
+    ring = np.array([atoms[name] for name in names])
+    center = ring.mean(axis=0)
+    normal = center - atoms["C1'"]
+    # Order ring neighbours for NADOC's 5′→3′ axis convention, then
+    # undo the sign that nuc_conf_line applies to a REVERSE tangent.
+    left, right = (-1, 1) if "N9" in atoms else (1, -1)
+    tangent = np.cross(ring[left] - ring[0], ring[right] - ring[0])
+    length = np.linalg.norm(normal)
+    if not np.isfinite(length) or length < 1e-8:
+        raise NativePlacementError("Invalid fitted join base direction.", details={"identity": identity})
+    normal /= length
+    tangent -= tangent.dot(normal) * normal
+    length = np.linalg.norm(tangent)
+    if not np.isfinite(length) or length < 1e-8:
+        raise NativePlacementError("Invalid fitted join ring plane.", details={"identity": identity})
+    tangent /= length if identity[2] == "FORWARD" else -length
+    cm = center - 0.4 * OXDNA_LENGTH_UNIT * normal
+    return {**_physical_record(record), "placement_source": PHYSICAL_SOURCE,
+            "miter_particle_frame": True,
+            "backbone_position": cm.tolist(),
+            "base_position": center.tolist(),
+            "base_normal": normal.tolist(), "axis_tangent": tangent.tolist()}
+
+
+def _save_anchor(anchor_frames, identity, record, position, normal, tangent):
+    old_normal = np.asarray(record["base_normal"], float)
+    original = np.asarray(record["axis_tangent"], float)
+    old_z = original - np.dot(original, old_normal) * old_normal
+    old_z /= np.linalg.norm(old_z)
+    old_frame = np.column_stack([old_normal, np.cross(old_z, old_normal), old_z])
+    physical_frame = np.column_stack([normal, np.cross(tangent, normal), tangent])
+    anchor_frame = (np.asarray(record["backbone_position"], float),
+                    position, physical_frame @ old_frame.T)
+    anchor_frames[identity] = anchor_frame
+    if identity[3] == 0:
+        anchor_frames[identity[:3]] = anchor_frame
+
+
 def native_full_to_oxdna_geometry(design, geometry):
     """Return physical records; reject native records with missing or stale sites.
 
@@ -35,10 +108,12 @@ physical fold must first convert to physical records, then move those records.
 An unknown named landmark cannot silently be written into a CM column.
 """
     from backend.physics.oxdna_cpd import physical_geometry
-    geometry = physical_geometry(design, geometry)
+    geometry = physical_geometry(design, list(geometry))
     out = []
     anchor_frames = {}
     native_extensions = set()
+    miters = None
+    needs_anchors = any(r.get("placement_source") == "native-full-extension-v1" for r in geometry)
     for record in geometry:
         source = record.get("placement_source")
         if source == 'corner-seam-o5-v1':
@@ -62,6 +137,16 @@ An unknown named landmark cannot silently be written into a CM column.
             out.append({**_physical_record(record), "placement_source": PHYSICAL_SOURCE})
             continue
         identity = (record.get("helix_id"), record.get("bp_index"), record.get("direction"), record.get("copy_k", 0))
+        if source == "authored-residue-o5-v1" and identity[3] == 0:
+            if miters is None:
+                miters = _miter_atoms(design)
+            if identity[:3] in miters:
+                particle = _miter_particle(record, miters[identity[:3]], identity)
+                if needs_anchors:
+                    _save_anchor(anchor_frames, identity, record, np.asarray(particle["backbone_position"]),
+                                 np.asarray(particle["base_normal"]), np.asarray(particle["axis_tangent"]))
+                out.append(particle)
+                continue
         if source != SOURCE:
             raise UnsupportedOxdnaPlacementError("No calibrated oxDNA conversion for this placement source.",
                                        details={"identity": identity, "source": source})
@@ -108,16 +193,8 @@ An unknown named landmark cannot silently be written into a CM column.
         if reverse:
             normal = -normal
         position = origin + HELIX_RADIUS * physical_radial
-        old_normal = np.asarray(record["base_normal"], float)
-        old_z = tangent - np.dot(tangent, old_normal) * old_normal
-        old_z /= np.linalg.norm(old_z)
-        old_frame = np.column_stack([old_normal, np.cross(old_z, old_normal), old_z])
-        physical_frame = np.column_stack([normal, np.cross(tangent, normal), tangent])
-        anchor_frame = (np.asarray(record["backbone_position"], float),
-                        position, physical_frame @ old_frame.T)
-        anchor_frames[identity] = anchor_frame
-        if identity[3] == 0:
-            anchor_frames[identity[:3]] = anchor_frame
+        if needs_anchors:
+            _save_anchor(anchor_frames, identity, record, position, normal, tangent)
         out.append({**_physical_record(record), "placement_source": PHYSICAL_SOURCE,
                     "backbone_position": position.tolist(),
                     "base_position": (position + BASE_DISPLACEMENT * normal).tolist(),

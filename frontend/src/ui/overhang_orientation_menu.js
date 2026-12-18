@@ -53,6 +53,7 @@ export function initOverhangOrientationMenu({
   editOverridesForSegments,
   createRepresentationMenuItem,
   onOpenExtensions,
+  onEditDomainSequence,
   // [[overhang-duplex-cluster]] P4: a DUPLEX-backed overhang orients via its cluster gizmo,
   // not the standalone panel. These route it there; standalone overhangs keep the panel.
   getDuplexClusterForOverhang,
@@ -97,6 +98,12 @@ export function initOverhangOrientationMenu({
 
     if (ovhgIds.length === 1) {
       items.push({ type: 'separator' })
+      const owner = store.getState().currentDesign?.strands?.find(s =>
+        s.domains?.some(d => d.overhang_id === ovhgIds[0]))
+      if (owner && onEditDomainSequence) {
+        const index = owner.domains.findIndex(d => d.overhang_id === ovhgIds[0])
+        items.push({ label: 'Edit sequence…', onClick: () => onEditDomainSequence(owner.id, index) })
+      }
       items.push({
         label: 'Set Label…',
         onClick: () => {

@@ -90,7 +90,7 @@ def test_fallback_respects_drag_clean_and_refusal(monkeypatch, square):
     with pytest.raises(BridgeSearchError, match="original failure"):
         search.search(src, body, "seed", plan)
     mid = centered_offset(plan, body.attachment_bp)
-    assert calls == pytest.approx([0, mid, mid - 0.15, mid + 0.15])
+    assert calls == pytest.approx([0, mid, mid - 0.15, mid + 0.15, 0, 0, 0, 0])
 
 
 def test_unresolved_contacts_keep_original_and_bound_refinements(monkeypatch, square):
@@ -208,3 +208,29 @@ def _check_shift(src, body, monkeypatch, refined):
     with pytest.raises(ValueError, match="unsupported"):
         replay(src, {k: v for k, v in params.items() if k != "lateral_offset_nm"})
     verify_atoms(saved)
+
+
+def test_skew_station_fallback_replays_only_selected_fit(square, monkeypatch):
+    src, body = _square(square, azimuth_deg=15.25)
+    solve = search._at_registration
+
+    def require_station(design, request, seed, plan):
+        if not plan.station_offset_nm:
+            raise BridgeSearchError("No fit at the nominal station")
+        return solve(design, request, seed, plan)
+
+    monkeypatch.setattr(search, "_at_registration", require_station)
+    report = preview(body)
+    assert report["valid"], report.get("errors")
+    assert 0 < abs(report["station_offset_nm"]) <= 0.01
+    apply(body.model_copy(update=dict(preview_token=report["preview_token"])))
+    saved = Design.model_validate_json(state.get_or_404().model_dump_json())
+    params = saved.feature_log[-1].params
+    assert params["station_offset_nm"] == report["station_offset_nm"]
+    rebuilt, _ = replay(src, params)
+    assert rebuilt.cluster_transforms == saved.cluster_transforms
+    _directions(src, rebuilt, registration(src, body))
+    assert bounded_audit(saved, document=True)["status"] == "verified"
+    for invalid in (True, 0, float("nan"), 0.011):
+        with pytest.raises(ValueError):
+            replay(src, params | {"station_offset_nm": invalid})

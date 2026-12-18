@@ -60,3 +60,47 @@ def test_invalid_scope_is_atomic(scope):
         with pytest.raises(HTTPException):
             assign(**params)
         assert state.get_or_404().model_dump_json() == before
+
+
+def test_random_assignment_draws_once_per_command_and_replays(tmp_path):
+    from backend.api.part_native_commands import build_sequence
+
+    with hb.scratch_session():
+        source, cluster = setup_scope()
+        response = assign(scaffold_name='random', cluster_id=cluster)
+        first = state.get_or_404()
+        a, b, untouched = first.scaffolds()
+        assert len(a.sequence) == len(b.sequence) == 42
+        assert a.sequence != b.sequence and untouched.sequence is None
+        assert response['padded_nt'] == 0
+        entry = first.feature_log[-1]
+        assert not entry.params.get('custom_sequence')
+        assert build_sequence(entry.op_kind, source, entry.params).strands == first.strands
+
+        assign(scaffold_name='random', cluster_id=cluster)
+        second = state.get_or_404()
+        assert entry.params['random_seed'] != second.feature_log[-1].params['random_seed']
+        assert a.sequence != second.scaffolds()[0].sequence
+        path = tmp_path / 'random-scaffold.nadoc'
+        publish(second, path)
+        saved = Design.model_validate_json(path.read_bytes())
+        assert saved.feature_log == second.feature_log
+        assert audit(saved)['status'] == 'verified'
+
+
+def test_random_scaffold_exceeds_library_and_counts_insertions():
+    with hb.scratch_session():
+        source = hb.create_bundle([(0, 0)], 8100, lattice=LatticeType.SQUARE)
+        hb.loop_skip(source.helices[0].id, 10, 1)
+        response = assign(scaffold_name='random')
+        sequence = state.get_or_404().scaffolds()[0].sequence
+        assert response['scaffold_len'] == response['total_nt'] == len(sequence) == 8101
+        assert response['padded_nt'] == 0 and set(sequence) == set('ACGT')
+
+
+def test_random_stream_is_stable_and_missing_seed_never_rerolls():
+    from backend.core.scaffold_sequence_scope import _random_sequence
+
+    assert _random_sequence('0' * 32, 0, 16) == 'TGTTGTCCTAGAGTCG'
+    with pytest.raises(ValueError, match='seed'):
+        _random_sequence(None, 0, 16)

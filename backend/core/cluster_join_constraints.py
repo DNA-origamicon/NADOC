@@ -13,11 +13,15 @@ from backend.core.cluster_join import (
 from backend.core.sequences import strand_nucleotide_count, domain_bp_range
 
 
-def validate_moving(design, moving):
+def validate_moving(design, moving, *, stationary_corner=False):
+    connected = False
     ids = set(moving.helix_ids)
     for strand in design.strands:
         members = {d.helix_id for d in strand.domains}
         if members & ids and members - ids:
+            connected = True
+            if stationary_corner:
+                continue
             raise ValueError(
                 "Moving cluster has a strand connected outside the cluster."
             )
@@ -39,6 +43,7 @@ def validate_moving(design, moving):
         raise ValueError(
             "The moving cluster already participates in a kinematic joint."
         )
+    return connected
 
 
 def join_precursors(

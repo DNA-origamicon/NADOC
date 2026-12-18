@@ -65,6 +65,7 @@ class CandoJob:
     # per-trial ORACLE mode (Coarse/linear is the sensible fast inner loop).
     nonlinear: bool = True
     n_steps: int = 20  # corotational load-step count (nonlinear only)
+    use_prestress: bool = True
     with_rmsf: bool = True  # also compute the free-free NMA per-bp RMSF
     with_thermal_fluctuations: bool = True  # cache representative 298 K NMA conformation
     # ── Job-request annotations (C1/C2): anchors + uniform E-field, NEVER a topology edit ──
@@ -216,6 +217,7 @@ def new_cando_job(
     kind: str = "predict",
     nonlinear: bool = True,
     n_steps: int = 20,
+    use_prestress: bool = True,
     with_rmsf: bool = True,
     with_thermal_fluctuations: bool = True,
     anchors: Optional[list] = None,
@@ -243,6 +245,7 @@ def new_cando_job(
         kind=kind,
         nonlinear=nonlinear,
         n_steps=n_steps,
+        use_prestress=use_prestress,
         with_rmsf=with_rmsf,
         with_thermal_fluctuations=with_thermal_fluctuations,
         anchors=anchors,

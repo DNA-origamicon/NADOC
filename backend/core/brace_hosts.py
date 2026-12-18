@@ -29,7 +29,7 @@ def check_source(design):
         or not {x.half_a.helix_id, x.half_b.helix_id} <= stock
         for x in design.crossovers
     ) or any(
-        not stock.intersection((f.three_prime_helix_id, f.five_prime_helix_id))
+        not f.id.startswith("phase-zero-") and not stock.intersection((f.three_prime_helix_id, f.five_prime_helix_id))
         for f in design.forced_ligations
     ):
         raise ValueError("Brace requires unrouted hosts.")
@@ -48,7 +48,7 @@ def joined_rail(h):
 
 def fixed_hosts(design, sets):
     hosts = sets[0] | sets[1]
-    return any(
+    return any(f.id.startswith("phase-zero-") and hosts.intersection((f.three_prime_helix_id,f.five_prime_helix_id)) for f in design.forced_ligations) or any(
         hosts.intersection(op.affected_helix_ids) for op in design.deformations
     ) or any(
         h.id in hosts and (h.brace_ports or h.phase_miter_right or joined_rail(h))

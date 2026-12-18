@@ -31,7 +31,7 @@ KINDS = frozenset({
     "forced-ligation-delete", "forced-ligation-delete-batch",
     "crossover-delete", "crossover-delete-batch", "strand-delete",
     "strand-delete-batch", "domain-delete", "sweep", "revolute", "loop-skip-insert", "strand-loop-set",
-    "assign-staple-sequences",
+    "assign-staple-sequences", "assign-unpaired-t",
     "extrude-segment", "extrude-continuation", "extrude-deformed-continuation",
     "circle-segment", "extrude-frame", "crossover-place", "crossover-place-batch",
     "crossover-move", "crossover-move-batch",

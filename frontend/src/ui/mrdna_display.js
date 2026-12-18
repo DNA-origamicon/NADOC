@@ -304,7 +304,7 @@ export function initMrdnaDisplay({
 
   function showOxdnaInputPreview(geometry, design, coloringMode = 'base', hideReference = true, colorState = {}) {
     _cancelLoad()
-    const { points, edges, frames } = buildOxdnaInputPreview(activeDesignGeometry(geometry, design, hideReference))
+    const { points, edges, frames } = buildOxdnaInputPreview(activeDesignGeometry(geometry, design, hideReference), design)
     if (!points.length || !oxdnaInputOverlay) return { ok: false, reason: 'not-ready' }
     _clearVisuals()
     oxdnaInputOverlay.update(frames, edges, coloringMode, design, colorState)
@@ -316,7 +316,7 @@ export function initMrdnaDisplay({
 
   function showOxdnaSimulationPreview(geometry, design, updates, coloringMode = 'base', hideReference = true, colorState = {}) {
     _cancelLoad()
-    const preview = buildOxdnaInputPreview(activeDesignGeometry(geometry, design, hideReference))
+    const preview = buildOxdnaInputPreview(activeDesignGeometry(geometry, design, hideReference), design)
     if (!preview.points.length || !oxdnaInputOverlay) return { ok: false, reason: 'not-ready' }
     const frames = applySimulationToOxdnaFrames(preview.frames, updates)
     _clearVisuals()

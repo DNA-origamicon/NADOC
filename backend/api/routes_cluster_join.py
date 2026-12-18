@@ -182,7 +182,8 @@ def faces():
     design, revision = state.copy_for_persist()
     if design is None:
         raise HTTPException(404, detail="No active design.")
-    return {**brace_faces(design), "revision": revision,
+    from backend.core.phase_join_curve import add_faces
+    return {**add_faces(design, brace_faces(design)), "revision": revision,
             "phase_join": design.lattice_type.value in ("SQUARE", "HONEYCOMB")}
 
 

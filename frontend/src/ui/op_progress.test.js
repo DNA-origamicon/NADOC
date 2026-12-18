@@ -25,6 +25,46 @@ describe('op_progress elapsed + copy details', () => {
   })
   afterEach(() => { vi.useRealTimers() })
 
+  it('ends Full Autostaple even when another request owns the top popup', async () => {
+    mount()
+    const { runAutostapleCommand } = await import('./region_autostaple.js')
+    let other
+    await runAutostapleCommand({
+      design: { helices: [{ id: 'h' }] },
+      chooseMethod: async () => 'standard',
+      autostaple: async () => {
+        other = showOpProgress('Loading Design Geometry', '')
+        return { full_autostaple: {} }
+      },
+      showProgress: showOpProgress, hideProgress: hideOpProgress, toast: vi.fn(),
+    })
+    expect(buildOpProgressReport()).not.toContain('Full autostaple')
+    expect(buildOpProgressReport()).toContain('Loading Design Geometry')
+    hideOpProgress(other)
+    expect(buildOpProgressReport()).toContain('Active operations: 0')
+  })
+
+  it.each([true, false])('releases only Add Loops/Skips progress on success or failure (success=%s)', async success => {
+    mount()
+    const { runLoopSkipUpdate } = await import('./loop_skip_history.js')
+    const release = vi.fn(), toast = vi.fn()
+    let other
+    await runLoopSkipUpdate({
+      apply: async () => {
+        other = showOpProgress('Loading Design Geometry', '')
+        if (!success) throw new Error('Failed to refresh')
+        return {}
+      },
+      showProgress: showOpProgress, hideProgress: hideOpProgress, deferSceneDraws: () => release, toast,
+    })
+    expect(release).toHaveBeenCalledOnce()
+    expect(toast.mock.calls[0][0]).toContain(success ? 'Loops/skips added' : 'Failed to refresh')
+    expect(buildOpProgressReport()).not.toContain('Add Loops/Skips')
+    expect(buildOpProgressReport()).toContain('Loading Design Geometry')
+    hideOpProgress(other)
+    expect(buildOpProgressReport()).toContain('Active operations: 0')
+  })
+
   it('formats durations', () => {
     expect(formatElapsed(4200)).toBe('4.2s')
     expect(formatElapsed(65000)).toBe('1m 05s')

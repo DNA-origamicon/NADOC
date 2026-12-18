@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { openLibraryPart, resetRevisionWatermark } from './client.js'
+import { getGeometry, openLibraryPart, resetRevisionWatermark } from './client.js'
 import { store } from '../state/store.js'
 
 afterEach(() => { vi.unstubAllGlobals(); window.dispatchEvent(new Event('nadoc:document-reset')) })
@@ -22,4 +22,14 @@ it('opens through deferred compact geometry and installs design and display toge
     expect(store.getState().cornerBackground.status).toBe('queued')
     expect(seen.filter(([d]) => d === design).every(([, geometry]) => Array.isArray(geometry))).toBe(true)
   } finally { unsubscribe() }
+})
+
+it('requests binary geometry for a full joined part refresh', async () => {
+  store.setState({ currentDesign: { id: 'joined', helices: [{ id: 'h', phase_miter: {} }] } })
+  vi.stubGlobal('fetch', vi.fn(async () => ({
+    ok: true, status: 200, headers: new Headers(),
+    json: async () => ({ nucleotides_compact: {}, helix_axes: [] }),
+  })))
+  await getGeometry()
+  expect(fetch.mock.calls[0][0]).toBe('/api/design/geometry?wire_format=ndgb1')
 })

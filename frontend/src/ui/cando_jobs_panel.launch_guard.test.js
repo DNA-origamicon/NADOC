@@ -50,6 +50,8 @@ function mountDom() {
       <div id="cando-jobs-body">
         <button id="cando-jobs-coarse-btn">Coarse</button>
         <button id="cando-jobs-fine-btn">Fine</button>
+        <select id="cando-jobs-prestress"><option>auto</option><option>off</option><option>on</option></select>
+        <select id="cando-jobs-thermal"><option>auto</option><option>off</option><option>on</option></select>
         <input id="cando-jobs-n-steps" value="20">
         <input id="cando-jobs-with-rmsf" type="checkbox" checked>
         <div id="cando-jobs-list"></div>
@@ -72,6 +74,25 @@ describe('CanDo launch guard (double-click)', () => {
     mountDom()
     // Import after the DOM + mocks are in place.
     ;({ initCandoJobsPanel } = await import('./cando_jobs_panel.js'))
+  })
+
+  it.each([
+    ['auto', 'auto', true, null, null],
+    ['on', 'off', true, true, false],
+    ['off', 'on', true, false, true],
+    ['off', 'on', false, false, false],
+  ])('launches with internal stress %s, thermal %s and RMSF %s', async (stress, thermal, rmsf, prestress, sample) => {
+    initCandoJobsPanel({ candoDisplay: null, getWorkspacePath: () => null })
+    document.getElementById('cando-jobs-heading').click()
+    await flush()
+    document.getElementById('cando-jobs-prestress').value = stress
+    document.getElementById('cando-jobs-thermal').value = thermal
+    document.getElementById('cando-jobs-with-rmsf').checked = rmsf
+    document.getElementById('cando-jobs-coarse-btn').click()
+    await flush()
+    expect(createCandoJob).toHaveBeenCalledWith(expect.objectContaining({
+      with_rmsf: rmsf, use_prestress: prestress, with_thermal_fluctuations: sample,
+    }))
   })
 
   it('creates exactly one job when the Coarse button is clicked twice rapidly', async () => {

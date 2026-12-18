@@ -4,6 +4,10 @@ from fastapi import HTTPException
 
 
 def build(design, strand_id, body):
+    if body.sequence_keys is not None:
+        from backend.api.sequence_selection import apply_selection
+        return apply_selection(design, strand_id, body)
+
     from backend.core.sequences import (
         normalize_sequence_input,
         strand_sequence_length,

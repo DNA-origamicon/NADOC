@@ -665,14 +665,15 @@ it('defaults Phase-Aware Join to full depth and applies the revised residual pre
   expect(depth.max).toBe('4')
   tool.testApi.updateParameters({ corner_depth: 0 })
   await vi.advanceTimersByTimeAsync(150)
-  expect(api.previewClusterJoin).toHaveBeenCalledTimes(1)
+  expect(api.previewClusterJoin).toHaveBeenCalledTimes(2)
+  expect(api.previewClusterJoin).toHaveBeenLastCalledWith({ ...expected, corner_depth: 0 }, expect.anything())
   expect(document.querySelector('#join-intersection-angle').disabled).toBe(false)
   expect(document.querySelector('[data-arrangement-row]')).toBeNull()
   const azimuth = document.querySelector('#join-azimuth')
   azimuth.value = '181'
   azimuth.dispatchEvent(new Event('input'))
   await vi.advanceTimersByTimeAsync(150)
-  expect(api.previewClusterJoin).toHaveBeenCalledTimes(1)
+  expect(api.previewClusterJoin).toHaveBeenCalledTimes(2)
   azimuth.value = '-12.875'
   azimuth.dispatchEvent(new Event('input'))
   tool.testApi.updateParameters({ attachment_bp: 65, corner_depth: 2, intersection_angle_deg:104.73 })
@@ -806,4 +807,31 @@ it('coalesces Phase-Aware slider fits and commits only the settled result', asyn
   await vi.advanceTimersByTimeAsync(240)
   expect(api.previewClusterJoin).toHaveBeenCalledTimes(6)
   expect(api.previewClusterJoin.mock.calls[5][1].signal.aborted).toBe(true)
+})
+
+it('picks a radial station for a full-depth straight rail and shows local turns', async () => {
+  const {api} = setup()
+  api.getClusterJoinFaces = vi.fn(async () => ({design_id:'part',revision:7,phase_join:true,clusters:[
+    {cluster_id:'A',name:'Rim',eligible:false,phase_surface:{
+      sides:['row-','column+','row+','column-'],radial:['column-','column+'],spans:[4,6],
+      stations:[0,48,96],sections:[0,16,32].map(z=>[[-4,-6,z],[4,-6,z],[4,6,z],[-4,6,z]])}},
+    {cluster_id:'B',name:'Rail',eligible:true,faces:[{id:'end',kind:'end',normal:[0,0,1]}],
+      display_frame:{axis:[0,0,1],row:[0,1,0],axes:Array.from({length:16},(_,i)=>({start:[2.25*(i%4),2.25*Math.floor(i/4),0]}))}},
+  ]}))
+  api.previewClusterJoin.mockResolvedValue(validPreview({roll_deg:0,curved_bonds:{count:2},
+    cuts:[{angle_deg:25.55,layer:0,relative_curvature_nm_inv:-.02},{angle_deg:147.8,layer:0,relative_curvature_nm_inv:-.02}]}))
+  await tool.activate()
+  expect(tool.testApi.pickFace('B')).toBe(false)
+  expect(tool.testApi.pickFace('A')).toBe(true)
+  expect(tool.testApi.pickFace('A','row-')).toBe(false)
+  expect(tool.testApi.pickFace('A','column-',null,52)).toBe(true)
+  tool.testApi.pickFace('B')
+  tool.testApi.pickFace('B','end')
+  await vi.advanceTimersByTimeAsync(130)
+  expect(api.previewClusterJoin).toHaveBeenCalledWith(expect.objectContaining({attachment_bp:52,corner_depth:2}),expect.anything())
+  expect(document.querySelector('#join-azimuth').disabled).toBe(true)
+  expect(document.querySelector('[data-join-status]').textContent).toContain('25.55°–147.80°')
+  document.querySelector('#join-shallow').click()
+  await vi.advanceTimersByTimeAsync(130)
+  expect(api.previewClusterJoin).toHaveBeenLastCalledWith(expect.objectContaining({shallow_departure:true,intersection_angle_deg:15,corner_depth:2}),expect.anything())
 })

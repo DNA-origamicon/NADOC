@@ -5,7 +5,7 @@ export function phaseDepthLimit(catalog, first, second, params) {
   const host = catalog.find(c=>c.cluster_id === first?.cluster_id)
   const stem = catalog.find(c=>c.cluster_id === second?.cluster_id)
   const normal = host?.faces.find(f=>f.id === first?.face_id)?.normal
-  if (!normal || !host.display_frame || !stem?.display_frame) return null
+  if (!stem?.display_frame || (!host?.phase_surface && (!normal || !host.display_frame))) return null
   if (host.lattice_type === 'HONEYCOMB')
     return Math.max(0,...hexSections(host,stem,first,params).map(s=>s.depth))
   const cross = ([a,b,c],[x,y,z]) => [b*z-c*y,c*x-a*z,a*y-b*x]
@@ -17,8 +17,10 @@ export function phaseDepthLimit(catalog, first, second, params) {
     }
     return Math.round((max-min)/2.25)+1
   }
-  const height = span(host.display_frame.axes,normal)
-  const width = span(host.display_frame.axes,cross(normal,host.display_frame.axis))
+  const spans = host.phase_surface?.spans
+  const radial = first?.face_id?.startsWith('column') ? 0 : 1
+  const height = spans ? spans[radial] : span(host.display_frame.axes,normal)
+  const width = spans ? spans[1-radial] : span(host.display_frame.axes,cross(normal,host.display_frame.axis))
   const {axes,axis,row} = stem.display_frame
   const sizes = [span(axes,row),span(axes,cross(axis,row))]
   const choices = params.autoRoll ? [0,1] : [params.quarter_turns % 2]

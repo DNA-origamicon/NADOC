@@ -49,9 +49,14 @@ def scoped_new_bundle(source, created, operation):
     helices = [h.model_copy(update={'label': h.label if h.label is not None else str(index)})
                for index, h in enumerate(created.helices) if h.id not in old]
     ids = {h.id for h in helices}
+    # Existing frames belong to the source clusters, outside this routing scope.
+    frame_ids = {h.lattice_frame_id for h in helices}
+    frames = [f for f in created.lattice_frames if f.id in frame_ids]
+    placements = {f.placement_cluster_id for f in frames}
     return Design(lattice_type=created.lattice_type, helices=helices,
                   strands=[s for s in created.strands if all(d.helix_id in ids for d in s.domains)],
-                  lattice_frames=created.lattice_frames, deformations=[operation])
+                  lattice_frames=frames, deformations=[operation],
+                  cluster_transforms=[c for c in created.cluster_transforms if c.id in placements])
 
 
 def contour_report(design, radius, degrees):

@@ -98,6 +98,8 @@ def backbone_continuation_edges(design) -> set[BackboneEdge]:
         step = 1 if end == 'end' else -1
         return source[0] in parents and new[1] == boundary and source[1] == boundary - step
 
+    from backend.core.revolute_scaffold import periodic_edges
+    periodic = set(periodic_edges(design))
     edges = set()
     for strand in design.strands:
         if strand.is_reference:
@@ -107,6 +109,9 @@ def backbone_continuation_edges(design) -> set[BackboneEdge]:
                 continue
             a = _slot(first.helix_id, first.end_bp, first.direction)
             b = _slot(second.helix_id, second.start_bp, second.direction)
+            if strand.is_scaffold and (a, b) in periodic and (a, b) not in forced:
+                edges.add((a, b))
+                continue
             if ((a, b) not in forced and fitted_miter_join(helices, first, second)
                     and strand.is_scaffold == (helices[a[0]].direction == first.direction)):
                 edges.add((a, b))

@@ -1,4 +1,4 @@
-import { setDisclosureIcon } from './primitives/disclosure.js'
+import { initSpreadsheetPanel } from './spreadsheet_panel.js'
 import { wireSpreadsheetRowSelection } from './spreadsheet_row_selection.js'
 import { createSequenceDraftGuard } from './sequence_draft_guard.js'
 import { junctionIndex } from '../design/strand_junctions.js'
@@ -44,9 +44,7 @@ import {
 
 const COLUMNS = spreadsheetColumns({ includeViewerOnly: true })
 
-const LS_HEIGHT_KEY  = 'spreadsheet_height'
 const LS_COLS_KEY    = 'spreadsheet_cols'
-const LS_OPEN_KEY    = 'spreadsheet_open'
 const LS_SORT_KEY    = 'spreadsheet_sort_order'
 const LS_WIDTHS_KEY  = 'spreadsheet_col_widths'
 
@@ -54,9 +52,6 @@ const LS_WIDTHS_KEY  = 'spreadsheet_col_widths'
 const MIN_COL_WIDTH = 60
 const MAX_COL_WIDTH = 1400
 
-const MIN_HEIGHT = 28   // tab only
-const TAB_HEIGHT = 28
-const MAX_HEIGHT_OFFSET = 40  // px above viewport bottom
 
 // Staple palette: IMPORTED from scene/helix_renderer/palette.js — never re-declare it.
 // This file used to carry a private copy with entirely DIFFERENT colours (an editor
@@ -295,8 +290,6 @@ export function initSpreadsheet(store, { goToStrand = () => {}, designRenderer =
   const tbody       = document.getElementById('spreadsheet-tbody')
   const sequenceDraftGuard = createSequenceDraftGuard(tbody)
   const toggleBar   = document.getElementById('spreadsheet-col-toggles')
-  const sheetEdge   = document.getElementById('sheet-edge')
-  const sheetToggle = document.getElementById('sheet-toggle')
   const nameDrafts = new Map()
   const nameCommits = new Map()
 
@@ -394,77 +387,12 @@ export function initSpreadsheet(store, { goToStrand = () => {}, designRenderer =
     scrollContainer: body,
   })
 
-  // ── Panel height ──────────────────────────────────────────────────
-  let panelHeight = 200
-  try { panelHeight = parseInt(localStorage.getItem(LS_HEIGHT_KEY) ?? '200', 10) } catch (_) {}
-
-  // ── Panel open/close state ────────────────────────────────────────
-  let isOpen = false
-  try { isOpen = JSON.parse(localStorage.getItem(LS_OPEN_KEY) ?? 'false') } catch (_) {}
-
-  function setOpen(open) {
-    isOpen = open
-    panel.style.height = open ? panelHeight + 'px' : '0'
-    if (sheetToggle) setDisclosureIcon(sheetToggle, open)
-    localStorage.setItem(LS_OPEN_KEY, JSON.stringify(open))
-    if (open) _rebuildTable(store.getState())
-  }
-
-  function applyHeight(h) {
-    const maxH = window.innerHeight - 32 - 36 - 100  // menu + filter strip + min 3D
-    panelHeight = Math.max(TAB_HEIGHT + 60, Math.min(h, maxH))
-    panel.style.height = panelHeight + 'px'
-    localStorage.setItem(LS_HEIGHT_KEY, String(panelHeight))
-  }
-
-  setOpen(isOpen)
-  if (isOpen) applyHeight(panelHeight)
-
-  // ── Sheet edge drag → resize; toggle pill → open/close ───────────
-  let dragging = false
-  let dragStartY = 0
-  let dragStartH = 0
-
-  if (sheetEdge) {
-    sheetEdge.addEventListener('pointerdown', e => {
-      if (e.target === sheetToggle) return
-      dragging   = true
-      dragStartY = e.clientY
-      dragStartH = isOpen ? panelHeight : 0
-      sheetEdge.setPointerCapture(e.pointerId)
-      document.body.style.cursor = 'ns-resize'
-    })
-
-    sheetEdge.addEventListener('pointermove', e => {
-      if (!dragging) return
-      const delta = dragStartY - e.clientY  // up = positive = grow panel
-      const newH  = dragStartH + delta
-      if (newH > TAB_HEIGHT + 30 && !isOpen) {
-        isOpen = true
-        if (sheetToggle) setDisclosureIcon(sheetToggle, true)
-        localStorage.setItem(LS_OPEN_KEY, 'true')
-        _rebuildTable(store.getState())
-      } else if (newH <= 10 && isOpen) {
-        setOpen(false)
-        return
-      }
-      if (isOpen) applyHeight(newH)
-    })
-
-    sheetEdge.addEventListener('pointerup', () => {
-      dragging = false
-      document.body.style.cursor = ''
-    })
-  }
-
-  if (sheetToggle) {
-    sheetToggle.addEventListener('click', e => {
-      e.stopPropagation()
-      const wasOpen = isOpen
-      setOpen(!wasOpen)
-      if (!wasOpen && isOpen) applyHeight(panelHeight)
-    })
-  }
+  const sheetPanel = initSpreadsheetPanel(panel, {
+    storageKey: 'spreadsheet',
+    reservedHeight: 32 + 36 + 100,  // menu, editor controls and minimum workspace
+    onOpen: () => _rebuildTable(store.getState()),
+  })
+  if (sheetPanel.isOpen) _rebuildTable(store.getState())
 
   // ── Build table header ────────────────────────────────────────────
   function _rebuildHeader() {
@@ -523,7 +451,7 @@ export function initSpreadsheet(store, { goToStrand = () => {}, designRenderer =
     sequenceDraftGuard(state.currentDesign?.id, () => _rebuildTableContents(state))
   }
   function _rebuildTableContents(state) {
-    if (!isOpen) return
+    if (!sheetPanel.isOpen) return
     _rebuildHeader()
 
     const design       = state.currentDesign
@@ -1227,7 +1155,7 @@ export function initSpreadsheet(store, { goToStrand = () => {}, designRenderer =
 
   // ── Highlight helpers ──────────────────────────────────────────────
   function _applyHighlights(selectedIds) {
-    if (!isOpen) return
+    if (!sheetPanel.isOpen) return
     const activeName = document.activeElement?.matches?.('[data-strand-name-input="true"]')
       ? document.activeElement : null
     const activeStrandId = activeName?.closest('tr')?.dataset.strandId
@@ -1292,7 +1220,7 @@ export function initSpreadsheet(store, { goToStrand = () => {}, designRenderer =
   })
 
   return {
-    toggle() { setOpen(!isOpen) },
+    toggle: sheetPanel.toggle,
     refresh() { _rebuildTable(store.getState()) },
   }
 }

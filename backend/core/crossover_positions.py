@@ -375,6 +375,9 @@ def validate_crossover(
     design: Design,
     half_a: HalfCrossover,
     half_b: HalfCrossover,
+    *,
+    strand_types: dict[tuple[str, int, str], str] | None = None,
+    occupied: set[tuple[str, int, str]] | None = None,
 ) -> str | None:
     """Return an error string, or None if the crossover is valid.
 
@@ -422,6 +425,8 @@ def validate_crossover(
 
     # 5. Both halves must connect strands of the same type (both scaffold or both staple).
     def _strand_type_at(helix_id: str, bp: int, direction) -> str | None:
+        if strand_types is not None:
+            return strand_types.get((helix_id, bp, direction))
         for s in design.strands:
             if s.is_reference:
                 continue
@@ -441,10 +446,11 @@ def validate_crossover(
     if type_a != type_b:
         return f"Crossover would connect {type_a} to {type_b} — both halves must be the same strand type"
 
-    occupied: set[tuple[str, int, object]] = set()
-    for xo in design.crossovers:
-        occupied.add((xo.half_a.helix_id, xo.half_a.index, xo.half_a.strand))
-        occupied.add((xo.half_b.helix_id, xo.half_b.index, xo.half_b.strand))
+    if occupied is None:
+        occupied = set()
+        for xo in design.crossovers:
+            occupied.add((xo.half_a.helix_id, xo.half_a.index, xo.half_a.strand))
+            occupied.add((xo.half_b.helix_id, xo.half_b.index, xo.half_b.strand))
     for slot in (
         (half_a.helix_id, half_a.index, half_a.strand),
         (half_b.helix_id, half_b.index, half_b.strand),

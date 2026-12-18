@@ -9,11 +9,11 @@ from backend.core.phase_join_fit import chains, ProvisionalCut
 from backend.core.phase_miter import RISE
 
 
-def drag_paths(design, plan, bp, records):
+def drag_paths(design, plan, bp, records, *, surface_caps=None):
     """Clip cylinders to the actual retained roots. Show both fitted backbone paths."""
     from backend.core.phase_join_residual import schedule
 
-    host = plan.host
+    host = plan.curve.pose if plan.curve else plan.host
     rotation = Rotation.from_quat(host.rotation).as_matrix()
     center = plan.center + stem_pivot(plan) * RISE * FORWARD
 
@@ -24,6 +24,22 @@ def drag_paths(design, plan, bp, records):
 
     def station(h, i):
         return np.array([h.axis_start.x, h.axis_start.y, i * RISE])
+
+    def segment(axis, first, last, role, moving):
+        if plan.curve and not role:
+            stations = np.unique(np.r_[np.arange(first, last, 4), last])
+            rest = axis.axis_start.to_array() + stations[:, None] * RISE * FORWARD
+            local = np.einsum("nij,nj->ni", plan.curve.rotation[stations], rest)
+            points = world(local + plan.curve.offset[stations])
+            cylinders.extend([0, p, q] for p, q in zip(points, points[1:]))
+        else:
+            cylinders.append(
+                [
+                    role,
+                    world(station(axis, first), moving),
+                    world(station(axis, last), moving),
+                ]
+            )
 
     chosen = set()
     cylinders = []
@@ -40,15 +56,24 @@ def drag_paths(design, plan, bp, records):
         ):
             outer = axis.length_bp - 1 if (direction < 0) ^ moving else 0
             pt = station(axis, root)
-            cylinders.append(
-                [int(moving), world(station(axis, outer), moving), world(pt, moving)]
-            )
+            if plan.curve and not moving:
+                segment(axis, min(root, outer), max(root, outer), 0, moving)
+            else:
+                cylinders.append(
+                    [
+                        int(moving),
+                        world(station(axis, outer), moving),
+                        world(pt, moving),
+                    ]
+                )
             if not isinstance(tr, ProvisionalCut):
                 tails.append((tr, moving, direction, root, pt))
             chosen.add(axis.id)
 
     intervals = {}
-    if plan.core:
+    if surface_caps is not None:
+        tips = surface_caps
+    elif plan.core:
         turns, windows = schedule(plan, bp)
         tips = {hid: t.bp for t in turns for hid in (t.source, t.target)}
         for win, a, b in windows:
@@ -75,9 +100,7 @@ def drag_paths(design, plan, bp, records):
             (hi, last, int(moving)),
         ):
             if a < b:
-                cylinders.append(
-                    [role, world(station(h, a), moving), world(station(h, b), moving)]
-                )
+                segment(h, a, b, role, moving)
     paths = []
     fitted = chains(tails, bool(hx)) if tails else []
     for (_, moving, _, _, _), atoms in zip(tails, fitted, strict=True):

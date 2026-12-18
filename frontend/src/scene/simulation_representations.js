@@ -38,13 +38,15 @@ export function createSimulationRepresentations({ scene, store, designRenderer, 
     const updates = designRenderer.getFemPositions()
     if (!updates?.length || !comparison(repr)) { if (representation) clear(); return false }
     clearPreview()
-    const state = store.getState(), geometry = activeDesignGeometry(designRenderer.getSimulationGeometry?.() ?? state.currentGeometry, designRenderer.getSimulationDesign?.() ?? state.currentDesign)
+    const state = store.getState()
+    const design = designRenderer.getSimulationDesign?.() ?? state.currentDesign
+    const geometry = activeDesignGeometry(designRenderer.getSimulationGeometry?.() ?? state.currentGeometry, design)
     const colors = designRenderer.getScalarColors()
     if (repr === 'oxdna') {
       beads.update([]); connections.clear()
-      const preview = buildOxdnaInputPreview(geometry)
+      const preview = buildOxdnaInputPreview(geometry, design)
       const frames = applySimulationToOxdnaFrames(preview.frames, updates)
-      oxdna.update(frames, preview.edges, state.coloringMode, state.currentDesign, { ...state, scalarColors: colors })
+      oxdna.update(frames, preview.edges, state.coloringMode, design, { ...state, scalarColors: colors })
     } else {
       oxdna.clear()
       const projected = simulationGeometry(geometry, updates)

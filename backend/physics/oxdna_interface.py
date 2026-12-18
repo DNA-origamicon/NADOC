@@ -1410,7 +1410,7 @@ def oxdna_native_seed_map(
 
     Physical-layer only: this is the oxDNA simulation's STARTING configuration,
     never written back into Design topology.  Orientation (a1/a3) is untouched.
-    Returns the map unchanged when there are no designed pairs to seed.
+    Join inserts are spaced on backbone sites after any duplex shift.
     """
     resolved_map = _oxdna_cm_radius_map(design, resolved_map)
 
@@ -1445,7 +1445,7 @@ def oxdna_native_seed_map(
     for hid, bp in fwd & rev:
         f = resolved_map[(hid, bp, "FORWARD")]
         r = resolved_map[(hid, bp, "REVERSE")]
-        if f.get("cpd_particle_frame") or r.get("cpd_particle_frame"):
+        if any(n.get("cpd_particle_frame") or n.get("miter_particle_frame") for n in (f, r)):
             continue
         f_base = (
             np.asarray(f["backbone_position"], float)
@@ -1457,15 +1457,15 @@ def oxdna_native_seed_map(
         )
         seps.append(float(np.linalg.norm(f_base - r_base)))
     if not seps:
-        return resolved_map
+        return _seed_join_backbones(design, resolved_map)
 
     delta = max(0.0, (float(np.median(seps)) - OXDNA_NATIVE_HBOND_NM) / 2.0)
     if delta == 0.0:
-        return resolved_map
+        return _seed_join_backbones(design, resolved_map)
 
     out: dict[tuple, dict] = {}
     for key, nuc in resolved_map.items():
-        if nuc.get("cpd_particle_frame"):
+        if nuc.get("cpd_particle_frame") or nuc.get("miter_particle_frame"):
             out[key] = nuc
             continue
         shifted = dict(nuc)
@@ -1473,6 +1473,41 @@ def oxdna_native_seed_map(
             np.asarray(nuc["backbone_position"], float) + delta * shift_dir[key]
         )
         out[key] = shifted
+    return _seed_join_backbones(design, out)
+
+
+def _seed_join_backbones(design: Design, particles: dict) -> dict:
+    """Space forced-link inserts between the final oxDNA2 backbone sites.
+
+    Interpolating centres of mass stretches junction bonds whenever the flanks
+    have different orientations. Only translate the synthetic particles, keeping
+    the two anchors and any explicit photoproduct frames fixed.
+    """
+    ids = {fl.id for fl in design.forced_ligations if fl.extra_bases}
+    if not ids:
+        return particles
+    from backend.core.oxdna_health import FENE_R0_OXDNA2
+
+    def site(record):
+        return oxdna_backbone_site(
+            np.asarray(record["backbone_position"]), np.asarray(record["base_normal"]),
+            effective_a3(record),
+        )
+
+    out = particles.copy()
+    for key, (left, right, k, n) in _extra_base_inserts(design).items():
+        if k or key[1] not in ids or left not in particles or right not in particles:
+            continue
+        run = [(_XB_SENTINEL, key[1], i) for i in range(n)]
+        if any(i not in particles or particles[i].get("cpd_particle_frame") for i in run):
+            continue
+        a, b = site(particles[left]), site(particles[right])
+        contour = (n + 1) * FENE_R0_OXDNA2 * OXDNA_LENGTH_UNIT
+        points = _flexible_arc_points(a, b, contour, n, _perp_bow(b - a))
+        for i, point in zip(run, points):
+            record = particles[i]
+            cm = np.asarray(record["backbone_position"]) + (point - site(record))
+            out[i] = {**record, "backbone_position": cm}
     return out
 
 

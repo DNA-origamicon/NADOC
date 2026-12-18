@@ -43,11 +43,13 @@ def _paths(staples, *, balance_cycles=False):
             yield path
 
 
-def _candidates(strand, marks, seams):
+def _candidates(strand, marks, seams, junctions=None):
     """Index each potential cut by actual nt count and its two terminal spans."""
     total = 0
     yield total, None, 0
-    for d in strand.domains:
+    for index, d in enumerate(strand.domains):
+        if junctions is not None and index:
+            total += junctions.insert_length(strand.domains[index - 1], d)
         positions = list(domain_bp_range(d))
         protected = seams.get(d.helix_id, ())
         weights = [max(0, 1 + marks.get((d.helix_id, bp), 0)) for bp in positions]
@@ -62,6 +64,9 @@ def _candidates(strand, marks, seams):
             if bp in protected and positions[i + 1] in protected:
                 continue
             clearance = min(left, span - left, i + 1, len(positions) - i - 1)
+            if junctions is not None and not junctions.allows_cut(
+                    d, min(left, i + 1), min(span - left, len(positions) - i - 1)):
+                continue
             if clearance >= 3:
                 yield total + left, (d.helix_id, bp, d.direction), clearance
         total += span
@@ -69,7 +74,7 @@ def _candidates(strand, marks, seams):
 
 
 def _partition(
-    strand, marks, policy, maximum, *, version, seams, scoring=None, alignment=None
+    strand, marks, policy, maximum, *, version, seams, scoring=None, alignment=None, junctions=None
 ):
     """Find the lowest-cost path through legal cuts in traversal order.
 
@@ -78,13 +83,18 @@ def _partition(
     number and severity of undersized staples before optimizing clearance.
     Version 1 retains the original clearance-first ordering for replay.
     """
-    cuts = list(_candidates(strand, marks, seams))
+    cuts = list(_candidates(strand, marks, seams, junctions))
 
     def solve(options, cost):
         return _solve(options, policy, maximum, version, cost)
 
     baseline = solve(cuts, None)
     if scoring is None or baseline is None:
+        return baseline
+    # Offsets in the thermodynamic projection omit unpaired junction inserts.
+    # Keep the length-based partition only for paths with those extra bases.
+    if junctions is not None and junctions.insert_count(strand):
+        scoring.report["fallback_staples"] += len(baseline) + 1
         return baseline
     cost = scoring.path_cost(strand)
     chosen = scoring.optimize(cuts, baseline, solve, cost)
@@ -204,13 +214,15 @@ def balance_nicks(
     *,
     version,
     thermodynamic=False,
+    junctions=None,
+    movable=frozenset(),
 ):
     from backend.api.routes_assign_sequences import _locked_and_overhang_staple_ids
     from backend.core.crossover_positions import scaffold_seam_positions
 
     locked, overhang = _locked_and_overhang_staple_ids(design)
     lengths, special = staple_lengths(design)
-    frozen = outside | bridges | locked | overhang | special
+    frozen = outside | overhang | ((bridges | locked | special) - movable)
     staples = {
         s.id: s
         for s in design.strands
@@ -244,6 +256,7 @@ def balance_nicks(
             # Default ordering target for ordinary paths. Leave protected
             # staples intact unless the caller requests an explicit hard cap.
             limit = max(60, policy.max_merged_length)
+        anchored = any(s.id in movable for s in path)
         cuts = _partition(
             strand,
             marks,
@@ -251,6 +264,7 @@ def balance_nicks(
             limit,
             version=version,
             seams=seams,
+            junctions=junctions if anchored else None,
             scoring=scoring,
             alignment=alignment,
         )
@@ -281,7 +295,7 @@ def balance_nicks(
         and s.id not in frozen
     }
     result, absorbed = _absorb_bridge_tips(
-        result, bridges, free, policy, maximum, corner_links
+        result, bridges - movable, free, policy, maximum, corner_links
     )
     return result, dict(
         **({"thermodynamics": scoring.report} if scoring is not None else {}),

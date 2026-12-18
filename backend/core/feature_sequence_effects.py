@@ -6,7 +6,7 @@ or certifies atomistic chemistry from a coarse geometry match.
 """
 from backend.core.part_history_contract import FIELD_ROLES
 
-SEQUENCE_COMMANDS = frozenset({'assign-scaffold-sequence', 'assign-staple-sequences', 'strand-sequence'})
+SEQUENCE_COMMANDS = frozenset({'assign-scaffold-sequence', 'assign-staple-sequences', 'assign-unpaired-t', 'strand-sequence'})
 # These operations use explicit geometric/presentation inputs, not base identity.
 SEQUENCE_INDEPENDENT_COMMANDS = frozenset({
     'deformation', 'placement-poses', 'cluster_op', 'cluster_create',
@@ -17,7 +17,7 @@ STRAND_SEQUENCE_FIELDS = frozenset({'sequence', 'custom_scaffold_length'})
 
 def sequence_effect(kind):
     if kind in SEQUENCE_COMMANDS:
-        return {'reads_sequence': kind == 'assign-staple-sequences',
+        return {'reads_sequence': kind in {'assign-staple-sequences', 'assign-unpaired-t'},
                 'writes_sequence': True, 'geometry_reads_sequence': False}
     if kind in SEQUENCE_INDEPENDENT_COMMANDS:
         return {'reads_sequence': False, 'writes_sequence': False,
@@ -32,6 +32,9 @@ def only_strand_sequences_changed(previous, current):
     placement records and physical references must still match. Base identities
     may change atom inventories: those displays/exports still refresh chemistry.
     """
+    # Fitted tails orient replacement bases with the current sequence.
+    if any(h.phase_miter for h in current.helices):
+        return False
     if previous.id != current.id or previous.atomistic_reference != current.atomistic_reference:
         return False
     if len(previous.strands) != len(current.strands):

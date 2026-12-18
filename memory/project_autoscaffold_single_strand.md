@@ -9,6 +9,18 @@ metadata:
 
 # Single-scaffold routing
 
+## Joined full Revolute — 2026-12-17
+
+Seamed commands with a full ring and additional helices record connection
+routing version 5. Disconnected clusters have independent end matching.
+For an attached, integral lattice turn, periodic scaffold steps follow each
+rim helix across the cut in its own polarity. The fitted bend stays fixed.
+The reduced solver contracts actual directed intervals, matches free ends,
+then merges cycles using reciprocal seams and verifies nucleotide constraints.
+See `backend/core/revolute_track_router.py`, `docs/revolute.md` and
+`tests/test_joined_revolute_scaffold.py`. Versions 1–4 retain the original
+independent-ring requirement.
+
 ## Seamed Brace circles — 2026-12-15
 
 Seamed commands on Brace parts with extra miter ports use connection routing
@@ -142,7 +154,7 @@ commands carry `revolute_periodic: 1`: after the existing seamed/matched router,
 `revolute_scaffold.bind_scaffold_caps` checks equal lattice-periodic scaffold
 spans on each full Revolute and binds its scoped Bend window/curvature to those
 caps. The radius adjustment is previewed before mutation in the shared NADOC Cancel/Proceed dialog (3D and cadnano). Proceed is pinned to the preview revision and routing seed; Cancel leaves history unchanged. Autostaple separately offers Yes/No seam staples, recording an independent `route-for-polymerization` row scoped with `revolute_only: true`.
-Staple strands and loop/skip marks remain unchanged. Full rings require an
+Staple strands and loop/skip marks remain unchanged. Before connection routing v5, full rings required an
 independent routing group and matched ends; seamless routing is refused for
 that intent. Partial arcs and ordinary designs retain existing behavior.
 Full Autostaple, Route for Polymerization and Add Loops/Skips remain separate

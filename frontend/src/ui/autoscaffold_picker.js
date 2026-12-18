@@ -41,26 +41,28 @@ export function initAutoscaffoldPicker({ store, api, setRoutingCheck }) {
     const mode = modal.querySelector('input[name="as-mode"]:checked')?.value || 'seamed'
     modal.classList.remove('visible')
     const cfg = autoscaffoldModeConfig(mode)
-    let confirmation = {}
-    if (hasFullRevolute(currentDesign)) {
-      showOpProgress(cfg.title, 'Checking Revolute scaffold radius…')
-      let preview
-      try { preview = await api.previewAutoScaffold(mode) } finally { hideOpProgress() }
-      if (!preview) {
-        showToast(cfg.failLabel + ': ' + (store.getState().lastError?.message ?? 'unknown'), { severity: 'error' })
-        return
+    async function runStep(message, request) {
+      const token = showOpProgress(cfg.title, message)
+      try {
+        const result = await request()
+        if (!result) throw new Error(store.getState().lastError?.message ?? 'unknown')
+        return result
+      } finally {
+        hideOpProgress(token)
       }
-      if (!await confirmRevoluteRadius(preview.revolute_adjustments ?? [])) return
-      confirmation = preview.confirmation
     }
-    showOpProgress(cfg.title, cfg.message)
-    const ok = await api[cfg.apiMethod](confirmation)
-    hideOpProgress()
-    if (!ok) {
-      showToast(cfg.failLabel + ': ' + (store.getState().lastError?.message ?? 'unknown'), { severity: 'error' })
-    } else {
-      setRoutingCheck('scaffoldEnds', true)
 
+    try {
+      let confirmation = {}
+      if (hasFullRevolute(currentDesign)) {
+        const preview = await runStep('Checking Revolute scaffold radius…', () => api.previewAutoScaffold(mode))
+        if (!await confirmRevoluteRadius(preview.revolute_adjustments ?? [])) return
+        confirmation = preview.confirmation
+      }
+      await runStep(cfg.message, () => api[cfg.apiMethod](confirmation))
+      setRoutingCheck('scaffoldEnds', true)
+    } catch (err) {
+      showToast(cfg.failLabel + ': ' + (err?.message ?? String(err)), { severity: 'error' })
     }
   }
 

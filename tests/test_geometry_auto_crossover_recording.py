@@ -87,7 +87,11 @@ def test_interleaved_nick_survives_stale_auto_crossover_refusal(document, monkey
 def test_protected_loadout_refuses_before_source_copy_or_native_work(document, monkeypatch):
     loadout = DesignLoadout(name="Protected", protected=True)
     source = document.copy_with(loadouts=[loadout], active_loadout_id=loadout.id)
+    # Loading the same part identity rejoins its existing unprotected owner.
+    # Detach the fixture first so this test actually exercises the guard.
+    state.close_session()
     state.load_design(source)
+    assert state.get_or_404() is source
     before = _signature()
 
     def unexpected(*_args, **_kwargs):

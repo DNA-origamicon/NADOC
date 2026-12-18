@@ -1,3 +1,7 @@
+import { Vector3 } from 'three'
+import { frameSites, OXDNA_LENGTH_NM } from '../scene/oxdna_input_overlay.js'
+import { domainEndKeys } from '../scene/crossover_connections.js'
+
 function vector3(value) {
   if (!Array.isArray(value) || value.length < 3) return null
   const out = value.slice(0, 3).map(Number)
@@ -61,7 +65,88 @@ export function oxdnaFramesToNadoc(frames) {
   }).filter(row => row.backbone_position && row.base_normal && row.axis_tangent)
 }
 
-function topologyEdges(frames) {
+// Match crossover_extra_base_junctions: forced joins require BOTH directed
+// endpoints. Ordinary crossover inserts belong to one domain end only.
+function insertLookup(design) {
+  const forced = new Map(), crossovers = new Map()
+  const site = f => `${f.helix_id}:${f.bp_index}:${f.direction}`
+  for (const fl of design?.forced_ligations ?? []) {
+    if (!fl.extra_bases) continue
+    const from = `${fl.three_prime_helix_id}:${fl.three_prime_bp}:${fl.three_prime_direction}`
+    const to = `${fl.five_prime_helix_id}:${fl.five_prime_bp}:${fl.five_prime_direction}`
+    forced.set(`${from}>${to}`, fl)
+  }
+  const inserts = design?.crossovers?.filter(x => x.extra_bases) ?? []
+  if (inserts.length) {
+    const ends = domainEndKeys(design)
+    for (const xo of inserts) {
+      for (const h of [xo.half_a, xo.half_b]) {
+        const key = `${h.helix_id}:${h.index}:${h.strand}`
+        if (ends.has(key)) { crossovers.set(key, xo); break }
+      }
+    }
+  }
+  return (a, b) => forced.get(`${site(a)}>${site(b)}`) ??
+    (a.bp_index === b.bp_index && a.helix_id !== b.helix_id ? crossovers.get(site(a)) : null)
+}
+
+// Mirror _seed_join_backbones on the displayed flanks. For slack links
+// solve sin(theta)/theta = chord/contour for the circular arc's half-angle.
+function joinCentres(a, b, a1, a3, n) {
+  const start = frameSites(a).backbone, end = frameSites(b).backbone
+  const offset = frameSites({ r: [0, 0, 0], a1, a3 }).backbone
+  const chord = end.clone().sub(start)
+  const length = chord.length(), contour = (n + 1) * 0.7564 * OXDNA_LENGTH_NM
+  if (length < 1e-6 || length >= contour) {
+    return Array.from({ length: n }, (_, k) =>
+      start.clone().lerp(end, (k + 1) / (n + 1)).sub(offset).toArray())
+  }
+  chord.normalize()
+  const bow = new Vector3().crossVectors(chord, new Vector3(0, 1, 0))
+  if (bow.lengthSq() < 1e-6) bow.crossVectors(chord, new Vector3(1, 0, 0))
+  bow.normalize()
+  let lo = 0, hi = Math.PI
+  for (let i = 0; i < 40; i++) {
+    const mid = (lo + hi) / 2
+    if (Math.sin(mid) / mid > length / contour) lo = mid
+    else hi = mid
+  }
+  const theta = (lo + hi) / 2, radius = contour / (2 * theta)
+  const centre = start.lerp(end, 0.5).sub(offset).addScaledVector(bow, -radius * Math.cos(theta))
+  return Array.from({ length: n }, (_, k) => {
+    const angle = theta * (2 * (k + 1) / (n + 1) - 1)
+    return centre.clone().addScaledVector(bow, radius * Math.cos(angle))
+      .addScaledVector(chord, radius * Math.sin(angle)).toArray()
+  })
+}
+
+// Match _resolve_extra_base_geometry's chord and perpendicular normal.
+// Keep the entire junction ID for trajectory updates, including colons.
+function appendInsert(frames, edges, from, to, link) {
+  const a = frames[from], b = frames[to]
+  const chord = b.r.map((v, i) => v - a.r[i])
+  const a3 = unit(chord) ?? a.a3
+  const dot = a.a1.reduce((sum, v, i) => sum + v * a3[i], 0)
+  const a1 = unit(a.a1.map((v, i) => v - dot * a3[i])) ??
+    unit([0, a3[2], -a3[1]]) ?? unit([-a3[2], 0, a3[0]])
+  const centres = link.three_prime_helix_id != null
+    ? joinCentres(a, b, a1, a3, link.extra_bases.length) : null
+  for (let k = 0; k < link.extra_bases.length; k++) {
+    const identity = { helix_id: '__xb__', bp_index: link.id, direction: k, copy: 0 }
+    const t = (k + 1) / (link.extra_bases.length + 1)
+    edges.push([from, frames.length])
+    from = frames.length
+    frames.push({
+      ...identity, key: keyOf(identity), r: centres?.[k] ?? chord.map((v, i) => a.r[i] + t * v), a1, a3,
+      strand_id: a.strand_id, strand_type: a.strand_type, domain_index: null,
+      nucleobase: link.extra_bases[k],
+    })
+  }
+  return from
+}
+
+function topologyEdges(frames, design) {
+  const lookup = insertLookup(design)
   const byStrand = new Map()
   frames.forEach((frame, index) => {
     if (frame.strand_id == null) return
@@ -74,18 +159,24 @@ function topologyEdges(frames) {
   for (const strand of byStrand.values()) {
     strand.sort((a, b) => a.domain - b.domain ||
       (a.domain === b.domain ? (a.reverse ? b.bp - a.bp : a.bp - b.bp) : 0) || a.index - b.index)
-    for (let i = 1; i < strand.length; i++) edges.push([strand[i - 1].index, strand[i].index])
+    for (let i = 1; i < strand.length; i++) {
+      const prev = strand[i - 1], next = strand[i]
+      const link = prev.domain !== next.domain && lookup(frames[prev.index], frames[next.index])
+      const from = link ? appendInsert(frames, edges, prev.index, next.index, link) : prev.index
+      edges.push([from, next.index])
+    }
   }
   return edges
 }
 
 /** One visible rigid-body centre per nucleotide plus oxDNA backbone connectivity. */
-export function buildOxdnaInputPreview(geometry) {
+export function buildOxdnaInputPreview(geometry, design) {
   const frames = nadocToOxdnaFrames(geometry)
+  const edges = topologyEdges(frames, design)
   return {
     frames,
     points: frames.map(frame => ({ x: frame.r[0], y: frame.r[1], z: frame.r[2] })),
-    edges: topologyEdges(frames),
+    edges,
   }
 }
 

@@ -213,6 +213,8 @@ it('previews immediately, edits in the popup and discards a late fit after closi
     expect(depth.placeholder).toBe('Auto')
     expect(depth.value).toBe('')
     expect(depth.step).toBe('1')
+    depth.value = '0'
+    expect(depth.validity.valid).toBe(true)
     depth.value = '0.5'
     depth.dispatchEvent(new Event('input'))
     expect(first[1].signal.aborted).toBe(true)

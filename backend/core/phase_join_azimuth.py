@@ -20,7 +20,7 @@ def shift_station(plan, offset, *, placed_spoke=False):
     limit = RISE / 4 if placed_spoke else MAX_STATION_OFFSET_NM
     if (
         not plan.azimuth
-        or plan.core
+        or (plan.depth and plan.core)
         or plan.station_offset_nm
         or type(offset) not in (int, float)
         or not abs(offset) <= limit
@@ -78,7 +78,7 @@ def _skew_port(plan, bp, slot, h, s, side, height):
     return Port(slot, flank, height, side * (delta @ plan.lateral))
 
 
-def ports(plan, bp):
+def ports(plan, bp, records=None):
     """Use the same transfer ordering for screening, preview, Apply and replay."""
     hx = plan.hex_section
     slots = (
@@ -88,7 +88,11 @@ def ports(plan, bp):
         h, s, side, layer, _ = pair
         parity = sum(h.grid_pos) % 2 ^ int(side < 0)
         height = hx.heights[layer] if hx else layer * PITCH
-        if plan.azimuth:
+        if plan.curve:
+            from backend.core.phase_join_curve import port_for
+
+            port = port_for(plan, pair, bp, parity, records)
+        elif plan.azimuth:
             port = _skew_port(plan, bp, index, h, s, side, height)
         elif hx:
             port = Port(

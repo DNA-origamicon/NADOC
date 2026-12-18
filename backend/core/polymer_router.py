@@ -308,3 +308,85 @@ def route_for_polymerization(design: Design, *, revolute_only: bool = False) -> 
         )
 
     return design, res
+
+
+def bridge_covered_revolutes(design, protected, maximum):
+    """Reserve complementary caps on complete scaffold wraps before tick nicking.
+
+    Matched ends without a scaffold wrap still use the bare-end command.
+    Only linearized precursor domains can donate coverage. Never remove a
+    fitted bridge or a manual crossover to make room at the seam.
+    """
+    from backend.core.revolute_scaffold import periodic_edges
+    from backend.core.topology_integrity import forced_edge
+    from backend.core.sequences import _build_loop_skip_map
+
+    steps = {((a.helix_id, a.end_bp, a.direction.value),
+              (b.helix_id, b.start_bp, b.direction.value))
+             for s in design.scaffolds() if not s.is_reference
+             for a, b in zip(s.domains, s.domains[1:])}
+    wraps = [(a, b) for a, b in periodic_edges(design) if (a, b) in steps]
+    if not wraps:
+        return design, set(), 0
+    existing = {forced_edge(f) for f in design.forced_ligations if f.is_periodic_seam}
+    occupied = {(h.helix_id, h.index, h.strand)
+                for xo in design.crossovers for h in (xo.half_a, xo.half_b)}
+    tick = 7 if design.lattice_type.value == 'HONEYCOMB' else 8
+    width = min(2 * tick, (maximum or 56) // 2)
+    marks = _build_loop_skip_map(design)
+    ends, carriers = {}, {}
+    for s in design.staples():
+        if not s.is_reference:
+            for a, b in zip(s.domains, s.domains[1:]):
+                edge = ((a.helix_id, a.end_bp, a.direction.value),
+                        (b.helix_id, b.start_bp, b.direction.value))
+                if edge in existing:
+                    carriers[edge] = s.id
+        if s.id in protected or s.is_reference or len(s.domains) != 1:
+            continue
+        d = s.domains[0]
+        for bp in (d.start_bp, d.end_bp):
+            ends[d.helix_id, bp, d.direction] = s
+
+    trimmed, pairs, ids = {}, [], set()
+    for (hid, donor, strand), (_, acceptor, _) in wraps:
+        scaffold = Direction(strand)
+        direction = _opposite_direction(scaffold)
+        edge = (hid, acceptor, direction.value), (hid, donor, direction.value)
+        if edge in existing:
+            if edge not in carriers:
+                raise ValueError(f"Revolute seam on {hid} has no continuous staple.")
+            # Use the identical crossover exclusion rule on subsequent runs.
+            ids.add(carriers[edge])
+            continue
+        lo, hi = sorted((donor, acceptor))
+        connectors = []
+        for bp, step in ((lo, 1), (hi, -1)):
+            s = ends.get((hid, bp, direction))
+            if s is None:
+                raise ValueError(f"Revolute seam on {hid} needs free staple coverage at {bp}.")
+            precursor = trimmed.get(s.id, s)
+            if precursor is None:
+                raise ValueError(f"Revolute seam on {hid} has overlapping caps.")
+            d = precursor.domains[0]
+            span = abs(d.end_bp - d.start_bp) + 1
+            # At a nearby Join the entire free arm may be just one tick.
+            # Use it whole instead of leaving a short or empty fragment.
+            size = span if span <= width else min(width, span - tick)
+            if size < tick or any((hid, b, direction) in occupied or marks.get((hid, b, direction))
+                                  for b in range(bp, bp + step * size, step)):
+                raise ValueError(f"Revolute seam on {hid} has insufficient uninterrupted cap coverage at {bp}.")
+            key = 'start_bp' if d.start_bp == bp else 'end_bp'
+            trimmed[s.id] = None if span == size else s.model_copy(
+                update={'domains': [d.model_copy(update={key: bp + step * size})]})
+            a, b = sorted((bp, bp + step * (size - 1)))
+            connectors.append(_complement_strand(hid, a, b, scaffold))
+        pairs.append(connectors)
+
+    strands = [trimmed.get(s.id, s) for s in design.strands if trimmed.get(s.id, s) is not None]
+    strands.extend(s for pair in pairs for s in pair)
+    design = design.copy_with(strands=strands)
+    for near, far in pairs:
+        design, _ = _bridge(design, near, far, is_periodic_seam=True)
+        ids.add(near.id if near.domains[0].direction == Direction.REVERSE else far.id)
+    return design, ids, len(wraps)

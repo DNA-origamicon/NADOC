@@ -30,6 +30,8 @@ def geometry_impact(before, after):
     from backend.core.scaffold_corner_preservation import owner_key
     if owner_key(before) != owner_key(after):
         return None
+    if any(h.phase_miter for h in after.helices) and before.strands != after.strands:
+        return None
     if len(before.strands) == len(after.strands):
         fields = {'color', 'sequence', 'custom_scaffold_length'}
         if before.crossovers == after.crossovers and all(

@@ -323,6 +323,7 @@ export function initCandoJobsPanel({ candoDisplay = null, getWorkspacePath = nul
   const displayArrow = $('cando-display-arrow')
   const displayCard = $('cando-display-card')
   const stepsInput = $('cando-jobs-n-steps')
+  const option = id => ({ on: true, off: false })[$(id)?.value] ?? null
   const rmsfInput = $('cando-jobs-with-rmsf')
   const showAll = $('cando-jobs-show-all')
   const listEl = $('cando-jobs-list')
@@ -437,7 +438,8 @@ export function initCandoJobsPanel({ candoDisplay = null, getWorkspacePath = nul
         nonlinear,
         n_steps:   Math.max(1, parseInt(stepsInput?.value, 10) || 20),
         with_rmsf: rmsfInput ? !!rmsfInput.checked : true,
-        with_thermal_fluctuations: rmsfInput ? !!rmsfInput.checked : true,
+        use_prestress: option('cando-jobs-prestress'),
+        with_thermal_fluctuations: rmsfInput?.checked === false ? false : option('cando-jobs-thermal'),
         autostart: true,
         design_source_path: getWorkspacePath?.() || null,
         anchors: anchors.length ? anchors : null,
@@ -768,6 +770,10 @@ export function initCandoJobsPanel({ candoDisplay = null, getWorkspacePath = nul
       displayStatus.textContent = `Predicted solution shape · representative 298 K thermal conformation`
     } else {
       displayStatus.textContent = 'Showing predicted shape.'
+    }
+    const job = _selectedJob()
+    if (job?.use_prestress === false) {
+      displayStatus.textContent += job.field ? ' · Applied loads only' : ' · Unloaded reference, no prestress'
     }
     if (s?.large) displayStatus.textContent += ` · Large-result view: ${s.representation}`
   }

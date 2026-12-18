@@ -1199,6 +1199,7 @@
             <div class="submenu">
               <button class="dropdown-item" id="menu-seq-assign-scaffold">Assign Scaffold Sequence… <span style="color:#484f58;font-size:var(--text-xs);float:right;margin-left:12px">[5]</span></button>
               <button class="dropdown-item" id="menu-seq-assign-staples">Assign Staple Sequences <span style="color:#484f58;font-size:var(--text-xs);float:right;margin-left:12px">[6]</span></button>
+              <button class="dropdown-item" id="menu-seq-assign-unpaired-t">Assign T to all unpaired DNA</button>
               <hr style="border:none;border-top:1px solid #30363d;margin:4px 0">
               <button class="dropdown-item" id="menu-seq-generate-overhangs">Generate Overhangs</button>
               <button class="dropdown-item dropdown-item--toggleable" id="menu-seq-hairpin-dimer" title="Show hairpin / self-dimer warnings (Tm &gt; 30 °C; 10 mM Mg²⁺, 0 mM Na⁺, 200 nM) for overhangs and linker strands">Hairpin/Dimer Checker <span style="color:#484f58;font-size:var(--text-xs)">[0]</span><span class="menu-toggle-pill"></span></button>
@@ -1619,6 +1620,10 @@
           <span style="color:#6e7681;font-size:11px"> — 8 064 nt</span>
         </span>
       </label>
+    <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;margin-bottom:10px">
+      <input type="radio" name="asc-scaffold" value="random" style="margin-top:3px;cursor:pointer">
+      <span>Random <small style="display:block;opacity:0.8">Fits the full scaffold. Each assignment saves a new seed for replay.</small></span>
+    </label>
     <label style="display:flex;align-items:center;gap:10px;cursor:pointer;margin-bottom:10px">
       <input type="radio" name="asc-scaffold" value="custom"> Custom
     </label>

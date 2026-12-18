@@ -11,7 +11,7 @@ vi.mock('../state/store.js', () => ({ pushGroupUndo: vi.fn(), store: {
   setState: patch => { const before = held.state; held.state = { ...before, ...patch }; held.listeners.forEach(fn => fn(held.state, before)) },
   subscribe: fn => { held.listeners.push(fn); return () => { held.listeners = held.listeners.filter(x => x !== fn) } },
 } }))
-vi.mock('../api/client.js', () => ({ groupOrganizationCommand: vi.fn(),
+vi.mock('../api/client.js', () => ({ groupOrganizationCommand: vi.fn(), getSequenceSelection: vi.fn(),
   captureExtensionContext: vi.fn(() => ({ source: held.state.currentDesign })),
 }))
 vi.mock('./ssdna_fjc.js', () => ({ ensureLoaded: async () => {} }))
@@ -20,7 +20,7 @@ vi.mock('./deformation_editor.js', () => ({
   getVRDeformationPlaneFrames: vi.fn(), nearestVRDeformationPlane: vi.fn(), extremeVRDeformationPlane: vi.fn(),
 }))
 import { store } from '../state/store.js'
-import { groupOrganizationCommand } from '../api/client.js'
+import { groupOrganizationCommand, getSequenceSelection } from '../api/client.js'
 import { initSelectionManager } from './selection_manager.js'
 
 let listeners, addListener
@@ -35,7 +35,7 @@ afterEach(() => {
   for (const args of listeners) window.removeEventListener(...args)
   addListener.mockRestore(); held.listeners = []; document.body.innerHTML = ''; vi.useRealTimers()
 })
-function setup() {
+function setup(options = {}) {
   const canvas = document.createElement('canvas'); document.body.append(canvas)
   canvas.getBoundingClientRect = () => ({ left: 0, top: 0, width: 500, height: 500 })
   const camera = new THREE.PerspectiveCamera(60, 1, .1, 100); camera.position.z = 10; camera.updateMatrixWorld()
@@ -53,7 +53,7 @@ function setup() {
     getCylinderMesh: () => null, setClusterSelectionGroups: vi.fn(), setPreviewGlow: vi.fn(),
   }, { get(target, key) { return target[key] ??= vi.fn(() => []) } })
   const controller = createSelectionController({ store })
-  const manager = initSelectionManager(canvas, camera, renderer, { selectionController: controller,
+  const manager = initSelectionManager(canvas, camera, renderer, { selectionController: controller, ...options,
     getAtomisticRenderer: () => ({ getMode: () => 'off' }),
     getRegionVdwRenderer: () => ({ getMode: () => 'off' }),
     getRegionBallstickRenderer: () => ({ getMode: () => 'off' }),
@@ -227,4 +227,30 @@ it.each(['ctrlKey','shiftKey'])('keeps actual %s clicks at base level after defa
     expect(d.manager.getSelectionLevel()).toBe('default')
     expect(d.manager.getSelectedElementBases().map(x=>x.length)).toEqual([1,1])
   } finally {d.dispose()}
+})
+
+it.each([
+  ['bases', [{ kind: 'base', key: 'h:25:FORWARD' }], { base_keys: ['h:25:FORWARD'] }, false],
+  ['gap', [14, 25].map(bp => ({ kind: 'base', key: `h:${bp}:FORWARD` })), { base_keys: ['h:14:FORWARD', 'h:25:FORWARD'] }, true],
+  ['domain', [{ kind: 'domain', strandId: 's', domainIndex: 1 }], { strand_id: 's', domain_indices: [1] }, false],
+  ['domains', [0, 1].map(domainIndex => ({ kind: 'domain', strandId: 's', domainIndex })), { strand_id: 's', domain_indices: [0, 1] }, false],
+])('right-click resolves the selected %s before enabling sequence editing', async (_, refs, query, disabled) => {
+  vi.useFakeTimers()
+  const edit = vi.fn()
+  const d = setup({ onEditStrandSequence: edit })
+  try {
+    const ctx = disabled ? { disabled, reason: 'Gap' } : { strand_id: 's', length: 1 }
+    getSequenceSelection.mockResolvedValueOnce(ctx)
+    d.controller.replace(refs)
+    for (const type of ['pointerdown', 'contextmenu', 'pointerup']) {
+      d.canvas.dispatchEvent(new MouseEvent(type, { button: 2, buttons: 0, clientX: 293, clientY: 250, bubbles: true, cancelable: true }))
+    }
+    await vi.runOnlyPendingTimersAsync()
+    expect(getSequenceSelection).toHaveBeenLastCalledWith(query)
+    const actions = [...document.querySelectorAll('div')].filter(el => el.textContent === 'Edit sequence…')
+    expect(actions).toHaveLength(1)
+    actions[0].click()
+    if (disabled) expect(edit).not.toHaveBeenCalled()
+    else expect(edit).toHaveBeenCalledWith('s', ctx)
+  } finally { d.dispose() }
 })

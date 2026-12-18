@@ -3498,6 +3498,10 @@
       </span>
     </label>
 
+    <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;margin-bottom:10px">
+      <input type="radio" name="asc-scaffold" value="random" style="margin-top:3px;cursor:pointer">
+      <span>Random <small style="display:block;opacity:0.8">Fits the full scaffold. Each assignment saves a new seed for replay.</small></span>
+    </label>
     <label style="display:flex;align-items:center;gap:10px;cursor:pointer;margin-bottom:10px">
       <input type="radio" name="asc-scaffold" value="custom"> Custom
     </label>
@@ -4167,6 +4171,7 @@
             <div class="submenu">
               <button class="dropdown-item" id="menu-seq-assign-scaffold">Assign Scaffold Sequence… <span style="color:#484f58;font-size:var(--text-xs);float:right;margin-left:12px">[5]</span></button>
               <button class="dropdown-item" id="menu-seq-assign-staples">Assign Staple Sequences <span style="color:#484f58;font-size:var(--text-xs);float:right;margin-left:12px">[6]</span></button>
+              <button class="dropdown-item" id="menu-seq-assign-unpaired-t">Assign T to all unpaired DNA</button>
               <hr style="border:none;border-top:1px solid #30363d;margin:4px 0">
               <button class="dropdown-item" id="menu-seq-generate-overhangs">Generate Overhangs</button>
               <button class="dropdown-item dropdown-item--toggleable" id="menu-seq-hairpin-dimer" title="Show hairpin / self-dimer warnings (Tm &gt; 30 °C; 10 mM Mg²⁺, 0 mM Na⁺, 200 nM) for overhangs and linker strands">Hairpin/Dimer Checker <span style="color:#484f58;font-size:var(--text-xs)">[0]</span><span class="menu-toggle-pill"></span></button>
@@ -5541,6 +5546,18 @@
                 </div>
                 <div id="cando-jobs-adv-body" class="ox-card__body" style="display:none">
                   <div style="display:grid;grid-template-columns:auto 1fr;gap:4px 6px;align-items:center">
+                    <label for="cando-jobs-prestress">Internal stress</label>
+                    <select id="cando-jobs-prestress" style="min-width:0;background:#161b22;border:1px solid #30363d;color:#c9d1d9;border-radius:3px;padding:3px;font-size:var(--text-xs)" title="Automatic uses applied loads only for joined, swept or revolved parts without staple crossovers or loop/skip marks.">
+                      <option value="auto">Automatic</option>
+                      <option value="off">Applied loads only</option>
+                      <option value="on">Include prestress</option>
+                    </select>
+                    <label for="cando-jobs-thermal">Display shape</label>
+                    <select id="cando-jobs-thermal" style="min-width:0;background:#161b22;border:1px solid #30363d;color:#c9d1d9;border-radius:3px;padding:3px;font-size:var(--text-xs)" title="Automatic shows the static response for applied loads only. Thermal samples require RMSF and use free-free modes.">
+                      <option value="auto">Automatic</option>
+                      <option value="off">Static</option>
+                      <option value="on">298 K sample</option>
+                    </select>
                     <label for="cando-jobs-n-steps" style="font-size:var(--text-xs);color:#8b949e" title="Corotational load-step count (nonlinear solve only)">Load steps</label>
                     <input id="cando-jobs-n-steps" type="number" value="20" min="1" max="200" step="1"
                            style="min-width:0;background:#161b22;border:1px solid #30363d;color:#c9d1d9;border-radius:3px;padding:2px 4px;font-size:var(--text-xs)">
@@ -5632,7 +5649,7 @@
                       <input class="cando-display-mode" name="cando-display-mode" value="off" type="radio" checked disabled> Off (native model)
                     </label>
                     <label style="display:flex;align-items:center;gap:5px;font-size:var(--text-xs);color:#c9d1d9">
-                      <input class="cando-display-mode" name="cando-display-mode" value="deform" type="radio" disabled> Predicted shape (298 K)
+                      <input class="cando-display-mode" name="cando-display-mode" value="deform" type="radio" disabled> Predicted shape
                     </label>
                     <label style="display:flex;align-items:center;gap:5px;font-size:var(--text-xs);color:#c9d1d9">
                       <input class="cando-display-mode" name="cando-display-mode" value="flex" type="radio" disabled> Flexibility map (RMSF, 298 K)
@@ -8562,7 +8579,7 @@
 
     <!-- Sheet edge — draggable border + pill toggle for strand spreadsheet -->
     <div id="sheet-edge">
-      <button id="sheet-toggle" title="Toggle strand spreadsheet"><span class="icon" data-icon="chevron-right"></span></button>
+      <button id="sheet-toggle" aria-label="Toggle strand spreadsheet" aria-controls="spreadsheet-panel" title="Toggle strand spreadsheet"><span class="icon" data-icon="chevron-right"></span></button>
     </div>
 
     <!-- Strand spreadsheet panel -->

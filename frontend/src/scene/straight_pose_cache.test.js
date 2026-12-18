@@ -1,3 +1,4 @@
+import { mergeGeometry } from '../viewer/geometry_merge.js'
 import { expect, it } from 'vitest'
 import positions from './fixtures/native_animation_positions.json'
 import { createStraightPoseCache } from './straight_pose_cache.js'
@@ -112,4 +113,18 @@ it('keeps the prior cache intact if a declared pose fails native validation', ()
   expect(cache.positions.get('fixed:0:FORWARD')).toBe(fixed)
   expect(cache.positions.get('moving:0:FORWARD')).toBe(moving)
   assertFresh(cache, previous)
+})
+
+it('retains unaffected straight positions only across the exact merged arrays', () => {
+  const cache = createStraightPoseCache()
+  const before = baseline().straightGeometry
+  cache.updateGeometry(before)
+  const initial = nativeMapPosition(cache.positions, before[0])
+  const { geometry } = mergeGeometry(before, {}, ['moving','deleted'], [nuc('moving',5)])
+  cache.updateGeometry(geometry)
+  expect(nativeMapPosition(cache.positions, before[0])).toBe(initial)
+  expect(nativeMapPosition(cache.positions, before[1]).x).toBe(5)
+  expect(nativeMapPosition(cache.positions, before[3])).toBeUndefined()
+  cache.updateGeometry(geometry.slice())
+  expect(nativeMapPosition(cache.positions, before[0])).not.toBe(initial)
 })

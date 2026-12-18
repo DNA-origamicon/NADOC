@@ -484,6 +484,26 @@ async function _deleteExtensions(ids, context) {
 let _onEditStrandSequence = null
 let _onHideSelection = null
 
+// A gap must never fall back to editing the whole strand. Keep the action
+// disabled until the routed order and paired bases have been resolved.
+function _appendSequenceEdit(menu, selection) {
+  if (!_onEditStrandSequence) return
+  const pending = _menuItem('Edit sequence…', null, {
+    disabled: true, title: 'Select one continuous run of bases on a single strand.',
+  })
+  pending.setAttribute('aria-disabled', 'true')
+  menu.appendChild(pending)
+  if (!selection) return
+  api.getSequenceSelection(selection).then(ctx => {
+    if (!ctx || ctx.disabled) {
+      pending.title = ctx?.reason ?? 'Could not read the selected bases.'
+      return
+    }
+    pending.replaceWith(_menuItem('Edit sequence…', () => _onEditStrandSequence(ctx.strand_id, ctx),
+      { title: `Edit ${ctx.length} selected bases in 5′→3′ order.` }))
+  }).catch(() => { pending.title = 'Could not read the selected bases.' })
+}
+
 let _loopAnchor = null
 function _appendLoopAction(menu, nuc) {
   const strand = store.getState().currentDesign?.strands?.find(s => s.id === nuc?.strand_id)
@@ -496,6 +516,7 @@ function _showColorMenu(x, y, strandId, designRenderer, multiStrandIds = [], ove
   _dismissMenu()
   const menu = _menuBase(x, y)
   if (_loopAnchor?.strand_id === strandId) _appendLoopAction(menu, _loopAnchor)
+  if (domainRef) _appendSequenceEdit(menu, { strand_id: domainRef.strandId, domain_indices: [domainRef.domainIndex] })
   const singleEffectiveIds = linkerComponentIds(strandId)
   const linkerConn = linkerConnectionForStrandId(strandId)
 
@@ -586,9 +607,7 @@ function _showColorMenu(x, y, strandId, designRenderer, multiStrandIds = [], ove
         onConvertToScaffold: async () => {
           try { await api.convertBinderToScaffold(strandId) } catch { /* lastError */ }
         },
-        // A scaffold's "Edit sequence…" lives in _showScaffoldMenu (that menu owns
-        // the whole scaffold branch), so only the hand-edit variant is wired here.
-        onEditSequence: _onEditStrandSequence ?? undefined,
+        onEditSequence: domainRef ? undefined : _onEditStrandSequence ?? undefined,
       },
     )
     for (const item of shared) {
@@ -868,6 +887,7 @@ function _showMultiMenu(x, y, strandIds, designRenderer) {
   hdr.style.cssText = 'padding:3px 12px;color:#8899aa;font-size:11px;letter-spacing:.05em;' +
                       'border-bottom:1px solid #3a4a5a;margin-bottom:4px'
   menu.appendChild(hdr)
+  _appendSequenceEdit(menu, strandIds.length === 1 ? { strand_id: strandIds[0] } : null)
   menu.appendChild(_menuItem('Hide selected', () => _onHideSelection?.({ strandIds })))
   menu.appendChild(_menuSep())
 
@@ -1215,6 +1235,7 @@ function _showLoopSkipMenu(x, y, nuc, onLoopSkip) {
 function _showFlexibleSegmentMenu(x, y, nuc, onFlexibleSegmentRightClick) {
   _dismissMenu()
   const menu = _menuBase(x, y)
+  if (_onEditStrandSequence) menu.appendChild(_menuItem('Edit sequence…', () => _onEditStrandSequence(nuc.strand_id)))
   _appendLoopAction(menu, nuc)
   const design = store.getState().currentDesign
   const marks = design?.flexible_segment_marks ?? []
@@ -1318,10 +1339,9 @@ function _showScaffoldMenu(x, y, ctx, cbs) {
     helixId: nuc.helix_id, bpIndex: nuc.bp_index, direction: nuc.direction,
   })))
 
-  // 2 — Assign scaffold sequence (opens the scaffold modal for the whole strand).
-  // Named "Edit sequence…" to match the staple item; a scaffold keeps the
-  // preset/custom modal (which already accepts a freehand sequence).
-  menu.appendChild(_menuItem('Edit sequence…', () => onScaffoldAssignSequence?.(strandId)))
+  if (cbs.domainRef) _appendSequenceEdit(menu, { strand_id: strandId, domain_indices: [cbs.domainRef.domainIndex] })
+  else if (_onEditStrandSequence) menu.appendChild(_menuItem('Edit sequence…', () => _onEditStrandSequence(strandId)))
+  menu.appendChild(_menuItem('Assign scaffold sequence…', () => onScaffoldAssignSequence?.(strandId)))
 
   // 3 — Flexible segments. Always shown; "Mark" is greyed on paired (dsDNA)
   // regions since only an unpaired run can become a flexible tether.
@@ -2890,6 +2910,9 @@ export function initSelectionManager(canvas, camera, designRenderer, opts = {}) 
     hdr.style.cssText = 'padding:3px 12px;color:#8899aa;font-size:11px;letter-spacing:.05em;' +
                         'border-bottom:1px solid #3a4a5a;margin-bottom:4px'
     menu.appendChild(hdr)
+    const sid = domainRefs[0].strandId
+    _appendSequenceEdit(menu, domainRefs.every(d => d.strandId === sid)
+      ? { strand_id: sid, domain_indices: domainRefs.map(d => d.domainIndex) } : null)
     menu.appendChild(_menuItem('Hide selected', () => _onHideSelection?.({ domainRefs })))
     menu.appendChild(_menuSep())
     _appendRepresentationMenu(menu, { domainRefs })
@@ -3200,6 +3223,7 @@ export function initSelectionManager(canvas, camera, designRenderer, opts = {}) 
   }
 
   function _arcsForCrossoverRefs(refs = selectedCrossoverRefs(store.getState())) {
+    if (!refs.length) return []
     const keys = new Set(refs.map(ref => `${ref.subtype}:${ref.id}`))
     const design = store.getState().currentDesign
     return (getUnfoldView?.()?.getArcEntries() ?? []).filter(arc => {
@@ -4528,7 +4552,7 @@ export function initSelectionManager(canvas, camera, designRenderer, opts = {}) 
       _showMultiLoopSkipMenu(e.clientX, e.clientY)
       return
     }
-    if (hitExtension?.nuc?.extension_id) {
+    if (!_baseKeys.length && hitExtension?.nuc?.extension_id) {
       const hitId = hitExtension.nuc.extension_id
       const ids = extensionContextIds(hitId, _multiExtensionIds)
       _showExtensionMenu(e.clientX, e.clientY, ids)
@@ -4540,6 +4564,18 @@ export function initSelectionManager(canvas, camera, designRenderer, opts = {}) 
     if (_baseKeys.length > 0 || canConvertCpd) {
       _dismissMenu()
       const menu = _menuBase(e.clientX, e.clientY)
+      if (_baseKeys.length) {
+        const refs = canonicalSelection(cpdState).items
+        const domains = refs.filter(r => r.kind === 'domain')
+        const sid = domains[0]?.strandId
+        const compatible = refs.every(r => r.kind === 'base' || (r.kind === 'domain' && r.strandId === sid))
+        const selection = { base_keys: [..._baseKeys] }
+        if (domains.length) {
+          selection.strand_id = sid
+          selection.domain_indices = domains.map(r => r.domainIndex)
+        }
+        _appendSequenceEdit(menu, compatible ? selection : null)
+      }
       if (canConvertCpd) {
         const keys = [...cpdKeys]
         menu.appendChild(_menuItem('Convert to CPD…', () => {
@@ -4597,6 +4633,9 @@ export function initSelectionManager(canvas, camera, designRenderer, opts = {}) 
       return
     }
 
+    const domainRef = _mode === 'domain' && _strandId != null && _domainIndex != null
+      ? { strandId: _strandId, domainIndex: _domainIndex } : null
+
     // Unified scaffold menu — any right-click that resolves to a scaffold strand
     // (its terminus cone OR any bead on it) opens ONE standard menu carrying
     // nick / assign-sequence / flexible-segment / loop-skip / representation /
@@ -4607,20 +4646,22 @@ export function initSelectionManager(canvas, camera, designRenderer, opts = {}) 
     {
       const _design = store.getState().currentDesign
       const _scafCtx = _resolveScaffoldCtx(_design, hitBead, hitCone, _beadFrontmost)
-      if (_scafCtx) {
-        const _ovhgId = _scafCtx.nuc?.overhang_id
+      if (_scafCtx && (!domainRef || _scafCtx.strandId === domainRef.strandId)) {
+        const _ovhgId = domainRef
+          ? _design.strands?.find(s => s.id === domainRef.strandId)?.domains?.[domainRef.domainIndex]?.overhang_id
+          : _scafCtx.nuc?.overhang_id
         if (_ovhgId != null && onOverhangRightClick) {
           onOverhangRightClick([_ovhgId], e.clientX, e.clientY)
           return
         }
         _showScaffoldMenu(e.clientX, e.clientY, _scafCtx, {
-          onNick, onLoopSkip, onFlexibleSegmentRightClick, onScaffoldAssignSequence,
+          onNick, onLoopSkip, onFlexibleSegmentRightClick, onScaffoldAssignSequence, domainRef,
         })
         return
       }
     }
 
-    if (_beadFrontmost && hitBead.nuc?.strand_type === 'staple' && !hitBead.nuc.is_unpaired && !hitBead.nuc.overhang_id) {
+    if (!domainRef && _beadFrontmost && hitBead.nuc?.strand_type === 'staple' && !hitBead.nuc.is_unpaired && !hitBead.nuc.overhang_id) {
       _showColorMenu(e.clientX, e.clientY, hitBead.nuc.strand_id, designRenderer)
       return
     }
@@ -4629,7 +4670,7 @@ export function initSelectionManager(canvas, camera, designRenderer, opts = {}) 
     // flexible tether). Fires when the click lands directly on an unpaired bead
     // that is frontmost over any terminal cone, and the bead's strand isn't a
     // virtual linker. Falls through to the existing flows otherwise.
-    if (_beadFrontmost && hitBead.nuc?.is_unpaired && onFlexibleSegmentRightClick
+    if (!domainRef && _beadFrontmost && hitBead.nuc?.is_unpaired && onFlexibleSegmentRightClick
         && !linkerConnectionForStrandId(hitBead.nuc.strand_id)) {
       // An overhang's free tip is also "unpaired", but marking it flexible is
       // inert (a flexible segment only forms when an unpaired run bridges two
@@ -4699,14 +4740,15 @@ export function initSelectionManager(canvas, camera, designRenderer, opts = {}) 
 
     // When a single DOMAIN is selected, scope the strand menu's Representation
     // submenu to that domain (captured before any menu teardown).
-    const _domainRef = (_mode === 'domain' && _strandId != null && _domainIndex != null)
-      ? { strandId: _strandId, domainIndex: _domainIndex }
-      : null
+    if (domainRef && _beadFrontmost) {
+      _showColorMenu(e.clientX, e.clientY, _strandId, designRenderer, [], _ovhgOpts, _ovhgMultiIds, onOpenOverhangsManager, domainRef)
+      return
+    }
 
     // If the click lands on the selected strand's own cone, show the color/delete menu immediately.
     // Nearby location arrows are handled first by the capture-phase proximity picker.
     if ((_mode === 'strand' || _mode === 'domain') && hitCone?.strandId === _strandId) {
-      _showColorMenu(e.clientX, e.clientY, _strandId, designRenderer, _multiStrandIds, _ovhgOpts, _ovhgMultiIds, onOpenOverhangsManager, _domainRef)
+      _showColorMenu(e.clientX, e.clientY, _strandId, designRenderer, _multiStrandIds, _ovhgOpts, _ovhgMultiIds, onOpenOverhangsManager, domainRef)
       return
     }
 
@@ -4715,7 +4757,7 @@ export function initSelectionManager(canvas, camera, designRenderer, opts = {}) 
     if (hitCone) {
       // (Scaffold cones are intercepted by the unified scaffold menu earlier.)
       if ((_mode === 'strand' || _mode === 'domain' || _mode === 'bead') && hitCone.strandId === _strandId) {
-        _showColorMenu(e.clientX, e.clientY, _strandId, designRenderer, _multiStrandIds, _ovhgOpts, _ovhgMultiIds, onOpenOverhangsManager, _domainRef)
+        _showColorMenu(e.clientX, e.clientY, _strandId, designRenderer, _multiStrandIds, _ovhgOpts, _ovhgMultiIds, onOpenOverhangsManager, domainRef)
         return
       }
       // Cone sits on an overhang domain — the strand already terminates there,
@@ -4758,7 +4800,7 @@ export function initSelectionManager(canvas, camera, designRenderer, opts = {}) 
       // strand. This keeps the "isolate from arc" flow working for
       // intra-strand arcs that have no associated record.
       if ((_mode === 'strand' || _mode === 'domain' || _mode === 'bead') && arcHit.strandId === _strandId) {
-        _showColorMenu(e.clientX, e.clientY, _strandId, designRenderer, _multiStrandIds, _ovhgOpts, _ovhgMultiIds, onOpenOverhangsManager, _domainRef)
+        _showColorMenu(e.clientX, e.clientY, _strandId, designRenderer, _multiStrandIds, _ovhgOpts, _ovhgMultiIds, onOpenOverhangsManager, domainRef)
         return
       }
       return
@@ -4771,7 +4813,7 @@ export function initSelectionManager(canvas, camera, designRenderer, opts = {}) 
       onEmptyContextMenu?.(e.clientX, e.clientY)
       return
     }
-    _showColorMenu(e.clientX, e.clientY, _strandId, designRenderer, _multiStrandIds, _ovhgOpts, _ovhgMultiIds, onOpenOverhangsManager, _domainRef)
+    _showColorMenu(e.clientX, e.clientY, _strandId, designRenderer, _multiStrandIds, _ovhgOpts, _ovhgMultiIds, onOpenOverhangsManager, domainRef)
   }))
 
   // ── Re-apply highlights after scene rebuild ──────────────────────────────

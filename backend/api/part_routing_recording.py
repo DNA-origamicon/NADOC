@@ -39,7 +39,7 @@ def _owned_source(operation):
     return session, source, require_current
 
 
-def record_loop_skip(kind, params):
+def record_loop_skip(kind, params, *, include_source=False):
     """Compute once on the locked source; retain the native generated summary."""
     from backend.api.crud import _helix_label
     from backend.api.part_native_commands import build_loop
@@ -112,7 +112,7 @@ def record_loop_skip(kind, params):
             hid: [{"bp_index": mark.bp_index, "delta": mark.delta} for mark in marks]
             for hid, marks in modifications.items()
         }
-        return updated, report, summary
+        return (source, updated, report, summary) if include_source else (updated, report, summary)
 
 
 def record_crossover_move(kind, body):

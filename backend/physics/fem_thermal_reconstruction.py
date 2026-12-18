@@ -38,7 +38,8 @@ class ThermalReconstruction:
         self.keys = []
         shown_points = []
         seen = Counter()
-        for helix in design.helices:
+        self.posed = mesh.posed
+        for helix in design.helices if self.posed is None else ():
             if helix.id not in by_helix:
                 continue
             indices = np.array(
@@ -110,6 +111,9 @@ class ThermalReconstruction:
                 seen[key] += 1
                 shown_points.append(shown[i].position)
         self.target = np.asarray(shown_points).reshape(-1, 3)
+        if self.posed is not None:
+            self.target = self.posed.target
+            self.keys = [list(k) for k in self.posed.keys]
         self.core_count = len(self.keys)
         # Passive terminal beads follow their core anchor by an unchanged native
         # offset. Recover that offset from the already computed static result;
@@ -227,7 +231,14 @@ class ThermalReconstruction:
             output[cursor : cursor + len(wound)] = wound
             cursor += len(wound)
         core = output[: self.core_count]
-        cs, cd, rotation = _kabsch_transform(core, self.target)
+        if self.posed is not None:
+            _, core[:], directions, _ = self.posed.frame(u)
+            if with_normals:
+                normals[:self.core_count] = directions
+        if self.posed is not None and self.posed.anchored:
+            cs, cd, rotation = np.zeros(3), np.zeros(3), np.eye(3)
+        else:
+            cs, cd, rotation = _kabsch_transform(core, self.target)
         core[:] = _apply_transform(core, cs, cd, rotation)
         if with_normals:
             normals[:self.core_count] = normals[:self.core_count] @ rotation.T

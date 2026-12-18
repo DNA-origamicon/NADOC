@@ -23,8 +23,9 @@ class PhaseJoinRequest(BaseModel):
     side_face: str = Field(pattern=r"^(row[-+]|column[-+]|hc-(?:[0-9]|1[01]))$")
     end_face: Literal["start", "end"]
     attachment_bp: StrictInt
-    corner_depth: StrictInt | float = Field(ge=0.5, multiple_of=0.5)
+    corner_depth: StrictInt | float = Field(ge=0, multiple_of=0.5)
     quarter_turns: StrictInt | None = Field(default=None, ge=0, le=3)
+    shallow_departure: bool = Field(default=False, exclude_if=lambda v: not v)
     intersection_angle_deg: StrictInt | float = Field(ge=5, le=175)
     azimuth_deg: float = Field(
         default=0.0, allow_inf_nan=False, ge=-180, le=180, exclude_if=lambda v: v == 0
@@ -59,6 +60,8 @@ class Registration:
     width: int
     shift: float
     beam: Beam
+    curve: object | None = None
+    station_offset_nm: float = 0.0
     azimuth: float = 0.0
     retry: bool = False
     hex_section: HexSection | None = None
@@ -74,7 +77,6 @@ class Registration:
     # Continuous shift in the rotated bend frame, separate from the
     # discrete registration on the selected lattice face.
     lateral_offset_nm: float = 0.0
-    station_offset_nm: float = 0.0
 
 
 def _section(design, cluster, by_id):
@@ -127,10 +129,23 @@ def _section(design, cluster, by_id):
     )
 
 
-def registration(design, body, *, lateral_layer=None, lateral_nm=None):
+def registration(
+    design, body, *, lateral_layer=None, lateral_nm=None, curve_anchors=None
+):
+    local = None
+    if design.deformations and len(design.cluster_transforms) > 2:
+        from backend.core.phase_join_repeat import basis
+
+        local = design = basis(design, body)
     plan = _face_registration(
         design, body, lateral_layer=lateral_layer, lateral_nm=lateral_nm
     )
+    if design.deformations:
+        from backend.core.phase_join_curve import register
+
+        return register(design, body, plan, curve_anchors, local=local)
+    if body.shallow_departure:
+        raise ValueError("Shallow departure requires a bent crossbar.")
     if body.azimuth_deg:
         return phase_join_azimuth.turn(plan, body.azimuth_deg)
     return plan
@@ -155,7 +170,6 @@ def _face_registration(design, body, *, lateral_layer=None, lateral_nm=None):
             for field in (
                 "atomistic_reference",
                 "dimensions",
-                "deformations",
                 "cluster_joints",
                 "cluster_join_constraints",
                 "nucleotide_transforms",
@@ -226,6 +240,8 @@ def _face_registration(design, body, *, lateral_layer=None, lateral_nm=None):
         )
 
     if design.lattice_type == LatticeType.HONEYCOMB:
+        if body.corner_depth == 0:
+            raise ValueError("Zero depth requires a square lattice.")
         from backend.core.phase_join_hex import register
 
         return register(host, stem, axes, ends, body, lateral_nm=lateral_nm)
@@ -267,7 +283,7 @@ def _face_registration(design, body, *, lateral_layer=None, lateral_nm=None):
         hinge = hinge - z * beam.shift(beam.inset)
         rotation = beam.tilt(lateral) @ rotation
     pivot = STEM_ALLOWANCE + abs(beam.flank(1).stem)
-    if core:
+    if core and d:
         from backend.core.phase_join_routing import stem_turns
 
         first = 0 if sign == 1 else ends[0].length_bp - 1
@@ -357,7 +373,7 @@ def placements(plan, bp):
 
 
 def _pose(plan):
-    host = plan.host
+    host = plan.curve.pose if plan.curve else plan.host
     rotation = Rotation.from_quat(host.rotation).as_matrix()
     target = (
         (plan.hinge - host.pivot) @ rotation.T
@@ -418,6 +434,8 @@ def _check_attachment(plan, pairs):
             return (
                 points - plan.center - stem_pivot(plan) * RISE * FORWARD
             ) @ plan.rotation.T + plan.hinge
+        if plan.curve:
+            return plan.curve.at(h.phase_miter.paired.root_bp, points)
         return points
 
     last = []
@@ -495,12 +513,19 @@ def construct(
     from backend.core.backbone_continuations import backbone_continuation_edges
 
     plan = plan or registration(design, body)
+    if plan.curve and plan.curve.local is not None and design is not plan.curve.local:
+        from backend.core.phase_join_repeat import compose
+
+        fitted, report = construct(plan.curve.local, body, seed, records, plan)
+        return compose(design, fitted, plan, seed, body.attachment_bp), report
     hx = plan.hex_section
     expected = (
         len(plan.pairs)
         if plan.azimuth
         else (len(lane_keys(hx)) if hx else 4 * plan.depth)
     )
+    if plan.curve:
+        expected = len(plan.curve.ports)
     if len(records) != expected:
         raise ValueError("Incomplete paired transfers for the selected Join.")
     if any(f.direction_deg for f in records):
@@ -517,7 +542,9 @@ def construct(
     cuts = []
     bridges = []
     bp = body.attachment_bp
-    for (h, s, side, depth, w), parity, port in phase_join_azimuth.ports(plan, bp):
+    for (h, s, side, depth, w), parity, port in phase_join_azimuth.ports(
+        plan, bp, records
+    ):
         fit = records[port.slot]
         if fit.donor % 2 != parity:
             raise ValueError("Miter donor polarity mismatch.")
@@ -580,7 +607,11 @@ def construct(
                 scaffold_join=ports[0],
                 staple_join=ports[1],
                 paired=PhaseJoinPort(
-                    pair=identity.hex, root_bp=roots[i], step=steps[i], width=plan.width
+                    pair=identity.hex,
+                    root_bp=roots[i],
+                    step=steps[i],
+                    width=plan.width,
+                    curved_root=bool(plan.curve and not i),
                 ),
             )
             helices.append(
@@ -591,6 +622,17 @@ def construct(
             dict(
                 host_helix_id=h.id,
                 host_bp=roots[0],
+                **(
+                    dict(
+                        angle_deg=flank.angle,
+                        departure_deg=min(flank.angle, 180 - flank.angle),
+                        layer=depth,
+                        side=side,
+                        relative_curvature_nm_inv=plan.curve.curvature[side, depth],
+                    )
+                    if plan.curve
+                    else {}
+                ),
                 shaft_helix_id=s.id,
                 shaft_bp=roots[1],
             )
@@ -622,7 +664,20 @@ def construct(
         result, extra = stitch(result, plan, bp, seed)
         result = fit_inserts(result, plan, rotations)
         bridges.extend(extra)
+    curved = {}
+    if plan.curve:
+        from backend.core.brace_hosts import curved_bonds
+
+        bonds = curved_bonds(result, set(stem.helix_ids))
+        if (
+            not bonds
+            or bonds["count"] != len(bridges)
+            or not (0.1606999 < bonds["min_nm"] <= bonds["max_nm"] < 0.1607001)
+        ):
+            raise ValueError("Curved Join failed closure in the final bent geometry.")
+        curved["curved_bonds"] = bonds
     return result, dict(
+        **curved,
         valid=True,
         method=body.method,
         errors=[],

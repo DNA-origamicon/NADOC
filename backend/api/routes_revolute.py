@@ -33,13 +33,12 @@ def preview_revolute(body: RevoluteRequest):
 @router.post('/design/revolute', status_code=201)
 def create_revolute(body: RevoluteRequest):
     from backend.api.crud import _design_response_with_geometry
-    from backend.core.cluster_reconcile import MutationReport
+    from backend.core.revolute import revolute_mutation_report
     def build(design):
         _guard(design, body)
         try:
             result, _details = prepare_revolute(design, body)
-            old = {h.id for h in design.helices}
-            return result, MutationReport(new_helix_origins={h.id: None for h in result.helices if h.id not in old})
+            return result, revolute_mutation_report(design, result)
         except ValueError as exc:
             raise HTTPException(422, detail=str(exc)) from exc
     updated, report, entry = state.mutate_with_feature_log(

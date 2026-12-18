@@ -3,7 +3,7 @@ import { showChoice } from './primitives/confirm.js'
 // Only known metadata/sequence operations are transparent. New or unknown
 // operations must invalidate the check rather than hide a necessary realization.
 const METADATA_SNAPSHOTS = new Set([
-  'assign-scaffold-sequence', 'assign-staple-sequences', 'strand-sequence',
+  'assign-scaffold-sequence', 'assign-staple-sequences', 'assign-unpaired-t', 'strand-sequence',
 ])
 const METADATA_MINOR = new Set(['helix-label', 'helix-reorder', 'strands-color-bulk'])
 const STRAND_METADATA = new Set(['strand_id', 'name', 'color', 'notes', 'sequence'])
@@ -54,4 +54,26 @@ export function showLoopSkipAlreadyChecked(design, popup = showChoice) {
     vr: true,
   })
   return true
+}
+
+export async function runLoopSkipUpdate({ apply, lastError, showProgress, hideProgress, deferSceneDraws, toast }) {
+  const token = showProgress('Add Loops/Skips', 'Applying loop/skip modifications…')
+  let release
+  try {
+    release = deferSceneDraws?.()
+    if (!await apply()) throw lastError() ?? new Error('Unknown error')
+  } catch (error) {
+    toast('Add Loops/Skips failed: ' + (error?.message ?? String(error)), { severity: 'error' })
+    return
+  } finally {
+    hideProgress(token)
+    release?.()
+  }
+  toast('Loops/skips added — method of Dietz, Douglas & Shih, Science 2009 (doi:10.1126/science.1174251).', {
+    duration: 8000,
+    action: {
+      label: 'View paper',
+      onClick: () => window.open('https://doi.org/10.1126/science.1174251', '_blank', 'noopener'),
+    },
+  })
 }

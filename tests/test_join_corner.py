@@ -93,13 +93,22 @@ def test_whole_face_join_and_replay(beveled_pair, request):
     state.redo()
     assert state.get_or_404().strands == after.strands
     from backend.api import headless_build as hb
-    from fastapi import HTTPException
-    # Existing seamless routing is not seam-aware. Its integrity guard must
-    # reject the rewrite atomically, never silently destroy the authored seam.
+    from backend.core.scaffold_connections import scaffold_connections
+    from backend.core.scaffold_safety import _has_backbone_edge
+    # Connection-aware seamless routing must retain each directed seam,
+    # including its insert sequence, and leave complementary staples intact.
     saved = state.get_or_404().model_copy(deep=True)
-    with pytest.raises(HTTPException, match='Routing would change forced ligation'):
-        hb.auto_scaffold(seamless=True)
-    assert state.get_or_404() == saved
+    bonds = scaffold_connections(saved)
+    assert len(bonds) == report['connection_count']
+    routed = hb.auto_scaffold(seamless=True)
+    assert len(routed.scaffolds()) == 1
+    assert all(_has_backbone_edge(routed, edge) for edge in bonds)
+    assert routed.forced_ligations == saved.forced_ligations
+    assert routed.cluster_transforms == saved.cluster_transforms
+    assert routed.staples() == saved.staples()
+    assert not (domain_order_errors(routed) + occupancy_errors(routed) + junction_errors(routed))
+    state.undo()
+    assert state.get_or_404().strands == saved.strands
 
 
 def test_corner_method_defaults_allow_direct_connections():

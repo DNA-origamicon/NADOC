@@ -18,7 +18,7 @@
  * @param {Array}  backboneEntries  `designRenderer.getBackboneEntries()`
  * @returns {Array} the entries to highlight (possibly empty)
  */
-export function computeUndefinedEntries(currentDesign, backboneEntries) {
+export function computeUndefinedEntries(currentDesign, backboneEntries, inserts = []) {
   if (!currentDesign) return []
 
   // Build loop/skip map: "helixId:bp" → delta
@@ -29,56 +29,61 @@ export function computeUndefinedEntries(currentDesign, backboneEntries) {
     }
   }
 
-  // Build a set of strand IDs with no sequence, and a set of "helixId:bp" keys
-  // where the assigned character is 'N' (skip/loop-aware).
-  const nullStrandIds = new Set()
-  const nPosKeys      = new Set()
-  const loopNKeys = new Set()
-
+  // A helix position alone would also light up its fully defined partner.
+  const missing = new Set()
+  const positions = new Map()
   for (const strand of currentDesign.strands ?? []) {
     if (!strand.sequence) {
-      nullStrandIds.add(strand.id)
-    } else {
-      let seqIdx = 0
-      for (const domain of strand.domains ?? []) {
-        // Overhang domains: sequence is from overhang spec, not helix bp positions.
-        // Advance seqIdx by domain length and skip position-level checking.
-        if (domain.overhang_id != null) {
-          seqIdx += Math.abs(domain.end_bp - domain.start_bp) + 1
-          continue
-        }
-        const isForward = domain.direction === 'FORWARD'
-        const step      = isForward ? 1 : -1
-        const endBp     = domain.end_bp + step   // exclusive sentinel
-        for (let bp = domain.start_bp; bp !== endBp; bp += step) {
-          const delta = lsMap.get(`${domain.helix_id}:${bp}`) ?? 0
-          if (delta <= -1) continue   // skip — no nucleotide in sequence
-          const nCopies = delta + 1   // 1 for normal bp, 2 for loop (+1)
-          let isN = false
-          for (let c = 0; c < nCopies; c++) {
-            if (strand.sequence[seqIdx] === 'N') isN = true
-            seqIdx++
-          }
-          const loopLength = (strand.loops ?? []).filter(loop => loop.helix_id === domain.helix_id &&
-            loop.bp_index === bp && loop.direction === domain.direction).reduce((sum, loop) => sum + loop.length, 0)
-          for (let k = 1; k <= loopLength; k++) {
-            if (strand.sequence[seqIdx++] === 'N') loopNKeys.add(`${strand.id}:${domain.helix_id}:${bp}:${domain.direction}:${k}`)
-          }
-          if (isN) nPosKeys.add(`${domain.helix_id}:${bp}`)
+      missing.add(strand.id)
+      continue
+    }
+    const sequence = strand.sequence.toUpperCase()
+    let index = 0
+    for (const domain of strand.domains ?? []) {
+      const step = domain.end_bp >= domain.start_bp ? 1 : -1
+      const tip = domain.overhang_id != null || domain.binds_overhang_id != null
+      for (let bp = domain.start_bp; bp !== domain.end_bp + step; bp += step) {
+        const delta = tip ? 0 : lsMap.get(`${domain.helix_id}:${bp}`) ?? 0
+        if (delta < 0) continue
+        const loops = (strand.loops ?? []).reduce((sum, loop) =>
+          loop.helix_id === domain.helix_id && loop.bp_index === bp &&
+          loop.direction === domain.direction ? sum + loop.length : sum, 0)
+        for (let k = 0; k <= delta + loops; k++) {
+          const char = sequence[index++]
+          if (char && char !== 'N') continue
+          const key = `${strand.id}:${domain.helix_id}:${bp}`
+          if (!positions.has(key)) positions.set(key, [])
+          positions.get(key).push({
+            direction: domain.direction, copy: k <= delta ? k : 0,
+            loop: Math.max(0, k - delta),
+          })
         }
       }
     }
   }
 
-  return backboneEntries.filter(entry => {
-    if (entry.nuc?.loop_order > 0) {
-      const n = entry.nuc
-      return nullStrandIds.has(n.strand_id) || loopNKeys.has(`${n.strand_id}:${n.helix_id}:${n.bp_index}:${n.direction}:${n.loop_order}`)
-    }
-    if (nullStrandIds.has(entry.nuc?.strand_id)) return true
-    if (nPosKeys.has(`${entry.nuc?.helix_id}:${entry.nuc?.bp_index}`)) return true
-    return false
+  const entries = backboneEntries.filter(({ nuc }) => {
+    if (!nuc) return false
+    if (missing.has(nuc.strand_id)) return true
+    const matches = positions.get(`${nuc.strand_id}:${nuc.helix_id}:${nuc.bp_index}`)
+    return matches?.some(m => (!nuc.direction || m.direction === nuc.direction) &&
+      m.loop === (nuc.loop_order ?? 0) && (m.loop || nuc.copy_k == null || m.copy === nuc.copy_k))
   })
+  if (inserts.length) {
+    // Insert bindings carry the junction ID and 5′→3′ index in the
+    // bp_index and direction fields, even on reversed crossover arcs.
+    const junctions = new Map()
+    for (const list of [currentDesign.crossovers, currentDesign.forced_ligations]) {
+      for (const junction of list ?? []) {
+        if (junction.extra_bases) junctions.set(junction.id, junction.extra_bases)
+      }
+    }
+    for (const entry of inserts) {
+      const { bp_index, direction } = entry.nuc
+      if (junctions.get(bp_index)?.[direction]?.toUpperCase() === 'N') entries.push(entry)
+    }
+  }
+  return entries
 }
 
 /**
@@ -93,7 +98,7 @@ export function initUndefinedHighlight({ store, designRenderer, setMenuToggle })
   function refresh() {
     const { currentDesign } = store.getState()
     if (!currentDesign) { designRenderer.clearUndefinedHighlight(); return }
-    const entries = computeUndefinedEntries(currentDesign, designRenderer.getBackboneEntries())
+    const entries = computeUndefinedEntries(currentDesign, designRenderer.getBackboneEntries(), designRenderer.getInsertEntries?.())
     if (entries.length > 0) {
       designRenderer.setUndefinedHighlight(entries)
     } else {
@@ -109,6 +114,11 @@ export function initUndefinedHighlight({ store, designRenderer, setMenuToggle })
     } else {
       designRenderer.clearUndefinedHighlight()
     }
+  })
+
+  // Geometry can arrive after the sequence edit and replace every mesh.
+  designRenderer.subscribeBackboneRebuild?.(() => {
+    if (_on) refresh()
   })
 
   // Refresh undefined highlight whenever the design changes (if toggle is on).

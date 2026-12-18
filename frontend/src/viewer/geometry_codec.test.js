@@ -62,3 +62,18 @@ it('retains approved Corner inserts through full and partial compact decoding', 
   expect(positionUpdateLookup(payload).get('h1:7:FORWARD:0').corner_inserts).toEqual(corner)
   expect(expandCompactNucleotides(payload)[1].corner_inserts).toBeUndefined()
 })
+
+it('restores native helical sites and leaves projected join tails off the helix', () => {
+  const data = compact()
+  Object.assign(data.h1.FORWARD, {
+    ap: [[0, 0, 1], [0, 0, 2]], rh: [[1, 0, 0], [0, 1, 0]],
+    az: [0, 1.57], go: [2, 2], roll: 0.1,
+    pv: ['native-full-o5-v1', 'authored-residue-o5-v1'],
+  })
+  const [native, tail] = expandCompactNucleotides(data)
+  expect(native.helical_site).toEqual({
+    axis_point: [0, 0, 1], radial_hat: [1, 0, 0], azimuth_rad: 0,
+    groove_offset_rad: 2, phase_roll_rad: 0.1,
+  })
+  expect(tail.helical_site).toBeUndefined()
+})

@@ -322,3 +322,43 @@ it('waits for early preparation under file-open ownership and respects cancellat
   expect(fetch).not.toHaveBeenCalled()
   expect(store.getState().currentDesign).toBeNull()
 })
+
+it('publishes loop/skip edits together with their matching geometry', async () => {
+  const { applyAllDeformations } = await import('./client.js')
+  const previous = design()
+  store.setState({ currentDesign: previous })
+  const marked = { ...design(), feature_log: [{ op_kind: 'apply-loop-skips' }] }
+  const pending = []
+  vi.stubGlobal('fetch', vi.fn(async url => {
+    if (url.endsWith('/design/loop-skip/apply-deformations')) return response({ design: marked, revision: 7 })
+    pending.push(store.getState().currentDesign)
+    return response({ nucleotides: [], helix_axes: [] })
+  }))
+  await applyAllDeformations()
+  expect(pending).toEqual([previous])
+  expect(store.getState().currentDesign.feature_log).toEqual(marked.feature_log)
+  expect(store.getState().currentGeometry).toEqual([])
+})
+
+it.each([true, false])('holds the joined autostaple refresh through the response and releases it (success=%s)', async success => {
+  const { addFullAutostaple } = await import('./client.js')
+  const { getDocId } = await import('../shared/doc_id.js')
+  const { waitForPartRefresh } = await import('../shared/part_refresh_ownership.js')
+  const part = { ...design(), helices: [{ id: 'h', phase_miter: {} }] }
+  store.setState({ currentDesign: part })
+  let complete
+  vi.stubGlobal('fetch', vi.fn(() => new Promise(resolve => { complete = resolve })))
+  const operation = addFullAutostaple()
+  let refreshed = false
+  const pending = waitForPartRefresh(getDocId(), part.id).then(() => { refreshed = true })
+  await vi.waitFor(() => expect(complete).toBeTypeOf('function'))
+  await Promise.resolve()
+  expect(refreshed).toBe(false)
+  complete(success ? response({ design: part, revision: 2, nucleotides: [], helix_axes: [] })
+    : { ...response({ detail: 'failed' }), ok: false, status: 422 })
+  const result = await operation
+  await pending
+  expect(refreshed).toBe(true)
+  expect(Boolean(result)).toBe(success)
+  expect(fetch).toHaveBeenCalledTimes(1)
+})

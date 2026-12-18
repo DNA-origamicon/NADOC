@@ -1,5 +1,6 @@
 import { registerDetailMesh } from '../viewer/detail_draw.js'
 import { registerCylinderGroup } from '../viewer/viewport_draw.js'
+import { domainTube } from './domain_tube_cache.js'
 import { crossHelixInventory } from './cross_helix_inventory.js'
 import { createCornerCylinders } from './corner_cylinders.js'
 import { displayHelixOffset, expandRevoluteTube } from './revolute_expansion.js'
@@ -785,6 +786,25 @@ export function buildHelixObjects(geometry, design, scene, customColors = {}, lo
     return out
   }
 
+  function axisTube(points) {
+    const curve = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p)))
+    return new THREE.TubeGeometry(curve, Math.max(points.length, 4) * axisTubeSubdivisions, AXIS_SHAFT_R, 6, false)
+  }
+
+  function refreshAxisTube(mesh, points) {
+    // A position-only response supplies absolute samples, even after a live
+    // cluster drag. Do not apply that drag a second time to the new path.
+    const previous = mesh.geometry.parameters.path.points
+    if (previous.length !== points.length || previous.some((p, i) =>
+      p.x !== points[i][0] || p.y !== points[i][1] || p.z !== points[i][2])) {
+      const old = mesh.geometry
+      mesh.geometry = axisTube(points)
+      old.dispose()
+    }
+    mesh.position.set(0, 0, 0)
+    mesh.quaternion.identity()
+  }
+
   function buildAxes(helixAxes, axisScene = root, arrows = axisArrows) {
     if (!axisMeshes) return arrows
     for (const helix of design.helices) {
@@ -837,10 +857,7 @@ export function buildHelixObjects(geometry, design, scene, customColors = {}, lo
       // strand-colored direction cones as every ordinary strand. Keep the
       // axis metadata for cylinder LOD, but never overlay an axis tube.
       if (isCurved && !useSegments && !isNativeFold) {
-        const pts   = tubeSamp.map(s => new THREE.Vector3(...s))
-        const curve = new THREE.CatmullRomCurve3(pts)
-        const segs  = Math.max(tubeSamp.length * axisTubeSubdivisions, 4 * axisTubeSubdivisions)
-        const geo   = new THREE.TubeGeometry(curve, segs, AXIS_SHAFT_R, 6, false)
+        const geo = axisTube(tubeSamp)
         shaft = new THREE.Mesh(geo, new THREE.MeshPhongMaterial({ color: C.axis }))
         shaft.name = 'axisLine'
         // Shaft + straightShaft opacities are the curved/straight cross-fade
@@ -925,18 +942,16 @@ export function buildHelixObjects(geometry, design, scene, customColors = {}, lo
           const segmentSamples = bs?.samples ?? tubeSamp
           if (segmentSamples && segmentSamples.length > 2) {
             const pts = segmentAxisSamples(helix, ds, segmentSamples,
-              ws.toArray(), we.toArray(), isNativeFold ? 1 : 7).map(p => new THREE.Vector3(...p))
+              ws.toArray(), we.toArray(), isNativeFold ? 1 : 7)
             // Skip tube construction when the segment spans no interior samples
             // (pts is just [ws, we] → would render as a straight line, no win
             // over the cylinder companion we already built).
             if (pts.length >= 3) {
-              const curve = new THREE.CatmullRomCurve3(pts)
-              const tubeSegs = Math.max(pts.length * axisTubeSubdivisions, 4 * axisTubeSubdivisions)
-              const tubeGeo = new THREE.TubeGeometry(curve, tubeSegs, AXIS_SHAFT_R, 6, false)
+              const tubeGeo = axisTube(pts)
               tubeMesh = new THREE.Mesh(tubeGeo, new THREE.MeshPhongMaterial({ color: C.axis }))
               tubeMesh.name = 'axisLine'
               tubeMesh.material.userData.skipOpacityRestore = true
-              tubeMesh.visible = false  // setAxisShaftMode swaps it in at deformed steady state
+              mesh.visible = false  // Full previews can draw before any shaft-mode callback.
               axisScene.add(tubeMesh)
             }
           }
@@ -996,10 +1011,7 @@ export function buildHelixObjects(geometry, design, scene, customColors = {}, lo
   //                        segments at build time)
   //   straightSegs[i]   — straight endpoints passed in at lerp time (from
   //                        straightAxesMap.get(helixId).segments)
-  // Position is the lerped midpoint; quaternion follows the lerped chord
-  // direction; mesh length is fixed at adjLen (rigid transforms preserve
-  // chord length, so the residual variation during the lerp is negligible
-  // and the visible artifact is much smaller than the gap-filling alternative).
+  // A bent segment's chord can be much shorter than its straight length.
   function _lerpPerSegment(arrow, straightSegs, t) {
     if (!arrow.segments?.length) return
     for (let i = 0; i < arrow.segments.length; i++) {
@@ -1019,6 +1031,7 @@ export function buildHelixObjects(geometry, design, scene, customColors = {}, lo
       }
       const dx = sx1 - sx0, dy = sy1 - sy0, dz = sz1 - sz0
       const len = Math.sqrt(dx * dx + dy * dy + dz * dz)
+      if (seg.tubeMesh) seg.mesh.scale.y = len / seg.adjLen
       if (len < 0.001) continue
       _segDir.set(dx / len, dy / len, dz / len)
       seg.mesh.position.set((sx0 + sx1) * 0.5, (sy0 + sy1) * 0.5, (sz0 + sz1) * 0.5)
@@ -1738,9 +1751,15 @@ export function buildHelixObjects(geometry, design, scene, customColors = {}, lo
     const nPts = Math.max(4, Math.ceil(nSamples * (t1c - t0c)) + 2)
     const pts  = []
     for (let i = 0; i <= nPts; i++) pts.push(fullCurve.getPoint(t0c + (i / nPts) * (t1c - t0c)))
+    const fullTube = openAngle >= 2 * Math.PI - 1e-6
+    const build = () => buildDomainSurface(pts, tubRadius, fullTube)
+    const geo = fullTube ? domainTube(pts, tubRadius, build) : build()
+    return { geo, t0Curve: t0c, t1Curve: t1c }
+  }
+
+  function buildDomainSurface(pts, tubRadius, fullTube) {
     const segCurve = new THREE.CatmullRomCurve3(pts)
-    const segs     = Math.max(2, nPts)
-    const fullTube  = openAngle >= 2 * Math.PI - 1e-6
+    const segs = Math.max(2, pts.length - 1)
     const radialSeg = fullTube ? 8 : 4
     const tube = new THREE.TubeGeometry(segCurve, segs, tubRadius, radialSeg, false)
     // TubeGeometry is OPEN at both ends. Uncapped, the open ends read as dark
@@ -1748,7 +1767,7 @@ export function buildHelixObjects(geometry, design, scene, customColors = {}, lo
     // "portions of the cylinder disappear at certain angles". Cap full tubes with
     // two oriented discs so they look solid like the capped straight GEO_UNIT_CYL
     // cylinders. (Half-tube overhangs, openAngle<2π, stay uncapped + DoubleSide.)
-    if (!fullTube) return { geo: tube, t0Curve: t0c, t1Curve: t1c }
+    if (!fullTube) return tube
     const _Z = new THREE.Vector3(0, 0, 1)
     const _one = new THREE.Vector3(1, 1, 1)
     const _q = new THREE.Quaternion()
@@ -1763,7 +1782,7 @@ export function buildHelixObjects(geometry, design, scene, customColors = {}, lo
     const capB   = mkCap(pts[pts.length - 1],   tEnd)                     // end cap faces forward
     const geo = mergeGeometries([tube, capA, capB], false) ?? tube
     geo.userData.sweepBodyIndexCount = tube.index.count
-    return { geo, t0Curve: t0c, t1Curve: t1c }
+    return geo
   }
 
   {
@@ -3796,6 +3815,11 @@ export function buildHelixObjects(geometry, design, scene, customColors = {}, lo
         entry.nuc.is_five_prime  = nuc.is_five_prime
         entry.nuc.is_three_prime = nuc.is_three_prime
         entry.nuc.domain_index   = nuc.domain_index
+        for (const field of ['helical_site', 'is_reference', 'is_unpaired', 'is_flexible_segment',
+          'nucleobase', 'overhang_id', 'extension_id', 'loop_order', 'is_modification', 'modification']) {
+          if (Object.hasOwn(nuc, field)) entry.nuc[field] = nuc[field]
+          else delete entry.nuc[field]
+        }
         for (const field of ['backbone_position', 'base_position', 'base_normal', 'axis_tangent']) {
           if (nuc[field] != null) entry.nuc[field] = [...nuc[field]]
         }
@@ -3812,6 +3836,7 @@ export function buildHelixObjects(geometry, design, scene, customColors = {}, lo
         data.sid.push(nuc.strand_id)
         data.extid.push(nuc.extension_id)
         data.ismod.push(nuc.is_modification)
+        if (nuc.corner_inserts) (data.corner ??= [])[data.bp.length - 1] = nuc.corner_inserts
         data.mod.push(nuc.modification)
         const color = nucColor(nuc, stapleColorMap, customColors, loopSet)
         entry.defaultColor = color
@@ -6032,9 +6057,11 @@ export function buildHelixObjects(geometry, design, scene, customColors = {}, lo
     applyPositionsUpdate(positionsByHelix, helixAxes = null) {
       // ── 1. Build (helix:bp:dir) → position lookup ──────────────────────────
       const updateByKey = positionUpdateLookup(positionsByHelix)
+      const affected = new Set(Object.keys(positionsByHelix))
       const copyByNuc = new Map()
       const seen = new Map()
       for (const n of geometry) {
+        if (!affected.has(n.helix_id)) continue
         const key = `${n.helix_id}:${n.bp_index}:${n.direction}`
         const copy = seen.get(key) ?? 0
         seen.set(key, copy + 1)
@@ -6049,6 +6076,7 @@ export function buildHelixObjects(geometry, design, scene, customColors = {}, lo
       const updatedNucs = new Set()
       for (const entry of backboneEntries) {
         const n = entry.nuc
+        if (!affected.has(n.helix_id)) continue
         const u = updateByKey.get(`${n.helix_id}:${n.bp_index}:${n.direction}:${copyByNuc.get(n) ?? 0}`)
         if (!u) continue
         replaceNativePlacement(n, u)
@@ -6059,6 +6087,7 @@ export function buildHelixObjects(geometry, design, scene, customColors = {}, lo
       }
       for (const entry of fluoroEntries) {
         const n = entry.nuc
+        if (!affected.has(n.helix_id)) continue
         const u = updateByKey.get(`${n.helix_id}:${n.bp_index}:${n.direction}:${copyByNuc.get(n) ?? 0}`)
         if (!u) continue
         replaceNativePlacement(n, u)
@@ -6105,10 +6134,6 @@ export function buildHelixObjects(geometry, design, scene, customColors = {}, lo
       _refreshSlabConnectors()
 
       // ── 5. Update axis arrows (aStart/aEnd + per-domain segments) ──────────
-      // For straight helices we use _layStraightSegments to translate per-domain
-      // segment cylinders. Curved tubes are translated/rotated via their
-      // existing meshes (.position/.quaternion); the geometry shape is fixed
-      // by the topology_unchanged precondition.
       if (Array.isArray(helixAxes) && helixAxes.length) {
         const axesByHelix = new Map()
         for (const ax of helixAxes) axesByHelix.set(ax.helix_id, ax)
@@ -6117,6 +6142,18 @@ export function buildHelixObjects(geometry, design, scene, customColors = {}, lo
           if (!ax) continue
           arrow.aStart.set(ax.start[0], ax.start[1], ax.start[2])
           arrow.aEnd.set(ax.end[0],   ax.end[1],   ax.end[2])
+          if (arrow.isCurved && ax.samples?.length > 2) {
+            arrow.samples = ax.samples
+            if (arrow.shaft) refreshAxisTube(arrow.shaft, ax.samples)
+            const helix = { bp_start: arrow.bpStart, length_bp: arrow.bpLen }
+            for (const [i, seg] of arrow.segments.entries()) {
+              if (!seg.tubeMesh) continue
+              const source = ax.segments?.[i]
+              const samples = source?.samples ?? ax.samples
+              refreshAxisTube(seg.tubeMesh, segmentAxisSamples(helix, seg, samples,
+                source?.start ?? seg.wsStart.toArray(), source?.end ?? seg.wsEnd.toArray()))
+            }
+          }
           if (arrow.useSegments && ax.segments) {
             for (const seg of arrow.segments) {
               const own = segmentAxisEndpoints(ax, seg)
@@ -6126,12 +6163,6 @@ export function buildHelixObjects(geometry, design, scene, customColors = {}, lo
           } else if (!arrow.isCurved) {
             _layStraightSegments(arrow, arrow.aStart, arrow.aEnd)
           }
-          // Curved tubes: positions/quaternions are computed on the fly by
-          // applyClusterTransform during live drag; for positions_only we
-          // accept the visible mesh staying at its prior orientation since
-          // the topology_unchanged precondition forbids curvature flips.
-          // (Improvement opportunity: ship shaft.position/quaternion in the
-          // helix_axes payload and apply them here.)
         }
       }
     },

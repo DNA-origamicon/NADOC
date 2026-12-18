@@ -5,7 +5,7 @@ import { createTemperatureStyles } from './pathview/temperature_styles.js'
 import { sequenceSelectionRefs } from './sequence_selection.js'
 import { quadruplexMarkers } from '../shared/aptamer.js'
 import { crossoverDragEndpoints, crossoverDragFits } from './pathview/crossover_drag.js'
-import { crossoverCellKey } from './pathview/crossover_cells.js'
+import { indexCrossoverNeighbors } from './pathview/crossover_cells.js'
 import { buildContinuedRows, helixAtRowBp, reorderContinuedRows, rowPaintRanges } from './pathview/continued_rows.js'
 /**
  * Pathview — Canvas 2D strand editor, cadnano2-style.
@@ -2971,10 +2971,7 @@ export function initPathview(canvasEl, containerEl, {
       return _xoverIndicatorLayout
     }
     const period = isHC ? HC_XOVER_PERIOD : SQ_XOVER_PERIOD
-    const cellMap = new Map()
-    for (const [hid, info] of _rowMap) {
-      cellMap.set(crossoverCellKey(_helixById.get(hid), info.cell.row, info.cell.col), { hid, info })
-    }
+    const neighbors = indexCrossoverNeighbors(_rowMap, _helixById, _design.cluster_transforms ?? [])
     const sitesByHelix = new Map()
     for (const [hid, info] of _rowMap) {
       const staple = [], scaffold = []
@@ -2984,8 +2981,8 @@ export function initPathview(canvasEl, containerEl, {
           [scaffold, _xoverNeighborCellScaffold],
         ]) {
           const cell = neighborFn(info.cell.row, info.cell.col, residue, isHC)
-          const target = cell && cellMap.get(crossoverCellKey(_helixById.get(hid), cell[0], cell[1]))
-          if (target) sites.push({ residue, target })
+          if (!cell) continue
+          for (const target of neighbors(hid, cell[0], cell[1])) sites.push({ residue, target })
         }
       }
       sitesByHelix.set(hid, { staple, scaffold })

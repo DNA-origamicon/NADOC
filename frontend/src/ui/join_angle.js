@@ -111,6 +111,7 @@ export function phaseAngleRange(catalog, second, params, first) {
   if (params.azimuth_deg) return phaseRange
   const stem = catalog?.find(c => c.cluster_id === second?.cluster_id)
   const host = catalog?.find(c => c.cluster_id === first?.cluster_id)
+  if (host?.phase_surface) return phaseRange
   if (host?.lattice_type === 'HONEYCOMB' && stem)
     return hexAngleRange(host,stem,first,params)
   const length = stem?.max_bp - stem?.min_bp + 1

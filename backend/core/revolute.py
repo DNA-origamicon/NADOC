@@ -112,6 +112,13 @@ def prepare_revolute(design, body, *, assess=False):
     return updated, {**dimensions, 'length_bp': length, **details, 'feasibility': feasibility}
 
 
+def revolute_mutation_report(design, result):
+    """An independent ring must not inherit the source frame's placement."""
+    from backend.core.cluster_reconcile import MutationReport
+    old = {h.id for h in design.helices}
+    return MutationReport(new_helix_origins={h.id: None for h in result.helices if h.id not in old})
+
+
 def build_revolute(design, body):
     # Historical, geometry-only commands predate feasibility enforcement.
     # Replaying them must reproduce their original construction unchanged.

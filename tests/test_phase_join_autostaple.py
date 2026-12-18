@@ -48,8 +48,10 @@ def _sites(design):
 
 
 def _site_bounds(before, after, tick):
-    # Independent of precursor fragmentation and placement order. After the
-    # bridge staples are set aside every complete eligible bow should be used.
+    # A carrier can now share a bow with an ordinary strand. Check eligibility
+    # against the input coverage, independent of the final nick locations.
+    covered = {(d.helix_id, bp) for s in before.staples() for d in s.domains
+               for bp in range(min(d.start_bp, d.end_bp), max(d.start_bp, d.end_bp) + 1)}
     anchors = {e for link in before.forced_ligations for e in forced_edge(link)}
     anchors.update(e for edge in backbone_continuation_edges(before) for e in edge)
     free = set()
@@ -73,7 +75,7 @@ def _site_bounds(before, after, tick):
         # Already nicked terminal segments can support a bow with just
         # two occupied bases. Complete ticks must always be routed.
         next_bp = bp + 1 if bp == cut else bp - 1
-        if all((h, i) in free for h in (a, b) for i in (bp, next_bp)):
+        if all((h, i) in covered for h in (a, b) for i in (bp, next_bp)):
             allowed.add((a, b, bp))
 
         def available(h, step):
@@ -103,8 +105,14 @@ def _check(before, after):
     sites = _sites(after)
     complete, allowed = _site_bounds(before, after, tick)
     assert complete <= sites <= allowed
+    anchors = {e for link in before.forced_ligations for e in forced_edge(link)}
+    anchors.update(e for edge in backbone_continuation_edges(before) for e in edge)
+    for xo in after.crossovers:
+        if xo.process_id == "auto_crossover":
+            for half in (xo.half_a, xo.half_b):
+                assert (half.helix_id, half.index, half.strand.value) not in anchors
     assert all((a in stem) == (b in stem) for a, b, _ in sites)
-    assert after.feature_log[-1].params["join_staple_routing"] == 1
+    assert after.feature_log[-1].params["join_staple_routing"] == 2
     counts = Counter(hid for a, b, _ in sites for hid in (a, b))
     assert counts.keys() == host | stem
     return sum(counts[h] for h in host) // 2, sum(counts[h] for h in stem) // 2

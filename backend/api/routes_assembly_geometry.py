@@ -132,7 +132,7 @@ def get_instance_geometry(
         return native_geometry_response(cached, wire_format)
 
     design = _display_design(_design_with_instance_overrides(inst))
-    compact = native_compact_geometry(design) if wire_format == "ndgb1" else None
+    compact = native_compact_geometry(design, reuse_arrays=True) if wire_format == "ndgb1" else None
     nucleotides = [] if compact is not None else _geometry_for_design(
         design,
         measured_positioning=measured_positioning,
@@ -330,7 +330,7 @@ def _assembly_geometry(measured_positioning, wire_format, instance_ids=None) -> 
                 continue
 
             design = _display_design(_design_with_instance_overrides(inst))
-            compact = native_compact_geometry(design) if wire_format == "ndgb1" else None
+            compact = native_compact_geometry(design, reuse_arrays=True) if wire_format == "ndgb1" else None
             nucleotides = [] if compact is not None else _geometry_for_design(
                 design,
                 measured_positioning=measured_positioning,

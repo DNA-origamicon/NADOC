@@ -148,6 +148,7 @@ def build(kind, design, params):
         return build_full_autostaple(
             design, _FullAutostapleBody.model_validate({"frame_scoped_crossovers": False, **params}),
             corner_links=params.get("preserve_corner_bridges"),
+            junction_routing=params.get("junction_routing", 0),
             join_staple_routing=params.get("join_staple_routing", 0),
             experimental_nicks=params.get("experimental_nicks", 0),
             avoid_single_base_staples=params.get("avoid_single_base_staples", False),

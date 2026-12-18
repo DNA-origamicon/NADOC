@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import { buildNucLetterMap } from '../scene/helix_renderer/palette.js'
+import { frameSites } from '../scene/oxdna_input_overlay.js'
 import { activeDesignGeometry, applySimulationToOxdnaFrames, buildOxdnaInputPreview, nadocToOxdnaFrames, oxdnaFramesToNadoc } from './oxdna_input_preview.js'
 
 const geometry = [
@@ -58,5 +60,42 @@ describe('oxDNA input preview mapping', () => {
     expect(updated[0].a3).toEqual([0, 0, 1])
     expect(updated[0].strand_id).toBe('s0')
     expect(updated[1]).toBe(frames[1])
+  })
+})
+
+describe('oxDNA inter-domain inserts', () => {
+  const link = {
+    id: 'join_a:face-seam:1', extra_bases: 'TC',
+    three_prime_helix_id: 'h0', three_prime_bp: 11, three_prime_direction: 'FORWARD',
+    five_prime_helix_id: 'h1', five_prime_bp: 7, five_prime_direction: 'REVERSE',
+  }
+  const next = { ...geometry[2], strand_id: 's0', domain_index: 1, helix_id: 'h1', bp_index: 7 }
+  const rows = [geometry[1], next]
+  it('replaces the direct join edge and addresses the simulated inserts in chemical order', () => {
+    const { frames, edges } = buildOxdnaInputPreview(rows, { forced_ligations: [link] })
+    expect(edges).toEqual([[0, 2], [2, 3], [3, 1]])
+    expect(frames.slice(2).map(f => f.nucleobase)).toEqual(['T', 'C'])
+    const letters = buildNucLetterMap({ strands: [{ id: 's0', sequence: 'AG' }] }, frames)
+    expect(frames.map(f => letters.get(f))).toEqual(['A', 'G', 'T', 'C'])
+    const sites = frames.map(f => frameSites(f).backbone)
+    const lengths = edges.map(([i, j]) => sites[i].distanceTo(sites[j]))
+    expect(Math.max(...lengths) - Math.min(...lengths)).toBeLessThan(1e-6)
+    const updated = applySimulationToOxdnaFrames(frames, [{
+      helix_id: '__xb__', bp_index: link.id, direction: 0, cm_position: [4, 5, 6],
+    }])
+    expect(updated[2].r).toEqual([4, 5, 6])
+    expect(updated[3]).toBe(frames[3])
+    expect(buildOxdnaInputPreview(rows, { forced_ligations: [{ ...link, five_prime_direction: 'FORWARD' }] }).edges).toEqual([[0, 1]])
+  })
+
+  it('threads an ordinary crossover from its owning half even when it is half B', () => {
+    const design = {
+      strands: [{ domains: [{ helix_id: 'h0', end_bp: 11, direction: 'FORWARD' }] }],
+      crossovers: [{ id: 'xo', extra_bases: 'T',
+        half_b: { helix_id: 'h0', index: 11, strand: 'FORWARD' },
+        half_a: { helix_id: 'h1', index: 11, strand: 'REVERSE' } }],
+    }
+    const { edges } = buildOxdnaInputPreview([rows[0], { ...next, bp_index: 11 }], design)
+    expect(edges).toEqual([[0, 2], [2, 1]])
   })
 })

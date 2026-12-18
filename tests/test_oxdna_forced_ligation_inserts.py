@@ -71,3 +71,19 @@ def test_forced_insert_reciprocal_strands_have_distinct_insert_keys():
             assert rows[n3][0] == sid and rows[n3][3] == i
         if n5 >= 0:
             assert rows[n5][0] == sid and rows[n5][2] == i
+
+
+def test_seed_spaces_join_backbones_after_duplex_shift(tmp_path):
+    import numpy as np
+
+    design = joined_design()
+    order = ox._strand_nucleotide_order(design)
+    path = tmp_path / "conf.dat"
+    from backend.core.design_geometry import _geometry_for_design
+    ox.write_configuration(design, _geometry_for_design(design), path, oxdna_native_seed=True)
+    data = np.loadtxt(path, skiprows=3)
+    assert len(data) == len(order)
+    sites = ox.oxdna_backbone_sites(data[:, :3] * ox.OXDNA_LENGTH_UNIT, data[:, 3:6], data[:, 6:9])
+    bonds = np.linalg.norm(np.diff(sites[1:-1], axis=0), axis=1)
+    assert len(bonds) == 4
+    assert np.ptp(bonds) < 5e-6

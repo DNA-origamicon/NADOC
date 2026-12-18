@@ -114,7 +114,19 @@ def propose_free_cluster_join(design, body, *, selected_ports=None, identity_see
     from backend.core.cluster_join_constraints import validate_moving, join_precursors
     from backend.core.cluster_join_matching import JoinRoutes, maximum_connections
 
-    validate_moving(design, moving)
+    # A whole-face seam between already positioned ends does not move
+    # either arm. Keep the external strand guard for every actual motion.
+    stationary_corner = (
+        body.method == "corner" and body.fixed_cluster_id is not None
+        and body.world_translation == (0, 0, 0)
+        and body.world_rotation in ((0, 0, 0, 1), (0, 0, 0, -1))
+        and body.max_trim_bp == body.max_extend_bp == 0
+    )
+    connected = validate_moving(design, moving, stationary_corner=stationary_corner)
+    if stationary_corner and connected:
+        from backend.core.join_corner import propose_corner_join
+        return propose_corner_join(design, design, body, selected_ports=selected_ports,
+                                   identity_seed=identity_seed)
     moving_unrouted = any(s.routing_seed for s in donor)
     donor = donor[0] if len(donor) == 1 else None
     native_geo = _geometry(design)

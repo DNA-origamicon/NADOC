@@ -6,6 +6,31 @@ originSessionId: ebee5130-b4fe-4931-8053-4e9bd2cfe8a2
 ---
 # Autostaple / Autocrossover / Autobreak Status (2026-04-11)
 
+## 2026-12-17 — Joined ring seams and chains of fitted Joins
+
+The earlier torque needle timing below measured a route that left 24
+multi-Join staples over 60 nt. Version 2 of `join_staple_routing` releases
+duplex interiors between successive fitted ports in chains of four or
+more domains. Version 1 keeps its original scope for replay.
+
+Full Autostaple with `revolute_seam` reserves complementary terminal
+coverage before tick nicking on complete scaffold wraps. It records
+periodic forced ligations in the same command, keeps their carriers on
+repeat runs and assigns sequences after routing. The separate bare-end
+operation remains available for matched ends. The progress owner must
+release its own token even when a concurrent request starts later.
+
+## 2026-12-17 — Full AutoStaple scaling
+
+On the 59,295 nt torque needle, standard routing took 3.25 s in the
+scratch editor, down from 101 s with the same seed and matching strand,
+sequence, crossover, helix and forced-ligation data. Major tick cuts work
+per precursor. During each placement pass, type coverage and existing
+linear ends remain valid until ligation. Refresh arm ranges after actual
+cuts, update occupied slots immediately and preserve placement order.
+The 3D client requests NDGB for phase-miter parts using the same compact
+display columns as the geometry read. Unsupported cases retain JSON.
+
 ## 2026-12-14 — Standard and Thermodynamic AutoStaple
 
 Standard records `experimental_nicks=3`. Thermodynamic records version 4

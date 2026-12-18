@@ -512,6 +512,12 @@ def _can_use_surface_cloud(design) -> bool:
         return False
     if any(getattr(xo, "extra_bases", None) for xo in design.crossovers):
         return False
+    # The vectorized stamp omits inserted residues between posed endpoints.
+    if design.forced_ligations:
+        from backend.core.join_insert_placement import posed_join_links
+
+        if posed_join_links(design):
+            return False
     return True
 
 

@@ -17,7 +17,7 @@ const tmpDir = new THREE.Vector3()
 const tmpMid = new THREE.Vector3(), tmpQuat = new THREE.Quaternion(), tmpScale = new THREE.Vector3()
 const tmpMatrix = new THREE.Matrix4(), tmpColor = new THREE.Color()
 
-function frameSites(frame) {
+export function frameSites(frame) {
   const r = new THREE.Vector3(...frame.r)
   const a1 = new THREE.Vector3(...frame.a1).normalize()
   const a3 = new THREE.Vector3(...frame.a3).normalize()

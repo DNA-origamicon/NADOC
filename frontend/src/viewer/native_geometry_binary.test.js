@@ -79,3 +79,15 @@ describe('lossless native geometry binary transport', () => {
     await expect(readGeometryResponse(new Response(new ArrayBuffer(0), { headers: { 'Content-Type': NATIVE_GEOMETRY_MEDIA_TYPE } }))).rejects.toThrow('incomplete prefix')
   })
 })
+
+it.each([3, 4])('validates each value in packed %i-component rows', width => {
+  const data = new Float64Array(width * 2)
+  const descriptor = array('f8', [2, width], data.byteLength)
+  const rows = decodeNativeGeometryBinary(packet(descriptor, bytes(data)))
+  expect(rows[0]).not.toBe(rows[1])
+  for (let i = width; i < data.length; i++) {
+    data[i] = Infinity
+    expect(() => decodeNativeGeometryBinary(packet(descriptor, bytes(data)))).toThrow(/non-finite/)
+    data[i] = 0
+  }
+})

@@ -54,9 +54,9 @@ export function createHelixControllerRegistry(initial) {
     owners = new WeakMap(); entries = {}; helixOwners = new Map()
     for (const field of arrays) entries[field] = controllers.flatMap(c => c[field] ?? [])
     for (const c of controllers) {
-      for (const field of ['backboneEntries', 'slabEntries', 'coneEntries'])
+      for (const field of ['slabEntries', 'coneEntries'])
         for (const entry of c[field] ?? []) owners.set(entry, c)
-      for (const entry of [...c.backboneEntries, ...c.getFluoroEntries()]) {
+      for (const group of [c.backboneEntries, c.getFluoroEntries()]) for (const entry of group) {
         owners.set(entry, c)
         helixOwners.set(entry.nuc.helix_id, c)
       }

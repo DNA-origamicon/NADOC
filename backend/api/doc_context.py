@@ -193,6 +193,10 @@ class DocContextMiddleware:
             await response(scope, receive, send)
             return
         if scope["type"] in ("http", "websocket"):
+            from backend.api.geometry_transfer import requested
+            base = dict(scope.get("headers", ())).get(b"x-nadoc-geometry-base", b"")
+            transfer_token = requested.set(base.decode("ascii") if base == b"v1" or
+                                           len(base) == 32 and base.isalnum() else None)
             doc_token = _current_doc.set(_extract_doc_id(scope))
             geo_token = _skip_geometry.set(_extract_skip_geometry(scope))
             measured_token = _measured_positioning.set(_extract_measured_positioning(scope))
@@ -208,5 +212,6 @@ class DocContextMiddleware:
                 _measured_positioning.reset(measured_token)
                 _skip_geometry.reset(geo_token)
                 _current_doc.reset(doc_token)
+                requested.reset(transfer_token)
         else:
             await self.app(scope, receive, send)

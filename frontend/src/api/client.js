@@ -1,3 +1,4 @@
+import { mergeGeometry } from '../viewer/geometry_merge.js'
 import { quietHistoryRequest } from './history_request_policy.js'
 import { createContextGeometryCache } from './context_geometry.js'
 import { setDocId } from '../shared/doc_id.js'
@@ -26,7 +27,7 @@ import { withCreatingJob } from './sim_job_creation.js'
 import { nativeRepresentation } from '../scene/vr_representations.js'
 import { createSeekHistoryAcknowledgement } from './feature_seek_history.js'
 import { withSurfaceProgress, isSurfaceComputation } from './surface_progress_request.js'
-import { expandCompactNucleotides as _expandCompactNucleotides, decodeAssemblyGeometry, positionUpdateLookup } from '../viewer/geometry_codec.js'
+import { expandCompactNucleotides as _expandCompactNucleotides, decodeAssemblyGeometry, positionUpdateLookup, expandPositionUpdates } from '../viewer/geometry_codec.js'
 import { replaceNativePlacement, placementIntegrityFailure } from '../viewer/native_placement.js'
 import { assertPlacementExportSafe } from '../viewer/placement_scene_guard.js'
 import { recordPanelRequest } from '../ui/panel_loading.js'
@@ -36,6 +37,7 @@ import { withClashProgress } from './clash_progress.js'
 import { createDocumentRequestScope } from './document_request_scope.js'
 import { initAssemblyInstanceDesignCache } from './assembly_instance_design_cache.js'
 import { recordAssemblyResponse } from './assembly_response_authority.js'
+import { createGeometryTransfer } from '../viewer/geometry_transfer.js'
 import { readGeometryResponse } from '../viewer/native_geometry_binary.js'
 import { welcomeVisible } from '../shared/welcome_visibility.js'
 import { createPartRepairEndpoints } from './part_repair_endpoints.js'
@@ -102,6 +104,8 @@ import { showOpProgress, hideOpProgress, setOpProgressLabel, updateOpProgress } 
 import { notifyRequestFailure, notifyRequestSuccess, pokeProbe } from '../shared/connection_monitor.js'
 import { docHeaders, docHeadersFor, docKey, docKeyFor, getDocId } from '../shared/doc_id.js'
 import { createAssemblySimulationContext } from './simulation_context.js'
+import { expectPartResponse } from '../shared/part_sync.js'
+import { holdPartRefresh, beginPartPublication, takePartPublication } from '../shared/part_refresh_ownership.js'
 import { activeOperationTiming, beginOperationTiming, finishOperationAfterRender, finishOperationTiming, withOperationTiming, markOperationTiming, whenOperationIdle } from '../perf/operation_timing.js'
 import { buildVRJobSnapshot, VR_JOB_SNAPSHOT_LIMIT } from '../scene/vr_job_snapshot.js'
 
@@ -184,6 +188,7 @@ function _isStaleDesignResponse(json) {
 
 /** Reset both design and field revisions after a backend restart. */
 export function resetRevisionWatermark() {
+  geometryTransfer.clear()
   _extensionEndpoints.invalidate()
   _seekHistory.reset()
   _designRevisions.reset()
@@ -389,7 +394,7 @@ function _busyHeaderForPath(method, path) {
   if (path === '/design/auto-scaffold-matched')                    return 'Auto Scaffold (Matched Ends)'
   if (path.startsWith('/design/auto-staple'))                      return 'Auto Staple'
   if (path === '/design/auto-break')                               return 'Auto Break'
-  if (path === '/design/full-autostaple')                           return 'Full Autostaple'
+  if (path.startsWith('/design/full-autostaple'))                           return 'Full Autostaple'
   if (path.startsWith('/design/auto-crossover'))                   return 'Auto Crossover'
   if (path.startsWith('/design/bundle'))                           return 'Building Bundle'
   if (path.startsWith('/design/extrude'))                          return 'Extruding'
@@ -492,6 +497,7 @@ export function _request(method, path, body, options = {}) {
       signal: options.signal, current: passive ? current : undefined })
 }
 
+const geometryTransfer = createGeometryTransfer()
 async function _performRequest(method, path, body, { signal, suppressBusy = false, docId, timeoutMs = _REQUEST_TIMEOUT_MS, protectedRetry = true, skipSimulationPrepare = false, excludeFromTiming = false, deferGeometry = false, onError } = {}) {
   if (store.getState().featureSeekPending && method !== 'GET'
       && /^\/(design|assembly)(?:\/|$)/.test(path)
@@ -515,6 +521,7 @@ async function _performRequest(method, path, body, { signal, suppressBusy = fals
     (method !== 'GET' && (
       path === '/design/load' || path === '/design/import' ||
       path === '/design/undo' || path === '/design/redo' ||
+      (path === '/design/deformation' && body?.embed_geometry) ||
       path === '/design/features/delete-selected' ||
       (method === 'PATCH' && /^\/design\/overhang\/[^/]+$/.test(path)) ||
       path === '/design/bundle' || path === '/design/bundle-segment' ||
@@ -554,9 +561,11 @@ async function _performRequest(method, path, body, { signal, suppressBusy = fals
     if (signal.aborted) _timeoutCtrl.abort(signal.reason)
     else signal.addEventListener('abort', () => _timeoutCtrl.abort(signal.reason), { once: true })
   }
+  const transfer = scoped ? geometryTransfer.begin(getDocId(), path) : null
   const opts = {
     method,
     headers: {
+      ...(transfer ? { 'X-NADOC-Geometry-Base': transfer.token } : {}),
       ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
       ...(deferGeometry ? { 'X-NADOC-Skip-Geometry': '1' } : {}),
       // X-NADOC-Doc: route to this tab's backend document, OR to an explicitly
@@ -604,6 +613,10 @@ async function _performRequest(method, path, body, { signal, suppressBusy = fals
   }
   _timeoutCtrl.signal.addEventListener('abort', retireDisplay, { once: true })
   const untrackDisplay = scoped ? _documentRequests.trackDisplay(retireDisplay) : () => {}
+  const part = store.getState().currentDesign?.id
+  const publication = scoped && part && method !== 'GET' && path.startsWith('/design/')
+    && !body?.preview && !isPassiveRead(method, path)
+    ? beginPartPublication(getDocId(), part) : null
   let r, json, tNetwork = 0
   try {
     r = await fetch(`${BASE}${path}`, opts)
@@ -615,6 +628,7 @@ async function _performRequest(method, path, body, { signal, suppressBusy = fals
     }, operationTrace)
     notifyRequestSuccess()   // any HTTP response means the backend is reachable
     json = await readGeometryResponse(r)
+    if (transfer && !retired()) transfer.decode(json)
     receiveHistoryBodyDigests(json?.design ?? json, json?.history_body_digests)
     // Transport cancellation can race a completed response/body parse.
     if (retired()) { retireDisplay(); return null }
@@ -630,6 +644,7 @@ async function _performRequest(method, path, body, { signal, suppressBusy = fals
     notifyRequestFailure()   // network-level failure → flag the connection as down
     throw err
   } finally {
+    publication?.(r?.ok && !retired() ? json : null)
     untrack()
     _timeoutCtrl.signal.removeEventListener('abort', retireDisplay)
     clearTimeout(_busyTimer)
@@ -810,7 +825,9 @@ async function _backfillFullFeatureLog() {
 }
 
 export function _syncFromDesignResponse(json, options = {}) {
-  return _applyTimedResponse(json, () => _applyDesignResponse(json, options))
+  const release = takePartPublication(json)
+  const applied = _applyTimedResponse(json, () => _applyDesignResponse(json, options))
+  return release ? applied.finally(release) : applied
 }
 
 async function _applyDesignResponse(json, {
@@ -932,15 +949,11 @@ async function _applyDesignResponse(json, {
       // Server returned only the helices listed in changed_helix_ids.
       // Replace just those helices in the existing geometry array rather than
       // discarding and rebuilding the whole thing.
-      const changedSet = new Set(json.changed_helix_ids)
-      const existing   = store.getState().currentGeometry ?? []
-      updates.currentGeometry = [
-        ...existing.filter(n => !changedSet.has(n.helix_id)),
-        ...json.nucleotides,
-      ]
-      const retainedAxes = { ...(store.getState().currentHelixAxes ?? {}) }
-      for (const id of changedSet) delete retainedAxes[id]
-      updates.currentHelixAxes = { ...retainedAxes, ...helixAxesMap }
+      const previous = store.getState()
+      const merged = mergeGeometry(previous.currentGeometry, previous.currentHelixAxes,
+        json.changed_helix_ids, json.nucleotides, json.helix_axes && helixAxesMap)
+      updates.currentGeometry = merged.geometry
+      updates.currentHelixAxes = merged.axes
       // Signal design_renderer to try the in-place fast path (Fix B part 2).
       updates.lastPartialChangedHelixIds = json.changed_helix_ids
     } else {
@@ -962,17 +975,23 @@ async function _applyDesignResponse(json, {
     // (which iterate `for (const nuc of straightGeometry)`) keep working
     // unchanged. Retain the complete authoritative pose: dropping slab fields
     // here would force animation to invent another placement.
+    const shared = json.straight_from_current_helix_ids
+    if (shared?.length && !json.straight_positions_by_helix) {
+      const previous = store.getState()
+      const changed = new Set(shared)
+      if (previous.straightGeometry && previous.straightHelixAxes && shared.every(id => helixAxesMap[id])) {
+        updates.straightGeometry = previous.straightGeometry.filter(n => !changed.has(n.helix_id))
+          .concat(updates.currentGeometry.filter(n => changed.has(n.helix_id)))
+        updates.straightHelixAxes = { ...previous.straightHelixAxes }
+        for (const id of shared) updates.straightHelixAxes[id] = helixAxesMap[id]
+      }
+    }
     let attachmentStraightNucleotides, attachmentStraightAxes
     if (json.straight_positions_by_helix) {
-      const straightGeo = [...positionUpdateLookup(json.straight_positions_by_helix).values()]
+      const straightGeo = expandPositionUpdates(json.straight_positions_by_helix)
       const partialStraight = json.straight_geometry_partial && json.changed_helix_ids?.length
-      const changedStraight = new Set(partialStraight ? json.changed_helix_ids : [])
-      const previousStraight = store.getState().straightGeometry
-      if (!partialStraight || previousStraight) {
-        updates.straightGeometry = partialStraight
-          ? [...previousStraight.filter(n => !changedStraight.has(n.helix_id)), ...straightGeo]
-          : straightGeo
-      }
+      const previous = store.getState()
+      if (!partialStraight) updates.straightGeometry = straightGeo
       const straightAxesMap = {}
       for (const ax of json.straight_helix_axes ?? []) {
         straightAxesMap[ax.helix_id] = {
@@ -983,9 +1002,12 @@ async function _applyDesignResponse(json, {
         }
       }
       if (partialStraight) {
-        const retained = { ...(store.getState().straightHelixAxes ?? {}) }
-        for (const id of changedStraight) delete retained[id]
-        updates.straightHelixAxes = { ...retained, ...straightAxesMap }
+        if (previous.straightGeometry) {
+          const merged = mergeGeometry(previous.straightGeometry, previous.straightHelixAxes,
+            json.changed_helix_ids, straightGeo, json.straight_helix_axes && straightAxesMap)
+          updates.straightGeometry = merged.geometry
+          updates.straightHelixAxes = merged.axes
+        }
         attachmentStraightNucleotides = straightGeo
         attachmentStraightAxes = straightAxesMap
       } else updates.straightHelixAxes = Object.keys(straightAxesMap).length ? straightAxesMap : null
@@ -1809,8 +1831,17 @@ export async function addAutoBreak(opts = {}) {
 }
 
 export async function addFullAutostaple(opts = {}) {
-  const json = await _request('POST', '/design/full-autostaple', opts)
-  return _syncFromDesignResponse(json)
+  const joined = store.getState().currentDesign?.helices?.some(h => h.phase_miter)
+  const path = '/design/full-autostaple' + (joined ? '?wire_format=ndgb1' : '')
+  // An embedded response includes both poses. A part event can arrive
+  // several seconds before it, so coalesce refreshes until publication.
+  const release = joined ? holdPartRefresh(getDocId(), store.getState().currentDesign.id) : null
+  try {
+    const json = await _request('POST', path, opts)
+    return await _syncFromDesignResponse(json, { persistAfterPaint: true })
+  } finally {
+    release?.()
+  }
 }
 
 export async function addAutoMerge() {
@@ -1891,6 +1922,11 @@ export async function syncScaffoldSequenceResponse(json) {
 
 export async function assignStapleSequences() {
   const json = await _request('POST', '/design/assign-staple-sequences')
+  return _syncFromDesignResponse(json)
+}
+
+export async function assignUnpairedT() {
+  const json = await _request('POST', '/design/assign-unpaired-t')
   return _syncFromDesignResponse(json)
 }
 
@@ -2219,9 +2255,16 @@ export async function getGeometry(helixIds = null, { designResponse = null, desi
     : '/design/geometry'
   // Measured ("new positioning") placement is a query flag on this endpoint, so a
   // toggle costs one refetch and the legacy request stays byte-identical when off.
+  const design = designResponse?.design ?? store.getState().currentDesign
+  const joined = !helixIds?.length && design?.helices?.some(h => h.phase_miter)
   const url = designResponse?.defer_corner_rebuild === true
-    ? `${base}${base.includes('?') ? '&' : '?'}defer_corner_rebuild=true&wire_format=ndgb1` : base
+    ? `${base}${base.includes('?') ? '&' : '?'}defer_corner_rebuild=true&wire_format=ndgb1`
+    : joined ? `${base}?wire_format=ndgb1` : base
   const json = await _request('GET', url, undefined, { suppressBusy: sequenceActivity.pending > 0 })
+  if (helixIds?.length && json?.partial_geometry && (!store.getState().currentGeometry?.length
+      || (json.straight_geometry_partial && !store.getState().straightGeometry))) {
+    return getGeometry(null, { designResponse, designUpdates })
+  }
   return _applyTimedResponse(json, () => _applyGeometryResponse(json, designResponse, designUpdates))
 }
 
@@ -2252,7 +2295,7 @@ async function _applyGeometryResponse(json, designResponse = null, designUpdates
   let straightGeo  = null
   let straightAxes = null
   if (json.straight_positions_by_helix) {
-    straightGeo = [...positionUpdateLookup(json.straight_positions_by_helix).values()]
+    straightGeo = expandPositionUpdates(json.straight_positions_by_helix)
     straightAxes = {}
     for (const ax of json.straight_helix_axes ?? []) {
       straightAxes[ax.helix_id] = {
@@ -2266,24 +2309,22 @@ async function _applyGeometryResponse(json, designResponse = null, designUpdates
   }
   if (json.partial_geometry && json.changed_helix_ids?.length) {
     // ── Fix B merge path ────────────────────────────────────────────────────
-    const changedSet = new Set(json.changed_helix_ids)
-    const existing   = store.getState().currentGeometry ?? []
-    const retainedAxes = { ...(store.getState().currentHelixAxes ?? {}) }
-    for (const id of changedSet) delete retainedAxes[id]
+    const previous = store.getState()
+    const ids = json.changed_helix_ids
+    const merged = mergeGeometry(previous.currentGeometry, previous.currentHelixAxes,
+      ids, nucleotides, json.helix_axes && helixAxesMap)
     const updates = {
-      ...designUpdates,
-      currentGeometry: [
-        ...existing.filter(n => !changedSet.has(n.helix_id)),
-        ...nucleotides,
-      ],
-      currentHelixAxes: { ...retainedAxes, ...helixAxesMap },
-      lastPartialChangedHelixIds: json.changed_helix_ids,
+      ...designUpdates, currentGeometry: merged.geometry, currentHelixAxes: merged.axes,
+      lastPartialChangedHelixIds: ids,
     }
-    // Partial responses do not embed straight (axes unchanged on partial
-    // mutations), so straightGeo/straightAxes are null here in practice —
-    // but include them in the same setState if the backend ever does.
-    if (straightGeo !== null)  updates.straightGeometry  = straightGeo
-    if (straightAxes !== null) updates.straightHelixAxes = straightAxes
+    if (straightGeo !== null) {
+      const straight = json.straight_geometry_partial
+        ? mergeGeometry(previous.straightGeometry, previous.straightHelixAxes,
+            ids, straightGeo, json.straight_helix_axes && straightAxes)
+        : { geometry: straightGeo, axes: straightAxes }
+      updates.straightGeometry = straight.geometry
+      updates.straightHelixAxes = straight.axes
+    }
     _setTimedState(updates, json)
   } else {
     const updates = {
@@ -2339,7 +2380,7 @@ export async function getStraightGeometry() {
  */
 export async function applyAllDeformations() {
   const json = await _request('POST', '/design/loop-skip/apply-deformations')
-  return _syncFromDesignResponse(json)
+  return _syncFromDesignResponse(json, { deferGeometry: true, persistAfterPaint: true })
 }
 
 /**
@@ -2902,8 +2943,9 @@ export async function relaxOrigami() {
   return json.relaxation
 }
 
-export async function patchStrand(strandId, { name, notes, color, sequence } = {}) {
+export async function patchStrand(strandId, { name, notes, color, sequence, sequence_keys } = {}) {
   const body = {}
+  if (sequence_keys !== undefined) body.sequence_keys = sequence_keys
   if (name     !== undefined) body.name     = name
   if (notes    !== undefined) body.notes    = notes
   if (color    !== undefined) body.color    = color
@@ -2937,6 +2979,11 @@ export async function patchStrand(strandId, { name, notes, color, sequence } = {
   const json = await _request('PATCH', `/design/strand/${encodeURIComponent(strandId)}`, body)
   // notes/color/sequence are pure metadata — no nucleotide moves.
   return _syncFromDesignResponse(json, { skipGeometry: true })
+}
+
+/** Read a routed selection in chemical order without changing the design. */
+export async function getSequenceSelection(selection) {
+  return _request('POST', '/design/sequence-selection', selection, { suppressBusy: true })
 }
 
 /**
@@ -5322,7 +5369,12 @@ export function saveDesignToWorkspace(path, { suppressBusy = false } = {}) {
 
 function _coordinateAssetSave(action) {
   const generation = _documentRequests.capture(), doc = getDocId(), id = store.getState().currentDesign?.id
-  return _assetSaves.save(action, () => _documentRequests.isCurrent(generation)
+  return _assetSaves.save(async () => {
+    // A confirmed save advances the revision without changing geometry.
+    // Check notifications only after the save acknowledges its revision.
+    const release = id ? holdPartRefresh(doc, id) : null
+    try { return await action() } finally { release?.() }
+  }, () => _documentRequests.isCurrent(generation)
     && getDocId() === doc && store.getState().currentDesign?.id === id)
 }
 

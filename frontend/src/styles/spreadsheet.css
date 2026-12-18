@@ -9,6 +9,7 @@
   background: #1a2030;
   border-top: 1px solid #30363d;
   cursor: ns-resize;
+  touch-action: none;
   flex-shrink: 0;
   position: relative;
   overflow: visible;

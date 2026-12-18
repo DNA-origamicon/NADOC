@@ -317,24 +317,33 @@ def world_sites(design, sites, sequence):
     return {key: points[span] for key, span in spans.items()}
 
 
-def project_full(design, records):
+def full_landmarks(xyz):
+    """Full display landmarks of one fitted residue in world coordinates."""
+    bead = xyz[3]
+    ring = xyz[11:]
+    center = ring.mean(axis=0)
+    tangent = _unit(np.cross(ring[1] - ring[0], ring[2] - ring[0]))
+    normal = _perpendicular(center - bead, tangent)
+    return bead, center, tangent, normal
+
+
+def project_full(design, records, *, sites=None, sequence=None):
     """Use the actual O5′ and ring plane in Full, including partial refreshes."""
     from backend.core.atomistic import _build_sequence_map
     from backend.core.native_slab_placement import attach_native_slab_poses
 
-    sites = tail_sites(design)
+    if sites is None:
+        sites = tail_sites(design)
     selected = {(v["helix_id"], v["bp_index"], v["direction"]): v for v in records
                 if (v["helix_id"], v["bp_index"], v["direction"]) in sites and not v.get("copy_k")}
     if not selected:
         return
-    world = world_sites(design, {k: sites[k] for k in selected}, _build_sequence_map(design))
+    if sequence is None:
+        sequence = _build_sequence_map(design)
+    world = world_sites(design, {k: sites[k] for k in selected}, sequence)
     for key, record in selected.items():
         xyz = world[key]
-        bead = xyz[3]
-        ring = xyz[11:]
-        center = ring.mean(axis=0)
-        tangent = _unit(np.cross(ring[1] - ring[0], ring[2] - ring[0]))
-        normal = _perpendicular(center - bead, tangent)
+        bead, center, tangent, normal = full_landmarks(xyz)
         record.pop("helical_site", None)
         record.update(placement_source="authored-residue-o5-v1", backbone_position=bead.tolist(),
                       base_position=center.tolist(), axis_tangent=tangent.tolist(), base_normal=normal.tolist())

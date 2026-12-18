@@ -126,7 +126,12 @@ def _route_component_impl(design, result_type, *, seams=True, centered=False, bo
     from backend.core.scaffold_connections import enabled, protect_miter_ports, route_join_tracks, scaffold_connections
     from backend.core.scaffold_connections import route_closed_tracks
     reconnect = route_closed_tracks() and seams
-    if reconnect:
+    from backend.core.scaffold_connections import route_revolute_tracks
+    from backend.core.revolute_scaffold import joined_boundaries
+    wraps = joined_boundaries(design, scaffold_connections(design)) if route_revolute_tracks() else set()
+    if wraps:
+        process_id = "auto_scaffold_connections_v5"
+    elif reconnect:
         process_id = "auto_scaffold_connections_v4"
     elif route_join_tracks():
         process_id = "auto_scaffold_connections_v3"
@@ -150,7 +155,7 @@ def _route_component_impl(design, result_type, *, seams=True, centered=False, bo
     if any(a not in originals or b not in originals for a, b in fixed):
         raise RoutingIntegrityError("An authored bond is missing its scaffold attachment.")
     if enabled():
-        fixed = scaffold_connections(design)
+        fixed = scaffold_connections(design) | wraps
         if any(a not in originals or b not in originals for a, b in fixed):
             raise RoutingIntegrityError("An authored connection is missing its scaffold attachment.")
     # Two disjoint scaffold spans can share a single crossbar helix ID.
@@ -162,12 +167,13 @@ def _route_component_impl(design, result_type, *, seams=True, centered=False, bo
     preference_satisfied = True
     # A completed v3 route can have a necessary second exchange. Reusing
     # that route also avoids treating its extensions as new input material.
-    if retry_preference and seams and not route_join_tracks():
+    if retry_preference and seams and not route_join_tracks() and not wraps:
         tracks = continuous_scaffold_tracks(originals, sorted(fixed), right_starts)
         incidence = defaultdict(int)
         for xo in interior_scaffold_crossovers(design):
             for half in (xo.half_a, xo.half_b):
-                incidence[tracks[scaffold_arm((half.helix_id, half.index, half.strand.value), right_starts)]] += 1
+                site = (half.helix_id, half.index, half.strand.value)
+                incidence[tracks[scaffold_arm(site, right_starts)]] += 1
         preference_satisfied = all(count <= 2 for count in incidence.values())
     if (
         len(scaffolds) == 1
@@ -420,6 +426,11 @@ def _route_component_impl(design, result_type, *, seams=True, centered=False, bo
         else:
             constraint({i: 1, partner[0]: -1}, 0, 0)
             seam_indices.append(i)
+    if wraps:
+        from backend.core.revolute_track_router import contract, route
+        contracted = contract(originals, edges, junctions)
+        track = contracted[0]
+        minimum_seams = max(2, len({track[n] for n in originals}) - 2)
     if seams:
         constraint(dict.fromkeys(seam_indices, 1), minimum_seams, np.inf)
         if distributed:
@@ -440,13 +451,15 @@ def _route_component_impl(design, result_type, *, seams=True, centered=False, bo
         incident = defaultdict(dict)
         for i in seam_indices:
             for a in edges[i]:
-                track = tracks[scaffold_arm(a, right_starts)]
-                incident[track][i] = incident[track].get(i, 0) + 1
+                key = track[a] if wraps else tracks[scaffold_arm(a, right_starts)]
+                incident[key][i] = incident[key].get(i, 0) + 1
         for coefficients in incident.values():
             seam_cap_rows.append(len(rows))
             constraint(coefficients, 0, 2)
     retained_ids, retained = _isolated_circles(
         scaffolds, edges, junctions, pairs, set(seam_indices), head)
+    if wraps and retained:
+        raise RoutingIntegrityError("Joined Revolute has a closed track without a legal connecting seam.")
     if retained:
         # Fix each preserved molecule in its original traversal, including
         # the last-to-first bond. Its nucleotides still have degree one.
@@ -462,7 +475,14 @@ def _route_component_impl(design, result_type, *, seams=True, centered=False, bo
         scaffolds = [s for s in scaffolds if s.id not in retained_ids]
     direct = None
     count_proven = True
-    if protect_miter_ports() and not honeycomb and distributed:
+    if wraps:
+        direct = route(contracted, originals, edges, pairs, fixed_indices, head, tail,
+                       seam_indices, rows, lower, upper, seam_cap_rows, ranges, period, bow, minimum_seams)
+        if direct is not None:
+            selected, path, seam_cap_relaxed = direct
+            visited = set(path)
+            count_proven = len(selected.intersection(seam_indices)) == minimum_seams + minimum_seams % 2
+    elif protect_miter_ports() and not honeycomb and distributed:
         from backend.core.phase_miter_scaffold import rectangular_route
         direct = rectangular_route(helices, originals, edges, pairs, fixed_indices, head, tail, seams,
                                    seam_indices, rows, lower, upper)
@@ -713,7 +733,8 @@ def _route_component_impl(design, result_type, *, seams=True, centered=False, bo
         incidence = defaultdict(int)
         for xo in interior_scaffold_crossovers(out):
             for half in (xo.half_a, xo.half_b):
-                incidence[tracks[scaffold_arm((half.helix_id, half.index, half.strand.value), right_starts)]] += 1
+                site = (half.helix_id, half.index, half.strand.value)
+                incidence[track[site] if wraps else tracks[scaffold_arm(site, right_starts)]] += 1
         if any(count > 2 for count in incidence.values()):
             errors.append("Preferred route exceeds two interior crossovers per continuous helix.")
     if errors:
@@ -730,7 +751,12 @@ def _route_component_impl(design, result_type, *, seams=True, centered=False, bo
         result.warnings.append("Extension refinement reached its search bound; retained the connected crossover-count solution.")
     if optimized and not count_proven:
         result.warnings.append("Connected paired-seam route found within the search bound; minimum crossover count is not proven.")
-    if seam_cap_relaxed:
+    if wraps:
+        result.warnings[0] = (f"Routed one scaffold preserving {len(fixed - wraps)} authored connections "
+                              f"and closing {len(wraps)} Revolute tracks at the fitted radius.")
+    if wraps and seam_cap_relaxed:
+        result.warnings.append("Used additional reciprocal seams on some tracks to connect the fitted ring.")
+    elif seam_cap_relaxed:
         result.warnings.append("No complete route with at most two interior crossovers per continuous helix exists in the candidate graph; allowed additional paired seams to preserve full coverage.")
     if hasattr(result, "seam_xovers"):
         result.seam_xovers = sum(i in selected for i in seam_indices)
@@ -753,7 +779,8 @@ def route_joined_scaffold(design, result_type, runner, *, seams=True):
     from backend.core.constants import HC_CROSSOVER_PERIOD, SQ_CROSSOVER_PERIOD
     from backend.core.models import LatticeType
 
-    if not _has_connections(design) and not any(
+    from backend.core.scaffold_connections import route_revolute_tracks
+    if not route_revolute_tracks() and not _has_connections(design) and not any(
         fl.three_prime_helix_id.startswith("join_")
         or fl.five_prime_helix_id.startswith("join_")
         for fl in design.forced_ligations

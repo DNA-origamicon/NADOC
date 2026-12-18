@@ -64,6 +64,11 @@ from backend.core import deformation_scope as _scope
 # ── Grid normalisation ────────────────────────────────────────────────────────
 
 
+# These annotations designate stretches of an existing lattice helix.
+# Only separately extruded overhangs have their own axis and deformation frame.
+_ON_HELIX_OVERHANG_PREFIXES = ("ovhg_inline_", "ovhg_gap_")
+
+
 def _normalize_helix_for_grid(
     helix: "Helix",
     lattice_type: "LatticeType",
@@ -158,7 +163,7 @@ def _helix_preserves_stored_pose(helix: "Helix", design: "Design") -> bool:
     overhang_helix_ids = {
         o.helix_id
         for o in getattr(design, "overhangs", [])
-        if not o.id.startswith("ovhg_inline_")
+        if not o.id.startswith(_ON_HELIX_OVERHANG_PREFIXES)
     }
     if helix.id not in overhang_helix_ids:
         return False
@@ -301,12 +306,13 @@ def _arm_helices_for(design: "Design", ref_helix_id: str) -> list["Helix"]:
         swept = {hid for op in design.deformations if isinstance(op.params, SweepParams)
                  for hid in op.affected_helix_ids}
         candidates = [h for h in candidates if h.id not in swept]
-    # An inline tail shares an ordinary lattice helix. Excluding that helix
-    # changes the arm centroid and can leave its extended bps below arm_min_bp,
+    # Both terminal tails and internal scaffold gaps share a lattice helix.
+    # Excluding even one can shift the frame or drop its bend entirely.
+    # It can also leave extended bps below arm_min_bp,
     # where NumPy's negative indexing wraps them to the far end of the arm.
     overhang_helix_ids = {
         o.helix_id for o in design.overhangs
-        if not o.id.startswith("ovhg_inline_")
+        if not o.id.startswith(_ON_HELIX_OVERHANG_PREFIXES)
     }
     ref = design.find_helix(ref_helix_id)
     if ref is None:
@@ -2069,7 +2075,18 @@ def apply_deformations_to_atoms(atoms: list, design: "Design") -> None:
             cs_offset = cs_raw - np.dot(cs_raw, tangent_0) * tangent_0
             arm_min_bp = min(h.bp_start for h in arm_helices)
 
-            local_bps = bp_indices_arr - arm_min_bp  # (N,) int
+            # A curved Join fits the articulated tail in its root frame.
+            # Preserve real bp indices for ownership and later cluster poses.
+            frame_bp = bp_indices_arr
+            for lane in helix.miter_lanes:
+                port = lane.paired
+                if port and port.curved_root:
+                    fit = lane.transfer
+                    count = len(fit.staple if fit.donor % 2 else fit.scaffold)
+                    step = (bp_indices_arr - port.root_bp) * port.step
+                    tail = (directions_arr == int(port.step < 0)) & (step > 0) & (step <= count)
+                    frame_bp = np.where(tail, port.root_bp, frame_bp)
+            local_bps = frame_bp - arm_min_bp  # (N,) int
             # Clamp to valid range: atoms extended before arm start use frame 0;
             # atoms past the end use the last computed frame.
             local_bps_clamped = np.clip(local_bps, 0, None)
@@ -2083,7 +2100,7 @@ def apply_deformations_to_atoms(atoms: list, design: "Design") -> None:
             spine_n = spines[local_bps_clamped]  # (N, 3)
 
             # Straight helix axis at each atom's global bp_index.
-            helix_local_bps = bp_indices_arr - helix.bp_start  # (N,) int
+            helix_local_bps = frame_bp - helix.bp_start  # (N,) int
             axis_origs = (
                 h_start
                 + tangent_0 * helix_local_bps.astype(float)[:, None] * BDNA_RISE_PER_BP
@@ -2267,12 +2284,12 @@ def _apply_ovhg_rot_to_samples(
 ) -> list[list[float]]:
     """Rotate helix axis samples by any extrude-overhang rotation on *helix_id*.
 
-    Inline overhangs (id prefix 'ovhg_inline_') share the parent helix, so their
+    Inline tails and scaffold gaps share the parent helix, so their
     rotation is domain-scoped and the parent axis must not move.  Extrude overhangs
     have a dedicated helix whose full axis should follow the rotation.
     """
     for ovhg in design.overhangs:
-        if ovhg.helix_id != helix_id or ovhg.id.startswith("ovhg_inline_"):
+        if ovhg.helix_id != helix_id or ovhg.id.startswith(_ON_HELIX_OVERHANG_PREFIXES):
             continue
         if ovhg.rotation == _IDENTITY_QUAT:
             continue
@@ -2360,7 +2377,7 @@ def _apply_ovhg_rotations_to_axes(
         # ovhg_axes below so domain-end rings/labels and overhang shafts rebuild
         # at the rotated domain-level pose after a commit.
         shared_inline = (
-            ovhg.id.startswith("ovhg_inline_") and ovhg.helix_id in scaffold_helix_ids
+            ovhg.id.startswith(_ON_HELIX_OVERHANG_PREFIXES) and ovhg.helix_id in scaffold_helix_ids
         )
         strand = strand_by_id.get(ovhg.strand_id)
         if not strand:
@@ -2748,7 +2765,7 @@ def _segments_for_helix(design: "Design", h: "Helix", candidates=None) -> list[d
 
 
 def _cluster_moving_segment_keys(
-    cluster: ClusterRigidTransform, design: "Design"
+    cluster: ClusterRigidTransform, design: "Design", domains_by_helix=None
 ) -> set:
     """Set of (strand_id, domain_index) tuples that move with *cluster*.
 
@@ -2766,35 +2783,15 @@ def _cluster_moving_segment_keys(
         return {(s.id, i) for s in design.strands for i, d in enumerate(s.domains)
                 if all((d.helix_id, bp, d.direction, 0) in selected
                        for bp in range(min(d.start_bp, d.end_bp), max(d.start_bp, d.end_bp) + 1))}
-    if not cluster.domain_ids:
-        cluster_helix_ids = set(cluster.helix_ids or [])
-        keys = set()
-        for s in design.strands:
-            for di, d in enumerate(s.domains):
-                if d.helix_id in cluster_helix_ids:
-                    keys.add((s.id, di))
-        return keys
-
-    keys = {(dr.strand_id, dr.domain_index) for dr in cluster.domain_ids}
-
-    # Bucket strand domains by helix once so the per-helix coverage check stays
-    # cheap when domain_ids has hundreds of entries.
-    domains_by_helix: dict[str, list[tuple]] = {}
-    for s in design.strands:
-        for di, d in enumerate(s.domains):
-            domains_by_helix.setdefault(d.helix_id, []).append((s.id, di))
-
-    fully_covered_helices: set[str] = set()
-    for hid in cluster.helix_ids or []:
-        arr = domains_by_helix.get(hid, [])
-        if all(k in keys for k in arr):
-            fully_covered_helices.add(hid)
-
-    if fully_covered_helices:
-        for s in design.strands:
-            for di, d in enumerate(s.domains):
-                if d.helix_id in fully_covered_helices:
-                    keys.add((s.id, di))
+    if cluster.domain_ids:
+        # The former fully-covered check re-added only keys already present.
+        return {(dr.strand_id, dr.domain_index) for dr in cluster.domain_ids}
+    helix_ids = set(cluster.helix_ids or ())
+    if domains_by_helix is not None:
+        return {(s.id, i) for hid in helix_ids
+                for s, i, _ in domains_by_helix.get(hid, ())}
+    keys = {(s.id, i) for s in design.strands for i, d in enumerate(s.domains)
+            if d.helix_id in helix_ids}
     return keys
 
 
@@ -3011,13 +3008,19 @@ def _lattice_helix_axes(design: "Design", *, helix_ids: frozenset[str] | None = 
     `overhang_link_arcs` as a synthesized duplex/bead-string rather than as
     a regular helix axis stick.
     """
+    # One index per calculation, rather than a full domain scan for every helix.
+    domains_by_helix = {}
+    for strand in design.strands:
+        for di, dom in enumerate(strand.domains):
+            domains_by_helix.setdefault(dom.helix_id, []).append((strand, di, dom))
+
     # CHILD clusters (parent_cluster_id set) first, so a domain-level child's local pose
     # composes INSIDE its parent on the per-domain axis segments (T_parent(T_child(seg)))
     # — matching the bead composition in _apply_cluster_transforms_domain_aware.
     clusters_with_keys = (
         sorted(
             (
-                (c, _cluster_moving_segment_keys(c, design))
+                (c, _cluster_moving_segment_keys(c, design, domains_by_helix))
                 for c in design.cluster_transforms
             ),
             key=lambda ck: 0 if ck[0].parent_cluster_id else 1,
@@ -3028,12 +3031,6 @@ def _lattice_helix_axes(design: "Design", *, helix_ids: frozenset[str] | None = 
 
     # Reuse identical matrix inputs within this one projection, never across edits.
     segment_frames = {}
-    # One index per calculation, rather than a full domain scan for every helix.
-    domains_by_helix = {}
-    for strand in design.strands:
-        for di, dom in enumerate(strand.domains):
-            domains_by_helix.setdefault(dom.helix_id, []).append((strand, di, dom))
-
     real_helices = [h for h in design.helices if not h.id.startswith("__lnk__")
                    and (helix_ids is None or h.id in helix_ids)]
 
@@ -3090,9 +3087,10 @@ def _lattice_helix_axes(design: "Design", *, helix_ids: frozenset[str] | None = 
 
     result: list[dict] = []
     frame_cache: dict = {}
+    effective = {h.id: effective_helix_for_geometry(h, design) for h in design.helices}
 
     for h in real_helices:
-        h = effective_helix_for_geometry(h, design)
+        h = effective[h.id]
         clusters = _clusters_for_helix(design, h.id)
 
         if not _ops_affecting_helix(design, h.id):
@@ -3127,8 +3125,7 @@ def _lattice_helix_axes(design: "Design", *, helix_ids: frozenset[str] | None = 
             continue
 
         arm_helices = [
-            effective_helix_for_geometry(h2, design)
-            for h2 in _arm_helices_for(design, h.id)
+            effective[h2.id] for h2 in _arm_helices_for(design, h.id)
         ]
         cluster = _arm_filter_cluster(clusters)
         if cluster:

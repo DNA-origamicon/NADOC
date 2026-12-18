@@ -414,8 +414,9 @@ export async function batchDeleteForcedLigations(flIds) {
  * color: '#RRGGBB' hex string, or null to reset to palette.
  * sequence: a full 5'→3' ATGCN string to set by hand, or null to clear.
  */
-export async function patchStrand(strandId, { name = undefined, color = undefined, notes = undefined, sequence = undefined } = {}) {
+export async function patchStrand(strandId, { name = undefined, color = undefined, notes = undefined, sequence = undefined, sequence_keys } = {}) {
   const body = {}
+  if (sequence_keys !== undefined) body.sequence_keys = sequence_keys
   if (name     !== undefined) body.name     = name
   if (color    !== undefined) body.color    = color
   if (notes    !== undefined) body.notes    = notes
@@ -443,6 +444,11 @@ export async function patchStrand(strandId, { name = undefined, color = undefine
     return json
   }
   return mutate(req => req('PATCH', `/design/strand/${strandId}`, body))
+}
+
+/** Read a routed selection in chemical order without changing the design. */
+export async function getSequenceSelection(selection) {
+  return _request('POST', '/design/sequence-selection', selection)
 }
 
 /**
@@ -735,6 +741,10 @@ export async function syncScaffoldSequenceResponse(json) {
 /** Derive complementary staple sequences from the scaffold sequence. */
 export async function assignStapleSequences() {
   return mutate(req => req('POST', '/design/assign-staple-sequences'))
+}
+
+export async function assignUnpairedT() {
+  return mutate(req => req('POST', '/design/assign-unpaired-t'))
 }
 
 /** Apply all DeformationOps as loop/skip topology modifications. */

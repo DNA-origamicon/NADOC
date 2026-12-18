@@ -122,8 +122,12 @@ class CreateCandoJobRequest(BaseModel):
     with_rmsf: bool = Field(
         True, description="Also compute the free-free NMA per-bp RMSF"
     )
-    with_thermal_fluctuations: bool = Field(
-        True, description="Generate a representative 298 K normal-mode conformation"
+    use_prestress: Optional[bool] = Field(
+        None, description="Include register and loop/skip prestress. Auto uses applied "
+        "loads only for unstapled shaped parts without marks."
+    )
+    with_thermal_fluctuations: Optional[bool] = Field(
+        None, description="Generate a representative 298 K normal-mode conformation"
     )
     # Job-request annotations (C1/C2): anchors held fixed (Dirichlet BC) + a uniform E-field body
     # load, both threaded into predict_shape(...).  Never a topology edit (Three-Layer Law).
@@ -175,13 +179,22 @@ def create_cando_job(body: CreateCandoJobRequest) -> dict:
     from backend.core.project_revisions import record_simulation_revision
 
     kind = body.kind if body.kind in ("predict", "autorefine") else "predict"
+    from backend.physics.fem_posed import default_prestress
+
+    prestress = body.use_prestress
+    if kind == "autorefine":
+        prestress = True
+    elif prestress is None:
+        prestress = default_prestress(design)
+    thermal = body.with_thermal_fluctuations
     job = new_cando_job(
         design_name=name,
         kind=kind,
         nonlinear=body.nonlinear,
         n_steps=body.n_steps,
         with_rmsf=body.with_rmsf,
-        with_thermal_fluctuations=body.with_thermal_fluctuations,
+        use_prestress=prestress,
+        with_thermal_fluctuations=prestress if thermal is None else thermal,
         # Autorefine is a free-free design-optimization loop → don't drive it with anchors/field
         # (they'd change the twist/bend objective); they apply only to a plain predict job.
         anchors=body.anchors if kind == "predict" else None,

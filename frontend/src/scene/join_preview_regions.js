@@ -11,7 +11,7 @@ export function residualWindows(topology, bridges) {
     windows.set(id, [Math.min(lo, bp), Math.max(hi, bp)])
   }
   for (const link of topology.forced_ligations ?? []) {
-    if (!link.phase_join_steps && !shortIds.has(link.id)) continue
+    if (!link.id?.startsWith('phase-zero-') && !link.phase_join_steps && !shortIds.has(link.id)) continue
     include(link.three_prime_helix_id, link.three_prime_bp)
     include(link.five_prime_helix_id, link.five_prime_bp)
   }

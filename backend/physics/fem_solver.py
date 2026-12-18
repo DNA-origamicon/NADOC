@@ -51,6 +51,9 @@ from backend.core.constants import (
     SQUARE_TWIST_PER_BP_RAD,
 )
 from backend.core.geometry import _frame_from_helix_axis
+from backend.physics.fem_posed import (
+    PosedReference, default_prestress, relative_spring_block, requires_pose,
+)
 from backend.core.models import Design, Direction, LatticeType, StrandType
 from backend.core.sequences import domain_bp_range
 
@@ -286,6 +289,7 @@ class FEMMesh:
     elements: List[FEMElement] = field(default_factory=list)
     springs: List[FEMSpring] = field(default_factory=list)
     rigid_links: List[FEMRigidLink] = field(default_factory=list)
+    posed: Optional[PosedReference] = None
 
 
 # ── Mesh builder ──────────────────────────────────────────────────────────────
@@ -628,6 +632,8 @@ def build_fem_mesh(design: Design, material: str = "cando") -> FEMMesh:
     if snupi_ss:
         _add_snupi_ssdna_bridges(design, mesh, node_map)
 
+    if not snupi_ss and mesh.nodes and requires_pose(design):
+        mesh.posed = PosedReference(design, mesh, node_map)
     return mesh
 
 
@@ -1064,6 +1070,10 @@ def assemble_global_stiffness(
 
     # ── Crossover springs ─────────────────────────────────────────────────────
     for sp in mesh.springs:
+        if mesh.posed is not None and not sp.k_rot:
+            delta = mesh.nodes[sp.node_j].position - mesh.nodes[sp.node_i].position
+            add_block(sp.node_i, sp.node_j, relative_spring_block(delta, sp.k_trans))
+            continue
         diagonal = np.diag([sp.k_trans] * 3 + [sp.k_rot] * 3)
         add_block(
             sp.node_i,
@@ -1401,6 +1411,8 @@ def solve_prestress_shape(
     mgcl2_M: float = SNUPI_DEFAULT_MGCL2_M,
     corotational: bool = False,
     diagonal_material: bool = False,
+    use_prestress: bool = True,
+    rotations_out=None,
 ) -> np.ndarray:
     """Geometrically-nonlinear equilibrium shape under the loop/skip eigenstrain.
 
@@ -1442,17 +1454,32 @@ def solve_prestress_shape(
         )
     positions = [n.position.copy() for n in mesh.nodes]
     f_field = assemble_field_force(mesh, field)  # dead load: global, not reframed
+    if not use_prestress and not np.any(f_field):
+        return np.array(positions)
+    if rotations_out is not None:
+        from scipy.spatial.transform import Rotation
+        orientation = Rotation.identity(len(positions))
     for _ in range(n_steps):
         _reframe_elements(mesh, positions)
+        if mesh.posed is not None:
+            for link in mesh.rigid_links:
+                link.offset = positions[link.node_j] - positions[link.node_i]
         K, _ = assemble_global_stiffness(
             mesh, material=material, diagonal_material=diagonal_material
         )
-        f = (assemble_prestress_force(mesh, design) + f_field) / n_steps
+        f = ((assemble_prestress_force(mesh, design) if use_prestress else 0) + f_field) / n_steps
         K_free, f_free, free = apply_boundary_conditions(K, f, mesh, fixed_nodes)
         du = solve_equilibrium(K_free, f_free, K.shape[0], free)
+        if rotations_out is not None:
+            orientation = Rotation.from_rotvec(du.reshape(-1, 6)[:, 3:]) * orientation
         for i in range(len(positions)):
             positions[i] = positions[i] + du[6 * i : 6 * i + 3]
     # restore the mesh frames to the pristine (undeformed) geometry for callers.
+    if rotations_out is not None:
+        rotations_out[:] = orientation.as_rotvec()
+    if mesh.posed is not None:
+        for link in mesh.rigid_links:
+            link.offset = mesh.nodes[link.node_j].position - mesh.nodes[link.node_i].position
     _reframe_elements(mesh, [n.position for n in mesh.nodes])
     return np.array(positions)
 
@@ -2430,72 +2457,8 @@ def _tail_bead_entries(
     return entries
 
 
-def deformed_positions_with_axis(
-    design: "Design",
-    mesh: FEMMesh,
-    u: np.ndarray,
-    *,
-    tail_positions: Optional[np.ndarray] = None,
-    tail_nodes: Optional[List[dict]] = None,
-) -> Tuple[List[dict], List[dict]]:
-    """
-    Apply FEM displacements to the actual backbone bead positions from the
-    geometry layer and return ``(positions, axis)``: the per-nucleotide backbone
-    display list AND the per-bp helix-axis (centre) node list, both rigid-body
-    aligned to the displayed design frame with the SAME transform.
-
-    The FEM model tracks axis-level displacements only.  Each backbone bead
-    sits at HELIX_RADIUS from the axis in the radial direction.  The correct
-    deformed backbone position is therefore:
-
-        deformed_backbone = original_backbone + u_axis_node
-
-    i.e., a rigid translation of the bead by the same displacement that moved
-    its helix axis node.  This preserves the radial offset and keeps beads
-    visible at the correct distance from the axis.
-
-    COVERAGE / gap-fill: the FEM mesh nodes are the DUPLEX-CORE bp only.  ssDNA
-    scaffold ends and loop/skip inserted bases have no mesh node, so they carry no
-    FEM displacement of their own.  Emitting only the meshed beads strands those
-    nucleotides at their native positions while the duplex core swings to the
-    deformed shape — the connecting bonds then stretch across the gap (visible as
-    long straight lines off the ends of a bent bundle).  To keep every nucleotide
-    moving CONSISTENTLY, an uncovered nucleotide rides along with the nearest
-    FEM-covered bp in the SAME helix (nearest by bp index — the duplex bp it sits
-    next to).  This mirrors mrDNA's display reconstruction
-    (:func:`mrdna_runner._display_positions`).  Purely geometric, display-only.
-
-    FRAME ALIGNMENT: the FEM mesh is built on the STRAIGHT helix axes, so the FEM
-    shape (straight base + eigenstrain bend) lives in the straight frame.  But the
-    renderer draws the DISPLAYED geometry — ``nucleotide_positions`` with the design's
-    DeformationOps + cluster transforms applied (:func:`deformation.deformed_nucleotide_
-    positions`), which for a bent design is a very different pose.  Emitting the raw
-    straight-frame FEM shape makes the whole model JUMP frames when the display toggles
-    on.  So the FEM shape is rigid-body superimposed (Kabsch) onto the displayed geometry
-    over the shared beads — it overlays the design in place and shows the FEM's own
-    predicted curvature without a spurious translation/rotation, exactly as the mrDNA /
-    oxDNA overlays do.  Rigid alignment preserves every intrinsic quantity (bond lengths,
-    twist, curvature) — only the global pose changes.  Display-only; topology untouched.
-
-    FREE ssDNA TAILS (SS-4): overhang / toehold / dangling-scaffold-end beads carry no duplex
-    FEM node, so by default they are OMITTED (see the overhang comment below) and the renderer
-    keeps them at their rendered ball-joint pose.  When the Langevin engine has actually
-    SIMULATED them (``snupi_dynamics.simulate_equilibrium(tails=True)``), pass their bead
-    positions as ``tail_positions`` (T, 3) with the matching ``tail_nodes`` metadata (the
-    ``tail_nodes`` payload that call returns: helix_id / bp_index / direction / run /
-    index_in_run) and they are emitted at those positions instead — carried through the SAME
-    rigid alignment as the duplex core.  The Kabsch fit is still computed on the duplex core
-    ALONE: a tail is a floppy thermal coil sitting nowhere near its rendered pose, and letting
-    it into the fit is exactly the bug the VoltronCore DISPLAY fix had to undo.  A simulated
-    tail bead's position bears no relation to its rendered one (a coil ~2–5 nm across vs the
-    extended chain the renderer draws at the duplex rise) — that is the point, and nothing here
-    tries to reconcile them.
-
-    Returns a list of dicts covering EVERY nucleotide (incl. each loop-insert copy):
-    {helix_id, bp_index, direction, copy, backbone_position, nx, ny, nz, tx, ty, tz}
-    where (nx,ny,nz) is the wound base-normal (slab bnDir) and (tx,ty,tz) the wound
-    axis-tangent (slab tanDir) — so the renderer's base slabs follow the wound backbones.
-    """
+def _straight_core(design, mesh, u, helix_by_id):
+    """Wind conventional lattice designs around the displaced FEM axis."""
     from backend.core.geometry import nucleotide_positions
     from backend.core.deformation import deformed_nucleotide_positions
 
@@ -2504,7 +2467,6 @@ def deformed_positions_with_axis(
     # the DEFORMED axis (bend + global twist), instead of only translating it (which left beads
     # pointing in their straight-frame radial direction → visibly wrong on a curved bundle).
     node_anchors: Dict[str, list] = {}
-    helix_by_id = {h.id: h for h in design.helices}
     deformed_axis_pts = np.empty((len(mesh.nodes), 3), dtype=float)
     for idx, node in enumerate(mesh.nodes):
         disp = u[6 * idx : 6 * idx + 3]
@@ -2612,13 +2574,99 @@ def deformed_positions_with_axis(
             meta.append((*k, seen[k]))
             seen[k] += 1
 
+    return deformed_axis_pts, fem_pts, fem_nrm, fem_tan, meta, disp_pts
+
+
+def deformed_positions_with_axis(
+    design: "Design",
+    mesh: FEMMesh,
+    u: np.ndarray,
+    *,
+    tail_positions: Optional[np.ndarray] = None,
+    tail_nodes: Optional[List[dict]] = None,
+) -> Tuple[List[dict], List[dict]]:
+    """
+    Apply FEM displacements to the actual backbone bead positions from the
+    geometry layer and return ``(positions, axis)``: the per-nucleotide backbone
+    display list AND the per-bp helix-axis (centre) node list, both rigid-body
+    aligned to the displayed design frame with the SAME transform.
+
+    For posed meshes, transport the saved backbone offsets and orientations
+    with each axis node. Clamped results stay in lab coordinates. The following
+    straight-lattice reconstruction applies to the legacy mesh only.
+
+    The straight-lattice model tracks axis-level displacements only.  Each backbone bead
+    sits at HELIX_RADIUS from the axis in the radial direction.  The correct
+    deformed backbone position is therefore:
+
+        deformed_backbone = original_backbone + u_axis_node
+
+    i.e., a rigid translation of the bead by the same displacement that moved
+    its helix axis node.  This preserves the radial offset and keeps beads
+    visible at the correct distance from the axis.
+
+    COVERAGE / gap-fill: the FEM mesh nodes are the DUPLEX-CORE bp only.  ssDNA
+    scaffold ends and loop/skip inserted bases have no mesh node, so they carry no
+    FEM displacement of their own.  Emitting only the meshed beads strands those
+    nucleotides at their native positions while the duplex core swings to the
+    deformed shape — the connecting bonds then stretch across the gap (visible as
+    long straight lines off the ends of a bent bundle).  To keep every nucleotide
+    moving CONSISTENTLY, an uncovered nucleotide rides along with the nearest
+    FEM-covered bp in the SAME helix (nearest by bp index — the duplex bp it sits
+    next to).  This mirrors mrDNA's display reconstruction
+    (:func:`mrdna_runner._display_positions`).  Purely geometric, display-only.
+
+    FRAME ALIGNMENT: the FEM mesh is built on the STRAIGHT helix axes, so the FEM
+    shape (straight base + eigenstrain bend) lives in the straight frame.  But the
+    renderer draws the DISPLAYED geometry — ``nucleotide_positions`` with the design's
+    DeformationOps + cluster transforms applied (:func:`deformation.deformed_nucleotide_
+    positions`), which for a bent design is a very different pose.  Emitting the raw
+    straight-frame FEM shape makes the whole model JUMP frames when the display toggles
+    on.  So the FEM shape is rigid-body superimposed (Kabsch) onto the displayed geometry
+    over the shared beads — it overlays the design in place and shows the FEM's own
+    predicted curvature without a spurious translation/rotation, exactly as the mrDNA /
+    oxDNA overlays do.  Rigid alignment preserves every intrinsic quantity (bond lengths,
+    twist, curvature) — only the global pose changes.  Display-only; topology untouched.
+
+    FREE ssDNA TAILS (SS-4): overhang / toehold / dangling-scaffold-end beads carry no duplex
+    FEM node, so by default they are OMITTED (see the overhang comment below) and the renderer
+    keeps them at their rendered ball-joint pose.  When the Langevin engine has actually
+    SIMULATED them (``snupi_dynamics.simulate_equilibrium(tails=True)``), pass their bead
+    positions as ``tail_positions`` (T, 3) with the matching ``tail_nodes`` metadata (the
+    ``tail_nodes`` payload that call returns: helix_id / bp_index / direction / run /
+    index_in_run) and they are emitted at those positions instead — carried through the SAME
+    rigid alignment as the duplex core.  The Kabsch fit is still computed on the duplex core
+    ALONE: a tail is a floppy thermal coil sitting nowhere near its rendered pose, and letting
+    it into the fit is exactly the bug the VoltronCore DISPLAY fix had to undo.  A simulated
+    tail bead's position bears no relation to its rendered one (a coil ~2–5 nm across vs the
+    extended chain the renderer draws at the duplex rise) — that is the point, and nothing here
+    tries to reconcile them.
+
+    Returns a list of dicts covering EVERY nucleotide (incl. each loop-insert copy):
+    {helix_id, bp_index, direction, copy, backbone_position, nx, ny, nz, tx, ty, tz}
+    where (nx,ny,nz) is the wound base-normal (slab bnDir) and (tx,ty,tz) the wound
+    axis-tangent (slab tanDir) — so the renderer's base slabs follow the wound backbones.
+    """
+    from backend.core.deformation import deformed_nucleotide_positions
+
+    helix_by_id = {h.id: h for h in design.helices}
+    if mesh.posed is None:
+        deformed_axis_pts, fem_pts, fem_nrm, fem_tan, meta, disp_pts = _straight_core(
+            design, mesh, u, helix_by_id
+        )
+    else:
+        deformed_axis_pts, fem_pts, fem_nrm, fem_tan = mesh.posed.frame(u)
+        meta, disp_pts = mesh.posed.keys, mesh.posed.target
     fem_arr = np.asarray(fem_pts)
-    cs, cd, R = _kabsch_transform(fem_arr, np.asarray(disp_pts))
+    if mesh.posed is not None and mesh.posed.anchored:
+        cs, cd, R = np.zeros(3), np.zeros(3), np.eye(3)
+    else:
+        cs, cd, R = _kabsch_transform(fem_arr, np.asarray(disp_pts))
     aligned = _apply_transform(fem_arr, cs, cd, R)
     # Rotate the direction vectors by the SAME Kabsch rotation (translation-free) so the slab
     # frame stays consistent with the aligned backbones.
-    nrm_aligned = np.asarray(fem_nrm) @ R.T if fem_nrm else np.zeros((0, 3))
-    tan_aligned = np.asarray(fem_tan) @ R.T if fem_tan else np.zeros((0, 3))
+    nrm_aligned = np.asarray(fem_nrm) @ R.T if len(fem_nrm) else np.zeros((0, 3))
+    tan_aligned = np.asarray(fem_tan) @ R.T if len(fem_tan) else np.zeros((0, 3))
     positions = [
         {
             "helix_id": m[0],
@@ -3059,7 +3107,8 @@ def predict_shape(
     nonlinear: bool = True,
     n_steps: int = 20,
     with_rmsf: bool = True,
-    with_thermal_fluctuations: bool = True,
+    with_thermal_fluctuations: Optional[bool] = None,
+    use_prestress: Optional[bool] = None,
     anchors: Optional[List[dict]] = None,
     field: Optional[dict] = None,
     material: str = "cando",
@@ -3075,6 +3124,11 @@ def predict_shape(
     progress_cb=None,
 ) -> dict:
     """Predict the CanDo-style equilibrium shape + flexibility of ``design`` (Physical layer).
+
+    For CanDo, use_prestress=False measures response about the saved reference
+    without internal register or mark loads. Automatic selects that reference
+    for unstapled shaped parts without loop/skip marks. RMSF remains free-free.
+    By default the thermal sample is generated only for prestress predictions.
 
     The single entry point for the in-app "Predict shape (FEM)" feature. **Defaults to the
     geometrically-NONLINEAR corotational solve** (``nonlinear=True``): validated against the
@@ -3167,6 +3221,13 @@ def predict_shape(
 
     fixed_nodes, anchor_keys = resolve_anchor_nodes(design, mesh, anchors)
 
+    if use_prestress is None:
+        use_prestress = material != "cando" or default_prestress(design)
+    if with_thermal_fluctuations is None:
+        with_thermal_fluctuations = use_prestress
+    if mesh.posed is not None:
+        mesh.posed.anchored = bool(anchor_keys)
+
     # Robustness for disconnected / ssDNA-connected designs: pin one node in EVERY connected
     # component so no free-floating body drifts and explodes under the nonlinear ES solve, and
     # count the components so the free-free NMA drops the right number of rigid modes (6 per
@@ -3176,7 +3237,9 @@ def predict_shape(
 
     if progress_cb:
         progress_cb("solve", 0.05, "Solve elastic deformation")
-    if nonlinear:
+    u = np.zeros(6 * len(mesh.nodes), dtype=float)
+    has_load = use_prestress or np.any(assemble_field_force(mesh, field))
+    if nonlinear and has_load:
         # SHAPE solve uses the DIAGONAL SNUPI material (anisotropic rigidities, twist–stretch and other
         # off-diagonal couplings dropped). The couplings drive the equilibrium shape unphysically when
         # fed by the isotropic-stiffness eigenstrain FORCE — they over-rotate large twisted bundles
@@ -3192,13 +3255,16 @@ def predict_shape(
             mgcl2_M=mgcl2_M,
             corotational=corotational,
             diagonal_material=(material == "snupi"),
+            use_prestress=use_prestress,
+            rotations_out=u.reshape(-1, 6)[:, 3:] if mesh.posed is not None else None,
         )
-        u = np.zeros(6 * len(mesh.nodes), dtype=float)
         for i in range(len(mesh.nodes)):
             u[6 * i : 6 * i + 3] = positions[i] - mesh.nodes[i].position
-    else:
+    elif has_load:
         K, _ = assemble_global_stiffness(mesh, material=material)
-        f = assemble_prestress_force(mesh, design) + assemble_field_force(mesh, field)
+        f = assemble_field_force(mesh, field)
+        if use_prestress:
+            f += assemble_prestress_force(mesh, design)
         K_free, f_free, free = apply_boundary_conditions(K, f, mesh, fixed_nodes)
         u = solve_equilibrium(K_free, f_free, K.shape[0], free)
 
@@ -3209,6 +3275,7 @@ def predict_shape(
         progress_cb("solve", 1.0, "Elastic deformation solved")
     out: dict = {
         "solver": "nonlinear" if nonlinear else "linear",
+        "use_prestress": use_prestress,
         "positions": positions,
         "axis": axis,  # per-bp helix-CENTRE nodes for the CanDo-style cylinder rep
         "anchor_keys": [[hid, bp] for (hid, bp) in anchor_keys],

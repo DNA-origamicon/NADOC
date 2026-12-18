@@ -175,6 +175,13 @@ def _join_faces(design, posed, body, p, q, seed):
     moving_ids = set(clusters[q['cluster_id']].helix_ids)
     options = [_options(posed, a, b, body, geo, slots) for a, b in pairs]
     queue, seen, proposals, seam_cache = [], set(), {}, {}
+    # With a stationary, unedited pair, pre-existing joints to third
+    # clusters are unchanged. Check the two faces against each other and
+    # still screen every new connector against the entire design below.
+    face_ids = moving_ids | set(clusters[p['cluster_id']].helix_ids)
+    stationary = posed is design and body.max_trim_bp == body.max_extend_bp == 0
+    face_beads = [b for b in beads if b[0][0] in face_ids] if stationary else None
+
     def push(indices):
         chosen, canonical = [], []
         for i, (j, scaf_min, staple_min) in enumerate(indices):
@@ -221,7 +228,7 @@ def _join_faces(design, posed, body, p, q, seed):
                 bridges.append({**bridge, 'helix_id': f'join_{seed}:face-seam:{digest}', 'strand_kind': kind})
         try:
             adjusted = _posed_beads(result, beads, geo)
-            clearance = _face_clearance(adjusted, moving_ids, bridges)
+            clearance = _face_clearance(face_beads if stationary else adjusted, moving_ids, bridges)
             connector_clearance = _connector_clearance(bridges, adjusted)
             for scaffold in (True, False):
                 result = realize_join_constraints(result, constraint_ids=set(),

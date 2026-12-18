@@ -1,8 +1,8 @@
+import { mergedRows } from '../viewer/geometry_merge.js'
 import { Vector3 } from 'three'
 import { setNativePoseMap } from '../viewer/native_placement.js'
 
-// Only the revision-checked native attachment response can describe a complete
-// carrier replacement. Other edits, stale caches and partial receipts rebuild.
+// Attachment updates also have a dedicated revision-checked receipt.
 function attachmentDelta(state, previousState) {
   const update = state?.nativeAttachmentUpdate
   if (!update || !previousState
@@ -63,11 +63,14 @@ export function createStraightPoseCache({ baseVectors = false } = {}) {
     get axes() { return axes },
     updateGeometry(geometry, { state, previousState, force = false } = {}) {
       if (!force && geometry === sourceGeometry) return
-      const delta = attachmentDelta(state, previousState)
-      if (delta && sourceGeometry === delta.update.sourceStraightGeometry
-          && Array.isArray(sourceGeometry) && geometry === delta.update.straightGeometry) {
+      const attachment = attachmentDelta(state, previousState)
+      const delta = !force && mergedRows(sourceGeometry, geometry) ||
+        (attachment && sourceGeometry === attachment.update.sourceStraightGeometry
+          && Array.isArray(sourceGeometry) && geometry === attachment.update.straightGeometry
+          ? { changed: attachment.changed, rows: attachment.update.straightNucleotides } : null)
+      if (delta) {
         // Build and validate all replacements before altering the live maps.
-        const replacements = nucleotideMaps(delta.update.straightNucleotides, baseVectors)
+        const replacements = nucleotideMaps(delta.rows, baseVectors)
         for (const id of delta.changed) {
           for (const key of maps.helixKeys.get(id) ?? []) {
             maps.positions.delete(key); maps.normals.delete(key); maps.bases.delete(key)

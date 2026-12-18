@@ -2,7 +2,7 @@
  * Assign Scaffold Sequence modal — extracted from main.js (stateful factory).
  *
  * Owns the lazy createModal-based dialog for assigning a reference (M13mp18 /
- * p7560 / p8064) or custom scaffold sequence. The pure cores (`ascWarningText`,
+ * p7560 / p8064), random or custom scaffold sequence. The pure cores (`ascWarningText`,
  * `countScaffoldNt`) live in scene/scaffold_assign.js and are unit-tested there.
  *
  * Opened two ways: the Sequencing menu item (wired here) and the scaffold

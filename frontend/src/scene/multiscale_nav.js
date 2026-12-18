@@ -61,11 +61,8 @@ export function distanceToSegmentSq(
 /**
  * Flatten a design's helix axes into a Float64Array of [ax,ay,az, bx,by,bz, …].
  *
- * This reads the *geometric* layer (helix axis endpoints derived from topology)
- * — it never writes it, and the camera never writes back anywhere. A design
- * relaxed into a curved shape will have straight axis segments here, so the
- * nav scale is approximate for heavily bent structures; that is fine, it only
- * sets a navigation speed.
+ * navigationDesign supplies visible, posed axis intervals when geometry is
+ * available. During startup the design's construction endpoints are sufficient.
  */
 export function axisSegments(design) {
   const helices = design?.helices

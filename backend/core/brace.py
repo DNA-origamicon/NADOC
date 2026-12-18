@@ -39,7 +39,7 @@ class BraceSite(BaseModel):
         default=0.0, allow_inf_nan=False, ge=-180, le=180, exclude_if=lambda v: v == 0
     )
     quarter_turns: StrictInt | None = Field(default=None, ge=0, le=3)
-    corner_depth: int | float | None = Field(default=None, ge=0.5, multiple_of=0.5)
+    corner_depth: int | float | None = Field(default=None, ge=0, multiple_of=0.5)
 
 
 class BraceRequest(BaseModel):

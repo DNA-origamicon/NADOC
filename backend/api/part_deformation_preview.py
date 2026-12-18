@@ -65,7 +65,7 @@ PREFIX_KINDS = EXTRUSIONS | ROUTING | ORGANIZATION_KINDS | TRANSFORMS | EXTRA_BA
 # autorefinement and other numerical or scientific families stay excluded; parts
 # containing them use the legacy editor.
 ORDINARY_UNESTIMATED = frozenset({
-    "assign-scaffold-sequence", "assign-staple-sequences", "auto-break", "auto-merge",
+    "assign-scaffold-sequence", "assign-staple-sequences", "assign-unpaired-t", "auto-break", "auto-merge",
     "auto-scaffold-bounded-section", "auto-scaffold-connectivity-section", "auto-scaffold-matched",
     "auto-scaffold-seamed", "auto-scaffold-seamless", "auto-scaffold-sections", "full-autostaple",
     "route-for-polymerization",

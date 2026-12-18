@@ -34,7 +34,7 @@ def _ports(host, moving, depth, span, sign, shift):
             right[i - span + depth, w] = s
         else:
             core[i, w] = s
-    if not left or left.keys() != right.keys():
+    if (depth and not left) or left.keys() != right.keys():
         return
     pairs, conflicts = [], []
     for side, flank in [(1, left), (-1, right)]:
@@ -110,7 +110,7 @@ def section_options(
         frame = sxy @ rotation.T
         radius = max(frame @ lateral)
         span = round(2 * max(frame @ z)) + 1
-        if span < 2 * depth or (full_depth and span != 2 * depth):
+        if span < 2 * depth or (full_depth and depth and span != 2 * depth):
             continue
         moving = {
             (round(q @ z + (span - 1) / 2), round(q @ lateral + radius)): h

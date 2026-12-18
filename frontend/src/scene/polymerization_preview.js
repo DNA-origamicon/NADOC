@@ -8,8 +8,25 @@ const key = n => `${n.helix_id}:${n.bp_index}:${n.direction}`
 /** Only periodic connections have continuation previews, never ordinary free ends. */
 export function polymerizationPreviewEnds(design, entries, slabs = []) {
   if (!design?.forced_ligations?.some(seam => seam.is_periodic_seam)) return []
-  const beads = new Map(entries.map(e => [key(e.nuc), e]))
-  const plates = new Map(slabs.map(e => [key(e.nuc), e]))
+  // Only seam endpoints and their immediate neighbours can be used.
+  const sites = new Map()
+  for (const seam of design.forced_ligations) {
+    if (!seam.is_periodic_seam) continue
+    for (const side of ['three_prime', 'five_prime']) {
+      const id = seam[side + '_helix_id'], bp = seam[side + '_bp']
+      if (!sites.has(id)) sites.set(id, new Set())
+      sites.get(id).add(bp - 1).add(bp).add(bp + 1)
+    }
+  }
+  function index(source) {
+    const result = new Map()
+    for (const entry of source) {
+      const n = entry.nuc
+      if (sites.get(n.helix_id)?.has(n.bp_index)) result.set(key(n), entry)
+    }
+    return result
+  }
+  const beads = index(entries), plates = index(slabs)
   const ends = [], seen = new Set()
   for (const seam of design?.forced_ligations ?? []) {
     if (!seam.is_periodic_seam) continue

@@ -2068,8 +2068,9 @@ def make_nick(
             existing_design, strand, left_domains, right_domains))
 
     # ── Build new strands ──────────────────────────────────────────────────
-    new_strand_left = strand.model_copy(deep=True)
-    new_strand_left.domains = left_domains
+    # The retained domains already share their immutable input records.
+    # Avoid deep-copying the entire chain just to discard that copy.
+    new_strand_left = strand.model_copy(update={"domains": left_domains})
 
     right_id = f"{strand.id}_{helix_id}_{bp_index}_r"
     new_strand_right = Strand(
@@ -2612,21 +2613,29 @@ def ligate_crossover_chains(design: Design, *, max_length: int | None = None) ->
             chains.append(chain)
 
     # ── 4. Ligate each multi-fragment chain ───────────────────────────────
+    # Keep insertion order while removing tails. Only the two participants
+    # change, and _ligate carries extension and overhang ownership forward.
+    remaining = {s.id: s for s in design.strands}
     result = design
     for chain in chains:
         if len(chain) <= 1:
             continue
         head_id = chain[0]
         for i in range(1, len(chain)):
-            head = next(s for s in result.strands if s.id == head_id)
-            tail = next(s for s in result.strands if s.id == chain[i])
+            head = remaining[head_id]
+            tail = remaining[chain[i]]
             if max_length is not None:
                 head_nt = sum(abs(d.end_bp - d.start_bp) + 1 for d in head.domains)
                 tail_nt = sum(abs(d.end_bp - d.start_bp) + 1 for d in tail.domains)
                 if head_nt + tail_nt > max_length:
                     continue
-            result = _ligate(result, head, tail)
+            pair = result.model_copy(update={"strands": [head, tail]})
+            result = _ligate(pair, head, tail)
+            remaining[head_id] = result.strands[0]
+            del remaining[tail.id]
 
+    if result is not design:
+        result = result.model_copy(update={"strands": list(remaining.values())})
     return result
 
 
@@ -2818,7 +2827,7 @@ def compute_nick_plan(
 
 def nick_all_major_ticks(
     design: Design, skip_strand_ids: frozenset[str] = frozenset(), *,
-    experimental=None, avoid_single_base_staples: bool = False,
+    experimental=None, avoid_single_base_staples: bool = False, blocked_boundaries=frozenset(),
 ) -> Design:
     """Nick every non-scaffold strand at *all* major tick marks (co-linear only).
 
@@ -2850,14 +2859,19 @@ def nick_all_major_ticks(
         xover_bps.add((xo.half_a.helix_id, xo.half_a.index))
         xover_bps.add((xo.half_b.helix_id, xo.half_b.index))
 
+    # Each tick belongs to its precursor. Keep the full helix and
+    # attachment context, but split only that precursor's fragments.
+    fragments = []
     result = design
     for strand in design.strands:
         if (
             strand.strand_type in (StrandType.SCAFFOLD, StrandType.LINKER)
             or strand.is_reference
         ):
+            fragments.append(strand)
             continue
         if strand.id in skip_strand_ids:
+            fragments.append(strand)
             continue
         positions = _strand_nucleotide_positions(strand)
         total = len(positions)
@@ -2876,6 +2890,8 @@ def nick_all_major_ticks(
             h_cur, bp, d = positions[i]
             tick_bp = (bp + 1) if d == Direction.FORWARD else bp
             if (tick_bp % period) not in tick_set:
+                continue
+            if blocked_boundaries and (h_cur, tick_bp - 1, d.value) in blocked_boundaries:
                 continue
             if not retain_boundary(tick_bp - 1, experimental, helix_ids=(h_cur,)):
                 continue
@@ -2905,6 +2921,10 @@ def nick_all_major_ticks(
                 last_cut = prefix[i]
             nick_indices = retained
 
+        if not nick_indices:
+            fragments.append(strand)
+            continue
+        result = result.model_copy(update={"strands": [strand]})
         for idx in reversed(nick_indices):
             h, bp, d = positions[idx]
             try:
@@ -2912,6 +2932,9 @@ def nick_all_major_ticks(
             except ValueError:
                 pass
 
+        fragments.extend(result.strands)
+    if result is not design:
+        result = result.model_copy(update={"strands": fragments})
     return result
 
 

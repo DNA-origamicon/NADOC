@@ -211,3 +211,35 @@ def test_maximum_validation_and_protected_failure_is_atomic():
         assert allowed.extensions == before.extensions
         assert next(s for s in allowed.strands if s.id == staple.id).domains == staple.domains
         assert audit(allowed)['status'] == 'verified'
+
+
+def test_tick_aligned_pass_reuses_ranges_and_matches_uncached_validation(monkeypatch):
+    """A site scan must not rebuild all strand ranges for each candidate."""
+    from backend.core import crossover_positions as positions
+
+    with hb.scratch_session():
+        hb.create_bundle(HC6, 336, lattice=LatticeType.HONEYCOMB)
+        hb.auto_scaffold()
+        build = positions.build_strand_ranges
+        validate = positions.validate_crossover
+        builds = checks = 0
+
+        def counted(design):
+            nonlocal builds
+            builds += 1
+            return build(design)
+
+        def compare(design, a, b, **indexes):
+            nonlocal checks
+            result = validate(design, a, b, **indexes)
+            if indexes:
+                checks += 1
+                assert result == validate(design, a, b)
+            return result
+
+        monkeypatch.setattr(positions, "build_strand_ranges", counted)
+        monkeypatch.setattr(positions, "validate_crossover", compare)
+        routed = hb.full_autostaple()
+        assert sites(routed)
+        assert checks > 40
+        assert builds < 12

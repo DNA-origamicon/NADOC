@@ -64,6 +64,10 @@ def replacement_geometry(before, after, report, *, full_feature_log=True):
     from backend.api.crud import _design_response
     from backend.api.doc_context import should_skip_geometry
     from backend.core.design_geometry import _compact_geometry_from_nucleotides, _positions_by_helix
+    from backend.api.mark_geometry import mark_geometry
+    marks = mark_geometry(before, after)
+    if marks is not None:
+        return {**_design_response(after, report, full_feature_log=full_feature_log), **marks}
     impact = geometry_impact(before, after)
     if impact is None:
         return None

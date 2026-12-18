@@ -85,3 +85,28 @@ describe('hidden content navigation', () => {
     expect(navigationDesign(next).helices).toEqual([])
   })
 })
+
+it('tracks curved axes, hidden runs, straight view and replacement geometry', () => {
+  const samples = [[-7, 0, 0], [0, 7, 0], [7, 0, 0]]
+  const state = {
+    currentDesign: { helices: [{ id: 'rim', bp_start: 10, length_bp: 15 }] },
+    currentGeometry: Array.from({ length: 15 }, (_, i) => ({
+      helix_id: 'rim', direction: 'FORWARD', bp_index: i + 10,
+    })),
+    currentHelixAxes: { rim: { samples, segments: [
+      { bp_lo: 10, bp_hi: 24, start: samples[0], end: samples[2] },
+    ] } },
+    straightHelixAxes: { rim: { start: [0, 0, 0], end: [0, 0, 15] } },
+  }
+  const bent = navigationDesign(state)
+  expect(navigationDesign(state)).toBe(bent)
+  expect(bent.helices).toHaveLength(2)
+  expect(bent.helices[0].axis_end).toEqual({ x: 0, y: 7, z: 0 })
+  const hidden = new Set(['rim:16:FORWARD', 'rim:17:FORWARD'])
+  const trimmed = navigationDesign(state, hidden)
+  expect(trimmed.helices[0].axis_end.y).toBe(6)
+  expect(trimmed.helices[1].axis_start.x).toBeGreaterThan(0)
+  expect(navigationDesign({ ...state, deformVisuActive: false }).helices[0].axis_end.z).toBe(15)
+  state.currentHelixAxes = { rim: { start: [90, 0, 0], end: [90, 0, 15] } }
+  expect(navigationDesign(state).helices[0].axis_start.x).toBe(90)
+})

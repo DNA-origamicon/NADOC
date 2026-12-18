@@ -757,6 +757,9 @@ def _execute_candidate(kind, design, params, *, expensive):
         updated, report = build(kind, design, params)
     elif kind in {"sweep", "revolute"}:
         updated = replay_snapshot(kind, design, {k: v for k, v in params.items() if k != "_proof_version"})
+        if kind == "revolute":
+            from backend.core.revolute import revolute_mutation_report
+            report = revolute_mutation_report(design, updated)
     elif kind == "bundle-create":
         from backend.core.part_history_proof import ProofBudgetExceeded
         cells = params.get("cells", [])

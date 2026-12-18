@@ -120,8 +120,10 @@ Synthetic linker/overhang paths have their own explicit attachment model.
         return _covered(key, index)
 
     def continuous(a, b):
+        if (a, b) in continuations:
+            return covered(a) and covered(b)
         if a[0] != b[0]:
-            return (a, b) in continuations and covered(a) and covered(b)
+            return False
         if a[2] != b[2]:
             return False
         step = 1 if a[2] == "FORWARD" else -1

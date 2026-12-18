@@ -150,6 +150,9 @@ def _domain_nt_count(domain, ls_map: dict[tuple[str, int], int]) -> int:
 
     Skips (delta=-1) contribute 0 nt; loops (delta=+1) contribute 2 nt.
     """
+    if not ls_map and not getattr(ls_map, "unpaired", None):
+        step = 1 if domain.direction == Direction.FORWARD else -1
+        return max(0, (domain.end_bp - domain.start_bp) * step + 1)
     total = 0
     for bp in domain_bp_range(domain):
         delta = ls_map.get((domain.helix_id, bp, domain.direction), ls_map.get((domain.helix_id, bp), 0))

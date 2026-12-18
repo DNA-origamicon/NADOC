@@ -28,20 +28,20 @@ export function decodeNativeGeometryBinary(buffer, { maxElements = MAX_DECODED_E
     if (!integer(count) || count > maxElements - allocated) invalid('decoded element budget exceeded')
     allocated += count
   }
-  const decodeObject = (value, depth) => {
+  const decodeObject = (value, depth, field) => {
     const entries = Object.entries(value)
     claim(entries.length)
-    return Object.fromEntries(entries.map(([k, v]) => [k, decode(v, depth + 1)]))
+    return Object.fromEntries(entries.map(([k, v]) => [k, decode(v, depth + 1, field === 'pose_rows' && k === 'values' ? true : k)]))
   }
   const slots = value => value && typeof value === 'object'
     ? Object.values(value).reduce((n, item) => n + 1 + slots(item), 0) : 0
   const clone = value => Array.isArray(value) ? value.map(clone)
     : value && typeof value === 'object' ? Object.fromEntries(Object.entries(value).map(([k, v]) => [k, clone(v)])) : value
-  function decode(value, depth = 0) {
+  function decode(value, depth = 0, field = null) {
     if (depth > 256) invalid('nesting depth')
     if (Array.isArray(value)) { claim(value.length); return value.map(item => decode(item, depth + 1)) }
     if (!value || typeof value !== 'object') return value
-    if (!Object.hasOwn(value, '$nadoc')) return decodeObject(value, depth)
+    if (!Object.hasOwn(value, '$nadoc')) return decodeObject(value, depth, field)
     if (value.$nadoc === 'literal') {
       if (!value.value || Array.isArray(value.value) || typeof value.value !== 'object') invalid('literal')
       return decodeObject(value.value, depth)
@@ -69,6 +69,27 @@ export function decodeNativeGeometryBinary(buffer, { maxElements = MAX_DECODED_E
         || !Array.isArray(table) || table.some(v => v !== null && typeof v !== 'string'))) invalid('dictionary')
     if (boolean && value.dtype !== 'u1') invalid('boolean dtype')
     const typed = littleEndian ? new Type(buffer, dataStart + offset, count) : null
+    if (field === true && typed && value.dtype === 'f8' && shape.length === 1) {
+      for (const component of typed) if (!Number.isFinite(component)) invalid('non-finite number')
+      return typed
+    }
+    // The two poses can contain over a million independent vector rows.
+    // Decode them directly into packed numeric arrays without recursive
+    // dispatch for each component. Keep all shape, budget and finite checks.
+    if (typed && value.dtype === 'f8' && shape.length === 2 && (shape[1] === 3 || shape[1] === 4)) {
+      const rows = new Array(shape[0]), width = shape[1]
+      for (let i = 0, j = 0; i < rows.length; i++, j += width) {
+        const x = typed[j], y = typed[j + 1], z = typed[j + 2]
+        if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z)) invalid('non-finite number')
+        if (width === 3) rows[i] = [x, y, z]
+        else {
+          const w = typed[j + 3]
+          if (!Number.isFinite(w)) invalid('non-finite number')
+          rows[i] = [x, y, z, w]
+        }
+      }
+      return rows
+    }
     const view = typed ? null : new DataView(buffer, dataStart + offset, nbytes)
     let cursor = 0
     const next = () => {

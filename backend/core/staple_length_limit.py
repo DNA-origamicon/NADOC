@@ -9,6 +9,10 @@ def staple_lengths(design):
     extensions = {}
     for ext in design.extensions:
         extensions[ext.strand_id] = extensions.get(ext.strand_id, 0) + len(ext.sequence or '')
+    # Ordinary crossovers contribute no bases. Filter once per report instead
+    # of visiting thousands of empty records again for every short staple.
+    crossovers = [x for x in design.crossovers if x.extra_bases]
+    ligations = [f for f in design.forced_ligations if f.extra_bases]
     lengths = {}
     special = set(extensions)
     for s in design.strands:
@@ -16,11 +20,11 @@ def staple_lengths(design):
             continue
         ends = {(d.helix_id, bp, d.direction) for d in s.domains for bp in (d.start_bp, d.end_bp)}
         inserts = 0
-        for x in design.crossovers:
-            if x.extra_bases and all((h.helix_id, h.index, h.strand) in ends for h in (x.half_a, x.half_b)):
+        for x in crossovers:
+            if all((h.helix_id, h.index, h.strand) in ends for h in (x.half_a, x.half_b)):
                 inserts += len(x.extra_bases)
-        for f in design.forced_ligations:
-            if f.extra_bases and (f.three_prime_helix_id, f.three_prime_bp, f.three_prime_direction) in ends:
+        for f in ligations:
+            if (f.three_prime_helix_id, f.three_prime_bp, f.three_prime_direction) in ends:
                 inserts += len(f.extra_bases)
         if inserts:
             special.add(s.id)

@@ -12,10 +12,10 @@ function layers(axes, direction) {
 
 // Discrete columns move along the original face. The settled continuous
 // registration moves in the rotated lateral direction, already in nm.
-export function joinPivot(host, side, bp, shift = 0, azimuth = 0, offsetNm = 0) {
+export function joinPivot(host, side, bp, shift = 0, azimuth = 0, offsetNm = 0, stationNm = 0) {
   const { axis, rise } = host.display_frame
   const u = vec(axis)
-  const pivot = vec(side.center).addScaledVector(u, rise * (bp - (host.min_bp + host.max_bp) / 2))
+  const pivot = vec(side.center).addScaledVector(u, rise * (bp - (host.min_bp + host.max_bp) / 2) + stationNm)
   if (shift || offsetNm) {
     const lateral = vec(side.normal).cross(u)
     pivot.addScaledVector(lateral, (host.lattice_type === 'HONEYCOMB' ? 1 : 2.25) * shift)

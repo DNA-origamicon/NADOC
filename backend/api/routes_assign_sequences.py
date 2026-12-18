@@ -1,10 +1,11 @@
 """
 API layer — scaffold/staple *sequence-assignment* endpoints (extracted from crud.py).
 
-This module hosts the three one-click sequence-assignment commands:
+This module hosts the one-click sequence-assignment commands:
 
-  POST /design/assign-scaffold-sequence  — assign M13/p7560/p8064 (or custom) to a scaffold strand
+  POST /design/assign-scaffold-sequence  — assign a reference, random or custom sequence to a scaffold strand
   POST /design/assign-staple-sequences   — Watson-Crick complement every staple base
+  POST /design/assign-unpaired-t         — assign thymine to single-stranded DNA
   POST /design/full-autostaple           — assign + place crossovers + break/merge + re-derive seqs
 
 One reason to change: how NADOC assigns nucleotide sequences to strands. These
@@ -33,6 +34,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field, field_validator, model_validator
 
 from backend.api import state as design_state
+from backend.api.sequence_selection import SequenceSelection, selection_context
 from backend.core.experimental_autostaple import ExperimentalAutostaple
 
 # Shared response helpers (100+ crud.py callers) + the cross-region crossover
@@ -90,6 +92,7 @@ class _RegionInterval(BaseModel):
 
 
 class _FullAutostapleBody(BaseModel):
+    revolute_seam: bool = False
     max_staple_length: int | None = Field(default=None, ge=21, le=300, strict=True)
     experimental: ExperimentalAutostaple | None = None
     # Recorded routing semantics; missing historical params replay as False.
@@ -107,6 +110,8 @@ class _FullAutostapleBody(BaseModel):
 def autostaple_params(body: "_FullAutostapleBody") -> dict:
     """Record routing semantics; omit the region for whole-structure runs."""
     params = body.model_dump()
+    if not body.revolute_seam:
+        params.pop("revolute_seam")
     # Older commands replay the routing policy they originally executed.
     params["avoid_single_base_staples"] = True
     if body.max_staple_length is None:
@@ -125,7 +130,7 @@ def assign_scaffold_sequence_endpoint(
     """Assign a scaffold sequence to a scaffold strand.
 
     Body fields:
-    - ``scaffold_name``: one of "M13mp18", "p7560", "p8064", "custom" (default: M13mp18).
+    - ``scaffold_name``: one of "M13mp18", "p7560", "p8064", "random", "custom" (default: M13mp18).
     - ``custom_sequence``: ATGC bases (case-insensitive, whitespace ignored); overrides scaffold_name.
     - ``strand_id``: target a specific scaffold strand (for multi-scaffold designs).
     - ``cluster_id``: assign independently to whole scaffolds contained in a cluster; exclusive with strand_id.
@@ -135,16 +140,22 @@ def assign_scaffold_sequence_endpoint(
     from backend.core.scaffold_sequence_scope import assign_scoped_sequence
     from fastapi import HTTPException
 
+    params = body.model_dump()
+    if body.scaffold_name == "random" and not body.custom_sequence:
+        # Only a new assignment draws entropy. Replay consumes the recorded seed.
+        from secrets import token_hex
+        params["random_seed"] = token_hex(16)
+
     def _run(design):
         _run.before = design
-        updated, _run.info = assign_scoped_sequence(design, body.model_dump())
+        updated, _run.info = assign_scoped_sequence(design, params)
         return updated
 
     try:
         updated, report, _entry = design_state.mutate_with_feature_log(
             op_kind="assign-scaffold-sequence",
-            label="Assign scaffold sequence",
-            params=body.model_dump(),
+            label="Assign random scaffold sequence" if "random_seed" in params else "Assign scaffold sequence",
+            params=params,
             fn=_run,
         )
     except ValueError as exc:
@@ -155,6 +166,14 @@ def assign_scaffold_sequence_endpoint(
     if only_strand_sequences_changed(_run.before, updated):
         resp.update(geometry_unchanged=True, sequence_changed=True)
     return resp
+
+
+@router.post("/design/sequence-selection")
+def sequence_selection_context(body: SequenceSelection):
+    try:
+        return selection_context(design_state.get_or_404(), body)
+    except ValueError as exc:
+        return {"disabled": True, "reason": str(exc)}
 
 
 @router.get("/design/strand/{strand_id}/sequence-context", status_code=200)
@@ -282,15 +301,14 @@ def _locked_and_overhang_staple_ids(design: Design) -> tuple[set[str], set[str]]
 
 
 def _linearize_staple_precursors(
-    design: Design, keep_strand_ids: frozenset[str] = frozenset()
+    design: Design, keep_strand_ids: frozenset[str] = frozenset(), *, release=frozenset(), ports=None
 ) -> tuple[Design, dict]:
     """Drop *auto* staple crossovers and split free staples into single-domain
     precursors, leaving user-issued connections intact.
 
-    Manual crossovers are kept (auto crossovers are dropped and re-placed). Locked
-    staples (touching a manual crossover / forced ligation) and overhang staples
-    are preserved whole and excluded from the rebuild; the auto stages downstream
-    route around them.
+    Manual crossovers are kept. Forced ligation carriers stay intact unless
+    explicitly released with their directed port boundaries for reconnection.
+    Overhang strands are preserved whole.
 
     ``keep_strand_ids`` (region autostaple) are preserved whole as well, together
     with every crossover that belongs to one of them.
@@ -324,7 +342,7 @@ def _linearize_staple_precursors(
     ]
 
     locked_ids, overhang_ids = _locked_and_overhang_staple_ids(design)
-    preserve_ids = locked_ids | overhang_ids | set(keep_strand_ids)
+    preserve_ids = (locked_ids - release) | overhang_ids | set(keep_strand_ids)
 
     preserved_strands: list[Strand] = []
     staple_domains: dict[tuple[str, Direction], list[Domain]] = {}
@@ -356,6 +374,16 @@ def _linearize_staple_precursors(
                 merged.append((lo, hi))
             else:
                 merged[-1] = (merged[-1][0], max(merged[-1][1], hi))
+        if ports:
+            cuts = sorted(ports.get((helix_id, direction.value), ()))
+            spans = []
+            for lo, hi in merged:
+                for cut in cuts:
+                    if lo <= cut < hi:
+                        spans.append((lo, cut))
+                        lo = cut + 1
+                spans.append((lo, hi))
+            merged = spans
         for idx, (lo, hi) in enumerate(merged):
             start_bp, end_bp = (lo, hi) if direction == Direction.FORWARD else (hi, lo)
             identity = f"full_auto_{helix_id}_{direction.value.lower()}_{idx}"
@@ -447,8 +475,34 @@ def assign_staple_sequences_endpoint() -> dict:
     return response
 
 
+@router.post("/design/assign-unpaired-t")
+def assign_unpaired_t_endpoint():
+    from backend.core.feature_sequence_effects import only_strand_sequences_changed
+    from backend.core.unpaired_sequence import assign_unpaired_t
+
+    def apply(design):
+        apply.before = design
+        updated, apply.changed = assign_unpaired_t(design)
+        return updated
+
+    try:
+        updated, report, _ = design_state.mutate_with_feature_log(
+            op_kind="assign-unpaired-t", label="Assign T to all unpaired DNA",
+            params={}, fn=apply,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    response = _design_response(updated, report)
+    response["changed_nt"] = apply.changed
+    if only_strand_sequences_changed(apply.before, updated):
+        response.update(geometry_unchanged=True, sequence_changed=True)
+    return response
+
+
 @router.post("/design/full-autostaple", status_code=200)
-def full_autostaple_endpoint(body: _FullAutostapleBody = _FullAutostapleBody()) -> dict:
+def full_autostaple_endpoint(
+    body: _FullAutostapleBody = _FullAutostapleBody(), wire_format: str = "json",
+):
     """Assign sequences, place compliant crossovers, and break staples.
 
     This is the one-click routing command.  It assigns the scaffold sequence
@@ -470,19 +524,24 @@ def full_autostaple_endpoint(body: _FullAutostapleBody = _FullAutostapleBody()) 
         period = 32 if source.lattice_type.value == "SQUARE" else 21
         body = body.model_copy(update={"experimental": experimental.model_copy(update={"crossover_repeat_bp": period})})
     params = autostaple_params(body)
+    params["junction_routing"] = 1
     params["experimental_nicks"] = 4 if experimental is not None else 3
     if shaped:
         params["preserve_corner_bridges"] = links
-    if any(h.phase_miter and h.phase_miter.paired for h in source.helices) or any(
+    from backend.core.join_staple_routing import is_face_seam
+    if any(is_face_seam(link) for link in source.forced_ligations):
+        params["join_staple_routing"] = 3
+    elif any(h.phase_miter and h.phase_miter.paired for h in source.helices) or any(
         link.phase_join_steps for link in source.forced_ligations
     ):
-        params["join_staple_routing"] = 1
+        params["join_staple_routing"] = 2
     full_report = {}
 
     def _run(design):
         nonlocal full_report
         updated, full_report = build_full_autostaple(
             design, body, corner_links=params.get("preserve_corner_bridges"),
+            junction_routing=params["junction_routing"],
             join_staple_routing=params.get("join_staple_routing", 0),
             experimental_nicks=params.get("experimental_nicks", 0))
         return updated
@@ -496,6 +555,19 @@ def full_autostaple_endpoint(body: _FullAutostapleBody = _FullAutostapleBody()) 
         )
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc))
+
+    from backend.api.doc_context import should_skip_geometry
+    from backend.api.geometry_transfer import requested
+    if not should_skip_geometry() and (requested.get() is not None or (
+            wire_format == "ndgb1" and any(h.phase_miter for h in updated.helices))):
+        from backend.api.crud import _has_effective_display_pose
+        from backend.api.native_geometry_response import native_geometry_response
+        from backend.api.part_geometry_response import miter_payload
+        geometry = miter_payload(updated, _has_effective_display_pose(updated))
+        if geometry is not None:
+            return native_geometry_response({
+                **_design_response(updated, report), **geometry, "full_autostaple": full_report,
+            }, "ndgb1")
 
     resp = _design_response_with_geometry(updated, report)
     resp["full_autostaple"] = full_report

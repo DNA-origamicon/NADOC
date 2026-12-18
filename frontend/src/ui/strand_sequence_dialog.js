@@ -1,20 +1,7 @@
 /**
- * strand_sequence_dialog.js — hand-edit one strand's sequence.
- *
- * Opened from the strand right-click menu in the 3D viewport, in the cadnano
- * editor, and from either spreadsheet's Sequence cell. Shows the strand 5'→3'
- * in a monospace field with, for a staple whose scaffold is already sequenced,
- * the PAIRED SCAFFOLD BASES on the row above — mismatched positions highlighted.
- * Mismatches never block Apply: the user is allowed to enter any bases.
- *
- * The partner row reads 3'→5' left-to-right: it is laid out in the edited
- * strand's 5'→3' index order and pairs antiparallel to it. The header says so.
- *
- * Both editors have their own api module (`api/client.js` vs
- * `cadnano-editor/api.js`), and each already refreshes its own store after a
- * mutation, so the api is INJECTED rather than imported. Required members:
- *   getStrandSequenceContext(strandId) -> context payload
- *   patchStrand(strandId, { sequence })
+ * Edit a continuous sequence in 5′→3′ order. Each paired nucleotide appears
+ * directly above its partner in 3′→5′ order. Mismatches are advisory.
+ * Both editors provide a selection reader and a replayable strand PATCH.
  */
 
 import { createModal } from './primitives/modal.js'
@@ -60,8 +47,7 @@ export function initStrandSequenceDialog({ api, showToast } = {}) {
     const typed = normalizeSequence(_textarea.value)
     const flags = mismatchFlags(typed, _ctx.partner ?? '')
 
-    // The partner row is coloured by the TYPED strand's mismatches, so the user
-    // sees which scaffold base their entry fails to pair with.
+    // Highlight mismatches against the bases currently in the field.
     if (_partnerRow) {
       _partnerRow.textContent = ''
       if (_ctx.partner) {
@@ -82,7 +68,8 @@ export function initStrandSequenceDialog({ api, showToast } = {}) {
     if (_statusEl) {
       const bits = [`${typed.length}/${_ctx.length} nt`]
       if (_ctx.partner && _ctx.partner.replace(/-/g, '').length) {
-        bits.push(n === 0 ? 'all paired' : `${n} mismatch${n === 1 ? '' : 'es'}`)
+        const matching = /[-N]/.test(_ctx.partner) || typed.includes('N') ? 'no known mismatches' : 'all paired'
+        bits.push(n === 0 ? matching : `${n} mismatch${n === 1 ? '' : 'es'}`)
       }
       _statusEl.textContent = bits.join(' · ')
       _statusEl.classList.toggle('seqdlg__status--warn', n > 0)
@@ -99,7 +86,7 @@ export function initStrandSequenceDialog({ api, showToast } = {}) {
     const headerEl = el('div', { className: 'seqdlg__meta' })
     const partnerLabel = el('div', {
       className: 'seqdlg__rowlabel',
-      text: "Scaffold (3'→5')",
+      text: "Paired strand (3′→5′)",
     })
     _partnerRow = el('div', { className: 'seqdlg__row seqdlg__row--partner' })
     _textarea = el('textarea', {
@@ -174,7 +161,9 @@ export function initStrandSequenceDialog({ api, showToast } = {}) {
 
     _applyBtn.disabled = true
     try {
-      const res = await api.patchStrand(_ctx.strand_id, { sequence: typed })
+      const patch = { sequence: typed }
+      if (_ctx.sequence_keys) patch.sequence_keys = _ctx.sequence_keys
+      const res = await api.patchStrand(_ctx.strand_id, patch)
       if (res === null) {                       // client.js signals failure with null
         if (_errEl) _errEl.textContent = 'Could not save the sequence.'
         _applyBtn.disabled = false
@@ -192,13 +181,19 @@ export function initStrandSequenceDialog({ api, showToast } = {}) {
   }
 
   // ── Open ──────────────────────────────────────────────────────────────
-  async function open(strandId) {
+  async function open(strandId, selectionContext = null) {
     if (!strandId) return
     let ctx
     try {
-      ctx = await api.getStrandSequenceContext(strandId)
+      ctx = selectionContext ?? (api.getSequenceSelection
+        ? await api.getSequenceSelection({ strand_id: strandId })
+        : await api.getStrandSequenceContext(strandId))
     } catch (err) {
       _toast(`Could not read that strand: ${err?.message ?? 'unknown error'}`, { severity: 'error' })
+      return
+    }
+    if (ctx?.disabled) {
+      _toast(ctx.reason, { severity: 'error' })
       return
     }
     if (!ctx) {
@@ -214,7 +209,7 @@ export function initStrandSequenceDialog({ api, showToast } = {}) {
       : ctx.strand_type === 'linker' ? 'linker' : 'staple'
     body._headerEl.textContent = `${kind} · ${ctx.length} nt · 5'→3'`
 
-    // No partner anywhere (scaffold strand, or the scaffold has no sequence yet)
+    // No sequenced partner anywhere in this selection
     // → drop the partner row entirely rather than showing a row of dashes.
     const hasPartner = !!(ctx.partner && ctx.partner.replace(/-/g, '').length)
     body._partnerLabel.style.display = hasPartner ? '' : 'none'
@@ -231,7 +226,7 @@ export function initStrandSequenceDialog({ api, showToast } = {}) {
 
     _rulerRow.textContent = _rulerText(ctx.length)
     _textarea.value = ctx.sequence ?? ctx.derived ?? ''
-    _textarea.style.width = `${Math.max(ctx.length, 1)}ch`
+    _textarea.scrollLeft = 0
     _partnerRow.style.transform = 'translateX(0px)'
     _rulerRow.style.transform = 'translateX(0px)'
     if (_errEl) _errEl.textContent = ''

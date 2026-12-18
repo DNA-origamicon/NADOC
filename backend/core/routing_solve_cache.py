@@ -26,7 +26,7 @@ def solve(executor, objective, *, integrality, bounds, constraints, options):
     def build():
         result = executor(objective, integrality=integrality, bounds=bounds,
                           constraints=constraints, options=options)
-        if result.status not in (0, 2):
+        if getattr(result, 'status', None) not in (0, 2):
             raise Unfinished(result)
         return deepcopy(result)
     try:

@@ -62,11 +62,11 @@ describe('computeUndefinedEntries', () => {
     expect(out.map(e => e.nuc.bp_index)).toEqual([1])
   })
 
-  it('skips position checks for overhang domains but advances seqIdx by their length', () => {
+  it('advances the sequence index by the overhang length', () => {
     const design = {
       helices: [{ id: 0, loop_skips: [] }],
       strands: [{
-        id: 's1', sequence: 'XXN',  // first 2 chars belong to the overhang (unchecked)
+        id: 's1', sequence: 'XXN',  // first 2 chars belong to the overhang
         domains: [
           { helix_id: 9, start_bp: 0, end_bp: 1, overhang_id: 'o1' },   // len 2, advance only
           { helix_id: 0, start_bp: 0, end_bp: 0, direction: 'FORWARD' }, // bp0 → seq[2]='N'
@@ -75,7 +75,7 @@ describe('computeUndefinedEntries', () => {
     }
     const backbone = [entry('s1', 9, 0), entry('s1', 9, 1), entry('s1', 0, 0)]
     const out = computeUndefinedEntries(design, backbone)
-    // overhang positions never flagged; only the real bp whose char is N
+    // overhang contains no Ns; only the real bp whose char is N
     expect(out.map(e => `${e.nuc.helix_id}:${e.nuc.bp_index}`)).toEqual(['0:0'])
   })
 
@@ -183,4 +183,49 @@ describe('initUndefinedHighlight', () => {
     deps.store.setState({ currentDesign: { ...designWithN } })
     expect(deps.designRenderer.getBackboneEntries).toHaveBeenCalled()
   })
+})
+
+it('reapplies a manual edit to fresh meshes and leaves the opposite strand alone', () => {
+  const deps = makeDeps({ currentDesign: null })
+  let rebuilt
+  const renderer = deps.designRenderer
+  renderer.subscribeBackboneRebuild = callback => { rebuilt = callback }
+  const api = initUndefinedHighlight(deps)
+  api.setOn(true)
+  const first = entry('s1', 0, 1)
+  const second = entry('s1', 0, 1)
+  renderer.getBackboneEntries.mockReturnValue([first, entry('s2', 0, 1)])
+  deps.store.setState({ currentDesign: designWithN })
+  expect(renderer.setUndefinedHighlight.mock.calls[0][0]).toEqual([first])
+  renderer.getBackboneEntries.mockReturnValue([second, entry('s2', 0, 1)])
+  rebuilt()
+  expect(renderer.setUndefinedHighlight.mock.calls[1][0][0]).toBe(second)
+  deps.store.setState({ currentDesign: { strands: [{ ...designWithN.strands[0], sequence: 'GTG' }] } })
+  expect(renderer.clearUndefinedHighlight).toHaveBeenCalledOnce()
+  api.setOn(false)
+  rebuilt()
+  expect(renderer.clearUndefinedHighlight).toHaveBeenCalledOnce()
+})
+
+it('distinguishes copies at a loop and an undefined overhang', () => {
+  const design = {
+    helices: [{ id: 0, loop_skips: [{ bp_index: 0, delta: 1 }] }],
+    strands: [{ id: 's', sequence: 'GNN', domains: [
+      { helix_id: 0, start_bp: 0, end_bp: 0, direction: 'FORWARD' },
+      { helix_id: 1, start_bp: 7, end_bp: 7, direction: 'FORWARD', overhang_id: 'o' },
+    ] }],
+  }
+  const copies = [0, 1].map(copy_k => ({ nuc: { ...entry('s', 0, 0).nuc, copy_k } }))
+  const tip = entry('s', 1, 7)
+  expect(computeUndefinedEntries(design, [...copies, tip])).toEqual([copies[1], tip])
+})
+
+it('includes undefined crossover and forced junction inserts in strand order', () => {
+  const design = {
+    crossovers: [{ id: 'a', extra_bases: 'TN' }],
+    forced_ligations: [{ id: 'b', extra_bases: 'N' }],
+  }
+  const insert = (bp_index, direction) => ({ nuc: { bp_index, direction } })
+  const inserts = [insert('a', 1), insert('a', 0), insert('b', 0)]
+  expect(computeUndefinedEntries(design, [], inserts)).toEqual([inserts[0], inserts[2]])
 })

@@ -90,6 +90,9 @@ function showPlacementFailure(detail) {
 
 export function lastPlacementFailure() { return lastFailure }
 
+const siteVectors = ['backbone_position', 'base_position', 'base_normal', 'axis_tangent']
+const slabVectors = [...siteVectors, 'slab_position']
+
 export function validateNativePlacement(nuc) {
   if (!acceptedSources.has(nuc?.placement_source)) {
     placementIntegrityFailure(nuc, 'placement_source', nuc?.placement_source, 'The geometry was not produced by the current canonical placement authority')
@@ -110,9 +113,9 @@ export function validateNativePlacement(nuc) {
   if (slabless && (nuc.slab_position !== null || nuc.slab_quaternion !== null)) {
     placementIntegrityFailure(nuc, 'slab_position', nuc.slab_position, 'Slabless extension or modification records must explicitly declare null slab poses')
   }
-  for (const field of ['backbone_position', 'base_position', 'base_normal', 'axis_tangent', ...(slabless ? [] : ['slab_position'])]) {
+  for (const field of slabless ? siteVectors : slabVectors) {
     const value = nuc[field]
-    if (!Array.isArray(value) || value.length !== 3 || !value.every(Number.isFinite)) {
+    if (!Array.isArray(value) || value.length !== 3 || !Number.isFinite(value[0]) || !Number.isFinite(value[1]) || !Number.isFinite(value[2])) {
       placementIntegrityFailure(nuc, field, value, 'Expected exactly three finite coordinates')
     }
   }

@@ -11,7 +11,12 @@ from backend.core.phase_join_retry import (
 )
 from backend.core.phase_join_clearance import DuplexInterference
 from backend.core.phase_join_recovery import residual_plans
-from backend.core.phase_join_azimuth import centered_offset, translated
+from backend.core.phase_join_azimuth import (
+    centered_offset,
+    translated,
+    shift_station,
+    MAX_STATION_OFFSET_NM,
+)
 
 
 def _checked(design, body, plan):
@@ -232,6 +237,17 @@ def _lateral_fit(design, body, seed, plan, original):
 
 def search(design, body, seed, plan, *, allow_lateral=True):
     """Keep the original fit whenever possible. Never shift a drag preview."""
+    if plan.depth == 0:
+        from backend.core.phase_join_zero import construct, drag
+
+        if body.drag_preview:
+            return plan, [], None, drag(design, body, plan)
+        result, report = construct(design, body, seed, plan)
+        return plan, [], result, report
+    if plan.curve:
+        from backend.core.phase_join_curve import search as curved_search
+
+        return curved_search(design, body, seed, plan)
     try:
         original, contacts = _at_registration(design, body, seed, plan)
     except (BridgeSearchError, DuplexInterference, InsertClosureError):
@@ -239,6 +255,17 @@ def search(design, body, seed, plan, *, allow_lateral=True):
             trial = _lateral_fit(design, body, seed, plan, None)
             if trial is not None:
                 return trial
+            # Last resort for a free skew stem. Keep the selected lattice
+            # footprint and require a clean fit at the corrected station.
+            if not plan.core:
+                for fraction in (-0.5, 0.5, -1, 1):
+                    shifted = shift_station(plan, fraction * MAX_STATION_OFFSET_NM)
+                    try:
+                        trial, contacts = _at_registration(design, body, seed, shifted)
+                    except ValueError:
+                        continue
+                    if not contacts:
+                        return trial
         raise
     # Shifted results must be clean. Retain the existing advisory behavior
     # for an original closed fit if all refinements fail.

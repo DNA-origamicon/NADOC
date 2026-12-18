@@ -97,3 +97,35 @@ it('orbits and zooms identically with a hidden arm and with that arm absent', as
   expect(run(state.currentDesign)).not.toEqual(expected)
   expect(run(navigationDesign(state, new Set(['arm:0:FORWARD'])))).toEqual(expected)
 })
+
+it('scales a quarter-width drag from the displayed needle in saved Pose 1', async () => {
+  const { navigationDesign } = await import('./reference_navigation.js')
+  const { makeSegmentCache } = await import('./multiscale_nav.js')
+  const canvas = document.createElement('canvas')
+  canvas.setPointerCapture = () => {}; canvas.releasePointerCapture = () => {}
+  canvas.getBoundingClientRect = () => ({ left: 0, top: 0, width: 1200, height: 600 })
+  const camera = new PerspectiveCamera(55, 2, .1, 2000)
+  camera.position.set(-3.2979744, .2408155, 193.7244001)
+  camera.up.set(.06240594, .99606529, .06292412)
+  const target = new Vector3(-3.1851368, .4421332, 190.4257085)
+  // A construction axis runs beside the camera. The closest displayed
+  // material is the front of the shaft, approximately 170 nm away.
+  const state = {
+    currentDesign: { helices: [{ id: 'h', bp_start: 0, length_bp: 928,
+      axis_start: { x: 0, y: 0, z: 0 }, axis_end: { x: 0, y: 0, z: 310 } }] },
+    currentHelixAxes: { h: { start: [-3.375, 1.125, -24.215], end: [-3.375, 1.125, 24.215] } },
+  }
+  const controls = makeMultiscaleControls(camera, canvas, target, makeSegmentCache(() => navigationDesign(state)))
+  controls.mouseButtons.MIDDLE = MOUSE.PAN
+  try {
+    const before = camera.position.clone()
+    const forward = camera.getWorldDirection(new Vector3())
+    for (const [type, x] of [['pointerdown', 400], ['pointermove', 700], ['pointerup', 700]]) {
+      const event = new MouseEvent(type, { button: 1, clientX: x, clientY: 300 })
+      Object.defineProperties(event, { pointerId: { value: 1 }, pointerType: { value: 'mouse' } })
+      canvas.dispatchEvent(event); controls.update()
+    }
+    expect(camera.position.distanceTo(before)).toBeCloseTo(33.902, 2)
+    expect(camera.position.clone().sub(before).dot(forward)).toBeCloseTo(0, 10)
+  } finally { controls.dispose() }
+})

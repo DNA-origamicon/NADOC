@@ -65,7 +65,8 @@ def context(feature_id):
             visibility_state=prefix.visibility_state.model_dump(mode="json"),
         )
     else:
-        faces = face_catalog(prefix) if phase else {}
+        from backend.core.phase_join_curve import add_faces
+        faces = add_faces(prefix,face_catalog(prefix)) if phase else {}
     return dict(
         feature_id=feature_id,
         design_id=source.id,

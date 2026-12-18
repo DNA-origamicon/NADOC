@@ -446,11 +446,13 @@ def _design_response_with_geometry(
     *,
     embed_straight: bool | None = None,
     compact_deformed: bool = False,
+    native_columns: bool = False,
     partial_axes: bool = False,
     preserve_feature_log_id: str | None = None,
     full_feature_log: bool = False,
     normalize_legacy: bool = True,
     cache_display: bool = True,
+    curved_join_token: str | None = None,
 ) -> dict:
     """Like _design_response but embeds geometry so the frontend needs only one
     round-trip and can update design + geometry atomically (one scene rebuild).
@@ -514,6 +516,20 @@ def _design_response_with_geometry(
                     preserve_feature_log_id=preserve_feature_log_id,
                     full_feature_log=full_feature_log,normalize_legacy=normalize_legacy),**corner}
     # Mutation and GET feeds resolve the same baseline/candidate display policy.
+    if native_columns and compact_deformed and embed_straight is False and changed_helix_ids is None:
+        # Pose-only Apply needs all helices, including rigidly carried surface
+        # strands. Keep binary64 columns intact for the native transport.
+        from backend.core.native_compact_geometry import native_compact_geometry
+        columns = native_compact_geometry(design, allow_overhangs=True)
+        if columns is not None:
+            axes = deformed_helix_axes(design)
+            lookup = {(hid, int(bp), direction): position
+                      for hid, buckets in columns.items() for direction, bucket in buckets.items()
+                      for bp, position in zip(bucket["bp"], bucket["bb"])}
+            _apply_ovhg_rotations_to_axes(design, axes, nuc_lookup=lookup)
+            return {**_design_response(design, report, preserve_feature_log_id=preserve_feature_log_id,
+                                       full_feature_log=full_feature_log, normalize_legacy=normalize_legacy),
+                    "nucleotides_compact": columns, "helix_axes": axes}
     if changed_helix_ids is not None:
         # Partial path — compute only the real helices that actually changed.
         real_ids = frozenset(
@@ -525,7 +541,7 @@ def _design_response_with_geometry(
             if hid.startswith("__ext_")
         )
         from backend.core.native_compact_geometry import native_compact_geometry, geometry_arrays_to_lists
-        columns = (native_compact_geometry(design, helix_ids=real_ids, allow_overhangs=True)
+        columns = (native_compact_geometry(design, helix_ids=real_ids, allow_overhangs=True, reuse_arrays=True)
                    if compact_deformed and real_ids else None)
         nucs = []
         if columns is not None:
@@ -567,6 +583,19 @@ def _design_response_with_geometry(
             resp["helix_axes"] = [ax for ax in all_axes if ax["helix_id"] in real_ids]
         return resp
     from backend.api.display_result_cache import DisplayResult
+    # Build both poses before serializing. A negotiated delta is private to
+    # this request and must never enter the shared display/history caches.
+    from backend.api.geometry_transfer import requested, encode
+    if (requested.get() and compact_deformed and not curved_join_token and not native_columns
+            and sum(h.length_bp for h in design.helices) >= 1024):
+        from backend.api.part_geometry_response import miter_payload
+        from backend.core.native_compact_geometry import geometry_arrays_to_lists
+        paired = _has_effective_display_pose(design) if embed_straight is None else embed_straight
+        columns = miter_payload(design, paired)
+        if columns is not None:
+            return {**_design_response(design, report, preserve_feature_log_id=preserve_feature_log_id,
+                                       full_feature_log=full_feature_log, normalize_legacy=normalize_legacy),
+                    **geometry_arrays_to_lists(encode(columns))}
     display_cache = (DisplayResult(design, route="embedded", compact=compact_deformed,
                                    straight=embed_straight, measured=measured_positioning)
                      if cache_display else None)
@@ -576,17 +605,23 @@ def _design_response_with_geometry(
                     preserve_feature_log_id=preserve_feature_log_id,
                     full_feature_log=full_feature_log, normalize_legacy=normalize_legacy), **cached,
                 'geometry_key': display_cache.key}
+    prepared = None
+    if curved_join_token and compact_deformed:
+        from backend.api.phase_join_display import display
+        prepared = display(design, curved_join_token)
     # Full path — compute nucleotides first, then derive axis positions using
     # nucleotide-derived pivots so axis arrows stay consistent with backbone beads.
     from backend.core import bevel_geometry_cache
     compact_payload = bevel_geometry_cache.compact(design) if compact_deformed and measured_positioning else None
     from backend.api.attachment_display_capture import native_display_geometry
+    if prepared is not None:
+        compact_payload = prepared["nucleotides_compact"]
     nucleotides = None if compact_payload is not None else native_display_geometry(
         design,
         measured_positioning=measured_positioning,
         junction_balance=True,
     )
-    axes = deformed_helix_axes(design)
+    axes = prepared["helix_axes"] if prepared is not None else deformed_helix_axes(design)
     if nucleotides is not None:
         _apply_ovhg_rotations_to_axes(design, axes, nucleotides)
     if compact_deformed:
@@ -1215,6 +1250,9 @@ def undo_design(body: HistoryCacheRequest | None = None):
         payload = _design_replace_response(prev, design, report, trace)
     with trace.step("history_cache"):
         reuse_history_bodies(payload, body.history_body_digests if body else {})
+    if "geometry_rows" in payload:
+        from backend.api.native_geometry_response import native_geometry_response
+        return trace.attach(native_geometry_response(payload, "ndgb1"))
     return trace.attach(ORJSONResponse(payload))
 
 
@@ -1236,6 +1274,9 @@ def redo_design(body: HistoryCacheRequest | None = None):
         payload = _design_replace_response(prev, design, report, trace)
     with trace.step("history_cache"):
         reuse_history_bodies(payload, body.history_body_digests if body else {})
+    if "geometry_rows" in payload:
+        from backend.api.native_geometry_response import native_geometry_response
+        return trace.attach(native_geometry_response(payload, "ndgb1"))
     return trace.attach(ORJSONResponse(payload))
 
 
@@ -1808,6 +1849,15 @@ def get_geometry(
             corner['changed_helix_ids'] = list(ids)
         return trace.attach(geometry_response(corner, wire_format))
     from backend.api.display_result_cache import DisplayResult
+    from backend.api.geometry_transfer import requested
+    if (ids is None and apply_deformations and
+            (requested.get() is not None or
+             (wire_format == "ndgb1" and any(h.phase_miter for h in design.helices)))):
+        from backend.api.part_geometry_response import miter_response
+        with trace.step("miter_display"):
+            result = miter_response(design, _has_effective_display_pose(design))
+        if result is not None:
+            return trace.attach(result)
     display_cache = DisplayResult(design, route="geometry", deformed=apply_deformations,
                                   measured=measured_positioning) if ids is None and defer_corner_rebuild is not True else None
     cached = display_cache.load() if display_cache is not None else None
@@ -3551,6 +3601,7 @@ def _place_auto_crossovers(
     kept_strand_ids: frozenset[str] = frozenset(),
     avoid_loop_skips: bool = False,
     separate_join_clusters: bool = False,
+    junctions=None,
     frame_scoped: bool = True,
     experimental=None,
 ) -> tuple[Design, dict]:
@@ -3564,7 +3615,7 @@ def _place_auto_crossovers(
 
     WARNING — ONE call is a SINGLE order-dependent pass, NOT a full-density guarantee.
     Each placement nicks the two staples in-place and ``sr`` (the staple-coverage
-    map) is recomputed every iteration, but fragments are only re-ligated once at the
+    map) is refreshed after actual splits, but fragments are only re-ligated once at the
     very end.  So as the pass proceeds the staples become progressively fragmented,
     and the ``_staple_arm_too_short`` / ``_coverage_hole`` gates below can FALSELY
     reject a later bow site whose arm was shortened by an earlier nearby placement.
@@ -3606,6 +3657,11 @@ def _place_auto_crossovers(
     for xo in design.crossovers:
         occupied.add((xo.half_a.helix_id, xo.half_a.index, xo.half_a.strand.value))
         occupied.add((xo.half_b.helix_id, xo.half_b.index, xo.half_b.strand.value))
+
+    blocked = set()
+    if junctions is not None:
+        occupied.update(junctions.support)
+        blocked = junctions.blocked_boundaries()
 
     # Positions covered by hand-routed strands that must not be split: a bow site
     # whose nick lands here is skipped so crossovers route around them.  Locked
@@ -3667,6 +3723,34 @@ def _place_auto_crossovers(
     current = design
     placed = 0
 
+    # Until ligation, cuts preserve strand types and existing linear 3′ ends.
+    # Cache first matches just like _find_strand_at. Reference overlays may
+    # shadow active domains during a nick, so use the ordinary lookups there.
+    terminals = set()
+    strand_types = None
+    if not any(s.is_reference for s in current.strands):
+        strand_types = {}
+        for strand in current.active_strands():
+            kind = strand.strand_type.value
+            for dom in strand.domains:
+                lo, hi = sorted((dom.start_bp, dom.end_bp))
+                hid, direction = dom.helix_id, dom.direction.value
+                end = (hid, dom.end_bp, direction)
+                if (not strand.circular
+                        and dom is strand.domains[-1] and end not in strand_types):
+                    terminals.add(end)
+                for b in range(lo, hi + 1):
+                    strand_types.setdefault((hid, b, direction), kind)
+
+    def staple_ranges():
+        return build_strand_ranges(
+            current.model_copy(update={"strands": [
+                s for s in current.active_strands() if s.strand_type == StrandType.STAPLE
+            ]})
+        )
+
+    sr = staple_ranges()
+    additions = []
     for site in sites:
         hid_a = site["helix_a_id"]
         hid_b = site["helix_b_id"]
@@ -3680,6 +3764,8 @@ def _place_auto_crossovers(
         stap_a = "REVERSE" if fwd_a else "FORWARD"
         stap_b = "FORWARD" if fwd_a else "REVERSE"
         lower_bp = bp - 1 if (bp % period) in bow_right else bp
+        if (hid_a, lower_bp, stap_a) in blocked or (hid_b, lower_bp, stap_b) in blocked:
+            continue
         if not retain_boundary(lower_bp, experimental, helix_ids=(hid_a, hid_b)):
             continue
         nick_a = lower_bp if stap_a == "FORWARD" else lower_bp + 1
@@ -3700,11 +3786,6 @@ def _place_auto_crossovers(
         ):
             continue
 
-        sr = build_strand_ranges(
-            current.model_copy(update={"strands": [
-                s for s in current.active_strands() if s.strand_type == StrandType.STAPLE
-            ]})
-        )
         ha = helix_map.get(hid_a)
         hb = helix_map.get(hid_b)
         ha_min = ha.bp_start if ha else 0
@@ -3777,22 +3858,28 @@ def _place_auto_crossovers(
 
         dir_a = Direction.FORWARD if stap_a == "FORWARD" else Direction.REVERSE
         dir_b = Direction.FORWARD if stap_b == "FORWARD" else Direction.REVERSE
-        if ha_min <= nick_a <= ha_max:
+        before = current
+        if ha_min <= nick_a <= ha_max and (hid_a, nick_a, dir_a) not in terminals:
             current = _nick_if_needed(current, hid_a, nick_a, dir_a)
-        if hb_min <= nick_b <= hb_max:
+        if hb_min <= nick_b <= hb_max and (hid_b, nick_b, dir_b) not in terminals:
             current = _nick_if_needed(current, hid_b, nick_b, dir_b)
+
+        if current is not before:
+            sr = staple_ranges()
 
         half_a = HalfCrossover(helix_id=hid_a, index=bp, strand=dir_a)
         half_b = HalfCrossover(helix_id=hid_b, index=bp, strand=dir_b)
-        if validate_crossover(current, half_a, half_b):
+        if validate_crossover(current, half_a, half_b, strand_types=strand_types, occupied=occupied):
             continue
         from backend.core.routing_identity import crossover
         xover = crossover(half_a=half_a, half_b=half_b, process_id="auto_crossover")
-        current = current.copy_with(crossovers=list(current.crossovers) + [xover])
+        additions.append(xover)
         occupied.add((hid_a, bp, stap_a))
         occupied.add((hid_b, bp, stap_b))
         placed += 1
 
+    if additions:
+        current = current.copy_with(crossovers=[*current.crossovers, *additions])
     current = ligate_crossover_chains(current)
     return current, {"sites_considered": len(sites), "placed": placed}
 
@@ -4988,6 +5075,7 @@ _IDENTITY_QUAT_LIST = [0.0, 0.0, 0.0, 1.0]
 
 
 class StrandPatchRequest(BaseModel):
+    sequence_keys: list[str] | None = None
     name: str | None = None
     notes: str | None = None
     color: str | None = None  # "#RRGGBB" hex string, or None to reset to palette
@@ -8073,11 +8161,13 @@ def clear_all_loop_skips_endpoint() -> dict:
     from backend.core.loop_skip_calculator import clear_all_loop_skips
     from backend.core.corner_mark_sequences import mark_policy, retain_bases
 
-    params = mark_policy(design_state.get_or_404())
+    source = design_state.get_or_404()
+    params = mark_policy(source)
     updated, report, _entry = design_state.mutate_with_minor_log(
         op_subtype="loop-skip-clear-all", label="Clear all loops/skips", params=params,
         fn=lambda d: retain_bases(d, clear_all_loop_skips(d), params))
-    return _design_response(updated, report)
+    from backend.api.mark_geometry import mark_response
+    return mark_response(source, updated, report)
 
 
 @router.post("/design/loop-skip/apply-deformations", status_code=200)
@@ -8120,9 +8210,8 @@ def apply_loop_skips_from_deformations() -> dict:
         expected_revision=revision,
         fn=lambda d: retain_bases(d, apply(d, all_mods, active_helix_ids), policy),
     )
-    response = _design_response(updated, report)
-    response["loop_skips"] = {hid: len(ls) for hid, ls in all_mods.items()}
-    return response
+    from backend.api.mark_geometry import mark_response
+    return mark_response(design, updated, report, loop_skips={hid: len(ls) for hid, ls in all_mods.items()})
 
 
 # (Plate layout + per-region representation-override CRUD — both display-only

@@ -26,7 +26,7 @@
  * @param {(ids: string[], makeReference: boolean) => void} [handlers.onSetReference]
  * @param {(id: string) => void} [handlers.onConvertToBinder]
  * @param {(id: string) => void} [handlers.onConvertToScaffold]
- * @param {(id: string) => void} [handlers.onEditSequence]        — non-scaffold strands
+ * @param {(id: string) => void} [handlers.onEditSequence]
  * @param {(id: string) => void} [handlers.onAssignScaffoldSequence] — scaffold strands
  * @param {(ids: string[]) => void} [handlers.onEditExtensions]
  * @returns {Array<{label: string, onClick: Function, title?: string} | {type: 'separator'}>}
@@ -78,24 +78,18 @@ export function buildStrandMenuItems(ctx = {}, handlers = {}) {
     })
   }
 
-  // "Edit sequence…" means two different things by strand type, and both editors
-  // must agree on the label — a scaffold opens the preset/custom scaffold modal,
-  // anything else opens the hand-edit dialog. Single strand only either way.
-  if (single && isScaffold && !ctx.allReference && handlers.onAssignScaffoldSequence) {
+  if (single && (!isScaffold || !ctx.allReference) && handlers.onEditSequence) {
     items.push({
       label: 'Edit sequence…',
-      title: 'Assign a scaffold sequence (M13mp18 / p7560 / p8064 / custom) to this '
-           + 'scaffold strand only, leaving other scaffold strands untouched.',
-      onClick: () => handlers.onAssignScaffoldSequence(single),
+      title: 'Edit bases in 5′→3′ order alongside their paired bases.',
+      onClick: () => handlers.onEditSequence(single),
     })
   }
-  if (single && !isScaffold && handlers.onEditSequence) {
+  if (single && isScaffold && !ctx.allReference && handlers.onAssignScaffoldSequence) {
     items.push({
-      label: 'Edit sequence…',
-      title: "Type this strand's bases 5'→3'. When the scaffold is sequenced the paired "
-           + 'scaffold bases are shown above the field and mismatches are highlighted '
-           + '— any bases are still allowed.',
-      onClick: () => handlers.onEditSequence(single),
+      label: 'Assign scaffold sequence…',
+      title: 'Choose a preset, random or custom sequence for this scaffold.',
+      onClick: () => handlers.onAssignScaffoldSequence(single),
     })
   }
 

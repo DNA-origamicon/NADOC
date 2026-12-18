@@ -203,3 +203,15 @@ it('renders the approved loop bond-optimum authority without changing its suppli
   const nuc = { ...start(), placement_source: 'strand-loop-ellipse-v4-ring-priority', loop_order: 1, copy_k: 1 }
   expectSameRendered(build([nuc]), build([start()]))
 })
+
+it('replaces site metadata and corner inserts during partial updates', () => {
+  const ctrl = build([start()])
+  const updated = { ...end(), is_unpaired: true, corner_inserts: { seam: [] } }
+  ctrl.patchNucleotides([updated], {}, new Set())
+  const entry = ctrl.backboneEntries[0]
+  expect(entry.nuc.is_unpaired).toBe(true)
+  expect(entry.nuc.corner_inserts).toEqual(updated.corner_inserts)
+  ctrl.patchNucleotides([start()], {}, new Set())
+  expect(entry.nuc.corner_inserts).toBeUndefined()
+  expect(entry.nuc.is_unpaired).toBeUndefined()
+})

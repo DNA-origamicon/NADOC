@@ -149,6 +149,20 @@ describe('initAutoscaffoldPicker', () => {
     expect(setRoutingCheck).toHaveBeenCalledWith('scaffoldEnds', true)
   })
 
+  it('releases its own progress entry when applying the response throws', async () => {
+    mountPicker('seamed')
+    showOpProgress.mockReturnValueOnce(73)
+    const api = { autoScaffoldSeamed: vi.fn().mockRejectedValue(new Error('sync failed')) }
+    const store = createMockStore({ currentDesign: {} })
+    const setRoutingCheck = vi.fn()
+    const picker = initAutoscaffoldPicker({ store, api, setRoutingCheck })
+
+    await picker.runAutoscaffold()
+    expect(hideOpProgress).toHaveBeenCalledWith(73)
+    expect(showToast).toHaveBeenCalledWith('Seamed autoscaffold failed: sync failed', { severity: 'error' })
+    expect(setRoutingCheck).not.toHaveBeenCalled()
+  })
+
   it('Run failure toasts the fail label + backend error, no routing check', async () => {
     const els = mountPicker('seamless')
     const api = { autoScaffoldSeamless: vi.fn().mockResolvedValue(false) }

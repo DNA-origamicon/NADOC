@@ -56,6 +56,20 @@ describe('autostaple command', () => {
     expect(d.choose).not.toHaveBeenCalled()
     expect(d.autostaple).toHaveBeenCalledWith({ scaffold_name: 'M13mp18' })
   })
+  it('keeps a covered ring in one operation and releases its own progress entry', async () => {
+    const d = deps({
+      design: { ...design, deformations: [{ id: 'revolute_ring', type: 'bend', params: { polymer_circle_count: 1 } }] },
+      chooseSeam: async () => true,
+      showProgress: () => 12,
+      autostaple: vi.fn(async () => ({ full_autostaple: { revolute_seams: 24 } })),
+      routeForPolymerization: vi.fn(),
+    })
+    await runAutostapleCommand(d)
+    expect(d.autostaple).toHaveBeenCalledWith({ scaffold_name: 'M13mp18', revolute_seam: true })
+    expect(d.routeForPolymerization).not.toHaveBeenCalled()
+    expect(d.hideProgress).toHaveBeenCalledWith(12)
+    expect(d.toast.mock.calls[0][0]).toMatch(/24 Revolute seams/)
+  })
   it.each([['region', { scaffold_name: 'M13mp18', region: [{ helix_id: 'h0', lo_bp: 0, hi_bp: 5 }] }, /restapled 3/],
            ['all', { scaffold_name: 'M13mp18' }, /4 crossovers/]])('sends the %s choice', async (choice, body, message) => {
     const d = deps({ region: [{ helix_id: 'h0', lo_bp: 0, hi_bp: 5 }], choose: vi.fn(async () => choice) })
@@ -65,9 +79,11 @@ describe('autostaple command', () => {
     expect(d.hideProgress).toHaveBeenCalledOnce()
   })
   it('does nothing on cancel and reports a failure', async () => {
-    const cancelled = deps({ region: [{ helix_id: 'h0', lo_bp: 0, hi_bp: 5 }], choose: async () => null })
+    const release = vi.fn()
+    const cancelled = deps({ deferSceneDraws: () => release, region: [{ helix_id: 'h0', lo_bp: 0, hi_bp: 5 }], choose: async () => null })
     expect(await runAutostapleCommand(cancelled)).toBeNull()
     expect(cancelled.autostaple).not.toHaveBeenCalled()
+    expect(release).toHaveBeenCalledOnce()
     const failed = deps({ autostaple: async () => null })
     await runAutostapleCommand(failed)
     expect(failed.toast).toHaveBeenCalledWith('Full autostaple failed: boom', { severity: 'error' })

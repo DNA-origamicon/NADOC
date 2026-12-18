@@ -1,4 +1,4 @@
-import { setDisclosureIcon } from '../ui/primitives/disclosure.js'
+import { initSpreadsheetPanel } from '../ui/spreadsheet_panel.js'
 import { createSequenceDraftGuard } from '../ui/sequence_draft_guard.js'
 import { junctionIndex } from '../design/strand_junctions.js'
 import { selectedSequenceKeys, highlightOverhangCell } from '../ui/sequence_selection.js'
@@ -32,14 +32,9 @@ import { DEFAULT_SPREADSHEET_SORT_ORDER, initSpreadsheetSort } from '../ui/sprea
 
 const COLUMNS = spreadsheetColumns()
 
-const LS_HEIGHT_KEY  = 'editor_spreadsheet_height'
 const LS_COLS_KEY    = 'editor_spreadsheet_cols'
-const LS_OPEN_KEY    = 'editor_spreadsheet_open'
 const LS_SORT_KEY    = 'editor_spreadsheet_sort_order'
 
-const MIN_HEIGHT = 28   // tab only
-const TAB_HEIGHT = 28
-const MAX_HEIGHT_OFFSET = 60  // px above viewport bottom (leaves room for status bar)
 
 /** Format a strand endpoint as "label[bp]" using the 5' or 3' terminal domain. */
 function strandEndpoint(strand, end, helixIndex) {
@@ -116,8 +111,6 @@ export function initStrandsSpreadsheet({ onSelectStrand, onSelectionChange, onEd
   const toggleBar   = document.getElementById('spreadsheet-col-toggles')
   const nameDrafts = new Map()
   const nameCommits = new Map()
-  const sheetEdge   = document.getElementById('sheet-edge')
-  const sheetToggle = document.getElementById('sheet-toggle')
 
   if (!panel || !body) return { update() {}, setSelectedStrands() {}, toggle() {} }
 
@@ -173,75 +166,12 @@ export function initStrandsSpreadsheet({ onSelectStrand, onSelectionChange, onEd
     scrollContainer: body,
   })
 
-  // ── Panel height ──────────────────────────────────────────────────
-  let panelHeight = 200
-  try { panelHeight = parseInt(localStorage.getItem(LS_HEIGHT_KEY) ?? '200', 10) } catch (_) {}
-
-  // ── Panel open/close state ────────────────────────────────────────
-  let isOpen = false
-  try { isOpen = JSON.parse(localStorage.getItem(LS_OPEN_KEY) ?? 'false') } catch (_) {}
-
-  function setOpen(open) {
-    isOpen = open
-    panel.style.height = open ? panelHeight + 'px' : '0'
-    sheetToggle?.setAttribute('aria-expanded', String(open))
-    if (sheetToggle) setDisclosureIcon(sheetToggle, open)
-    localStorage.setItem(LS_OPEN_KEY, JSON.stringify(open))
-    if (open) _rebuildTable()
-  }
-
-  function applyHeight(h) {
-    const maxH = window.innerHeight - 32 - 22 - 100  // menu + statusbar + min work area
-    panelHeight = Math.max(TAB_HEIGHT + 60, Math.min(h, maxH))
-    panel.style.height = panelHeight + 'px'
-    localStorage.setItem(LS_HEIGHT_KEY, String(panelHeight))
-  }
-
-  setOpen(isOpen)
-  if (isOpen) applyHeight(panelHeight)
-
-  // ── Sheet edge drag → resize; toggle pill → open/close ───────────
-  let dragging = false
-  let dragStartY = 0
-  let dragStartH = 0
-
-  if (sheetEdge) {
-    sheetEdge.addEventListener('pointerdown', e => {
-      if (sheetToggle?.contains(e.target) || e.button !== 0) return
-      dragging   = true
-      dragStartY = e.clientY
-      dragStartH = isOpen ? panelHeight : 0
-      sheetEdge.setPointerCapture(e.pointerId)
-      document.body.style.cursor = 'ns-resize'
-    })
-
-    sheetEdge.addEventListener('pointermove', e => {
-      if (!dragging) return
-      const delta = dragStartY - e.clientY  // up = positive = grow panel
-      const newH  = dragStartH + delta
-      if (newH > TAB_HEIGHT + 30 && !isOpen) {
-        setOpen(true)
-      } else if (newH <= 10 && isOpen) {
-        setOpen(false)
-        return
-      }
-      if (isOpen) applyHeight(newH)
-    })
-
-    sheetEdge.addEventListener('lostpointercapture', () => {
-      dragging = false
-      document.body.style.cursor = ''
-    })
-  }
-
-  if (sheetToggle) {
-    sheetToggle.addEventListener('click', e => {
-      e.stopPropagation()
-      const wasOpen = isOpen
-      setOpen(!wasOpen)
-      if (!wasOpen && isOpen) applyHeight(panelHeight)
-    })
-  }
+  const sheetPanel = initSpreadsheetPanel(panel, {
+    storageKey: 'editor_spreadsheet',
+    reservedHeight: 32 + 22 + 100,  // menu, editor controls and minimum workspace
+    onOpen: () => _rebuildTable(),
+  })
+  if (sheetPanel.isOpen) _rebuildTable()
 
   // ── Build table header ────────────────────────────────────────────
   function _rebuildHeader() {
@@ -262,7 +192,7 @@ export function initStrandsSpreadsheet({ onSelectStrand, onSelectionChange, onEd
     sequenceDraftGuard(_design?.id, deferred => _rebuildTableContents(deferred ? null : changedIds, selectedBases))
   }
   function _rebuildTableContents(changedIds = null, selectedBases = null) {
-    if (!isOpen) return
+    if (!sheetPanel.isOpen) return
     selectedBases ??= selectedSequenceKeys(_design, _selectionRefs)
     _renderedSelectedBases = selectedBases
     if (!changedIds) _rebuildHeader()
@@ -653,7 +583,7 @@ export function initStrandsSpreadsheet({ onSelectStrand, onSelectionChange, onEd
       const activeStrandId = activeName?.closest('tr')?.dataset.strandId
       if (activeName && activeStrandId && !strandIds.includes(activeStrandId)) activeName.blur()
       _selectedStrandIds = new Set(strandIds)
-      if (!isOpen) return
+      if (!sheetPanel.isOpen) return
       if (sectionsChanged) {
         const selectedBases = selectedSequenceKeys(_design, refs)
         const changed = new Set([..._renderedSelectedBases.keys(), ...selectedBases.keys()].filter(id => {
@@ -670,6 +600,6 @@ export function initStrandsSpreadsheet({ onSelectStrand, onSelectionChange, onEd
       }
     },
 
-    toggle() { setOpen(!isOpen) },
+    toggle: sheetPanel.toggle,
   }
 }

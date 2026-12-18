@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
-import { expandCompactNucleotides, positionUpdateLookup } from './geometry_codec.js'
+import { expandCompactNucleotides, expandPositionUpdates, positionUpdateLookup } from './geometry_codec.js'
 import { replaceNativePlacement } from './native_placement.js'
 
 const compact = () => ({ h: { FORWARD: {
@@ -16,6 +16,7 @@ describe('[native-placement] compact geometry contract', () => {
     data.pv = [source, source]
     data.looporder = [1, 2]
     const full = expandCompactNucleotides(payload), diff = positionUpdateLookup(payload)
+    expect(expandPositionUpdates(payload)).toEqual([...diff.values()])
     for (let i = 0; i < 2; i++) {
       expect(full[i]).toMatchObject({ placement_source: source, loop_order: i + 1 })
       expect(full[i].slab_quaternion).toEqual(data.sq[i])
@@ -37,6 +38,7 @@ describe('[native-placement] compact geometry contract', () => {
   it.each(['bb', 'sp', 'sq', 'pv'])('rejects missing %s in both codecs', field => {
     const payload = compact(); delete payload.h.FORWARD[field]
     expect(() => expandCompactNucleotides(payload)).toThrow()
+    expect(() => expandPositionUpdates(payload)).toThrow()
     expect(() => positionUpdateLookup(payload)).toThrow(/DNA positioning could not be verified/)
   })
 

@@ -2,6 +2,34 @@
 
 [Production algorithms and validation](methods/README.md) · [Seven-page methods figure](methods/phase-aware-join-methods.pdf)
 
+## Curved crossbar and straight rail
+
+[Annotated concept](curved-rail-concept.pdf) · [Sketch](curved-rail-concept.png)
+
+Select **Phase-Aware Join** in a square-lattice part with two independent, unassigned bundles. Pick the Revolute or bent bundle first, then its inner or outer radial face. Clicking the surface sets the attachment bp. Select the end of the straight rail. Leave roll on Auto, use zero azimuth and set the depth to half the rail thickness in the tangent direction. For example, a 4 × 6 rail with six layers along the tangent uses depth 3.
+
+The beam angle is measured from the forward tangent at the selected station. Both flanks share a single rigid rail pose. Each layer meets the rail at its own station, so its two local turns can sum to less or more than 180°. Expand the cut details for the actual bp positions, angles and signed curvature difference in nm⁻¹. The outer and inner layer angles depend on radius and available bp stations. If a layer misses the ring, move the beam angle toward 90° or increase the radius.
+
+The current solver supports one planar, lattice-aligned Bend scoped to the host or one Revolute. A curved stem, an oblique bend plane and a residual core are outside this mode.
+
+To add a second rail, extrude another independent beam with adjacent ligation off, choose the same rim and select an uncut station. Join preserves the earlier connections and rejects overlapping cuts. Its local clearance check covers the new rail and rim. Check spacing to other parts of the design separately. After joining the rails, Brace can connect their side faces while holding both rail poses fixed.
+
+### Shallow departure
+
+Choose the outer radial face, select a four-layer rail and set depth 2. Enable **Shallow departure** to target a 15° inner opening. For forward travel use a beam angle of 5–45°. For reverse travel use 135–175°, so 165° targets the same 15° opening in reverse. The two outermost ring layers split and each supplies one end to each half of the rail. Deeper layers stay continuous.
+
+The solver translates the entire rigid rail along the tangent until the innermost rail axis has the nominal miter clearance at the chosen bp. It then fits the remaining axes at independent stations. Discrete cuts can shift the measured opening slightly. The **departure** is the acute angle between the duplex axes. The **turn** follows the incoming ring arm into the outgoing rail. Those arms approach from opposite directions, so a 15° opening on the returning side requires a 165° turn in the algebraic lookup.
+
+For a reproducible example, use a 4 × 4 Revolute with a 320 nm radius and a 30° sweep, a separate 4 × 4 rail of 240 bp, the column− face at bp 256 and the rail start. The 15° target needs a sufficiently gentle bend. At a 49.33 nm radius the outer rail misses the ring in this configuration. Increase the radius or widen the opening.
+
+### Lookup and replay
+
+Drag samples the bent axes and proposes cuts without solving torsions. Full preview screens retained duplexes, transforms each discrete root into the common frame, and queries the existing paired algebraic table by both phases, parity, depth and local angle. The signed curvature enters through the actual relative pose and the two continuous trim residuals. Equivalent lanes reuse a transfer. Exact repeat queries can reuse cached solutions, with clearance checked against the current part.
+
+Apply and replay use recorded per-layer offsets and transfer choices. Each articulated host tail follows the bend frame at its duplex root. The solver checks both directed attachments and measures the resulting O3′–P bonds after bending. Local contact findings are advisory. A closed junction alone does not establish mechanical performance.
+
+## Straight crossbar
+
 **Terminology draft for one end-to-side join.** A fixed crossbar receives the end of a moving stem. Each side of the join has a corner. The straight portions of these same bundles meet at the **residual interface**. The two corners and the residual interface share one stem pose.
 
 [Explore depth and beam angle](explore-join.html) · [Two-page vector PDF](phase-aware-join.pdf) · [Anatomy SVG](join-anatomy.svg) · [Detail SVG](join-details.svg)

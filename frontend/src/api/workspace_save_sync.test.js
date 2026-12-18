@@ -114,3 +114,42 @@ describe('workspace save response synchronization', () => {
     expect(store.getState().currentDesign).not.toBe(current)
   })
 })
+
+it('waits for the save acknowledgement before deciding to reload a part event', async () => {
+  const { initPartSync } = await import('../shared/part_sync.js')
+  const { getDocId } = await import('../shared/doc_id.js')
+  vi.useFakeTimers()
+  resetRevisionWatermark()
+  const current = { id: 'saving', strands: [], helices: [] }
+  store.setState({ currentDesign: current })
+  let stream, complete
+  const refresh = vi.fn()
+  const sync = initPartSync({
+    getDocId, getDesignId: () => current.id, getRevision: currentRevisionWatermark,
+    resetRevision: resetRevisionWatermark, refresh,
+    EventSourceClass: class { constructor() { stream = this } close() {} },
+  })
+  const notify = revision => stream.onmessage({
+    data: JSON.stringify({ design_id: current.id, owner_id: 'owner', revision }),
+  })
+  try {
+    vi.stubGlobal('fetch', vi.fn(() => new Promise(resolve => { complete = resolve })))
+    const save = saveDesignToWorkspace('part.nadoc', { suppressBusy: true })
+    await vi.advanceTimersByTimeAsync(1)
+    notify(7)
+    await vi.advanceTimersByTimeAsync(500)
+    expect(refresh).not.toHaveBeenCalled()
+    complete(response({ disposition: 'confirmed', design: current }))
+    await save
+    await vi.advanceTimersByTimeAsync(500)
+    expect(currentRevisionWatermark()).toBe(7)
+    expect(refresh).not.toHaveBeenCalled()
+    notify(8)
+    await vi.advanceTimersByTimeAsync(500)
+    expect(refresh).toHaveBeenCalledOnce()
+  } finally {
+    sync.dispose()
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
+  }
+})

@@ -37,7 +37,7 @@ import {
   scaffoldDomainPaint,
   paintStapleDomain, deleteStrand, deleteStrandsBatch, deleteDomain, nickStrand, ligateStrand, forcedLigation,
   deleteForcedLigation, batchDeleteForcedLigations,
-  patchStrand, getStrandSequenceContext,
+  patchStrand, getStrandSequenceContext, getSequenceSelection,
   patchStrandsColor, patchStrandsReference, patchOverhang, undoDesign, redoDesign, placeCrossover, moveCrossover, batchMoveCrossovers,
   deleteCrossover, batchDeleteCrossovers, patchCrossoverExtraBases, batchCrossoverExtraBases, patchForcedLigationExtraBases,
   captureExtensionContext, upsertStrandExtensionsBatch, deleteStrandExtensionsBatch, savePlateLayout, convertStrandToBinder, generateBinderForOverhang, convertBinderToScaffold,
@@ -48,14 +48,15 @@ import {
   exportDesign, exportCadnano, exportScadnano, exportSequenceCsv,
   addFullAutostaple, routeForPolymerization, previewAutoScaffold,
   autoScaffoldSeamed, autoScaffoldSeamless,
-  assignScaffoldSequence, syncScaffoldSequenceResponse, assignStapleSequences,
+  assignScaffoldSequence, syncScaffoldSequenceResponse, assignStapleSequences, assignUnpairedT,
   applyAllDeformations,
   seekFeatures, deleteFeature, revertToBeforeFeature, editFeature,
   resetRevisionWatermark, getSyncDebugState, onSyncEvent,
 } from './api.js'
 import { showToast, showCursorToast } from '../ui/toast.js'
+import { initUnpairedT } from '../ui/assign_unpaired_t.js'
 import { showConfirm } from '../ui/primitives/confirm.js'
-import { showLoopSkipAlreadyChecked } from '../ui/loop_skip_history.js'
+import { showLoopSkipAlreadyChecked, runLoopSkipUpdate } from '../ui/loop_skip_history.js'
 import { initSliceview }  from './sliceview.js'
 import { initPathview }   from './pathview.js'
 import { initZoomScope }  from './zoom_scope.js'
@@ -500,7 +501,7 @@ async function _pickOpenFile() {
 // Same dialog module the 3D editor uses; the api wrapper differs (this editor's
 // ./api.js drives editorStore), so it is injected rather than imported by the module.
 const _strandSequenceDialog = initStrandSequenceDialog({
-  api: { getStrandSequenceContext, patchStrand },
+  api: { getStrandSequenceContext, getSequenceSelection, patchStrand },
   showToast,
 })
 
@@ -1006,20 +1007,10 @@ document.getElementById('menu-seq-update-routing')?.addEventListener('click', as
     s.domains?.some((d, i) => i > 0 && d.helix_id !== s.domains[i - 1].helix_id)
   )
   if (!hasCrossovers) { showToast('Place crossovers first (Full Autostaple) before adding loops/skips.', { severity: 'error' }); return }
-  _showProgress('Adding loops/skips…')
-  const result = await applyAllDeformations()
-  _hideProgress()
-  if (!result) showToast('Add Loops/Skips failed: ' + (editorStore.getState().lastError?.message ?? 'unknown error'), { severity: 'error' })
-  else showToast(
-    'Loops/skips added — method of Dietz, Douglas & Shih, Science 2009 (doi:10.1126/science.1174251).',
-    {
-      duration: 8000,
-      action: {
-        label: 'View paper',
-        onClick: () => window.open('https://doi.org/10.1126/science.1174251', '_blank', 'noopener'),
-      },
-    },
-  )
+  await runLoopSkipUpdate({
+    apply: applyAllDeformations, lastError: () => editorStore.getState().lastError,
+    showProgress: () => _showProgress('Adding loops/skips…'), hideProgress: _hideProgress, toast: showToast,
+  })
 })
 
 document.getElementById('menu-seq-clear-all-loop-skips')?.addEventListener('click', async () => {
@@ -1082,6 +1073,8 @@ document.getElementById('asc-apply')?.addEventListener('click', async () => {
   const padMsg = json.padded_nt > 0 ? ` (${json.padded_nt} nt padded with N)` : ''
   showToast(`${label} sequence assigned.${padMsg}`)
 })
+
+initUnpairedT({ getDesign: () => editorStore.getState().design, assign: assignUnpairedT, showToast, showConfirm })
 
 document.getElementById('menu-seq-assign-staples')?.addEventListener('click', async () => {
   const design = editorStore.getState().design

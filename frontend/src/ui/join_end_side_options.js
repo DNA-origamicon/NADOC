@@ -1,3 +1,4 @@
+import { azimuthRow, bindAzimuth } from './join_azimuth.js'
 import { bindJoinAngle, phaseAngleRange } from './join_angle.js'
 
 export function joinFaceSteps(brace = false) {
@@ -20,6 +21,7 @@ export function createEndSideOptions({ onPick, onStage, onParameters }) {
     <div class="def-row" data-choice-row><label for="join-face-choice">Select</label><select id="join-face-choice" aria-label="Join cluster or face"></select></div>
     <div class="join-interface-options">
       <div class="def-row"><label for="join-attachment-bp">Attachment</label><input id="join-attachment-bp" type="number" step="1" aria-label="Attachment bp"><span class="unit">bp</span><button type="button" class="def-btn" data-center>Center</button></div>
+      <label hidden data-shallow><input type="checkbox" id="join-shallow"> Shallow departure</label>
       <div class="join-angle" title="Angle from the forward crossbar axis to the outward stem. Red marks unsupported angles.">
         <div class="def-row">
           <label for="join-intersection-angle">Beam angle</label>
@@ -29,11 +31,7 @@ export function createEndSideOptions({ onPick, onStage, onParameters }) {
         <div id="join-angle-limit"></div>
       </div>
       <div class="join-angle" title="Rotate around the forward crossbar axis at the attachment. The selected face is 0°. Each pair must still close.">
-        <div class="def-row">
-          <label for="join-azimuth">Azimuth</label>
-          <input type="range" id="join-azimuth-slider" aria-label="Azimuth slider" min="-180" max="180" step="0.1" value="0">
-          <input type="number" id="join-azimuth" aria-label="Join azimuth" min="-180" max="180" step="any" value="0"><span class="unit">°</span>
-        </div>
+        ${azimuthRow('join-azimuth', 'Azimuth', 'Join azimuth')}
         <div class="join-azimuth-hint">0° follows the selected face</div>
       </div>
       <div class="def-row" data-rotation-row><label>Stem roll</label><div class="join-quarter-turns" role="group" aria-label="End rotation"><button type="button" class="def-btn" data-auto-roll>Auto</button>${[0,1,2,3].map(i => `<button type="button" class="def-btn" data-turn="${i}" aria-pressed="false">${i*90}°</button>`).join('')}</div></div>
@@ -49,23 +47,12 @@ export function createEndSideOptions({ onPick, onStage, onParameters }) {
       stage.endsWith('cluster') ? null : event.target.value)
   }
   q('#join-attachment-bp').oninput = event => onParameters({ attachment_bp: event.target.value === '' ? NaN : Number(event.target.value) })
+  q('#join-shallow').onchange = event => onParameters({
+    shallow_departure: event.target.checked,
+    ...(event.target.checked ? {intersection_angle_deg: state.params.intersection_angle_deg > 90 ? 165 : 15} : {}),
+  })
   const renderAngle = bindJoinAngle(root, onParameters)
-  const azimuth = q('#join-azimuth'), slider = q('#join-azimuth-slider')
-  function syncAzimuth(value) {
-    const valid = Number.isFinite(value) && Math.abs(value) <= 180
-    azimuth.setAttribute('aria-invalid', String(!valid))
-    if (valid) slider.value = String(value)
-  }
-  azimuth.oninput = () => {
-    syncAzimuth(azimuth.valueAsNumber)
-    onParameters({azimuth_deg: azimuth.valueAsNumber})
-  }
-  slider.oninput = () => {
-    azimuth.value = slider.value
-    syncAzimuth(slider.valueAsNumber)
-    onParameters({azimuth_deg: slider.valueAsNumber}, 'drag')
-  }
-  slider.onchange = () => onParameters({azimuth_deg: slider.valueAsNumber}, 'release')
+  const renderAzimuth = bindAzimuth(root, 'join-azimuth', onParameters)
   q('[data-center]').onclick = () => onParameters({ attachment_bp: state.faceCatalog.find(c => c.cluster_id === state.first?.cluster_id)?.midpoint_bp })
   q('[data-auto-roll]').onclick = () => onParameters({ autoRoll: true })
   for (const b of root.querySelectorAll('[data-turn]')) b.onclick = () => onParameters({ quarter_turns: Number(b.dataset.turn), autoRoll: false })
@@ -102,10 +89,13 @@ export function createEndSideOptions({ onPick, onStage, onParameters }) {
     if (document.activeElement !== input) input.value = Number.isFinite(params.attachment_bp) ? params.attachment_bp : ''
     input.disabled = blocked || !host
     q('[data-center]').disabled = blocked || !host
-    const degrees = params.azimuth_deg ?? 0
-    azimuth.disabled = slider.disabled = blocked || !second?.face_id
-    if (document.activeElement !== azimuth) azimuth.value = Number.isFinite(degrees) ? String(degrees) : ''
-    syncAzimuth(degrees)
+    if (host?.phase_surface) q('[data-face-hint]').textContent = 'Choose a radial face. The beam angle is measured from the local tangent. Choose full depth or 0 for a surface join.'
+    q('[data-shallow]').hidden = !host?.phase_surface || params.corner_depth === 0
+    q('#join-shallow').disabled = blocked || !second?.face_id
+    q('#join-shallow').checked = !!params.shallow_departure
+    if (host?.phase_surface && params.corner_depth !== 0 && params.shallow_departure)
+      q('[data-face-hint]').textContent = 'Target the inner opening at the selected bp. Use 5–45° forward or 135–175° backward. Both 15° and 165° target a 15° opening.'
+    renderAzimuth(params.azimuth_deg ?? 0, blocked || !second?.face_id || !!host?.phase_surface)
     renderAngle(params, blocked || !second?.face_id, phaseAngleRange(faceCatalog, second, params, first))
     for (const b of root.querySelectorAll('[data-turn]')) { b.disabled = blocked || !second?.face_id; b.setAttribute('aria-pressed', String(!params.autoRoll && Number(b.dataset.turn) === params.quarter_turns)) }
   } }

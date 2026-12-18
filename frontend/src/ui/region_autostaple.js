@@ -101,7 +101,18 @@ export function chooseAutostapleScope(region) {
 /**
  * Choose the routing method, then scope and thermodynamic settings.
  */
-export async function runAutostapleCommand({ design, region = [], autostaple, routeForPolymerization, chooseSeam = chooseRevoluteSeam, lastError, toast, showProgress, hideProgress, choose = chooseAutostapleScope, chooseMethod = chooseAutostapleMethod, chooseExperimental = chooseExperimentalAutostaple, showExperimentalReport = showExperimentalAutostapleReport }) {
+export async function runAutostapleCommand(options) {
+  // These choices are modal. Keep the last complete frame through the
+  // transaction instead of submitting expensive draws behind each dialog.
+  const releaseDraws = options.deferSceneDraws?.()
+  try {
+    return await chooseAndRoute(options)
+  } finally {
+    releaseDraws?.()
+  }
+}
+
+async function chooseAndRoute({ design, region = [], autostaple, routeForPolymerization, chooseSeam = chooseRevoluteSeam, lastError, toast, showProgress, hideProgress, choose = chooseAutostapleScope, chooseMethod = chooseAutostapleMethod, chooseExperimental = chooseExperimentalAutostaple, showExperimentalReport = showExperimentalAutostapleReport }) {
   if (!design?.helices?.length) { toast('No design loaded.', { severity: 'error' }); return null }
   const method = await chooseMethod()
   if (!method) return null
@@ -116,21 +127,32 @@ export async function runAutostapleCommand({ design, region = [], autostaple, ro
   const joinSeam = routeForPolymerization && hasFullRevolute(design) ? await chooseSeam() : false
   if (joinSeam === null) return null
   const { max_staple_length: maxStapleLength, ...routing } = experimental ?? {}
-  showProgress(regional ? 'Region autostaple' : 'Full autostaple',
-    regional ? 'Restapling the selected region…' : 'Assigning sequences and routing staples…')
+  const progressToken = showProgress(regional ? 'Region autostaple' : 'Full autostaple',
+    regional ? 'Restapling the selected region…' : 'Routing staples and updating the design…')
   let result
   const scaffold = design.strands?.find(s => !s.is_reference && (s.is_scaffold || s.strand_type === 'scaffold'))
   const scaffoldName = scaffold?.sequence ? 'assigned' : 'M13mp18'
-  try { result = await autostaple({ scaffold_name: scaffoldName, ...(maxStapleLength != null ? { max_staple_length: maxStapleLength } : {}), ...(regional ? { region } : {}), ...(experimental ? { experimental: routing } : {}) }) } finally { hideProgress() }
+  try {
+    result = await autostaple({
+      scaffold_name: scaffoldName,
+      ...(joinSeam && !regional ? { revolute_seam: true } : {}),
+      ...(maxStapleLength != null ? { max_staple_length: maxStapleLength } : {}),
+      ...(regional ? { region } : {}),
+      ...(experimental ? { experimental: routing } : {}),
+    })
+  } finally {
+    hideProgress(progressToken)
+  }
   if (!result) {
     toast(`${regional ? 'Region' : 'Full'} autostaple failed: ${lastError()?.message ?? 'unknown error'}`, { severity: 'error' })
     return null
   }
-  if (joinSeam) {
+  if (joinSeam && !result.full_autostaple?.revolute_seams) {
     const seam = await routeForPolymerization({ revolute_only: true })
     if (!seam) toast('Autostaple completed, but Revolute seam routing failed: ' + (lastError()?.message ?? 'unknown error'), { severity: 'error' })
   }
   const report = result.full_autostaple ?? {}
+  const seamSummary = report.revolute_seams ? ` ${report.revolute_seams} Revolute seams bridged.` : ''
   const nicks = report.experimental?.nick_report
   const nickSummary = nicks
     ? `${nicks.placed_nicks} nicks placed during balancing, ${report.length_limit?.added_nicks ?? 0} added afterward.`
@@ -139,7 +161,7 @@ export async function runAutostapleCommand({ design, region = [], autostaple, ro
     ? ` Maximum ${report.length_limit.maximum_nt} nt; longest routed staple ${report.length_limit.longest_nt} nt; ${nickSummary}` : ''
   toast((regional
     ? `Region autostaple complete: restapled ${report.region?.restapled ?? 0} staple(s); ${report.region?.kept ?? 0} kept unchanged.`
-    : `Full autostaple complete: ${report.auto_crossover?.placed ?? 0} crossovers placed.`) + lengthSummary)
+    : `Full autostaple complete: ${report.auto_crossover?.placed ?? 0} crossovers placed.`) + seamSummary + lengthSummary)
   if (report.experimental) showExperimentalReport(report.experimental)
   return result
 }

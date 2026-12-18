@@ -20,6 +20,7 @@ export function ascWarningText({ customRaw = '', totalNt = 0, scaffoldName = 'M1
     }
     return null
   }
+  if (scaffoldName === 'random') return null
   if (totalNt > scaffoldLen) {
     return `⚠ Scaffold (${totalNt} nt) exceeds ${scaffoldName} (${scaffoldLen} nt). `
       + `${totalNt - scaffoldLen} bases will be assigned 'N'.`

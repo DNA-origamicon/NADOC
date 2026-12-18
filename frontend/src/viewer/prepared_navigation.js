@@ -10,9 +10,13 @@ export function preparedNavigation(state, assemblyRenderer) {
   for (const instance of state.currentAssembly?.instances ?? []) {
     if (instance.visible === false || hidden.has(instance.id)) continue
     const design = assemblyRenderer?.getInstanceDesign?.(instance.id)
-    const matrix = assemblyRenderer?.getInstanceBackboneEntries?.(instance.id)?.matrixWorld
+    const entry = assemblyRenderer?.getInstanceBackboneEntries?.(instance.id)
+    const matrix = entry?.matrixWorld
     if (!matrix) continue
-    const axes = axisSegments(navigationDesign({ ...state, currentDesign: design }))
+    const axes = axisSegments(navigationDesign({
+      ...state, currentDesign: design, currentGeometry: entry.nucleotides,
+      currentHelixAxes: entry.helixAxes, straightHelixAxes: null,
+    }))
     for (let i = 0; i < axes.length; i += 3) {
       point.fromArray(axes, i).applyMatrix4(matrix)
       result.push(point.x, point.y, point.z)

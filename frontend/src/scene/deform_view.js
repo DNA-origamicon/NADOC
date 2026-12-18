@@ -39,7 +39,7 @@ export function hasEffectiveDisplayPose(design, eps = 1e-9) {
   })
 }
 
-export function initDeformView(designRenderer, getBluntEnds, _getCrossoverMarkers, getUnfoldView, getLoopSkipHighlight, getOverhangLocations, getJointRenderer) {
+export function initDeformView(designRenderer, getBluntEnds, _getCrossoverMarkers, getUnfoldView, getLoopSkipHighlight, getOverhangLocations, getJointRenderer, straightPoses) {
   // Starts active at t=1 — matches store default deformVisuActive: true.
   let _active    = true
   let _animFrame = null
@@ -59,7 +59,7 @@ export function initDeformView(designRenderer, getBluntEnds, _getCrossoverMarker
   let _straightBaseMap = new Map()
   // Map<helix_id, {start: THREE.Vector3, end: THREE.Vector3}> — straight axis anchors.
   let _straightAxesMap = new Map()
-  const _straightCache = createStraightPoseCache({ baseVectors: true })
+  const _straightCache = straightPoses ?? createStraightPoseCache({ baseVectors: true })
 
   // ── Topology comparison (fast invariant for straight-geometry cache) ────────
   //
@@ -77,6 +77,7 @@ export function initDeformView(designRenderer, getBluntEnds, _getCrossoverMarker
     for (let i = 0; i < pHel.length; i++) {
       const p = pHel[i], n = nHel[i]
       if (p.id !== n.id || p.bp_start !== n.bp_start || p.length_bp !== n.length_bp) return true
+      if (JSON.stringify(p.loop_skips ?? []) !== JSON.stringify(n.loop_skips ?? [])) return true
       if (p.axis_start.x !== n.axis_start.x || p.axis_start.y !== n.axis_start.y || p.axis_start.z !== n.axis_start.z) return true
       if (p.axis_end.x !== n.axis_end.x || p.axis_end.y !== n.axis_end.y || p.axis_end.z !== n.axis_end.z) return true
     }

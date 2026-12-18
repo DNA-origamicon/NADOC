@@ -309,3 +309,18 @@ describe('reset to derived', () => {
     expect(btn('Reset to derived').style.display).toBe('none')
   })
 })
+
+it('opens the resolved base selection and sends only its ordered keys and edited letters', async () => {
+  const { dlg, api } = setup(DUPLEX_CTX)
+  const keys = ['a:1:FORWARD', '__xb__:join:0', 'b:7:REVERSE']
+  await dlg.open('scaf', {
+    ...SCAFFOLD_CTX, length: 3, sequence: 'ATA', partner: 'T-C', sequence_keys: keys,
+    segments: [{ start: 0, length: 3, kind: 'duplex', editable: true }],
+  })
+  expect(api.getStrandSequenceContext).not.toHaveBeenCalled()
+  expect(textarea().value).toBe('ATA')
+  expect(partnerRow().textContent).toBe('T-C')
+  textarea().value = 'ATG'
+  await btn('Apply').click()
+  expect(api.patchStrand).toHaveBeenCalledWith('scaf', { sequence: 'ATG', sequence_keys: keys })
+})

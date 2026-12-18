@@ -92,7 +92,7 @@ export function buildNucLetterMap(design, nucs) {
     const byStrand = new Map()
     for (const nuc of nucs) {
       // Strand.sequence covers domains only; extensions own a separate sequence.
-      if (!nuc.strand_id || nuc.extension_id != null) continue
+      if (!nuc.strand_id || nuc.extension_id != null || nuc.helix_id === '__xb__') continue
       if (!byStrand.has(nuc.strand_id)) byStrand.set(nuc.strand_id, [])
       byStrand.get(nuc.strand_id).push(nuc)
     }
@@ -379,17 +379,20 @@ export function buildStapleColorMap(geometry, design) {
     function union(a, b) { if (a >= 0 && b >= 0) parent[find(a)] = find(b) }
 
     // Strands joined by a non-ligated crossover share their initial colour.
-    for (const xo of crossovers) {
-      const sA = strands.findIndex(s => s.strand_type === 'staple' && s.domains.some(d =>
-        d.helix_id  === xo.half_a.helix_id && d.direction === xo.half_a.strand &&
-        Math.min(d.start_bp, d.end_bp) <= xo.half_a.index &&
-        xo.half_a.index <= Math.max(d.start_bp, d.end_bp)))
-      const sB = strands.findIndex(s => s.strand_type === 'staple' && s.domains.some(d =>
-        d.helix_id  === xo.half_b.helix_id && d.direction === xo.half_b.strand &&
-        Math.min(d.start_bp, d.end_bp) <= xo.half_b.index &&
-        xo.half_b.index <= Math.max(d.start_bp, d.end_bp)))
-      union(sA, sB)
+    // Keep strand order within each helix so overlapping domains retain
+    // the same first-owner rule as a full scan.
+    const byHelix = new Map()
+    for (const [index, strand] of strands.entries()) {
+      if (strand.strand_type !== 'staple') continue
+      for (const domain of strand.domains ?? []) {
+        if (!byHelix.has(domain.helix_id)) byHelix.set(domain.helix_id, [])
+        byHelix.get(domain.helix_id).push({ index, direction: domain.direction,
+          lo: Math.min(domain.start_bp, domain.end_bp), hi: Math.max(domain.start_bp, domain.end_bp) })
+      }
     }
+    const owner = half => byHelix.get(half.helix_id)?.find(d =>
+      d.direction === half.strand && d.lo <= half.index && half.index <= d.hi)?.index ?? -1
+    for (const xo of crossovers) union(owner(xo.half_a), owner(xo.half_b))
     return id => {
       const si = strandIdxOf.get(id) ?? -1
       return si >= 0 ? find(si) : pinned.size

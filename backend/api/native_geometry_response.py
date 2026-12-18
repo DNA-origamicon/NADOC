@@ -11,6 +11,7 @@ def native_geometry_response(payload: dict, wire_format: str = "json") -> Respon
     if wire_format == "ndgb1":
         # Already compact binary64 arrays. Compressing this local display stream
         # delays first paint and blocks the server's event loop in gzip middleware.
-        return Response(pack_geometry_binary(payload), media_type=MEDIA_TYPE,
+        from backend.api.geometry_transfer import encode
+        return Response(pack_geometry_binary(encode(payload)), media_type=MEDIA_TYPE,
                         headers={"Content-Encoding": "identity"})
     return ORJSONResponse(geometry_arrays_to_lists(payload))

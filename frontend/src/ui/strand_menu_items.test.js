@@ -26,12 +26,13 @@ describe('buildStrandMenuItems — visibility', () => {
     expect(h.onAssignScaffoldSequence).not.toHaveBeenCalled()
   })
 
-  it('routes a scaffold to the scaffold-sequence modal instead', () => {
+  it('offers manual scaffold editing alongside preset assignment', () => {
     const h = ALL()
     const items = buildStrandMenuItems({ strandIds: ['sc'], strandType: 'scaffold' }, h)
     items.find(i => i.label === 'Edit sequence…').onClick()
+    expect(h.onEditSequence).toHaveBeenCalledWith('sc')
+    items.find(i => i.label === 'Assign scaffold sequence…').onClick()
     expect(h.onAssignScaffoldSequence).toHaveBeenCalledWith('sc')
-    expect(h.onEditSequence).not.toHaveBeenCalled()
   })
 
   it('uses the SAME label for both, so the two editors cannot drift', () => {

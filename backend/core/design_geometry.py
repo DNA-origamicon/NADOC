@@ -514,6 +514,7 @@ def _geometry_for_helices(
     helix_axes: list[dict] | None = None,
     extension_slabs: bool = True,
     _corner_seams: bool = True,
+    reuse_arrays: bool = False,
 ) -> list[dict]:
     """Compute nucleotide geometry for *design*.
 
@@ -688,13 +689,18 @@ def _geometry_for_helices(
             slab_batches.append(selected)
             array_slab_records.extend(slab_records)
 
+    from backend.core.display_array_cache import cache, placement_keys
+    placement_key = placement_keys(design) if reuse_arrays and not compact_skips else None
     for helix in design.helices:
         if helix_ids is not None and helix.id not in helix_ids:
             continue
         if helix.id.startswith("__lnk__") and not include_linker_helices:
             continue  # virtual linker helices have no real geometry (per-design:
             # bridge nucs come from _emit_bridge_nucs below instead)
-        arrs = native_full_arrays_for_helix(helix, design, compact_skips=compact_skips)
+        if placement_key:
+            arrs = cache.get(placement_key(helix), lambda: native_full_arrays_for_helix(helix, design))
+        else:
+            arrs = native_full_arrays_for_helix(helix, design, compact_skips=compact_skips)
         _emit_arrs(arrs, arrs["helix_id"])
 
         # Render nucleotides outside the physical helix span (ss-scaffold loops).

@@ -65,3 +65,42 @@ it('clips a single curved Corner domain instead of extending its axis through em
     scene.traverse(o => { o.geometry?.dispose(); o.material?.dispose() })
   }
 })
+
+it('tracks a Revolute arc on first draw, view switches and position-only edits', () => {
+  const helix = { id: 'rim', bp_start: 0, length_bp: 85,
+    axis_start: { x: 0, y: 0, z: 0 }, axis_end: { x: 0, y: 0, z: 28.39 } }
+  function arc(radius) {
+    const samples = Array.from({length: 13}, (_, i) => {
+      const angle = i * 7 * .334 / radius
+      return [radius * (1 - Math.cos(angle)), 0, radius * Math.sin(angle)]
+    })
+    const start = samples[0], end = samples.at(-1)
+    return { helix_id: helix.id, start, end, samples, segments: [
+      { strand_id: 's', domain_index: 0, bp_lo: 0, bp_hi: 84, start, end },
+    ] }
+  }
+  const scene = new THREE.Scene()
+  const first = arc(12), second = arc(19)
+  const ctrl = buildHelixObjects([], { helices: [helix], strands: [] }, scene, {}, [], { rim: first })
+  const [seg] = ctrl.getAxisArrows()[0].segments
+  function check(axis) {
+    expect(seg.mesh.visible).toBe(false)
+    expect(seg.tubeMesh.visible).toBe(true)
+    expect(seg.tubeMesh.geometry.parameters.path.points.map(p => p.toArray())).toEqual(axis.samples)
+  }
+  check(first)
+  ctrl.setAxisShaftMode('straight')
+  expect(seg.mesh.visible).toBe(true)
+  expect(seg.tubeMesh.visible).toBe(false)
+  const straight = new Map([['rim', {segments: [{start: [0, 0, 0], end: [0, 0, 28.39]}]}]])
+  ctrl.applyDeformLerp(new Map(), straight, new Map(), new Map(), 0)
+  expect(seg.mesh.scale.y * seg.adjLen).toBeCloseTo(28.39)
+  let disposed = 0
+  seg.tubeMesh.geometry.addEventListener('dispose', () => disposed++)
+  ctrl.applyPositionsUpdate({}, [second])
+  expect(disposed).toBe(1)
+  expect(seg.tubeMesh.visible).toBe(false)
+  ctrl.setAxisShaftMode('deformed')
+  check(second)
+  scene.traverse(o => { o.geometry?.dispose(); o.material?.dispose() })
+})

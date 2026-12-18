@@ -40,5 +40,17 @@ test('spreadsheet follows domain and individual-base selections in the running a
   await expect(marks).toHaveCount(1)
   await page.evaluate(() => window.__nadocTest.selectRefsForTest([]))
   await expect(marks).toHaveCount(0)
+  // A real SVG press bubbles to the splitter. Pointer capture there would
+  // retarget the click away from the button, which a DOM .click() cannot test.
+  const toggle = page.locator('#sheet-toggle')
+  const panel = page.locator('#spreadsheet-panel')
+  const height = await panel.evaluate(el => el.offsetHeight)
+  expect(height).toBeGreaterThan(0)
+  await toggle.locator('svg').click()
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  await expect(panel).toHaveCSS('height', '0px')
+  await toggle.locator('svg').click()
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+  await expect(panel).toHaveCSS('height', `${height}px`)
   expect(errors).toEqual([])
 })

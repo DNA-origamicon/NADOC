@@ -42,9 +42,12 @@ export function initPartSync({ getDocId, getDesignId, getRevision, resetRevision
         if (receipt.design_id !== getDesignId()) continue
         await waitForPartRefresh(requestedDoc, receipt.design_id)
         if (disposed || requestedDoc !== doc || receipt.design_id !== getDesignId()) return
-        const changedOwner = (owner !== null && owner !== receipt.owner_id)
-          || (owner === null && receipt.revision < (getRevision() ?? -1))
-        owner = receipt.owner_id
+        // A tab can switch parts without changing its document stream.
+        // Only compare owner identities for the same part.
+        const changedOwner = owner?.design_id === receipt.design_id
+          ? owner.owner_id !== receipt.owner_id
+          : receipt.revision < (getRevision() ?? -1)
+        owner = receipt
         if (changedOwner) resetRevision()
         if (!receipt.retry && !changedOwner && receipt.revision <= (getRevision() ?? -1)) continue
         const response = pendingResponses.get(responseKey(doc, receipt.design_id, receipt.revision))

@@ -184,6 +184,7 @@ import { openGoldCreationDialog } from './ui/gold_creation_dialog.js'
 import { openQuantumDotDialog } from './ui/quantum_dot_dialog.js'
 import { initConjugateManager }    from './ui/conjugate_manager.js'
 import { initNanoparticleConjugateManager } from './ui/nanoparticle_conjugate_manager.js'
+import { createStraightPoseCache } from './scene/straight_pose_cache.js'
 import { initUnfoldView }          from './scene/unfold_view.js'
 import { initDeformView }          from './scene/deform_view.js'
 import { initLoopSkipHighlight }   from './scene/loop_skip_highlight.js'
@@ -290,8 +291,9 @@ import { initToolFilterToggles } from './ui/tool_filter_toggles.js'
 import { initViewLegends } from './ui/view_legends.js'
 import { initCircleGraph } from './ui/circle_graph.js'
 import { initViewMenuPills } from './ui/view_menu_pills.js'
+import { initUnpairedT } from './ui/assign_unpaired_t.js'
 import { showConfirm }                         from './ui/primitives/confirm.js'
-import { showLoopSkipAlreadyChecked } from './ui/loop_skip_history.js'
+import { showLoopSkipAlreadyChecked, runLoopSkipUpdate } from './ui/loop_skip_history.js'
 import { initSidebarResize }                   from './ui/sidebar_resize.js'
 import { initSceneInspector }                  from './scene/scene_inspector.js'
 import { createModal }                         from './ui/primitives/modal.js'
@@ -822,10 +824,9 @@ async function main() {
       }
     },
     onScaffoldAssignSequence: (strandId) => {
-      // "Edit sequence…" on a scaffold → the preset/custom modal (selection_manager).
       _scaffoldModal.openModal(strandId)
     },
-    onEditStrandSequence: (strandId) => _strandSequenceDialog.open(strandId),
+    onEditStrandSequence: (strandId, ctx) => _strandSequenceDialog.open(strandId, ctx),
     onCrossoverRightClick: async (xo, action) => {
       // Distinguish forced ligations (have three_prime_helix_id) from regular crossovers.
       const isForcedLigation = !!xo.three_prime_helix_id
@@ -1031,7 +1032,8 @@ async function main() {
 
   // ── 2D Unfold view ──────────────────────────────────────────────────────────
   // bluntEnds is initialized below; use a getter so unfoldView can call it lazily.
-  const unfoldView = initUnfoldView(scene, designRenderer, () => bluntEnds, () => loopSkipHighlight, () => sequenceOverlay, () => overhangLocations, null)
+  const straightPoses = createStraightPoseCache({ baseVectors: true })
+  const unfoldView = initUnfoldView(scene, designRenderer, () => bluntEnds, () => loopSkipHighlight, () => sequenceOverlay, () => overhangLocations, null, straightPoses)
   window.addEventListener('nadoc:view-volume-layers', () => unfoldView.refreshArcVisibility())
   visibilityController = initVisibilityController({
     store, designRenderer, unfoldView,
@@ -1066,7 +1068,7 @@ async function main() {
   let jointRenderer = null
 
   // ── Deformed geometry view ──────────────────────────────────────────────────
-  const deformView = initDeformView(designRenderer, () => bluntEnds, null, () => unfoldView, () => loopSkipHighlight, () => overhangLocations, () => jointRenderer)
+  const deformView = initDeformView(designRenderer, () => bluntEnds, null, () => unfoldView, () => loopSkipHighlight, () => overhangLocations, () => jointRenderer, straightPoses)
 
   // ── Animation player ────────────────────────────────────────────────────────
   // Trajectory keyframes drive the SAME display controllers the jobs panels drive
@@ -2569,6 +2571,10 @@ async function main() {
     // backing strand — so right-clicking any overhang (applied/relaxed/etc.) can add
     // a fluorophore/modification (StrandExtension). See selection_manager.
     onOpenExtensions: (strandIds, x, y) => selectionManager.openExtensionsForStrands(strandIds, x, y),
+    onEditDomainSequence: async (strandId, index) => {
+      const ctx = await api.getSequenceSelection({ strand_id: strandId, domain_indices: [index] })
+      if (ctx) _strandSequenceDialog.open(strandId, ctx)
+    },
     // [[overhang-duplex-cluster]] P4: a duplex-backed overhang orients via its cluster gizmo.
     getDuplexClusterForOverhang: (ovhgId) => duplexClusterForOverhang(store.getState().currentDesign, ovhgId),
     onEditDuplexOrientation: (clusterId) => {
@@ -3543,7 +3549,7 @@ async function main() {
 
   document.getElementById('menu-routing-full-autostaple')?.addEventListener('click', () => runAutostapleCommand({
     design: store.getState().currentDesign, region: selectionRegion(store.getState()),
-    autostaple: api.addFullAutostaple, routeForPolymerization: api.routeForPolymerization, lastError: () => store.getState().lastError,
+    deferSceneDraws, autostaple: api.addFullAutostaple, routeForPolymerization: api.routeForPolymerization, lastError: () => store.getState().lastError,
     toast: showToast, showProgress: _showProgress, hideProgress: _hideProgress,
   }))
 
@@ -3581,6 +3587,8 @@ async function main() {
 
   // Hand-edit one strand's bases (strand right-click / spreadsheet Sequence cell).
   const _strandSequenceDialog = initStrandSequenceDialog({ api, showToast })
+
+  initUnpairedT({ getDesign: () => store.getState().currentDesign, assign: api.assignUnpairedT, showToast, showConfirm })
 
   document.getElementById('menu-seq-assign-staples')?.addEventListener('click', async () => {
     const { currentDesign } = store.getState()
@@ -3633,23 +3641,10 @@ async function main() {
       s.domains?.some((d, i) => i > 0 && d.helix_id !== s.domains[i - 1].helix_id)
     )
     if (!hasCrossovers) { showToast('Place crossovers first (Auto Crossover) before adding loops/skips.', { severity: 'error' }); return }
-    _showProgress('Add Loops/Skips', 'Applying loop/skip modifications…')
-    const result = await api.applyAllDeformations()
-    _hideProgress()
-    if (!result) {
-      showToast('Add Loops/Skips failed: ' + (store.getState().lastError?.message ?? 'unknown error'), { severity: 'error' })
-    } else {
-      showToast(
-        'Loops/skips added — method of Dietz, Douglas & Shih, Science 2009 (doi:10.1126/science.1174251).',
-        {
-          duration: 8000,
-          action: {
-            label: 'View paper',
-            onClick: () => window.open('https://doi.org/10.1126/science.1174251', '_blank', 'noopener'),
-          },
-        },
-      )
-    }
+    await runLoopSkipUpdate({
+      apply: api.applyAllDeformations, lastError: () => store.getState().lastError,
+      showProgress: _showProgress, hideProgress: _hideProgress, deferSceneDraws, toast: showToast,
+    })
   })
 
   document.getElementById('menu-seq-clear-all-loop-skips')?.addEventListener('click', async () => {

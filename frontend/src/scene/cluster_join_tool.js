@@ -7,6 +7,7 @@ import { helixDisplayLabel } from '../ui/design_display_labels.js'
 import * as THREE from 'three'
 import { createJoinFacePicker, previewJoinCluster } from './join_face_picker.js'
 import { createCornerPreview } from './corner_preview.js'
+import { phaseSurfaceEntry, surfacePivot } from './brace_surface.js'
 import { phaseJoinDrag } from './phase_join_drag.js'
 import { endSidePreview } from './end_side_preview.js'
 import { createCornerAnchor } from './corner_anchor.js'
@@ -121,7 +122,7 @@ export function initClusterJoinTool({
     ctrl?.setTemporaryCylinderHelices?.(active && params.phaseAware ? selectedHelices() : [])
   }
   const nativePreview = createCornerPreview({ scene, getLiveRoot })
-  const facePicker = createJoinFacePicker({ scene, canvas, getCamera: () => getCamera?.() ?? camera, getState: () => store.getState(), onPick: pickFace })
+  const facePicker = createJoinFacePicker({ scene, canvas, getCamera: () => getCamera?.() ?? camera, getState: () => store.getState(), onPick: pickFace, includePoint: true })
   let phaseJoinAvailable = true
   let method = 'standard'
   let freeMovement = false, selectionTarget = 'second', hintCount = 0
@@ -140,12 +141,18 @@ export function initClusterJoinTool({
     labelText: (bp, guide) => `Beam pivot · ${bp} bp · ${guide.angle}°`,
     avoid: () => panel.root,
   })
-  function showPivot(shift = 0, offsetNm = 0) {
+  function showPivot(shift = 0, offsetNm = 0, stationNm = 0) {
     const host = faceCatalog.find(c => c.cluster_id === first?.cluster_id)
     const face = host?.faces.find(f => f.id === first.face_id)
     const bp = params.attachment_bp
+    if (pivot && host?.phase_surface && face && Number.isInteger(bp) && bp >= 0 && bp <= host.max_bp) {
+      const anchor = surfacePivot(host.phase_surface, face.id, bp, shift)
+      const center = surfacePivot(host.phase_surface, face.id, bp, 0)
+      pivot.show({anchor_nm:anchor.toArray(), center_nm:center.toArray(), angle:params.intersection_angle_deg}, bp)
+      return
+    }
     if (!pivot || !host?.display_frame || !finitePoint(face?.center) || bp < host.min_bp || bp > host.max_bp) return
-    const origin = joinPivot(host, face, bp, shift, params.azimuth_deg, offsetNm)
+    const origin = joinPivot(host, face, bp, shift, params.azimuth_deg, offsetNm, stationNm)
     const directionError = compatibility?.state === 'incompatible' && compatibility.kind === 'direction'
     pivot.show({ anchor_nm: origin.toArray(), center_nm: face.center, directionError,
       angle: params.intersection_angle_deg }, bp)
@@ -304,7 +311,7 @@ export function initClusterJoinTool({
       if (response.design_id !== pin.design.id || !Number.isSafeInteger(response.revision)) throw new Error('Attachment sites belong to another document revision. Refresh the design and try again.')
       if (!editing && faces && (faces.design_id !== response.design_id || faces.revision !== response.revision)) throw new Error('Design changed while loading faces. Refresh sites.')
       phaseJoinAvailable = editing ? params.phaseAware : faces?.phase_join === true
-      faceCatalog = faces?.clusters ?? []
+      faceCatalog = (faces?.clusters ?? []).map(phaseSurfaceEntry)
       bound.revision = response.revision
       clusters = response.clusters ?? []
       sites = (response.sites ?? clusters.filter(cluster => cluster.eligible).flatMap(cluster => cluster.ports ?? [])).filter(site => finitePoint(site.position))
@@ -349,6 +356,7 @@ export function initClusterJoinTool({
       Object.assign(params, {
         attachment_bp: saved.attachment_bp, corner_depth: saved.corner_depth,
         intersection_angle_deg: saved.intersection_angle_deg, autoDepth: false,
+        shallow_departure: !!saved.shallow_departure,
         azimuth_deg: saved.azimuth_deg ?? 0,
         quarter_turns: saved.quarter_turns ?? 0, autoRoll: saved.quarter_turns == null,
       })
@@ -391,6 +399,8 @@ export function initClusterJoinTool({
     selectionManager?.setSelectionLevel(level)
   }
   function selectableFaces() {
+    if (faceStage === 'side-cluster' && faceCatalog.some(c => c.phase_surface))
+      return faceCatalog.map(c => c.phase_surface ? c : {...c,eligible:false,reason:'Select the bent crossbar first.'})
     return faceCatalog
   }
   function syncFacePicker() {
@@ -414,17 +424,19 @@ export function initClusterJoinTool({
     else return false
     faceStage = stage; cancelPreviewRequest(); clearPreview(); syncFacePicker(); renderPanel(); return true
   }
-  function pickFace(clusterId, faceId = null) {
+  function pickFace(clusterId, faceId = null, _point, station) {
     if (!active || applying || loading || needsResync || !params.phaseAware || !documentMatches(bound)) return false
     const entry = selectableFaces().find(c => c.cluster_id === clusterId && c.eligible)
     if (!entry) return false
     if (faceStage === 'side-cluster') {
+      if (entry.phase_surface) params.azimuth_deg = 0
       first = { cluster_id: clusterId }; second = null; params.attachment_bp = entry.midpoint_bp; faceStage = 'side-face'
     } else if (faceStage === 'end-cluster' && clusterId !== first?.cluster_id) {
       second = { cluster_id: clusterId }; faceStage = 'end-face'
     } else {
       const face = entry.faces.find(f => f.id === faceId)
       if (faceStage === 'side-face' && clusterId === first?.cluster_id && face?.kind === 'side') {
+        if (entry.phase_surface && Number.isInteger(station)) params.attachment_bp = station
         first = { ...first, face_id: faceId }; faceStage = 'end-cluster'
       } else if (faceStage === 'end-face' && clusterId === second?.cluster_id && face?.kind === 'end') {
         second = { ...second, face_id: faceId }; faceStage = 'review'
@@ -442,6 +454,7 @@ export function initClusterJoinTool({
     if (params.phaseAware) return { method: 'phase_join', fixed_cluster_id: first.cluster_id,
       moving_cluster_id: second.cluster_id, side_face: first.face_id, end_face: second.face_id,
       attachment_bp: params.attachment_bp, corner_depth: params.corner_depth, intersection_angle_deg: params.intersection_angle_deg,
+      ...(params.corner_depth !== 0 && params.shallow_departure ? {shallow_departure:true} : {}),
       ...(params.azimuth_deg ? {azimuth_deg:params.azimuth_deg} : {}),
       ...(params.autoRoll ? {} : {quarter_turns:params.quarter_turns}),
       expected_design_id: bound.design.id, expected_revision: bound.revision }
@@ -453,7 +466,7 @@ export function initClusterJoinTool({
   function validParameters() {
     const layerScale = bound?.design.lattice_type === 'HONEYCOMB' ? 2 : 1
     if (params.phaseAware) return Number.isFinite(params.azimuth_deg) && Math.abs(params.azimuth_deg) <= 180 &&
-      validPhaseAngle(params.intersection_angle_deg, phaseAngleRange(faceCatalog, second, params, first)) && Number.isInteger(params.attachment_bp) && Number.isInteger(params.corner_depth * layerScale) && params.corner_depth * layerScale >= 1 &&
+      validPhaseAngle(params.intersection_angle_deg, phaseAngleRange(faceCatalog, second, params, first)) && Number.isInteger(params.attachment_bp) && Number.isInteger(params.corner_depth * layerScale) && params.corner_depth * layerScale >= (layerScale === 1 ? 0 : 1) &&
       (params.autoRoll || (Number.isInteger(params.quarter_turns) && params.quarter_turns >= 0 && params.quarter_turns < 4))
     if (!['flexible', 'end_to_end', 'corner'].includes(params.method) || ![params.max_trim_bp, params.max_extend_bp].every(v => Number.isInteger(v) && v >= 0 && v <= 32)) return false
     if (!Number.isInteger(params.min_bridge_nt) || !Number.isInteger(params.max_bridge_nt) || params.min_bridge_nt < 0 || params.max_bridge_nt > 64 || params.min_bridge_nt > params.max_bridge_nt) return false
@@ -461,6 +474,7 @@ export function initClusterJoinTool({
     return Number.isFinite(params.gap_nm) && params.gap_nm >= 0.3 && params.gap_nm <= 10 && Number.isFinite(params.roll_deg) && Math.abs(params.roll_deg) <= 180 && Number.isFinite(params.tilt_deg) && Math.abs(params.tilt_deg) <= 60
   }
   function showRejectedEndSideLayout(pose = params) {
+    if (faceCatalog.find(c => c.cluster_id === first?.cluster_id)?.phase_surface) return nativePreview.clear()
     const state = store.getState()
     const display = endSidePreview({catalog:faceCatalog, first, second, params:pose,
       design:state.currentDesign, axes:state.currentHelixAxes, rejectedAlignment:true})
@@ -474,6 +488,7 @@ export function initClusterJoinTool({
     const pose = {...params, rotation_deg: dragFlight.roll, lateralShift: dragFlight.shift}
     const input = {catalog:faceCatalog, first, second, params:pose}
     showPivot(dragFlight.shift)
+    if (faceCatalog.find(c => c.cluster_id === first?.cluster_id)?.phase_surface) return
     try {
       const display = endSidePreview({...input, design:state.currentDesign, axes:state.currentHelixAxes})
       if (display) nativePreview.installDisplay(display)
@@ -570,7 +585,7 @@ export function initClusterJoinTool({
         if (!result.valid) nativePreview.clear()
         compatibility = result.compatibility ?? null
         const shift = result.lateral_shift ?? compatibility?.lateral_shift ?? 0
-        showPivot(shift, result.lateral_offset_nm)
+        showPivot(shift, result.lateral_offset_nm, result.station_offset_nm)
         if (compatibility?.state === 'incompatible') {
           showRejectedEndSideLayout({...params, rotation_deg:compatibility.roll_deg, lateralShift:shift})
         }
@@ -731,7 +746,7 @@ export function initClusterJoinTool({
     }
   }
   function snapCluster(event) {
-    return previewJoinCluster(event, selectionManager, faceCatalog, store.getState().currentDesign,
+    return previewJoinCluster(event, selectionManager, selectableFaces(), store.getState().currentDesign,
       faceStage === 'end-cluster' ? first?.cluster_id : null)
   }
   function onMove(event) { if (!event.buttons) updateHover(event) }

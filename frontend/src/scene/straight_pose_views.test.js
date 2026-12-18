@@ -1,6 +1,7 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import * as THREE from 'three'
 import positions from './fixtures/native_animation_positions.json'
+import { createStraightPoseCache } from './straight_pose_cache.js'
 import { initDeformView } from './deform_view.js'
 import { initUnfoldView } from './unfold_view.js'
 import { nativeMapPosition, validateNativePoseMap } from '../viewer/native_placement.js'
@@ -21,7 +22,9 @@ it('updates both live views from exact consecutive attachment receipts and resto
   store.getState.mockImplementation(() => state)
   const renderer = { getCrossHelixConnections: () => [], flushExtraBaseMeshes() {},
     applyDeformLerp: vi.fn(), setAxisShaftMode() {} }
-  const unfold = initUnfoldView(new THREE.Scene(), renderer), deform = initDeformView(renderer)
+  const poses = createStraightPoseCache({ baseVectors: true })
+  const unfold = initUnfoldView(new THREE.Scene(), renderer, null, null, null, null, null, poses)
+  const deform = initDeformView(renderer, null, null, null, null, null, null, poses)
   async function publish(next) {
     const previous = state
     state = next
@@ -36,6 +39,7 @@ it('updates both live views from exact consecutive attachment receipts and resto
     await publish(original)
     const fixedUnfold = unfold.getStraightPosMap().get('fixed:0:FORWARD')
     const fixedDeform = renderer.applyDeformLerp.mock.lastCall[0].get('fixed:0:FORWARD')
+    expect(fixedDeform).toBe(fixedUnfold)
     for (const revision of [1, 2]) {
       const previous = state, delta = [record('moving', revision * 10), record('moving', revision * 10 + 1, 1)]
       const next = { ...previous, currentDesign: design(), currentGeometry: [],

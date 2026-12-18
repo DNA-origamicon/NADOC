@@ -2080,11 +2080,19 @@ def build_atomistic_model(
     helix_map = {h.id: effective_helix_for_geometry(h, design) for h in design.helices}
 
     from backend.core.corner_seam_placement import corner_insert_links
-    corner_links = corner_insert_links(
-        design, exclude_helix_ids=exclude_helix_ids,
-    ) if (_corner_seam_placement and apply_design_geometry
-        and all(value is None for value in (nuc_pos_override, nuc_frame_override,
-            axis_override, frame_override, xb_pos_override, ext_pos_override))) else ()
+    corner_links = join_links = ()
+    if _corner_seam_placement and native_geometry and design.forced_ligations:
+        from backend.core.join_insert_placement import posed_join_links
+
+        join_links = posed_join_links(design, exclude_helix_ids)
+        corner_links = corner_insert_links(design, exclude_helix_ids=exclude_helix_ids)
+        # The Corner donor can restore only true Corner links. Avoid replaying
+        # an entire routed part to construct an empty donor for a face join.
+        if join_links and not corner_links:
+            preserve_corners = False
+        # Reuse deferred construction without changing the Full-view Corner
+        # projection or treating these bridges as authored Corner operations.
+        corner_links += join_links
     miter_sites = {}
     if native_geometry and any(h.phase_miter for h in design.helices):
         from backend.core.phase_miter import coordinates, tail_sites
@@ -2923,6 +2931,10 @@ def build_atomistic_model(
         if native_geometry and any(link.phase_join_steps for link in design.forced_ligations):
             from backend.core.phase_join_insert import project_atoms
             project_atoms(design, atoms)
+        if join_links:
+            from backend.core.join_insert_placement import clear_insert_piercings
+
+            clear_insert_piercings(AtomisticModel(atoms=atoms, bonds=bonds), join_links)
         # Saved residue poses are part of the authored design geometry too. A relaxed
         # CG frame already contains the final physical pose, so applying these deltas
         # after a simulation override would move the rendered/seeded residue away from

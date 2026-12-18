@@ -266,7 +266,7 @@ export function initBraceTool({
     if (!depthsValid())
       return arm(0).depth_step === 0.5
         ? 'Use depths of 0.5 layer or more in half-layer steps. Clear for Auto.'
-        : 'Use positive whole layers for depth. Clear for Auto.'
+        : 'Use 0 or positive whole layers for depth. Clear for Auto.'
     if (!geometry.azimuthsValid()) return 'Enter azimuths between −180° and 180°.'
     if (!geometry.valid())
       return locations.some((input) => input.getAttribute('aria-invalid') === 'true')
@@ -319,12 +319,13 @@ export function initBraceTool({
       input.disabled = depth.disabled = center.disabled = applying || !host
       center.title = 'Center the attachment on ' + role
       depth.setAttribute('aria-label', role + ' depth (layers)')
-      depth.min = depth.step = String(host?.depth_step ?? 1)
+      depth.step = String(host?.depth_step ?? 1)
+      depth.min = depth.step === '1' ? '0' : depth.step
       depth.value = sites[i]?.corner_depth ?? ''
       depth.title =
         (host?.depth_step === 0.5
           ? 'Each half layer adds one honeycomb plane per flank.'
-          : 'Enter whole layers per flank.') + ' Clear for Auto.'
+          : 'Enter whole layers per flank or 0 for residual staples and scaffold splices.') + ' Clear for Auto.'
       if (host) {
         const location = attachmentLocation(host, connected)
         input.min = location.min

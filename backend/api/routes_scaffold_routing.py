@@ -64,6 +64,10 @@ def _routing_params(kind, design, seed=None):
             version = 3
         elif kind == "auto-scaffold-seamed" and any(h.brace_ports for h in design.helices):
             version = 4
+        if kind == "auto-scaffold-seamed":
+            from backend.core.revolute_scaffold import full_revolutes
+            if any(len(op.affected_helix_ids) < len(design.helices) for op in full_revolutes(design)):
+                version = 5
         params.update(connection_routing=version, corner_routing=7, corner_connection_ids=[link.id for link in links])
         from backend.api.part_scaffold_join_geometry import honeycomb_join_groups
         if honeycomb_join_groups(design) is not None:

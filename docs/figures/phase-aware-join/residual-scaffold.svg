@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 840" width="1500" height="840" font-family="DejaVu Sans, sans-serif">
+<title>Zero-depth phase-aware join with an attachment-site scaffold splice</title>
+<desc>Three views of one T joint. Residual staples cross the gap in opposite directions. Open host bond A to B and stem turn C to D. Reconnect A to D and C to B.</desc>
+<rect width="1500" height="840" fill="#f2f6f8"/>
+<text x="45" y="48" fill="#00796c" font-size="16" font-weight="700" text-anchor="start">NADOC     /     JOIN + BRACE                                            CONCEPT REVIEW     •     ONE END-TO-SIDE INTERFACE</text>
+<text x="43" y="105" fill="#142f43" font-size="46" font-weight="700" text-anchor="start">Zero-depth phase-aware join</text>
+<text x="45" y="146" fill="#455e70" font-size="24" font-weight="400" text-anchor="start">The stem stops at the host surface. Residual staples and a scaffold splice span the gap.</text>
+<g transform="translate(42 184)">
+<rect x="0" y="0" width="456" height="492" fill="white" rx="18"/>
+<text x="24" y="45" fill="#00796c" font-size="21" font-weight="700" text-anchor="start">01</text>
+<text x="71" y="45" fill="#142f43" font-size="23" font-weight="700" text-anchor="start">Residual staples</text>
+<rect x="143" y="91" width="64" height="131" fill="#e0e9ef" rx="10"/>
+<rect x="249" y="91" width="64" height="131" fill="#e0e9ef" rx="10"/>
+<rect x="24" y="288" width="408" height="68" fill="#e0e9ef" rx="10"/>
+<path d="M175 96V220" fill="none" stroke="#adc0ce" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 6"/>
+<path d="M281 96V220" fill="none" stroke="#adc0ce" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 6"/>
+<path d="M30 322H425" fill="none" stroke="#adc0ce" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 6"/>
+<path d="M43 307H163" fill="none" stroke="#00796c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M293 307H413" fill="none" stroke="#00796c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M163 108V204" fill="none" stroke="#00796c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M293 108V204" fill="none" stroke="#00796c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path transform="translate(96 307) rotate(180)" d="M-10 -10 L11 0 L-10 10Z" fill="#00796c"/>
+<path transform="translate(360 307) rotate(180)" d="M-10 -10 L11 0 L-10 10Z" fill="#00796c"/>
+<path transform="translate(163 144) rotate(90)" d="M-10 -10 L11 0 L-10 10Z" fill="#00796c"/>
+<path transform="translate(293 144) rotate(270)" d="M-10 -10 L11 0 L-10 10Z" fill="#00796c"/>
+<path d="M163 307C219 307 163 243 163 204" fill="none" stroke="#00796c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 8"/>
+<path d="M293 204C293 243 237 307 293 307" fill="none" stroke="#00796c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 8"/>
+<path transform="translate(178 260) rotate(75)" d="M-10 -10 L11 0 L-10 10Z" fill="#00796c"/>
+<path transform="translate(278 260) rotate(285)" d="M-10 -10 L11 0 L-10 10Z" fill="#00796c"/>
+<text x="228" y="80" fill="#455e70" font-size="17" font-weight="700" text-anchor="middle">Stem</text>
+<text x="228" y="345" fill="#455e70" font-size="17" font-weight="700" text-anchor="middle">Host</text>
+<text x="126" y="115" fill="#00796c" font-size="19" font-weight="700" text-anchor="start">5′</text>
+<text x="309" y="115" fill="#00796c" font-size="19" font-weight="700" text-anchor="start">3′</text>
+<text x="35" y="345" fill="#00796c" font-size="19" font-weight="700" text-anchor="start">3′</text>
+<text x="397" y="345" fill="#00796c" font-size="19" font-weight="700" text-anchor="start">5′</text>
+<text x="228" y="246" fill="#00796c" font-size="15" font-weight="700" text-anchor="middle">ssDNA</text>
+<text x="23" y="397" fill="#142f43" font-size="19" font-weight="600" text-anchor="start">Two staples cross the interface.</text>
+<text x="23" y="427" fill="#142f43" font-size="19" font-weight="400" text-anchor="start">Choose their anchors by helical phase</text>
+<text x="23" y="457" fill="#142f43" font-size="19" font-weight="400" text-anchor="start">and size each insert for its span.</text>
+</g>
+<g transform="translate(522 184)">
+<rect x="0" y="0" width="456" height="492" fill="white" rx="18"/>
+<text x="24" y="45" fill="#1254ad" font-size="21" font-weight="700" text-anchor="start">02</text>
+<text x="71" y="45" fill="#142f43" font-size="23" font-weight="700" text-anchor="start">Open two scaffold bonds</text>
+<rect x="143" y="91" width="64" height="131" fill="#e0e9ef" rx="10"/>
+<rect x="249" y="91" width="64" height="131" fill="#e0e9ef" rx="10"/>
+<rect x="24" y="288" width="408" height="68" fill="#e0e9ef" rx="10"/>
+<path d="M175 96V220" fill="none" stroke="#adc0ce" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 6"/>
+<path d="M281 96V220" fill="none" stroke="#adc0ce" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 6"/>
+<path d="M30 322H425" fill="none" stroke="#adc0ce" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 6"/>
+<path d="M43 307H163" fill="none" stroke="#1254ad" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M293 307H413" fill="none" stroke="#1254ad" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M163 108V204" fill="none" stroke="#1254ad" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M293 108V204" fill="none" stroke="#1254ad" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path transform="translate(96 307) rotate(0)" d="M-10 -10 L11 0 L-10 10Z" fill="#1254ad"/>
+<path transform="translate(360 307) rotate(0)" d="M-10 -10 L11 0 L-10 10Z" fill="#1254ad"/>
+<path transform="translate(163 144) rotate(-90)" d="M-10 -10 L11 0 L-10 10Z" fill="#1254ad"/>
+<path transform="translate(293 144) rotate(90)" d="M-10 -10 L11 0 L-10 10Z" fill="#1254ad"/>
+<path d="M293 204C293 271 163 271 163 204" fill="none" stroke="#bd4925" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M163 307H293" fill="none" stroke="#bd4925" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M220 245l16 18m0 -18l-16 18" fill="none" stroke="#bd4925" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M220 298l16 18m0 -18l-16 18" fill="none" stroke="#bd4925" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path transform="translate(197 248) rotate(-159)" d="M-10 -10 L11 0 L-10 10Z" fill="#bd4925"/>
+<path transform="translate(263 307) rotate(0)" d="M-10 -10 L11 0 L-10 10Z" fill="#bd4925"/>
+<rect x="148" y="292" width="30" height="30" fill="#1254ad" rx="15"/>
+<text x="163" y="313" fill="white" font-size="17" font-weight="700" text-anchor="middle">A</text>
+<rect x="278" y="292" width="30" height="30" fill="#1254ad" rx="15"/>
+<text x="293" y="313" fill="white" font-size="17" font-weight="700" text-anchor="middle">B</text>
+<rect x="278" y="189" width="30" height="30" fill="#1254ad" rx="15"/>
+<text x="293" y="210" fill="white" font-size="17" font-weight="700" text-anchor="middle">C</text>
+<rect x="148" y="189" width="30" height="30" fill="#1254ad" rx="15"/>
+<text x="163" y="210" fill="white" font-size="17" font-weight="700" text-anchor="middle">D</text>
+<text x="228" y="80" fill="#455e70" font-size="16" font-weight="600" text-anchor="middle">Into stem     Return</text>
+<text x="23" y="397" fill="#142f43" font-size="19" font-weight="600" text-anchor="start">Open the host bond A → B and the</text>
+<text x="23" y="427" fill="#142f43" font-size="19" font-weight="400" text-anchor="start">stem turn C → D. Keep the duplex</text>
+<text x="23" y="457" fill="#142f43" font-size="19" font-weight="400" text-anchor="start">ends and the staple anchors in place.</text>
+</g>
+<g transform="translate(1002 184)">
+<rect x="0" y="0" width="456" height="492" fill="white" rx="18"/>
+<text x="24" y="45" fill="#1254ad" font-size="21" font-weight="700" text-anchor="start">03</text>
+<text x="71" y="45" fill="#142f43" font-size="23" font-weight="700" text-anchor="start">Splice the scaffold</text>
+<rect x="143" y="91" width="64" height="131" fill="#e0e9ef" rx="10"/>
+<rect x="249" y="91" width="64" height="131" fill="#e0e9ef" rx="10"/>
+<rect x="24" y="288" width="408" height="68" fill="#e0e9ef" rx="10"/>
+<path d="M175 96V220" fill="none" stroke="#adc0ce" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 6"/>
+<path d="M281 96V220" fill="none" stroke="#adc0ce" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 6"/>
+<path d="M30 322H425" fill="none" stroke="#adc0ce" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 6"/>
+<path d="M43 307H163" fill="none" stroke="#1254ad" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M293 307H413" fill="none" stroke="#1254ad" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M163 108V204" fill="none" stroke="#1254ad" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M293 108V204" fill="none" stroke="#1254ad" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path transform="translate(96 307) rotate(0)" d="M-10 -10 L11 0 L-10 10Z" fill="#1254ad"/>
+<path transform="translate(360 307) rotate(0)" d="M-10 -10 L11 0 L-10 10Z" fill="#1254ad"/>
+<path transform="translate(163 144) rotate(-90)" d="M-10 -10 L11 0 L-10 10Z" fill="#1254ad"/>
+<path transform="translate(293 144) rotate(90)" d="M-10 -10 L11 0 L-10 10Z" fill="#1254ad"/>
+<path d="M163 307C219 307 163 243 163 204" fill="none" stroke="#1254ad" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 8"/>
+<path d="M293 204C293 243 237 307 293 307" fill="none" stroke="#1254ad" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 8"/>
+<path transform="translate(178 260) rotate(-105)" d="M-10 -10 L11 0 L-10 10Z" fill="#1254ad"/>
+<path transform="translate(278 260) rotate(105)" d="M-10 -10 L11 0 L-10 10Z" fill="#1254ad"/>
+<rect x="148" y="292" width="30" height="30" fill="#1254ad" rx="15"/>
+<text x="163" y="313" fill="white" font-size="17" font-weight="700" text-anchor="middle">A</text>
+<rect x="278" y="292" width="30" height="30" fill="#1254ad" rx="15"/>
+<text x="293" y="313" fill="white" font-size="17" font-weight="700" text-anchor="middle">B</text>
+<rect x="278" y="189" width="30" height="30" fill="#1254ad" rx="15"/>
+<text x="293" y="210" fill="white" font-size="17" font-weight="700" text-anchor="middle">C</text>
+<rect x="148" y="189" width="30" height="30" fill="#1254ad" rx="15"/>
+<text x="163" y="210" fill="white" font-size="17" font-weight="700" text-anchor="middle">D</text>
+<text x="228" y="80" fill="#455e70" font-size="16" font-weight="600" text-anchor="middle">Into stem     Return</text>
+<text x="23" y="397" fill="#142f43" font-size="19" font-weight="600" text-anchor="start">A → D leads into the stem.</text>
+<text x="23" y="427" fill="#142f43" font-size="19" font-weight="400" text-anchor="start">C → B returns to the host. Both</text>
+<text x="23" y="457" fill="#142f43" font-size="19" font-weight="400" text-anchor="start">bridges run 5′ → 3′.</text>
+</g>
+<path d="M46 723h44" fill="none" stroke="#00796c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="104" y="730" fill="#142f43" font-size="19" font-weight="600" text-anchor="start">Staple</text>
+<path d="M214 723h44" fill="none" stroke="#1254ad" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="272" y="730" fill="#142f43" font-size="19" font-weight="600" text-anchor="start">Scaffold</text>
+<path d="M392 723h44" fill="none" stroke="#bd4925" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="450" y="730" fill="#142f43" font-size="19" font-weight="600" text-anchor="start">Bond to open</text>
+<path d="M630 723h44" fill="none" stroke="#455e70" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 7"/>
+<text x="688" y="730" fill="#142f43" font-size="19" font-weight="600" text-anchor="start">Single-stranded bridge</text>
+<text x="1450" y="730" fill="#455e70" font-size="19" font-weight="500" text-anchor="end">Arrows follow 5′ → 3′</text>
+<text x="46" y="785" fill="#455e70" font-size="20" font-weight="400" text-anchor="start">One joint shown in three views. Staple and scaffold sites may be offset along the helices.</text>
+<text x="46" y="816" fill="#455e70" font-size="20" font-weight="400" text-anchor="start">For a brace, check both ends together so the second splice preserves one continuous scaffold.</text>
+</svg>

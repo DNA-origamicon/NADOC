@@ -131,6 +131,28 @@ def surroundings(design, plan, *, include_tails=False):
                 center = pivot if hid in stem else int(round(plan.hinge[2] / m.RISE))
                 port_reach[hid] = max(port_reach.get(hid, 0), abs(bp - center))
     tails = m.tail_sites(design)
+    root_frames = {}
+    if plan.curve:
+        # The bent host carries each fitted tail in its native duplex root
+        # frame. Include neighboring lanes out to the most distant cut.
+        for h in design.helices:
+            if h.id in stem:
+                continue
+            for lane in h.miter_lanes:
+                if lane.paired and lane.paired.curved_root:
+                    port = lane.paired
+                    root_frames[h.id, "FORWARD" if port.step == 1 else "REVERSE"] = (
+                        port.root_bp
+                    )
+        reach = max(
+            [reach]
+            + [
+                abs(k - round(plan.hinge[2] / m.RISE)) + 9
+                for h, k, _ in tails
+                if h not in stem
+            ]
+        )
+        extra = max([extra] + [abs(k - pivot) + 9 for h, k, _ in tails if h in stem])
     if include_tails:
         if plan.azimuth and tails:
             # The neighboring duplex may continue past its own fitted tail
@@ -149,6 +171,7 @@ def surroundings(design, plan, *, include_tails=False):
             offset = np.array([h.axis_start.x, h.axis_start.y, 0]) - plan.hinge
             if (
                 h.id not in stem
+                and not plan.curve
                 and h.id not in port_reach
                 and abs(offset @ plan.normal) > 2.1 * m.PITCH
             ):
@@ -180,6 +203,14 @@ def surroundings(design, plan, *, include_tails=False):
                 q = (
                     q - plan.center - [0, 0, pivot * m.RISE]
                 ) @ plan.rotation.T + plan.hinge
+            elif plan.curve:
+                stations = [
+                    root_frames[k[0], k[2]] if k in tails else k[1] for k in tags
+                ]
+                q = (
+                    q @ plan.curve.rotation[stations].transpose(0, 2, 1)
+                    + plan.curve.offset[stations, None]
+                )
             start = len(pts)
             pts.extend(q)
             site.update(zip(tags, range(start, len(pts))))

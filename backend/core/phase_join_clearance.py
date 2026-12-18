@@ -59,6 +59,35 @@ def _strip(master, h, idx):
     return q
 
 
+def _curve_window(plan, axis, origin, lo, far):
+    """Clip the whole arc against the finite rail, including a far-side hit."""
+    if lo > far:
+        return
+    curve = plan.curve
+    points = curve.rotation @ axis + curve.offset
+    points += curve.rotation[:, :, 2] * (np.arange(plan.length) * RISE)[:, None]
+    delta = points - origin
+    unit = plan.stem_sign * plan.rotation[:, 2]
+    along = delta @ unit
+    width = PITCH + 0.037
+    hit = np.flatnonzero(
+        (np.sum(delta**2, axis=1) - along**2 < width**2)
+        & (along >= lo * RISE - width)
+        & (along <= far * RISE + width)
+    )
+    if not hit.size:
+        return
+    first = max(lo, math.floor((along[hit].min() - width) / RISE) - 1)
+    last = min(far, math.ceil((along[hit].max() + width) / RISE) + 1)
+    if first <= last:
+        return (
+            max(0, int(hit[0]) - 1),
+            min(plan.length - 1, int(hit[-1]) + 1),
+            first,
+            last,
+        )
+
+
 def screen(design, plan, bp, engine):
     """Return forbidden (fixed,moving) cut rectangles and obstructed return stations.
 
@@ -83,7 +112,7 @@ def screen(design, plan, bp, engine):
         flank, height = port.flank, port.height
         nominal = (height + 1) * math.tan(math.radians(flank.angle / 2)) / RISE
         targets[key] = nominal
-        minimum[key] = max(1, round(nominal) - 6)
+        minimum[key] = 1 if plan.curve else max(1, round(nominal) - 6)
         paired[s.id] = (key, flank.stem)
         cross[h.id, side] = (key, bp - side * flank.host)
     core = {}
@@ -115,15 +144,19 @@ def screen(design, plan, bp, engine):
         normal = delta @ plan.normal
         for j in np.flatnonzero(abs(lateral) < PITCH + 0.037):
             h = host[j]
-            bounds = _window(
-                lateral[j],
-                normal[j],
-                origin[2],
-                beam.sine,
-                beam.cosine,
-                lo,
-                far,
-                plan.length,
+            bounds = (
+                _curve_window(plan, xy[j], origin, lo, far)
+                if plan.curve
+                else _window(
+                    lateral[j],
+                    normal[j],
+                    origin[2],
+                    beam.sine,
+                    beam.cosine,
+                    lo,
+                    far,
+                    plan.length,
+                )
             )
             if not bounds:
                 continue
@@ -141,6 +174,10 @@ def screen(design, plan, bp, engine):
                 if start > end:
                     continue
                 x = _strip(engine.master, h, np.arange(start, end + 1))
+                if plan.curve:
+                    rot = plan.curve.rotation[start : end + 1]
+                    shift = plan.curve.offset[start : end + 1]
+                    x = x @ rot[:, None].transpose(0, 1, 3, 2) + shift[:, None, None, :]
                 # A through staple has a nick here. There is no O3'-P bond
                 # across the nick, and HC rotates its receiving phosphate.
                 links = np.ones((len(x), 2), np.uint8)

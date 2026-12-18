@@ -40,6 +40,7 @@ function mountModalDom() {
   els['assign-scaffold-modal-body'].innerHTML = `
     <input type="radio" name="asc-scaffold" value="M13mp18" checked>
     <input type="radio" name="asc-scaffold" value="p8064">
+    <input type="radio" name="asc-scaffold" value="random">
     <input type="radio" name="asc-scaffold" value="custom">
     <div id="asc-length-line"></div>
     <textarea id="asc-custom-seq"></textarea>
@@ -119,6 +120,22 @@ describe('initScaffoldModal (factory)', () => {
     })
     expect(deps.api.syncScaffoldSequenceResponse).toHaveBeenCalled()
     expect(modalClose).toHaveBeenCalled()
+  })
+
+  it('assigns Random without a library limit or a client-supplied seed', async () => {
+    const big = designWithScaffold()
+    big.strands[0].domains[0].end_bp = 15476
+    const deps = makeDeps({ store: createMockStore({ currentDesign: big }) })
+    initScaffoldModal(deps).openModal('strand-7')
+    const random = document.querySelector('input[value="random"]')
+    document.querySelector('input[value="M13mp18"]').checked = false
+    random.checked = true
+    random.dispatchEvent(new Event('change'))
+    expect(document.getElementById('asc-warning').style.display).toBe('none')
+    await applyButton().__onClick()
+    expect(deps.api.assignScaffoldSequence).toHaveBeenCalledWith('random', {
+      customSequence: null, strandId: 'strand-7',
+    })
   })
 
   it('Apply sends the custom sequence (uppercased, whitespace-stripped) when present', async () => {

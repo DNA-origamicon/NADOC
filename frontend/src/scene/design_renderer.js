@@ -1,3 +1,4 @@
+import { patchSites } from '../viewer/geometry_merge.js'
 import { createDisplayGeometry } from './display_geometry.js'
 import { createHelixControllerRegistry } from './helix_controller_registry.js'
 import { retireAfterReplacementDraw } from './retire_render_resources.js'
@@ -96,6 +97,7 @@ export function initDesignRenderer(scene, storeRef, { addFrameCallback, removeFr
   addFrameCallback?.(_clusterSelection.refresh)
   const _glowLayer         = createGlowLayer(scene, 0x3fb950, 2.1, 'selectionGlow')
   // Undefined-bases highlight: red, ~2× the selection glow size
+  const backboneListeners = new Set()
   const _undefinedGlowLayer = createGlowLayer(scene, 0xff3030, 5.6)
   // oxDNA anchor highlight: purple, distinct from the green selection glow — marks the
   // strands/clusters pinned as FIXED during an E-field (or other) run.
@@ -720,6 +722,7 @@ export function initDesignRenderer(scene, storeRef, { addFrameCallback, removeFr
     if (retiredRoot) {
       _releaseRetiredRoot = retireAfterReplacementDraw(_helixCtrl.root, () => _disposeRoot(retiredRoot))
     }
+    for (const listener of backboneListeners) listener()
     markOperationTiming('scene-postbuild-complete')
   }
 
@@ -771,12 +774,6 @@ export function initDesignRenderer(scene, storeRef, { addFrameCallback, removeFr
     const batch = { geometry: state.currentGeometry, design: state.currentDesign }
     _nativePoseBatch = batch
     queueMicrotask(() => { if (_nativePoseBatch === batch) _nativePoseBatch = null })
-  }
-
-  function _countHelixNucs(geo, helixId) {
-    let c = 0
-    for (const n of geo) { if (n.helix_id === helixId) c++ }
-    return c
   }
 
   // Returns true if any scaffold domain on the changed helices has a different
@@ -836,12 +833,10 @@ export function initDesignRenderer(scene, storeRef, { addFrameCallback, removeFr
       }
     }
 
-    // 1. Check nucleotide counts match for every real changed helix.
-    for (const hid of realIds) {
-      if (_countHelixNucs(newGeo, hid) !== _countHelixNucs(prevGeo ?? [], hid)) {
-        markOperationTiming('partial-patch-rejected', { reason: 'nucleotide-count-changed', helixId: hid })
-        return false
-      }
+    const pairs = patchSites(prevGeo ?? [], newGeo, new Set(realIds))
+    if (!pairs) {
+      markOperationTiming('partial-patch-rejected', { reason: 'site-inventory-changed' })
+      return false
     }
 
     // 2. Check that no nuc flips a mesh-membership field. Flexible-segment
@@ -851,14 +846,7 @@ export function initDesignRenderer(scene, storeRef, { addFrameCallback, removeFr
     //    is_three_prime: a new strand terminal means cone topology changed
     //    (a nick was placed), requiring a full rebuild to re-sort strands
     //    and rebuild cross-helix connections.
-    const helixSet = new Set(realIds)
-    const previousByKey = new Map((prevGeo ?? [])
-      .filter(n => helixSet.has(n.helix_id))
-      .map(n => [`${n.helix_id}:${n.bp_index}:${n.direction}`, n]))
-    for (const nuc of newGeo) {
-      if (!helixSet.has(nuc.helix_id)) continue
-      const key = `${nuc.helix_id}:${nuc.bp_index}:${nuc.direction}`
-      const previous = previousByKey.get(key)
+    for (const [key, previous, nuc] of pairs) {
       if (!!previous?.is_flexible_segment !== !!nuc.is_flexible_segment) {
         markOperationTiming('partial-patch-rejected', {
           reason: 'flexible-mesh-membership-changed', helixId: nuc.helix_id,
@@ -877,11 +865,12 @@ export function initDesignRenderer(scene, storeRef, { addFrameCallback, removeFr
     }
 
     // 3. Eligible for in-place patch.
-    const partialNucs = newGeo.filter(n => helixSet.has(n.helix_id))
+    const partialNucs = pairs.map(pair => pair[2])
     const customColors = _effectiveColors(newState.strandColors, newState.strandGroups)
     const loopSet = new Set(newState.loopStrandIds ?? [])
     _helixCtrl.patchNucleotides(partialNucs, customColors, loopSet)
     _helixCtrl.setMode(_currentMode)
+    for (const listener of backboneListeners) listener()
     if (newState.coloringMode && newState.coloringMode !== 'strand') {
       _helixCtrl.applyColoring(newState.coloringMode, newState.currentDesign, customColors, loopSet)
     }
@@ -914,8 +903,15 @@ export function initDesignRenderer(scene, storeRef, { addFrameCallback, removeFr
     if (inventory.ordinaryBoundary) return reject('ordinary-backbone-boundary')
     const affectedInserts = (_xoverArcData ?? []).filter(ad =>
       changedSet.has(ad.nucA.helix_id) || changedSet.has(ad.nucB.helix_id))
-    const siteKey = n => `${n.helix_id}:${n.bp_index}:${n.direction}`
-    const patchByKey = new Map(patchGeometry.map(n => [siteKey(n), n]))
+    const siteKey = n => `${n.helix_id}:${n.bp_index}:${n.direction}:${n.copy_k ?? 0}`
+    const patchByKey = new Map()
+    if (affectedInserts.length) {
+      for (const n of patchGeometry) {
+        const key = siteKey(n)
+        if (patchByKey.has(key)) return reject('ambiguous-insert-endpoint')
+        patchByKey.set(key, n)
+      }
+    }
     const insertOwners = affectedInserts.map(ad => ({ ad,
       a: changedSet.has(ad.nucA.helix_id) ? patchByKey.get(siteKey(ad.nucA)) : ad.nucA,
       b: changedSet.has(ad.nucB.helix_id) ? patchByKey.get(siteKey(ad.nucB)) : ad.nucB,
@@ -967,6 +963,7 @@ export function initDesignRenderer(scene, storeRef, { addFrameCallback, removeFr
       displayGeometry.invalidate('structural-patch')
     })
     simulationGeometry = newGeo; simulationDesign = fullDesign
+    for (const listener of backboneListeners) listener()
     markOperationTiming('structural-partial-render', {
       helices: changedSet.size, nucleotides: patchGeometry.length, controllers: _helixCtrl.controllerCount(),
     })
@@ -1157,6 +1154,7 @@ export function initDesignRenderer(scene, storeRef, { addFrameCallback, removeFr
         if (newState.staplesHidden !== prevState.staplesHidden) {
           _helixCtrl?.setStapleVisibility(!newState.staplesHidden)
           _previewGlowLayer.refresh()
+          _undefinedGlowLayer.refresh()
           _glowLayer.refresh()
         }
         if (newState.isolatedStrandId !== prevState.isolatedStrandId) {
@@ -1209,6 +1207,7 @@ export function initDesignRenderer(scene, storeRef, { addFrameCallback, removeFr
     if (newState.staplesHidden !== prevState.staplesHidden) {
       _helixCtrl?.setStapleVisibility(!newState.staplesHidden)
       _previewGlowLayer.refresh()
+      _undefinedGlowLayer.refresh()
       _glowLayer.refresh()
     }
 
@@ -1331,6 +1330,15 @@ export function initDesignRenderer(scene, storeRef, { addFrameCallback, removeFr
     setMode(mode) {
       _currentMode = mode
       _helixCtrl?.setMode(mode)
+    },
+
+    subscribeBackboneRebuild(listener) {
+      backboneListeners.add(listener)
+      return () => backboneListeners.delete(listener)
+    },
+
+    getInsertEntries() {
+      return _insertBindings
     },
 
     getBackboneEntries() {
@@ -1810,6 +1818,7 @@ export function initDesignRenderer(scene, storeRef, { addFrameCallback, removeFr
       _detailLevel = level
       _helixCtrl?.setDetailLevel(level)
       _applyXoverExtrasLod()
+      _undefinedGlowLayer.refresh()
     },
 
     setBeadRadius(r)     { _helixCtrl?.setBeadRadius(r) },

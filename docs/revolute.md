@@ -14,8 +14,8 @@ workflow records independently undoable/replayable operations:
 
 1. **Revolute** — cross-section, radius, angle and plane.
 2. **Autoscaffold (seamed)** — existing matched-end scaffold routing. For a
-   full 360° Revolute, validate a shared lattice-periodic cap span and bind the
-   scoped Bend window/curvature to that span. No staples or loop/skips are added.
+   full 360° Revolute, validate a shared lattice-periodic cap span. An independent
+   ring can adjust its curvature. A joined ring retains its fitted radius. No staples or loop/skips are added.
 3. **Full Autostaple** — unchanged interior staple routing and sequence behavior.
    For full rings, the standard Yes/No popup asks whether to add staples joining
    the Revolute seam. No runs only Autostaple; dismissing the popup cancels.
@@ -40,9 +40,28 @@ Seamed Autoscaffold already tries matched ends before its ordinary fallback.
 Full Revolute checks require each scoped helix's scaffold span (including the
 closing step) to be the same multiple of 21 bp for HC or 32 bp for SQ. If that
 cannot be achieved, routing fails atomically instead of claiming circular closure.
-A full Revolute must remain a separate scaffold routing group; an external
-scaffold crossing its boundary is refused. Seamless Autoscaffold is explicitly
-refused for full Revolute intent; partial arcs retain the usual routing behavior.
+Seamless Autoscaffold remains unavailable for full rings. Partial arcs retain
+their usual routing behavior.
+
+### Joined rings
+
+Use **Seamed** for a complete ring attached through Join or Brace. Choose an
+integral lattice repeat when building the ring. For example, 928 bp is 29
+square-lattice repeats at a radius of 49.33 nm. The scaffold continues on each
+rim helix across the cut from its 3′ end to the 5′ start of the next domain,
+in the same direction. These steps belong to the part's scaffold. They create
+neither forced ligations nor polymerization staples. The operation leaves the
+fitted Bend, Join and Brace geometry in place. If the fitted turn is incompatible
+with the lattice repeat, routing stops without moving the attachments.
+
+Seamed commands on parts containing a full ring and other helices record
+`connection_routing: 5`. Routing follows the occupied backbone intervals,
+matches free ends and combines closed paths through reciprocal seams.
+The expanded path must cover the input material and preserve the authored
+connections. The solver may use multiple seam pairs on a track. An unattached
+cluster routes separately. Earlier versions keep their original routing policy.
+
+### Independent rings
 
 Autoscaffold records `revolute_periodic: 1` along with its native inputs. Its
 updated Bend has curvature `360 / repeat_span_bp`, with a window covering the

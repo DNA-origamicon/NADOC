@@ -2,10 +2,12 @@
 
 
 def build_full_autostaple(design, body, *, avoid_single_base_staples=True, corner_links=None,
-                          join_staple_routing=0, experimental_nicks=0):
+                          join_staple_routing=0, experimental_nicks=0, junction_routing=0):
     from backend.core.routing_identity import identity_scope
 
-    if type(join_staple_routing) is not int or join_staple_routing not in (0, 1):
+    if type(junction_routing) is not int or junction_routing not in (0, 1):
+        raise ValueError("Unsupported staple junction routing version.")
+    if type(join_staple_routing) is not int or join_staple_routing not in (0, 1, 2, 3):
         raise ValueError("Unsupported Join staple routing version.")
     if type(experimental_nicks) is not int or experimental_nicks not in (0, 1, 2, 3, 4) or (
             experimental_nicks in (1, 2, 4) and body.experimental is None):
@@ -13,7 +15,7 @@ def build_full_autostaple(design, body, *, avoid_single_base_staples=True, corne
     with identity_scope(body.history_seed):
         return _build(design, body, avoid_single_base_staples=avoid_single_base_staples,
                       corner_links=corner_links, join_staple_routing=join_staple_routing,
-                      experimental_nicks=experimental_nicks)
+                      experimental_nicks=experimental_nicks, junction_routing=junction_routing)
 
 
 MAX_REGION_INTERVALS = 10_000
@@ -45,7 +47,7 @@ def region_staple_ids(design, region):
 
 
 def _build(design, body, *, avoid_single_base_staples, corner_links, join_staple_routing,
-           experimental_nicks):
+           experimental_nicks, junction_routing):
     from backend.api.routes_assign_sequences import (
         _locked_and_overhang_staple_ids,
         _linearize_staple_precursors,
@@ -109,9 +111,9 @@ def _build(design, body, *, avoid_single_base_staples, corner_links, join_staple
             0,
         )
 
-    # Classify the staples the user hand-routed; every auto stage below leaves
-    # them intact.  Locked staples (manual crossover / forced ligation) are
-    # never touched and crossovers route around them.  Overhang staples are kept
+    # Preserve forced links during initial precursor preparation. Once all
+    # seams are known, the junction pass releases their ordinary arms.
+    # Manual crossovers keep their slots. Overhang staples are kept
     # whole through linearization + tick-nicking (preserving their overhang_id),
     # but their duplex BODY is still woven in by crossovers — only the overhang
     # tip/binder domains are protected from crossover placement (an overhang is
@@ -132,16 +134,18 @@ def _build(design, body, *, avoid_single_base_staples, corner_links, join_staple
     else:
         outside = frozenset()
     bridges = set()
-    if join_staple_routing:
+    if join_staple_routing or (junction_routing and sequenced.forced_ligations):
         from backend.core.join_staple_routing import prepare_join_bridges
         sequenced, bridges = prepare_join_bridges(
-            sequenced, outside | overhang_ids, body.max_staple_length)
+            sequenced, outside | overhang_ids, body.max_staple_length,
+            chains=join_staple_routing >= 2 or bool(junction_routing), face_seams=join_staple_routing >= 3,
+            all_connections=bool(junction_routing))
     if corner_links is not None:
         from backend.core.corner_staple_routing import prepare_bridges
         sequenced, corners = prepare_bridges(
             sequenced, set(corner_links), outside | overhang_ids | bridges, body.max_staple_length)
         bridges.update(corners)
-    if join_staple_routing or corner_links is not None:
+    if junction_routing or join_staple_routing or corner_links is not None:
         locked_ids, overhang_ids = _locked_and_overhang_staple_ids(sequenced)
     # With a hard ordering cap, keep terminal additions / inserted junction bases
     # attached to their original strands through every routing stage.
@@ -149,7 +153,7 @@ def _build(design, body, *, avoid_single_base_staples, corner_links, join_staple
     if body.max_staple_length is not None or experimental_nicks >= 3:
         from backend.core.staple_length_limit import staple_lengths
         lengths, special = staple_lengths(sequenced)
-        if body.max_staple_length is not None and any(lengths[sid] > body.max_staple_length for sid in bridges):
+        if not junction_routing and body.max_staple_length is not None and any(lengths[sid] > body.max_staple_length for sid in bridges):
             raise ValueError("A protected corner staple exceeds the requested maximum. Increase the maximum.")
     preserved = outside | special | bridges
     locked_ids = locked_ids | special | bridges
@@ -162,10 +166,46 @@ def _build(design, body, *, avoid_single_base_staples, corner_links, join_staple
     # none has to be pruned — which is also why full density is preserved.
     progress("Break staple precursors", "Nick at major ticks", 0.34)
     precursors, precursor_report = _linearize_staple_precursors(sequenced, preserved)
+    seam_count = 0
+    if body.revolute_seam and body.region is None:
+        from backend.core.polymer_router import bridge_covered_revolutes
+        precursors, seam_ids, seam_count = bridge_covered_revolutes(
+            precursors, protected_ids, body.max_staple_length)
+        preserved |= seam_ids
+        locked_ids |= seam_ids
+        protected_ids |= seam_ids
+    junctions = None
+    release = excluded = frozenset()
+    if junction_routing:
+        from backend.core.staple_junctions import StapleJunctions
+        junctions = StapleJunctions(precursors)
+        # Terminal modifications, loops and inserted crossover bases need
+        # strand-level ownership. Forced inserts follow their two slots.
+        excluded = outside | overhang_ids | {e.strand_id for e in precursors.extensions}
+        excluded |= {s.id for s in precursors.staples() if s.loops or s.circular}
+        from backend.core.topology_integrity import half_slot, slot
+        insert_slots = {half_slot(x.half_a) for x in precursors.crossovers if x.extra_bases}
+        if insert_slots:
+            excluded |= {s.id for s in precursors.staples() if any(
+                slot(d.helix_id, bp, d.direction) in insert_slots
+                for d in s.domains for bp in (d.start_bp, d.end_bp))}
+        # Rebuild both fresh and previously routed arms from the same
+        # coverage. Otherwise prior auto bows on a carrier become permanent.
+        release = junctions.carriers(precursors) - excluded
+        if release:
+            preserved -= release
+            protected_ids -= release
+            locked_ids -= release
+            special -= release
+            precursors, _ = _linearize_staple_precursors(
+                precursors, preserved | excluded, release=release, ports=junctions.ports())
     nicked = nick_all_major_ticks(
         precursors, skip_strand_ids=protected_ids, experimental=routing_policy,
         avoid_single_base_staples=avoid_single_base_staples,
+        blocked_boundaries=junctions.blocked_boundaries() if junctions else (),
     )
+    if junctions and release:
+        nicked = junctions.reconnect(nicked)
     # Iterate crossover placement to a FIXPOINT. A single pass is order-dependent
     # (it nicks staples + recomputes coverage every step but only re-ligates at the
     # end, so progressive fragmentation falsely starves later bow sites — see the
@@ -182,9 +222,10 @@ def _build(design, body, *, avoid_single_base_staples, corner_links, join_staple
             0.37,
         )
         locked_i, overhang_i = _locked_and_overhang_staple_ids(crossed)
+        free = junctions.carriers(crossed) - excluded if junctions else set()
         crossed, crossover_report = _place_auto_crossovers(
-            crossed, protected_strand_ids=(locked_i | special) - preserved, tip_only_strand_ids=overhang_i,
-            kept_strand_ids=preserved, frame_scoped=body.frame_scoped_crossovers,
+            crossed, protected_strand_ids=(locked_i | special) - preserved - free, tip_only_strand_ids=overhang_i,
+            kept_strand_ids=preserved - free, junctions=junctions, frame_scoped=body.frame_scoped_crossovers,
             experimental=routing_policy, avoid_loop_skips=corner_links is not None,
             separate_join_clusters=bool(join_staple_routing),
         )
@@ -195,9 +236,15 @@ def _build(design, body, *, avoid_single_base_staples, corner_links, join_staple
     merge_limit = experimental.max_merged_length if experimental else 56
     progress("Grow staples", f"Merge staple fragments up to {merge_limit} nucleotides", 0.42)
     growth_minimum = experimental.min_length if experimental else (21 if experimental_nicks >= 3 else None)
+    if junctions:
+        crossed, dropped = junctions.trim_connections(crossed, nicked, merge_limit, body.max_staple_length, excluded)
+        crossover_report["placed"] -= dropped
+        bridges = junctions.carriers(crossed)
+        locked_ids |= bridges
     clean = grow_staples(crossed, max_merged_length=merge_limit,
                          min_length=growth_minimum,
                          locked_ids=locked_ids | outside)
+    movable = bridges - excluded if junctions else set()
     nick_report = None
     if experimental_nicks:
         from backend.core.experimental_nicks import balance_nicks
@@ -213,7 +260,10 @@ def _build(design, body, *, avoid_single_base_staples, corner_links, join_staple
         clean, nick_report = balance_nicks(
             clean, experimental or ExperimentalAutostaple(), body.max_staple_length,
             keep, bridges, set(corner_links or ()), version=experimental_nicks,
+            junctions=junctions, movable=movable,
             thermodynamic=experimental_nicks >= 3 and experimental is not None)
+    if junctions:
+        bridges = junctions.carriers(clean)
     length_limit_report = None
     if body.max_staple_length is not None:
         from backend.core.staple_length_limit import enforce_staple_maximum
@@ -280,6 +330,8 @@ def _build(design, body, *, avoid_single_base_staples, corner_links, join_staple
         "auto_crossover": crossover_report,
         **({"region": {"restapled": len(inside), "kept": len(outside)}} if body.region is not None else {}),
     }
+    if seam_count:
+        full_report["revolute_seams"] = seam_count
     if length_limit_report is not None:
         full_report["length_limit"] = length_limit_report
     if experimental is None and nick_report is not None:
@@ -291,4 +343,6 @@ def _build(design, body, *, avoid_single_base_staples, corner_links, join_staple
             full_report["experimental"]["nick_report"] = nick_report
         if folding_report is not None:
             full_report["experimental"]["folding_result"] = folding_report
+    if junctions:
+        junctions.carriers(clean)
     return clean, full_report

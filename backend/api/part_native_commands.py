@@ -12,7 +12,7 @@ LOOP_COMMANDS = frozenset(
         "loop-skip-clear-all",
     }
 )
-SEQUENCE_COMMANDS = frozenset({"assign-scaffold-sequence", "assign-staple-sequences"})
+SEQUENCE_COMMANDS = frozenset({"assign-scaffold-sequence", "assign-staple-sequences", "assign-unpaired-t"})
 PATTERN_COMMANDS = frozenset({"circular-pattern", "linear-pattern"})
 
 
@@ -78,6 +78,9 @@ def build_sequence(kind, design, params):
     from backend.core.sequences import assign_staple_sequences
     from backend.core.scaffold_sequence_scope import assign_scoped_sequence
 
+    if kind == "assign-unpaired-t":
+        from backend.core.unpaired_sequence import assign_unpaired_t
+        return assign_unpaired_t(design)[0]
     if kind == "assign-staple-sequences":
         return assign_staple_sequences(design)
     return assign_scoped_sequence(design, params)[0]

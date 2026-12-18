@@ -36,6 +36,9 @@ def native_display_geometry(source, *, helix_ids=None, **options):
     """Thin display adapter: preserve native output and retain it by ownership."""
     from backend.core.design_geometry import _geometry_for_helices
 
+    from backend.api.geometry_transfer import requested
+    if requested.get():
+        options['reuse_arrays'] = True
     if helix_ids is not None:
         return _geometry_for_helices(source, helix_ids, **options)
 

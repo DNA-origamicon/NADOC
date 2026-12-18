@@ -46,8 +46,19 @@ def _outer_nick(domain, helix, first, tick, tail, budget):
     return fallback
 
 
-def prepare_join_bridges(design, excluded, maximum):
-    """Free both outer arms, including on a stem→crossbar→stem precursor.
+def _tail(axis, port, edge):
+    a, b = edge
+    return next((abs(port - lane.paired.root_bp) for lane in axis.miter_lanes
+                 if lane.paired and lane.staple_join == (a[1], b[1])), 0)
+
+
+def is_face_seam(link):
+    """Recognize the dedicated bridge IDs emitted by join_corner.propose_corner_join."""
+    return link.id.startswith("join_") and ":face-seam:" in link.id
+
+
+def prepare_join_bridges(design, excluded, maximum, *, chains=False, face_seams=False, all_connections=False):
+    """Free outer arms and duplex interiors of consecutive fitted Joins.
 
     A short internal crossbar domain can be shared by two residual inserts.
     Keep both cuts together unless a full tick can be freed between them.
@@ -56,9 +67,9 @@ def prepare_join_bridges(design, excluded, maximum):
     """
     axes = {h.id: h for h in design.helices}
     inserts = {
-        forced_edge(f): len(f.extra_bases)
+        forced_edge(f): len(f.extra_bases or "")
         for f in design.forced_ligations
-        if f.phase_join_steps
+        if all_connections or f.phase_join_steps or (face_seams and is_face_seam(f))
     }
     modified = {ext.strand_id for ext in design.extensions}
     tick = 7 if design.lattice_type == LatticeType.HONEYCOMB else 8
@@ -84,7 +95,7 @@ def prepare_join_bridges(design, excluded, maximum):
             not selected(s)
             or s.loops
             or s.id in modified
-            or len(s.domains) not in (2, 3)
+            or len(s.domains) < 2 or (not chains and len(s.domains) > 3)
         ):
             continue
         edges = list(join_edges(s))
@@ -92,18 +103,17 @@ def prepare_join_bridges(design, excluded, maximum):
             continue
         nicks = []
         extra = sum(inserts.get(e, 0) for e in edges)
-        if len(edges) == 2:
-            middle = s.domains[1]
+        # Keep the historical two-Join crossbar cuts for replay. Longer
+        # chains can have fitted tails at both ends of every interior rail.
+        for i, middle in enumerate(s.domains[1:-1], 1):
             axis = axes[middle.helix_id]
-            left = _outer_nick(middle, axis, False, tick, 0, 2 * tick)
-            right = _outer_nick(middle, axis, True, tick, 0, 2 * tick)
+            left_tail = _tail(axis, middle.start_bp, edges[i - 1]) if all_connections or len(edges) > 2 else 0
+            right_tail = _tail(axis, middle.end_bp, edges[i]) if all_connections or len(edges) > 2 else 0
+            left = _outer_nick(middle, axis, False, tick, left_tail, 2 * tick)
+            right = _outer_nick(middle, axis, True, tick, right_tail, 2 * tick)
             step = 1 if middle.direction == Direction.FORWARD else -1
-            if (
-                left is not None
-                and right is not None
-                and (right - left) * step >= tick
-                and not axis.loop_skips
-            ):
+            if (left is not None and right is not None
+                    and (right - left) * step >= tick and not axis.loop_skips):
                 nicks.extend(((middle, left), (middle, right)))
                 extra = 0  # the inserts are now on separate staples
             else:
@@ -111,15 +121,7 @@ def prepare_join_bridges(design, excluded, maximum):
         for first, d in ((True, s.domains[0]), (False, s.domains[-1])):
             h = axes[d.helix_id]
             port = d.end_bp if first else d.start_bp
-            a, b = edges[0 if first else -1]
-            tail = next(
-                (
-                    abs(port - lane.paired.root_bp)
-                    for lane in h.miter_lanes
-                    if lane.paired and lane.staple_join == (a[1], b[1])
-                ),
-                0,
-            )
+            tail = _tail(h, port, edges[0 if first else -1])
             nick = _outer_nick(d, h, first, tick, tail, ((maximum or 56) - extra) // 2)
             if nick is not None:
                 nicks.append((d, nick))

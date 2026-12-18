@@ -107,3 +107,21 @@ def test_selected_native_columns_and_axes_equal_full_output(kind):
     assert geometry_arrays_to_lists(partial) == {h: v for h, v in full.items() if h in selected}
     assert deformed_helix_axes(design, helix_ids=selected) == [
         a for a in deformed_helix_axes(design) if a['helix_id'] in selected]
+
+
+@pytest.mark.parametrize('positions_only', [False, True])
+def test_part_view_loop_copies_and_skips_match_record_geometry(positions_only):
+    from backend.core.design_geometry import (
+        _compact_geometry_from_nucleotides, _geometry_for_helices, _positions_by_helix,
+    )
+    design = _design('bend')
+    records = _geometry_for_helices(design)
+    expected = (_positions_by_helix if positions_only else _compact_geometry_from_nucleotides)(records)
+    arrays = native_compact_geometry(design, part_view=True, positions_only=positions_only)
+    assert arrays is not None
+    actual = unpack_geometry_binary(pack_geometry_binary(arrays))
+    assert actual.keys() == expected.keys()
+    for hid, directions in expected.items():
+        for direction, columns in directions.items():
+            for name, values in columns.items():
+                assert actual[hid][direction][name] == values

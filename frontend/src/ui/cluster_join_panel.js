@@ -12,7 +12,7 @@ export function createClusterJoinPanel({ onApply, onReset, onCancel, onParameter
   panel.style.display = 'none'
   panel.innerHTML = `<h2>Join clusters</h2>
     <div class="def-row"><label for="join-method">Method</label><select id="join-method" data-join-method><option value="phase_join">Phase-Aware Join</option><option value="standard">Attachment-Site Join</option></select></div>
-    <div class="def-row" data-join-t-depth><label for="join-corner-depth">Corner depth</label><input id="join-corner-depth" name="corner_depth" type="number" min="1" max="32" step="1" value="1"><span class="unit">layers</span></div>
+    <div class="def-row" data-join-t-depth><label for="join-corner-depth">Corner depth</label><input id="join-corner-depth" name="corner_depth" type="number" min="0" max="32" step="1" value="1"><span class="unit">layers</span></div>
     <p class="tool-help" data-join-t-help hidden></p>
     <p class="tool-picking-hint" data-join-step>Choose a fixed attachment point.</p>
     <fieldset class="tool-section" data-join-standard><legend>Selection</legend>
@@ -91,10 +91,14 @@ export function createClusterJoinPanel({ onApply, onReset, onCancel, onParameter
       const limit = phase ? phaseDepthLimit(faceCatalog, first, second, params) : null
       const depth = panel.querySelector('#join-corner-depth')
       const step = (faceCatalog.find(c => c.cluster_id === first?.cluster_id) ?? faceCatalog[0])?.depth_step ?? 1
-      depth.min = depth.step = String(step)
+      depth.step = String(step)
+      depth.min = step === 1 ? '0' : depth.step
       depth.max = String(limit ?? 4)
       depthHelp.textContent = (step === .5 ? 'Each 0.5 layer adds a honeycomb plane. ' : 'Square-lattice depth uses whole layers. ') +
         'Depth applies to both flanks. Unpaired inner layers form the purple residual interface. Rotate the stem to change the available depth.'
+      if (phase && faceCatalog.find(c => c.cluster_id === first?.cluster_id)?.phase_surface)
+        depthHelp.textContent = 'Use half the rail thickness along the tangent. Each layer fits at its own bp station.'
+      if (step === 1) depthHelp.textContent += ' Set 0 for residual staples and scaffold splices without corners.'
       panel.querySelector('[data-join-method]').value = method
       panel.querySelector('[data-join-method]').disabled = editing || applying || loading || needsResync
       panel.querySelector('[data-join-standard]').hidden = phase
@@ -145,16 +149,27 @@ export function createClusterJoinPanel({ onApply, onReset, onCancel, onParameter
       }
       panel.querySelector('[data-join-report]').textContent = preview?.valid
         ? `${freeMovement ? `${preview.connection_count ?? 1} connections · ` : ''}${preview.scaffold_count_before} → ${preview.scaffold_count_after} scaffold paths · ${preview.bridges?.length ?? 0} directed bridges${Number.isFinite(preview.added_connector_nt) ? ` · +${preview.added_connector_nt} connector nt` : ''}${preview.warnings?.length ? ` · ${preview.warnings.join(' · ')}` : ''}` : freeMovement && hintCount ? `${hintCount} proximity hints · ${previewLoading ? 'checking routing and clearance' : 'no checked connections'}` : ''
-      if (phase && preview?.cuts) {
+      if (phase && preview?.corner_depth === 0) {
+        adjustments.hidden = false
+        adjustments.replaceChildren(...preview.bridges.map(bridge => {
+          const item = document.createElement('li')
+          const site = end => `${helixLabel(end.helix_id)}[${end.bp_index}]`
+          item.textContent = `${bridge.strand_kind} · ${site(bridge.from)} → ${site(bridge.to)} · ${bridge.extra_bases} nt`
+          return item
+        }))
+      } else if (phase && preview?.cuts) {
         adjustments.hidden = false
         adjustments.replaceChildren(...preview.cuts.map(cut => {
           const item = document.createElement('li')
           item.textContent = `Corner: Helix ${helixLabel(cut.host_helix_id)} bp ${cut.host_bp} ↔ Helix ${helixLabel(cut.shaft_helix_id)} bp ${cut.shaft_bp}`
+          if (Number.isFinite(cut.angle_deg)) item.textContent += ` · Layer ${cut.layer + 1} · ${(cut.departure_deg ?? Math.min(cut.angle_deg,180-cut.angle_deg)).toFixed(2)}° departure · ${cut.angle_deg.toFixed(2)}° turn · Δκ ${cut.relative_curvature_nm_inv.toFixed(4)} nm⁻¹`
           return item
         }))
       }
       if (phase) {
-        panel.querySelector('[data-join-report]').textContent = preview?.valid
+        panel.querySelector('[data-join-report]').textContent = preview?.corner_depth === 0
+          ? `Surface join · ${preview.connection_count} bridges · ${preview.roll_deg}° stem roll`
+          : preview?.valid
           ? `${(preview.cuts?.length ?? 0) / 2} lanes per side · ${preview.roll_deg}° stem roll · ${preview.residual_staples ?? 0} straight-interface staples · ${preview.stem_returns ?? 0} stem returns.`
           : 'Two unassigned square or honeycomb bundles, with adjacent ligation off. Rotate the stem in 90° steps or use Auto.'
       }
@@ -172,7 +187,9 @@ export function createClusterJoinPanel({ onApply, onReset, onCancel, onParameter
         if (!first && !editing) message.textContent = 'Choose two unassigned bundles on the same lattice with adjacent ligation off.'
         if (preview?.valid) {
           message.replaceChildren()
-          if (preview.stem_returns) {
+          if (preview.corner_depth === 0) {
+            message.append(`${preview.residual_staples} residual staple bridges · ${preview.connection_count - preview.residual_staples} scaffold bridges · Finish with Seamed AutoScaffold. `)
+          } else if (preview.stem_returns) {
             const key = document.createElement('span')
             key.className = 'join-residual-key'
             key.textContent = 'Residual interface'
@@ -180,13 +197,23 @@ export function createClusterJoinPanel({ onApply, onReset, onCancel, onParameter
               'Finish with Seamed AutoScaffold. ')
           }
           message.append(`Stem roll ${preview.roll_deg}° · `)
+          if (preview.curved_bonds) {
+            const angles = preview.cuts.map(c => c.angle_deg)
+            const departures = preview.cuts.map(c => c.departure_deg).filter(Number.isFinite)
+            if (departures.length) message.append(`Departures ${Math.min(...departures).toFixed(2)}°–${Math.max(...departures).toFixed(2)}° · `)
+            message.append(`Local turns ${Math.min(...angles).toFixed(2)}°–${Math.max(...angles).toFixed(2)}° · ${preview.curved_bonds.count} curved bonds · `)
+          }
+          if (preview.curved_contacts) message.append(`Review ${preview.curved_contacts} local contact or piercing findings · `)
+          if (preview.station_offset_nm) {
+            message.append(`Station shift ${preview.station_offset_nm.toFixed(3)} nm · `)
+          }
           if (preview.lateral_offset_nm) {
             const offset = preview.lateral_offset_nm
             message.append(`Lateral shift ${offset > 0 ? '+' : ''}${offset.toFixed(3)} nm · `)
           }
           message.append('Check contacts after Apply.')
         }
-        if (previewLoading) panel.querySelector('[data-join-progress] label').textContent = phaseDrag ? 'Previewing both corners…' : 'Refining both corners…'
+        if (previewLoading) panel.querySelector('[data-join-progress] label').textContent = params.corner_depth === 0 ? 'Fitting surface bridges…' : phaseDrag ? 'Previewing both corners…' : 'Refining both corners…'
       }
       updateJoinCompatibility(panel, {method, faceStage, compatibility, helixLabel})
       const excluded = clusters.filter(cluster => !cluster.eligible)

@@ -12,7 +12,7 @@ from collections import defaultdict
 
 import numpy as np
 
-from backend.core.design_geometry import native_full_arrays_for_helix
+from backend.core.design_geometry import native_full_arrays_for_helix, native_full_phase_roll_rad
 from backend.core.models import Design, Direction
 from backend.core.domain_assignment import assign_domains, native_domains_available
 from backend.core.native_full_placement import SOURCE
@@ -21,6 +21,7 @@ from backend.core.native_slab_placement import native_slab_poses_for_arrays
 
 def native_compact_geometry(
     design: Design, *, helix_ids: frozenset[str] | None = None, allow_overhangs: bool = False,
+    part_view: bool = False, positions_only: bool = False, miter_inputs=None, reuse_arrays=False,
 ) -> dict | None:
     """Return exact compact columns, or None when the general path is required.
 
@@ -30,11 +31,18 @@ def native_compact_geometry(
     the full design as placement context, filtering only emitted helices. Native
     overhangs can opt in: their frames still come from the same array authority.
     """
+    # Empty periodic joins connect existing cap beads. They introduce no
+    # additional coordinates. Inserts still take the complete record path.
+    if part_view and (any(not link.is_periodic_seam for link in design.forced_ligations)
+                      or design.flexible_connections
+                      or design.atomistic_reference or design.nanoparticles
+                      or any(s.is_reference for s in design.strands)):
+        return None
     if (any(s.loops for s in design.strands) or design.extensions or design.overhang_connections or (design.overhangs and not allow_overhangs)
             or any(link.extra_bases for link in design.forced_ligations)
             or design.flexible_segment_marks
             or design.nucleotide_transforms or design.photoproduct_junctions
-            or any(h.native_residues or h.phase_miter for h in design.helices)):
+            or any(h.native_residues or (h.phase_miter and not part_view) for h in design.helices)):
         return None
     helices = {h.id: h for h in design.helices}
     if len(helices) != len(design.helices):
@@ -46,6 +54,8 @@ def native_compact_geometry(
         first, last = strand.domains[0], strand.domains[-1]
         five = (first.helix_id, first.start_bp, first.direction)
         three = (last.helix_id, last.end_bp, last.direction)
+        if strand.circular:
+            five = three = (None, 0, None)
         for index, domain in enumerate(strand.domains):
             if helix_ids is not None and domain.helix_id not in helix_ids:
                 continue
@@ -55,11 +65,15 @@ def native_compact_geometry(
                 return None
             domains[helix.id].append((strand, index, domain, lo, hi, five, three))
 
+    from backend.core.display_array_cache import cache, placement_keys
+    placement_key = placement_keys(design) if reuse_arrays else None
     compact = {}
     for helix in design.helices:
         if (helix_ids is not None and helix.id not in helix_ids) or helix.id.startswith("__lnk__"):
             continue
-        arrays = native_full_arrays_for_helix(helix, design)
+        key = placement_key(helix) if placement_key else None
+        arrays = (cache.get(key, lambda: native_full_arrays_for_helix(helix, design))
+                  if key else native_full_arrays_for_helix(helix, design))
         if arrays.get("placement_source") != SOURCE:
             return None
         bps, directions = arrays["bp_indices"], arrays["directions"]
@@ -100,7 +114,16 @@ def native_compact_geometry(
         # authority, exactly as the record pipeline does before compact packing.
         selected = {key: value[occupied] if isinstance(value, np.ndarray) and len(value) == count else value
                     for key, value in arrays.items()}
-        centers, quaternions = native_slab_poses_for_arrays(selected)
+        if key:
+            # The slab batch depends on the exact interleaved site inventory,
+            # including repeated bases. Ownership and color are irrelevant.
+            def slabs():
+                centers, rotations = native_slab_poses_for_arrays(selected)
+                return dict(centers=centers, rotations=rotations)
+            batch = cache.get((key, np.packbits(occupied).tobytes()), slabs)
+            centers, quaternions = batch["centers"], batch["rotations"]
+        else:
+            centers, quaternions = native_slab_poses_for_arrays(selected)
         selected_directions = directions[occupied]
         _, first_indices = np.unique(selected_directions, return_index=True)
         buckets = {}
@@ -116,7 +139,21 @@ def native_compact_geometry(
                 "is5": is5[mask], "is3": is3[mask], "did": did[mask], "ohid": ohid[mask].tolist(),
                 "unpaired": ~opposite_occupied[mask],
             }
+            if part_view:
+                bucket = buckets[("FORWARD", "REVERSE")[int(direction)]]
+                if positions_only:
+                    for name in ("stype", "is5", "is3", "did", "ohid", "unpaired"):
+                        del bucket[name]
+                    n = len(bucket["bp"])
+                    bucket.update(extid=[None]*n, ismod=[False]*n, mod=[None]*n)
+                else:
+                    az = arrays["azimuths"]
+                    bucket.update(ap=arrays["axis_points"][mask], rh=arrays["radial_hats"][mask],
+                                  az=az[mask], go=(az[1::2]-az[::2])[np.flatnonzero(mask)//2],
+                                  roll=native_full_phase_roll_rad(design))
         compact[arrays["helix_id"]] = buckets
+    if part_view:
+        _project_miters(design, compact, miter_inputs)
     return compact
 
 
@@ -129,3 +166,27 @@ def geometry_arrays_to_lists(value):
     # Native columns are direct dictionary leaves. Existing JSON metadata,
     # axes, and Design lists need no traversal or duplicate allocations.
     return value
+
+def _project_miters(design, compact, miter_inputs):
+    """Only miter tails require individual records. Use Full's projector verbatim."""
+    from backend.core.phase_miter import project_full, tail_sites
+
+    sites, sequence = miter_inputs if miter_inputs is not None else (tail_sites(design), None)
+    targets, records = [], []
+    for hid, bp, direction in sites:
+        bucket = compact.get(hid, {}).get(direction)
+        if bucket is None:
+            continue
+        # Only copy zero receives the fitted port, as in project_full.
+        i = np.searchsorted(bucket["bp"], bp, side="left")
+        if i == len(bucket["bp"]) or bucket["bp"][i] != bp:
+            continue
+        targets.append((bucket, i))
+        records.append(dict(helix_id=hid, bp_index=bp, direction=direction))
+    project_full(design, records, sites=sites, sequence=sequence)
+    fields = dict(bb="backbone_position", bs="base_position", bn="base_normal",
+                  at="axis_tangent", sp="slab_position", sq="slab_quaternion",
+                  pv="placement_source")
+    for (bucket, i), record in zip(targets, records):
+        for column, name in fields.items():
+            bucket[column][i] = record[name]

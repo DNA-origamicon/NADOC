@@ -372,3 +372,119 @@ def test_context_404s_for_unknown_strand():
     design_state.close_session()
     design_state.set_design(_plain())
     assert client.get("/api/design/strand/nope/sequence-context").status_code == 404
+
+
+def _selection(**selection):
+    r = client.post("/api/design/sequence-selection", json=selection)
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
+def test_selection_reverse_order_partners_and_surgical_apply():
+    design_state.close_session()
+    d = _plain()
+    d.strands[1].sequence = "TTTTGGGG"
+    design_state.set_design(d)
+    keys = [f"h0:{bp}:REVERSE" for bp in (3, 5, 4)]
+    ctx = _selection(base_keys=keys)
+    assert ctx["sequence"] == "TTG"
+    assert ctx["partner"] == "CCA"
+    assert ctx["derived"] == "GGT"
+    assert ctx["sequence_keys"] == [keys[1], keys[2], keys[0]]
+    r = client.patch("/api/design/strand/stap", json={
+        "sequence": "ACA", "sequence_keys": ctx["sequence_keys"]})
+    assert r.status_code == 200, r.text
+    assert _strand().sequence == "TTACAGGG"
+    assert _selection(strand_id="scaf", domain_indices=[0])["partner"] == "GGGACATT"
+    assert _selection(strand_id="scaf")["sequence"] == "AAAACCCC"
+    from backend.api.part_strand_patch import build
+    from backend.api.crud import StrandPatchRequest
+    entry = design_state.get_or_404().feature_log[-1]
+    replay = build(d, "stap", StrandPatchRequest.model_validate(entry.params))[0]
+    assert replay.find_strand("stap").sequence == "TTACAGGG"
+
+
+def test_selection_rejects_gaps_and_mixed_strands_at_read_and_apply():
+    design_state.close_session()
+    design_state.set_design(_plain())
+    for keys in (["h0:1:FORWARD", "h0:3:FORWARD"], ["h0:7:FORWARD", "h0:7:REVERSE"]):
+        assert _selection(base_keys=keys)["disabled"]
+        assert client.patch("/api/design/strand/scaf", json={
+            "sequence": "TT", "sequence_keys": keys}).status_code == 422
+    assert _selection(strand_id="scaf")["sequence"] == "AAAACCCC"
+
+
+def test_selection_domain_boundary_and_skip():
+    design_state.close_session()
+    d = _plain(loop_skips=[LoopSkip(bp_index=4, delta=-1)], scaffold_seq="AAACGGT")
+    d.strands[1].domains = [
+        Domain(helix_id="h0", start_bp=7, end_bp=5, direction=Direction.REVERSE),
+        Domain(helix_id="h0", start_bp=3, end_bp=0, direction=Direction.REVERSE),
+    ]
+    design_state.set_design(d)
+    assert _selection(strand_id="stap", domain_indices=[1])["partner"] == "CAAA"
+    assert _selection(strand_id="stap", domain_indices=[1, 0])["partner"] == "TGGCAAA"
+    assert _selection(base_keys=["h0:3:REVERSE", "h0:5:REVERSE"])["partner"] == "GC"
+
+
+def test_selection_through_join_requires_all_inserts_and_preserves_unselected_bases():
+    from backend.core.models import ForcedLigation
+    design_state.close_session()
+    d = _plain()
+    d.strands[1].sequence = "TTTTGGGG"
+    d.strands[1].domains = [
+        Domain(helix_id="h0", start_bp=7, end_bp=4, direction=Direction.REVERSE),
+        Domain(helix_id="h0", start_bp=3, end_bp=0, direction=Direction.REVERSE),
+    ]
+    d.forced_ligations = [ForcedLigation(
+        id="join:seam:2", three_prime_helix_id="h0", three_prime_bp=4,
+        three_prime_direction="REVERSE", five_prime_helix_id="h0",
+        five_prime_bp=3, five_prime_direction="REVERSE", extra_bases="TT")]
+    design_state.set_design(d)
+    keys = ["h0:4:REVERSE", "__xb__:join:seam:2:0", "__xb__:join:seam:2:1", "h0:3:REVERSE"]
+    assert _selection(base_keys=keys[::3])["disabled"]
+    ctx = _selection(base_keys=keys[::-1])
+    assert ctx["sequence"] == "TTTG"
+    assert ctx["partner"] == "C--A"
+    r = client.patch("/api/design/strand/stap", json={"sequence_keys": keys, "sequence": "ACGA"})
+    assert r.status_code == 200, r.text
+    assert _strand().sequence == "TTTAAGGG"
+    assert design_state.get_or_404().forced_ligations[0].extra_bases == "CG"
+    assert _selection(strand_id="stap")["sequence"] == "TTTACGAGGG"
+
+
+def test_selection_across_circular_origin_and_unpaired_tail():
+    from backend.core.models import StrandExtension
+    design_state.close_session()
+    d = _plain()
+    d.strands[0].domains = [
+        Domain(helix_id="h0", start_bp=4, end_bp=7, direction=Direction.FORWARD),
+        Domain(helix_id="h0", start_bp=0, end_bp=3, direction=Direction.FORWARD),
+    ]
+    d.strands[0].circular = True
+    d.extensions = [StrandExtension(id="tip", strand_id="stap", end="five_prime", sequence="CAT")]
+    design_state.set_design(d)
+    ctx = _selection(base_keys=["h0:4:FORWARD", "h0:3:FORWARD"])
+    assert ctx["sequence"] == "CA"
+    ctx = _selection(base_keys=["__ext_tip:0:REVERSE", "h0:7:REVERSE"])
+    assert ctx["sequence"] == "TN"
+    assert ctx["partner"] == "-A"
+    r = client.patch("/api/design/strand/stap", json={"sequence_keys": ctx["sequence_keys"], "sequence": "GT"})
+    assert r.status_code == 200, r.text
+    assert design_state.get_or_404().extensions[0].sequence == "CAG"
+    assert _strand().sequence == "TNNNNNNN"
+
+
+def test_selection_loop_copy_and_mixed_domain_with_adjacent_bases():
+    design_state.close_session()
+    d = _plain(loop_skips=[LoopSkip(bp_index=4, delta=1)], scaffold_seq="AAAACGTTT")
+    d.strands[1].domains = [
+        Domain(helix_id="h0", start_bp=7, end_bp=5, direction=Direction.REVERSE),
+        Domain(helix_id="h0", start_bp=4, end_bp=0, direction=Direction.REVERSE),
+    ]
+    design_state.set_design(d)
+    selection = dict(strand_id="stap", domain_indices=[0])
+    assert _selection(**selection, base_keys=["h0:4:REVERSE"])["disabled"]
+    ctx = _selection(**selection, base_keys=["h0:4:REVERSE:1", "h0:4:REVERSE"])
+    assert ctx["partner"] == "TTTGC"
+    assert ctx["sequence_keys"][-2:] == ["h0:4:REVERSE:1", "h0:4:REVERSE"]

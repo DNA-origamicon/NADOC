@@ -63,7 +63,7 @@ def _paths(
     # already have a gap at this station on a different side of the beam.
     from backend.core.brace_hosts import joined_rail
 
-    reuse = any(
+    reuse = any(f.id.startswith("phase-zero-") for f in design.forced_ligations) or any(
         h.id in hosts and (h.brace_ports or h.phase_miter_right or joined_rail(h))
         for h in design.helices
     )

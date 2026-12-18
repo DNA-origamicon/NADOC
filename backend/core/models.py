@@ -193,6 +193,7 @@ class MiterTransfer(BaseModel, frozen=True, extra="forbid"):
 
 class PhaseJoinPort(BaseModel, frozen=True, extra="forbid"):
     """An independent native index and 3′ tail direction on one side of a paired miter."""
+    curved_root: bool = Field(default=False, strict=True, exclude_if=lambda v: not v)
     pair: str = Field(pattern="^[0-9a-f]{32}$")
     width: int = Field(default=8, strict=True, ge=1, exclude_if=lambda v: v == 8)
     root_bp: int = Field(strict=True, ge=0)
@@ -227,6 +228,8 @@ class PhaseMiterLane(BaseModel):
             if self.paired or not 0 <= lo < pivot < hi:
                 raise ValueError("The rigid corner interval must bracket its plane.")
         if self.paired:
+            if self.paired.curved_root and (self.moving or honeycomb):
+                raise ValueError("A curved root must be on the square crossbar.")
             if (self.version not in (1, 3) or self.angle_deg > 175 or self.assignment != "TT" or
                     not self.transfer or self.transfer.direction_deg or self.grid_shift or
                     not self.scaffold_join or not self.staple_join):
@@ -2227,7 +2230,7 @@ SnapshotOpKind = Literal[
     "overhang-sequence",
     "strand-sequence",
     "assign-scaffold-sequence",
-    "assign-staple-sequences",
+    "assign-staple-sequences", "assign-unpaired-t",
     "auto-scaffold",
     "auto-scaffold-seamed",
     "auto-scaffold-matched",

@@ -30,6 +30,13 @@ export function expandCompactNucleotides(compact) {
           slab_position:     b.sp?.[i],
           slab_quaternion:   b.sq?.[i],
           placement_source:  b.pv?.[i],
+          ...(b.ap && b.pv[i] === 'native-full-o5-v1' ? {
+            is_reference: false,
+            helical_site: {
+              axis_point: b.ap[i], radial_hat: b.rh[i], azimuth_rad: b.az[i],
+              groove_offset_rad: b.go[i], phase_roll_rad: b.roll,
+            },
+          } : {}),
           strand_id:         b.sid?.[i] ?? null,
           strand_type:       b.stype?.[i] ?? null,
           is_five_prime:     !!b.is5?.[i],
@@ -56,6 +63,19 @@ export function expandCompactNucleotides(compact) {
 /** Include occurrence index so repeated loop/insert sites never overwrite one another. */
 export function positionUpdateLookup(compact) {
   const lookup = new Map()
+  readPositions(compact, nuc => lookup.set(`${nuc.helix_id}:${nuc.bp_index}:${nuc.direction}:${nuc.copy_k}`, nuc))
+  return lookup
+}
+
+// Full straight poses need only ordered records. Avoid a second identity
+// index with a composite string key per nucleotide just to read its values.
+export function expandPositionUpdates(compact) {
+  const records = []
+  readPositions(compact, nuc => records.push(nuc))
+  return records
+}
+
+function readPositions(compact, append) {
   for (const [helixId, directions] of Object.entries(compact ?? {})) {
     for (const [direction, data] of Object.entries(directions)) {
       if (!data || !Array.isArray(data.bp)) placementIntegrityFailure({ helix_id: helixId, direction }, 'bp', data?.bp, 'A position update bucket must provide its site identities')
@@ -74,11 +94,10 @@ export function positionUpdateLookup(compact) {
           modification: data.mod?.[i] ?? null,
           ...(data.corner?.[i] ? { corner_inserts: data.corner[i] } : {}) }
         validateNativePlacement(nuc)
-        lookup.set(`${helixId}:${bp}:${direction}:${copy}`, nuc)
+        append(nuc)
       }
     }
   }
-  return lookup
 }
 
 export function decodeAssemblyGeometry(json) {

@@ -64,9 +64,10 @@ def insert_loop_skip(body: LoopSkipInsertRequest) -> dict:
     delta=0 removes any existing modification at that position.
     """
     from backend.api.part_routing_recording import record_loop_skip
+    from backend.api.mark_geometry import mark_response
 
-    updated, report, _summary = record_loop_skip("loop-skip-insert", body.model_dump(mode="json"))
-    return _design_response(updated, report)
+    source, updated, report, _summary = record_loop_skip("loop-skip-insert", body.model_dump(mode="json"), include_source=True)
+    return mark_response(source, updated, report)
 
 
 @router.post("/design/loop-skip/twist", status_code=200)
@@ -86,11 +87,10 @@ def apply_twist_loop_skips(body: dict) -> dict:
     Raises 422 if target exceeds physical limits.
     """
     from backend.api.part_routing_recording import record_loop_skip
+    from backend.api.mark_geometry import mark_response
 
-    updated, report, summary = record_loop_skip("loop-skip-twist", body)
-    response = _design_response(updated, report)
-    response["loop_skips"] = summary
-    return response
+    source, updated, report, summary = record_loop_skip("loop-skip-twist", body, include_source=True)
+    return mark_response(source, updated, report, loop_skips=summary)
 
 
 @router.post("/design/loop-skip/bend", status_code=200)
@@ -108,11 +108,10 @@ def apply_bend_loop_skips(body: dict) -> dict:
     Raises 422 if radius is below the physical minimum for this cross-section.
     """
     from backend.api.part_routing_recording import record_loop_skip
+    from backend.api.mark_geometry import mark_response
 
-    updated, report, summary = record_loop_skip("loop-skip-bend", body)
-    response = _design_response(updated, report)
-    response["loop_skips"] = summary
-    return response
+    source, updated, report, summary = record_loop_skip("loop-skip-bend", body, include_source=True)
+    return mark_response(source, updated, report, loop_skips=summary)
 
 
 @router.get("/design/loop-skip/limits", status_code=200)
@@ -231,14 +230,16 @@ def clear_loop_skip_range(
     """Remove all loop/skip modifications in [plane_a_bp, plane_b_bp) from the given helices."""
     from backend.core.loop_skip_calculator import clear_loop_skips
     from backend.core.corner_mark_sequences import mark_policy, retain_bases
-    policy = mark_policy(design_state.get_or_404())
+    source = design_state.get_or_404()
+    policy = mark_policy(source)
 
     ids = [s.strip() for s in helix_ids.split(",") if s.strip()]
     updated, report, _entry = design_state.mutate_with_minor_log(
         op_subtype="loop-skip-clear", label="Clear loop/skip range",
         params={"helix_ids": ids, "plane_a_bp": plane_a_bp, "plane_b_bp": plane_b_bp, **policy},
         fn=lambda d: retain_bases(d, clear_loop_skips(d, ids, plane_a_bp, plane_b_bp), policy))
-    return _design_response(updated, report)
+    from backend.api.mark_geometry import mark_response
+    return mark_response(source, updated, report)
 
 
 class StrandLoopRequest(BaseModel):
