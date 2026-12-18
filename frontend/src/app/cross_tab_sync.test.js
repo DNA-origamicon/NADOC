@@ -112,6 +112,25 @@ describe('initCrossTabSync', () => {
 describe('selection broadcasts', () => {
   const selection = (...ids) => ({ items: ids.map(id => ({ kind: 'strand', id })) })
 
+  it('returns the current selection only to a newly loaded same-document editor', async () => {
+    const { deps, message, state } = harness()
+    state.selection = selection('a', 'b')
+    deps.broadcast.emit.mockClear()
+    deps.broadcast.isSameDoc.mockReturnValueOnce(false)
+    const request = { type: 'editor-selection-request', source: 'editor' }
+    await message(request)
+    expect(deps.broadcast.emit).not.toHaveBeenCalled()
+    await message(request)
+    expect(deps.broadcast.emit).toHaveBeenCalledWith('editor-selection', {
+      target: 'editor', strandIds: ['a', 'b'],
+    })
+    state.selection = { items: [{ kind: 'base', key: 'h:1:FORWARD' }] }
+    await message(request)
+    expect(deps.broadcast.emit).toHaveBeenLastCalledWith('editor-selection', {
+      target: 'editor', baseKeys: ['h:1:FORWARD'],
+    })
+  })
+
   it('does not echo an unchanged selection after design reconciliation', () => {
     const { deps, storeHandler } = harness()
     deps.broadcast.emit.mockClear()

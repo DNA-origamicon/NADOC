@@ -1,3 +1,4 @@
+import { sliceSelection } from './slice_selection.js'
 import { baseHighlight, drawBaseHighlight } from './pathview/base_highlight.js'
 import { scaffoldClosures } from '../design/scaffold_closures.js'
 import { drawStrandLoops } from './strand_loop_glyph.js'
@@ -288,6 +289,7 @@ export function initPathview(canvasEl, containerEl, {
   onStrandHover,
   onSliceChange,
   onSelectionChange,
+  onSliceSelection,
   onDeleteElements,
   onCrossoverContextMenu,
   onOverhangContextMenu,
@@ -471,7 +473,15 @@ export function initPathview(canvasEl, containerEl, {
     return null
   }
 
+  // A slice click is a visual inspection, never a Delete or reorder target.
+  let _sliceRow = new Set()
+  function _syncSliceSelection() {
+    _sliceRow.clear()
+    onSliceSelection?.(sliceSelection(_selectedElements, _baseHighlight, _rowByHelix))
+  }
+
   function _notifySelectionChange() {
+    _syncSliceSelection()
     if (!_design?.strands) { onSelectionChange([]); return }
     _ensureSelectionOwnerIndex()
     const strandIds = new Set()
@@ -2085,7 +2095,7 @@ export function initPathview(canvasEl, containerEl, {
     }
 
     // Per-element selection — each element highlighted independently.
-    const lineSelected = _selectedElements.has(_domainLineKey(dom))
+    const lineSelected = _sliceRow.has(dom.helix_id) || _selectedElements.has(_domainLineKey(dom))
     const fiveSel      = _selectedElements.has(_domainEndKey(dom, '5p'))
     const threeSel     = _selectedElements.has(_domainEndKey(dom, '3p'))
 
@@ -3970,7 +3980,9 @@ export function initPathview(canvasEl, containerEl, {
       ctx.beginPath(); ctx.arc(cx, screenY, radius, 0, 2 * Math.PI)
       ctx.fillStyle   = info.scaffoldFwd ? CLR_LABEL_FWD_FILL   : CLR_LABEL_REV_FILL
       ctx.fill()
-      if (_selectedHelices.has(hid)) {
+      if (_sliceRow.has(hid)) {
+        ctx.strokeStyle = '#f5ad00'; ctx.lineWidth = 3
+      } else if (_selectedHelices.has(hid)) {
         // Selected for reordering — bright blue ring on top of the base stroke.
         ctx.strokeStyle = '#388bfd'; ctx.lineWidth = 3
       } else {
@@ -4386,6 +4398,7 @@ export function initPathview(canvasEl, containerEl, {
             if (!(e.ctrlKey || e.metaKey)) _selectedElements = new Set([key])
             else _selectedElements.add(key)
           }
+          _syncSliceSelection()
           _endDragEntries = _resolveEndDragEntries()
           if (DBG) console.log('endDragEntries:', _endDragEntries.length, _endDragEntries.map(en => `${en.end}@${en.origBp} ${en.direction} ${en.helixId.slice(0,8)}`))
           if (_endDragEntries.length > 0) {
@@ -4535,7 +4548,7 @@ export function initPathview(canvasEl, containerEl, {
             }
             canvasEl.style.cursor = 'grabbing'
             canvasEl.setPointerCapture(e.pointerId)
-            _draw(); _notifySelectionChange(); e.preventDefault(); return
+            _notifySelectionChange(); _draw(); e.preventDefault(); return
           }
         }
       }
@@ -4563,8 +4576,8 @@ export function initPathview(canvasEl, containerEl, {
             _domDragActive   = true
             canvasEl.style.cursor = 'grabbing'
             canvasEl.setPointerCapture(e.pointerId)
-            _draw()
             if (!wasSelected) _notifySelectionChange()
+            _draw()
             e.preventDefault()
             return
           }
@@ -5100,7 +5113,7 @@ export function initPathview(canvasEl, containerEl, {
           else            { _selectedElements = keys }
           _dbgLastEvent = `lasso sel=${keys.size}${_lassoCtrl ? ' +ctrl' : ''}`
         }
-        _draw(); _notifySelectionChange(); return
+        _notifySelectionChange(); _draw(); return
       }
       // Short drag = click
       if (_activeTool === 'paint') {
@@ -5127,7 +5140,7 @@ export function initPathview(canvasEl, containerEl, {
           _selectedElements = new Set(keys)
         }
         _dbgLastEvent = `select strand ${hit.strand.id.slice(0, 12)}`
-        _draw(); _notifySelectionChange(); return
+        _notifySelectionChange(); _draw(); return
       }
 
       // Loop/skip click — gated by filter
@@ -5148,7 +5161,7 @@ export function initPathview(canvasEl, containerEl, {
         _selectedElements = new Set()
         _dbgLastEvent = 'deselect'
       }
-      _draw(); _notifySelectionChange(); return
+      _notifySelectionChange(); _draw(); return
     }
 
     if (_painting && e.button === 0) {
@@ -5270,6 +5283,7 @@ export function initPathview(canvasEl, containerEl, {
     e.preventDefault()
     const keys = Array.from(_selectedElements)
     _selectedElements = new Set()
+    _notifySelectionChange()
     _draw()
     onDeleteElements?.(keys)
   })
@@ -5345,6 +5359,17 @@ export function initPathview(canvasEl, containerEl, {
       _draw()
     },
 
+    highlightHelix(id) {
+      _baseHighlight = null
+      _featureLoopMarks = []
+      _selectedElements.clear()
+      _selectedHelices.clear()
+      _sliceRow = new Set(_rowByHelix.get(id)?.hids ?? [id])
+      onSelectionChange([])
+      onSliceSelection?.(new Set(_sliceRow))
+      _draw()
+    },
+
     /** Programmatically set selected strand IDs (e.g. from 3D cross-window broadcast).
      *  Translates strand IDs to all element keys for those strands' domains and arcs.
      *  Does NOT emit onSelectionChange — caller responsible for loop prevention. */
@@ -5352,6 +5377,7 @@ export function initPathview(canvasEl, containerEl, {
       _baseHighlight = null
       _selectedElements = new Set(keys)
       _featureLoopMarks = loopMarks
+      _syncSliceSelection()
       _scheduleDraw()
     },
 
@@ -5359,13 +5385,15 @@ export function initPathview(canvasEl, containerEl, {
       _selectedElements = new Set()
       _featureLoopMarks = []
       _baseHighlight = baseHighlight(_design, keys)
+      _syncSliceSelection()
       _scheduleDraw()
     },
 
     setSelection(strandIds) {
+      _featureLoopMarks = []
       _baseHighlight = null
       _selectedElements = new Set()
-      if (!strandIds?.length || !_design) { _draw(); return }
+      if (!strandIds?.length || !_design) { _syncSliceSelection(); _draw(); return }
       _ensureSelectionOwnerIndex()
       const idSet = new Set()
       for (const sid of strandIds) {
@@ -5381,6 +5409,7 @@ export function initPathview(canvasEl, containerEl, {
           _selectedElements.add(key)
         }
       }
+      _syncSliceSelection()
       _draw()
     },
 
@@ -5442,6 +5471,7 @@ export function initPathview(canvasEl, containerEl, {
       _selectedElements = new Set()   // clear selection on design change
       _featureLoopMarks = []
       _selectedHelices  = new Set()   // clear gutter-circle selection too
+      _syncSliceSelection()
       _rebuildLayout()
       // Periodic boundary: keep sliders in step with the active-strand extent.
       if (_pbActive) {

@@ -77,7 +77,11 @@ Messages are **notifications, not payloads** — the receiver refetches.
 
 Editor's single real subscriber: `cadnano-editor/main.js:2302` — `design-changed` → `fetchDesign()`,
 `selection-changed` → `pathview.setSelection` + spreadsheet, plus `editor-list-request`/
-`editor-announce`. 3D side subscribes at `frontend/src/main.js:7738`.
+`editor-announce`. After initial load the editor requests the current selection with
+`editor-selection-request`. The 3D subscriber in `app/cross_tab_sync.js` targets the
+reply to the requesting tab. Path selections project onto slice cells through
+`slice_selection.js`. With Edit off (default), a filled cell highlights its path row
+without selecting elements for deletion or reorder. Edit enables add/remove.
 (`ligation_debug.js:353` also listens, log-only.)
 
 **Opened from the 3D app** through `shared/editor_session.js`. Both the
@@ -113,7 +117,7 @@ Everything else (~65 calls in `api.js`) is shared with the 3D app across `crud.p
 `routes_extensions.py`, and the feature-log / sequences / scaffold-routing / loop-skip routers.
 
 **`helix-at-cell` places relative to a NEIGHBOUR, not to the lattice formula** (`crud.py:1965`
-docstring + `:1998-2020`). A sliceview cell-click picks the nearest existing lattice helix by
+docstring + `:1998-2020`). With Edit enabled, an empty sliceview cell click picks the nearest existing lattice helix by
 Manhattan grid distance (linker helices — `_LINKER_HELIX_PREFIX` — excluded), takes XY from that
 helix's *real* axis via `_overhang_neighbor_xy` (`backend/core/lattice.py:2684`), and **copies its
 `axis_start.z`/`axis_end.z`, `bp_start` and `length_bp`.** Only an *empty* design falls back to the

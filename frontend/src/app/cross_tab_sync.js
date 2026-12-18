@@ -173,6 +173,16 @@ export function initCrossTabSync({
         console.info(`[cross-tab-sync] end ${mode} ${elapsedMs}ms`, { source })
       }
     }
+    if (type === 'editor-selection-request' && broadcast.isSameDoc(data)) {
+      const state = store.getState()
+      const items = state.selection?.items ?? []
+      if (!state.assemblyActive && items.length && items.every(r => r.kind === 'base')) {
+        broadcast.emit('editor-selection', { target: source, baseKeys: items.map(r => r.key) })
+      } else {
+        const ids = selectedStrandIds(state)
+        if (ids.length) broadcast.emit('editor-selection', { target: source, strandIds: ids })
+      }
+    }
     if (type === 'selection-changed') {
       if (!broadcast.isSameDoc(data)) return
       syncingSelection = true

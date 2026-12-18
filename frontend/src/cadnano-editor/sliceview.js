@@ -8,8 +8,8 @@ import { legacyJoinArms } from './phase_join_layout.js'
  * Renders an HC or SQ lattice as SVG circles.  Pan/zoom is delegated entirely
  * to the svg-pan-zoom library.
  *
- * Left-click empty cell  → add helix
- * Left-click filled cell → remove helix
+ * Click occupied cell → highlight its path row
+ * Edit enabled → add on empty cells, remove on occupied cells
  * Scroll wheel           → zoom (svg-pan-zoom default)
  * Click+drag             → pan  (svg-pan-zoom default)
  *
@@ -97,7 +97,13 @@ function sqNmToCell(x, y) {
 
 // ── Main init ─────────────────────────────────────────────────────────────────
 
-export function initSliceview(svgEl, containerEl, { onAddHelix, onRemoveHelix }) {
+export function initSliceview(svgEl, containerEl, { onAddHelix, onRemoveHelix, onHighlightHelix, editButton }) {
+  let highlighted = new Set()
+  editButton.addEventListener('click', () => {
+    const editing = editButton.getAttribute('aria-pressed') !== 'true'
+    editButton.setAttribute('aria-pressed', String(editing))
+    svgEl.classList.toggle('editing', editing)
+  })
   const NS = 'http://www.w3.org/2000/svg'
 
   let _design   = null
@@ -164,11 +170,16 @@ export function initSliceview(svgEl, containerEl, { onAddHelix, onRemoveHelix })
 
   const styleEl = document.createElementNS(NS, 'style')
   styleEl.textContent = `
-    .sv-cell              { cursor: pointer; }
+    .sv-cell.occupied, .editing .sv-cell { cursor: pointer; }
+    .sv-cell.occupied.highlighted > circle {
+      fill: #775512;
+      stroke: #ffcf47;
+      stroke-width: 3;
+    }
     .sv-cell circle       { transition: opacity 0.08s; }
-    .sv-cell:hover circle { stroke: #ffffff !important; stroke-width: 3 !important; }
-    .sv-cell.occupied:hover circle { opacity: 0.72; }
-    .sv-cell.empty:hover circle    { fill: #1e2d3d !important; }
+    .sv-cell.occupied:not(.highlighted):hover circle, .editing .sv-cell.empty:hover circle { stroke: #ffffff !important; stroke-width: 3 !important; }
+    .sv-cell.occupied:not(.highlighted):hover circle { opacity: 0.72; }
+    .editing .sv-cell.empty:hover circle    { fill: #1e2d3d !important; }
     .sv-label       { pointer-events: none; user-select: none; }
     .sv-phase-arrow { pointer-events: none; }
   `
@@ -455,7 +466,10 @@ export function initSliceview(svgEl, containerEl, { onAddHelix, onRemoveHelix })
       g.setAttribute('class', `sv-cell ${entry ? 'occupied' : 'empty'}`)
       g.dataset.row = String(cell.row)
       g.dataset.col = String(cell.col)
-      if (entry) g.dataset.helixId = entry.helix.id
+      if (entry) {
+        g.dataset.helixId = entry.helix.id
+        g.classList.toggle('highlighted', highlighted.has(entry.helix.id))
+      }
       g.setAttribute('transform', `translate(${px.toFixed(1)},${py.toFixed(1)})`)
 
       // Tooltip
@@ -508,10 +522,13 @@ export function initSliceview(svgEl, containerEl, { onAddHelix, onRemoveHelix })
         _helixCells.set(entry.helix.id, { row: cell.row, col: cell.col })
       }
 
-      // Click — add or remove helix
       g.addEventListener('click', (e) => {
         if (e._svgPanZoomDragged) return
         e.stopPropagation()
+        if (!svgEl.classList.contains('editing')) {
+          if (entry) onHighlightHelix(entry.helix.id)
+          return
+        }
         entry ? onRemoveHelix(entry.helix.id) : onAddHelix({ row: cell.row, col: cell.col, latticeFrameId: framePicker.frameId() })
       })
 
@@ -607,6 +624,13 @@ export function initSliceview(svgEl, containerEl, { onAddHelix, onRemoveHelix })
       const plane = framePlane(design, framePicker.frameId())
       const key   = _nativeOrientation ? (plane ?? 'XY') : 'XY-3D'
       _buildLegend(LEGEND_AXES[key] ?? LEGEND_AXES.XY)
+    },
+
+    setHighlightedHelices(ids) {
+      highlighted = ids
+      for (const cell of viewport.querySelectorAll('.sv-cell.occupied')) {
+        cell.classList.toggle('highlighted', ids.has(cell.dataset.helixId))
+      }
     },
 
     /** Reset zoom/pan so the active helices fill the viewport (F-key handler). */

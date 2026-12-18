@@ -13,6 +13,7 @@ export async function verifyVRDesktopRoundTrip(page, request, testInfo, original
   await editor.goto(`/cadnano-editor.html?doc=${doc}`)
   if (original.lattice_frames.length>1) await editor.getByLabel('Lattice frame',{exact:true}).selectOption(original.lattice_frames[0].id)
   await expect(editor.locator('.sv-cell.occupied')).toHaveCount(visibleCount)
+  await editor.locator('#btn-slice-edit').click()
   await editor.locator(`.sv-cell.empty[data-row="${editCell[0]}"][data-col="${editCell[1]}"]`).click({timeout:10000})
   await expect(editor.locator('.sv-cell.occupied')).toHaveCount(visibleCount+1)
   const edited = await editor.evaluate(async () =>

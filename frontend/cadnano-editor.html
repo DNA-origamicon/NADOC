@@ -165,7 +165,12 @@
       flex-shrink: 0;
     }
     .sv-orient-btn:hover { background: #21262d; }
-    .sv-orient-btn.native-off {
+    #btn-slice-edit[aria-pressed="true"] {
+      background: #9e391e;
+      border-color: #ff9466;
+      color: white;
+    }
+    .sv-orient-btn.native-off, #btn-slice-edit[aria-pressed="false"] {
       color: #8b949e;
       border-color: #21262d;
     }
@@ -1286,8 +1291,9 @@
       <!-- Sliceview -->
       <div id="sliceview-panel">
         <div id="sliceview-header">
-          <span class="sv-header-label">Lattice (slice view)</span>
+          <span class="sv-header-label">Slice view</span>
           <button id="btn-native-orientation" class="sv-orient-btn" title="cadnano native orientation — matches cadnano2 SVG convention (row 0 at top, Y-down). Toggle off to show true 3D orientation (row 0 at bottom, Y-up).">Native</button>
+          <button id="btn-slice-edit" class="sv-orient-btn" aria-pressed="false" title="Toggle helix editing. When on, click an empty cell to add a helix or an occupied cell to remove it.">Edit</button>
         </div>
         <div id="sliceview-container">
           <svg id="sliceview-svg" xmlns="http://www.w3.org/2000/svg"></svg>

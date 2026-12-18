@@ -1721,6 +1721,8 @@ let _syncingFromBroadcast = false
 let _spreadsheet = null
 const sliceContainerEl = document.getElementById('sliceview-container')
 const sliceview = initSliceview(sliceSvg, sliceContainerEl, {
+  editButton: document.getElementById('btn-slice-edit'),
+  onHighlightHelix: id => pathview.highlightHelix(id),
   onAddHelix:    ({ row, col, latticeFrameId }) => addHelixAtCell(row, col, 42, latticeFrameId),
   onRemoveHelix: (helixId)     => deleteHelix(helixId),
 })
@@ -1802,6 +1804,7 @@ const pathview = initPathview(pathCanvas, pathContainer, {
     editorStore.setState({ hoveredStrand: info })
   },
 
+  onSliceSelection: ids => sliceview.setHighlightedHelices(ids),
   onSliceChange: (bp) => sliceview.setSliceBp(bp),
 
   onCrossoverContextMenu: ({ xo, fl, selectedXoKeys, clientX, clientY }) => {
@@ -2124,7 +2127,7 @@ nadocBroadcast.onMessage(async (data) => {
     }
     _updateLabel()
   }
-  if (type === 'selection-changed') {
+  if (type === 'selection-changed' || (type === 'editor-selection' && data.target === nadocBroadcast.tabId)) {
     if (!nadocBroadcast.isSameDoc(data)) return   // doc-scoped
     if (data.baseKeys?.length) {
       _lastSelectedStrandIds = []
@@ -2135,6 +2138,7 @@ nadocBroadcast.onMessage(async (data) => {
     // Only positive selections sync cross-window; each window manages its own deselection.
     if (!strandIds?.length) return
     _syncingFromBroadcast = true
+    _lastSelectedStrandIds = strandIds
     pathview.setSelection(strandIds)
     _spreadsheet?.setSelectedStrands(strandIds)
     _syncingFromBroadcast = false
@@ -2367,6 +2371,7 @@ initDesignReadinessHost({ store: editorStore, mode: 'cadnano' })
   _lastSavedDesign = editorStore.getState().design
   _setSyncStatus('green', 'synced')
   loadingOverlay.classList.add('hidden')
+  nadocBroadcast.emit('editor-selection-request')
   // Announce after the design is loaded so the name is correct.
   _announceself('editor-announce')
 })()
