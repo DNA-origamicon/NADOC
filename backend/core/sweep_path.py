@@ -164,6 +164,12 @@ def sweep_frames(op, local_bps, arm_min_bp, centroid, canonical_tangent):
         return out, matrices, tangent
     step = bps - op.plane_a_bp if p.direction == 1 else op.plane_b_bp - bps
     distances = (step + p.start_step) * p.path_length_nm / p.steps
+    if p.fixed_join_ends:
+        # Only the free span shares the arc rounding residual. The ports retain
+        # exactly one native rise per bp beyond both clamped spline ends.
+        from backend.core.constants import BDNA_RISE_PER_BP
+        bounded = np.clip(step, 0, p.steps)
+        distances = bounded * p.path_length_nm / p.steps + (step - bounded) * BDNA_RISE_PER_BP
     positions, matrices, tangents = oriented_sample(p.points_nm, distances, p.initial_tangent,
         np.asarray(p.initial_rotation).reshape(3, 3), np.asarray(canonical_tangent) * p.direction, p.point_frames)
     return positions + np.asarray(p.origin_nm), matrices, tangents * p.direction

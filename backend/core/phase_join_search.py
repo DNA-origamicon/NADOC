@@ -230,18 +230,18 @@ def _lateral_fit(design, body, seed, plan, original):
     return None
 
 
-def search(design, body, seed, plan):
+def search(design, body, seed, plan, *, allow_lateral=True):
     """Keep the original fit whenever possible. Never shift a drag preview."""
     try:
         original, contacts = _at_registration(design, body, seed, plan)
     except (BridgeSearchError, DuplexInterference, InsertClosureError):
-        if not body.drag_preview and plan.azimuth:
+        if allow_lateral and not body.drag_preview and plan.azimuth:
             trial = _lateral_fit(design, body, seed, plan, None)
             if trial is not None:
                 return trial
         raise
     # Shifted results must be clean. Retain the existing advisory behavior
     # for an original closed fit if all refinements fail.
-    if contacts and plan.azimuth:
+    if allow_lateral and contacts and plan.azimuth:
         return _lateral_fit(design, body, seed, plan, original) or original
     return original

@@ -23,6 +23,7 @@ export function braceAngleLimit(host, site, cells, i, length, check) {
   }
   const params = {
     corner_depth: depth,
+    azimuth_deg: site.azimuth_deg,
     attachment_bp: site.attachment_bp,
     autoRoll: site.quarter_turns == null,
     // The moving-only control describes the inverse of the far Join.

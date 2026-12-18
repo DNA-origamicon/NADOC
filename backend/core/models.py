@@ -309,34 +309,47 @@ class Helix(BaseModel):
     @property
     def miter_lanes(self):
         if self.phase_miter_right is not None:
-            return self.phase_miter, self.phase_miter_right
+            return self.phase_miter, self.phase_miter_right, *self.brace_ports
         return (self.phase_miter, *self.brace_ports) if self.phase_miter else ()
 
     @model_validator(mode="after")
     def _validate_crossbar(self) -> "Helix":
         if self.brace_ports:
             first = self.phase_miter
-            if not first or self.phase_miter_right or any(not p.paired for p in self.brace_ports):
+            if not first or any(not p.paired for p in self.brace_ports):
                 raise ValueError("Brace requires a primary port and recorded paired ends.")
-            if first.paired:
-                if not first.moving or len(self.brace_ports) != 1 or not self.brace_ports[0].moving:
+            if first.paired and first.moving and len(self.brace_ports) == 1:
+                if self.phase_miter_right or not self.brace_ports[0].moving:
                     raise ValueError("Expected two brace ends.")
                 left, right = self.miter_lanes
-                steps = (-1, 1)
-            else:
-                if len(self.brace_ports) != 2 or any(p.moving for p in self.brace_ports):
-                    raise ValueError("Expected two side ports beside the apex.")
-                left, right = self.brace_ports
-                steps = (1, -1)
-            if ((left.paired.step, right.paired.step) != steps or left.paired.root_bp >= right.paired.root_bp
-                    or left.paired.pair == right.paired.pair or left.version != right.version):
+                if ((left.paired.step, right.paired.step) != (-1, 1)
+                        or left.paired.root_bp >= right.paired.root_bp
+                        or left.paired.pair == right.paired.pair or left.version != right.version):
+                    raise ValueError("Overlapping or inconsistent brace ports.")
+                return self
+            if len(self.brace_ports) % 2 or (first.paired and not first.moving and not self.phase_miter_right):
+                raise ValueError("Expected complete side port pairs.")
+        if self.phase_miter_right is not None or self.brace_ports:
+            ports = self.miter_lanes if self.phase_miter_right else self.brace_ports
+            ranges = []
+            for left, right in zip(ports[::2], ports[1::2], strict=True):
+                if not (left and left.paired and right.paired and not left.moving and not right.moving
+                        and left.version == right.version and left.paired.step == 1 and right.paired.step == -1
+                        and left.paired.pair != right.paired.pair and left.paired.root_bp < right.paired.root_bp):
+                    raise ValueError("Expected two distinct, opposed crossbar ports.")
+                ranges.append((left.paired.root_bp, right.paired.root_bp))
+            if self.phase_miter and self.phase_miter.paired and self.phase_miter.moving:
+                end = self.phase_miter.paired
+                if self.phase_miter_right or any(
+                    end.pair in (left.paired.pair, right.paired.pair)
+                    or (left.paired.root_bp <= end.root_bp if end.step < 0 else right.paired.root_bp >= end.root_bp)
+                    for left, right in zip(ports[::2], ports[1::2], strict=True)
+                ):
+                    raise ValueError("Side ports must lie beyond the joined rail end.")
+            ranges.sort()
+            if (len({p.paired.pair for p in ports}) != len(ports)
+                    or any(b >= c for (_, b), (c, _) in zip(ranges, ranges[1:]))):
                 raise ValueError("Overlapping or inconsistent brace ports.")
-        if self.phase_miter_right is not None:
-            left, right = self.miter_lanes
-            if not (left and left.paired and right.paired and not left.moving and not right.moving
-                    and left.version == right.version and left.paired.step == 1 and right.paired.step == -1
-                    and left.paired.pair != right.paired.pair and left.paired.root_bp < right.paired.root_bp):
-                raise ValueError("Expected two distinct, opposed crossbar ports.")
         return self
 
     @model_validator(mode="after")

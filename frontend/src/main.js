@@ -3930,7 +3930,7 @@ async function main() {
     return true
   }
   const braceTool = initBraceTool({
-    store, api, canvas, scene, getDocId, showToast, selectionManager,
+    store, api, canvas, scene, getControls: getActiveControls, addFrameCallback, removeFrameCallback, getDocId, showToast, selectionManager,
     getHelixCtrl: () => designRenderer.getHelixCtrl(),
     getCamera: getRenderCamera, deferSceneDraws,
     getLiveRoot: () => designRenderer.getDisplayGeometry()?.root,

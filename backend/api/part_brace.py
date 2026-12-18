@@ -6,7 +6,7 @@ from backend.api.routes_cluster_join import _guard
 from backend.core.brace import (
     BraceLocationError,
     BraceRequest,
-    registration,
+    registrations,
     rotation_report,
 )
 from backend.core.brace_tracks import compose
@@ -20,13 +20,38 @@ from backend.core.phase_miter_honeycomb import DIGEST as HC_DIGEST
 
 
 def _solve(
-    design, body, seed, choices=None, recorded_ends=None, *, legacy=False, screen=None, close_scaffolds=True
+    design,
+    body,
+    seed,
+    choices=None,
+    recorded_ends=None,
+    *,
+    legacy=False,
+    screen=None,
+    close_scaffolds=True,
 ):
     if screen is None:
         screen = []
-    kind, gap, stock, ends = registration(
+    failure = None
+    for candidate in registrations(
         design, body, seed, recorded_ends, legacy=legacy, screen=screen
-    )
+    ):
+        try:
+            return _fit_pair(
+                design, body, seed, choices, legacy, screen, close_scaffolds, candidate
+            )
+        except ValueError as exc:
+            # A polarity-compatible section can still fail the phase lookup at
+            # the final arc length. Replay has only the two recorded choices.
+            if not body.keep_clusters_fixed or recorded_ends is not None:
+                raise
+            if failure is None or getattr(exc, "sweep_frame", None):
+                failure = exc
+    raise failure or ValueError("No pair of Brace registrations closed.")
+
+
+def _fit_pair(design, body, seed, choices, legacy, screen, close_scaffolds, candidate):
+    kind, gap, stock, ends = candidate
     results = []
     transfers = []
     reports = []
@@ -34,7 +59,10 @@ def _solve(
         key = f"{seed}-{i}"
         try:
             if choices is None:
-                selected, records, result, report = search(local, request, key, plan)
+                # Each fitted port must retain its registered section frame.
+                selected, records, result, report = search(
+                    local, request, key, plan, allow_lateral=False
+                )
                 if selected.pivot != plan.pivot:
                     raise ValueError(
                         "Residual registration would change the shared brace phase."
@@ -44,7 +72,11 @@ def _solve(
                 )
             else:
                 choice = choices[i]
-                if "stem_offset" in choice:
+                if {
+                    "stem_offset",
+                    "lateral_offset_nm",
+                    "station_offset_nm",
+                }.intersection(choice):
                     raise ValueError("Unexpected independent brace offset.")
                 records = [MiterTransfer.model_validate(r) for r in choice["transfers"]]
                 result, report = part_phase_join.replay_registration(
@@ -61,12 +93,30 @@ def _solve(
             raise ValueError(f"Join {i + 1} · {exc}") from exc
         reports.append(report)
         results.append(result)
-    result, nicks = compose(design, stock, results, seed, connected=kind == "A",
-                            close_scaffolds=close_scaffolds)
+    from backend.core.brace_hosts import curved_bonds
+
+    result, nicks = compose(
+        design,
+        stock,
+        results,
+        seed,
+        connected=kind != "H",
+        stations=[s.attachment_bp for s in body.sites],
+        close_scaffolds=close_scaffolds,
+    )
+    from backend.core.brace_sweep import finish
+
+    result, sweep_frame = finish(result, stock, ends)
+    curved = (
+        curved_bonds(result, {h.id for h in stock.helices})
+        if design.deformations
+        else None
+    )
     return (
         result,
         dict(
             valid=True,
+            sweep_frame=sweep_frame,
             method="brace",
             case=kind,
             gap_nm=gap,
@@ -75,12 +125,21 @@ def _solve(
             if kind == "H" and not legacy
             else None,
             nicks=nicks,
-            circular_scaffolds=[s.id for s in result.scaffolds() if s.circular and not s.is_reference],
+            circular_scaffolds=[
+                s.id for s in result.scaffolds() if s.circular and not s.is_reference
+            ],
             ends=reports,
             rotations=rotation_report(ends, screen),
             bridges=[b for r in reports for b in r["bridges"]],
             errors=[],
-            warnings=[],
+            curved_bonds=curved,
+            warnings=(
+                [
+                    "Revolute uses the local tangent. Check O3′–P distances at curved joins."
+                ]
+                if curved
+                else []
+            ),
             arm_origins={h.id: None for h in stock.helices},
         ),
         transfers,
@@ -92,7 +151,7 @@ def _digest(design):
 
 
 def replay(design, params):
-    if params.get("brace_version") not in (1, 2, 3, 4) or params.get(
+    if params.get("brace_version") not in (1, 2, 3, 4, 5, 6, 7, 8, 9) or params.get(
         "table_sha256"
     ) != _digest(design):
         raise ValueError(
@@ -103,6 +162,12 @@ def replay(design, params):
     )
     solution = params.get("solution")
     ends = solution.get("ends") if isinstance(solution, dict) else None
+    if params["brace_version"] < 6 and (
+        any(site.azimuth_deg for site in body.sites)
+        or isinstance(ends, list)
+        and any(isinstance(e, dict) and e.get("azimuth_deg") for e in ends)
+    ):
+        raise ValueError("Azimuth requires Brace version 6.")
     if not params.get("bridge_identity_seed") or any(
         not isinstance(group, list)
         or len(group) != 2
@@ -110,6 +175,16 @@ def replay(design, params):
         for group in (params.get("transfers"), ends)
     ):
         raise ValueError("Incomplete Brace history.")
+    if body.keep_clusters_fixed != (params["brace_version"] == 9):
+        raise ValueError("Fixed-cluster Sweep requires Brace version 9.")
+    if not body.keep_clusters_fixed and bool(body.sweep_path) != (
+        params["brace_version"] == 8
+    ):
+        raise ValueError("Sweep path requires Brace version 8.")
+    if not body.sweep_path and any(e.get("station_offset_nm") for e in ends) != (
+        params["brace_version"] == 7
+    ):
+        raise ValueError("Station adjustment requires Brace version 7.")
     if any(not isinstance(end.get("transfers"), list) for end in params["transfers"]):
         raise ValueError("Missing recorded Brace transfers.")
     result, report, _ = _solve(
@@ -139,14 +214,31 @@ def _solution(result, report):
             else {}
         ),
         nicks=report["nicks"],
-        **({"circular_scaffolds": report["circular_scaffolds"]} if report["circular_scaffolds"] else {}),
+        **(
+            {"circular_scaffolds": report["circular_scaffolds"]}
+            if report["circular_scaffolds"]
+            else {}
+        ),
+        **(
+            {"sweep": result.deformations[-1].model_dump(mode="json")}
+            if "arc_nm" in report["sweep_frame"]
+            else {}
+        ),
         case=report["case"],
         stock_bp=report["stock_bp"],
         transform=result.cluster_transforms[-1].model_dump(mode="json"),
         ends=[
             {
                 k: r[k]
-                for k in ("intersection_angle_deg", "corner_depth", "roll_deg", "cuts")
+                for k in (
+                    "intersection_angle_deg",
+                    "corner_depth",
+                    "roll_deg",
+                    "cuts",
+                    "azimuth_deg",
+                    "station_offset_nm",
+                )
+                if k not in ("azimuth_deg", "station_offset_nm") or r.get(k)
             }
             for r in report["ends"]
         ],
@@ -158,7 +250,15 @@ def fit(design, body, seed, screen):
     params = dict(
         body.model_dump(mode="json", exclude={"preview_token"}),
         _proof_version=1,
-        brace_version=4,
+        brace_version=9
+        if body.keep_clusters_fixed
+        else 8
+        if body.sweep_path
+        else 7
+        if any(r.get("station_offset_nm") for r in report["ends"])
+        else 6
+        if any(r["azimuth_deg"] for r in report["ends"])
+        else 5,
         flexible_choices={},
         bridge_identity_seed=seed,
         table_sha256=_digest(design),
@@ -179,7 +279,7 @@ def regions(packet, candidate, report):
         region[0] = hid in report["arm_origins"]
 
 
-def preview(body):
+def preview(body, *, include_display=True):
     from backend.api.part_corner_join_commands import recorded_candidate
     from backend.api.phase_miter_preview import _component
 
@@ -189,6 +289,10 @@ def preview(body):
     _guard(design, revision, body)
     screen = []
     try:
+        if body.placement_end is not None:
+            from backend.core.brace_placement import placement
+
+            return dict(placement(design, body), design_id=design.id, revision=revision)
         if body.drag_preview:
             from backend.core.brace import motion
 
@@ -198,8 +302,10 @@ def preview(body):
         token = join_preview_token(design, body)
         result, report, params = fit(design, body, token[:14], screen)
         candidate = recorded_candidate(design, result, params)
-        packet = _component(candidate)
-        regions(packet, candidate, report)
+        packet = None
+        if include_display:
+            packet = _component(candidate)
+            regions(packet, candidate, report)
         part_join_preview.remember(token, design.id, revision, params)
         return dict(
             report,
@@ -212,6 +318,7 @@ def preview(body):
         return dict(
             valid=False,
             rotations=screen,
+            sweep_frame=getattr(e, "sweep_frame", None),
             invalid_locations=getattr(e, "invalid_locations", []),
             errors=[str(e)],
             warnings=[],
@@ -224,7 +331,7 @@ def apply(body):
     from backend.api.crud import _design_response_with_geometry
 
     token = body.preview_token
-    if body.drag_preview or not token:
+    if body.drag_preview or body.placement_end is not None or not token:
         raise HTTPException(409, "Preview both brace ends before applying.")
     params = part_join_preview.resolve(
         token, body.expected_design_id, body.expected_revision

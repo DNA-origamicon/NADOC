@@ -177,7 +177,7 @@ def options(axes, ends, face, sign, depth, quarter_turns=None):
                     )
 
 
-def register(host, stem, axes, ends, body):
+def register(host, stem, axes, ends, body, *, lateral_nm=None):
     from backend.core.phase_join import Registration, STEM_ALLOWANCE
     from backend.core.phase_join_routing import stem_turns
 
@@ -195,6 +195,8 @@ def register(host, stem, axes, ends, body):
         if isinstance(item, DirectionConflict):
             if conflict is None:
                 conflict = item
+            continue
+        if lateral_nm is not None and item.shift != lateral_nm:
             continue
         beam = item.beam(body.intersection_angle_deg)
         rotation = beam.tilt(item.lateral) @ item.rotation

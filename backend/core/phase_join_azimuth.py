@@ -10,6 +10,27 @@ from backend.core.phase_join_hex import Z, lane_keys
 from backend.core.phase_miter_frame import basis
 
 
+MAX_STATION_OFFSET_NM = 0.01
+
+
+def shift_station(plan, offset, *, placed_spoke=False):
+    """Shift a skew hinge only. _skew_port resolves each actual host residual."""
+    if not offset:
+        return plan
+    limit = RISE / 4 if placed_spoke else MAX_STATION_OFFSET_NM
+    if (
+        not plan.azimuth
+        or plan.core
+        or plan.station_offset_nm
+        or type(offset) not in (int, float)
+        or not abs(offset) <= limit
+    ):
+        raise ValueError(
+            f"Station adjustment requires a full-depth skew Join within {limit:g} nm."
+        )
+    return replace(plan, hinge=plan.hinge + offset * Z, station_offset_nm=offset)
+
+
 def turn(plan, azimuth):
     """Keep the selected face pivot, depth, roll and directed pairing fixed."""
     rotation = basis(azimuth)

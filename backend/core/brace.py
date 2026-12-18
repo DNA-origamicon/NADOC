@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass, replace
 from itertools import product
-from math import acos, degrees, pi, sin, cos
+from math import acos, atan2, degrees, pi, sin, cos
 from typing import Literal
 
 import numpy as np
@@ -10,6 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field, StrictInt
 from scipy.spatial.transform import Rotation
 
 from backend.core import phase_join as join
+from backend.core.brace_sweep import BracePoint, fixed_stocks, swept_stock
 from backend.core.cluster_join import _scope_reason
 from backend.core.extrusion_clusters import next_cluster_name
 from backend.core.lattice import make_bundle_design
@@ -24,7 +25,19 @@ class BraceSite(BaseModel):
     cluster_id: str
     side_face: str = Field(pattern=r"^(row[-+]|column[-+]|hc-(?:[0-9]|1[01]))$")
     attachment_bp: StrictInt
+    lateral_layer: StrictInt | float | None = Field(
+        default=None,
+        multiple_of=0.5,
+        allow_inf_nan=False,
+        exclude_if=lambda v: v is None,
+    )
+    lateral_nm: float | None = Field(
+        allow_inf_nan=False, default=None, exclude_if=lambda v: v is None
+    )
     angle_deg: int | float | None = Field(default=None, ge=5, le=175)
+    azimuth_deg: float = Field(
+        default=0.0, allow_inf_nan=False, ge=-180, le=180, exclude_if=lambda v: v == 0
+    )
     quarter_turns: StrictInt | None = Field(default=None, ge=0, le=3)
     corner_depth: int | float | None = Field(default=None, ge=0.5, multiple_of=0.5)
 
@@ -35,6 +48,11 @@ class BraceRequest(BaseModel):
     sites: list[BraceSite] = Field(min_length=2, max_length=2)
     cells: list[list[StrictInt]] = Field(min_length=1)
     length_bp: StrictInt | None = Field(default=None, ge=33)
+    keep_clusters_fixed: bool = Field(default=False, exclude_if=lambda v: not v)
+    sweep_path: list[BracePoint] | None = Field(
+        default=None, min_length=1, max_length=254, exclude_if=lambda v: v is None
+    )
+    placement_end: StrictInt | None = Field(default=None, ge=0, le=1, exclude=True)
     drag_preview: bool = Field(default=False, exclude=True)
     expected_design_id: str
     expected_revision: StrictInt
@@ -50,6 +68,9 @@ class Arm:
     normal: np.ndarray
     origin: np.ndarray
     site: BraceSite
+    station_offset_nm: float = 0.0
+    curved: bool = False
+    placed_spoke: bool = False
 
     def world(self, x):
         c = self.cluster
@@ -72,6 +93,8 @@ def _station_bounds(axes):
 
 
 def _arm(design, site, index):
+    from backend.core.brace_hosts import joined_rail
+
     c = next((c for c in design.cluster_transforms if c.id == site.cluster_id), None)
     if not c:
         raise ValueError("Select an existing cluster.")
@@ -81,12 +104,14 @@ def _arm(design, site, index):
     ids = set(c.helix_ids)
     axes = [h for h in design.helices if h.id in ids]
     if c.base_ids or any(
-        h.grid_pos is None or h.phase_miter and h.phase_miter.paired or h.brace_ports
+        h.grid_pos is None
+        or h.phase_miter
+        and h.phase_miter.paired
+        and h.phase_miter.moving
+        and not joined_rail(h)
         for h in axes
     ):
-        raise ValueError(
-            "Select a native straight beam or an unbraced Phase-Aware Miter arm."
-        )
+        raise ValueError("Select a host beam or miter arm, not the connecting brace.")
     lo, hi = _station_bounds(axes)
     if not lo <= site.attachment_bp <= hi:
         raise BraceLocationError(
@@ -96,18 +121,24 @@ def _arm(design, site, index):
     # intersect with the actual domain intervals when composing both solutions.
     length = max(h.bp_start + h.length_bp for h in axes)
     basis = [
-        _set_helix_extent(h, 0, length - 1).model_copy(update={"phase_miter": None})
+        _set_helix_extent(h, 0, length - 1).model_copy(
+            update={"phase_miter": None, "phase_miter_right": None, "brace_ports": ()}
+        )
         for h in axes
     ]
     tracks = []
+    seen = set()
     for s in design.strands:
         for d in s.domains:
             if d.helix_id not in ids:
                 continue
-            if s.sequence or s.loops or s.is_reference or len(s.domains) > 2:
+            if s.sequence or s.loops or s.is_reference:
                 raise ValueError("Brace requires unassigned, unrouted host tracks.")
             if (d.start_bp < d.end_bp) != (d.direction.value == "FORWARD"):
                 raise ValueError(f"Invalid 5′–3′ traversal on {c.name}.")
+            if (d.helix_id, d.direction) in seen:
+                continue
+            seen.add((d.helix_id, d.direction))
             a, b = (
                 (0, length - 1) if d.direction.value == "FORWARD" else (length - 1, 0)
             )
@@ -119,6 +150,8 @@ def _arm(design, site, index):
                 )
             )
     if design.lattice_type == LatticeType.HONEYCOMB:
+        if site.lateral_layer is not None:
+            raise ValueError("Lateral layers require a square lattice.")
         from backend.core.constants import HONEYCOMB_LATTICE_RADIUS
 
         if not site.side_face.startswith("hc-"):
@@ -127,6 +160,8 @@ def _arm(design, site, index):
         n = np.array([sin(angle), -cos(angle), 0.0])
         radius = HONEYCOMB_LATTICE_RADIUS
     else:
+        if site.lateral_nm is not None:
+            raise ValueError("Use lattice layers on square faces.")
         if site.side_face.startswith("hc-"):
             raise ValueError("Select a square side face.")
         n = np.array(
@@ -142,8 +177,22 @@ def _arm(design, site, index):
         + n * (max((xy - center) @ n) + radius)
         + join.FORWARD * site.attachment_bp * RISE
     )
+    displacement = site.lateral_nm or (site.lateral_layer or 0) * PITCH
+    if displacement:
+        origin += displacement * np.cross(n, join.FORWARD)
+    from backend.core.brace_hosts import station_pose
+
+    original = c
+    c = station_pose(design, c, axes, site.attachment_bp)
     return Arm(
-        c, basis, tracks, Rotation.from_quat(c.rotation).as_matrix(), n, origin, site
+        c,
+        basis,
+        tracks,
+        Rotation.from_quat(c.rotation).as_matrix(),
+        n,
+        origin,
+        site,
+        curved=c is not original,
     )
 
 
@@ -176,6 +225,11 @@ def relationship(design, arms):
 
     sets = [set(a.cluster.helix_ids) for a in arms]
     axes = {h.id: h for h in design.helices}
+    from backend.core.brace_hosts import fixed_hosts
+
+    if fixed_hosts(design, sets):
+        ids = sorted(a.cluster.id for a in arms)
+        return "A" if tuple(ids) in connected_arms(design) else "F"
     apex = False
     for s in design.strands:
         if not any(d.helix_id in sets[0] or d.helix_id in sets[1] for d in s.domains):
@@ -240,10 +294,24 @@ def _end(design, arm, stock, cluster, angle, i, depth, roll):
         corner_depth=depth,
         quarter_turns=roll,
         intersection_angle_deg=angle,
+        azimuth_deg=arm.site.azimuth_deg,
         expected_design_id=design.id,
         expected_revision=0,
     )
-    return local, body, join.registration(local, body)
+    return (
+        local,
+        body,
+        join.phase_join_azimuth.shift_station(
+            join.registration(
+                local,
+                body,
+                lateral_layer=arm.site.lateral_layer,
+                lateral_nm=arm.site.lateral_nm,
+            ),
+            arm.station_offset_nm,
+            placed_spoke=arm.placed_spoke,
+        ),
+    )
 
 
 def _turn(i, roll):
@@ -252,7 +320,7 @@ def _turn(i, roll):
     return (-roll if i else roll) % 4
 
 
-def _options(design, arm, stock, cluster, angle, i, screen):
+def _depths(design, arm, stock):
     cells = np.array([h.grid_pos for h in stock.helices])
     if arm.site.corner_depth is not None:
         depths = [arm.site.corner_depth]
@@ -268,6 +336,11 @@ def _options(design, arm, stock, cluster, angle, i, screen):
         xy, _ = section(stock.helices)
         planes = max(len(np.unique(np.round(x, 12))) for x in xy[:, :2].T)
         depths = [d / 2 for d in range(planes // 2, 0, -1)]
+    return depths
+
+
+def _options(design, arm, stock, cluster, angle, i, screen):
+    depths = _depths(design, arm, stock)
     errors = []
     conflicts = set()
     choices = []
@@ -318,6 +391,13 @@ def _place_moving(arms, ends, n):
 
 
 def registration(design, body, seed, recorded_ends=None, *, legacy=False, screen=None):
+    """First geometric candidate for the provisional preview."""
+    return next(
+        registrations(design, body, seed, recorded_ends, legacy=legacy, screen=screen)
+    )
+
+
+def registrations(design, body, seed, recorded_ends=None, *, legacy=False, screen=None):
     if body.sites[0].cluster_id == body.sites[1].cluster_id:
         raise ValueError(
             "Pick two distinct arms. A Phase-Aware Miter exposes its fixed and moving arms separately."
@@ -330,60 +410,161 @@ def registration(design, body, seed, recorded_ends=None, *, legacy=False, screen
         getattr(design, k)
         for k in (
             "atomistic_reference",
-            "deformations",
             "cluster_joints",
             "cluster_join_constraints",
             "nucleotide_transforms",
             "overhangs",
             "extensions",
-            "crossovers",
-            "forced_ligations",
             "flexible_connections",
             "duplexes",
             "photoproduct_junctions",
         )
     ):
         raise ValueError("Brace needs native, unrouted beams or a Phase-Aware Miter.")
+    from backend.core.brace_hosts import check_source
+
+    check_source(design)
     arms = [_arm(design, site, i) for i, site in enumerate(body.sites)]
     kind = relationship(design, arms)
+    if body.keep_clusters_fixed and kind == "H":
+        kind = "F"
     movable = kind == "H" and not legacy
     if not movable and (
         body.length_bp is not None
         or any(
-            a.site.angle_deg is not None or a.site.quarter_turns is not None
+            a.site.angle_deg is not None
+            or a.site.quarter_turns is not None
+            or a.site.azimuth_deg
             for a in arms
         )
     ):
         raise ValueError(
-            "A fixed apex determines both angles and length. Adjust the attachment stations."
+            "Fixed hosts determine both angles and length. Adjust the attachment stations."
         )
     delta = arms[1].world(arms[1].origin) - arms[0].world(arms[0].origin)
-    gap = float(np.linalg.norm(delta))
-    if gap < RISE and not body.length_bp:
-        if kind == "A":
-            raise BraceLocationError("Move the attachments farther apart.", 0, 1)
-        raise ValueError("The faces need a positive gap. Enter a brace length.")
-    angles = []
-    for i, a in enumerate(arms):
-        if movable:
-            angles.append(a.site.angle_deg if a.site.angle_deg is not None else 90)
-            continue
-        u = delta / gap
-        direction = a.rot.T @ ((1 - 2 * i) * u)
-        if direction @ a.normal <= 0:
-            raise ValueError(f"Face {i + 1} points away from the brace.")
-        if abs(direction @ np.cross(a.normal, join.FORWARD)) > 1e-7:
-            raise ValueError(
-                "The attachment sites must lie in both Join planes. Align the beams laterally."
-            )
-        angle = round(degrees(acos(float(np.clip(direction[2], -1, 1)))), 10)
-        if not 5 <= angle <= 175:
-            raise BraceLocationError(
-                f"Face {i + 1} falls outside Join’s 5–175° angle range. Adjust the offsets.",
-                0,
-                1,
-            )
-        angles.append(angle)
+    if body.keep_clusters_fixed:
+        gap = float(np.linalg.norm(delta))
+        _, trial, _, choices = _section_choices(
+            design, body, seed, recorded_ends, screen, arms, gap, False, [90, 90]
+        )
+        for stock, ends in fixed_stocks(design, body, seed, arms, trial, choices):
+            yield kind, gap, stock, ends
+        return
+    yield _straight_registration(
+        design, body, seed, recorded_ends, screen, arms, kind, movable, delta
+    )
+
+
+def _straight_registration(
+    design, body, seed, recorded_ends, screen, arms, kind, movable, delta
+):
+    # A previous H brace can have chosen off-center lanes on parallel
+    # faces. Prefer the existing coplanar fit if those lanes line up, then
+    # try the actual skew direction. Replay only the recorded branch.
+    old_planes = recorded_ends is not None and not any(
+        e.get("azimuth_deg") for e in recorded_ends
+    )
+    auto = any(a.site.lateral_layer is None and a.site.lateral_nm is None for a in arms)
+    if kind == "F" and (old_planes or (recorded_ends is None and auto)):
+        left, right = (arm.rot @ np.cross(arm.normal, join.FORWARD) for arm in arms)
+        if abs(left @ right) > 1 - 1e-10:
+            projected = delta - left * (left @ delta)
+            if old_planes:
+                delta = projected
+            elif abs(left @ delta) > 1e-7:
+                checks = []
+                try:
+                    fit = _register_direction(
+                        design,
+                        body,
+                        seed,
+                        None,
+                        checks,
+                        arms,
+                        kind,
+                        movable,
+                        projected,
+                        False,
+                    )
+                except ValueError:
+                    pass
+                else:
+                    if screen is not None:
+                        screen.extend(checks)
+                    return fit
+
+    def fit(hosts, vector, checks):
+        return _register_direction(
+            design,
+            body,
+            seed,
+            recorded_ends,
+            checks,
+            hosts,
+            kind,
+            movable,
+            vector,
+            old_planes,
+        )
+
+    offsets = [e.get("station_offset_nm", 0) for e in recorded_ends or []]
+    if not any(offsets):
+        try:
+            return fit(arms, delta, screen)
+        except _NearRoll as exc:
+            if recorded_ends or kind != "F":
+                raise
+            failure = exc
+    else:
+        failure = ValueError("Invalid recorded Brace station correction.")
+        if kind != "F":
+            raise failure
+
+    # Orthogonal hosts can straddle a common plane by a fraction of a rise.
+    # Project onto it, then solve again with exact common roll and polarity.
+    axes = [a.rot @ join.FORWARD for a in arms]
+    if abs(axes[0] @ axes[1]) < 1e-8:
+        for i, axis in enumerate(axes):
+            drift = float(delta @ axis)
+            offset = (1 - 2 * i) * drift
+            # Explicit off-center rim lanes need not coincide with integer shaft
+            # stations. Only the straight hinge may compensate, never the rim.
+            spoke = _placed_spoke(arms, i)
+            limit = RISE / 4 if spoke else join.phase_join_azimuth.MAX_STATION_OFFSET_NM
+            if not 0 < abs(offset) <= limit:
+                continue
+            if offsets and (offsets[1 - i] or offsets[i] != offset):
+                continue
+            adjusted = list(arms)
+            adjusted[i] = replace(arms[i], station_offset_nm=offset, placed_spoke=spoke)
+            trial = [] if screen is not None else None
+            try:
+                result = fit(adjusted, delta - drift * axis, trial)
+            except ValueError:
+                continue
+            if screen is not None:
+                screen[:] = trial
+            return result
+    raise failure
+
+
+def _placed_spoke(arms, i):
+    rim = arms[1 - i]
+    return (
+        rim.curved
+        and not arms[i].curved
+        and bool(rim.site.lateral_layer)
+        and arms[i].site.lateral_layer is not None
+    )
+
+
+class _NearRoll(ValueError):
+    """Retry near registrations with a bounded shift and exact roll."""
+
+
+def _section_choices(
+    design, body, seed, recorded_ends, screen, arms, gap, movable, angles
+):
     cells = list(map(tuple, body.cells))
     trial, cluster = _stock(
         design,
@@ -399,6 +580,8 @@ def registration(design, body, seed, recorded_ends=None, *, legacy=False, screen
             _options(design, a, trial, cluster, angles[i], i, screen)
             for i, a in enumerate(arms)
         ]
+        for check, arm in zip(screen, arms, strict=True):
+            check["azimuth_deg"] = arm.site.azimuth_deg
         issues = []
         for i, (a, check) in enumerate(zip(arms, screen, strict=True)):
             turn = a.site.quarter_turns
@@ -434,6 +617,7 @@ def registration(design, body, seed, recorded_ends=None, *, legacy=False, screen
                 type(roll) is not int
                 or roll not in (0, 90, 180, 270)
                 or a.site.quarter_turns not in (None, _turn(i, roll // 90))
+                or a.site.azimuth_deg != end.get("azimuth_deg", 0)
                 or depth is None
                 or a.site.corner_depth not in (None, depth)
             ):
@@ -441,6 +625,48 @@ def registration(design, body, seed, recorded_ends=None, *, legacy=False, screen
             choices.append(
                 [_end(design, a, trial, cluster, angles[i], i, depth, roll // 90)]
             )
+    return cells, trial, cluster, choices
+
+
+def _register_direction(
+    design, body, seed, recorded_ends, screen, arms, kind, movable, delta, old_planes
+):
+    arms = list(arms)
+    gap = float(np.linalg.norm(delta))
+    if gap < RISE and not body.length_bp:
+        if kind != "H":
+            raise BraceLocationError("Move the attachments farther apart.", 0, 1)
+        raise ValueError("The faces need a positive gap. Enter a brace length.")
+    angles = []
+    for i, a in enumerate(arms):
+        if movable:
+            angles.append(a.site.angle_deg if a.site.angle_deg is not None else 90)
+            continue
+        u = delta / gap
+        direction = a.rot.T @ ((1 - 2 * i) * u)
+        if direction @ a.normal <= 0:
+            raise ValueError(f"Face {i + 1} points away from the brace.")
+        # Join measures a positive turn about the host's increasing bp axis.
+        # Keep the caller's immutable inputs separate from the derived angles.
+        transverse = float(direction @ np.cross(join.FORWARD, a.normal))
+        if abs(transverse) > 1e-7:
+            if old_planes:
+                raise ValueError("Recorded brace requires aligned Join planes.")
+            azimuth = round(degrees(atan2(transverse, direction @ a.normal)), 10)
+            arms[i] = replace(
+                a, site=a.site.model_copy(update={"azimuth_deg": azimuth})
+            )
+        angle = round(degrees(acos(float(np.clip(direction[2], -1, 1)))), 10)
+        if not 5 <= angle <= 175:
+            raise BraceLocationError(
+                f"Face {i + 1} falls outside Join’s 5–175° angle range. Adjust the offsets.",
+                0,
+                1,
+            )
+        angles.append(angle)
+    cells, trial, cluster, choices = _section_choices(
+        design, body, seed, recorded_ends, screen, arms, gap, movable, angles
+    )
     if movable:
         # Prefer the deepest compatible flanks. Resolve roll ambiguity by
         # keeping the two forward host axes coplanar and in the same sense.
@@ -482,17 +708,30 @@ def registration(design, body, seed, recorded_ends=None, *, legacy=False, screen
         if screen:
             _angle_inputs(screen, trial, ends)
         gap = _place_moving(arms, ends, trial.helices[0].length_bp)
-        return kind, gap, trial, ends
+        return kind, gap, *swept_stock(design, body, seed, arms, trial, ends)
 
     reason = ValueError(
         "No common roll and polarity. Change the footprint or face registration."
     )
+    closest_roll = float("inf")
     for left, right in product(*choices):
         p, q = left[2], right[2]
-        if not np.allclose(
-            arms[0].rot @ p.rotation, arms[1].rot @ q.rotation, rtol=0, atol=1e-8
-        ):
+        near = arms[0].rot @ p.rotation
+        far = arms[1].rot @ q.rotation
+        if not np.allclose(near, far, rtol=0, atol=1e-8):
+            if (p.azimuth or q.azimuth) and closest_roll > 0:
+                mismatch = degrees(Rotation.from_matrix(near.T @ far).magnitude())
+                if mismatch < closest_roll:
+                    closest_roll = mismatch
+                    retry = mismatch <= 0.01 or any(
+                        _placed_spoke(arms, i) for i in range(2)
+                    )
+                    reason = (_NearRoll if retry else ValueError)(
+                        f"No common roll. The closest polarity-compatible ends differ by {mismatch:.4g}°. "
+                        "Adjust the face positions or cross-section."
+                    )
             continue
+        closest_roll = 0
         d = arms[1].world(q.hinge) - arms[0].world(p.hinge)
         length = float(u @ d)
         if np.linalg.norm(d - length * u) > 1e-7:
@@ -536,7 +775,7 @@ def registration(design, body, seed, recorded_ends=None, *, legacy=False, screen
                 "Core returns changed the shared register. Change the depth."
             )
             continue
-        return kind, gap, stock, ends
+        return kind, gap, *swept_stock(design, body, seed, arms, stock, ends)
     raise reason
 
 
@@ -560,7 +799,11 @@ def _angle_inputs(screen, stock, ends):
 
 def rotation_report(ends, screen):
     return [
-        dict(check, selected=_turn(i, ends[i][1].quarter_turns))
+        dict(
+            check,
+            selected=_turn(i, ends[i][1].quarter_turns),
+            lateral_offset=float(ends[i][2].shift),
+        )
         for i, check in enumerate(screen)
     ]
 
@@ -574,15 +817,37 @@ def motion(design, body, screen=None):
     moving = ends[1][2].host
     axes = {h.id: h for h in [*design.helices, *stock.helices]}
     cylinders = []
+    curved = {}
+    if design.deformations or stock.deformations:
+        from backend.core.deformation import deformed_helix_axes
+
+        ids = frozenset(
+            hid for op in design.deformations for hid in op.affected_helix_ids
+        )
+        curved = {
+            h["helix_id"]: h["samples"]
+            for h in deformed_helix_axes(design, helix_ids=ids)
+        }
+        if stock.deformations:
+            posed = stock.model_copy(update=dict(cluster_transforms=[stem]))
+            curved.update(
+                {h["helix_id"]: h["samples"] for h in deformed_helix_axes(posed)}
+            )
     for c in [*design.cluster_transforms, stem]:
         if c.id in design.visibility_state.hidden_cluster_ids:
             continue
-        if c.id == moving.id:
+        if kind == "H" and c.id == moving.id:
             c = moving
         rotation = Rotation.from_quat(c.rotation).as_matrix()
         pivot = np.array(c.pivot)
         offset = pivot + c.translation - rotation @ pivot
         for hid in c.helix_ids:
+            if hid in curved:
+                points = curved[hid]
+                cylinders.extend(
+                    [int(c is stem), a, b] for a, b in zip(points, points[1:])
+                )
+                continue
             h = axes[hid]
             ends_world = [
                 (rotation @ np.array([p.x, p.y, p.z]) + offset).tolist()
@@ -631,4 +896,7 @@ def brace_faces(design):
             entry["apex_bp"], entry["away_from_apex"] = refs.pop()
         else:
             entry["brace_eligible"] = False
+    from backend.core.brace_hosts import add_host_faces
+
+    add_host_faces(design, catalog)
     return dict(catalog, brace_pairs=pairs)

@@ -144,6 +144,11 @@ def preview(feature_id, body):
 
     base = dict(design_id=source.id, revision=owner.revision)
     try:
+        if isinstance(body, BraceRequest) and body.placement_end is not None:
+            from backend.core.brace_placement import placement
+
+            prefix = replay_prefix(source, source.feature_log[:index])
+            return dict(**base, **placement(prefix, body))
         if isinstance(body, BraceRequest) and body.drag_preview:
             prefix = replay_prefix(source, source.feature_log[:index])
             return dict(**base, **motion(prefix, body, screen))
@@ -208,6 +213,7 @@ def preview(feature_id, body):
             **(
                 dict(
                     rotations=screen,
+                    sweep_frame=getattr(exc, "sweep_frame", None),
                     invalid_locations=getattr(exc, "invalid_locations", []),
                 )
                 if isinstance(body, BraceRequest)
@@ -223,7 +229,11 @@ def preview(feature_id, body):
 def apply(feature_id, body):
     from backend.api.crud import _design_response_with_geometry
 
-    if getattr(body, "drag_preview", False) or not body.preview_token:
+    if (
+        getattr(body, "drag_preview", False)
+        or getattr(body, "placement_end", None) is not None
+        or not body.preview_token
+    ):
         raise HTTPException(409, detail="Preview the updated Join before applying.")
     updated, packet, _, _ = corner_prepared.consume(body, feature_id, assignment="join")
     report = packet["_validation"]

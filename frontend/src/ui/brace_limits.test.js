@@ -97,3 +97,36 @@ it('projects honeycomb half layers on the selected host face', () => {
   expect(limit(25)[0]).toBeGreaterThan(limit(64)[0])
   expect(limit(25)[0] + limit(103)[1]).toBeCloseTo(180)
 })
+
+it('keeps signed azimuth independent at each end and restores it on edit', () => {
+  const root = document.createElement('fieldset')
+  const modes = []
+  const controls = createBraceControls(root, mode => modes.push(mode))
+  const sites = [site, { ...site, attachment_bp: 100 }]
+  controls.reset(false)
+  controls.show(true, false)
+  const turns = () => controls.parameters(sites).sites.map(s => s.azimuth_deg)
+  expect(turns()).toEqual([undefined, undefined])
+  const a = root.querySelector('#brace-azimuth-0')
+  const b = root.querySelector('#brace-azimuth-1-slider')
+  a.value = '15.375'
+  a.dispatchEvent(new Event('input'))
+  b.value = '-10.5'
+  b.dispatchEvent(new Event('input'))
+  b.dispatchEvent(new Event('change'))
+  expect(modes.slice(-2)).toEqual(['drag', 'release'])
+  expect(turns()).toEqual([15.375, -10.5])
+  const saved = controls.parameters(sites)
+  a.value = '181'
+  a.dispatchEvent(new Event('input'))
+  expect(controls.valid()).toBe(false)
+  controls.reset(false, saved)
+  expect(controls.valid()).toBe(true)
+  expect(a.value).toBe('15.375')
+  expect(b.value).toBe('-10.5')
+  expect(braceAngleLimit(host, {...site, azimuth_deg: 12}, cells, 0, null, check).range).toEqual([5,175])
+  controls.reset(true)
+  controls.show(true, false)
+  expect(root.hidden).toBe(true)
+  expect(turns()).toEqual([undefined, undefined])
+})

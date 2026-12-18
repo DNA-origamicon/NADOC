@@ -1,0 +1,237 @@
+<!doctype html><meta charset=utf-8><title>NADOC · Swept brace concept</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef2f6;color:#172d44;font:15px/1.42 Arial,sans-serif}
+main{max-width:1240px;margin:auto;padding:28px}header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{font-size:34px;letter-spacing:-1px;margin:3px 0 14px}h2{font-size:20px;margin:0}small,b.tag{font:bold 12px Arial;letter-spacing:1.55px;color:#506881}
+article,aside{background:white;border:1px solid #d3dee7;border-radius:13px;padding:20px}
+section{display:grid;grid-template-columns:1fr 357px;gap:16px}aside{align-self:start}
+canvas{width:100%;display:block;touch-action:none}hr{border:0;border-top:1px solid #dce5ed;margin:15px 0}
+button,input{border:1px solid #c5d2df;border-radius:6px;background:#f6f9fc;font:inherit;color:inherit;padding:7px 10px}
+button{cursor:pointer}button:hover{border-color:#22709f}button:disabled{cursor:default;color:#62748a}
+.primary{background:#155d89;color:white;border:none;font-weight:bold}.wide,.def-btn{width:100%}
+.sweep-point-row,.sweep-coordinates,.sweep-orientation{display:flex;gap:6px;margin:6px 0}
+.sweep-point{text-align:left;font:14px monospace;flex:1}.sweep-point[aria-selected=true]{background:#fff3d6;border-color:#d28b16;color:#805000}
+.sweep-points{max-height:160px;overflow:auto}
+label{display:block;margin:6px 0}label input[type=number]{display:block;width:100%;margin-top:4px}
+input:disabled{opacity:.55}p{margin:9px 0;color:#50657a}footer{font-size:14px;margin-top:13px;color:#465b70}
+#metric{font-weight:bold;color:#087669}#profile{cursor:ns-resize}
+@media(max-width:900px){section{display:block}aside{margin-top:12px}main{padding:12px}header{flex-wrap:wrap}}
+</style>
+<main>
+<small>NADOC &nbsp; / &nbsp; BRACE &nbsp; + &nbsp; SWEEP &nbsp; &nbsp; · &nbsp; &nbsp; DESIGN REVIEW</small>
+<header><h1>Bow one brace over the other</h1><div><button id="flat">Straight</button> <button id="bow">Bowed example</button></div></header>
+<section><article>
+<div class=row><h2>Crossing diagonals</h2><small>OBLIQUE VIEW</small></div>
+<canvas id="scene" width=1520 height=760></canvas>
+<div class=row style="justify-content:center;gap:26px"><strong style="color:#386da2">● &nbsp;Host beams</strong><strong style="color:#087669">● &nbsp;Straight brace</strong><strong style="color:#ab6704">● &nbsp;Swept brace</strong></div>
+<hr>
+<div class=row><h2>Profile along the swept brace</h2><span id=metric></span></div>
+<canvas id="profile" width=1520 height=330></canvas>
+<p id=hint></p>
+<div id=flow hidden><hr>In Brace, click <b style="background:#e5eff8;color:#155d89;padding:7px 10px;border-radius:5px">Modify sweep path</b> to reveal the Sweep controls shown here.</div>
+</article>
+<aside><div class=row><h2>Brace</h2><b class=tag>H · SEPARATE</b></div>
+<p>Two parallel hosts · 2 × 2 square braces</p>
+<hr><div class=row><b>Face 1</b>Left host · lower station</div>
+<div class=row><b>Face 2</b>Right host · upper station</div><hr>
+<button class="primary wide" id=modify>Modify sweep path</button>
+<div id=editor hidden>
+<div class=row><b>Define sweep path</b><span>nm</span></div>
+<div id=points></div>
+<div class=row><button id=discard>Discard</button><button id=done class=primary>Done</button></div>
+</div><hr>
+<b>Phase-aware joins</b>
+<p>Keep both face attachments fixed. Use the algebraic lookup tables at each end to match phase, roll and 5′–3′ polarity.</p>
+<p>Enable <b>Apply Brace</b> only when both joins close and the swept span clears the other beam.</p>
+</aside></section>
+<footer>Concept model only · 100 nm chord · 4.5 nm nominal bundle width · Profile height exaggerated 1.5×. The diagram does not solve joins or test full-span clashes.</footer>
+</main>
+<script>
+// Adapted from frontend/src/ui/sweep_points.js for a two-ended sketch.
+const positionFormat = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2, roundingMode: 'trunc', useGrouping: false })
+const displaySweepPosition = value => Number.isFinite(value) ? positionFormat.format(value).replace(/^-0$/, '0') : ''
+
+/** Shared ordered XYZ editor, used for creation and feature edits. */
+function initSweepPoints(root, onChange, onSelect, getOrientation) {
+  root.innerHTML = `<div class="sweep-points" role="listbox" aria-label="Sweep points"></div>
+    <button type="button" class="def-btn" aria-label="Add sweep point">+ Add point</button>
+    <div class="sweep-coordinates" title="Offsets in nm from Face 1. Y is outward and Z follows the chord.">${['X', 'Y', 'Z'].map(a => `<label>${a}<input type="number" step="1" aria-label="Point ${a} (nm)"></label>`).join('')}</div>
+    <label title="Set the local section orientation in degrees."><input type="checkbox" aria-label="Control point orientation"> Control direction and twist</label>
+    <div class="sweep-orientation">${['Tilt X', 'Tilt Y', 'Twist'].map(a => `<label>${a}<input type="number" min="-360" max="360" step="any" aria-label="${a} (degrees)"></label>`).join('')}</div>
+`
+  const list = root.querySelector('[role=listbox]')
+  const inputs = [...root.querySelectorAll('.sweep-coordinates input')]
+  const enabled = root.querySelector('[aria-label="Control point orientation"]')
+  const angles = [...root.querySelectorAll('.sweep-orientation input')]
+  let orientations = [null, null], attached = false
+  function orient(index, value, { snap = false } = {}) {
+    if (index < 0 || index >= points.length || (index === 0 && attached)) return
+    orientations[index] = value == null ? null : value.map(v => Math.max(-360, Math.min(360, snap ? Math.round(v / 15) * 15 : v)))
+    render(); onChange?.()
+  }
+  enabled.addEventListener('change', () => orient(selected, enabled.checked ? getOrientation?.(selected) ?? [0, 0, 0] : null))
+  angles.forEach((input, axis) => input.addEventListener('change', () => {
+    if (!Number.isFinite(input.valueAsNumber)) { render(); return }
+    const value = [...(orientations[selected] ?? [0, 0, 0])]; value[axis] = input.valueAsNumber; orient(selected, value)
+  }))
+  let points = [[0, 0, 0], [0, 0, 10]], selected = 1
+  function render() {
+    list.replaceChildren()
+    points.forEach((p, index) => {
+      const row = document.createElement('div')
+      row.className = 'sweep-point-row'
+      const choose = document.createElement('button')
+      choose.type = 'button'; choose.className = 'btn sweep-point'
+      choose.setAttribute('role', 'option'); choose.setAttribute('aria-selected', String(index === selected))
+      choose.textContent = `${index === 0 ? 'Origin' : `Point ${index}`}  (${p.map(displaySweepPosition).join(', ')})`
+      choose.addEventListener('click', () => select(index))
+      if (!index || index===points.length-1) {
+        choose.disabled=true
+        choose.textContent=(index?'Face 2':'Face 1')+'  ·  fixed'
+      }
+      row.append(choose)
+      if (index > 0 && index < points.length-1) {
+        const remove = document.createElement('button')
+        remove.type = 'button'; remove.className = 'btn'; remove.textContent = '×'
+        remove.setAttribute('aria-label', `Delete point ${index}`)
+        remove.addEventListener('click', () => {
+          points.splice(index, 1); orientations.splice(index, 1); selected = Math.max(0,Math.min(selected, points.length - 2))
+          render(); onSelect?.(selected); onChange?.()
+        })
+        row.append(remove)
+      }
+      list.append(row)
+    })
+    enabled.checked = orientations[selected] != null
+    enabled.disabled = !selected || selected===points.length-1
+    angles.forEach((input, axis) => { input.value = displaySweepPosition(orientations[selected]?.[axis] ?? 0); input.disabled = !enabled.checked || enabled.disabled })
+    inputs.forEach((input, axis) => { input.value = displaySweepPosition(points[selected][axis]); input.disabled = enabled.disabled })
+  }
+  inputs.forEach((input, axis) => input.addEventListener('input', () => {
+    points[selected][axis] = input.valueAsNumber
+    // Preserve focus and partially typed decimals while updating the row label.
+    list.querySelectorAll('[role=option]')[selected].textContent = `${selected === 0 ? 'Origin' : `Point ${selected}`}  (${points[selected].map(displaySweepPosition).join(', ')})`
+    onChange?.()
+  }))
+  inputs.forEach((input, axis) => input.addEventListener('blur', () => { input.value = displaySweepPosition(points[selected][axis]) }))
+  root.querySelector('[aria-label="Add sweep point"]').addEventListener('click', () => {
+    const i=Math.min(selected+1,points.length-1)
+    const p=points[i].map((v,j)=>(v+points[i-1][j])/2)
+    orientations.splice(i,0,null)
+    points.splice(i,0,p); selected=i
+    render(); list.lastElementChild?.scrollIntoView?.({ block: 'nearest' }); onSelect?.(selected); onChange?.()
+  })
+  function select(index) {
+    if (index < 0 || index >= points.length) return
+    selected = index; render(); onSelect?.(selected)
+    list.children[index]?.scrollIntoView?.({ block: 'nearest' })
+  }
+  render()
+  return {
+    getOrientations: () => orientations.map(a => a && [...a]),
+    setOrientations(value, fixedOrigin = false) { orientations = value?.map(a => a && [...a]) ?? points.map(() => null); attached = fixedOrigin; render() },
+    orient,
+    canOrient: index => !(index === 0 && attached),
+    canMove: () => true,
+    getPoints: () => points.map(p => [...p]),
+    getSelected: () => selected,
+    setPoints(value) { points = value.map(p => [...p]); orientations = points.map(() => null); selected = points.length>2?1:0; render() },
+    select,
+    move(index, value) {
+      if (index < 0 || index >= points.length || !value.every(Number.isFinite)) return
+      points[index] = [...value]; render(); onChange?.()
+    },
+  }
+}
+const ui=initSweepPoints(points,draw,draw), start=[0,0,0],end=[0,0,100]
+let saved,drag=-1
+function preset(h){
+ ui.setPoints(h?[start,[0,h,50],end]:[start,end]);draw()
+}
+modify.onclick=()=>{saved=[ui.getPoints(),ui.getOrientations()];editor.hidden=false;modify.hidden=true;draw()}
+done.onclick=()=>{editor.hidden=true;modify.hidden=false;draw()}
+discard.onclick=()=>{ui.setPoints(saved[0]);ui.setOrientations(saved[1]);done.click()}
+flat.onclick=()=>preset(0);bow.onclick=()=>preset(8)
+function draw(){
+ const p=ui.getPoints(),o=ui.getOrientations(),i=ui.getSelected(),editing=!editor.hidden
+ flow.hidden=!editing
+ const rad=Math.PI/180, cos=Math.cos,sin=Math.sin
+ const samples=[]
+ // Cubic Hermite illustration with fixed end tangents.
+ for(let k=0;k<p.length-1;k++){
+  const a=p[k],b=p[k+1],len=Math.hypot(...a.map((v,j)=>b[j]-v))
+  function tangent(n){
+   if(!n||n===p.length-1)return [0,0,len]
+   if(o[n]){let [x,y]=o[n].map(v=>v*rad);return [sin(y)*cos(x),-sin(x),cos(y)*cos(x)].map(v=>v*len)}
+   return p[n+1].map((v,j)=>(v-p[n-1][j])/2)
+  }
+  const u=tangent(k),v=tangent(k+1)
+  for(let m=0;m<=80;m++){
+   const t=m/80,s=t*t*(3-2*t)
+   samples.push([...a.map((x,j)=>x+(b[j]-x)*s+t*(1-t)*((1-t)*u[j]-t*v[j])),((o[k]?.[2]||0)*(1-s)+(o[k+1]?.[2]||0)*s)*rad])
+  }
+ }
+ let c
+ function begin(el){c=el.getContext('2d');c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,760,400);c.lineCap='round';c.lineJoin='round'}
+ function path(arr,w,col,dy=0){c.beginPath();for(const [x,y] of arr)c.lineTo(x,y+dy);c.lineWidth=w;c.strokeStyle=col;c.stroke()}
+ function dot([x,y],r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()}
+ function label(x,y,t,color='#263e57',align='center'){c.textAlign=align;c.font='bold 15px Arial';c.fillStyle=color;c.fillText(t,x,y)}
+ const gold=['#8a4905','#ce7806','#efaa25','#ffdc75'],teal=['#084b54','#117a7c','#25a39b','#77d5c8'],blue=['#1b436f','#346597','#518ac1','#92c4e7']
+ function tube(arr,w,pal){[1,.88,.62,.23].forEach((f,j)=>path(arr,w*f,pal[j],-w*j*.068))}
+ const view=(x,y,h)=>[380+6.45*x+1.3*y,190-3.3*y-6*h]
+ const map=([x,h,z])=>view(.8*(z-50)-.6*x,.6*(z-50)+.8*x,h)
+ begin(scene)
+ for(let j=-50;j<=50;j+=10){
+  path([view(j,-49,0),view(j,49,0)],1,'#eef3f7')
+  path([view(-50,j,0),view(50,j,0)],1,'#eef3f7')
+ }
+ for(let sign of [-1,1])for(let h of [-3.375,-1.125,1.125,3.375])for(let j=3;j>=0;j--){
+  let x=sign*(41.125+2.25*j)
+  tube([view(x,-46,h),view(x,46,h)],14,blue)
+ }
+ for(let h of [-1.125,1.125])for(let d of [1.125,-1.125])
+  tube([view(-40,30+d*1.25,h),view(40,-30+d*1.25,h)],14,teal)
+ c.setLineDash([5,6]);path([map(start),map(end)],2,'#8493a2');c.setLineDash([])
+ for(let h of [-1.125,1.125])for(let d of [1.125,-1.125])
+  tube(samples.map(([x,y,z,r])=>map([x+d*cos(r)-h*sin(r),y+h*cos(r)+d*sin(r),z])),14,gold)
+ for(let [a,t,dx] of [[start,'Face 1',52],[end,'Face 2',-52]]){
+  let [x,y]=map(a);dot([x,y],7,'white');dot([x,y],4,'#163c61')
+  path([[x,y+9],[x,y+34],[x+dx,y+34]],1.5,'#344a62');label(x+dx,y+54,t)
+ }
+ const side=([x,y,z])=>[60+6.4*z,118-9.6*y]
+ function handles(fn){if(editing)p.forEach((q,n)=>{if(n&&n<p.length-1){dot(fn(q),9,'#663908');dot(fn(q),7,'white');dot(fn(q),4,n===i?'#eb9500':'#bbb')}})}
+ handles(map)
+ begin(profile)
+ c.setLineDash([4,5]);path([side(start),side(end)],1.5,'#879aa9');c.setLineDash([])
+ for(let h of [-1.125,1.125])for(let d of [-1.125,1.125]){
+  let x=380+d*6.4,y=118-h*9.6;c.fillStyle=teal[1];c.beginPath();c.ellipse(x,y,7.2,10.8,0,0,7);c.fill()
+ }
+ for(let h of [-1.125,1.125])for(let d of [-1.125,1.125])tube(samples.map(([x,y,z,r])=>side([x,y+h*cos(r)+d*sin(r),z])),22,gold)
+ handles(side)
+ for(let [x,t] of [[60,'Face 1'],[700,'Face 2']]){dot([x,118],6,'#263e57');label(x,156,t)}
+ const example=p.length===3&&p[1][0]===0&&p[1][2]===50&&!o[1]?.some(Boolean)
+ const gap=example?Math.abs(p[1][1])-4.5:-4.5
+ metric.textContent=example?(gap>0?Number(gap.toFixed(2))+' nm nominal gap':gap===0?'Touching':'Overlap'):p.length===2?'Overlap at crossing':'Custom path · clearance unchecked'
+ metric.style.color=example&&gap>0?'#087669':'#a54d18'
+ if(example&&p[1][1]>4.5){
+  let y=side(p[1])[1]+21.6
+  path([[380,y],[380,96.4]],1.6,'#146a67')
+  for(let z of [y,96.4])path([[374,z],[386,z]],1.6,'#146a67')
+  label(380,Math.max(14,y-52),'+'+p[1][1]+' nm lift','#925200')
+ }
+ hint.textContent=editing?'Drag a point vertically in the profile or edit XYZ. Y lifts the brace out of plane. Z runs along the chord.':'Both face stations stay fixed. The gold span leaves and returns along the original join directions.'
+}
+profile.onpointerdown=e=>{
+ if(editor.hidden)return
+ const r=profile.getBoundingClientRect()
+ drag=ui.getPoints().findIndex(([x,h,z],j,a)=>j>0&&j<a.length-1&&Math.hypot((e.clientX-r.left)*760/r.width-60-6.4*z,(e.clientY-r.top)*165/r.height-118+9.6*h)<14)
+ if(drag>0){profile.setPointerCapture(e.pointerId);ui.select(drag)}
+}
+profile.onpointermove=e=>{
+ if(drag<1)return
+ const r=profile.getBoundingClientRect(),q=ui.getPoints()[drag]
+ q[1]=Math.round((118-(e.clientY-r.top)*165/r.height)/0.96)/10;ui.move(drag,q)
+}
+profile.onlostpointercapture=()=>drag=-1
+preset(8)
+</script>

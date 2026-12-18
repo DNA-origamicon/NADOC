@@ -1,3 +1,4 @@
+import { azimuthRow, bindAzimuth } from './join_azimuth.js'
 import { bindJoinAngle, validPhaseAngle, phaseRange } from './join_angle.js'
 import { braceAngleLimit } from './brace_limits.js'
 
@@ -15,9 +16,11 @@ export function createBraceControls(root, changed) {
           <span class="unit">°</span>
         </div>
         <div id="brace-limit-${i}" class="brace-limit" data-angle-limit></div>
+        ${azimuthRow('brace-azimuth-' + i, 'Azimuth ' + (i+1), role + ' azimuth ' + (i + 1))}
       </div>`
       )
       .join('')}
+    <p class="tool-help">Each azimuth turns around its host’s increasing bp axis. The selected face is 0°.</p>
     <div class="def-row" title="Total brace length before the two corner cuts">
       <label for="brace-length">Brace length</label>
       <input type="number" id="brace-length" min="33" step="1" placeholder="Auto">
@@ -53,9 +56,15 @@ export function createBraceControls(root, changed) {
   }
   const length = root.querySelector('#brace-length')
   const reset = root.querySelector('[data-auto-length]')
-  let angles, connected
+  let angles, azimuths, connected
   let ranges, registration
   const angleRows = [...root.querySelectorAll('.join-angle')]
+  const turns = angleRows.map((el, i) =>
+    bindAzimuth(el, 'brace-azimuth-' + i, ({ azimuth_deg }, mode) => {
+      azimuths[i] = azimuth_deg
+      changed(mode)
+    })
+  )
   const render = angleRows.map((el, i) =>
     bindJoinAngle(el, ({ intersection_angle_deg }, mode) => {
       angles[i] = intersection_angle_deg
@@ -69,6 +78,7 @@ export function createBraceControls(root, changed) {
   }
   function update(blocked) {
     render.forEach((draw, i) => {
+      turns[i](azimuths[i], blocked)
       draw({ intersection_angle_deg: angles[i] }, blocked, ranges[i])
       angleRows[i].querySelector('[data-angle-slider]').title = ranges[i].join('–') + '°'
     })
@@ -80,6 +90,7 @@ export function createBraceControls(root, changed) {
       connected = isConnected
       ranges = [phaseRange, phaseRange]
       registration = null
+      azimuths = [0, 1].map((i) => inputs?.sites[i].azimuth_deg ?? 0)
       angles = [0, 1].map((i) => inputs?.sites[i].angle_deg ?? 90)
       length.value = inputs?.length_bp ?? ''
       length.placeholder = 'Auto'
@@ -89,12 +100,22 @@ export function createBraceControls(root, changed) {
       screen()
       update(false)
     },
+    setFixed(value) {
+      connected = value
+      registration = null
+      screen()
+    },
     show(visible, blocked) {
       root.hidden = !visible || connected
       update(blocked)
     },
+    azimuthsValid() {
+      return connected || azimuths.every(v => Number.isFinite(v) && Math.abs(v) <= 180)
+    },
     valid() {
-      return connected || (angles.every((a, i) => validPhaseAngle(a, ranges[i])) && length.validity.valid)
+      return connected || (
+        this.azimuthsValid() && angles.every((a, i) => validPhaseAngle(a, ranges[i])) && length.validity.valid
+      )
     },
     limits(hosts, sites, cells, checks) {
       if (connected) return []
@@ -102,7 +123,9 @@ export function createBraceControls(root, changed) {
       // A previous length, face or depth must never pin Auto after an edit.
       const key = JSON.stringify([
         params.length_bp,
-        ...params.sites.map((s) => [s.cluster_id, s.side_face, s.corner_depth, s.quarter_turns]),
+        ...params.sites.map((s) => [
+          s.cluster_id, s.side_face, s.lateral_layer, s.lateral_nm, s.azimuth_deg, s.corner_depth, s.quarter_turns,
+        ]),
       ])
       if (registration?.cells !== cells || registration?.key !== key) registration = null
       if (checks) registration = { cells, key, checks }
@@ -122,6 +145,7 @@ export function createBraceControls(root, changed) {
         sites: sites.map((s, i) => ({
           ...s,
           angle_deg: angles[i],
+          ...(azimuths[i] ? { azimuth_deg: azimuths[i] } : {}),
           quarter_turns: rolls[i].value === '' ? null : Number(rolls[i].value),
         })),
         length_bp: length.value === '' ? null : length.valueAsNumber,

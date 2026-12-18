@@ -20,6 +20,8 @@ class SweepParams(BaseModel):
     steps: int = Field(ge=1)
     path_length_nm: float = Field(gt=0)
 
+    fixed_join_ends: bool = Field(default=False, exclude_if=lambda value: not value)
+
     # Generator-authored common bp stations keep shared junctions registered.
     bp_positions_nm: list[tuple[float, float, float]] | None = Field(
         default=None, max_length=2048

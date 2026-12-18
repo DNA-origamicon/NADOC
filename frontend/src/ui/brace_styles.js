@@ -43,3 +43,18 @@ export function attachmentLocation(host, connected) {
     max: display(sign > 0 ? high : low),
   }
 }
+
+// Keep the Join catalog unchanged. Only Brace knows how to pick curved faces.
+export function braceCatalog(clusters) {
+  return clusters.map((host) => {
+    const surface = host.brace_surface
+    if (!surface) return host
+    const last = surface.stations.at(-1)
+    return {
+      ...host, eligible: true, reason: '', lattice_type: 'SQUARE', depth_step: 1,
+      min_bp: 0, max_bp: last, midpoint_bp: Math.round(last / 2),
+      faces: surface.sides.map((id) => ({ id, kind: 'side' })),
+      curvedBrace: surface,
+    }
+  })
+}

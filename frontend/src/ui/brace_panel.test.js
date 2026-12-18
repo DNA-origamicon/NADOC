@@ -271,6 +271,16 @@ it('previews immediately, edits in the popup and discards a late fit after closi
       [0, 1],
     ])
     expect(button.disabled).toBe(true)
+    q('#brace-keep-fixed').click()
+    expect(q('[data-geometry]').hidden).toBe(true)
+    expect(q('[data-sweep] fieldset').hidden).toBe(true)
+    await vi.waitFor(() => expect(api.previewClusterJoin.mock.calls.at(-1)[0].keep_clusters_fixed).toBe(true))
+    const auto = api.previewClusterJoin.mock.calls.at(-1)[0]
+    expect(auto.length_bp).toBeUndefined()
+    expect(auto.sites.every(s => s.angle_deg == null && s.quarter_turns == null)).toBe(true)
+    q('#brace-keep-fixed').click()
+    expect(q('[data-geometry]').hidden).toBe(false)
+    await vi.waitFor(() => expect(api.previewClusterJoin.mock.calls.at(-1)[0].length_bp).toBe(172))
     tool.close()
     expect(host.visible).toBe(true)
     expect(signal.aborted).toBe(true)

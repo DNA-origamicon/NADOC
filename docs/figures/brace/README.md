@@ -1,8 +1,38 @@
 # Brace
 
-**Tools → Brace** adds one straight beam between two existing side faces in a part. For separate beams, pick the fixed cluster first. The second cluster rotates and translates to meet the new beam. A connected miter keeps both arms fixed. One **Apply Brace** records the beam and both joins together. One **Undo** removes the entire operation.
+**Tools → Brace** connects two existing side faces in a part. The default beam starts straight. For two independent straight beams, pick the fixed cluster first. The second cluster rotates and translates to meet the new beam. A connected miter keeps both arms fixed. One **Apply Brace** records the beam and both joins together. One **Undo** removes the entire operation.
 
 [Attachment sites and angles](01-attachments.png) · [Shared register and footprint](02-paired-joins.png) · [Phase-Aware Join](../phase-aware-join/README.md)
+
+## Keep both clusters fixed
+
+Turn on **Keep clusters fixed** before picking the faces or during preview. Pick two inward-facing side faces and set the attachment stations. Brace preserves both cluster poses and generates a sweep automatically. For example, try two parallel 2 × 2 beams with the first station at 48 bp and the second at 112 bp. The sweep leaves each face normal to its surface and bends between the two straight end sections. Aligned sites can give a straight span.
+
+Brace fits the two ends independently. It checks polarity, prefers deeper compatible cuts and smaller roll changes, and tests the phase-aware joins using the bp count from the arc length. Both joins must close before **Apply Brace** is enabled. The moving-host angle, length and roll controls are hidden in this mode. You can still adjust either attachment, edit the cross-section or click **Modify sweep path**. Removing all interior points restores the automatic path. The toggle and fitted path reopen with the Brace feature.
+
+The automatic path connects the registered sections directly. If it overlaps an earlier brace, use **Modify sweep path** to guide it around the crossing. If the selected faces point away from each other or leave too little room for the straight ends, change the faces or stations.
+
+## Bow a brace over another brace
+
+After selecting both faces, wait for the fit, then click **Modify sweep path**. The two fixed rows mark the ends of the editable span. Brace reserves straight sections for the phase-aware joins. **+ Add point** inserts a midpoint after the selected row, or just before Face 2 when the last row is selected. To insert near the start, select Face 1 first.
+
+Use the Sweep gizmo or enter XYZ offsets in nm. Z follows the first join direction. X and Y follow the registered cross-section. Move a point transversely, then rotate the view to check the crossing. Use **Control direction and twist** for Tilt X, Tilt Y and Twist, or press Tab from a point or the canvas. Both ends keep their registered direction and roll.
+
+**Done** hides the controls and keeps the draft. **Discard** restores the path from when the editor opened. Delete every interior point to return to the automatic path or, with the toggle off, a straight brace. **Apply Brace** records the path and both joins together. Reopen the Brace feature in history and click **Modify sweep path** to edit it.
+
+With the toggle off, the length control sets the original straight stock. Brace adds bp for the extra arc length and fits the two ends using the phase-aware tables at the resulting register. If the register cannot close, adjust the path. A swept brace checks its sampled helix axes against earlier braces across their full lengths. Nominal clearance is the minimum sampled axis separation minus the 2.25 nm lattice pitch. This check does not assess atom contacts, bending strain or fabrication feasibility.
+
+## Change or remove a saved brace
+
+In **Feature Log**, edit the Brace row and click **Modify sweep path** to adjust the curve. **Update Brace** replaces the beam, sweep and both joins in the same row. With **Keep clusters fixed** on, remove all interior points and click **Update Brace** to restore the automatic fit.
+
+**Revert to before** removes the brace and every later feature. **Delete this feature** removes the brace and replays later features that can still be built. **Undo** and **Redo** step through each apply, update, revert or deletion as one change.
+
+## Station adjustment
+
+For a straight fit, Brace first tries the selected stations. On perpendicular fixed hosts, if the closest polarity-compatible rolls differ by at most 0.01°, it can shift one full-depth skew Join by up to 0.01 nm along the host axis. Both hosts stay fixed. The two ends must still agree on one rigid beam and pass the usual 5′–3′ and local closure checks. **Station shift** shows the signed displacement at each end in selection order. Positive values point toward increasing bp.
+
+Standalone Phase-Aware Join can also try ±0.005 and ±0.010 nm on a full-depth skew join after the original fit and lateral search fail. The full preview reports the selected adjustment and the feature records it for replay. Check curved connections separately because local closure is measured in the tangent plane.
 
 ## Using the tool
 
@@ -16,7 +46,31 @@
 
 **H** connects two independent beams. **A** connects the two rigid arms of an existing Phase-Aware Miter. NADOC represents the arms as separate selectable clusters. Brace checks their existing directed miter connections to identify the shared apex. An angled pair without those connections is still H.
 
-When a scaffold or staple would become circular, Brace keeps the apex and both new joins intact. It opens each closed path once at the midpoint of the longest retained brace domain on that path. For odd lengths the two pieces differ by one bp. The feature records both terminal positions and the direction. A midpoint that overlaps a fitted tail is rejected.
+### Adjust either attachment
+
+Brace uses Phase-Aware Join at both ends. After selecting the faces, choose **Adjust face 1** or **Adjust face 2**. The map unfolds the selected side along its increasing bp direction, including on a Revolute. Drag the gold marker or use the arrow keys. Left and right move by one bp. Up and down move between compatible lattice positions. The map always shows absolute bp, even when the input above it counts from a corner apex.
+
+**Across face** lists the matching offsets for the current footprint, depth, roll and strand directions. Positive offsets follow the outward face normal crossed with the increasing bp direction. Square faces use layers, including half-layer centers when the two widths have different parity. Honeycomb positions use projected distances in nm. Choose **Auto** to let Join select the lateral position again. **Center** resets only the bp station.
+
+Each guide shows where the selected end has matching host tracks with the required 24 bp end margins. The two ends can be adjusted independently. The full preview checks the combined pose, phase, and cut overlap before enabling **Apply Brace**. With **Keep clusters fixed** off, both ends must agree on a common straight chord and cross-section rotation before path editing. For crossing diagonals, place them on different layers and inspect clearance along both lengths.
+
+### Azimuth at each end
+
+**Azimuth 1** and **Azimuth 2** use the same signed rotation as Phase-Aware Join. Zero points straight out of the selected face. Positive values turn about the host’s increasing bp axis by the right-hand rule. Azimuth turns the direction across the face. The beam angle sets the inclination to the host axis, and roll turns the footprint about the brace itself.
+
+For two independent beams, drag either slider or enter a value from −180° to 180°. The second host follows the new pose. For fixed hosts, including a Revolute or the arms of an existing corner, choose the two attachment positions instead. Brace derives the two azimuths and reports them in the preview. If the compatible cross-sections disagree on roll, the message gives the smallest mismatch. Change the locations or the painted footprint. Each end must close at the shared beam position, so the solver cannot shift one end sideways independently.
+
+### Revolute and repeated attachments
+
+For a ring and a beam use **H · Separate**. Pick a side on the curved surface or select the side in the list and enter its absolute bp station. Use an untrimmed native XY square-lattice Revolute. A rigid cluster transform can turn the ring to the desired orientation. A station uses the local tangent of the transformed ring. Both hosts stay fixed whenever either host is a Revolute or already carries a brace. Brace then derives the angles and length from both sites. A new attachment needs compatible faces, lateral registration and strand polarity at both ends.
+
+To brace a corner again, use **A · Corner** and select the original arms. For a second brace between parallel beams, select the original beams in **H · Separate**. Choose intact stretches away from earlier cuts. The connecting brace itself cannot serve as a new host.
+
+**Curved junctions require review.** The tangent fit closes in the local straight frame. Transport around the bend can change the O3′–P distances. The preview reports the range for newly paired curved connections against the 0.1607 nm target. Inspect those junctions before using a design for simulation or fabrication.
+
+When a new path closes, Brace retains a circular scaffold with a sequence origin inside the brace. A closed staple gets a physical midpoint nick. See [scaffold closure](../../scaffold_routing.md).
+
+For example, on a 4 × 6 square bundle with a 90° corner at bp 160, choose the two inward faces and a 2 × 2 brace. Try apex offsets 66 and 112 bp with both side offsets at −2. Then reverse the apex offsets and use +2 on both faces. The two brace center planes are 9 nm apart. The nominal gap is 4.5 nm for these sections. This example uses a corner bending toward the increasing row direction.
 
 ### Reading the limits
 
@@ -79,11 +133,11 @@ The selected inward-facing sites must share compatible Join planes. For aligned 
 
 Advancing each pivot by ε toward the opposite pivot gives one integer register. Each end receives its signed axial correction in the existing phase-aware corner lookup. The end-2 station counted inward by j maps to N − 1 − j. No host transform changes.
 
-[Track composition](../../../backend/core/brace_tracks.py) intersects the retained intervals, preserves directed edges, checks that cuts do not overlap and opens any cycles. The [feature](../../../backend/api/part_brace.py) records the original sites, painted cells, lookup digest, fitted transfers, pose, cuts, roll, routing choices and nicks. Apply and independent replay reconstruct the selected registrations without repeating the search.
+[Track composition](../../../backend/core/brace_tracks.py) intersects the retained intervals, preserves directed edges, checks that cuts do not overlap and retains scaffold circles while nicking staple cycles. The [feature](../../../backend/api/part_brace.py) records the original sites, painted cells, lookup digest, fitted transfers, pose, cuts, roll, routing choices and nicks. Apply and independent replay reconstruct the selected registrations without repeating the search.
 
 ## Current scope
 
-Square and honeycomb side faces require compatible registrations. Independent clusters may start in different planes. The existing Join limits require at least 24 bp on each side of an attachment, 33 bp of stock and angles from 5° through 175°. The solver can reject asymmetric footprints, incompatible polarity, insufficient duplex or overlapping cuts. It works on straight hosts and on the arms of one native miter. Terminal faces, arbitrary curved or skew hosts, a second brace on an already braced arm and pre-routed parts are outside this version. A successful preview establishes the fitted topology and pose. Whole-model atom contacts and ring piercing require separate checks.
+Square and honeycomb side faces require compatible registrations. Independent clusters may start in different planes. The existing Join limits require at least 24 bp on each side of an attachment, 33 bp of stock and angles from 5° through 175°. The solver can reject asymmetric footprints, incompatible polarity, insufficient duplex or overlapping cuts. Supported hosts include straight beams, the two arms of a native miter and square-lattice XY Revolute geometry. Existing brace junctions must remain intact. Terminal faces, other curved or skew hosts and pre-routed parts are outside this version. A successful preview establishes the fitted topology and pose. Whole-model atom contacts and ring piercing require separate checks.
 
 ## Reproduction
 

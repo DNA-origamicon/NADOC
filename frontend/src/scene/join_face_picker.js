@@ -1,4 +1,5 @@
 /** Join's staged cluster/face selector uses the same Hull Prism mesh as the editor. */
+import { braceSurfaceGeometry, braceSurfaceHit } from './brace_surface.js'
 import * as THREE from 'three'
 import { buildBundleGeometry, buildPanelSurface, buildPrismGeometry } from './joint_renderer.js'
 
@@ -46,7 +47,15 @@ export function createJoinFacePicker({ scene, canvas, getCamera, getState, onPic
     const state = getState(), hidden = new Set(state.currentDesign?.visibility_state?.hidden_cluster_ids ?? [])
     for (const c of state.currentDesign?.cluster_transforms ?? []) {
       if (hidden.has(c.id) || c.id === excluded || (selected && selected !== c.id) || !catalog.find(e => e.cluster_id === c.id)?.eligible) continue
-      const hull = catalog.find(e=>e.cluster_id===c.id)?.selection_hull
+      const entry = catalog.find(e => e.cluster_id === c.id)
+      if (entry.curvedBrace) {
+        const mesh = new THREE.Mesh(braceSurfaceGeometry(entry.curvedBrace), materials)
+        mesh.userData = { clusterId: c.id, surface: entry.curvedBrace }
+        root.add(mesh)
+        paint(mesh, null)
+        continue
+      }
+      const hull = entry.selection_hull
       const shape = hull ? null : buildBundleGeometry(c, state.currentHelixAxes, state.currentGeometry, 4, undefined, undefined, 'SQUARE')
       if (!shape && !hull) continue
       const raw = hull ? catalogPrismGeometry(hull) : shape.panels?.length >= 3 ? buildPanelSurface(shape.panels, shape.corners, shape.halfLen) : buildPrismGeometry(shape.corners, shape.halfLen)
@@ -67,7 +76,9 @@ export function createJoinFacePicker({ scene, canvas, getCamera, getState, onPic
     const g = mesh.geometry, normals = g.getAttribute('normal')
     g.clearGroups()
     for (let i = 0; i < normals.count; i += 3) {
-      const face = faceFor(mesh, new THREE.Vector3().fromBufferAttribute(normals, i))
+      const sides = mesh.userData.surface?.sides
+      const face = sides ? { id: sides[Math.floor(i / 6) % sides.length] }
+        : faceFor(mesh, new THREE.Vector3().fromBufferAttribute(normals, i))
       g.addGroup(i, 3, stage.endsWith('cluster') ? 2 : faceId && (faceId === '*' || face?.id === faceId) ? 1 : 0)
     }
   }
@@ -78,8 +89,13 @@ export function createJoinFacePicker({ scene, canvas, getCamera, getState, onPic
     const intersection = ray.intersectObjects(root.children, false)[0]
     if (!intersection) return null
     const mesh = intersection.object
+    if (mesh.userData.surface && stage === 'side-face') {
+      const face = braceSurfaceHit(mesh.userData.surface, intersection.faceIndex, intersection.point)
+      if (mesh.userData.surface.radial && !mesh.userData.surface.radial.includes(face.id)) return null
+      return { cluster_id: mesh.userData.clusterId, mesh, face, point: intersection.point }
+    }
     // Hull panels store outward normals independently of triangle winding.
-    const face = faceFor(mesh, new THREE.Vector3().fromBufferAttribute(mesh.geometry.getAttribute('normal'), intersection.face.a))
+    const face = !mesh.userData.surface && faceFor(mesh, new THREE.Vector3().fromBufferAttribute(mesh.geometry.getAttribute('normal'), intersection.face.a))
     if (stage.endsWith('cluster')) return { cluster_id: mesh.userData.clusterId, mesh, face: null }
     if (!face || face.kind !== (stage === 'side-face' ? 'side' : 'end')) return null
     return { cluster_id: mesh.userData.clusterId, mesh, face, point: intersection.point }
@@ -95,7 +111,7 @@ export function createJoinFacePicker({ scene, canvas, getCamera, getState, onPic
     pick(event) {
       const value = hit(event)
       if (!value) return false
-      if (includePoint && value.point) onPick(value.cluster_id, value.face.id, value.point.toArray())
+      if (includePoint && value.point) onPick(value.cluster_id, value.face.id, value.point.toArray(), value.face.bp)
       else onPick(value.cluster_id, value.face?.id)
       return true
     },

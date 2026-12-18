@@ -1,5 +1,7 @@
+import { createBraceSweep } from './brace_sweep.js'
+import { createBracePlacement } from './brace_placement.js'
 import { closureWarning } from './scaffold_closure.js'
-import { braceStyles, braceHosts, attachmentLocation } from './brace_styles.js'
+import { braceStyles, braceHosts, attachmentLocation, braceCatalog } from './brace_styles.js'
 import { createToolPopup } from './tool_popup.js'
 import { joinFaceSteps } from './join_end_side_options.js'
 import { createBraceSection, paintedCylinders } from './brace_section.js'
@@ -36,7 +38,7 @@ export function initBraceTool({
   api,
   scene,
   canvas,
-  getCamera,
+  getCamera, getControls, addFrameCallback, removeFrameCallback,
   getLiveRoot,
   getHelixCtrl,
   selectionManager,
@@ -56,6 +58,10 @@ export function initBraceTool({
   panel.innerHTML = `<h2>Brace</h2>
     <div class="join-panel-body">
     ${braceStyles}
+    <div data-fixed-mode>
+      <label><input type="checkbox" id="brace-keep-fixed"> Keep clusters fixed</label>
+      <p class="tool-help" hidden>Auto sweep leaves each face along its normal. Adjust either station or edit the path.</p>
+    </div>
     <fieldset class="tool-section" data-faces><legend>Attachment sites</legend>
       ${joinFaceSteps(true)}
       <div class="def-row" data-select><label for="brace-choice">Select</label><select id="brace-choice"></select></div>
@@ -64,6 +70,7 @@ export function initBraceTool({
       <button type="button" class="def-btn" data-repick>Change faces</button>
       <button type="button" class="def-btn" data-edit-section>Edit cross-section</button>
     </div>
+    <div data-sweep hidden></div>
     <fieldset class="tool-section" data-section hidden></fieldset>
     <fieldset class="tool-section" data-positions><legend>Attachment stations</legend>
       <div class="brace-stations">
@@ -77,7 +84,11 @@ export function initBraceTool({
         )
         .join('')}
       </div>
+      <div class="brace-face-actions">
+        ${[0,1].map(i => `<button type="button" class="def-btn" data-place="${i}" aria-expanded="false" aria-controls="brace-placement">Adjust face ${i+1}<small>Auto</small></button>`).join('')}
+      </div>
     </fieldset>
+    <fieldset class="tool-section" id="brace-placement" hidden></fieldset>
     <fieldset class="tool-section" data-geometry hidden></fieldset>
     <p class="tool-help" id="brace-status" role="status"></p></div>
     <div class="def-btn-row join-panel-footer"><button class="def-btn" data-back>Cancel</button>
@@ -85,6 +96,8 @@ export function initBraceTool({
   const q = (s) => panel.querySelector(s)
   const popup = createToolPopup({ panel, title: 'Brace', onClose: close, panelDisplay: 'flex' })
   const geometry = createBraceControls(q('[data-geometry]'), changed)
+  const sweep = createBraceSweep(q('[data-sweep]'), scene,
+    { canvas, getCamera, getControls, addFrameCallback, removeFrameCallback }, () => schedule(180))
   const painter = createBraceSection(q('[data-section]'), editCells)
   const preview = createCornerPreview({ scene, getLiveRoot })
   const picker = createJoinFacePicker({
@@ -120,6 +133,26 @@ export function initBraceTool({
       throw new Error('The original Brace inputs are unavailable. Reopen the feature.')
     return { ...ctx.faces, revision: ctx.revision, design_id: ctx.design_id, inputs: ctx.inputs }
   }
+  const keep = q('#brace-keep-fixed')
+  let otherPath
+  const fixed = () => keep.checked || connected || sites?.some((site) =>
+    site && catalog.find((c) => c.cluster_id === site.cluster_id)?.brace_fixed)
+  keep.onchange = () => {
+    if (!active || applying) return
+    const previous = sweep.parameters().sweep_path
+    sweep.reset(otherPath)
+    otherPath = previous
+    pose = null
+    preview.clear()
+    stopPlacement()
+    geometry.setFixed(fixed())
+    positions()
+    if (step === 2) schedule(0)
+    else selectStage(stage)
+  }
+  function parameters() {
+    return { ...geometry.parameters(sites), ...(keep.checked ? { keep_clusters_fixed: true } : {}) }
+  }
   function updateStyle() {
     connected = style === 'A'
     for (const button of panel.querySelectorAll('[data-style]')) {
@@ -128,7 +161,7 @@ export function initBraceTool({
       button.disabled = applying || !braceHosts(catalog, pairs, type).length
     }
     q('[data-stage="side-cluster"]').firstChild.textContent = connected ? '1 · Arm 1' : '1 · Fixed'
-    q('[data-stage="end-cluster"]').firstChild.textContent = connected ? '3 · Arm 2' : '3 · Moving'
+    q('[data-stage="end-cluster"]').firstChild.textContent = connected ? '3 · Arm 2' : fixed() ? '3 · Fixed' : '3 · Moving'
     q('[data-positions] legend').textContent = connected ? 'Offsets from apex' : 'Attachment locations'
   }
   function chooseStyle(type) {
@@ -138,7 +171,7 @@ export function initBraceTool({
     cells = []
     seed = null
     updateStyle()
-    geometry.reset(connected)
+    geometry.reset(fixed())
     pickAgain()
   }
   for (const b of panel.querySelectorAll('[data-style]')) b.onclick = () => chooseStyle(b.dataset.style)
@@ -160,7 +193,55 @@ export function initBraceTool({
   const depths = [0, 1].map((i) => q('#brace-depth-' + i))
   const locations = [0, 1].map((i) => q('#brace-bp-' + i))
   const depthsValid = () => depths.every((input) => input.validity.valid)
+  const placeButtons = [...panel.querySelectorAll('[data-place]')]
+  let placing = null
+  let resolved = []
+  const placement = createBracePlacement(q('#brace-placement'), async (i, signal) => {
+    const request = {
+      method: 'brace', ...parameters(), cells, placement_end: i,
+      expected_design_id: pin.id, expected_revision: pin.revision,
+    }
+    const result = await api.previewClusterJoin(request, { signal, featureId: editing })
+    if (!current() || result?.design_id !== pin.id || result.revision !== pin.revision)
+      throw new Error('Part changed. Reopen Brace.')
+    if (!result.valid || !result.lanes?.length)
+      throw new Error(result.errors?.join(' ') || 'No matching face locations.')
+    return result
+  }, (i, bp, field, offset) => {
+    if (applying || placing !== i) return
+    if (offset == null) delete sites[i][field]
+    else sites[i][field] = offset
+    sites[i].attachment_bp = bp
+    locations[i].value = attachmentLocation(arm(i), connected).display(bp)
+    describe(i)
+    changed()
+  })
+  function describe(i) {
+    const site = sites[i]
+    const value = site?.lateral_layer ?? site?.lateral_nm
+    placeButtons[i].querySelector('small').textContent = value == null ? 'Auto' :
+      Number(value.toFixed(4)) + (site.lateral_nm != null ? ' nm' : Math.abs(value) === 1 ? ' layer' : ' layers')
+  }
+  function stopPlacement() {
+    placement.close()
+    placing = null
+    for (const b of placeButtons) b.setAttribute('aria-expanded', 'false')
+  }
+  function togglePlacement(i) {
+    const closing = placing === i
+    stopPlacement()
+    if (closing || applying || !ready()) return
+    placing = i
+    placeButtons[i].setAttribute('aria-expanded', 'true')
+    const loc = attachmentLocation(arm(i), connected)
+    const bounds = [loc.station(loc.min), loc.station(loc.max)]
+    placement.open(i, sites[i], Math.min(...bounds), Math.max(...bounds), resolved[i])
+  }
   function updateLimits(result) {
+    if (result?.rotations) {
+      resolved = result.rotations.map(r => r.lateral_offset)
+      if (placing != null) placement.sync(placing, sites[placing].attachment_bp, resolved[placing])
+    }
     const errors = geometry.limits([arm(0), arm(1)], sites, cells, result?.rotations)
     locations.forEach((input, i) => {
       const invalid = !input.validity.valid || errors.includes(i) || result?.invalid_locations?.includes(i)
@@ -186,6 +267,7 @@ export function initBraceTool({
       return arm(0).depth_step === 0.5
         ? 'Use depths of 0.5 layer or more in half-layer steps. Clear for Auto.'
         : 'Use positive whole layers for depth. Clear for Auto.'
+    if (!geometry.azimuthsValid()) return 'Enter azimuths between −180° and 180°.'
     if (!geometry.valid())
       return locations.some((input) => input.getAttribute('aria-invalid') === 'true')
         ? 'Move the highlighted attachment inward or adjust its angle.'
@@ -216,15 +298,22 @@ export function initBraceTool({
   function positions() {
     updateStyle()
     q('.brace-styles').hidden = step === 1
+    q('[data-fixed-mode]').hidden = step === 1
+    q('[data-fixed-mode] p').hidden = !keep.checked
+    keep.disabled = applying
     const complete = step === 2
     q('[data-positions]').hidden = !complete
     q('[data-review]').hidden = !complete
     q('[data-repick]').disabled = q('[data-edit-section]').disabled = applying
     geometry.show(complete, applying)
+    sweep.show(complete, applying)
     for (let i = 0; i < 2; i++) {
+      const place = placeButtons[i]
+      place.disabled = applying || !complete
+      describe(i)
       const host = arm(i),
         input = locations[i]
-      const role = connected ? 'Arm ' + (i + 1) : i ? 'Moving' : 'Fixed'
+      const role = connected ? 'Arm ' + (i + 1) : keep.checked ? 'Face ' + (i + 1) : i && !fixed() ? 'Moving' : 'Fixed'
       const center = q('[data-center="' + i + '"]')
       const depth = depths[i]
       input.disabled = depth.disabled = center.disabled = applying || !host
@@ -308,19 +397,24 @@ export function initBraceTool({
             : 'Pick the fixed cluster.'
         : connected
           ? 'Pick the other arm of this corner.'
-          : 'Pick the moving cluster.'
+          : fixed() ? 'Pick the other fixed host.' : 'Pick the moving cluster.'
     next.textContent = ready() ? 'Return to preview' : action()
     next.disabled = !ready()
   }
-  function pick(id, face, point) {
+  function pick(id, face, point, station) {
     if (stage >= 4 || !active || applying) return
     const i = stage < 2 ? 0 : 1
     const c = selectable.find((c) => c.cluster_id === id && c.eligible)
     if (!c || id === sites[1 - i]?.cluster_id) return
     if (face) {
       if (sites[i]?.cluster_id !== id || !c.faces.some((f) => f.kind === 'side' && f.id === face)) return
+      if (sites[i].side_face !== face) {
+        delete sites[i].lateral_layer
+        delete sites[i].lateral_nm
+      }
       sites[i].side_face = face
-      if (point) {
+      if (station != null) sites[i].attachment_bp = station
+      else if (point) {
         const center = c.faces.find((f) => f.id === face).center
         const shift = c.display_frame.axis.reduce((sum, v, k) => sum + v * (point[k] - center[k]), 0)
         const bp = Math.round((c.min_bp + c.max_bp) / 2 + shift / c.display_frame.rise)
@@ -331,11 +425,13 @@ export function initBraceTool({
       seed = null
       style = pairs.some((pair) => pair.includes(id)) ? 'A' : 'H'
       updateStyle()
-      geometry.reset(connected)
+      geometry.reset(fixed())
     }
     selectStage(sites.every((s) => s?.side_face) ? 4 : stage + 1)
   }
   function view(value) {
+    stopPlacement()
+    resolved = []
     invalidate(value !== 0)
     step = value
     picker.clear()
@@ -369,7 +465,7 @@ export function initBraceTool({
     invalidate(true)
     next.disabled = !cells.length
     status.textContent = cells.length + ' occupied sites · ' + arm(0).lattice_type.toLowerCase()
-    if (pose) preview.installDisplay(phaseJoinDrag(paintedCylinders(pose, cells, arm(0).lattice_type)))
+    if (pose && !keep.checked) preview.installDisplay(phaseJoinDrag(paintedCylinders(pose, cells, arm(0).lattice_type)))
     else preview.clear()
     if (!cells.length) {
       status.textContent = 'Select at least one site.'
@@ -386,6 +482,7 @@ export function initBraceTool({
   }
   function changed(mode) {
     if (!active || applying || step !== 2) return
+    if (mode === 'roll') stopPlacement()
     schedule(mode === 'release' ? 0 : 180, mode !== 'release')
   }
   // Coalesce rapid input into one request in flight plus the latest pose.
@@ -398,7 +495,7 @@ export function initBraceTool({
     }
     const request = {
       method: 'brace',
-      ...geometry.parameters(sites),
+      ...parameters(),
       drag_preview: true,
       cells,
       expected_design_id: pin.id,
@@ -445,7 +542,11 @@ export function initBraceTool({
       status.textContent = inputError() ?? 'Enter a valid station on each host.'
       return
     }
-    if (motion) showMotion()
+    if (!sweep.valid()) {
+      status.textContent = 'Enter finite XYZ offsets for each sweep point.'
+      return
+    }
+    if (motion && !sweep.parameters().sweep_path) showMotion()
     const version = epoch
     status.textContent = 'Fitting both joins…'
     timer = setTimeout(async () => {
@@ -469,12 +570,13 @@ export function initBraceTool({
           ) {
             throw new Error('Part changed. Reopen Brace.')
           }
-          catalog = faces.clusters
+          catalog = braceCatalog(faces.clusters)
           pin.revision = faces.revision
         }
         const request = {
           method: 'brace',
-          ...geometry.parameters(sites),
+          ...parameters(),
+          ...sweep.parameters(),
           cells,
           expected_design_id: pin.id,
           expected_revision: pin.revision,
@@ -484,26 +586,46 @@ export function initBraceTool({
         if (api.currentRevisionWatermark?.() > pin.revision) return schedule()
         geometry.screen(result?.rotations)
         updateLimits(result)
-        if (!result?.valid || !result.preview_token)
-          throw new Error(result?.errors?.join(' ') || store.getState().lastError?.message || 'Preview failed.')
+        if (!result?.valid || !result.preview_token) {
+          sweep.fitted(result?.sweep_frame)
+          const message = result?.errors?.join(' ') || store.getState().lastError?.message || 'Preview failed.'
+          const turns = result?.rotations?.map(r => r.azimuth_deg ?? 0) ?? []
+          const hint = fixed() && turns.some(Boolean)
+            ? ' Azimuth ' + turns.map(v => Number(v.toFixed(3)) + '°').join(' / ')
+            : ''
+          throw new Error(message + hint)
+        }
         if (!geometry.valid()) throw new Error(inputError())
         if (result.design_id !== pin.id || result.revision !== pin.revision)
           throw new Error('Part changed. Reopen Brace.')
         preview.full(result.native_preview, { colorRegions: true, joinBridges: result.bridges })
         geometry.resolved(result.stock_bp)
+        sweep.fitted(result.sweep_frame)
         pending = { ...request, preview_token: result.preview_token }
         const ends = result.ends.map((e) => Number(e.intersection_angle_deg.toFixed(1)) + '°').join(' / ')
         const depths = result.ends.map((e) => e.corner_depth).join(' / ')
         const residual = result.ends.map((e) => e.residual_staples ?? 0)
         const nicks = result.nicks.length
         status.textContent = [
-          result.case === 'A' ? 'A · Fixed apex' : 'H · Separate beams',
+          result.case === 'A' ? 'A · Fixed apex' : result.case === 'F' ? 'Fixed hosts' : 'H · Separate beams',
           ends,
+          ...(result.ends.some(e => e.azimuth_deg)
+            ? ['Azimuth ' + result.ends.map(e => Number((e.azimuth_deg ?? 0).toFixed(3)) + '°').join(' / ')]
+            : []),
+          ...(result.ends.some(e => e.station_offset_nm)
+            ? ['Station shift ' + result.ends.map(e => (e.station_offset_nm ?? 0).toFixed(4)).join(' / ') + ' nm']
+            : []),
           'Depth ' + depths,
           result.stock_bp + ' bp stock',
+          ...(result.sweep_frame?.arc_nm ? [(keep.checked && !request.sweep_path ? 'Auto sweep ' : 'Sweep ') + result.sweep_frame.arc_nm.toFixed(2) + ' nm'] : []),
+          ...(result.sweep_frame?.clearance_nm != null ? ['Nominal brace clearance ' + result.sweep_frame.clearance_nm.toFixed(2) + ' nm'] : []),
           cells.length + ' sites',
           'Both joins pass 5′–3′',
           ...(residual.some(Boolean) ? ['Forced staple links ' + residual.join(' / ')] : []),
+          ...(result.curved_bonds ? [
+            'Revolute tangent fit · O3′–P ' + result.curved_bonds.min_nm.toFixed(3) + '–' +
+            result.curved_bonds.max_nm.toFixed(3) + ' nm (target 0.1607 nm) · review before use',
+          ] : []),
           ...(nicks ? [nicks + ' staple midpoint nick' + (nicks === 1 ? '' : 's')] : []),
         ].join(' · ')
         const warning = closureWarning(result.circular_scaffolds?.length)
@@ -534,6 +656,7 @@ export function initBraceTool({
     if (!current() || applying || !pending) return
     if (api.currentRevisionWatermark?.() > pin.revision) return schedule(0)
     applying = true
+    stopPlacement()
     positions()
     q('[data-back]').disabled = next.disabled = true
     status.textContent = 'Applying both joins…'
@@ -589,7 +712,7 @@ export function initBraceTool({
       if (!current() || version !== epoch) return
       if (faces?.design_id !== pin.id || !Number.isSafeInteger(faces.revision))
         throw new Error('Could not load the current faces.')
-      catalog = faces.clusters
+      catalog = braceCatalog(faces.clusters)
       pairs = faces.brace_pairs ?? []
       source = editing ? faces.brace_source : d
       const available = ['H', 'A'].filter((type) => braceHosts(catalog, pairs, type).length)
@@ -599,12 +722,15 @@ export function initBraceTool({
           ? 'A'
           : 'H'
       updateStyle()
-      geometry.reset(connected, faces.inputs)
-      if (!available.length) throw new Error('Select a part with two straight beams or a Phase-Aware Miter.')
+      keep.checked = !!faces.inputs?.keep_clusters_fixed
+      otherPath = undefined
+      geometry.reset(keep.checked || connected || faces.inputs?.sites.some((s) => catalog.find((c) => c.cluster_id === s.cluster_id)?.brace_fixed), faces.inputs)
+      if (!available.length) throw new Error('Select two beams, a Revolute and beam, or a Phase-Aware Miter.')
       pin.revision = faces.revision
-      sites = editing ? faces.inputs.sites.map(({ angle_deg, quarter_turns, ...site }) => site) : [null, null]
+      sites = editing ? faces.inputs.sites.map(({ angle_deg, azimuth_deg, quarter_turns, ...site }) => site) : [null, null]
       seed = editing ? braceFootprint(source, sites) : null
       cells = editing ? faces.inputs.cells : []
+      sweep.reset(faces.inputs?.sweep_path)
       store.setState({ braceActive: true })
       for (const b of buttons) b.setAttribute('aria-pressed', 'true')
       popup.setAvoidCanvas(true)
@@ -624,6 +750,8 @@ export function initBraceTool({
     if (applying) return false
     if (!active) return true
     active = false
+    sweep.reset()
+    stopPlacement()
     motionFlight?.abort()
     syncSelection()
     invalidate()
@@ -651,14 +779,18 @@ export function initBraceTool({
     if (choice.value) stage % 2 ? pick(sites[stage < 2 ? 0 : 1].cluster_id, choice.value) : pick(choice.value)
   }
   for (let i = 0; i < 2; i++) {
+    placeButtons[i].onclick = () => togglePlacement(i)
     const input = locations[i]
     const depth = depths[i]
     depth.oninput = () => {
+      stopPlacement()
       sites[i].corner_depth = depth.value === '' ? null : depth.valueAsNumber
       changed()
     }
     input.oninput = () => {
       sites[i].attachment_bp = attachmentLocation(arm(i), connected).station(input.valueAsNumber)
+      if (!input.validity.valid) stopPlacement()
+      else placement.sync(i, sites[i].attachment_bp)
       changed()
     }
     q('[data-center="' + i + '"]').onclick = () => {
@@ -671,7 +803,8 @@ export function initBraceTool({
     'keydown',
     (e) => {
       if (active && e.key === 'Escape') {
-        if (step === 1) q('[data-back]').click()
+        if (placing != null) stopPlacement()
+        else if (step === 1) q('[data-back]').click()
         else close()
       }
     },

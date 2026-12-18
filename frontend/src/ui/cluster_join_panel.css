@@ -120,6 +120,7 @@
   cursor: pointer;
 }
 :is(#cluster-join-panel, #brace-panel) .join-angle-track input:disabled { cursor: default; }
+#brace-panel [id^="brace-azimuth-"][type=range],
 #cluster-join-panel #join-azimuth-slider {
   min-width: 0;
   width: 100%;
@@ -266,3 +267,34 @@
   border-color: var(--color-danger);
 }
 #brace-panel .brace-stations button { padding-inline: var(--space-2); }
+
+#brace-panel .brace-face-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+#brace-panel .brace-face-actions small {
+  display: block;
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+#brace-panel [data-place][aria-expanded="true"] {
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+}
+#brace-placement svg {
+  width: 100%;
+  height: 124px;
+  display: block;
+  margin-block: var(--space-2);
+  background: var(--color-bg-canvas);
+  border-radius: var(--radius-sm);
+  cursor: crosshair;
+  touch-action: none;
+}
+#brace-placement svg:focus-visible { outline: 2px solid var(--color-accent); }
+#brace-placement line { stroke: var(--color-border-strong); stroke-width: 1.5; }
+#brace-placement rect { fill: #e7a346; fill-opacity: .45; stroke: #e7a346; }
+#brace-placement circle { fill: var(--color-text-primary); }
+#brace-placement output { font-size: var(--text-sm); font-variant-numeric: tabular-nums; }

@@ -74,6 +74,7 @@ class Registration:
     # Continuous shift in the rotated bend frame, separate from the
     # discrete registration on the selected lattice face.
     lateral_offset_nm: float = 0.0
+    station_offset_nm: float = 0.0
 
 
 def _section(design, cluster, by_id):
@@ -126,14 +127,16 @@ def _section(design, cluster, by_id):
     )
 
 
-def registration(design, body):
-    plan = _face_registration(design, body)
+def registration(design, body, *, lateral_layer=None, lateral_nm=None):
+    plan = _face_registration(
+        design, body, lateral_layer=lateral_layer, lateral_nm=lateral_nm
+    )
     if body.azimuth_deg:
         return phase_join_azimuth.turn(plan, body.azimuth_deg)
     return plan
 
 
-def _face_registration(design, body):
+def _face_registration(design, body, *, lateral_layer=None, lateral_nm=None):
     if (
         design.lattice_type not in (LatticeType.SQUARE, LatticeType.HONEYCOMB)
         or len(design.cluster_transforms) != 2
@@ -225,7 +228,7 @@ def _face_registration(design, body):
     if design.lattice_type == LatticeType.HONEYCOMB:
         from backend.core.phase_join_hex import register
 
-        return register(host, stem, axes, ends, body)
+        return register(host, stem, axes, ends, body, lateral_nm=lateral_nm)
     if type(body.corner_depth) is not int or body.side_face.startswith("hc-"):
         raise ValueError("Select a square side and a whole depth.")
     # Work in the native crossbar frame. The entire construction follows the
@@ -243,7 +246,17 @@ def _face_registration(design, body):
 
     rotation, roll, offset, shift, span, width, pairs, core, through = (
         register_sections(
-            axes, hxy, ends, sxy, normal, lateral, sign, d, body.quarter_turns
+            axes,
+            hxy,
+            ends,
+            sxy,
+            normal,
+            lateral,
+            sign,
+            d,
+            body.quarter_turns,
+            lateral_layer=lateral_layer,
+            full_depth=bool(design.deformations),
         )
     )
     hinge = (
@@ -630,5 +643,6 @@ def construct(
         attachment_bp=bp,
         intersection_angle_deg=plan.beam.angle,
         azimuth_deg=plan.azimuth,
+        station_offset_nm=plan.station_offset_nm,
         corner_depth=plan.depth,
     )

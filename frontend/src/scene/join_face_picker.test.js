@@ -52,3 +52,28 @@ it('picks a native honeycomb 30° supporting face with the same catalog normals'
   expect(pick).toHaveBeenCalledWith('A','hc-1')
   picker.dispose();expect(scene.children).toHaveLength(0)
 })
+
+it('picks the side and station on a curved Brace host without a straight hull', async () => {
+  const { braceCatalog } = await import('../ui/brace_styles.js')
+  const surface = {
+    sides: ['row-', 'column+', 'row+', 'column-'],
+    stations: [0, 4, 8],
+    sections: [-2, 0, 2].map((z) => [[-1,-1,z], [1,-1,z], [1,1,z], [-1,1,z]]),
+  }
+  const entries = braceCatalog([{ cluster_id: 'ring', eligible: false, brace_surface: surface }])
+  const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100)
+  camera.position.set(10,0,1)
+  camera.lookAt(0,0,1)
+  camera.updateMatrixWorld()
+  const pick = vi.fn()
+  const picker = createJoinFacePicker({
+    scene: new THREE.Scene(), getCamera: () => camera, includePoint: true,
+    getState: () => ({ currentDesign: { cluster_transforms: [{ id: 'ring' }] } }),
+    canvas: { getBoundingClientRect: () => ({ left: 0, top: 0, width: 100, height: 100 }) },
+    onPick: pick,
+  })
+  picker.configure(entries, 'side-face', 'ring')
+  expect(picker.pick({clientX:50,clientY:50})).toBe(true)
+  expect(pick).toHaveBeenCalledWith('ring', 'column+', expect.any(Array), 6)
+  picker.dispose()
+})

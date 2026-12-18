@@ -19,7 +19,7 @@ export function createSweepLivePreview(parent) {
     setBaseline(response,draft={}) {
       data=response;group.visible=false
       basis=sweepFrameQuaternion(data.orientation_basis ?? [[1,0,0],[0,1,0],[0,0,1]])
-      initial=draft.source_helix_id && !draft.detach_source && data.point_bases?.[0]
+      initial=(draft.fixed_join_ends || (draft.source_helix_id && !draft.detach_source)) && data.point_bases?.[0]
         ? new THREE.Vector3(...data.point_bases[0].map(row=>row[2])) : null
       const baseline=sampleLiveSweep(data.points_nm,draft.orientations_deg,basis,initial)
       bindings=baseline?bindSweepCloud(data,baseline):[]

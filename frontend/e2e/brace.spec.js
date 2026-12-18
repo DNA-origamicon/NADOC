@@ -5,7 +5,7 @@ import { inspectViewport } from './helpers/viewport_validation.js'
 // Screenshots use the runner output directory. No external exports or jobs.
 test.use({ deviceScaleFactor: 0.6 })
 const repeats = Number(process.env.NADOC_BRACE_REPEATS || 1)
-async function braceSource(page, kind, size = 4, hc = false) {
+async function braceSource(page, kind, size = 4, hc = false, narrow = false) {
   const name = '__e2e__brace_' + kind + (hc ? '_HC' : '') + (size === 4 ? '' : '_history')
   await page.goto('/?doc=' + name)
   await page.waitForFunction(() => Boolean(window.__nadocTest?.clusterJoin))
@@ -19,7 +19,7 @@ async function braceSource(page, kind, size = 4, hc = false) {
   await (await saved).finished()
   if (repeats === 1 && kind === 'H') expect((await inspectViewport(page)).status).toBe('empty-model')
   const ids = await page.evaluate(
-    async ({ kind, name, size, hc }) => {
+    async ({ kind, name, size, hc, narrow }) => {
       const api = await import('/src/api/client.js')
       const cells = Array.from({ length: size * size }, (_, i) => [Math.floor(i / size), i % size])
       await api.createBundle({
@@ -44,7 +44,7 @@ async function braceSource(page, kind, size = 4, hc = false) {
         )
       } else
         await api.addBundleSegment({
-          cells: cells.map(([r, c]) => [r + 20, c]),
+          cells: cells.filter(([r,c]) => !narrow || (r < 2 && c < 2)).map(([r, c]) => [r + 20, c]),
           lengthBp: 161,
           ligateAdjacent: false,
         })
@@ -59,7 +59,7 @@ async function braceSource(page, kind, size = 4, hc = false) {
       })
       return f.clusters.map((c) => c.cluster_id)
     },
-    { kind, name, size, hc }
+    { kind, name, size, hc, narrow }
   )
   return ids
 }
@@ -541,4 +541,205 @@ test('Brace · honeycomb loop markers and complete scaffold routing', async ({ p
   await page.screenshot({ path: info.outputPath('ring-after.png') })
   await page.evaluate(async () => (await import('/src/api/client.js')).undo())
   await expect.poll(markers).toBe(8)
+})
+
+test.describe('Placement', () => {
+  test.use({ deviceScaleFactor: 0.35 })
+  test('Brace face placement snaps across a wide host and records both ends', async ({ page }) => {
+    test.setTimeout(360000)
+    page.setDefaultTimeout(45000)
+    const ids = await braceSource(page, 'H', 4, false, true)
+    await page.evaluate(() => document.querySelector('#menu-tools-brace').click())
+    const choice = page.locator('#brace-choice')
+    await expect(choice).toBeVisible({ timeout: 45000 })
+    await choice.evaluate((select, ids) => {
+      for (const v of [ids[0], 'row+', ids[1], 'row-']) {
+        select.value = v
+        select.dispatchEvent(new Event('change', { bubbles: true }))
+      }
+    }, ids)
+    const map = page.locator('#brace-placement svg')
+    const adjust = (i) => page.locator('#brace-panel [data-place="' + i + '"]')
+    const lanes = page.locator('#brace-lane option')
+    await expect(page.locator('#brace-next')).toBeEnabled({ timeout: 45000 })
+    await adjust(0).evaluate(b => b.click())
+    await expect(map).toBeVisible({ timeout: 30000 })
+    await expect(lanes).toHaveCount(4)
+    await map.scrollIntoViewIfNeeded()
+    const box = await map.boundingBox()
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(box.x - 5, box.y - 5)
+    await page.mouse.up()
+    await expect(page.locator('#brace-bp-0')).toHaveValue('24')
+    await expect(adjust(0)).toContainText('1 layer')
+    await adjust(1).evaluate(b => {
+      document.querySelector('#brace-panel [data-center="0"]').click()
+      b.click()
+    })
+    await expect(map).toBeVisible({ timeout: 45000 })
+    await expect(lanes).toHaveCount(2, { timeout: 30000 })
+    await map.press('ArrowRight')
+    await expect(page.locator('#brace-bp-1')).toHaveValue('81')
+    await expect(page.locator('#brace-next')).toBeEnabled({ timeout: 45000 })
+    await page.locator('#brace-next').evaluate(b => b.click())
+    await expect(page.locator('#brace-panel')).toBeHidden({ timeout: 45000 })
+    const params = await page.evaluate(() => window.__nadocTest.store.getState().currentDesign.feature_log.at(-1).params)
+    expect(params.method).toBe('brace')
+    expect(params.sites.map(s => [s.attachment_bp, s.lateral_layer])).toEqual([[80,1],[81,0]])
+    expect(params).not.toHaveProperty('placement_end')
+  })
+})
+
+test('Brace · swept span, fixed faces and history', async ({page}, info) => {
+  test.setTimeout(340000)
+  const errors = []
+  page.on('pageerror', e => errors.push(e.message))
+  const ids = await braceSource(page, 'H', 2)
+  const camera = y => page.evaluate(y => window.__nadocTest.applyCameraPoseForTest({
+    position: [112,y,30], target: [3,y,28], up: [0,0,1],
+  }), y)
+  await camera(1024)
+  expect((await inspectViewport(page)).status).toBe('out-of-view')
+  await camera(24)
+  expect((await inspectViewport(page)).status).toBe('visible')
+  const click = locator => locator.evaluate(el => el.click())
+  await click(page.locator('#view-tools [data-key="brace"]'))
+  await expect(page.locator('#brace-choice')).toBeEnabled()
+  await page.locator('#brace-choice').evaluate((select, ids) => {
+    for (const value of [ids[0], 'row+', ids[1], 'row-']) {
+      select.value = value
+      select.dispatchEvent(new Event('change', { bubbles: true }))
+    }
+  }, ids)
+  const action = page.locator('#brace-next')
+  const root = page.locator('#brace-panel [data-sweep]')
+  const modify = root.getByText('Modify sweep path')
+  const add = root.getByLabel('Add sweep point')
+  const ready = () => expect(action).toBeEnabled({timeout:30000}).catch(async e => {
+    throw Error((await page.locator('#brace-status').innerText()) + e.message)
+  })
+  await ready()
+  await page.screenshot({path:info.outputPath('straight.png')})
+  await expect(add).toBeHidden()
+  await click(modify)
+  const y = root.getByLabel('Point Y (nm)')
+  await expect(y).toBeDisabled()
+  await click(add)
+  await y.fill('4')
+  await click(root.getByLabel('Control point orientation'))
+  await root.getByLabel('Twist (degrees)').fill('12')
+  await root.getByLabel('Twist (degrees)').blur()
+  await ready()
+  await expect(page.locator('#brace-status')).toContainText('Sweep ')
+  await page.screenshot({path:info.outputPath('sweep.png')})
+  await click(root.getByText('Done',{exact:true}))
+  await expect(add).toBeHidden()
+  await click(action)
+  await expect(action).toBeHidden({timeout:30000})
+  const entry = await page.evaluate(()=>window.__nadocTest.store.getState().currentDesign.feature_log.at(-1))
+  expect(entry.params.sweep_path[0].xyz[1]).toBe(4)
+  expect(entry.params.sweep_path[0].angles[2]).toBe(12)
+  expect((await inspectViewport(page)).status).toBe('visible')
+  await page.screenshot({path:info.outputPath('applied.png')})
+  await click(page.locator('.left-tab-btn[data-tab="feature-log"]'))
+  await click(page.getByTitle('Edit '+entry.label+' parameters',{exact:true}))
+  await ready()
+  await expect(add).toBeHidden()
+  await click(modify)
+  await expect(y).toHaveValue('4')
+  await y.fill('2')
+  await click(root.getByText('Discard',{exact:true}))
+  await ready()
+  await click(modify)
+  await expect(y).toHaveValue('4')
+  await click(root.getByLabel('Delete point 1'))
+  await ready()
+  await click(action)
+  await expect(action).toBeHidden({timeout:30000})
+  expect(await page.evaluate(()=>window.__nadocTest.store.getState().currentDesign.deformations.length)).toBe(0)
+  expect(errors).toEqual([])
+})
+
+test('Brace · keep both clusters fixed across an automatic sweep', async ({page}, info) => {
+  test.setTimeout(180000)
+  const errors = []
+  page.on('pageerror', e => errors.push(e.message))
+  const ids = await braceSource(page, 'H', 2)
+  const hosts = () => page.evaluate(() => window.__nadocTest.store.getState().currentDesign.cluster_transforms.slice(0,2))
+  const before = await hosts()
+  await page.locator('#view-tools [data-key="brace"]').click()
+  const keep = page.locator('#brace-keep-fixed')
+  await expect(keep).not.toBeChecked()
+  await keep.check()
+  await page.locator('#brace-choice').evaluate((select, ids) => {
+    for (const value of [ids[0], 'row+', ids[1], 'row-']) {
+      select.value = value
+      select.dispatchEvent(new Event('change', { bubbles: true }))
+    }
+    for (const [i, value] of [48,112].entries()) {
+      const input = document.querySelector('#brace-bp-'+i)
+      input.value = value
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+    }
+  }, ids)
+  const action = page.locator('#brace-next')
+  await expect(page.locator('#brace-status')).toContainText('Auto sweep', { timeout:30000 })
+  await expect(action).toBeEnabled()
+  await expect(page.locator('#brace-length')).toBeHidden()
+  await expect(page.locator('#brace-panel [data-sweep] fieldset')).toBeHidden()
+  expect(await hosts()).toEqual(before)
+  await page.screenshot({path:info.outputPath('fixed-sweep.png')})
+  await action.click()
+  await expect(action).toBeHidden({timeout:30000})
+  expect(await hosts()).toEqual(before)
+  const entry = await page.evaluate(() => window.__nadocTest.store.getState().currentDesign.feature_log.at(-1))
+  expect(entry.params.keep_clusters_fixed).toBe(true)
+  expect(entry.params.solution.sweep.params.points_nm).toHaveLength(2)
+  expect(entry.params.solution.moving_transform).toBeUndefined()
+  await page.getByTitle('Edit '+entry.label+' parameters',{exact:true}).evaluate(el => el.click())
+  await expect(keep).toBeChecked({timeout:30000})
+  await expect(page.locator('#brace-status')).toContainText('Auto sweep', { timeout:30000 })
+  const click = locator => locator.evaluate(el => el.click())
+  const root = page.locator('#brace-panel [data-sweep]')
+  await expect(root.locator('fieldset')).toBeHidden()
+  await click(root.getByText('Modify sweep path'))
+  await click(root.getByLabel('Add sweep point'))
+  await click(root.getByText('Done', {exact:true}))
+  await expect(action).toBeEnabled({timeout:30000})
+  await click(action)
+  await expect(action).toBeHidden({timeout:30000})
+
+  const read = () => page.evaluate(id => {
+    const design = window.__nadocTest.store.getState().currentDesign
+    const row = design.feature_log.find(e => e.id === id)
+    return {
+      fixed: row?.params.keep_clusters_fixed ?? false,
+      points: design.deformations.map(op => op.params.points_nm.length),
+      clusters: design.cluster_transforms.length,
+    }
+  }, entry.id)
+  const history = op => page.evaluate(async op => {
+    await (await import('/src/api/client.js'))[op]()
+  }, op)
+  const edited = {fixed:true, points:[3], clusters:3}
+  const removed = {fixed:false, points:[], clusters:2}
+  expect(await read()).toEqual(edited)
+  await history('undo')
+  expect(await read()).toEqual({...edited, points:[2]})
+  await history('redo')
+  expect(await read()).toEqual(edited)
+  await click(page.getByTitle('Revert to before '+entry.label, {exact:true}))
+  await click(page.getByRole('button', {name:'Revert', exact:true}))
+  await expect.poll(read, {timeout:20000}).toEqual(removed)
+  await history('undo')
+  expect(await read()).toEqual(edited)
+  await click(page.getByTitle('Delete this feature', {exact:true}).last())
+  await expect.poll(read, {timeout:20000}).toEqual(removed)
+  await history('undo')
+  expect(await read()).toEqual(edited)
+  await history('redo')
+  expect(await read()).toEqual(removed)
+  expect(await hosts()).toEqual(before)
+  expect(errors).toEqual([])
 })

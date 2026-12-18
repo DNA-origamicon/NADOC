@@ -76,8 +76,19 @@ def _ports(host, moving, depth, span, sign, shift):
     return pairs, core, through, conflicts
 
 
-def register_sections(
-    axes, hxy, ends, sxy, normal, lateral, sign, depth, quarter_turns
+def section_options(
+    axes,
+    hxy,
+    ends,
+    sxy,
+    normal,
+    lateral,
+    sign,
+    depth,
+    quarter_turns,
+    *,
+    lateral_layer=None,
+    full_depth=False,
 ):
     z = np.array([0, 0, 1])
     top = max(hxy @ normal)
@@ -89,6 +100,7 @@ def register_sections(
     if depth > 1 + max(i for i, _ in host):
         raise ValueError("Corner depth exceeds the crossbar thickness.")
     conflict = None
+    matched = False
     for roll, row in enumerate(
         [z, np.cross(sign * normal, z), -z, -np.cross(sign * normal, z)]
     ):
@@ -98,7 +110,7 @@ def register_sections(
         frame = sxy @ rotation.T
         radius = max(frame @ lateral)
         span = round(2 * max(frame @ z)) + 1
-        if span < 2 * depth:
+        if span < 2 * depth or (full_depth and span != 2 * depth):
             continue
         moving = {
             (round(q @ z + (span - 1) / 2), round(q @ lateral + radius)): h
@@ -109,6 +121,11 @@ def register_sections(
         ref = min(w for i, w in moving if i == 0)
         offsets = [w - ref for i, w in host if i == 0]
         for offset in sorted(offsets, key=lambda k: (abs(k + radius - host_radius), k)):
+            if (
+                lateral_layer is not None
+                and offset + radius - host_radius != lateral_layer
+            ):
+                continue
             match = _ports(host, moving, depth, span, sign, offset)
             if match is None:
                 continue
@@ -118,7 +135,8 @@ def register_sections(
                 if conflict is None:
                     conflict = DirectionConflict(mismatches, roll, shift)
                 continue
-            return (
+            matched = True
+            yield (
                 rotation,
                 roll,
                 top + 1 - depth,
@@ -129,8 +147,17 @@ def register_sections(
                 core,
                 through,
             )
-    if conflict:
+    if full_depth and not matched and not conflict:
+        raise ValueError(
+            "A curved Join requires full depth with matching lateral ports. Try Auto roll."
+        )
+    if conflict and not matched:
         raise conflict
+
+
+def register_sections(*args, **kwargs):
+    for option in section_options(*args, **kwargs):
+        return option
     raise ValueError(
         "The two flanks need matching ports and each residual pair needs a through helix. "
         "Change the stem rotation, depth or side face."

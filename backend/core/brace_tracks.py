@@ -1,5 +1,6 @@
 """Compose two sets of directed Join cuts against the original host tracks."""
 
+from collections import Counter
 from uuid import uuid5, NAMESPACE_URL
 
 from backend.core.backbone_continuations import backbone_continuation_edges
@@ -33,20 +34,81 @@ def _clip(dom, base, locations):
     return dom.model_copy(update=dict(start_bp=a, end_bp=b))
 
 
-def _paths(design, hosts, stock, results, seed, connected, close_scaffolds):
+def _paths(
+    design,
+    hosts,
+    stock_axes,
+    results,
+    seed,
+    connected,
+    close_scaffolds,
+    stations,
+    *,
+    fresh=(),
+):
     source = {}
     owners = {}
     keep = []
     links = []
+    # A second cut replaces only the domain containing its attachment.
+    # All other pieces (including earlier brace stock) retain their edges.
+    untouched = []
+    station = {
+        h.id: (i, stations[i])
+        for i, r in enumerate(results)
+        for h in r.helices
+        if h.id in hosts
+    }
+    # For a reused host, pass uncut lanes through unchanged. They can
+    # already have a gap at this station on a different side of the beam.
+    from backend.core.brace_hosts import joined_rail
+
+    reuse = any(
+        h.id in hosts and (h.brace_ports or h.phase_miter_right or joined_rail(h))
+        for h in design.helices
+    )
+    counts = Counter(
+        _track(d)
+        for r in results
+        for s in r.strands
+        for d in s.domains
+        if d.helix_id in hosts
+    )
+    replace_tracks = {
+        k for k, n in counts.items() if k[0] in fresh or not reuse or n > 1
+    }
     for s in design.strands:
-        if not s.domains or s.domains[0].helix_id not in hosts:
+        if not any(_track(d) in replace_tracks for d in s.domains):
             keep.append(s)
             continue
-        for d in s.domains:
-            source[_track(d)] = d
+        domains = s.domains
+        if s.circular:
+            # A previous brace recorded a sequence origin inside its stock.
+            # Restore that continuous domain before following the new paths.
+            a, b = domains[-1], domains[0]
+            step = 1 if a.direction.value == "FORWARD" else -1
+            if (
+                _track(a) != _track(b)
+                or a.end_bp + step != b.start_bp
+                or a.helix_id in hosts
+            ):
+                raise ValueError("Cannot preserve this circular strand origin.")
+            domains = [a.model_copy(update=dict(end_bp=b.end_bp)), *domains[1:-1]]
+            links.append((domains[-1], domains[0]))
+        for d in domains:
             owners[d.helix_id, d.direction, d.start_bp] = s
-        links.extend(zip(s.domains, s.domains[1:]))
-    stem = {h.id for h in stock.helices}
+            if _track(d) in replace_tracks:
+                index, bp = station[d.helix_id]
+                if d.helix_id in fresh or min(d.start_bp, d.end_bp) <= bp <= max(
+                    d.start_bp, d.end_bp
+                ):
+                    if _track(d) in source:
+                        raise BraceLocationError("Overlapping host tracks.", index)
+                    source[_track(d)] = d
+                    continue
+            untouched.append(d)
+        links.extend(zip(domains, domains[1:]))
+    stem = {h.id for h in stock_axes}
     parts = []
     starts = {}
     stops = {}
@@ -62,6 +124,13 @@ def _paths(design, hosts, stock, results, seed, connected, close_scaffolds):
                         continue
                     base = halves.pop(key)
                 else:
+                    if key not in replace_tracks:
+                        continue
+                    if key not in source:
+                        raise BraceLocationError(
+                            "Attachment overlaps an earlier cut. Move the station.",
+                            index,
+                        )
                     base = source[key]
                 locations = (
                     ((0, 1) if connected else ()) if d.helix_id in stem else (index,)
@@ -71,6 +140,10 @@ def _paths(design, hosts, stock, results, seed, connected, close_scaffolds):
                 starts[*key, part.start_bp] = i
                 stops[*key, part.end_bp] = i
                 parts.append(part)
+    for d in untouched:
+        starts[*_track(d), d.start_bp] = len(parts)
+        stops[*_track(d), d.end_bp] = len(parts)
+        parts.append(d)
     if halves or len(starts) != len(parts) or len(stops) != len(parts):
         raise ValueError("Incomplete or conflicting brace tracks.")
     prev = {}
@@ -83,7 +156,7 @@ def _paths(design, hosts, stock, results, seed, connected, close_scaffolds):
         after[i] = j
         prev[j] = i
 
-    axes = {h.id: h for h in [*design.helices, *stock.helices]}
+    axes = {h.id: h for h in [*design.helices, *stock_axes]}
     used = set()
 
     def append(path, *, circular=False):
@@ -97,7 +170,9 @@ def _paths(design, hosts, stock, results, seed, connected, close_scaffolds):
             keep.append(
                 owner
                 if path == owner.domains
-                else owner.model_copy(update=dict(domains=path, routing_seed=[], circular=circular))
+                else owner.model_copy(
+                    update=dict(domains=path, routing_seed=[], circular=circular)
+                )
             )
         else:
             from backend.core.models import Strand, StrandType
@@ -147,7 +222,13 @@ def _paths(design, hosts, stock, results, seed, connected, close_scaffolds):
             if d.helix_id in stem
         ]
         if not options:
-            raise ValueError("No brace domain available for the closed path.")
+            # Restore an untouched prior circle with its exact recorded origin.
+            owner = owners.get((*_track(ring[0]), ring[0].start_bp))
+            if not owner or not owner.circular or owner.id in used:
+                raise ValueError("No brace domain available for the closed path.")
+            used.add(owner.id)
+            keep.append(owner)
+            continue
         _, j = max(options)
         k = -j
         d = ring[k]
@@ -188,7 +269,7 @@ def _paths(design, hosts, stock, results, seed, connected, close_scaffolds):
     return keep, nicks
 
 
-def compose(design, stock, results, seed, *, connected, close_scaffolds=True):
+def compose(design, stock, results, seed, *, connected, stations, close_scaffolds=True):
     stem = {h.id for h in stock.helices}
     a, b = ({h.id: h for h in r.helices} for r in results)
     hosts = (a.keys() | b.keys()) - stem
@@ -197,6 +278,24 @@ def compose(design, stock, results, seed, *, connected, close_scaffolds=True):
         local = a.get(h.id) or b.get(h.id)
         if local and local.phase_miter:
             if h.phase_miter:
+                new = local.miter_lanes
+                lo, hi = (p.paired.root_bp for p in new)
+                if any(lo <= end and start <= hi for start, end in port_intervals(h)):
+                    raise BraceLocationError(
+                        "Brace cuts overlap an existing junction.",
+                        0 if h.id in a else 1,
+                    )
+                if h.phase_miter.paired:
+                    if h.phase_miter.moving:
+                        end = h.phase_miter.paired
+                        if lo <= end.root_bp if end.step < 0 else hi >= end.root_bp:
+                            raise BraceLocationError(
+                                "Brace overlaps the joined rail end.",
+                                0 if h.id in a else 1,
+                            )
+                    h = h.model_copy(update=dict(brace_ports=h.brace_ports + new))
+                    axes.append(h)
+                    continue
                 apex = port_intervals(h)[0]
                 ends = port_intervals(local)
                 if (h.phase_miter.moving and ends[0][0] <= apex[1]) or (
@@ -206,7 +305,7 @@ def compose(design, stock, results, seed, *, connected, close_scaffolds=True):
                         "Brace cuts overlap the existing apex. Increase the offset.",
                         0 if h.id in a else 1,
                     )
-                h = h.model_copy(update=dict(brace_ports=local.miter_lanes))
+                h = h.model_copy(update=dict(brace_ports=h.brace_ports + new))
             else:
                 h = h.model_copy(
                     update=dict(
@@ -233,7 +332,16 @@ def compose(design, stock, results, seed, *, connected, close_scaffolds=True):
         if ports:
             h = h.model_copy(update=dict(phase_miter=ports[0], brace_ports=ports[1:]))
         axes.append(h)
-    strands, nicks = _paths(design, hosts, stock, results, seed, connected, close_scaffolds)
+    strands, nicks = _paths(
+        design,
+        hosts,
+        stock.helices,
+        results,
+        seed,
+        connected,
+        close_scaffolds,
+        stations,
+    )
     moving = results[1].cluster_transforms[0]
     result = design.model_copy(
         update=dict(
@@ -241,13 +349,19 @@ def compose(design, stock, results, seed, *, connected, close_scaffolds=True):
             strands=strands,
             cluster_transforms=[
                 *(
-                    moving if c.id == moving.id else c
+                    moving if not connected and c.id == moving.id else c
                     for c in design.cluster_transforms
                 ),
                 results[0].cluster_transforms[1],
             ],
-            crossovers=[x for r in results for x in r.crossovers],
-            forced_ligations=[k for r in results for k in r.forced_ligations],
+            crossovers=[
+                *design.crossovers,
+                *(x for r in results for x in r.crossovers),
+            ],
+            forced_ligations=[
+                *design.forced_ligations,
+                *(k for r in results for k in r.forced_ligations),
+            ],
         )
     )
     expected = backbone_continuation_edges(design).union(
