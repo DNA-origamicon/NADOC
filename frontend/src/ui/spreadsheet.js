@@ -464,6 +464,7 @@ export function initSpreadsheet(store, { goToStrand = () => {}, designRenderer =
 
     _updateDatalist(strandGroups)
     recordNameEdit('rebuild', { activeStrandId: document.activeElement?.closest?.('tr')?.dataset?.strandId ?? null })
+    tbody.classList.remove('sheet-text-selection')
     tbody.innerHTML = ''
     if (!design) {
       _appendAssemblyLinkerRows(state, highlightedIds)
@@ -563,14 +564,14 @@ export function initSpreadsheet(store, { goToStrand = () => {}, designRenderer =
             break
           }
           case 'sequence': {
-            const display = strandSequenceDisplay(strand, design, selectedBases.get(strand.id), index)
+            const display = strandSequenceDisplay(strand, design, selectedBases.get(strand.id), index, { showUnassigned: true })
             const displaySeq = display.text
             if (displaySeq) {
               const span = document.createElement('span')
               span.className = 'sheet-seq sheet-search-text'
               td.dataset.searchSequence = displaySeq
               renderStrandSequence(span, display, selectedBases.get(strand.id))
-              span.title = displaySeq
+              span.title = /^N+$/i.test(displaySeq) ? `${displaySeq.length} unassigned bases · Drag to select bases` : displaySeq
               td.appendChild(span)
             } else {
               const d5    = strand.domains[0]
@@ -1206,6 +1207,8 @@ export function initSpreadsheet(store, { goToStrand = () => {}, designRenderer =
       return
     }
 
+    // Replacing text nodes mid-drag destroys the native range and breaks Copy.
+    if (selChanged && rowSelection.isPickingBases()) return
     // Section highlighting changes sequence-cell DOM, while strand selection only needs
     // the cheaper row-class update.
     const hasSelectedSections = canonicalSelection(newState).items.some(ref => ['base', 'end', 'bond', 'domain', 'overhang', 'crossover'].includes(ref.kind))

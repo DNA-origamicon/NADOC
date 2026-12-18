@@ -95,6 +95,74 @@ function sequenceCellOf(rowIndex) {
 }
 
 describe('Base-selection synchronization', () => {
+  it('selects unassigned bases on an unrouted strand independently of whole rows', () => {
+    openSheet()
+    const design = { ...DESIGN, strands: DESIGN.strands.map(s => ({ ...s, sequence: null })),
+      helices: [{ id: 'h0', loop_skips: [{ bp_index: 1, delta: 1 }, { bp_index: 2, delta: -1 }] }] }
+    store.setState({ currentDesign: design })
+    realClick(sequenceCellOf(1).parentElement.querySelector('[data-col=id]'))
+    const span = sequenceCellOf(0).querySelector('.sheet-seq')
+    expect(span.textContent).toBe('NNNNNNNN')
+    const text = document.getSelection()
+    text.setBaseAndExtent(span.firstChild, 1, span.firstChild, 4)
+    document.dispatchEvent(new Event('selectionchange'))
+    realClick(span)
+    expect(store.getState().selection.items.map(r => r.key)).toEqual(['h0:1:FORWARD', 'h0:1:FORWARD:1', 'h0:3:FORWARD'])
+    expect(document.querySelector('.sheet-selected')).toBeNull()
+    expect(text.toString()).toBe('NNN')
+    expect(design.strands[0].sequence).toBeNull()
+    sequenceCellOf(1).parentElement.querySelector('[data-col=id]').dispatchEvent(
+      new MouseEvent('click', { bubbles: true, ctrlKey: true }))
+    expect(store.getState().selection.items).toEqual([{ kind: 'strand', id: 'stap' }])
+    expect(document.querySelectorAll('.sheet-selected')).toHaveLength(1)
+  })
+
+  it('keeps a backward text drag copyable and prevents the trailing click selecting the whole strand', () => {
+    openSheet()
+    const span = sequenceCellOf(1).querySelector('.sheet-seq')
+    const text = document.getSelection()
+    text.setBaseAndExtent(span.firstChild, 5, span.firstChild, 2)
+    document.dispatchEvent(new Event('selectionchange'))
+    const bases = [5, 4, 3].map(bp => ({ kind: 'base', key: `h0:${bp}:REVERSE` }))
+    expect(store.getState().selection.items).toEqual(bases)
+    realClick(span)
+    expect(text.toString()).toBe('GGT')
+    expect(store.getState().selection.items).toEqual(bases)
+    text.removeAllRanges()
+    realClick(span)
+    expect(store.getState().selection.items).toEqual([{ kind: 'strand', id: 'stap' }])
+  })
+
+  it('maps nested text across a junction and ignores extension labels', () => {
+    openSheet()
+    const { design } = junctionFixture(true)
+    design.extensions = [{ id: 'e', strand_id: 's', end: 'five_prime', sequence: 'CT', modification: 'cy3' }]
+    store.setState({ currentDesign: design })
+    const span = sequenceCellOf(0).querySelector('.sheet-seq')
+    const text = document.getSelection()
+    text.setBaseAndExtent(span.firstChild, 1, span.querySelector('.sheet-seq-extra').firstChild, 2)
+    realClick(span)
+    expect(store.getState().selection.items.map(r => r.key)).toEqual([
+      '__ext_e:1:FORWARD', '__ext_e:0:FORWARD', 'a:0:FORWARD', 'a:1:FORWARD', 'a:2:FORWARD',
+      '__xb__:fl:1:0', '__xb__:fl:1:1',
+    ])
+    text.removeAllRanges()
+  })
+
+  it('selects overhang letters without replacing the active editor', () => {
+    openSheet()
+    const { design, strand } = junctionFixture()
+    strand.domains[0].overhang_id = 'oh'
+    design.overhangs = [{ id: 'oh', strand_id: strand.id, sequence: 'ACG' }]
+    store.setState({ currentDesign: design })
+    const input = document.querySelector('[data-overhang-sequence="oh"]')
+    input.focus()
+    input.setSelectionRange(1, 3)
+    input.dispatchEvent(new Event('select', { bubbles: true }))
+    expect(store.getState().selection.items.map(r => r.key)).toEqual(['a:1:FORWARD', 'a:2:FORWARD'])
+    expect(document.activeElement).toBe(input)
+  })
+
   it('updates exact sections when selection changes from domain to crossover to clear', () => {
     Element.prototype.scrollIntoView = vi.fn()
     openSheet()

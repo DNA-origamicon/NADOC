@@ -62,7 +62,10 @@ export function initCornerTool({ store, selectionManager, scene, designRenderer,
       display ??= beginPreview?.()
       if (saveHold || display) {
         popup.calculating(null, saveHold ? 'Waiting for the current save…' : 'Preparing cylinder preview…')
-        const ready = display ? Promise.all([saveHold?.ready, display.ready]).then(([, ok]) => {
+        const saved = saveHold && display ? saveHold.ready.then(() => {
+          if (epoch === generation && opened) popup.calculating(null, 'Preparing cylinder preview…')
+        }) : saveHold?.ready
+        const ready = display ? Promise.all([saved, display.ready]).then(([, ok]) => {
           if (ok === false) throw Error('Cylinder preview is unavailable in this view.')
         }) : saveHold.ready
         ready.then(proceed).catch(error => {
@@ -81,6 +84,7 @@ export function initCornerTool({ store, selectionManager, scene, designRenderer,
     opened = true
     source = null; cluster = null; guideSource = null
     afterSaves(() => {
+      popup.guide('Click a cluster in the 3D view to enable Corner settings.')
       picker = pick({ store, selectionManager, onCancelled: cancel, onSelected: selected => {
         if (!opened) return
         cluster = selected; sourceDesign = store.getState().currentDesign; source = capture(sourceDesign)

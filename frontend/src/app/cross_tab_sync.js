@@ -5,6 +5,7 @@
  * same-file co-edit warnings. The composition root supplies live subsystem
  * handles and two getters for state that is established during boot.
  */
+import { createSelectionController } from '../scene/selection_controller.js'
 import { selectedStrandIds } from '../scene/selection_model.js'
 import { countCoeditingSiblings } from '../ui/sync_badge.js'
 import { docHeadersFor, getDocId } from '../shared/doc_id.js'
@@ -109,7 +110,13 @@ export function initCrossTabSync({
       const previousIds = new Set(selectedStrandIds(previousState))
       const changed = strandIds.length !== previousIds.size
         || strandIds.some(id => !previousIds.has(id))
-      if (strandIds.length > 0 && changed) broadcast.emit('selection-changed', { strandIds })
+      const items = newState.selection?.items ?? []
+      if (!newState.assemblyActive && items.length && items.every(r => r.kind === 'base')) {
+        const previous = previousState.selection?.items ?? []
+        if (items.length !== previous.length || items.some((r, i) => r.key !== previous[i].key)) {
+          broadcast.emit('selection-changed', { baseKeys: items.map(r => r.key) })
+        }
+      } else if (strandIds.length > 0 && changed) broadcast.emit('selection-changed', { strandIds })
     }
     const designId = newState.currentDesign?.id ?? null
     if (designId !== lastAnnouncedDesignId) {
@@ -171,7 +178,10 @@ export function initCrossTabSync({
       if (!broadcast.isSameDoc(data)) return
       syncingSelection = true
       try {
-        selectionManager.setMultiHighlight(strandIds ?? [])
+        if (data.baseKeys?.length) {
+          if (!store.getState().assemblyActive) createSelectionController({ store }).replace(
+            data.baseKeys.map(key => ({ kind: 'base', key })))
+        } else selectionManager.setMultiHighlight(strandIds ?? [])
       } finally {
         syncingSelection = false
       }

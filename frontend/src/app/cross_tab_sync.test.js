@@ -126,6 +126,26 @@ describe('selection broadcasts', () => {
     expect(deps.broadcast.emit).not.toHaveBeenCalledWith('selection-changed', expect.anything())
   })
 
+  it('sends exact bases, suppresses reconciliation echoes and keeps foreign ranges out', async () => {
+    const { deps, storeHandler, message } = harness()
+    const baseKeys = ['h:2:REVERSE', 'h:1:REVERSE']
+    const items = baseKeys.map(key => ({ kind: 'base', key }))
+    const next = { selection: { items } }
+    deps.broadcast.emit.mockClear()
+    storeHandler(next, { selection: selection('s') })
+    expect(deps.broadcast.emit).toHaveBeenCalledWith('selection-changed', { baseKeys })
+    deps.broadcast.emit.mockClear()
+    storeHandler(next, { selection: { items: [...items] } })
+    expect(deps.broadcast.emit).not.toHaveBeenCalledWith('selection-changed', expect.anything())
+    deps.store.setState = vi.fn()
+    deps.broadcast.isSameDoc.mockReturnValueOnce(false)
+    await message({ type: 'selection-changed', baseKeys })
+    expect(deps.store.setState).not.toHaveBeenCalled()
+    await message({ type: 'selection-changed', baseKeys })
+    expect(deps.store.setState).toHaveBeenCalledWith({ selection: expect.objectContaining({ items }) })
+    expect(deps.selectionManager.setMultiHighlight).not.toHaveBeenCalled()
+  })
+
   it('still broadcasts a different positive selection', () => {
     const { deps, storeHandler } = harness()
     deps.broadcast.emit.mockClear()

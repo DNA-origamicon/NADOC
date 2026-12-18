@@ -299,7 +299,15 @@
 
 .sheet-group-input:focus { cursor: text; }
 
+#spreadsheet-tbody td[data-col="sequence"] > .sheet-seq {
+  display: block;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
 .sheet-seq {
+  user-select: text;
+  cursor: text;
   color: #e6edf3;
   letter-spacing: 0.02em;
 }
@@ -329,6 +337,12 @@
   border-radius: 2px;
   background: #f2cc60;
   color: #111820;
+}
+
+/* The native range takes over from the previous 3D selection during a drag. */
+.sheet-text-selection .sheet-seq-selected-base {
+  background: transparent;
+  color: inherit;
 }
 
 .sheet-seq-none {

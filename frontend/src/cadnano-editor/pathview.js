@@ -1,3 +1,4 @@
+import { baseHighlight, drawBaseHighlight } from './pathview/base_highlight.js'
 import { scaffoldClosures } from '../design/scaffold_closures.js'
 import { drawStrandLoops } from './strand_loop_glyph.js'
 import { createCanvasLayerCache } from './pathview/canvas_layer_cache.js'
@@ -408,6 +409,7 @@ export function initPathview(canvasEl, containerEl, {
   //   line:{helix_id}_{lo}_{hi}_{direction}   — domain body segment
   //   end:{helix_id}_{bp}_{direction}          — individual 5′ or 3′ end cap
   //   xo:{helix_id}_{index}_{strand}           — crossover arc (keyed on half_a)
+  let _baseHighlight = null
   let _selectedElements = new Set()
   let _featureLoopMarks = []
 
@@ -2333,6 +2335,16 @@ export function initPathview(canvasEl, containerEl, {
         }
       }
 
+      const selectedTail = _baseHighlight?.extensions.get(ext.id)
+      if (selectedTail && ext.sequence) {
+        ctx.fillStyle = CLR_SEL_RING
+        for (const k of selectedTail) {
+          const t = (k + 1) / (ext.sequence.length + 1)
+          ctx.beginPath()
+          ctx.arc(ax + t * (fx - ax), ay + t * (fy - ay), lineW, 0, Math.PI * 2)
+          ctx.fill()
+        }
+      }
       // ── Sequence — interpolated along arm, gated on sequence view tool ──────
       if (_viewTools.sequences && ext.sequence && BP_W * _zoom >= 6) {
         const seq      = ext.sequence.toUpperCase()
@@ -2346,7 +2358,7 @@ export function initPathview(canvasEl, containerEl, {
           const t  = (i + 1) / (n + 1)
           const bx = ax + t * (fx - ax)
           const by = ay + t * (fy - ay)
-          ctx.fillText(seq[i], bx, by)
+          ctx.fillText(ext.end === 'five_prime' ? seq[n - 1 - i] : seq[i], bx, by)
         }
       }
 
@@ -2573,7 +2585,11 @@ export function initPathview(canvasEl, containerEl, {
         ctx.lineWidth   = baseThick * 0.7
         ctx.lineCap     = 'butt'
         ctx.shadowBlur  = 0
+        const normalTick = ctx.strokeStyle
         for (let i = 1; i <= n; i++) {
+          const selected = _baseHighlight?.tickSelected(xo, i - 1)
+          ctx.strokeStyle = selected ? CLR_SEL_RING : normalTick
+          ctx.lineWidth = baseThick * (selected ? 1.6 : 0.7)
           const t  = i / (n + 1)
           const mt = 1 - t
           // P(t) = (1-t)²P0 + 2t(1-t)P1 + t²P2; P0.x=P2.x=x so bx simplifies
@@ -2694,7 +2710,11 @@ export function initPathview(canvasEl, containerEl, {
         ctx.lineWidth   = baseThick * 0.7
         ctx.lineCap     = 'butt'
         ctx.shadowBlur  = 0
+        const normalTick = ctx.strokeStyle
         for (let i = 1; i <= n; i++) {
+          const selected = _baseHighlight?.tickSelected(fl, i - 1)
+          ctx.strokeStyle = selected ? CLR_SEL_RING : normalTick
+          ctx.lineWidth = baseThick * (selected ? 1.6 : 0.7)
           const t  = i / (n + 1)
           const mt = 1 - t
           const bx = mt * mt * xA + 2 * mt * t * ctrlX + t * t * xB
@@ -4155,6 +4175,7 @@ export function initPathview(canvasEl, containerEl, {
     _drawCrossoverArcs()
     _drawQuadruplexHatching()
     _drawSequences()
+    drawBaseHighlight(ctx, _baseHighlight, _rowMap, _bpToX, _zoom)
     _drawLoopSkips()
     if (_viewTools.loopSkips !== false) drawStrandLoops(ctx, _design, _rowMap, _bpCenterX, CELL_H, _zoom, _viewTools.referenceGeometry !== false)
     _drawOverhangNames()
@@ -4347,6 +4368,7 @@ export function initPathview(canvasEl, containerEl, {
     // that position, the crossover takes priority (its lattice position has no
     // alternative access point; the end-cap can be resized from the other end).
     if (_activeTool === 'select') {
+      _baseHighlight = null
       const hit = _hitTest(e.offsetX, e.offsetY, _selectFilter)
       if (DBG) console.group(`[PDOWN] select  bp=${_xToBp(wx)}  wx=${wx.toFixed(1)}  wy=${wy.toFixed(1)}  zoom=${_zoom.toFixed(3)}`)
       if (DBG) console.log('hitTest result:', hit ? `elementType=${hit.elementType} strand=${hit.strand.id.slice(0,12)} strandType=${hit.strand.strand_type} bp=${_xToBp(wx)}` : 'null')
@@ -5327,12 +5349,21 @@ export function initPathview(canvasEl, containerEl, {
      *  Translates strand IDs to all element keys for those strands' domains and arcs.
      *  Does NOT emit onSelectionChange — caller responsible for loop prevention. */
     setFeatureHighlightKeys(keys, loopMarks = []) {
+      _baseHighlight = null
       _selectedElements = new Set(keys)
       _featureLoopMarks = loopMarks
       _scheduleDraw()
     },
 
+    setBaseSelection(keys) {
+      _selectedElements = new Set()
+      _featureLoopMarks = []
+      _baseHighlight = baseHighlight(_design, keys)
+      _scheduleDraw()
+    },
+
     setSelection(strandIds) {
+      _baseHighlight = null
       _selectedElements = new Set()
       if (!strandIds?.length || !_design) { _draw(); return }
       _ensureSelectionOwnerIndex()
@@ -5406,6 +5437,7 @@ export function initPathview(canvasEl, containerEl, {
         }
       }
       _design = design
+      _baseHighlight = null
       _closures = scaffoldClosures(design)
       _selectedElements = new Set()   // clear selection on design change
       _featureLoopMarks = []

@@ -17,7 +17,7 @@ const idCell = id => [...document.querySelectorAll('#spreadsheet-tbody tr')]
   .find(td => td?.title === id)
 
 let report
-let sheet
+let sheet, onSelectBases, onSelectStrand
 beforeEach(() => {
   localStorage.clear()
   mountIds({
@@ -26,7 +26,9 @@ beforeEach(() => {
     'spreadsheet-col-toggles': 'div', 'sheet-edge': 'div', 'sheet-toggle': 'button',
   })
   report = null
-  sheet = initStrandsSpreadsheet({ getHairpinDimerReport: () => report })
+  onSelectBases = vi.fn()
+  onSelectStrand = vi.fn()
+  sheet = initStrandsSpreadsheet({ onSelectBases, onSelectStrand, getHairpinDimerReport: () => report })
   sheet.toggle()
   sheet.update(makeDesign())
 })
@@ -130,4 +132,23 @@ it('lets the nested chevron close the spreadsheet without starting a resize', ()
   edge.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }))
   expect(edge.setPointerCapture).toHaveBeenCalledOnce()
   edge.dispatchEvent(new Event('lostpointercapture'))
+})
+
+it('uses the native range without triggering the row click in cadnano', () => {
+  const { design, strand } = junctionFixture()
+  strand.sequence = null
+  design.crossovers = []
+  sheet.update(design)
+  const span = document.querySelector('[data-col=sequence] .sheet-seq')
+  expect(span.textContent).toBe('NNNNNN')
+  const selection = document.getSelection()
+  selection.setBaseAndExtent(span.firstChild, 2, span.lastChild, 2)
+  document.dispatchEvent(new Event('selectionchange'))
+  span.click()
+  expect(onSelectBases).toHaveBeenCalledExactlyOnceWith(['a:2:FORWARD', 'b:2:REVERSE', 'b:1:REVERSE'])
+  expect(onSelectStrand).not.toHaveBeenCalled()
+  expect(selection.toString()).toBe('NNN')
+  selection.removeAllRanges()
+  span.click()
+  expect(onSelectStrand).toHaveBeenCalledWith('s')
 })

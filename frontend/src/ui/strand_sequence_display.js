@@ -43,17 +43,24 @@ function liveBinderSequence(strand, design) {
   return any ? chunks.join('') : null
 }
 
-function extensionText(ext) {
+function extensionRun(ext, domain) {
   const seq = (ext.sequence ?? '').toUpperCase()
   const mod = (ext.modification ?? '').toUpperCase()
-  return `[${seq}${mod || !seq ? '/' + mod : ''}]`
+  const text = `[${seq}${mod || !seq ? '/' + mod : ''}]`
+  // Brackets and modification labels occupy text positions but have no bases.
+  const keys = Array(text.length).fill(null)
+  if (ext.id && domain) for (let i = 0; i < seq.length; i++) {
+    keys[i + 1] = baseKey({ helix_id: `__ext_${ext.id}`, direction: domain.direction,
+      bp_index: ext.end === 'five_prime' ? seq.length - 1 - i : i })
+  }
+  return { text, keys }
 }
 
 /** Text and base identities share one projection, so arcs and selection never
  * change copied/searchable sequence or shift the downstream base highlights.
  * Terminal overhang columns and terminal extension notation retain their roles.
  */
-export function strandSequenceDisplay(strand, design, selectedKeys = new Set(), index = junctionIndex(design)) {
+export function strandSequenceDisplay(strand, design, selectedKeys = new Set(), index = junctionIndex(design), { showUnassigned = false } = {}) {
   const domains = strand.domains ?? []
   const junctions = strandJunctions(strand, index)
   const internal = domains.map(d => domainJunctions(d, index))
@@ -67,11 +74,13 @@ export function strandSequenceDisplay(strand, design, selectedKeys = new Set(), 
     if (junction?.extra_bases) runs.push({ text: junction.extra_bases, junctionId: junction.id,
       keys: [...junction.extra_bases].map((_, k) => xbKey(junction.id, k)) })
   }
-  if (ext5) runs.push({ text: extensionText(ext5), keys: [] })
+  if (ext5) runs.push(extensionRun(ext5, domains[0]))
   let offset = 0
   domains.forEach((d, i) => {
     const keys = domainKeys(d, design)
-    const text = seq ? seq.slice(offset, offset + keys.length) : (hasInsert || selectedKeys.size ? 'N'.repeat(keys.length) : '')
+    const assigned = seq?.slice(offset, offset + keys.length) ?? ''
+    const text = showUnassigned ? assigned.padEnd(keys.length, 'N')
+      : !seq && (hasInsert || selectedKeys.size) ? 'N'.repeat(keys.length) : assigned
     offset += keys.length
     const terminalOverhang = d.overhang_id != null && (i === 0 || i === domains.length - 1)
     if (!terminalOverhang) {
@@ -87,11 +96,35 @@ export function strandSequenceDisplay(strand, design, selectedKeys = new Set(), 
     }
     insert(junctions[i])
   })
-  if (ext3) runs.push({ text: extensionText(ext3), keys: [] })
+  if (ext3) runs.push(extensionRun(ext3, domains.at(-1)))
   return { text: runs.map(r => r.text).join(''), runs }
 }
 
+// Search and selection marks split text nodes. Keep the identity map on the
+// stable container and measure offsets in its visible sequence text.
+const renderedRuns = new WeakMap()
+export function sequenceRangeKeys(container, range) {
+  const runs = renderedRuns.get(container)
+  if (!runs) return []
+  const prefix = range.cloneRange()
+  prefix.selectNodeContents(container)
+  prefix.setEnd(range.startContainer, range.startOffset)
+  let start = prefix.toString().length
+  let end = start + range.toString().length
+  const keys = []
+  for (const run of runs) {
+    if (end <= 0) break
+    for (let i = Math.max(0, start); i < Math.min(end, run.text.length); i++) {
+      if (run.keys[i]) keys.push(run.keys[i])
+    }
+    start -= run.text.length
+    end -= run.text.length
+  }
+  return keys
+}
+
 export function renderStrandSequence(container, display, selectedKeys = new Set()) {
+  renderedRuns.set(container, display.runs)
   for (const run of display.runs) {
     let parent = container
     if (run.junctionId != null) {

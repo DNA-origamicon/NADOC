@@ -1,3 +1,4 @@
+import { wireSequenceRange } from '../ui/spreadsheet_sequence_range.js'
 import { initSpreadsheetPanel } from '../ui/spreadsheet_panel.js'
 import { createSequenceDraftGuard } from '../ui/sequence_draft_guard.js'
 import { junctionIndex } from '../design/strand_junctions.js'
@@ -102,7 +103,7 @@ function _removeCtxMenu() {
  * @param {function} opts.onSelectStrand  — (strandId) => void; select strand in pathview
  * @param {function} opts.onSelectionChange — (strandIds) => void; broadcast selection
  */
-export function initStrandsSpreadsheet({ onSelectStrand, onSelectionChange, onEditSequence = null, getHairpinDimerReport = () => null } = {}) {
+export function initStrandsSpreadsheet({ onSelectStrand, onSelectBases, onEditSequence = null, getHairpinDimerReport = () => null } = {}) {
   const panel       = document.getElementById('spreadsheet-panel')
   const body        = document.getElementById('spreadsheet-body')
   const theadRow    = document.getElementById('spreadsheet-thead-row')
@@ -127,6 +128,16 @@ export function initStrandsSpreadsheet({ onSelectStrand, onSelectionChange, onEd
   let _renderedSelectedBases = new Map()
   let _design = null
   let _visibleStrands = []
+  const selectText = wireSequenceRange(tbody, () => _design, keys => {
+    if (!keys.length || !onSelectBases) return
+    if (tbody.classList.contains('sheet-text-selection') && keys.length === _selectionRefs.length
+        && keys.every((key, i) => key === _selectionRefs[i].key)) return
+    _selectionRefs = keys.map(key => ({ kind: 'base', key }))
+    _selectedStrandIds.clear()
+    tbody.classList.add('sheet-text-selection')
+    _applyHighlights()
+    onSelectBases(keys)
+  })
   const hairpinDimerIndex = createHairpinDimerIndexCache()
 
   // ── Persistent column visibility ──────────────────────────────────
@@ -194,6 +205,7 @@ export function initStrandsSpreadsheet({ onSelectStrand, onSelectionChange, onEd
   function _rebuildTableContents(changedIds = null, selectedBases = null) {
     if (!sheetPanel.isOpen) return
     selectedBases ??= selectedSequenceKeys(_design, _selectionRefs)
+    tbody.classList.remove('sheet-text-selection')
     _renderedSelectedBases = selectedBases
     if (!changedIds) _rebuildHeader()
 
@@ -228,7 +240,7 @@ export function initStrandsSpreadsheet({ onSelectStrand, onSelectionChange, onEd
 
       // Left-click → select strand in pathview
       tr.addEventListener('click', e => {
-        if (e.target.tagName === 'INPUT') return
+        if (e.target.closest('input, button') || selectText(tr)) return
         onSelectStrand?.(strand.id)
       })
 
@@ -274,7 +286,7 @@ export function initStrandsSpreadsheet({ onSelectStrand, onSelectionChange, onEd
             break
           }
           case 'sequence': {
-            const display = strandSequenceDisplay(strand, design, selectedBases.get(strand.id), index)
+            const display = strandSequenceDisplay(strand, design, selectedBases.get(strand.id), index, { showUnassigned: true })
             const displaySeq = display.text
             if (displaySeq) {
               const span = document.createElement('span')
@@ -576,6 +588,7 @@ export function initStrandsSpreadsheet({ onSelectStrand, onSelectionChange, onEd
 
     /** Set which strand IDs are highlighted (from pathview selection). */
     setSelectedStrands(strandIds, refs = []) {
+      tbody.classList.remove('sheet-text-selection')
       const sectionsChanged = _selectionRefs.length || refs.length
       _selectionRefs = refs
       const activeName = document.activeElement?.matches?.('[data-strand-name-input="true"]')
@@ -594,8 +607,9 @@ export function initStrandsSpreadsheet({ onSelectStrand, onSelectionChange, onEd
       }
       _applyHighlights()
       // Scroll the first selected row into view
-      if (strandIds.length > 0) {
-        const row = [...tbody.children].find(row => _selectedStrandIds.has(row.dataset.strandId))
+      if (strandIds.length > 0 || refs.length) {
+        const row = [...tbody.children].find(row => _selectedStrandIds.has(row.dataset.strandId)
+          || _renderedSelectedBases.has(row.dataset.strandId))
         row?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
       }
     },

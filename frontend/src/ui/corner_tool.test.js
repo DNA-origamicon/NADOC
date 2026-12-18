@@ -3,6 +3,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { createMockStore } from '../test-helpers/mock_store.js'
 import { createSelectionController } from '../scene/selection_controller.js'
 import { initCornerTool } from './corner_tool.js'
+import { createAssetSaveCoordination } from '../api/asset_save_coordination.js'
 
 let tool
 afterEach(() => { tool?.dispose(); vi.useRealTimers(); document.body.replaceChildren() })
@@ -120,16 +121,41 @@ it('invalidates the completed result when a parameter changes and applies only i
     { cluster_id: 'c', position_bp: 84, angle_deg: 75, direction_deg: 0 }, 'replacement', expect.objectContaining({ onProgress: expect.any(Function) }))
 })
 
+it('clears save and preview progress when ready to pick a cluster with no saves in flight', async () => {
+  const saves = createAssetSaveCoordination()
+  let displayed
+  const d = setup({ holdSaves: saves.hold, beginPreview: () => ({
+    ready: new Promise(resolve => { displayed = resolve }), release: vi.fn(async () => {}),
+  }) })
+  tool.open()
+  const status = document.querySelector('#corner-panel [role=status]')
+  await vi.advanceTimersByTimeAsync(0)
+  expect(status.textContent).toContain('Preparing cylinder preview')
+  displayed(true)
+  await vi.advanceTimersByTimeAsync(0)
+  expect(d.store.getState().selection.level).toBe('cluster')
+  expect(status.textContent).toContain('Click a cluster')
+  expect(document.querySelector('#corner-panel progress').hidden).toBe(true)
+  expect(document.querySelector('#corner-panel fieldset').disabled).toBe(true)
+  chooseRouted()
+  d.selection.replace([{ kind: 'cluster', id: 'c' }])
+  await Promise.resolve()
+  expect(document.querySelector('#corner-panel fieldset').disabled).toBe(false)
+  expect(status.textContent).not.toContain('Click a cluster')
+})
 it('drains an in-flight save before capturing the source and releases the save hold on close', async () => {
   let saved
   const release = vi.fn()
   const holdSaves = vi.fn(() => ({ ready: new Promise(resolve => { saved = resolve }), release }))
   const d = setup({ holdSaves })
   document.getElementById('menu-tools-corner').click()
+  const status = document.querySelector('#corner-panel [role=status]')
+  expect(status.textContent).toContain('Waiting for the current save')
   expect(d.requests).toHaveLength(0)
   // The acknowledgement can replace the frontend model while the hold drains.
   d.store.setState({ currentDesign: { ...d.store.getState().currentDesign } })
   saved(); await Promise.resolve()
+  expect(status.textContent).toContain('Click a cluster')
   chooseRouted()
   expect(d.store.getState().selection.level).toBe('cluster')
   d.selection.replace([{ kind: 'cluster', id: 'c' }])

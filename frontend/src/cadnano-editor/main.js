@@ -2003,6 +2003,11 @@ const _zoomScope = initZoomScope(pathCanvas, pathview)
 
 // ── Strands spreadsheet ─────────────────────────────────────────────────────
 _spreadsheet = initStrandsSpreadsheet({
+  onSelectBases: baseKeys => {
+    _lastSelectedStrandIds = []
+    pathview.setBaseSelection(baseKeys)
+    nadocBroadcast.emit('selection-changed', { baseKeys })
+  },
   onSelectStrand: (strandId) => {
     pathview.setSelection([strandId])
     _spreadsheet.setSelectedStrands([strandId])
@@ -2122,6 +2127,12 @@ nadocBroadcast.onMessage(async (data) => {
   }
   if (type === 'selection-changed') {
     if (!nadocBroadcast.isSameDoc(data)) return   // doc-scoped
+    if (data.baseKeys?.length) {
+      _lastSelectedStrandIds = []
+      pathview.setBaseSelection(data.baseKeys)
+      _spreadsheet?.setSelectedStrands([], data.baseKeys.map(key => ({ kind: 'base', key })))
+      return
+    }
     // Only positive selections sync cross-window; each window manages its own deselection.
     if (!strandIds?.length) return
     _syncingFromBroadcast = true
