@@ -698,7 +698,7 @@ export function initBraceTool({
       (d.feature_log_cursor !== -1 && d.feature_log_cursor != null) ||
       d.feature_log_sub_cursor != null
     ) {
-      showToast('Open a part at its latest history position to create a brace.')
+      showToast('Open a part at its latest history position to create a brace.', { severity: 'warning' })
       return
     }
     const version = ++epoch

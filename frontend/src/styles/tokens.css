@@ -147,7 +147,7 @@
   --z-modal:         500;
   --z-context-menu:  600;
   --z-tooltip:       700;
-  --z-toast:         800;
+  --z-toast:         100000;  /* Above legacy fixed overlays, including Overhangs Manager. */
   --z-debug:         900;
 
   /* ── Motion ──────────────────────────────────────────────────────── */

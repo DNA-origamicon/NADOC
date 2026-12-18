@@ -1,8 +1,7 @@
 /**
  * Development probe for atomistic reload loops.
  *
- * The persistent toast is a reusable DOM node, so watching only node insertion
- * misses later transitions back to "Loading atomistic model…".  This observer
+ * The progress slot can change between loading and other operations. The observer
  * rescans after text and child mutations and records each non-loading → loading
  * transition.  Consumers can attach rendered-position snapshots to each ping.
  */

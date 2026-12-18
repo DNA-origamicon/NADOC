@@ -25,6 +25,7 @@ import { nadocBroadcast } from '../shared/broadcast.js'
  * @returns {{ recoverAfterRestart: (health: object) => Promise<void> }}
  */
 export function initConnectionMonitor({
+  onRestart,
   api,
   store,
   assemblyRenderer,
@@ -80,6 +81,7 @@ export function initConnectionMonitor({
       if (_restartHandling) return
       _restartHandling = true
       try {
+        onRestart?.()
         await recoverAfterRestart(evt.health)
         setSyncStatus('green', 'synced')
       } catch (err) {

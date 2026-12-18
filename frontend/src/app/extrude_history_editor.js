@@ -70,7 +70,7 @@ export function createExtrudeHistoryEditor({ store, api, slicePlane, panel, getC
       await seek(s, s.cursor, s.subCursor)
       retire(s, true)
       return true
-    } catch (error) { showToast(error.message, 6000); retire(s); return false }
+    } catch (error) { showToast(error.message, { severity: 'error' }); retire(s); return false }
   }
   async function apply(values) {
     const s = session
@@ -93,7 +93,7 @@ export function createExtrudeHistoryEditor({ store, api, slicePlane, panel, getC
       s.context = api.captureFeatureEditContext()
       try {
         if (s.cursor !== -1 || s.subCursor != null) await seek(s, s.cursor, s.subCursor)
-      } catch (error) { showToast(`Extrude applied, but the previous history position could not be restored: ${error.message}`, 6000) }
+      } catch (error) { showToast(`Extrude applied, but the previous history position could not be restored: ${error.message}`, { severity: 'error' }) }
       retire(s, true)
       return result
     } catch (error) {
@@ -103,7 +103,7 @@ export function createExtrudeHistoryEditor({ store, api, slicePlane, panel, getC
         try { await seek(s, s.index); showPicker(s, params) }
         catch { retire(s) }
       } else retire(s)
-      showToast(error.message, 6000)
+      showToast(error.message, { severity: 'error' })
       throw error
     } finally { s.busy = false }
   }
@@ -153,7 +153,7 @@ export function createExtrudeHistoryEditor({ store, api, slicePlane, panel, getC
       return true
     } catch (error) {
       if (current(s)) { try { await seek(s, s.cursor, s.subCursor) } catch {} }
-      retire(s, true); showToast(`Extrude history unavailable: ${error.message}`, 6000)
+      retire(s, true); showToast(`Extrude history unavailable: ${error.message}`, { severity: 'error' })
       return false
     }
   }

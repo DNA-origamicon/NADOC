@@ -29,7 +29,7 @@ export function createFeatureLogContextMenu({ store, api }) {
         : store.getState().currentDesign === source && !store.getState().assemblyActive)
     const run = action => async () => {
       if (!current()) return
-      try { await action() } catch (error) { showPersistentToast(error.message) }
+      try { await action() } catch (error) { showPersistentToast(error.message, { severity: 'error' }) }
     }
     const open = (x, y) => {
       close()

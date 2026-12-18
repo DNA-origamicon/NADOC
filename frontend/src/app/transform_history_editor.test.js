@@ -190,7 +190,7 @@ it('refused preparation removes progress, reports the error and permits a fresh 
   f.previewAPI.prepare.mockRejectedValueOnce(Object.assign(new Error('Historical endpoint is missing'), { status: 422 }))
   expect(await f.open()).toBe(false)
   expect(progress()).toBeNull(); expect(f.editor.active()).toBe(false)
-  expect(f.showToast).toHaveBeenCalledWith(expect.stringContaining('Historical endpoint is missing'), 6000)
+  expect(f.showToast).toHaveBeenCalledWith(expect.stringContaining('Historical endpoint is missing'), { severity: 'error' })
   expect(f.api.syncDesignResponse).not.toHaveBeenCalled(); expect(await f.open()).toBe(true)
 })
 it('shows cancellable rebuilding while Apply is held and retains it when commit cannot be cancelled', async () => {

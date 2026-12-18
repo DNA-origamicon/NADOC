@@ -293,7 +293,7 @@ export function initOverhangSequencesPanel({ store, selectionManager, api, overh
             rcOfPartner: (targetId, sourceId) => overhangRcOfPartner(store.getState().currentDesign, targetId, sourceId),
           })
         } catch (err) {
-          showToast(err?.message ?? String(err))
+          showToast(err?.message ?? String(err), { severity: 'error' })
         } finally {
           genBtn.disabled = false
         }

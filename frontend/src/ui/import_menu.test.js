@@ -21,7 +21,7 @@ vi.mock('./toast.js', () => ({
 vi.mock('./import_pdb_modal.js', () => ({ openImportPdbModal: vi.fn() }))
 vi.mock('./file_browser.js', () => ({ openFileBrowser: vi.fn() }))
 // Group-omission tests accept the new options step; its UI is covered separately.
-vi.mock('./import_origami_options.js', () => ({ chooseOrigamiImportOptions: vi.fn(async () => ({ relaxOrigami: false })), importRelaxationMessage: () => null }))
+vi.mock('./import_origami_options.js', () => ({ chooseOrigamiImportOptions: vi.fn(async () => ({ relaxOrigami: false })), showRelaxation: vi.fn(), showReconstruction: vi.fn() }))
 
 import { showToast } from './toast.js'
 import { openImportPdbModal } from './import_pdb_modal.js'
@@ -155,7 +155,7 @@ describe('runPdbImport', () => {
     expect(deps.resetForNewDesign).toHaveBeenCalledTimes(1)
     expect(deps.api.syncDesignResponse).toHaveBeenCalledWith(json)
     expect(deps.hideWelcome).toHaveBeenCalled()
-    expect(showToast).toHaveBeenCalledWith('watch out', 5000)
+    expect(showToast).toHaveBeenCalledWith('watch out', { severity: 'warning' })
     expect(showToast).toHaveBeenCalledWith('Imported DNA design', 4000)
   })
 
@@ -221,7 +221,7 @@ describe.each([
     deps.api[importMethod].mockResolvedValue({ design: imported, import_warnings: [warning] })
     openFileBrowser.mockResolvedValue(null)
     await run()
-    expect(showToast).toHaveBeenCalledWith(warning, 5000)
+    expect(showToast).toHaveBeenCalledWith(warning, { severity: 'warning' })
     expect(showToast.mock.invocationCallOrder[0]).toBeLessThan(openFileBrowser.mock.invocationCallOrder[0])
     expect(deps.api.saveDesignAs).not.toHaveBeenCalled()
   })

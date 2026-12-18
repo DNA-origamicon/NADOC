@@ -80,10 +80,13 @@ Editor's single real subscriber: `cadnano-editor/main.js:2302` — `design-chang
 `editor-announce`. 3D side subscribes at `frontend/src/main.js:7738`.
 (`ligation_debug.js:353` also listens, log-only.)
 
-**Opened from the 3D app at two sites, with different semantics:**
-- `main.js:4223` `btn-open-editor` → `window.open('/cadnano-editor.html'+qs, 'nadoc-editor-'+docId)`
-  — *named* window, so re-clicking focuses the existing editor for that doc.
-- `main.js:7875` "Open New Editor ↗" → window name `'nadoc-editor-'+Date.now()` — always a fresh tab.
+**Opened from the 3D app** through `shared/editor_session.js`. Both the
+`btn-open-editor` button and the dropdown's Open New Editor pass a document ID
+and a parent session token. `cadnano-editor/start.js` checks that session before
+loading the editor. A viewport reset, part replacement, page exit or backend
+restart retires attached tabs to `public/cadnano-closed.html`. Desktop windows
+without an opener use the parent’s Web Lock. Standalone URLs without a parent
+token retain independent startup and recovery.
 
 ## Doc scoping (`shared/doc_id.js`)
 

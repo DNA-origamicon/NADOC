@@ -1,3 +1,4 @@
+import { showToast } from './toast.js'
 /**
  * Domain Designer panel — listing + annotations + cross-refs.
  *
@@ -785,7 +786,7 @@ export function initDomainDesignerPanel(rootEl, { store, api, pathview }) {
           if (result === null || result === undefined) {
             // 422 surface — revert.
             boundCb.checked = !ev.target.checked
-            _showBindingToast('Could not change binding lock state.')
+            showToast('Could not change binding lock state.', { severity: 'error' })
           }
         } catch (err) {
           _debugBind('patch threw', err)
@@ -951,7 +952,7 @@ export function initDomainDesignerPanel(rootEl, { store, api, pathview }) {
           target_joint_id: joint,
         })
         if (result === null || result === undefined) {
-          _showBindingToast('Could not create binding (server rejected).')
+          showToast('Could not create binding (server rejected).', { severity: 'error' })
         } else {
           form.remove()
         }
@@ -970,22 +971,6 @@ export function initDomainDesignerPanel(rootEl, { store, api, pathview }) {
 
     crossEl.appendChild(form)
   }
-
-  function _showBindingToast(message) {
-    // Inline toast — domain designer is already a modal popup, so a simple
-    // ephemeral message at the cross-refs panel is sufficient. The standard
-    // app-level toast helper isn't imported here to keep this module self-
-    // contained for the panel.
-    const toast = document.createElement('div')
-    toast.textContent = message
-    toast.style.cssText =
-      'position:fixed;bottom:60px;right:20px;padding:8px 12px;'
-      + 'background:#f85149;color:#fff;border-radius:3px;font-size:11px;'
-      + 'z-index:99999;box-shadow:0 2px 8px rgba(0,0,0,0.5)'
-    document.body.appendChild(toast)
-    setTimeout(() => toast.remove(), 3500)
-  }
-
 
   // ── Pathview + Preview wiring ────────────────────────────────────────────
 

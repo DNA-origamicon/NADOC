@@ -2199,7 +2199,7 @@ async function main() {
 
     // Atomistic representation has no 2D-unfold layout — block entering and explain.
     if (!unfoldView.isActive() && store.getState().atomisticMode !== 'off') {
-      showToast('Unfold view is not available in atomistic representation — exit atomistic first')
+      showToast('Unfold view is not available in atomistic representation — exit atomistic first', { severity: 'warning' })
       return
     }
 
@@ -2218,7 +2218,7 @@ async function main() {
       }) ?? false
       const { deformVisuActive } = store.getState()
       if ((hasDeformations || hasEffectiveTransform) && deformVisuActive) {
-        showToast('Deformations are active — turn off Deformed View in the View menu, then unfold')
+        showToast('Deformations are active — turn off Deformed View in the View menu, then unfold', { severity: 'warning' })
         return
       }
     }
@@ -2251,7 +2251,7 @@ async function main() {
   async function _toggleDeformView({ animate = true } = {}) {
     if (isDeformActive()) return
     if (unfoldView.isActive()) {
-      showToast('Exit unfold view (U) before toggling deformed view')
+      showToast('Exit unfold view (U) before toggling deformed view', { severity: 'warning' })
       return
     }
     const { currentDesign } = store.getState()
@@ -2537,7 +2537,7 @@ async function main() {
     const { currentDesign, currentPlane, deformVisuActive } = store.getState()
     if (!currentDesign || !currentPlane) return
     if (deformVisuActive && currentDesign.deformations?.length) {
-      showToast('Slice plane is only available on the undeformed model — turn off Deformed View in the View menu first')
+      showToast('Slice plane is only available on the undeformed model — turn off Deformed View in the View menu first', { severity: 'warning' })
       return
     }
     const offset = bundleMidOffset(currentDesign, currentPlane)
@@ -3680,7 +3680,7 @@ async function main() {
     const { currentDesign, activeClusterId } = store.getState()
     const clusterCount = currentDesign?.cluster_transforms?.length ?? 0
     if (clusterCount > 1 && !activeClusterId) {
-      showToast('Select a cluster in the Cluster panel before bending or twisting.')
+      showToast('Select a cluster in the Cluster panel before bending or twisting.', { severity: 'warning' })
       return false
     }
     return true
@@ -3807,13 +3807,7 @@ async function main() {
   document.getElementById('menu-view-unfold')?.addEventListener('click', _toggleUnfold)
 
 
-  document.getElementById('btn-open-editor')?.addEventListener('click', () => {
-    // Editor must edit the SAME backend document as this 3D tab → carry our doc id.
-    // In a part-editor tab this is the part's OWN isolated doc, so each open part
-    // gets a distinct editor window (name `nadoc-editor-<doc>`) — no collision.
-    const qs = getDocId() ? `?doc=${encodeURIComponent(getDocId())}` : ''
-    window.open(`/cadnano-editor.html${qs}`, 'nadoc-editor' + (getDocId() ? '-' + getDocId() : ''))
-  })
+  document.getElementById('btn-open-editor')?.addEventListener('click', () => _crossTabSync?.editorHost.open())
 
   document.getElementById('menu-view-deform')?.addEventListener('click', _toggleDeformView)
 
@@ -4518,7 +4512,7 @@ async function main() {
       onSelect: (conn) => showToast(conn
         ? 'Connector selected — click the belt path to place it (or click it again to deselect).'
         : 'Connector deselected — pick a connector.'),
-      onNeedConnector: () => showToast('Select a connector first, then click the belt path.'),
+      onNeedConnector: () => showToast('Select a connector first, then click the belt path.', { severity: 'warning' }),
       onAttach: async (payload) => {
         const res = await api.createBeltRider(payload)
         if (res === null) showToast(`Attach failed: ${store.getState().lastError?.message ?? ''}`, { severity: 'error' })
@@ -5090,6 +5084,7 @@ async function main() {
   // the shim body runs only post-boot (on a real restart event), so the lazy
   // `_lifecycleSync?.` reference is safe.
   initConnectionMonitor({
+    onRestart: () => _crossTabSync?.editorHost.end(),
     api,
     store,
     assemblyRenderer,
@@ -6537,13 +6532,13 @@ async function main() {
             : 'the settings page is available; ordered plane placement is still unresolved'
           showToast(`VR ${label}: target recognized; ${remaining}.`)
         } else if (result.reason === 'unsupported_selection') {
-          showToast(`VR ${label}: this target has no exact tool contract and was not widened.`)
+          showToast(`VR ${label}: this target has no exact tool contract and was not widened.`, { severity: 'warning' })
         } else if (result.reason === 'stale_target' ||
             result.reason === 'target_changed_preview_required') {
-          showToast(`VR ${label}: the target changed; select it again and restart Preview.`)
+          showToast(`VR ${label}: the target changed; select it again and restart Preview.`, { severity: 'warning' })
         } else if (result.reason === 'waiting_selection' ||
             result.reason === 'selection_required') {
-          showToast(`VR ${label}: select a canonical target first.`)
+          showToast(`VR ${label}: select a canonical target first.`, { severity: 'warning' })
         } else if (result.effect?.type === 'preview_requested') {
           if (result.effect.tool === 'move_rotate') {
             const previewStart = result.effect.selectedRef.kind === 'cluster'
@@ -6567,7 +6562,7 @@ async function main() {
           }
         } else if (result.effect?.type === 'commit_requested') {
           if (result.effect.tool !== 'move_rotate') {
-            showToast(`VR ${label}: confirm is staged; its mutation executor is not attached yet.`)
+            showToast(`VR ${label}: confirm is staged; its mutation executor is not attached yet.`, { severity: 'warning' })
           } else {
             _sendVRToolExecution(event, 'pending', 'committing').catch(() => {})
             const adapter = result.effect.selectedRef.kind === 'cluster'

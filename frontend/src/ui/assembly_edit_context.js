@@ -210,7 +210,7 @@ export function initAssemblyEditContext({ api, store, scene, camera, controls, s
       const assemblyDoc = getDocId() ?? '__default__'
       history.replaceState({}, '', `/?doc=${encodeURIComponent(assemblyDoc)}`)
       showToast('The previous part-editing session expired. Any retained draft can be opened separately.', {
-        duration: 12000,
+        severity: 'warning',
         action: { label: 'Open draft', onClick: () => navigate(`/?doc=${encodeURIComponent(retainedDraft)}&edit-context=1&assembly-doc=${encodeURIComponent(assemblyDoc)}&recover-draft=1`) },
       })
     }

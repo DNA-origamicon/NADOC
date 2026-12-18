@@ -1823,7 +1823,7 @@ export function initMdJobsPanel({ submodel = null, mdDisplayController = null, g
           ? null
           : residentModeFromRecommendation(rec.gpu_resident) === 'on',
       }),
-      notify: (msg, kind) => showToast(msg, kind === 'error' ? 'error' : 'info'),
+      notify: (msg, kind) => showToast(msg, kind),
     })
   }
 
@@ -4462,7 +4462,7 @@ export function initMdJobsPanel({ submodel = null, mdDisplayController = null, g
       if (earlyStopPending) earlyStopPending.style.display = 'none'
       earlyStopChk.disabled = state.disabled
       console.warn(`[${_ts()}] md-jobs: early-stop toggle failed`, err)
-      showToast('Early-stop toggle failed', 'warn')
+      showToast('Early-stop toggle failed', 'error')
     } finally {
       _earlyStopBusy = false
     }

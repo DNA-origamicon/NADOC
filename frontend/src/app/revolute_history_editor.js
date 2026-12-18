@@ -33,7 +33,7 @@ export function createRevoluteHistoryEditor({ api, store, slicePlane, openPanel,
       return true
     } catch (error) {
       if (session === s) release()
-      showToast?.(error.message)
+      showToast?.(error.message, { severity: 'error' })
       return false
     }
   }

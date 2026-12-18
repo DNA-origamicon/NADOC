@@ -46,7 +46,7 @@ export function initNanoparticleAttach({ store, api, selectionController, notify
     if (!target || target.auxiliary_endpoint) return
     if (attachmentExclusions(state.currentDesign, pending.id).overhangIds.includes(target.id)) {
       selectionController.clear()
-      notify('This strand is already attached. Select an unoccupied overhang.')
+      notify('This strand is already attached. Select an unoccupied overhang.', { severity: 'warning' })
       return
     }
     const id = pending.id

@@ -128,10 +128,11 @@ describe('initConnectionMonitor', () => {
   })
 
   it('restarted → runs recovery then marks synced green', async () => {
-    const deps = makeDeps({ deps: { } })
+    const deps = makeDeps({ deps: { onRestart: vi.fn() } })
     deps.api.getPersistedDesign.mockReturnValue(null)
     initConnectionMonitor(deps)
     await _capturedOnChange({ type: 'restarted', health: { design_loaded: true } })
+    expect(deps.onRestart).toHaveBeenCalledOnce()
     // design_loaded branch: passive re-pull, guarded by the reloading flag
     expect(deps.setReloadingFromSSE).toHaveBeenNthCalledWith(1, true)
     expect(deps.api.getDesign).toHaveBeenCalled()

@@ -10,6 +10,7 @@ import { selectedStrandIds } from '../scene/selection_model.js'
 import { countCoeditingSiblings } from '../ui/sync_badge.js'
 import { docHeadersFor, getDocId } from '../shared/doc_id.js'
 import { createDesignRefreshQueue } from './design_refresh_queue.js'
+import { initEditorHost } from '../shared/editor_session.js'
 import { initPartSync } from '../shared/part_sync.js'
 
 export function initCrossTabSync({
@@ -24,6 +25,7 @@ export function initCrossTabSync({
   store,
   syncBadge,
 }) {
+  const editorHost = initEditorHost({ broadcast, getDocId, store })
   const editorRegistry = new Map()
   const otherTabDocs = new Map()
   let syncingSelection = false
@@ -62,10 +64,7 @@ export function initCrossTabSync({
     const newButton = document.createElement('button')
     newButton.className = 'dropdown-item'
     newButton.textContent = 'Open New Editor ↗'
-    newButton.addEventListener('click', () => {
-      const query = getDocId() ? `?doc=${encodeURIComponent(getDocId())}` : ''
-      window.open(`/cadnano-editor.html${query}`, `nadoc-editor-${Date.now()}`)
-    })
+    newButton.addEventListener('click', () => editorHost.open(true))
     dropdown.appendChild(newButton)
     dropdown.style.display = ''
   }
@@ -97,7 +96,7 @@ export function initCrossTabSync({
     showToast(
       `Another tab is editing "${otherName ?? 'a different design'}". This backend holds `
       + 'one document at a time — edits from the two tabs may overwrite each other.',
-      9000,
+      { severity: 'warning' },
     )
   }
 
@@ -227,9 +226,11 @@ export function initCrossTabSync({
   announceDocumentPresence()
 
   return {
+    editorHost,
     announceDocumentPresence,
     refreshCoediting,
     dispose() {
+      editorHost.dispose()
       partSync.dispose()
       refreshQueue.dispose()
       unsubscribeStore?.()

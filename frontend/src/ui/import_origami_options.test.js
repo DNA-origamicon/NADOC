@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import { chooseOrigamiImportOptions, importReconstructionMessage, importRelaxationMessage,
-  showReconstruction } from './import_origami_options.js'
+  showRelaxation, showReconstruction } from './import_origami_options.js'
 afterEach(() => document.body.replaceChildren())
 const check = (modal, name) => { modal.querySelector(`[name="${name}"]`).checked = true }
 it('defaults to ordinary import and allows opting in to relaxation and reconstruction', async () => {
@@ -47,4 +47,13 @@ it('reports reconstruction receipts and refusals', () => {
   expect(toast.mock.calls[0][1]).toEqual({ severity: 'warning', duration: 12000 })
   showReconstruction(null, toast)
   expect(toast).toHaveBeenCalledOnce()
+})
+
+it('requires acknowledgement for skipped and incomplete relaxation only', () => {
+  const toast = vi.fn()
+  const report = { status: 'applied', before: { max_excess_nm: 2 }, after: { max_excess_nm: 1 }, rigid_bundle_sizes: [1] }
+  showRelaxation({ status: 'skipped' }, toast)
+  showRelaxation({ ...report, optimizer_converged: false }, toast)
+  showRelaxation({ ...report, optimizer_converged: true }, toast)
+  expect(toast.mock.calls.map(call => call[1])).toEqual([{ severity: 'warning' }, { severity: 'warning' }, 8000])
 })

@@ -101,7 +101,7 @@ describe('deformation history editor integration', () => {
     const f = setup(); f.previewAPI.prepare.mockRejectedValue(new Error('Prefix contains unsupported inputs'))
     expect(await f.owner.open(f.design.feature_log[0], 0)).toBe(false)
     expect(f.editor.startToolForHistory).not.toHaveBeenCalled()
-    expect(f.showToast).toHaveBeenCalledWith(expect.stringContaining('unsupported inputs'), expect.any(Number))
+    expect(f.showToast).toHaveBeenCalledWith(expect.stringContaining('unsupported inputs'), { severity: 'error' })
     expect(f.api.syncDesignResponse).not.toHaveBeenCalled()
     expect(f.owner.active()).toBe(false)
   })
@@ -113,7 +113,7 @@ describe('deformation history editor integration', () => {
       const onUnsupported = vi.fn(() => true)
       expect(await f.owner.open(f.design.feature_log[0], 0, { onUnsupported })).toBe(false)
       expect(onUnsupported).not.toHaveBeenCalled()
-      expect(f.showToast).toHaveBeenCalledWith(expect.stringContaining('Unsupported part'), 6000); expect(f.editor.startToolForHistory).not.toHaveBeenCalled()
+      expect(f.showToast).toHaveBeenCalledWith(expect.stringContaining('Unsupported part'), { severity: 'error' }); expect(f.editor.startToolForHistory).not.toHaveBeenCalled()
       expect(f.owner.active()).toBe(false); expect(f.owner.watchToolState()).toBe(false)
     })
 
@@ -123,7 +123,7 @@ describe('deformation history editor integration', () => {
     const onUnsupported = vi.fn()
     expect(await f.owner.open(f.design.feature_log[0], 0, { onUnsupported })).toBe(false)
     expect(onUnsupported).not.toHaveBeenCalled()
-    expect(f.showToast).toHaveBeenCalledWith(expect.stringContaining('latest history position'), expect.any(Number))
+    expect(f.showToast).toHaveBeenCalledWith(expect.stringContaining('latest history position'), { severity: 'error' })
   })
 
   it('names the earliest downstream feature that cannot regenerate when Apply refuses (C4)', async () => {

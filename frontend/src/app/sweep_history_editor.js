@@ -112,7 +112,7 @@ export function createSweepHistoryEditor({ store, api, scene, camera, view, slic
     } catch (failure) {
       if (token !== generation) return false
       teardown(); await controller.cancel()
-      if (!disposed) showToast(`Sweep history unavailable: ${failure.message}`, 6000)
+      if (!disposed) showToast(`Sweep history unavailable: ${failure.message}`, { severity: 'error' })
       return false
     } finally { if (token === generation) { opening = false; boundOpening = false } }
   }

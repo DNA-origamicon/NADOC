@@ -34,7 +34,7 @@ export async function restoreSubmittedDesign({ job, rollFn, refetch }) {
   if (!ok) return false
   const r = await rollFn(job.job_id)
   if (!r) {
-    showToast(api.lastErrorMessage?.() || 'Could not restore the submitted design (see console)', 'warn')
+    showToast(api.lastErrorMessage?.() || 'Could not restore the submitted design (see console)', 'error')
     return false
   }
   if (r.matches_job === false) {
@@ -68,7 +68,7 @@ export async function ensureJobCurrent({ job, rollFn, refetch, actionLabel = 'th
   if (!ok) return false
   const r = await rollFn(job.job_id)
   if (!r) {
-    showToast(api.lastErrorMessage?.() || 'Could not roll the design back (see console)', 'warn')
+    showToast(api.lastErrorMessage?.() || 'Could not roll the design back (see console)', 'error')
     return false
   }
   if (r.matches_job === false) {

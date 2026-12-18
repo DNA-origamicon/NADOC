@@ -815,7 +815,7 @@ export function initClusterJoinTool({
   async function activate(entry = null) {
     if (disposed || active || opening || applying) return active
     const initial = store.getState()
-    if (!initial.currentDesign || initial.assemblyActive) { showToast('Open a part with two clusters to join.'); return false }
+    if (!initial.currentDesign || initial.assemblyActive) { showToast('Open a part with two clusters to join.', { severity: 'warning' }); return false }
     opening = true; const version = ++lifecycle, token = getDocumentToken()
     try {
       const allowed = await onActivate?.()

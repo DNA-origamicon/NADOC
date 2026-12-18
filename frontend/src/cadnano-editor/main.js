@@ -21,6 +21,7 @@ import { registerWorkflowShortcuts } from '../input/workflow_shortcuts.js'
 import { createInterchangeExport } from '../ui/interchange_warning.js'
 import { getExportCompatibility } from './api.js'
 import { editorStore }   from './store.js'
+import { editorSession } from './session.js'
 import { nadocBroadcast } from '../shared/broadcast.js'
 import { initPartSync } from '../shared/part_sync.js'
 import * as connectionMonitor from '../shared/connection_monitor.js'
@@ -53,7 +54,7 @@ import {
   seekFeatures, deleteFeature, revertToBeforeFeature, editFeature,
   resetRevisionWatermark, getSyncDebugState, onSyncEvent,
 } from './api.js'
-import { showToast, showCursorToast } from '../ui/toast.js'
+import { showToast } from '../ui/toast.js'
 import { initUnpairedT } from '../ui/assign_unpaired_t.js'
 import { showConfirm } from '../ui/primitives/confirm.js'
 import { showLoopSkipAlreadyChecked, runLoopSkipUpdate } from '../ui/loop_skip_history.js'
@@ -230,6 +231,7 @@ connectionMonitor.start({ onChange: async (evt) => {
     _setSyncStatus('green', 'reconnected')
     _syncLog('info', 'CONN', 'backend reachable again')
   } else if (evt.type === 'restarted') {
+    if (editorSession.end()) return
     if (_restartHandling) return
     _restartHandling = true
     _setSyncStatus('yellow', 'backend restarted — re-syncing…')
@@ -810,6 +812,7 @@ open3dBtn.addEventListener('click', () => {
 // Poll opener state every 2 s; update button + status bar non-intrusively.
 let _isHovering = false
 function _update3dConnectionStatus() {
+  if (!editorSession.check()) return
   const connected = window.opener && !window.opener.closed
   open3dBtn.textContent = connected ? '3D View ↗' : '3D View ⊕'
   open3dBtn.title       = connected ? 'Focus 3D window' : '3D view disconnected — click to open new window'
@@ -1265,10 +1268,6 @@ document.getElementById('background-modal-apply')?.addEventListener('click', () 
 
 _backgroundContainer && _applyBackgroundStyle()
 
-// ── Track last mouse position for cursor-toasts ─────────────────────────────
-let _lastMouseX = 0, _lastMouseY = 0
-window.addEventListener('mousemove', (e) => { _lastMouseX = e.clientX; _lastMouseY = e.clientY }, { passive: true })
-
 const _toolDisplayNames = { select: 'Select', pencil: 'Pencil', nick: 'Nick', paint: 'Paint' }
 
 // ── Keyboard shortcuts
@@ -1330,13 +1329,13 @@ window.addEventListener('keydown', (e) => {
     const idx = _tCycle.indexOf(cur)
     const next = _tCycle[(idx + 1) % _tCycle.length]
     editorStore.setState({ selectedTool: next })
-    showCursorToast(_toolDisplayNames[next] ?? next, _lastMouseX, _lastMouseY)
+    showToast(_toolDisplayNames[next] ?? next, 600)
   }
 
   // "N" — Nick tool
   if (e.key === 'n' || e.key === 'N') {
     editorStore.setState({ selectedTool: 'nick' })
-    showCursorToast(_toolDisplayNames.nick ?? 'Nick', _lastMouseX, _lastMouseY)
+    showToast(_toolDisplayNames.nick ?? 'Nick', 600)
     return
   }
 
@@ -1392,7 +1391,7 @@ window.addEventListener('keydown', (e) => {
     const cur = editorStore.getState().selectedTool
     if (cur && cur !== 'select') {
       editorStore.setState({ selectedTool: 'select' })
-      showCursorToast(_toolDisplayNames.select ?? 'Select', _lastMouseX, _lastMouseY)
+      showToast(_toolDisplayNames.select ?? 'Select', 600)
     }
   }
 })
@@ -2153,6 +2152,7 @@ nadocBroadcast.onMessage(async (data) => {
     _renderEditorDropdown()
   }
   if (type === 'session-closed' || (type === 'context-edit-ended' && nadocBroadcast.isSameDoc(data))) {
+    if (editorSession.end()) return
     // Another NADOC tab closed the session. Try window.close() first (works
     // for script-opened tabs); if the browser blocks it, fall back to
     // navigating this tab to the 3D welcome screen so the user isn't left

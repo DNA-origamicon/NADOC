@@ -140,7 +140,7 @@ export function createTransformHistoryEditor({ store, api, scene, camera, canvas
     } catch (failure) {
       if (token !== generation) return false
       teardown(); await controller.cancel()
-      if (!disposed) showToast(`Move/Rotate history unavailable: ${failure.message}`, 6000)
+      if (!disposed) showToast(`Move/Rotate history unavailable: ${failure.message}`, { severity: 'error' })
       return false
     } finally { if (token === generation) { opening = false; boundOpening = false; showProgress(controller.getState()) } }
   }

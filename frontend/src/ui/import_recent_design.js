@@ -1,4 +1,4 @@
-import { chooseOrigamiImportOptions, importRelaxationMessage, showReconstruction } from './import_origami_options.js'
+import { chooseOrigamiImportOptions, showRelaxation, showReconstruction } from './import_origami_options.js'
 import { showToast } from './toast.js'
 
 /** Choose before clearing the active document, including for recent raw sources. */
@@ -12,10 +12,9 @@ export async function importRecentDesign(entry, { api, beforeImport }) {
     : type === 'scadnano' ? await api.importScadnanoDesign(entry.content, undefined, options)
       : await api.importDesign(entry.content)
   if (result) {
-    const message = importRelaxationMessage(result.relaxation)
-    if (message) showToast(message, 8000)
+    showRelaxation(result.relaxation)
     showReconstruction(result.reconstruction)
-    if (result.import_warnings?.length) showToast(result.import_warnings.join(' | '), 8000)
+    if (result.import_warnings?.length) showToast(result.import_warnings.join(' | '), { severity: 'warning' })
   }
   return result
 }

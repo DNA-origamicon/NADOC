@@ -26,12 +26,12 @@ export async function restoreHistoryForEdit(api, store, index, featureId, subInd
     const current = store.getState().currentDesign
     if (!result || current?.id !== source.id || current?.feature_log?.[index]?.id !== featureId
         || !isLatestHistory(current)) {
-      showPersistentToast('Could not restore the complete history for editing. Select the feature again.')
+      showPersistentToast('Could not restore the complete history for editing. Select the feature again.', { severity: 'error' })
       return false
     }
     return true
   } catch (error) {
-    showPersistentToast(`Could not restore history for editing: ${error.message}`)
+    showPersistentToast(`Could not restore history for editing: ${error.message}`, { severity: 'error' })
     return false
   }
 }

@@ -186,7 +186,7 @@ function _initConnectionTypesTab() {
         await patchOverhang(id, { sequence: clean || null })
         _refreshConnectionTypesUI()
       } catch (err) {
-        showToast(err?.message ?? String(err))
+        showToast(err?.message ?? String(err), { severity: 'error' })
         _refreshCtSeqRows()  // revert input to previous value
       }
     })
@@ -200,7 +200,7 @@ function _initConnectionTypesTab() {
         await generateOverhangRandomSequence(id)
         _refreshConnectionTypesUI()
       } catch (err) {
-        showToast(err?.message ?? String(err))
+        showToast(err?.message ?? String(err), { severity: 'error' })
       } finally {
         gen.disabled = false
       }
@@ -263,7 +263,7 @@ function _initConnectionTypesTab() {
         await api.patchOverhangConnection(_ctSelectedConnId, { bridge_sequence: next })
         _bridgeLastVal = next
       } catch (err) {
-        showToast(err?.message ?? String(err))
+        showToast(err?.message ?? String(err), { severity: 'error' })
         bridgeInputA.value = _bridgeLastVal
         _syncCtBridgeRcMirror()
       }
@@ -277,7 +277,7 @@ function _initConnectionTypesTab() {
       // Length is whatever the selected linker was created with, in bp.
       const length = _linkerLengthInBp(conn)
       if (!Number.isFinite(length) || length <= 0) {
-        showToast('Selected linker has no resolvable length.')
+        showToast('Selected linker has no resolvable length.', { severity: 'warning' })
         return
       }
       bridgeGenA.disabled = true
@@ -293,10 +293,10 @@ function _initConnectionTypesTab() {
           const err = _store?.getState?.()?.lastError
           showToast(err?.status
             ? `Bridge sequence generation failed (HTTP ${err.status}): ${err.message ?? 'unknown'}`
-            : 'Bridge sequence generation failed.')
+            : 'Bridge sequence generation failed.', { severity: 'error' })
         }
       } catch (err) {
-        showToast(err?.message ?? String(err))
+        showToast(err?.message ?? String(err), { severity: 'error' })
       } finally {
         bridgeGenA.disabled = !_ctSelectedConnId   // restore (still disabled if no selection)
       }
@@ -587,7 +587,7 @@ async function _onCtGenerateLinker(btn) {
     const lenEl = document.getElementById('ct-length')
     lengthValue = parseFloat(lenEl?.value ?? '')
     if (!Number.isFinite(lengthValue) || lengthValue <= 0) {
-      showToast('Linker length must be a positive number.')
+      showToast('Linker length must be a positive number.', { severity: 'warning' })
       return
     }
   }
@@ -622,7 +622,7 @@ async function _onCtGenerateLinker(btn) {
       await patchOverhang(ovhgId, { sequence: typed || null })
     }
   } catch (err) {
-    showToast(`Couldn't commit overhang sequences before generating linker: ${err?.message ?? err}`)
+    showToast(`Couldn't commit overhang sequences before generating linker: ${err?.message ?? err}`, { severity: 'error' })
     btn.disabled = false
     return
   }
@@ -641,7 +641,7 @@ async function _onCtGenerateLinker(btn) {
     _refreshConnectionTypesUI()
     _refreshCtPopoverTiles()
   } catch (err) {
-    showToast(err?.message ?? String(err))
+    showToast(err?.message ?? String(err), { severity: 'error' })
   } finally {
     _refreshConnectionTypesUI()
   }
@@ -703,7 +703,7 @@ async function _onMakeComplementary(btn) {
         (b.sub_domain_a_id === sdBId && b.sub_domain_b_id === sdAId),
       )
     if (existing) {
-      showToast?.(`Pair already exists as binding ${existing.name ?? existing.id.slice(0, 6)} — toggle Bound in the table to engage it.`)
+      showToast?.(`Pair already exists as binding ${existing.name ?? existing.id.slice(0, 6)} — toggle Bound in the table to engage it.`, { severity: 'warning' })
     } else {
       try {
         await createOverhangBinding({
@@ -727,7 +727,7 @@ async function _onMakeComplementary(btn) {
     }
     _refreshConnectionTypesUI()
   } catch (err) {
-    showToast(err?.message ?? String(err))
+    showToast(err?.message ?? String(err), { severity: 'error' })
   } finally {
     _refreshConnectionTypesUI()
   }
@@ -2128,11 +2128,11 @@ function _renderTable() {
           const result = await patchOverhangBinding(c.id, { bound: next })
           if (result === null || result === undefined) {
             cb.checked = !next
-            showToast?.('Could not change bound state — see console for details')
+            showToast?.('Could not change bound state — see console for details', { severity: 'error' })
           }
         } catch (err) {
           cb.checked = !next
-          showToast?.(err?.message || String(err))
+          showToast?.(err?.message || String(err), { severity: 'error' })
         } finally {
           cb.disabled = false
         }
@@ -2158,7 +2158,7 @@ function _renderTable() {
       })
       if (!ok) return
       try { await deleteOverhangBinding(c.id) }
-      catch (err) { showToast?.(err?.message || String(err)) }
+      catch (err) { showToast?.(err?.message || String(err), { severity: 'error' }) }
     })
     delTd.appendChild(delBtn)
 
@@ -2471,6 +2471,6 @@ async function _onDelete(conn) {
     _renderTable()
     _refreshConnectionTypesUI()
   } catch (err) {
-    showToast(err?.message || String(err))
+    showToast(err?.message || String(err), { severity: 'error' })
   }
 }

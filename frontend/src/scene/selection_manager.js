@@ -475,7 +475,7 @@ function _openExtensionDialog(x, y, strandIds, existingsByStrand, context) {
 
 async function _deleteExtensions(ids, context) {
   const result = await api.deleteStrandExtensionsBatch(ids, context)
-  if (!result) showToast(store.getState().lastError?.message || 'The extension deletion was not confirmed.')
+  if (!result) showToast(store.getState().lastError?.message || 'The extension deletion was not confirmed.', { severity: 'error' })
   return result
 }
 

@@ -176,7 +176,7 @@ that linked shared root; arbitrary external links remain blocked.
 | Sidebar width | `ui/sidebar_stack.js` owns independent saved column widths on both edges; `sidebar_resize.js` is a legacy fallback and skips stack hosts |
 | Modal primitive | `ui/primitives/modal.js` `createModal` — 22 call sites |
 | Confirm primitive | `ui/primitives/confirm.js` `showConfirm` — ~25 call sites, **zero tests** |
-| Toast | `ui/toast.js` — 374 call sites, **1 test** |
+| Toast | `ui/toast.js` — shared protocol with unit and browser tests |
 | Selection modifiers | `scene/selection_manager.js:3284` (capture-phase orbit disable), `:3300` Alt = bead, `:3304` Shift = additive, `:3308` Ctrl = lasso. Hint toast + `nadoc.hint.selModifiers.v1` at `main.js:1008-1017` |
 | FL pick mode | `ui/feature_log_panel.js` `enterPickMode:1911` / `exitPickMode:1917`; `pinToFeature` `main.js:6737` → `ui/animation_panel.js:100` |
 | Configurations-in-FL | `_configurationsMode` `ui/feature_log_panel.js:68,179,225,364,374,383`. `assembly_config_panel.js` confirmed deleted (tombstone `main.js:155`) |
@@ -245,14 +245,19 @@ Three delete actions focus **Confirm** by default instead of Cancel:
 `domain_designer_panel.js:817`, `overhang_connections_panel.js:1070,1137`,
 `selection_manager.js:105`, `main.js:4055,4553`). One-word fix each.
 
-### 17. `ui/import_menu.js` never migrated off the legacy `showToast(msg, ms)` form (new)
-4 sites — `:84,134,186,219`, all `showToast('…coordinate convention.', 8000)` — the only file of
-374 call sites still on the numeric-2nd-arg form. It still works (`ui/toast.js:6` keeps
-back-compat), so this is hygiene, not a bug.
+### 17. Shared toast protocol (December 18, 2026)
+
+Use `showToast(message, { severity: 'warning' })` or `'error'` for findings.
+Only the × dismisses them. Errors copy the complete supplied message and
+optional detail. Info and success messages count down and dismiss on click.
+Numeric durations remain supported for timed messages. Reserve
+`showPersistentToast` / `dismissToast` for a replaceable operation and
+`showActivityToast` for independent work. `ui/toast_stack.js` uses live canvas,
+path view and sidebar bounds. The focused smoke test covers both editors.
 
 ### 18. Test debt on the primitives this overhaul created (new)
 `ui/primitives/confirm.js` (~25 consumers) and `ui/edit_feature_popover.js` have **no tests**;
-`ui/toast.js` (374 consumers) has **1**. `ui/assembly_context_menu.js` and
+`ui/assembly_context_menu.js` and
 `ui/validation_report_panel.js` have none. `sim_folders` and `sidebar_resize` have 2 each — the
 only two modules here the doc claimed tests for, and both claims hold.
 

@@ -271,9 +271,9 @@ export function initFeatureLogPanel(store, { api, onHighlightFeatures, onEditFea
     },
     onHighlight: createFeatureLoopSkipSelection({ getDesign: () => store.getState().currentDesign,
       getRevision: api.currentRevisionWatermark, load: api.getFeatureLoopSkips,
-      highlight: onHighlightFeatures, onError: error => showPersistentToast(error.message) }),
+      highlight: onHighlightFeatures, onError: error => showPersistentToast(error.message, { severity: 'error' }) }),
     onDelete: (targets, context) => deleteFeatureSelection(api, targets, context),
-    onError: error => showPersistentToast(error.message),
+    onError: error => showPersistentToast(error.message, { severity: 'error' }),
   })
 
   list.id = 'fl-list'
@@ -641,7 +641,7 @@ export function initFeatureLogPanel(store, { api, onHighlightFeatures, onEditFea
       }
     } catch (err) {
       if (err.editingUnavailable) seekError = err
-      showToast(err.message || 'Could not load the selected stage')
+      showToast(err.message || 'Could not load the selected stage', { severity: 'error' })
       _log('seek ERROR pos=', position, 'sub=', subPosition, err)
     } finally {
       _isSeeking = false
@@ -1090,7 +1090,7 @@ export function initFeatureLogPanel(store, { api, onHighlightFeatures, onEditFea
         if (_isAssemblyPartMode()) {
           try { showFeatureDeletion({ store, api, source: design, rowIndex: i, instanceId: _assemblyPartInstanceId,
             assemblySource: store.getState().currentAssembly, isTargetCurrent: () => _isAssemblyPartMode() && _latestDesign === design }) }
-          catch (error) { showPersistentToast(error.message) }
+          catch (error) { showPersistentToast(error.message, { severity: 'error' }) }
           return
         }
         // Safeguard: a Fine Routing cluster row collapses many minor ops into
@@ -1630,7 +1630,7 @@ export function initFeatureLogPanel(store, { api, onHighlightFeatures, onEditFea
                 editBtn.disabled = true
                 try {
                   const response = await api.editFeature(i, patch)
-                  if (response == null) showPersistentToast(`Edit failed: ${store.getState().lastError?.message || 'unknown error'}`)
+                  if (response == null) showPersistentToast(`Edit failed: ${store.getState().lastError?.message || 'unknown error'}`, { severity: 'error' })
                 } finally { editBtn.disabled = false }
                 return
               }
@@ -1659,8 +1659,7 @@ export function initFeatureLogPanel(store, { api, onHighlightFeatures, onEditFea
                 if (!params) return
                 const response = await api.editFeature(i, params)
                 if (response == null) {
-                  showPersistentToast(`Edit failed: ${store.getState().lastError?.message || 'unknown error'}`)
-                  setTimeout(dismissToast, 5000)
+                  showPersistentToast(`Edit failed: ${store.getState().lastError?.message || 'unknown error'}`, { severity: 'error' })
                 }
                 return
               }
@@ -1994,7 +1993,7 @@ export function initFeatureLogPanel(store, { api, onHighlightFeatures, onEditFea
           e.stopPropagation()
           if (recordedEditable) {
             try { await editAssemblyHistoryFeature({ store, api, source: assembly, rowIndex: i }) }
-            catch (error) { showPersistentToast(error.message) }
+            catch (error) { showPersistentToast(error.message, { severity: 'error' }) }
             return
           }
           if (entry.op_kind === 'assembly-linear-pattern' || entry.op_kind === 'assembly-circular-pattern') {
@@ -2080,8 +2079,7 @@ export function initFeatureLogPanel(store, { api, onHighlightFeatures, onEditFea
    */
   async function _promptEditAssemblyEntry(entry) {
     if (!_isOpEditable(entry.op_kind)) {
-      showPersistentToast(`Edit not supported for ${entry.op_kind}.`)
-      setTimeout(dismissToast, 2500)
+      showPersistentToast(`Edit not supported for ${entry.op_kind}.`, { severity: 'warning' })
       return null
     }
     return editFeature({

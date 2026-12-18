@@ -48,3 +48,9 @@ export function showReconstruction(report, toast = showToast) {
   const message = importReconstructionMessage(report)
   if (message) toast(message, report.status === 'reconstructed' ? 10000 : { severity: 'warning', duration: 12000 })
 }
+
+export function showRelaxation(report, toast = showToast) {
+  const message = importRelaxationMessage(report)
+  if (message) toast(message, report.status === 'skipped' || !report.optimizer_converged
+    ? { severity: 'warning' } : 8000)
+}

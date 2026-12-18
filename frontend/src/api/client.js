@@ -869,7 +869,7 @@ async function _applyDesignResponse(json, {
   if (Array.isArray(json.placement_warnings) && json.placement_warnings.length) {
     // Surface as a one-shot toast. The warnings live as visual markers on
     // the affected crossovers regardless, so this toast is just a heads-up.
-    showToast(json.placement_warnings.join('  •  '), 6000)
+    showToast(json.placement_warnings.join('  •  '), { severity: 'warning' })
   }
   // Sync strandColors with strand.color from the design — respects both
   // color assignments and null resets (palette fallback).
@@ -1529,7 +1529,7 @@ async function _syncClusterOnlyDiff(json) {
   if (json.validation) updates.validationReport  = json.validation
   store.setState(updates)
   if (Array.isArray(json.placement_warnings) && json.placement_warnings.length) {
-    showToast(json.placement_warnings.join('  •  '), 6000)
+    showToast(json.placement_warnings.join('  •  '), { severity: 'warning' })
   }
   if (json.design) {
     _signalDesignChanged()
@@ -1607,7 +1607,7 @@ async function _syncPositionsOnlyDiff(json) {
   if (json.validation) updates.validationReport  = json.validation
   store.setState(updates)
   if (Array.isArray(json.placement_warnings) && json.placement_warnings.length) {
-    showToast(json.placement_warnings.join('  •  '), 6000)
+    showToast(json.placement_warnings.join('  •  '), { severity: 'warning' })
   }
   if (json.design) {
     _signalDesignChanged()

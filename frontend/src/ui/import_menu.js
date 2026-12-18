@@ -17,7 +17,7 @@
  * Extracted verbatim from main.js's `// ── Import helpers` … `// ── Import PDB`
  * block.
  */
-import { chooseOrigamiImportOptions, importRelaxationMessage, showReconstruction } from './import_origami_options.js'
+import { chooseOrigamiImportOptions, showRelaxation, showReconstruction } from './import_origami_options.js'
 import { showToast } from './toast.js'
 import { openFileBrowser } from './file_browser.js'
 import { openImportAptamerModal } from './import_aptamer_modal.js'
@@ -104,9 +104,9 @@ export function initImportMenu(deps) {
       if (!store.getState().assemblyActive) showWelcome()
       return
     }
-    if (importRelaxationMessage(result.relaxation)) showToast(importRelaxationMessage(result.relaxation), 8000)
+    showRelaxation(result.relaxation)
     showReconstruction(result.reconstruction)
-    if (result.import_warnings?.length) showToast(result.import_warnings.join(' | '), 5000)
+    if (result.import_warnings?.length) showToast(result.import_warnings.join(' | '), { severity: 'warning' })
     api.addRecentFile(file.name, content, 'cadnano')
     renderRecentMenu()
 
@@ -160,9 +160,9 @@ export function initImportMenu(deps) {
       if (!store.getState().assemblyActive) showWelcome()
       return
     }
-    if (importRelaxationMessage(result.relaxation)) showToast(importRelaxationMessage(result.relaxation), 8000)
+    showRelaxation(result.relaxation)
     showReconstruction(result.reconstruction)
-    if (result.import_warnings?.length) showToast(result.import_warnings.join(' | '), 5000)
+    if (result.import_warnings?.length) showToast(result.import_warnings.join(' | '), { severity: 'warning' })
     showToast('Note: scadnano designs appear upside down due to the original scadnano coordinate convention.', 8000)
     api.addRecentFile(file.name, content, 'scadnano')
     renderRecentMenu()
@@ -219,9 +219,9 @@ export function initImportMenu(deps) {
         if (!store.getState().assemblyActive) showWelcome()
         return
       }
-      if (importRelaxationMessage(result.relaxation)) showToast(importRelaxationMessage(result.relaxation), 8000)
+      showRelaxation(result.relaxation)
     showReconstruction(result.reconstruction)
-      if (result.import_warnings?.length) showToast(result.import_warnings.join(' | '), 5000)
+      if (result.import_warnings?.length) showToast(result.import_warnings.join(' | '), { severity: 'warning' })
       api.addRecentFile(file.name, content, 'cadnano')
       renderRecentMenu()
       const design = store.getState().currentDesign
@@ -255,9 +255,9 @@ export function initImportMenu(deps) {
         if (!store.getState().assemblyActive) showWelcome()
         return
       }
-      if (importRelaxationMessage(result.relaxation)) showToast(importRelaxationMessage(result.relaxation), 8000)
+      showRelaxation(result.relaxation)
     showReconstruction(result.reconstruction)
-      if (result.import_warnings?.length) showToast(result.import_warnings.join(' | '), 5000)
+      if (result.import_warnings?.length) showToast(result.import_warnings.join(' | '), { severity: 'warning' })
       showToast('Note: scadnano designs appear upside down due to the original scadnano coordinate convention.', 8000)
       api.addRecentFile(file.name, content, 'scadnano')
       renderRecentMenu()
@@ -293,7 +293,7 @@ export function initImportMenu(deps) {
       api.syncDesignResponse(json)
       hideWelcome()
       parts.push('DNA design')
-      if (json.import_warnings?.length) showToast(json.import_warnings.join(' | '), 5000)
+      if (json.import_warnings?.length) showToast(json.import_warnings.join(' | '), { severity: 'warning' })
     }
     if (json.imported?.protein) {
       if (json.protein_placement === 'library') {

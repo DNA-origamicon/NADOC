@@ -783,37 +783,74 @@
    Toast / notifications
    ════════════════════════════════════════════════════════════════════ */
 
-.toast {
+.toast-stack {
   position: fixed;
-  /* Anchor to the upper-right of the 3D viewport (canvas-area), NOT the
-     viewport edge. Otherwise the toast renders over the right sidebar. */
-  top: calc(var(--layout-menubar-height) + var(--space-3));
-  right: calc(var(--layout-right-panel-width) + var(--space-3));
-  background: var(--color-bg-surface);
+  z-index: var(--z-toast);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  pointer-events: auto;
+}
+
+.toast {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 6px;
+  padding: 12px;
+  box-sizing: border-box;
   border: var(--border-thin) solid var(--color-border-default);
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-md);
-  padding: var(--space-3) var(--space-4);
-  font-size: var(--text-sm);
+  background: var(--color-bg-surface);
   color: var(--color-text-primary);
-  z-index: var(--z-toast);
-  min-width: 240px;
-  max-width: 360px;
-  opacity: 0;
-  transition: opacity var(--motion-default) var(--motion-ease),
-              transform var(--motion-default) var(--motion-ease);
+  font: var(--text-sm)/1.45 var(--font-ui);
+  pointer-events: auto;
+  overflow: hidden;
 }
-
-/* When the right sidebar is hidden/collapsed, let the toast hug the
-   viewport edge (canvas-area extends to the right). */
-body:has(#right-panel.hidden) .toast,
-body:has(#right-panel.locked-inactive) .toast {
-  right: var(--space-3);
+.toast-message {
+  flex: 1;
+  min-width: 0;
+  max-height: 45vh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  user-select: text;
 }
-
-.toast--visible {
-  opacity: 1;
+.toast-message summary { cursor: pointer; }
+.toast-message p { margin: 6px 0 0; }
+.toast .toast-action { max-width: 45%; white-space: normal; overflow-wrap: anywhere; }
+.toast .toast-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 26px;
+  height: 26px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  font: 20px/1 var(--font-ui);
+  color: var(--color-text-secondary);
+  cursor: pointer;
 }
+.toast .toast-icon:hover, .toast .toast-icon:focus-visible {
+  color: var(--color-text-primary);
+  background: var(--color-bg-raised);
+}
+.toast--timed { cursor: pointer; }
+.toast-countdown {
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: var(--color-accent);
+  transform-origin: left;
+  animation: toast-countdown linear forwards;
+}
+.toast--success .toast-countdown { background: var(--color-success); }
+@keyframes toast-countdown { to { transform: scaleX(0); } }
 
 .toast-activity {
   display: block;

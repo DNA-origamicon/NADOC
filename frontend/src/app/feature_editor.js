@@ -108,16 +108,16 @@ export function initFeatureEditor({
   })
 
   async function _onEditFeature(entry, featureIndex) {
-    if (history?.active() || transformHistory?.active()) { showToast('Finish the current feature edit before opening another', 4000); return }
+    if (history?.active() || transformHistory?.active()) { showToast('Finish the current feature edit before opening another', { severity: 'warning' }); return }
     if (transformHistory && isNativeTransformFeature(entry)) {
       if (getDeformState() !== DEFORM_STATES.IDLE || _editContext) {
-        showToast('Finish the current tool before editing feature history', 4000); return
+        showToast('Finish the current tool before editing feature history', { severity: 'warning' }); return
       }
       return transformHistory.open(entry)
     }
     if (isolatedHistoryEnabled && history && entry.feature_type === 'deformation') {
       if (getDeformState() !== DEFORM_STATES.IDLE || _editContext) {
-        showToast('Finish the current tool before editing feature history', 4000); return
+        showToast('Finish the current tool before editing feature history', { severity: 'warning' }); return
       }
       return history.open(entry, featureIndex)
     }
@@ -132,7 +132,7 @@ export function initFeatureEditor({
     // ── Move/rotate (cluster_op) edit — highlight cluster and open tool ─────
     if (entry.feature_type === 'cluster_op') {
       if (store.getState().currentDesign?.group_organization != null) {
-        showToast('Earlier placement editing needs the isolated history editor. Select a Placement to record a new move.', 5000)
+        showToast('Earlier placement editing needs the isolated history editor. Select a Placement to record a new move.', { severity: 'warning' })
         return
       }
       const clusterId = entry.cluster_id
@@ -166,7 +166,7 @@ export function initFeatureEditor({
     }
 
     if (entry.feature_type === 'deformation') {
-      showToast('Deformation history editing is unavailable. The part has not been changed.', 5000)
+      showToast('Deformation history editing is unavailable. The part has not been changed.', { severity: 'warning' })
       return false
     }
   }

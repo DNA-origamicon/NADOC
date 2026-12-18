@@ -558,3 +558,108 @@ test('solver tabs show activity and selected remote jobs populate the Clusters c
     await expect(page.locator(`[data-engine-spinner="${engine}"]`)).toHaveJSProperty('hidden', true, { timeout: 12000 })
   }
 })
+
+// The isolated smoke launcher removes the temporary workspace (including the
+// __e2e__ part and project history), profiles, logs, credentials and caches.
+// Global teardown also cleans prefixed files and the isolated Vite bridge key.
+for (const action of ['reload', 'close']) {
+  test(`cadnano tabs retire on 3D viewport ${action}`, async ({ page }) => {
+    test.setTimeout(60000)
+    await loadScaffoldedPart(page, { doc: `smoke-cadnano-parent-${action}`, name: `cadnano-parent-${action}` })
+    async function launch(button) {
+      const popup = page.waitForEvent('popup')
+      await button.click()
+      const tab = await popup
+      await expect(tab.locator('#pathview-canvas')).toBeVisible()
+      await expect(tab).toHaveTitle(/cadnano-parent/)
+      return tab
+    }
+    async function expectClosed(tab) {
+      await expect(tab.getByRole('heading')).toHaveText('The 3D session for this part has ended')
+      await expect(tab.locator('body')).toHaveCSS('background-color', 'rgb(0, 0, 0)')
+      await expect(tab.locator('#pathview-canvas')).toHaveCount(0)
+    }
+    const button = page.locator('#btn-open-editor')
+    const first = await launch(button)
+    const originalUrl = first.url()
+    await page.bringToFront()
+    await button.hover()
+    const second = await launch(page.locator('#editor-tab-dropdown').getByText('Open New Editor', { exact: false }))
+    // Desktop opens a separate window without an opener.
+    const detached = await page.context().newPage()
+    await detached.goto(first.url())
+    await expect(detached).toHaveTitle(/cadnano-parent/)
+    if (action === 'reload') await page.reload()
+    else await page.close()
+    await expectClosed(detached)
+    await expectClosed(first)
+    await expectClosed(second)
+    await first.goto(originalUrl)
+    await expectClosed(first)
+  })
+}
+
+// Isolated smoke owns the __e2e__ part, history, logs, bridge key, browser
+// profile and caches. Clipboard reads/writes stay inside headless Chromium.
+test('toast protocol follows viewport bounds and keeps alerts until dismissed', async ({ page, context }) => {
+  test.setTimeout(60000)
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await loadScaffoldedPart(page, { doc: 'smoke-toast', name: 'toast' })
+  await page.locator('.toast [aria-label=Dismiss]').evaluateAll(buttons => buttons.forEach(b => b.click()))
+  const failure = 'Save failed\n' + 'A'.repeat(100)
+  await page.evaluate(async text => {
+    const { showToast } = await import('/src/ui/toast.js')
+    showToast(text, { severity: 'error', duration: 10 })
+    showToast('Check the part', 'warn')
+    showToast('Saved', 8000)
+  }, failure)
+  const error = page.locator('.toast--error')
+  const bar = page.locator('.toast-countdown')
+  await expect(bar).toBeVisible()
+  const start = await bar.boundingBox()
+  await expect.poll(async () => (await bar.boundingBox())?.width).toBeLessThan(start.width)
+  await page.locator('.toast--timed .toast-message').click()
+  await expect(bar).toHaveCount(0)
+  // Legacy fixed overlays used to hide their own errors and intercept clicks.
+  const overlay = page.locator('#overhangs-manager-modal')
+  await overlay.evaluate(el => { el.style.display = 'flex' })
+  await error.locator('.toast-message').click()
+  await error.getByRole('button', { name: 'Copy error' }).click()
+  await overlay.evaluate(el => { el.style.display = 'none' })
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(failure)
+  async function checkPlacement(tab, selector) {
+    await expect.poll(() => tab.evaluate(selector => {
+      const area = document.querySelector(selector).getBoundingClientRect()
+      const box = document.querySelector('.toast--error').getBoundingClientRect()
+      return box.left >= area.left && box.right <= area.right && area.right - box.right <= 15
+        && box.top >= area.top && box.top - area.top <= 15
+    }, selector)).toBe(true)
+  }
+  await checkPlacement(page, '#canvas-area')
+  await page.locator('#right-tab-toggle').click()
+  await checkPlacement(page, '#canvas-area')
+  await page.setViewportSize({ width: 850, height: 650 })
+  await expect.poll(() => page.evaluate(() => {
+    const box = document.querySelector('.toast--error').getBoundingClientRect()
+    return ['left-panel', 'left-tab-strip', 'right-tab-strip'].every(id => {
+      const panel = document.getElementById(id).getBoundingClientRect()
+      return !panel.width || panel.right <= box.left || panel.left >= box.right
+    })
+  })).toBe(true)
+  await page.setViewportSize({ width: 340, height: 550 })
+  await expect.poll(() => error.evaluate(el => {
+    const box = el.getBoundingClientRect()
+    return box.left >= 0 && box.right <= innerWidth && el.scrollWidth <= el.clientWidth
+  })).toBe(true)
+  await error.getByRole('button', { name: 'Dismiss' }).click()
+  await expect(error).toHaveCount(0)
+  await expect(page.locator('.toast--warning')).toBeVisible()
+  await page.locator('.toast--warning [aria-label=Dismiss]').click()
+  await page.setViewportSize({ width: 1280, height: 800 })
+  const popup = page.waitForEvent('popup')
+  await page.locator('#btn-open-editor').click()
+  const editor = await popup
+  await expect(editor).toHaveTitle(/__e2e__toast/)
+  await editor.evaluate(async () => (await import('/src/ui/toast.js')).showToast('Error', 'error'))
+  await checkPlacement(editor, '#pathview-container')
+})

@@ -136,15 +136,15 @@ export function initRevolutePanel({ store, api, slicePlane, scene, extrudePanel,
     const state = store.getState()
     if (state.assemblyActive) {
       const instance = state.currentAssembly?.instances?.find(i => i.id === state.activeInstanceId)
-      if (!instance) { showToast?.('Select the assembly part that will own the Revolute.'); return }
+      if (!instance) { showToast?.('Select the assembly part that will own the Revolute.', { severity: 'warning' }); return }
       const doc = getDocId(), query = new URLSearchParams({ 'part-instance': instance.id, doc: `pe-${doc ?? 'default'}-${instance.id}` })
       if (doc) query.set('assembly-doc', doc)
       window.open(`/?${query}`, `nadoc-part-${instance.id}`)
       showToast?.('Create the Revolute in the part editor, then save it back to the assembly.'); return
     }
-    if (!state.currentDesign) { showToast?.('Create or open a part before revolving.'); return }
+    if (!state.currentDesign) { showToast?.('Create or open a part before revolving.', { severity: 'warning' }); return }
     if ((state.currentDesign.feature_log_cursor ?? -1) !== -1 || state.currentDesign.feature_log_sub_cursor != null || state.featureSeekPending) {
-      showToast?.('Return to the latest history position before creating a Revolute.'); return
+      showToast?.('Return to the latest history position before creating a Revolute.', { severity: 'warning' }); return
     }
     hide(); extrudePanel.hide(); expandedSpacing?.forceOff?.()
     previousPreview = slicePlane.isPreviewEnabled?.() ?? true

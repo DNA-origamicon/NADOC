@@ -373,7 +373,7 @@ export function initBladeJobsPanel({ bladeDisplay = null, getWorkspacePath = nul
       // The backend leaves a sim-guard-refused job QUEUED with the reason on it rather than
       // failing it — surface that here, or a Run click looks like it silently did nothing.
       if (job.status === 'queued' && job.error) {
-        showToast(job.error, { severity: 'warn' })
+        showToast(job.error, { severity: 'error' })
       }
     } finally {
       _launching = false

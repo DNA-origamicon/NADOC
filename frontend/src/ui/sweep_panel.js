@@ -175,11 +175,11 @@ export function initSweepPanel({ store, api, slicePlane, scene, extrudePanel, ex
     }
   }
   function activate() {
-    if (owner?.active()) { showToast?.('Finish or cancel the Sweep history edit first.'); return false }
+    if (owner?.active()) { showToast?.('Finish or cancel the Sweep history edit first.', { severity: 'warning' }); return false }
     const state = store.getState()
     if (state.assemblyActive) {
       const instance = state.currentAssembly?.instances?.find(i => i.id === state.activeInstanceId)
-      if (!instance) { showToast?.('Select the assembly part that will own the sweep.'); return false }
+      if (!instance) { showToast?.('Select the assembly part that will own the sweep.', { severity: 'warning' }); return false }
       const doc = getDocId(), partDoc = `pe-${doc ?? 'default'}-${instance.id}`
       const query = new URLSearchParams({ 'part-instance': instance.id, doc: partDoc })
       if (doc) query.set('assembly-doc', doc)
@@ -187,10 +187,10 @@ export function initSweepPanel({ store, api, slicePlane, scene, extrudePanel, ex
       showToast?.('Add the sweep in this part’s editor; save it back to the assembly when ready.')
       return false
     }
-    if (!state.currentDesign) { showToast?.('Create or open a part before sweeping.'); return false }
+    if (!state.currentDesign) { showToast?.('Create or open a part before sweeping.', { severity: 'warning' }); return false }
     if ((state.currentDesign.feature_log_cursor ?? -1) !== -1
         || state.currentDesign.feature_log_sub_cursor != null || state.featureSeekPending) {
-      showToast?.('Return to the latest history position before creating a Sweep.'); return false
+      showToast?.('Return to the latest history position before creating a Sweep.', { severity: 'warning' }); return false
     }
     if (active) hide()
     extrudePanel.hide(); expandedSpacing?.forceOff?.()
@@ -210,7 +210,7 @@ export function initSweepPanel({ store, api, slicePlane, scene, extrudePanel, ex
   }
   function edit(entry) {
     if (!historyEnabled || !isNativeSweepFeature(entry)) {
-      showToast?.('Sweep history editing is unavailable for this feature. The part has not been changed.')
+      showToast?.('Sweep history editing is unavailable for this feature. The part has not been changed.', { severity: 'warning' })
       return false
     }
     if (active && !owner.active()) closeLocal()
@@ -361,7 +361,7 @@ export function initSweepPanel({ store, api, slicePlane, scene, extrudePanel, ex
     const helix = store.getState().currentDesign?.helices?.find(h => h.id === info.helixId)
     const end = info.openSide < 0 ? 'start' : 'end'
     const endpoint = helix ? (helix.bp_start ?? 0) + (end === 'end' ? helix.length_bp - 1 : 0) : null
-    if (!helix || info.bp !== endpoint) { showToast?.('Sweep requires a terminal helix end.'); return }
+    if (!helix || info.bp !== endpoint) { showToast?.('Sweep requires a terminal helix end.', { severity: 'warning' }); return }
     if (!activate()) return
     sourceSelect.value = String(sources.findIndex(s => s.id === info.helixId && s.end === end))
     changeSource()

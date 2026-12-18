@@ -48,10 +48,9 @@ export const FIELDS = {
   selectEnds: toggle('editor', 'Select ends by default', false),
   desktopNotifications: toggle('notifications', 'Desktop alerts for success and errors while in background', false),
   notificationSound: toggle('notifications', 'Sound for success and error messages', false),
-  toastSeconds: number('notifications', 'Notification display time (seconds)', 2.2, 1, 30, .1),
+  toastSeconds: number('notifications', 'Message display time (seconds)', 2.2, 1, 30, .1),
   logRows: number('diagnostics', 'Sync diagnostic history rows', 150, 25, 1000),
   consoleLogging: toggle('diagnostics', 'Mirror sync diagnostics to browser console', false),
-  persistentErrors: toggle('notifications', 'Keep error notifications until dismissed', false),
 }
 export const DEFAULTS = Object.fromEntries(Object.entries(FIELDS).map(([key, field]) => [key, field.value]))
 export function validatePreferences(input) {

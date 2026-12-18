@@ -685,9 +685,9 @@ async function _onSecondary() {
   try {
     const result = c ? await relaxLinker(c.id)
       : b ? await relaxOverhangBinding(b.id) : await relaxDuplex(dx.id)
-    if (result?.relax_info?.mode === 'root_length_exemption') showToast(result.relax_info.message)
+    if (result?.relax_info?.mode === 'root_length_exemption') showToast(result.relax_info.message, { severity: 'warning' })
   } catch (err) {
-    showToast(err?.message ?? String(err))
+    showToast(err?.message ?? String(err), { severity: 'error' })
   } finally {
     _render()
   }
@@ -977,7 +977,7 @@ async function _onConnect() {
   try {
     await _captureVersion({ applied: true, applyNow: true })
   } catch (err) {
-    showToast(err?.message ?? String(err))
+    showToast(err?.message ?? String(err), { severity: 'error' })
   } finally {
     _render()
   }
@@ -992,7 +992,7 @@ async function _onAddVersion() {
   try {
     await _captureVersion({ applied: true, applyNow: true })
   } catch (err) {
-    showToast(err?.message ?? String(err))
+    showToast(err?.message ?? String(err), { severity: 'error' })
   } finally {
     _render()
   }
@@ -1053,7 +1053,7 @@ async function _onApply(reapply = false) {
       if (made) showToast(`Cluster ${made.name} made from overhangs`)
     }
   } catch (err) {
-    showToast(err?.message ?? String(err))
+    showToast(err?.message ?? String(err), { severity: 'error' })
   } finally {
     _render()
   }
@@ -1081,7 +1081,7 @@ function _wireSeqRow(side, input, gen) {
     const next = input.value.trim().toUpperCase().replace(/[^ACGTN]/g, '')
     if (next === _last) return
     try { await patchOverhang(id, { sequence: next || null }) }
-    catch (err) { showToast(err?.message ?? String(err)); _refreshSeqRows() }
+    catch (err) { showToast(err?.message ?? String(err), { severity: 'error' }); _refreshSeqRows() }
   })
   gen.addEventListener('click', (ev) => { ev.stopPropagation(); _genSide(side) })
 }
@@ -1229,7 +1229,7 @@ async function _deleteVersion(v) {
     if (_selRow?.kind === 'version' && _selRow.id === v.id) _selRow = null
     await _versionRemoval.remove(v)
   } catch (err) {
-    showToast(err?.message ?? String(err))
+    showToast(err?.message ?? String(err), { severity: 'error' })
   }
 }
 
@@ -1300,7 +1300,7 @@ async function _deleteEntity(kind, e) {
     if (kind === 'conn') await deleteOverhangConnection(e.id)
     else                 await deleteOverhangBinding(e.id)
   } catch (err) {
-    showToast(err?.message ?? String(err))
+    showToast(err?.message ?? String(err), { severity: 'error' })
   }
 }
 
@@ -1372,7 +1372,7 @@ function _renderVersionDetails(v) {
       const next = input.value.trim().toUpperCase().replace(/[^ACGTN]/g, '')
       if (next === last) return
       try { await onCommit(next) }
-      catch (err) { showToast(err?.message ?? String(err)) }
+      catch (err) { showToast(err?.message ?? String(err), { severity: 'error' }) }
     })
     return input
   }
@@ -1458,7 +1458,7 @@ function _renderLinkerDetails(conn) {
     const next = input.value.trim().toUpperCase().replace(/[^ACGTN]/g, '')
     if (next === _last) return
     try { await patchOverhangConnection(conn.id, { bridge_sequence: next }) }
-    catch (err) { showToast(err?.message ?? String(err)) }
+    catch (err) { showToast(err?.message ?? String(err), { severity: 'error' }) }
   })
   const gen = document.createElement('button')
   gen.type = 'button'
@@ -1473,7 +1473,7 @@ function _renderLinkerDetails(conn) {
       showToast('Using the Johnson et al. overhang algorithm — DOI: 10.1021/acs.nanolett.9b02786')
       const seq = await generateRandomSequence(lenBp)
       if (seq) await patchOverhangConnection(conn.id, { bridge_sequence: seq })
-    } catch (err) { showToast(err?.message ?? String(err)) }
+    } catch (err) { showToast(err?.message ?? String(err), { severity: 'error' }) }
     finally { gen.disabled = false }
   })
   row.append(label, input, gen)
@@ -1524,8 +1524,8 @@ function _renderBindingDetails(binding) {
     cb.disabled = true
     try {
       const res = await patchOverhangBinding(binding.id, { bound: next })
-      if (res == null) { cb.checked = !next; showToast('Could not change bound state.') }
-    } catch (err) { cb.checked = !next; showToast(err?.message ?? String(err)) }
+      if (res == null) { cb.checked = !next; showToast('Could not change bound state.', { severity: 'error' }) }
+    } catch (err) { cb.checked = !next; showToast(err?.message ?? String(err), { severity: 'error' }) }
     finally { cb.disabled = false }
   })
   const lbl = document.createElement('span')

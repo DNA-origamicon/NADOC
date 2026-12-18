@@ -160,7 +160,7 @@ export function createDeformationHistoryEditor({ store, api, scene, camera, desi
       if (token !== generation) return false
       teardown(); await controller.cancel()
       if (disposed) return false
-      showToast(`${label} unavailable: ${error.message}`, 6000)
+      showToast(`${label} unavailable: ${error.message}`, { severity: 'error' })
       return false
     } finally { if (token === generation) { opening = false; openingBound = false } }
   }

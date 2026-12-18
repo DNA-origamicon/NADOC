@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from 'vitest'
-vi.mock('./import_origami_options.js', () => ({ chooseOrigamiImportOptions: vi.fn(), importRelaxationMessage: () => null }))
+vi.mock('./import_origami_options.js', () => ({ chooseOrigamiImportOptions: vi.fn(), showRelaxation: vi.fn(), showReconstruction: vi.fn() }))
 vi.mock('./toast.js', () => ({ showToast: vi.fn() }))
 import { chooseOrigamiImportOptions } from './import_origami_options.js'
 import { importRecentDesign } from './import_recent_design.js'
