@@ -1,3 +1,4 @@
+import { registerDetailMesh } from '../viewer/detail_draw.js'
 import { createInteractionOverlay } from './atomistic_renderer/interaction_overlay.js'
 import { atomisticSelectionEntries } from './atomistic_renderer/selection_highlight.js'
 import { registerSilhouetteHighlights, SilhouetteHighlight } from './silhouette_highlight.js'
@@ -329,6 +330,7 @@ export function initAtomisticRenderer(scene, { independentColors = false } = {})
       // MeshStandardMaterial inference would misread as the 'full' representation.
       mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
       mesh.name = 'atomSpheres'
+      registerDetailMesh(mesh)
       mesh.userData.element = el
       // Enable per-instance colour (initialised to white; _applyColors sets them)
       mesh.instanceColor = new THREE.InstancedBufferAttribute(
@@ -382,6 +384,7 @@ export function initAtomisticRenderer(scene, { independentColors = false } = {})
         bm.frustumCulled = false
         bm.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
         bm.name = 'atomBonds'
+        registerDetailMesh(bm)
         bm.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(kept * 3), 3).setUsage(THREE.DynamicDrawUsage)
         bm.instanceMatrix.array.set(matrices.subarray(0, kept * 16))
         bm.instanceMatrix.needsUpdate = true

@@ -628,6 +628,9 @@ export function initUnfoldView(scene, designRenderer, getBluntEnds, getLoopSkipH
   }
 
   function _updateArcPositions(t) {
+    // Preserve the CPU buffers for picking and diagnostics. A fully collapsed
+    // set of arcs has no visible segments to send down the GPU pipeline.
+    let scaffoldVisible = false, stapleVisible = false
     for (const e of _arcMeta) {
       const merged = e.merged === 'scaffold' ? _scaffoldMerged : _stapleMerged
       if (!merged) continue
@@ -646,6 +649,10 @@ export function initUnfoldView(scene, designRenderer, getBluntEnds, getLoopSkipH
         continue
       }
 
+      if (!e.isExtraBase) {
+        if (merged === _scaffoldMerged) scaffoldVisible = true
+        else stapleVisible = true
+      }
       // Outside Simulate, reference arcs remain a fixed comparison backdrop even
       // when active geometry is unfolded or displaced.
       if (e.fromNuc?.is_reference || e.toNuc?.is_reference) {
@@ -680,8 +687,14 @@ export function initUnfoldView(scene, designRenderer, getBluntEnds, getLoopSkipH
 
     }
     _collapseExtraBaseArcLines()
-    if (_scaffoldMerged) _scaffoldMerged.geo.attributes.position.needsUpdate = true
-    if (_stapleMerged)   _stapleMerged.geo.attributes.position.needsUpdate   = true
+    if (_scaffoldMerged) {
+      _scaffoldMerged.line.material.visible = scaffoldVisible
+      _scaffoldMerged.geo.attributes.position.needsUpdate = true
+    }
+    if (_stapleMerged) {
+      _stapleMerged.line.material.visible = stapleVisible
+      _stapleMerged.geo.attributes.position.needsUpdate = true
+    }
     designRenderer.flushExtraBaseMeshes()
   }
 

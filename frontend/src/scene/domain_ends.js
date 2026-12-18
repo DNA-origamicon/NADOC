@@ -323,7 +323,7 @@ export function _computeDomainEnds(design) {
 
 // ── Number sprite ──────────────────────────────────────────────────────────────
 
-function _makeNumberSprite(num) {
+function numberTexture(num) {
   const size = 128, cv = document.createElement('canvas')
   cv.width = size; cv.height = size
   const ctx = cv.getContext('2d'), r = size / 2
@@ -336,11 +336,27 @@ function _makeNumberSprite(num) {
   ctx.font = `bold ${str.length > 2 ? r * 0.68 : r * 0.84}px monospace`
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
   ctx.fillText(str, r, r + 1)
-  const tex = new THREE.CanvasTexture(cv)
-  const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false })
-  const spr = new THREE.Sprite(mat)
+  return new THREE.CanvasTexture(cv)
+}
+
+function _makeNumberSprite(num) {
+  // Keep the transform for animation and label queries. Most labels never
+  // appear, so allocate a canvas only on hover or when labels are enabled.
+  const spr = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthWrite: false }))
+  spr.userData.number = num
   spr.scale.set(0.90, 0.90, 1)
   return spr
+}
+
+// Mesh.visible is also a tool/picking flag. Suppress just the GPU draw
+// when a marker or its label has faded out. Raycasting still sees the disk.
+function setMarkerOpacity(marker, opacity) {
+  if (opacity > 0 && marker.isSprite && !marker.material.map) {
+    marker.material.map = numberTexture(marker.userData.number)
+    marker.material.needsUpdate = true
+  }
+  marker.material.opacity = opacity
+  marker.material.visible = opacity > 0
 }
 
 // ── Main initialiser ───────────────────────────────────────────────────────────
@@ -420,7 +436,7 @@ export function initDomainEnds(scene, camera, canvas, {
         side: THREE.DoubleSide, depthWrite: false,
       })
       const ringMesh = previous?.ringMesh ?? new THREE.Mesh(_ringGeo, ringMat)
-      ringMat.opacity = 0
+      setMarkerOpacity(ringMesh, 0)
       ringMesh.visible = true
       ringMesh.position.copy(pose.diskPos)
       ringMesh.quaternion.copy(pose.quat)
@@ -430,7 +446,7 @@ export function initDomainEnds(scene, camera, canvas, {
         transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false,
       })
       const hitMesh = previous?.hitMesh ?? new THREE.Mesh(_hitGeo, hitMat)
-      hitMat.opacity = 0
+      setMarkerOpacity(hitMesh, 0)
       hitMesh.visible = true
       hitMesh.position.copy(pose.diskPos)
       hitMesh.quaternion.copy(pose.quat)
@@ -440,7 +456,7 @@ export function initDomainEnds(scene, camera, canvas, {
       labelSprite.position.copy(pose.labelPos)
       labelSprite.material.depthTest = false
       labelSprite.renderOrder = 5
-      labelSprite.material.opacity = showLabels ? LABEL_OPACITY : 0
+      setMarkerOpacity(labelSprite, showLabels ? LABEL_OPACITY : 0)
 
       _group.add(ringMesh)
       _group.add(hitMesh)
@@ -483,16 +499,15 @@ export function initDomainEnds(scene, camera, canvas, {
   function _setHovered(idx) {
     if (idx === _hoveredIdx) return
     if (_hoveredIdx >= 0) {
-      _ends[_hoveredIdx].ringMesh.material.opacity = 0
+      setMarkerOpacity(_ends[_hoveredIdx].ringMesh, 0)
       if (_ends[_hoveredIdx].labelSprite)
-        _ends[_hoveredIdx].labelSprite.material.opacity =
-          store.getState().showHelixLabels ? LABEL_OPACITY : 0
+        setMarkerOpacity(_ends[_hoveredIdx].labelSprite, store.getState().showHelixLabels ? LABEL_OPACITY : 0)
     }
     _hoveredIdx = idx
     if (_hoveredIdx >= 0) {
-      _ends[_hoveredIdx].ringMesh.material.opacity = RING_OPACITY
+      setMarkerOpacity(_ends[_hoveredIdx].ringMesh, RING_OPACITY)
       if (_ends[_hoveredIdx].labelSprite)
-        _ends[_hoveredIdx].labelSprite.material.opacity = LABEL_OPACITY_H
+        setMarkerOpacity(_ends[_hoveredIdx].labelSprite, LABEL_OPACITY_H)
     }
   }
 
@@ -500,10 +515,10 @@ export function initDomainEnds(scene, camera, canvas, {
     const show = store.getState().showHelixLabels
     for (const { labelSprite } of _ends) {
       if (!labelSprite) continue
-      labelSprite.material.opacity = show ? LABEL_OPACITY : 0
+      setMarkerOpacity(labelSprite, show ? LABEL_OPACITY : 0)
     }
     if (_hoveredIdx >= 0 && show && _ends[_hoveredIdx]?.labelSprite)
-      _ends[_hoveredIdx].labelSprite.material.opacity = LABEL_OPACITY_H
+      setMarkerOpacity(_ends[_hoveredIdx].labelSprite, LABEL_OPACITY_H)
   }
 
   function _hasEffectiveTransform(helixId, design) {

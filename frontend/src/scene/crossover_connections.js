@@ -1,3 +1,4 @@
+import { registerDetailMesh } from '../viewer/detail_draw.js'
 /**
  * Crossover connection renderer — 3D line segments between backbone beads,
  * plus beads and slabs for crossovers with extra bases.
@@ -268,6 +269,7 @@ export function buildCrossoverConnections(design, geometry, stapleColorMap, cust
   )
   slabConnMesh.frustumCulled = false
   slabConnMesh.name = 'xoverExtraSlabConnectors'
+  for (const mesh of [beadsMesh, slabsMesh, connMesh, slabConnMesh]) registerDetailMesh(mesh)
   slabConnMesh.userData = { debugType: 'xoverExtraSlabConnectors' }
 
   let beadIdx = 0

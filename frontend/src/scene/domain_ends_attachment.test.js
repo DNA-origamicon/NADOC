@@ -82,3 +82,21 @@ it('removes disappeared ends and label textures while preserving unrelated end r
   send(reuse, structuredClone(after), {}, false, next)
   expect(disposed.size).toBe(12)
 })
+
+it('keeps hidden disks pickable and allocates label textures only when shown', () => {
+  const view = setup()
+  const initial = { currentDesign: fixture(), currentGeometry: [], currentHelixAxes: {}, showHelixLabels: false }
+  state.value = initial
+  view.receive(initial, {})
+  view.scene.updateMatrixWorld(true)
+  const [ring, disk, label] = view.scene.children[0].children
+  expect([ring, disk, label].every(o => o.visible && !o.material.visible)).toBe(true)
+  expect(label.material.map).toBeNull()
+  const normal = new THREE.Vector3(0, 0, 1).applyQuaternion(disk.quaternion)
+  const ray = new THREE.Raycaster(disk.position.clone().add(normal), normal.negate())
+  expect(ray.intersectObject(disk).length).toBeGreaterThan(0)
+  state.value = { ...initial, showHelixLabels: true }
+  view.receive(state.value, initial)
+  expect(label.material.visible).toBe(true)
+  expect(label.material.map.isCanvasTexture).toBe(true)
+})

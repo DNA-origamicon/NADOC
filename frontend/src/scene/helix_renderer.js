@@ -1,3 +1,5 @@
+import { registerDetailMesh } from '../viewer/detail_draw.js'
+import { registerCylinderGroup } from '../viewer/viewport_draw.js'
 import { crossHelixInventory } from './cross_helix_inventory.js'
 import { createCornerCylinders } from './corner_cylinders.js'
 import { displayHelixOffset, expandRevoluteTube } from './revolute_expansion.js'
@@ -1276,6 +1278,7 @@ export function buildHelixObjects(geometry, design, scene, customColors = {}, lo
   iSlabConnectors.count = 0
   iSlabConnectors.name = 'slabBackboneConnectors'
   iSlabConnectors.frustumCulled = false
+  for (const mesh of [iSpheres, iCubes, iCones, iSlabs, iSlabConnectors, iFluoros]) registerDetailMesh(mesh)
   iSlabConnectors.visible = !_skipSlabs
   root.add(iSlabConnectors)
 
@@ -1467,6 +1470,7 @@ export function buildHelixObjects(geometry, design, scene, customColors = {}, lo
     Math.max(1, _curvedDomainCylCount),
   )
   iCurvedHelixCylinders.count = _curvedDomainCylCount
+  iCurvedHelixCylinders.material.visible = false
   iCurvedHelixCylinders.frustumCulled = false
   iCurvedHelixCylinders.visible = false
   iCurvedHelixCylinders.name = 'curvedHelixCylindersProxy'
@@ -1475,6 +1479,7 @@ export function buildHelixObjects(geometry, design, scene, customColors = {}, lo
   // Group of per-domain TubeGeometry meshes for curved helices.
   const _curvedCylGroup = new THREE.Group()
   _curvedCylGroup.name = 'curvedCylGroup'
+  registerCylinderGroup(_curvedCylGroup)
   _curvedCylGroup.visible = false
   root.add(_curvedCylGroup)
   const _clippedCurvedCylGroup = new THREE.Group()
@@ -3250,6 +3255,7 @@ export function buildHelixObjects(geometry, design, scene, customColors = {}, lo
    *  in the transparent queue whenever a per-instance factor is live, or the
    *  instanceAlpha multiply would have nothing to blend into. */
   function _fadeCurvedProxy(mat, base) {
+    mat.visible = base > 0
     _fadeMat(mat, base)
     if (_anyAlpha()) mat.transparent = true
   }

@@ -1,3 +1,4 @@
+import { registerDetailMesh } from '../viewer/detail_draw.js'
 /**
  * Surface renderer — VdW and SES molecular surfaces.
  *
@@ -507,6 +508,7 @@ export function initSurfaceRenderer(scene) {
     const mat  = _buildMaterial()
     _mesh = new THREE.Mesh(geo, mat)
     _mesh.name = _meshName        // 'dna-surface' (global) or 'dna-surface-region' (overlay)
+    registerDetailMesh(_mesh)
     _mesh.frustumCulled = false   // surface spans the full design; skip frustum test
     scene.add(_mesh)
     _applyVertexAlpha()           // fresh geometry knows nothing about the fade

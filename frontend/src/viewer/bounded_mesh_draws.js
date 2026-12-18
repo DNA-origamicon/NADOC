@@ -4,6 +4,7 @@
 // triangle unchanged. Eight million triangles leave headroom below that limit.
 export const MAX_MESH_DRAW_INDICES = 24_000_000
 const installed = new WeakSet()
+export const surfaceRanges = new WeakMap()
 
 export function installBoundedMeshDraws(renderer) {
   if (installed.has(renderer)) return
@@ -19,12 +20,16 @@ export function installBoundedMeshDraws(renderer) {
       geometry.index?.count ?? geometry.attributes.position?.count ?? 0)
     // Three expands each wireframe triangle into six line indices.
     const limit = MAX_MESH_DRAW_INDICES / (material.wireframe ? 2 : 1)
-    if (end - start <= limit) return draw.call(this, camera, scene, geometry, material, object, group)
+    const ranges = surfaceRanges.get(object)
+    if (!ranges && end - start <= limit) return draw.call(this, camera, scene, geometry, material, object, group)
     const savedStart = range.start, savedCount = range.count
     try {
-      for (let offset = start; offset < end; offset += limit) {
-        geometry.setDrawRange(offset, Math.min(limit, end - offset))
-        draw.call(this, camera, scene, geometry, material, object, group)
+      for (const run of ranges ?? [{ start, end }]) {
+        const stop = Math.min(end, run.end)
+        for (let offset = Math.max(start, run.start); offset < stop; offset += limit) {
+          geometry.setDrawRange(offset, Math.min(limit, stop - offset))
+          draw.call(this, camera, scene, geometry, material, object, group)
+        }
       }
     } finally {
       geometry.setDrawRange(savedStart, savedCount)

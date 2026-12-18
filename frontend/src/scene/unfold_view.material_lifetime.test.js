@@ -22,7 +22,7 @@ function fixture() {
     getCrossHelixConnections: () => connections, flushExtraBaseMeshes() {},
   }
   const view = initUnfoldView(scene, renderer)
-  return { scene, view, listeners, replace: value => { connections = value }, connections }
+  return { scene, view, renderer, listeners, replace: value => { connections = value }, connections }
 }
 
 it('keeps exact separate scaffold/staple materials through rebuild and empty history states, then releases once', () => {
@@ -64,4 +64,20 @@ it('does not share owned materials between view controllers', () => {
     expect(a.scene.getObjectByName('xoverArcMerged_scaffold').material)
       .not.toBe(b.scene.getObjectByName('xoverArcMerged_scaffold').material)
   } finally { a.view.dispose(); b.view.dispose() }
+})
+
+it('suppresses fully collapsed line buffers and brings them back for Full', () => {
+  const f = fixture()
+  try {
+    f.view.refreshExternalGeometry()
+    const line = f.scene.getObjectByName('xoverArcMerged_staple')
+    const material = line.material
+    expect(material.visible).toBe(true)
+    f.renderer.columnRepAt = () => 'cylinders'
+    f.view.refreshArcVisibility()
+    expect(material.visible).toBe(false)
+    f.renderer.columnRepAt = () => 'full'
+    f.view.refreshArcVisibility()
+    expect(material.visible).toBe(true)
+  } finally { f.view.dispose() }
 })

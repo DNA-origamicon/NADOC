@@ -1,3 +1,4 @@
+import { createViewportDraw } from './viewport_draw.js'
 import { capturePoseThumbnail } from './pose_thumbnail_capture.js'
 import { createDeferredDraws } from './deferred_draws.js'
 /**
@@ -177,8 +178,9 @@ export function initScene(canvas, { pixelRatioCap = 2, pauseWhenHidden = false, 
 
   // Photo-mode render override — replaces renderer.render() in the animation loop.
   // The default fn is restored by resetRenderFn().
+  const viewport = createViewportDraw()
   let _defaultRenderFn = () => {
-    renderer.render(scene, _renderCamera)
+    viewport.draw(renderer, scene, _renderCamera)
     renderSilhouetteHighlights(renderer, scene, _renderCamera)
   }
   let _renderFn = _defaultRenderFn
@@ -283,6 +285,7 @@ export function initScene(canvas, { pixelRatioCap = 2, pauseWhenHidden = false, 
     _inner.dispose()
     _onResize = null
     _navSegments = () => new Float64Array(0)
+    viewport.dispose()
     renderer.dispose()
   }
 
