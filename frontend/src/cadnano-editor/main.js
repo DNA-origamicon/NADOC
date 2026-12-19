@@ -2020,6 +2020,8 @@ _spreadsheet = initStrandsSpreadsheet({
   onEditSequence: (strandId) => _strandSequenceDialog.open(strandId),
   getHairpinDimerReport: () => editorStore.getState().hairpinDimerReport,
 })
+pathview.setViewTools(editorStore.getState().viewTools)
+
 // ── Store subscriptions ──────────────────────────────────────────────────────
 editorStore.subscribe((state, prev) => {
   // Update tool button active states + notify pathview

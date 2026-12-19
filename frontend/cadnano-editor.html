@@ -734,7 +734,11 @@
       overflow: visible;
     }
     .dropdown.dropdown--align-right { left: auto; right: 0; }
-    .menu-item:hover .dropdown { display: block; }
+    .menu-item:hover .dropdown, #menu-item-view:has(input:focus-visible, input:active) .dropdown { display: block; }
+    .connection-opacity { display: grid; grid-template-columns: 1fr auto; gap: 5px 12px;
+      padding: 9px 14px; color: #c9d1d9; font-size: 12px; white-space: nowrap; }
+    .connection-opacity output { color: #79c0ff; font-variant-numeric: tabular-nums; }
+    .connection-opacity input { grid-column: 1 / -1; width: 100%; margin: 0; cursor: pointer; accent-color: #58a6ff; }
     .dropdown-item {
       display: block;
       width: 100%;
@@ -1219,6 +1223,11 @@
           <button class="dropdown-item" id="menu-view-design-readiness" title="Show the readiness indicator and run a fresh check">Design Readiness</button>
           <button class="dropdown-item" id="menu-view-conjugated-strands" role="menuitemcheckbox" aria-checked="true" title="Show strands conjugated to nanoparticles or proteins">Show conjugated strands <span class="routing-check-mark">✓</span></button>
           <button class="dropdown-item" id="menu-view-periodic-boundary" title="Mirror one end of the structure beside the other to close an end-to-end polymerization seam (2D editor only)">Periodic Boundary View <span class="routing-check-mark">✓</span></button>
+          <div class="connection-opacity" title="Fade long crossovers, forced ligations, bridges and ssDNA connections. Ends and selected arcs stay fully visible.">
+            <label for="menu-view-connection-opacity">Long connection opacity</label>
+            <output for="menu-view-connection-opacity" id="connection-opacity-value">100%</output>
+            <input id="menu-view-connection-opacity" type="range" min="5" max="100" step="5" value="100">
+          </div>
           <hr style="border:none;border-top:1px solid #30363d;margin:4px 0">
           <div class="submenu-item">Background… <span class="icon" data-icon="chevron-right"></span>
             <div class="submenu">

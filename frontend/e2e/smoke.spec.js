@@ -663,3 +663,63 @@ test('toast protocol follows viewport bounds and keeps alerts until dismissed', 
   await editor.evaluate(async () => (await import('/src/ui/toast.js')).showToast('Error', 'error'))
   await checkPlacement(editor, '#pathview-container')
 })
+
+// Read-only legacy fixture. No authoring requests or saved copies. Screenshots
+// stay in memory. The isolated smoke launcher removes profiles, caches, logs,
+// workspace and Vite bridge credentials even after a failure.
+test('cadnano long connection opacity fades the path view and restores clicked arcs', async ({ page }) => {
+  const { readFile } = await import('node:fs/promises')
+  const design = JSON.parse(await readFile('../VoltronCore.nadoc', 'utf8'))
+  const errors = []
+  page.on('pageerror', error => errors.push(error.message))
+  await page.route('**/api/design', route => route.fulfill({ json: { design } }))
+  // Locate a visible crossover between rows, clear of other edit targets.
+  await page.route('**/src/cadnano-editor/pathview.js', async route => {
+    const response = await route.fetch()
+    await route.fulfill({ response, body: (await response.text()).replace('  // ── Public interface', `
+    window.arcProbe = () => {
+      _ensureXoverArcHitIndex()
+      for (const entries of _xoverArcHitBins.values()) for (const { xo, segments } of entries) {
+        const a = segments[0]
+        if (!xo || Math.abs(a.y1 - a.y0) < 200) continue
+        for (const t of [0.5, 0.4, 0.6, 0.3, 0.7]) {
+          const wx = a.x0 + 2*t*(1-t)*(a.cx - a.x0), wy = a.y0 + t*(a.y1 - a.y0)
+          const x = Math.round(wx * _zoom + _panX), y = Math.round(wy * _zoom + _panY)
+          if (x < 55 || y < 40 || x > canvasEl.width-10 || y > canvasEl.height-10) continue
+          if (_isNearSliceBar(x) || _hitTest(x,y) || _hitTestCrossoverSprite(x,y)) continue
+          if (_hitTestArc((x-_panX)/_zoom,(y-_panY)/_zoom)?.xo === xo)
+            return { x, y, selected: _selectedElements.has(_xoverKey(xo)) }
+        }
+      }
+    }
+    // ── Public interface`) })
+  })
+  await page.setViewportSize({ width: 1750, height: 1120 })
+  await page.goto('/cadnano-editor.html?doc=__e2e__arc-opacity')
+  const canvas = page.locator('#pathview-canvas')
+  await expect(page.locator('#loading-overlay')).toBeHidden()
+  await page.keyboard.press('f')
+  const hit = await page.evaluate(() => window.arcProbe())
+  expect(hit?.selected).toBe(false)
+  const box = await canvas.boundingBox()
+  const clip = { x: Math.floor(box.x + hit.x) - 3, y: Math.floor(box.y + hit.y) - 3, width: 7, height: 7 }
+  const before = await page.screenshot({ clip })
+  await page.locator('#menu-item-view > button').hover()
+  const slider = page.getByLabel('Long connection opacity', { exact: true })
+  await expect(slider).toHaveValue('100')
+  await slider.press('Home')
+  await expect(page.locator('#connection-opacity-value')).toHaveText('5%')
+  await slider.blur()
+  await page.mouse.move(1, 1)
+  const faded = await page.screenshot({ clip })
+  expect(faded.equals(before)).toBe(false)
+  await canvas.click({ position: { x: hit.x, y: hit.y } })
+  expect((await page.evaluate(() => window.arcProbe())).selected).toBe(true)
+  await page.mouse.move(1, 1)
+  expect((await page.screenshot({ clip })).equals(faded)).toBe(false)
+  await page.reload()
+  await expect(page.locator('#loading-overlay')).toBeHidden()
+  await page.locator('#menu-item-view > button').hover()
+  await expect(slider).toHaveValue('5')
+  expect(errors).toEqual([])
+})

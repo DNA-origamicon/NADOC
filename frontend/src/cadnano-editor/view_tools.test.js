@@ -59,3 +59,25 @@ it('stores temperature bounds in view state and retains them when cycling modes'
   f.click('stapleTemperature'); expect(low.value).toBe('45')
   expect(f.store.getState().design).toBe(design)
 })
+
+it('adjusts long connections without changing the design and restores the browser preference', () => {
+  const { store } = setup()
+  view.dispose()
+  document.body.insertAdjacentHTML('beforeend', '<input type="range" min="5" max="100" id="menu-view-connection-opacity"><output id="connection-opacity-value"></output>')
+  const input = document.querySelector('input[type=range]#menu-view-connection-opacity')
+  const key = 'nadoc:cadnano:connection-opacity'
+  try {
+    view = initEditorViewTools({ store })
+    expect(input.value).toBe('100')
+    input.value = '25'
+    input.dispatchEvent(new Event('input'))
+    expect(store.getState().viewTools).toMatchObject({ connectionOpacity: 0.25, grid: true })
+    expect(store.getState().design).toBe(design)
+    expect(document.querySelector('#connection-opacity-value').value).toBe('25%')
+    view.dispose()
+    store.setState({ viewTools: { grid: true } })
+    view = initEditorViewTools({ store })
+    expect(store.getState().viewTools.connectionOpacity).toBe(0.25)
+    expect(input.value).toBe('25')
+  } finally { localStorage.removeItem(key) }
+})

@@ -12,9 +12,30 @@ export function initEditorViewTools({ store }) {
   const legend = initTemperatureLegend(document.getElementById('pathview-container'), bounds => {
     store.setState({ viewTools: { ...store.getState().viewTools, temperatureBounds: bounds } })
   })
+  const opacity = document.getElementById('menu-view-connection-opacity')
+  const output = document.getElementById('connection-opacity-value')
+  const storageKey = 'nadoc:cadnano:connection-opacity'
+  function changeOpacity() {
+    const percent = opacity.valueAsNumber
+    store.setState({ viewTools: { ...store.getState().viewTools, connectionOpacity: percent / 100 } })
+    try { localStorage.setItem(storageKey, String(percent)) } catch { /* session only */ }
+  }
+  if (opacity) {
+    let percent
+    try { percent = Number(localStorage.getItem(storageKey)) } catch { /* use default */ }
+    if (percent >= 5 && percent <= 100) {
+      store.setState({ viewTools: { ...store.getState().viewTools, connectionOpacity: percent / 100 } })
+    }
+    opacity.addEventListener('input', changeOpacity)
+  }
   let cachedDesign, estimates
   function sync() {
     const { viewTools, design } = store.getState()
+    if (opacity) {
+      opacity.value = String(Math.round((viewTools.connectionOpacity ?? 1) * 100))
+      output.value = opacity.value + '%'
+      opacity.setAttribute('aria-valuetext', output.value)
+    }
     const mode = viewTools.stapleTemperature ?? 'off'
     for (const button of element.querySelectorAll('.vt-btn')) {
       if (button.dataset.vt === 'stapleTemperature') syncTemperatureButton(button, mode)
@@ -39,5 +60,11 @@ export function initEditorViewTools({ store }) {
     if (next.design !== prev.design || next.viewTools !== prev.viewTools) sync()
   })
   sync()
-  return { element, dispose() { legend.dispose(); unsubscribe(); element.removeEventListener('click', click); legend.element?.remove() } }
+  return { element, dispose() {
+    opacity?.removeEventListener('input', changeOpacity)
+    legend.dispose()
+    unsubscribe()
+    element.removeEventListener('click', click)
+    legend.element?.remove()
+  } }
 }

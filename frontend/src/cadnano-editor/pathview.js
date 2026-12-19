@@ -1,3 +1,4 @@
+import { strokeConnection } from './pathview/connection_opacity.js'
 import { sliceSelection } from './slice_selection.js'
 import { baseHighlight, drawBaseHighlight } from './pathview/base_highlight.js'
 import { scaffoldClosures } from '../design/scaffold_closures.js'
@@ -475,7 +476,9 @@ export function initPathview(canvasEl, containerEl, {
 
   // A slice click is a visual inspection, never a Delete or reorder target.
   let _sliceRow = new Set()
+  let _inspectedContinuation = null
   function _syncSliceSelection() {
+    _inspectedContinuation = null
     _sliceRow.clear()
     onSliceSelection?.(sliceSelection(_selectedElements, _baseHighlight, _rowByHelix))
   }
@@ -2434,6 +2437,26 @@ export function initPathview(canvasEl, containerEl, {
     _coaxialArcLayoutRevision = _layoutRevision
   }
 
+  // Continuations have no independent edit/delete key. Inspect one on an
+  // otherwise empty click without turning the whole strand into a delete target.
+  function _hitContinuation(wx, wy) {
+    if (!_selectFilter.xover || !(_viewTools.connectionOpacity < 1)) return null
+    _ensureCoaxialArcIndex()
+    let best = null, distance = _ARC_HIT_TOL_SQ
+    for (const { strand, arcs } of _coaxialArcGroups) {
+      if (!strandPassesScafStapFilter(strand, _selectFilter)) continue
+      if (strand.is_reference && _viewTools.referenceGeometry === false) continue
+      for (const arc of arcs) {
+        const { xA, yA, cx, cy, xB, yB } = arc
+        if (wy < Math.min(yA, yB) - _ARC_HIT_TOLERANCE || wy > Math.max(yA, yB) + _ARC_HIT_TOLERANCE ||
+            wx < Math.min(xA, cx, xB) - _ARC_HIT_TOLERANCE || wx > Math.max(xA, cx, xB) + _ARC_HIT_TOLERANCE) continue
+        const d = _quadBezierMinDistSq(wx, wy, xA, yA, cx, cy, xB, yB)
+        if (d < distance) { best = arc; distance = d }
+      }
+    }
+    return best
+  }
+
   function _drawCoaxialArcs() {
     if (!_design?.strands) return
     _ensureCoaxialArcIndex()
@@ -2468,7 +2491,7 @@ export function initPathview(canvasEl, containerEl, {
         ctx.beginPath()
         ctx.moveTo(xA, yA)
         ctx.quadraticCurveTo(cx, cy, xB, yB)
-        ctx.stroke()
+        strokeConnection(ctx, xA, yA, xB, yB, _viewTools.connectionOpacity, strandGlow || arc === _inspectedContinuation)
       }
     }
     ctx.restore()
@@ -2571,7 +2594,7 @@ export function initPathview(canvasEl, containerEl, {
       ctx.beginPath()
       ctx.moveTo(x, y0)
       ctx.quadraticCurveTo(x + bowDir * bowAmt, midY, x, y1)
-      ctx.stroke()
+      const fade = strokeConnection(ctx, x, y0, x, y1, _viewTools.connectionOpacity, arcSel || strandGlow)
       if (isRefXo) { ctx.setLineDash([]); ctx.lineCap = 'round' }
 
       // ⚠ marker for unligated (would-circularize) crossovers — drawn at the
@@ -2595,7 +2618,7 @@ export function initPathview(canvasEl, containerEl, {
         ctx.lineWidth   = baseThick * 0.7
         ctx.lineCap     = 'butt'
         ctx.shadowBlur  = 0
-        const normalTick = ctx.strokeStyle
+        const normalTick = fade ?? ctx.strokeStyle
         for (let i = 1; i <= n; i++) {
           const selected = _baseHighlight?.tickSelected(xo, i - 1)
           ctx.strokeStyle = selected ? CLR_SEL_RING : normalTick
@@ -2663,7 +2686,7 @@ export function initPathview(canvasEl, containerEl, {
             ctx.beginPath()
             ctx.moveTo(a.x0, a.y0)
             ctx.quadraticCurveTo(a.cx, a.cy, a.x1, a.y1)
-            ctx.stroke()
+            strokeConnection(ctx, a.x0, a.y0, a.x1, a.y1, _viewTools.connectionOpacity, arcSel || strandGlow)
           }
           ctx.restore()
         }
@@ -2707,7 +2730,7 @@ export function initPathview(canvasEl, containerEl, {
       ctx.beginPath()
       ctx.moveTo(xA, yA)
       ctx.quadraticCurveTo(ctrlX, ctrlY, xB, yB)
-      ctx.stroke()
+      const fade = strokeConnection(ctx, xA, yA, xB, yB, _viewTools.connectionOpacity, arcSel || strandGlow)
       if (isRefFL) { ctx.setLineDash([]); ctx.lineCap = 'round' }
 
       // Extra-base tick marks — one bar per extra base, sampled evenly along the arc,
@@ -2720,7 +2743,7 @@ export function initPathview(canvasEl, containerEl, {
         ctx.lineWidth   = baseThick * 0.7
         ctx.lineCap     = 'butt'
         ctx.shadowBlur  = 0
-        const normalTick = ctx.strokeStyle
+        const normalTick = fade ?? ctx.strokeStyle
         for (let i = 1; i <= n; i++) {
           const selected = _baseHighlight?.tickSelected(fl, i - 1)
           ctx.strokeStyle = selected ? CLR_SEL_RING : normalTick
@@ -5161,7 +5184,9 @@ export function initPathview(canvasEl, containerEl, {
         _selectedElements = new Set()
         _dbgLastEvent = 'deselect'
       }
-      _notifySelectionChange(); _draw(); return
+      _notifySelectionChange()
+      if (!key && !_lassoCtrl) _inspectedContinuation = _hitContinuation(cwx, cwy)
+      _draw(); return
     }
 
     if (_painting && e.button === 0) {
@@ -5360,6 +5385,7 @@ export function initPathview(canvasEl, containerEl, {
     },
 
     highlightHelix(id) {
+      _inspectedContinuation = null
       _baseHighlight = null
       _featureLoopMarks = []
       _selectedElements.clear()
