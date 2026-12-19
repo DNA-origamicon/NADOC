@@ -310,6 +310,29 @@ def route_for_polymerization(design: Design, *, revolute_only: bool = False) -> 
     return design, res
 
 
+def _marked_cap_size(hid, bp, step, span, target, tick, limit, marks):
+    """Keep the tick cut if possible, moving it inward for a mark or length cap.
+
+    A duplex loop/skip changes the nt count without breaking the strand.
+    Leave the ligation and both sides of a new nick on unmodified columns.
+    """
+    count = best = 0
+    for size in range(1, target + 1):
+        pos = bp + step * (size - 1)
+        delta = marks.get((hid, pos), 0)
+        if size == 1 and delta:
+            return 0
+        count += 1 + delta
+        if count > limit:
+            break
+        if size < tick or count < tick or delta:
+            continue
+        if size < span and (span - size < tick or marks.get((hid, pos + step))):
+            continue
+        best = size
+    return best
+
+
 def bridge_covered_revolutes(design, protected, maximum):
     """Reserve complementary caps on complete scaffold wraps before tick nicking.
 
@@ -373,8 +396,13 @@ def bridge_covered_revolutes(design, protected, maximum):
             # At a nearby Join the entire free arm may be just one tick.
             # Use it whole instead of leaving a short or empty fragment.
             size = span if span <= width else min(width, span - tick)
-            if size < tick or any((hid, b, direction) in occupied or marks.get((hid, b, direction))
-                                  for b in range(bp, bp + step * size, step)):
+            cap = range(bp, bp + step * size, step)
+            if any((hid, b) in marks for b in cap):
+                size = _marked_cap_size(hid, bp, step, span, size, tick, (maximum or 56) // 2, marks)
+            # Unlike duplex marks, strand-owned loops cannot be transferred
+            # to a new connector. Keep the original crossover exclusion too.
+            if size < tick or any((hid, b, direction) in occupied or
+                                  (hid, b, direction) in marks.unpaired for b in cap):
                 raise ValueError(f"Revolute seam on {hid} has insufficient uninterrupted cap coverage at {bp}.")
             key = 'start_bp' if d.start_bp == bp else 'end_bp'
             trimmed[s.id] = None if span == size else s.model_copy(

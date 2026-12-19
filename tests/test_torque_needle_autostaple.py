@@ -13,7 +13,7 @@ from backend.core.staple_length_limit import staple_lengths
 from backend.core.topology_integrity import forced_edge, junction_errors, occupancy_errors
 
 
-NEEDLE = Path(__file__).parents[1] / "workspace/Shared Designs/Torque needle - routed tangent rails.nadoc"
+NEEDLE = Path(__file__).parents[1] / "workspace/Shared Designs/Torque Needle/Torque needle - routed tangent rails.nadoc"
 
 
 def _coverage(part):
@@ -102,5 +102,31 @@ def test_face_seam_releases_mixed_rail_chains_without_losing_tip_or_wheel():
             again = editor.full_autostaple(scaffold_name="assigned", revolute_seam=True, max_staple_length=56)
             assert bows(again) == bows(routed)
             assert again.forced_ligations == routed.forced_ligations
+    finally:
+        _skip_geometry.reset(token)
+
+
+@pytest.mark.slow
+@pytest.mark.skipif(not SWEPT.is_file(), reason="Shared swept needle is unavailable")
+def test_revolute_caps_allow_internal_duplex_loops_and_skips():
+    from backend.core.validator import validate_design
+
+    token = _skip_geometry.set(True)
+    try:
+        with editor.scratch_session(LatticeType.SQUARE):
+            state.load_design(Design.model_validate_json(SWEPT.read_bytes()))
+            # The wheel's bend correction marks both polarities near the seam.
+            editor.loop_skip("h_XY_0_0", 6, 1)
+            before = editor.loop_skip("h_XY_0_1", 6, -1)
+            routed = editor.full_autostaple(revolute_seam=True, max_staple_length=56)
+            assert validate_design(routed).passed
+            assert routed.helices == before.helices
+            assert _coverage(routed) == _coverage(before)
+            assert sum(f.is_periodic_seam for f in routed.forced_ligations) == 6
+            assert max(staple_lengths(routed)[0].values()) <= 56
+            entry = routed.feature_log[-1]
+            replay = build(entry.op_kind, before, entry.params)
+            assert replay.strands == routed.strands
+            assert replay.forced_ligations == routed.forced_ligations
     finally:
         _skip_geometry.reset(token)

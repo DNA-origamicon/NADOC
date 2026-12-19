@@ -16,7 +16,7 @@ from backend.physics.fem_posed import default_prestress, relative_spring_block
 def needle():
     path = (
         Path(__file__).resolve().parents[1]
-        / "workspace/Shared Designs/Torque needle - swept spokes.nadoc"
+        / "workspace/Shared Designs/Torque Needle/Torque needle - swept spokes.nadoc"
     )
     return Design.model_validate_json(path.read_bytes())
 

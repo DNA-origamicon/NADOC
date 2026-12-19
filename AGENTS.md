@@ -72,3 +72,25 @@ is tracked by the main NADOC repository and travels with ordinary clone/pull.
 Do not create a nested Git repository. Keep simulation jobs and development
 evidence local. Publication and independent replay requirements above still apply.
 See `workspace/Shared Designs/README.md` for the synchronization workflow.
+
+## Frontend access for all operations
+
+Make the final results of every operation accessible through the NADOC
+frontend. Preserve the actual process and document associations. Reopen the
+saved document, verify the user-facing result and report where to find it.
+
+### Create and submit every simulation through the frontend
+
+Use the same NADOC controls a user would use to create and submit every
+simulation, including screening runs, retries and remote jobs. Browser
+automation may operate those controls. Keep the standard job structure and
+appearance. Do not launch standalone simulations, inject job files, relink
+results after the fact, or add special display rows for agent runs.
+
+For oxDNA, open the correct saved design, create a Relaxation job through
+New job and run it. For production, select the intended parent, choose
+New job → Production, verify the starting checkpoint, then create and run
+the separate child job. Keep job data in application-managed local storage.
+Verify the design's filtered job list, independent selection, job details,
+editing when eligible, copying and trajectory playback where applicable.
+Refer to runs by part and creation time.
